@@ -60,15 +60,21 @@ let _secici=null;
 (function(){
   const TIP=['date','time','datetime-local','month','week'];
   const sec=el=>el&&el.tagName==='INPUT'&&TIP.includes(el.type);
-  document.addEventListener('focusin',e=>{if(sec(e.target))_secici=e.target;},true);
-  document.addEventListener('click',e=>{if(sec(e.target))_secici=e.target;},true);
-  ['change','input','focusout'].forEach(ev=>document.addEventListener(ev,e=>{if(e.target===_secici)_secici=null;},true));
-  document.addEventListener('pointerdown',e=>{if(_secici&&e.target!==_secici)_secici=null;},true);
+  const isaretle=e=>{if(sec(e.target))_secici=e.target;};
+  ['focusin','click','pointerdown','touchstart'].forEach(ev=>document.addEventListener(ev,isaretle,true));
+  // seçim yapılınca (change) seçici kapanmış sayılır; focusout/input ile temizleme yok çünkü
+  // iOS seçiciyi açarken kutunun odağını bırakıp tekerlekte sürekli 'input' üretir
+  document.addEventListener('change',e=>{if(e.target===_secici)_secici=null;},true);
+  // başka bir yere dokunulursa seçici kapanmıştır (geri butonları hariç: onlar seçiciyi kendileri kapatır)
+  document.addEventListener('pointerdown',e=>{if(_secici&&e.target!==_secici&&!(e.target.closest&&e.target.closest('.back-btn,.topbar')))_secici=null;},true);
 })();
 function seciciKapat(){ // açık seçici varsa kapatır ve true döner
   if(!_secici)return false;
   const el=_secici;_secici=null;
   try{el.blur();}catch(e){}
+  try{ // odağı bırakmak yetmezse kutuyu kısa süre devre dışı bırakmak yerel seçiciyi kapatır
+    if(!el.disabled){el.disabled=true;setTimeout(()=>{el.disabled=false;},120);}
+  }catch(e){}
   return true;
 }
 
@@ -5503,7 +5509,7 @@ function renderEgitmenlerSayfa(){
 function openTutmaOrani(){openRaporSayfa('tutma-orani','ogrenci_tutma_orani',renderRetention);}
 const RAPOR_SAYFA_ID_LISTESI=['studyolar','subeler','aylik-gelir','gider-rapor','sinif-detaylari','gelir-trend','egitmen-panel','egitmenler','odeme-bilgi-ayar','tutma-orani','devamsiz','yoklama-log','wa-sablon','hata-log'];
 function goBack(){
-  seciciKapat();
+  if(seciciKapat())return; // seçici açıksa uygulama içi geri de sadece seçiciyi kapatır
   const donDrawer=_SAYFA_DRAWER;_SAYFA_DRAWER=false;
   let bt=(PAGE==='sinif-detay'||PREV_PAGE==='sinif-detay')?'siniflar':PREV_PAGE; // sınıf detayından geri → her zaman Sınıflar
   if(RAPOR_SAYFA_ID_LISTESI.includes(bt))bt='gelirgider';
