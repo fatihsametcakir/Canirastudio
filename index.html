@@ -9395,26 +9395,30 @@ function renderAnasayfa(){
           </div>
           <span class="badge badge-amber">${t('yeni_kayit')}</span>
         </div>
-        <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:9px;">${waBtnPopup(og.tel,og.ad+' '+(og.soyad||''))}</div>
+        <div class="yen-btn-satir" style="margin-top:6px;">${waBtnPopup(og.tel,og.ad+' '+(og.soyad||''))}<button class="btn btn-amber btn-sm" onclick="toggleOgrenciDurum('${og.id}')">⏸ ${LANG==='en'?'Deactivate':LANG==='ru'?'В пассив':'Pasife Al'}</button></div>
       </div>`;
     }
+    const kayitX=(si.kayitlar||[]).find(k=>k.ogrenciId===og.id);
     const alertCls=hicOdeme?'soon':'ok';
-    const dotCls=hicOdeme?'gd-amber':'gd-cyan';
-    const badgeCls=hicOdeme?'badge-amber':'badge-cyan';
+    const dotCls=hicOdeme?'gd-amber':'gd-orange';
+    const badgeCls=hicOdeme?'badge-amber':'badge-orange';
     const badgeTxt=hicOdeme?t('ilk_odeme'):t('bekliyor');
-    const altTxt=hicOdeme?`${siAd} · ${t('ilk_odeme_bekleniyor')}`:`${siAd} · ${t('bu_ay_odeme_girilmedi')}`;
+    const altTxt=hicOdeme?t('ilk_odeme_bekleniyor'):t('bu_ay_odeme_girilmedi');
     return `<div class="pay-alert ${alertCls}" style="margin-bottom:8px;">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
         <div style="display:flex;align-items:center;gap:8px;min-width:0;">
           <div class="glow-dot ${dotCls}"></div>
           <div><div style="font-size:14px;font-weight:600;">${og.ad} ${og.soyad||''}</div>
+          <div style="font-size:12px;color:var(--text3);">${siAd}</div>
           <div style="font-size:12px;color:var(--text3);">${altTxt}</div></div>
         </div>
-        <span class="badge ${badgeCls}">${badgeTxt}</span>
+        <span class="badge ${badgeCls}" style="flex-shrink:0;white-space:nowrap;">${badgeTxt}</span>
       </div>
-      <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:9px;">
+      <div class="yen-btn-satir" style="margin-top:6px;">
         ${waBtnPopup(og.tel,og.ad+' '+(og.soyad||''),siAd)}
-        <button class="btn btn-accent btn-sm" onclick="openOdemeModal('${og.id}','${si.id}')">＋ ${t('odeme_al')}</button>
+        <button class="btn btn-accent btn-sm" onclick="openOdemeModal('${og.id}','${si.id}')">＋ ${LANG==='en'?'Payment':LANG==='ru'?'Оплата':'Ödeme'}</button>
+        <button class="btn btn-amber btn-sm" onclick="toggleOgrenciDurum('${og.id}')">⏸ ${LANG==='en'?'Deactivate':LANG==='ru'?'В пассив':'Pasife Al'}</button>
+        ${kayitX?`<button class="btn btn-cyan btn-sm" onclick="anaKayitDondur('${si.id}','${kayitX.id}')">${kayitX.donduruldu?'▶ '+(LANG==='en'?'Resume':LANG==='ru'?'Возобн.':'Devam'):'🧊 '+(LANG==='en'?'Freeze':LANG==='ru'?'Заморозить':'Dondur')}</button>`:''}
       </div>
     </div>`;
   }
