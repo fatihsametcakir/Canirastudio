@@ -9242,9 +9242,8 @@ function renderAnasayfa(){
             <div style="min-width:0;"><div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${og.ad} ${og.soyad||''}</div>
             <div style="font-size:11px;color:var(--text3);">${sinif.ad}</div><div style="font-size:11px;color:var(--text3);">${gh} ${t('ders_kaldi')}${manuelHakEtiketi(hesap)} · ${(()=>{try{return new Date(gb+'T00:00:00').toLocaleDateString(LC(),{day:'numeric',month:'long'});}catch(e){return formatDate(gb);}})()}</div></div>
           </div>
-          <span class="badge ${bc}" style="flex-shrink:0;white-space:nowrap;font-size:10px;">${dt}</span>
         </div>
-        <div style="display:flex;gap:6px;">${waBtnPopup(og.tel,og.ad+' '+(og.soyad||''),sinif.ad,dl,dl<=0?'doldu':dl<=3?'yakin':'hatirla')}<button class="btn btn-green btn-sm" onclick="openOdemeModal('${og.id}','${sinif.id}')">＋ ${t('odeme_al')}</button></div>
+        <div style="display:flex;gap:6px;align-items:center;">${waBtnPopup(og.tel,og.ad+' '+(og.soyad||''),sinif.ad,dl,dl<=0?'doldu':dl<=3?'yakin':'hatirla')}<button class="btn btn-green btn-sm" onclick="openOdemeModal('${og.id}','${sinif.id}')">＋ ${t('odeme_al')}</button><span class="badge ${bc}" style="margin-left:auto;flex-shrink:0;white-space:nowrap;font-size:10px;">${dt}</span></div>
       </div>`;
     }).join('');
     return `<div class="odeme-sinif-grup" style="margin-bottom:8px;overflow:hidden;${renkBar?`--grup-renk:${renkBar};`:''}">
