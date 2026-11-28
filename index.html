@@ -8348,7 +8348,7 @@ document.getElementById('m-ozel-saat-content').innerHTML=`
   <div class="divider"></div>
   <div style="display:flex;gap:8px;">
     <button class="btn btn-ghost" style="flex:1;" onclick="closeModal('m-ozel-saat');openOzelPaketModal('${p.ogrenciId}','${paketId}')">✎ Paketi Düzenle</button>
-    <button class="btn btn-danger" style="flex:1;" onclick="silOzelPaket('${paketId}')">🗑 Sil</button>
+    <button class="btn btn-danger" style="flex:1;${ozelPaketSilinebilir(p)?'':'opacity:.4;cursor:not-allowed;'}" ${ozelPaketSilinebilir(p)?'':'disabled'} onclick="silOzelPaket('${paketId}')">🗑 Sil</button>
   </div>`;
 openModal('m-ozel-saat');}
 
@@ -8749,8 +8749,14 @@ async function osUygula(){
   }
   setTimeout(()=>openOzelSaatModal(CUR_OZEL_PAKET),300);
 }
+// Paket yalnızca hiç başlamamışsa silinebilir: saat düşülmemiş ve düşülmüş ders yok.
+function ozelPaketSilinebilir(p){
+  if((Number(p.yapilanSaat)||0)>0.0001)return false;
+  return !S.ozelSeanslar.some(s=>s.dusuldu&&(s.paketId===p.id||(Array.isArray(s.dusumler)&&s.dusumler.some(d=>d.paketId===p.id&&(Number(d.saat)||0)>0))));
+}
 async function silOzelPaket(id){
   const p=S.ozelPaketler.find(x=>x.id===id);if(!p)return;
+  if(!ozelPaketSilinebilir(p)){showToast('Başlamış veya tamamlanmış paket silinemez','error');return;}
   const og=S.ogrenciler.find(o=>o.id===p.ogrenciId);
   const ad=og?(og.ad+' '+(og.soyad||'')).trim():'?';
   confirm_(t('paketi_sil'),onayMesaji(t('paket_sil_aciklama')),async()=>{
@@ -8763,6 +8769,7 @@ ONAY_ISLEM.ozel_paket_sil=async(a,ek)=>{
   const pd=await db.collection('ozelPaketler').doc(id).get();if(!pd.exists)throw new OnayGecersiz();
   const p={...pd.data(),id};
   const ilgiliSeanslar=S.ozelSeanslar.filter(s=>s.paketId===id);
+  if(!ozelPaketSilinebilir(p))throw new OnayGecersiz();
   // Silinen derslerin başka pakete taşan kısmı varsa o paketlere geri verilir
   for(const s of ilgiliSeanslar){
     if(s.dusuldu&&Array.isArray(s.dusumler)){
@@ -9960,7 +9967,7 @@ function renderOzel(){
           <button class="btn btn-sm" style="flex:1;min-width:100px;background:var(--greenbg);color:var(--green);border:1px solid #34d39950;" onclick="event.stopPropagation();openOzelOdemeModal('${p.id}')">💰 Ödemeler</button>
           <button class="btn btn-cyan btn-sm" style="flex:1;min-width:100px;" onclick="event.stopPropagation();openOzelPaketModal('${og.id}','${p.id}')">${t('btn_paket_duzenle')}</button>
           <button class="btn btn-sm" style="flex:1;min-width:100px;background:#a78bfa22;color:var(--purple);border:1px solid #a78bfa50;" onclick="event.stopPropagation();openPaketDersler('${p.id}')">📋 ${t('dersler')}</button>
-          <button class="btn btn-danger btn-sm" style="flex:1;min-width:100px;" onclick="event.stopPropagation();silOzelPaket('${p.id}')">🗑 ${t('btn_sil')}</button>
+          ${ozelPaketSilinebilir(p)?`<button class="btn btn-danger btn-sm" style="flex:1;min-width:100px;" onclick="event.stopPropagation();silOzelPaket('${p.id}')">🗑 ${t('btn_sil')}</button>`:`<button class="btn btn-danger btn-sm" style="flex:1;min-width:100px;opacity:.4;cursor:not-allowed;" disabled title="Başlamış paket silinemez" onclick="event.stopPropagation();">🗑 ${t('btn_sil')}</button>`}
         </div>`:''}
       </div>`;
     }).join(''):`<div style="font-size:13px;color:var(--text3);padding:8px 0;">${t('henuz_paket_yok')}</div>`;
