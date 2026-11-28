@@ -8231,7 +8231,7 @@ function openOzelPaketModal(ogId,paketId){
     if(!p)return;
     document.getElementById('op-toplam').value=p.toplamSaat;
     document.getElementById('op-yapilan-wrap').style.display='block';
-    document.getElementById('op-yapilan').value=p.yapilanSaat||0;
+    document.getElementById('op-yapilan').value=p.yapilanSaat||0;document.getElementById('op-yapilan').dataset.orig=String(p.yapilanSaat||0);
     document.getElementById('op-tutar').value=p.tutar;
     document.getElementById('op-tarih').value=p.tarih||bugunTarih();
     document.getElementById('op-yontem').value=p.yontem||'nakit';
@@ -8290,7 +8290,8 @@ async function saveOzelPaket(){
       const mevcut=S.ozelPaketler.find(x=>x.id===EDIT_OZEL_PAKET);
       let yapilan=mevcut?mevcut.yapilanSaat||0:0;
       const yEl=document.getElementById('op-yapilan');
-      if(yEl&&yEl.value!==''){const v=parseFloat(yEl.value);if(!isNaN(v))yapilan=Math.round(Math.max(0,Math.min(toplam,v))*10)/10;}
+      if(yEl&&yEl.value!==''&&String(yEl.value)!==String(yEl.dataset.orig)){const v=parseFloat(yEl.value);if(!isNaN(v))yapilan=Math.round(Math.max(0,Math.min(toplam,v))*10)/10;}
+      else if(mevcut){await ozelPaketTazele(mevcut);yapilan=mevcut.yapilanSaat||0;} // alan elle değiştirilmediyse güncel değeri koru
       const alanlar={yapilanSaat:yapilan,toplamSaat:toplam,tutar,not:document.getElementById('op-not').value,egitmenIds,aktif:yapilan<toplam};
       if(!(mevcut&&Array.isArray(mevcut.odemeler))){
         // Eski (tek ödemeli) paket: tarih/yöntem burada düzenlenir
@@ -8419,10 +8420,17 @@ function ozelDusumPlani(ogId,miktar,oncelikliPaketId){
   }
   return{dusumler,fazla:Math.max(0,Math.round(kalanIs*10)/10)};
 }
+// Yazmadan önce paketi sunucudan taze okur: ekrandaki kopya eskiyse (başka cihaz/ekran saat düştüyse)
+// üzerine yazıp düşümü kaybetmeyi önler.
+async function ozelPaketTazele(p){
+  try{const d=await db.collection('ozelPaketler').doc(p.id).get();if(d.exists){const v=d.data();p.yapilanSaat=v.yapilanSaat;p.toplamSaat=v.toplamSaat;p.aktif=v.aktif;}}catch(e){}
+  return p;
+}
 async function ozelDusumUygula(plan,sonDersTarihi){
   for(const d of plan.dusumler){
     const p=S.ozelPaketler.find(x=>x.id===d.paketId);
     if(!p)continue;
+    await ozelPaketTazele(p);
     const toplamS=Number(p.toplamSaat)||0;
     const yeni=Math.round(Math.max(0,Math.min(toplamS,(Number(p.yapilanSaat)||0)+d.saat))*10)/10;
     const alanlar={yapilanSaat:yeni,aktif:yeni<toplamS};
@@ -8452,6 +8460,7 @@ async function ozelIadeUygula(seans){
   for(const d of plan){
     const p=S.ozelPaketler.find(x=>x.id===d.paketId);
     if(!p)continue;
+    await ozelPaketTazele(p);
     const yeni=Math.round(Math.max(0,(Number(p.yapilanSaat)||0)-d.saat)*10)/10;
     const toplamS=Number(p.toplamSaat)||0;
     await db.collection('ozelPaketler').doc(p.id).update({yapilanSaat:yeni,aktif:yeni<toplamS});
@@ -9137,6 +9146,7 @@ function otOtoDusKontrol(){
           p=ap;paketId=ap.id;
         }
         if(p){
+          for(const x of S.ozelPaketler.filter(x=>x.ogrenciId===s.ogrenciId))await ozelPaketTazele(x);
           const plan=ozelDusumPlani(s.ogrenciId,Number(s.sure)||1,paketId);
           const guncel={dusuldu:true,paketId,dusumler:plan.dusumler,...(plan.fazla>0?{fazla:plan.fazla}:{})};
           // Önce dersi "düşüldü" olarak işaretle, sonra pakete yansıt; paket güncellenemezse işareti geri al
