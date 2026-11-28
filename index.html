@@ -8960,14 +8960,21 @@ function otSeansDetay(id){
     </div>
     <div style="display:flex;gap:8px;">
       <button class="btn btn-ghost" style="flex:1;${s.dusuldu?'opacity:.5;':''}" ${s.dusuldu?'disabled':''} onclick="otSeansDuzenle('${id}')">✎ Düzenle</button>
-      <button class="btn btn-danger" style="flex:1;" onclick="otSeansSil('${id}')">🗑 Sil</button>
+      <button class="btn btn-danger" style="flex:1;${otSeansGecmisMi(s)?'opacity:.45;':''}" ${otSeansGecmisMi(s)?'disabled':''} onclick="otSeansSil('${id}')">🗑 Sil</button>
     </div>
+    ${otSeansGecmisMi(s)?'<div style="font-size:11px;color:var(--text3);margin-top:10px;">Geçmiş dersler silinemez.</div>':''}
     ${s.dusuldu?'<div style="font-size:11px;color:var(--text3);margin-top:10px;">Paketten düşülmüş dersler düzenlenemez.</div>':''}
   `;
   openModal('m-seans-detay');
 }
+function otSeansGecmisMi(s){
+  if(!s||!s.tarih)return false;
+  const dt=new Date(s.tarih+'T'+(s.saat||'00:00')+':00');
+  return !isNaN(dt.getTime())&&dt.getTime()<=Date.now();
+}
 function otSeansSil(id){
   const s=S.ozelSeanslar.find(x=>x.id===id);
+  if(otSeansGecmisMi(s)){showToast('Geçmiş dersler silinemez','error');return;}
   const mesaj=s&&s.dusuldu?t('ders_sil_saat_geri'):t('ders_sil_aciklama');
   confirm_(t('dersi_sil'),mesaj,async()=>{
     setSyncing(true);
