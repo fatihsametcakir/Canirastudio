@@ -1592,6 +1592,9 @@ button[onclick^="iosInstallBanneriKapat"]{border:1.5px solid rgba(13,13,20,.55)!
 .sheet-title{margin-bottom:var(--bosluk)!important;}
 #m-son-odemeler .sheet>div[style*="display:flex"]{padding-bottom:var(--bosluk)!important;}
 #m-son-odemeler .sheet>div[style*="position:relative"]{margin-bottom:var(--bosluk)!important;}
+/* Ders Videoları: ok sağ üstte sabit, sınıfın kendi renginde */
+.video-kart .vk-chevron{--ok-c:var(--vk-c,var(--accent))!important;top:12px!important;transform:none!important;}
+.video-kart.expanded .vk-chevron{transform:rotate(180deg)!important;}
 </style>
 <script>
 /* iPhone çentik/Dynamic Island algılama: güvenli alan varsa html'ye ios-notch sınıfı eklenir */
@@ -6503,7 +6506,7 @@ function renderVideolar(){
     const renk=RENK_BAR[i%RENK_BAR.length];
     const cached=VIDEO_CACHE[vs.playlistId];
     const badgeMetin=cached?(cached.items.length?cached.items.length+' '+t('video'):t('henuz_video_yok')):t('yukleniyor');
-    return `<div class="video-kart${acik?' expanded':''}" id="vs-card-${vs.id}" onclick="toggleVideoSinif('${vs.id}')">
+    return `<div class="video-kart${acik?' expanded':''}" id="vs-card-${vs.id}" style="--vk-c:${renk};" onclick="toggleVideoSinif('${vs.id}')">
       <div class="vk-renk-bar" style="background:${renk};"></div>
       <span class="vk-chevron">⌄</span>
       <span class="vk-dots" onclick="event.stopPropagation();toggleVideoMenu('${vs.id}')">⋯</span>
