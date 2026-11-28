@@ -9130,18 +9130,20 @@ function otOtoDusKontrol(){
         // Başka cihaz/sekme bu dersi zaten düşmüş mü? (çift düşmeyi önler)
         const taze=await db.collection('ozelSeanslar').doc(s.id).get();
         if(taze.exists&&taze.data().dusuldu){Object.assign(s,taze.data());return;}
-        const p=S.ozelPaketler.find(x=>x.id===paketId);
+        let p=S.ozelPaketler.find(x=>x.id===paketId);
+        if(!p){ // kayıtlı paket bulunamadı (silinmiş/değişmiş): öğrencinin aktif paketine düş, yoksa işaretleme ve bekle
+          const ap=dpAktifPaket(s.ogrenciId);
+          if(!ap){OT_ISLENEN.delete(s.id);return;}
+          p=ap;paketId=ap.id;
+        }
         if(p){
-          const plan=ozelDusumPlani(s.ogrenciId,s.sure||1,paketId);
+          const plan=ozelDusumPlani(s.ogrenciId,Number(s.sure)||1,paketId);
           const guncel={dusuldu:true,paketId,dusumler:plan.dusumler,...(plan.fazla>0?{fazla:plan.fazla}:{})};
           // Önce dersi "düşüldü" olarak işaretle, sonra pakete yansıt; paket güncellenemezse işareti geri al
           await db.collection('ozelSeanslar').doc(s.id).update(guncel);
           try{await ozelDusumUygula(plan,null);}
           catch(e){await db.collection('ozelSeanslar').doc(s.id).update({dusuldu:false});throw e;}
           Object.assign(s,guncel); // ekran poll'unu beklemeden güncellensin
-        } else {
-          await db.collection('ozelSeanslar').doc(s.id).update({dusuldu:true});
-          s.dusuldu=true;
         }
         _poll('ozelPaketler');_poll('ozelSeanslar');
         if(PAGE==='ozel'&&OZEL_SEKME==='takvim')renderOzelTakvim();
