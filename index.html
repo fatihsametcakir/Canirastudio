@@ -9962,12 +9962,12 @@ function renderOzel(){
         ${acik?`
         <div class="ozel-paket-tarih">${formatDate(p.tarih)} · ${fmtSaat(p.yapilanSaat)}/${fmtSaat(p.toplamSaat)} ${t('saat_yapildi')}</div>
         <div class="saat-bar"><div class="saat-bar-fill${bitti?' bitti-renk':kalan<=1?' az':''}" style="width:${pct}%"></div></div>
-        <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
-          <button class="btn btn-accent btn-sm" style="flex:1;min-width:100px;" onclick="event.stopPropagation();openOzelSaatModal('${p.id}')">－ ${t('saat_dus_ekle')}</button>
-          <button class="btn btn-sm" style="flex:1;min-width:100px;background:var(--greenbg);color:var(--green);border:1px solid #34d39950;" onclick="event.stopPropagation();openOzelOdemeModal('${p.id}')">💰 Ödemeler</button>
-          <button class="btn btn-cyan btn-sm" style="flex:1;min-width:100px;" onclick="event.stopPropagation();openOzelPaketModal('${og.id}','${p.id}')">${t('btn_paket_duzenle')}</button>
-          <button class="btn btn-sm" style="flex:1;min-width:100px;background:#a78bfa22;color:var(--purple);border:1px solid #a78bfa50;" onclick="event.stopPropagation();openPaketDersler('${p.id}')">📋 ${t('dersler')}</button>
-          ${ozelPaketSilinebilir(p)?`<button class="btn btn-danger btn-sm" style="flex:1;min-width:100px;" onclick="event.stopPropagation();silOzelPaket('${p.id}')">🗑 ${t('btn_sil')}</button>`:`<button class="btn btn-danger btn-sm" style="flex:1;min-width:100px;opacity:.4;cursor:not-allowed;" disabled title="Başlamış paket silinemez" onclick="event.stopPropagation();">🗑 ${t('btn_sil')}</button>`}
+        <div style="display:grid;grid-template-columns:1fr 1fr;column-gap:8px;row-gap:4px;margin-top:8px;">
+          <button class="btn btn-sm" style="background:#a78bfa22;color:var(--purple);border:1px solid #a78bfa50;" onclick="event.stopPropagation();openPaketDersler('${p.id}')">📋 ${t('dersler')}</button>
+          <button class="btn btn-accent btn-sm" onclick="event.stopPropagation();openOzelSaatModal('${p.id}')">－ ${t('saat_dus_ekle')}</button>
+          <button class="btn btn-sm" style="background:var(--greenbg);color:var(--green);border:1px solid #34d39950;" onclick="event.stopPropagation();openOzelOdemeModal('${p.id}')">💰 Ödemeler</button>
+          <button class="btn btn-cyan btn-sm" onclick="event.stopPropagation();openOzelPaketModal('${og.id}','${p.id}')">${t('btn_paket_duzenle')}</button>
+          <div style="grid-column:1/-1;display:flex;">${ozelPaketSilinebilir(p)?`<button class="btn btn-danger btn-sm" style="flex:1;" onclick="event.stopPropagation();silOzelPaket('${p.id}')">🗑 ${t('btn_sil')}</button>`:`<button class="btn btn-danger btn-sm" style="flex:1;opacity:.4;cursor:not-allowed;" disabled title="Başlamış paket silinemez" onclick="event.stopPropagation();">🗑 ${t('btn_sil')}</button>`}</div>
         </div>`:''}
       </div>`;
     }).join(''):`<div style="font-size:13px;color:var(--text3);padding:8px 0;">${t('henuz_paket_yok')}</div>`;
