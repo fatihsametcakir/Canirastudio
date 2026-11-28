@@ -1602,6 +1602,11 @@ button[onclick^="iosInstallBanneriKapat"]{border:1.5px solid rgba(13,13,20,.55)!
 .og-grup-liste .student-name{line-height:1.2;}
 /* Sınıf detayı: buton satırları arası 4px */
 #sinif-detay-content>div[style*="display:flex"],#sinif-detay-content>div[style*="margin-bottom"]{margin-bottom:var(--bosluk)!important;}
+/* Pencere içerikleri (öğrenci işlemleri vb.): öğeler arası dikey boşluk 4px */
+.sheet [id$="-content"]>*{margin-bottom:var(--bosluk)!important;}
+.sheet .divider{margin:var(--bosluk) 0!important;}
+#m-kayit-islem-content .field{margin-bottom:var(--bosluk)!important;}
+#m-kayit-islem-content .field label{margin-bottom:2px;}
 </style>
 <script>
 /* iPhone çentik/Dynamic Island algılama: güvenli alan varsa html'ye ios-notch sınıfı eklenir */
