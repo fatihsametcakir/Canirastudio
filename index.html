@@ -1637,6 +1637,9 @@ button[onclick^="iosInstallBanneriKapat"]{border:1.5px solid rgba(13,13,20,.55)!
 @supports (-webkit-touch-callout:none){
   input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,textarea{font-size:16px!important;}
 }
+/* Özel Dersler üst bölümü (butonlar, seçiciler, tarih çubuğu, boncuklar): yatay kaydırma tarayıcıya değil sekme geçişine gitsin */
+#pg-ozel>div:not(#ozel-takvim-blok):not(#ozel-list),#pg-ozel .tab-row,#ozel-takvim-blok>div:not(.yatay-kaydirma-alani){touch-action:pan-y;}
+#pg-ozel .tab-row select,#ozel-takvim-blok select{touch-action:pan-y;}
 </style>
 <script>
 /* iPhone çentik/Dynamic Island algılama: güvenli alan varsa html'ye ios-notch sınıfı eklenir */
@@ -5314,7 +5317,7 @@ function showPage(p){document.querySelectorAll('.page').forEach(x=>x.classList.r
     if(document.querySelector('.overlay.open,.drawer-overlay.open'))return; // pencere/menü açık
     if(ANA_SAYFALAR.indexOf(PAGE)<0)return; // detay/rapor sayfaları
     const el=e.target;
-    if(el.closest&&el.closest('input,textarea,select,[contenteditable="true"],canvas,.hafta-gunler,.gelir-chart-wrap,.yatay-kaydirma-alani'))return;
+    if(el.closest&&el.closest('input:not([type=button]),textarea,[contenteditable="true"],canvas,.hafta-gunler,.gelir-chart-wrap,.yatay-kaydirma-alani'))return;
     if(yatayKaydirilabilir(el))return;
     bx=t.clientX;by=t.clientY;bt=Date.now();iptal=false;
   },{passive:true});
