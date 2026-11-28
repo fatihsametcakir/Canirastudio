@@ -54,29 +54,10 @@ function geriTusuTamponDoldur(adet){
 }
 geriTusuTamponDoldur(2);
 
-// Tarih/saat seçici (yerel pop-up) açıkken geri tuşu önce sadece seçiciyi kapatmalı;
-// arkadaki ekran/modal geri gitmemeli.
-let _secici=null;
-(function(){
-  const TIP=['date','time','datetime-local','month','week'];
-  const sec=el=>el&&el.tagName==='INPUT'&&TIP.includes(el.type);
-  document.addEventListener('focusin',e=>{if(sec(e.target))_secici=e.target;},true);
-  document.addEventListener('click',e=>{if(sec(e.target))_secici=e.target;},true);
-  ['change','input','focusout'].forEach(ev=>document.addEventListener(ev,e=>{if(e.target===_secici)_secici=null;},true));
-  document.addEventListener('pointerdown',e=>{if(_secici&&e.target!==_secici)_secici=null;},true);
-})();
-function seciciKapat(){ // açık seçici varsa kapatır ve true döner
-  if(!_secici)return false;
-  const el=_secici;_secici=null;
-  try{el.blur();}catch(e){}
-  return true;
-}
-
 if('navigation' in window){
   navigation.addEventListener('navigate',function(e){
     if(e.navigationType!=='traverse')return;
     if(typeof closeModal!=='function'||typeof PAGE==='undefined')return;
-    if(_secici){e.intercept({handler:function(){seciciKapat();geriTusuTamponDoldur(1);return Promise.resolve();}});return;}
     const acikModal=document.querySelector('.overlay.open');
     const drawer=document.getElementById('drawer');
     const drawerAcik=drawer&&drawer.classList.contains('open');
@@ -101,7 +82,6 @@ if('navigation' in window){
     if(simdi-_sonPopstateZamani<80)return;
     _sonPopstateZamani=simdi;
     if(typeof closeModal!=='function'||typeof PAGE==='undefined')return;
-    if(seciciKapat()){geriTusuTamponDoldur(1);return;}
     const acikModal=document.querySelector('.overlay.open');
     if(acikModal){closeModal(acikModal.id);geriTusuTamponDoldur(1);return;}
     const drawer=document.getElementById('drawer');
@@ -5211,7 +5191,6 @@ function confirm_(title,desc,cb){
   openModal('m-confirm');
 }
 function closeModal(id){
-  seciciKapat();
   if(MENU_SAYFALAR[id]){if(PAGE===MENU_SAYFALAR[id].pg)goBack();return;}
   const el=document.getElementById(id);
   el.classList.remove('open');
@@ -5503,7 +5482,6 @@ function renderEgitmenlerSayfa(){
 function openTutmaOrani(){openRaporSayfa('tutma-orani','ogrenci_tutma_orani',renderRetention);}
 const RAPOR_SAYFA_ID_LISTESI=['studyolar','subeler','aylik-gelir','gider-rapor','sinif-detaylari','gelir-trend','egitmen-panel','egitmenler','odeme-bilgi-ayar','tutma-orani','devamsiz','yoklama-log','wa-sablon','hata-log'];
 function goBack(){
-  seciciKapat();
   const donDrawer=_SAYFA_DRAWER;_SAYFA_DRAWER=false;
   let bt=(PAGE==='sinif-detay'||PREV_PAGE==='sinif-detay')?'siniflar':PREV_PAGE; // sınıf detayından geri → her zaman Sınıflar
   if(RAPOR_SAYFA_ID_LISTESI.includes(bt))bt='gelirgider';
