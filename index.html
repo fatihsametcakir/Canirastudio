@@ -1630,6 +1630,9 @@ button[onclick^="iosInstallBanneriKapat"]{border:1.5px solid rgba(13,13,20,.55)!
 .sheet,.confirm-sheet{border-radius:0 0 26px 26px!important;border-top:none!important;border-bottom:1px solid var(--border2);margin-top:0;}
 .sheet{max-height:calc(100vh - 20px - env(safe-area-inset-top,0px))!important;}
 .sheet-handle{display:none;}
+/* Onay pencereleri ("Emin misiniz?") ekranın ORTASINDA */
+#m-confirm.overlay,.overlay:has(>.confirm-sheet){align-items:center!important;padding:16px;}
+.overlay>.confirm-sheet{border-radius:24px!important;border:1.5px solid #d9ac52a6!important;max-width:420px;box-shadow:0 18px 50px #00000070;max-height:calc(100vh - 32px);overflow-y:auto;}
 </style>
 <script>
 /* iPhone çentik/Dynamic Island algılama: güvenli alan varsa html'ye ios-notch sınıfı eklenir */
