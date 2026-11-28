@@ -2142,19 +2142,19 @@ try{
     <div class="tab-row">
       <button class="tab-btn" id="ozsek-liste" onclick="ozelSekme('liste')" data-i18n="nav_ogrenciler">Öğrenciler</button>
       <button class="tab-btn active" id="ozsek-takvim" onclick="ozelSekme('takvim')" data-i18n="btn_haftalik_takvim">📅 Haftalık Takvim</button>
-      <select id="ot-egitmen-sel" class="tema-sel" aria-label="Eğitmen" onchange="otEgitmenSec(this.value)" style="flex:1 1 0;min-width:0;"></select>
     </div>
     <div id="ozel-list" style="display:none;"></div>
     <div id="ozel-takvim-blok">
     <div style="display:flex;gap:8px;align-items:stretch;margin:4px 0 12px;">
-    <div id="ot-legend" style="display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;margin:0;-webkit-overflow-scrolling:touch;padding:9px;background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius-sm);flex:0 1 auto;min-width:0;"></div>
-    <select id="ot-studyo-sel" class="tema-sel" aria-label="Stüdyo" onchange="otStudyoSec(this.value)" style="flex:1 1 0;min-width:96px;"></select>
+    <select id="ot-egitmen-sel" class="tema-sel" aria-label="Eğitmen" onchange="otEgitmenSec(this.value)" style="flex:1 1 0;min-width:0;"></select>
+    <select id="ot-studyo-sel" class="tema-sel" aria-label="Stüdyo" onchange="otStudyoSec(this.value)" style="flex:1 1 0;min-width:0;"></select>
     </div>
-    <div style="display:flex;align-items:center;justify-content:space-between;margin:0 0 14px;gap:8px;">
+<div style="display:flex;align-items:center;justify-content:space-between;margin:0 0 14px;gap:8px;">
       <button class="btn btn-ghost ot-hafta-ok" style="width:clamp(44px,13vw,64px);height:44px;padding:0;font-size:24px;line-height:1;flex-shrink:0;" onclick="otHaftaDegistir(-1)" aria-label="‹">‹</button>
       <div id="ot-hafta-label" class="ot-hafta-kutu"></div>
       <button class="btn btn-ghost ot-hafta-ok" style="width:clamp(44px,13vw,64px);height:44px;padding:0;font-size:24px;line-height:1;flex-shrink:0;" onclick="otHaftaDegistir(1)" aria-label="›">›</button>
     </div>
+        <div id="ot-legend" style="display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;margin:0 0 12px;-webkit-overflow-scrolling:touch;padding:9px;background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius-sm);min-width:0;"></div>
     <div class="yatay-kaydirma-alani" style="overflow-x:auto;">
       <div id="ot-grid" style="min-width:600px;"></div>
     </div>
@@ -15687,7 +15687,7 @@ function sonOdemelerFiltre(tip){
       el.__sg=metin+'|'+innerWidth;
     }catch(e){}
   }
-  function esle(){ // Özel Dersler: Stüdyo kutusu, Eğitmen kutusuyla aynı genişlikte
+  function esle(){return; // artık iki kutu aynı satırda eşit esnek genişlikte
     var a=document.getElementById('ot-studyo-sel'),r=document.getElementById('ot-egitmen-sel');
     if(a&&r&&r.offsetWidth&&Math.abs((parseFloat(a.style.width)||0)-r.offsetWidth)>1){a.style.boxSizing='border-box';a.style.flex='0 0 auto';a.style.minWidth='0';a.style.marginLeft='auto';a.style.width=r.offsetWidth+'px';}
   }
