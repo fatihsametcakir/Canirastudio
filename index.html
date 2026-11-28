@@ -1619,6 +1619,9 @@ button[onclick^="iosInstallBanneriKapat"]{border:1.5px solid rgba(13,13,20,.55)!
 :root[data-acik="1"] .badge-orange{background:#ea580c1c;color:#c2410c;border-color:#c2410cb0!important;}
 /* Izgara (grid) içindeki kartlarda boşluğu gap belirler; alt kenar boşluğu eklenmesin (yoksa 4+4=8px olur) */
 :is(.gg-grid,.video-grid,.stats-row,.drawer-hizli)>*{margin-bottom:0!important;}
+/* Uyarı kartı: parlama dışarı değil içeri doğru (aynı adla yeniden tanımlanır, sonuncu geçerli) */
+@keyframes egHalka{0%,100%{box-shadow:inset 0 0 0 0 transparent;}50%{box-shadow:inset 0 0 16px 3px color-mix(in srgb,var(--amber,#fbbf24) 75%,transparent);}}
+@keyframes egSinifKart{0%,100%{box-shadow:inset 0 0 0 0 transparent;background-color:transparent;}50%{box-shadow:inset 0 0 16px 3px color-mix(in srgb,var(--accent,#ff6b6b) 80%,transparent);background-color:color-mix(in srgb,var(--accent,#ff6b6b) 20%,transparent);}}
 </style>
 <script>
 /* iPhone çentik/Dynamic Island algılama: güvenli alan varsa html'ye ios-notch sınıfı eklenir */
