@@ -9926,7 +9926,9 @@ function renderOzel(){
     // Bir öğrencinin verisinde beklenmedik bir sorun olsa bile diğer öğrencilerin
     // görünmesini engellemesin diye her kart kendi try/catch'i içinde üretiliyor
     try{
-    const paketler=S.ozelPaketler.filter(p=>p.ogrenciId===og.id).sort((a,b)=>b.olusturma-a.olusturma);
+    // Sıra: başlamış ama bitmemiş paket üstte, hiç başlamamış paket sonra, bitmiş paketler en altta; her grupta yeni olan üstte
+    const _pSira=p=>ozelPaketKalan(p)<=0.0001?2:((Number(p.yapilanSaat)||0)>0?0:1);
+    const paketler=S.ozelPaketler.filter(p=>p.ogrenciId===og.id).sort((a,b)=>_pSira(a)-_pSira(b)||(b.olusturma||0)-(a.olusturma||0));
     const aktifPaket=paketler.find(ozelPaketAktifMi);
     const ogAcik=OZEL_OG_ACIK.has(og.id);
     const ozetMetin=ozelKalanSaatMetni(paketler)||(paketler.length?t('aktif_paket_yok'):t('henuz_paket_yok'));
@@ -9969,13 +9971,13 @@ function renderOzel(){
           ${!ogAcik?`<div style="font-size:11px;color:var(--text2);margin-top:2px;">${ozetMetin}</div>`:''}
           ${eksikSatir}
         </div>
+        <button class="btn btn-cyan btn-sm" style="flex:none;padding:5px 9px;font-size:12px;white-space:nowrap;margin-right:6px;" onclick="event.stopPropagation();openOzelPaketModal('${og.id}')">＋ ${t('btn_yeni_paket').replace(/^[+＋]\s*/,'')}</button>
         <span class="chev-btn" style="--kart-renk:var(--og-renk);transform:rotate(${ogAcik?90:0}deg);">›</span>
       </div>
       ${eksikBar}
       ${ogAcik?`
       ${paketler.length?'<div style="font-size:11px;color:var(--text2);margin:10px 0 4px;">'+t('paket_hint')+'</div>':'<div style="margin-top:10px;"></div>'}
       ${paketHTML}
-      <button class="btn btn-cyan btn-sm" style="width:100%;margin-top:8px;" onclick="event.stopPropagation();openOzelPaketModal('${og.id}')">${t('btn_yeni_paket')}</button>
       `:''}
     </div>`;
     }catch(e){
