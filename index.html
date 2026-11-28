@@ -1613,6 +1613,9 @@ button[onclick^="iosInstallBanneriKapat"]{border:1.5px solid rgba(13,13,20,.55)!
 .yen-btn-satir>*{border-radius:var(--radius-sm)!important;}
 .yen-btn-satir>.wa-btn{font-size:0!important;gap:0!important;flex:0 0 auto;padding:6px 11px!important;}
 .yen-btn-satir>.wa-btn svg{width:17px;height:17px;}
+/* Paket yenileme: gün sayısı rozeti turuncu */
+.badge-orange{background:#fb923c22;color:#fb923c;border:1.5px solid #fb923cb0!important;}
+:root[data-acik="1"] .badge-orange{background:#ea580c1c;color:#c2410c;border-color:#c2410cb0!important;}
 </style>
 <script>
 /* iPhone çentik/Dynamic Island algılama: güvenli alan varsa html'ye ios-notch sınıfı eklenir */
@@ -9248,7 +9251,7 @@ function renderAnasayfa(){
       const gh=hesap?hesap.hak:kayit.hak,gb=hesap?hesap.bitisTarih:kayit.bitisTarih;
       const cls=dl<=0?'urgent':dl<=3?'soon':'ok';
       const dc=dl<=0&&gh===0?'gd-red':dl<=0&&gh>0?'gd-amber':dl<=3?'gd-amber':'gd-cyan';
-      const bc=dl<=0&&gh===0?'badge-red':dl<=0&&gh>0?'badge-amber':dl<=3?'badge-amber':'badge-cyan';
+      const bc=dl<=0&&gh===0?'badge-red':dl<=0&&gh>0?'badge-amber':dl<=3?'badge-amber':'badge-orange';
       const dt=dl<=0&&gh===0?t('son_ders_geldi'):dl<=0&&gh>0?t('sure_doldu'):dl===1?t('yarin_son_ders'):dl+' '+t('gun_kaldi');
       return `<div class="pay-alert ${cls}" style="margin-bottom:6px;padding:8px 10px;">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:5px;">
@@ -9302,7 +9305,7 @@ function renderAnasayfa(){
         if(urgentSay)badge+=`<span class="badge badge-red" style="font-size:10px;">${urgentSay} ${t('acil')}</span>`;
         if(soonSay)badge+=`<span class="badge badge-amber" style="font-size:10px;">${soonSay} ${t('yaklasiyor')}</span>`;
         const normalSay=items.length-urgentSay-soonSay;
-        if(normalSay)badge+=`<span class="badge badge-cyan" style="font-size:10px;">${normalSay} ${t('bu_hafta_kucuk')}</span>`;
+        if(normalSay)badge+=`<span class="badge badge-orange" style="font-size:10px;">${normalSay} ${t('bu_hafta_kucuk')}</span>`;
         badge+='</div>';
         html+=yenAccordion('yen_sinif_'+si.id,siAd,items,badge,renk);
       });
