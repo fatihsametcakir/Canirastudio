@@ -132,7 +132,7 @@ html,body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-seri
 #loading .logo span{color:var(--accent);font-style:italic;}
 .spinner{width:32px;height:32px;border:2px solid var(--border2);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;}
 @keyframes spin{to{transform:rotate(360deg);}}
-.app{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;padding-bottom:140px;padding-top:calc(70px + env(safe-area-inset-top));}
+.app{max-width:480px;margin:0 auto;min-height:calc(var(--vh,1vh)*100);display:flex;flex-direction:column;padding-bottom:140px;padding-top:calc(70px + env(safe-area-inset-top));}
 .topbar{padding:0 8px 0 10px;min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:8px;position:fixed;top:max(10px,calc(env(safe-area-inset-top) + 4px));left:50%;transform:translateX(-50%);width:calc(100% - 20px);max-width:456px;z-index:200;background:color-mix(in srgb,var(--surface) 38%,transparent);border:1.5px solid color-mix(in srgb,var(--text) 34%,transparent);border-radius:999px;box-shadow:0 0 0 5px color-mix(in srgb,var(--bg) 55%,transparent),0 14px 34px -8px rgba(0,0,0,.85),0 2px 10px -2px rgba(0,0,0,.5),inset 0 1px 0 color-mix(in srgb,var(--text) 14%,transparent);backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);}
 .topbar-left{display:flex;align-items:center;gap:8px;min-width:0;flex:1;overflow:hidden;}
 .back-btn{width:36px;height:36px;border-radius:50%;background:var(--purplebg);border:1px solid #a78bfa35;color:var(--purple);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:transform .2s cubic-bezier(.34,1.56,.64,1);}
@@ -368,7 +368,7 @@ body.portal-modu .overlay{z-index:9500;}
 .eg-chev{color:var(--text3);font-size:12px;transition:transform .2s;}
 .eg-chev.acik{transform:rotate(180deg);}
 .eg-in{width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:11px 13px;color:var(--text);font-family:inherit;font-size:14px;outline:none;box-sizing:border-box;}
-.sheet{background:var(--surface);border-radius:26px 26px 0 0;border-top:1px solid var(--border2);padding:22px 20px max(26px,env(safe-area-inset-bottom));width:100%;max-width:480px;max-height:90vh;overflow-y:auto;position:relative;}
+.sheet{background:var(--surface);border-radius:26px 26px 0 0;border-top:1px solid var(--border2);padding:22px 20px max(26px,env(safe-area-inset-bottom));width:100%;max-width:480px;max-height:calc(var(--vh,1vh)*90);overflow-y:auto;position:relative;}
 .sheet-handle{width:36px;height:4px;background:var(--border2);border-radius:2px;margin:0 auto 20px;}
 .sheet-title{font-family:'Fraunces',serif;font-size:21px;font-weight:600;margin-bottom:18px;padding-right:40px;}
 #m-kayit-islem-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:18px;}
@@ -459,7 +459,7 @@ body.portal-modu .overlay{z-index:9500;}
 .qr-modal-box canvas,.qr-modal-box img{border-radius:10px;background:#fff;padding:10px;display:block;margin:0 auto;}
 .qr-scan-video{width:100%;border-radius:10px;background:#000;}
 #qr-scan-canvas{display:none;}
-.yoklama-og-liste{max-height:55vh;overflow-y:auto;}
+.yoklama-og-liste{max-height:calc(var(--vh,1vh)*55);overflow-y:auto;}
 .yoklama-og-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);}
 .yoklama-og-item:last-child{border-bottom:none;}
 .yoklama-tarih-badge{display:inline-flex;align-items:center;padding:2px 7px;border-radius:99px;font-size:10px;font-weight:500;background:var(--greenbg);color:var(--green);border:1px solid #34d39925;}
@@ -652,7 +652,7 @@ body.portal-modu .overlay{z-index:9500;}
      textarea, onay-kutusu listesi (eg-check-row) veya ay seçici
      (ay-grid) olan alanlar bilerek tam genişlikte kalır. */
   .overlay{align-items:center;}
-  .sheet,.confirm-sheet{border-radius:22px;max-width:640px;max-height:85vh;padding-left:28px;padding-right:28px;}
+  .sheet,.confirm-sheet{border-radius:22px;max-width:640px;max-height:calc(var(--vh,1vh)*85);padding-left:28px;padding-right:28px;}
 
   .sheet:has(> .field),.confirm-sheet:has(> .field){
     display:grid;
@@ -705,7 +705,7 @@ body.portal-modu .overlay{z-index:9500;}
      devam eden sınıflar) yine de sığmayabiliyor, bu yüzden ay-grid'i
      kendi içinde sınırlı yükseklikte scroll edilebilir yapıp Not/Kaydet
      alanlarının her zaman scrollsuz görünür kalmasını sağlıyoruz. */
-  #m-odeme .sheet{max-width:min(94vw,1400px);max-height:97vh;}
+  #m-odeme .sheet{max-width:min(94vw,1400px);max-height:calc(var(--vh,1vh)*97);}
   #m-odeme .field{margin-bottom:9px;}
   #m-odeme .ay-grid{grid-template-columns:repeat(6,1fr);max-height:260px;overflow-y:auto;padding-right:4px;}
   /* Tutar / Ödeme Tarihi / Yöntem: genel 2 sütunlu forma bırakılırsa Yöntem tek başına
@@ -1627,12 +1627,16 @@ button[onclick^="iosInstallBanneriKapat"]{border:1.5px solid rgba(13,13,20,.55)!
 .gg-card.eg-uyari,.egitmen-pay-kart.eg-kart-uyari{overflow:hidden;}
 /* TÜM pop-up'lar (alt sayfa/sheet ve onay penceresi) ekranın ÜSTÜNDE açılır */
 .overlay{align-items:flex-start!important;box-sizing:border-box;padding:max(22px,calc(env(safe-area-inset-top,0px) + 14px)) 10px max(14px,env(safe-area-inset-bottom,0px));}
-.overlay>.sheet{border-radius:24px!important;border:1.5px solid #d9ac52a6!important;box-shadow:inset 0 0 0 1px #d9ac5224,0 14px 40px #000000a0;max-height:calc(100vh - max(22px,calc(env(safe-area-inset-top,0px) + 14px)) - max(14px,env(safe-area-inset-bottom,0px)))!important;max-height:calc(100dvh - max(22px,calc(env(safe-area-inset-top,0px) + 14px)) - max(14px,env(safe-area-inset-bottom,0px)))!important;}
+.overlay>.sheet{border-radius:24px!important;border:1.5px solid #d9ac52a6!important;box-shadow:inset 0 0 0 1px #d9ac5224,0 14px 40px #000000a0;max-height:calc(calc(var(--vh,1vh)*100) - max(22px,calc(env(safe-area-inset-top,0px) + 14px)) - max(14px,env(safe-area-inset-bottom,0px)))!important;max-height:calc(calc(var(--vh,1vh)*100) - max(22px,calc(env(safe-area-inset-top,0px) + 14px)) - max(14px,env(safe-area-inset-bottom,0px)))!important;}
 :root[data-acik="1"] .overlay>.sheet{border-color:#9a6f1ca0!important;box-shadow:inset 0 0 0 1px #9a6f1c22,0 14px 40px #00000040;}
 .sheet-handle{display:none;}
 /* Onay pencereleri ("Emin misiniz?") ekranın ORTASINDA */
 #m-confirm.overlay,.overlay:has(>.confirm-sheet){align-items:center!important;padding:16px;}
-.overlay>.confirm-sheet{border-radius:24px!important;border:1.5px solid #d9ac52a6!important;max-width:420px;box-shadow:0 18px 50px #00000070;max-height:calc(100vh - 32px);overflow-y:auto;}
+.overlay>.confirm-sheet{border-radius:24px!important;border:1.5px solid #d9ac52a6!important;max-width:420px;box-shadow:0 18px 50px #00000070;max-height:calc(calc(var(--vh,1vh)*100) - 32px);overflow-y:auto;}
+/* iOS: 16px'ten küçük yazılı giriş kutularına dokununca Safari sayfayı yakınlaştırır; yalnızca iOS'ta 16px yap */
+@supports (-webkit-touch-callout:none){
+  input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,textarea{font-size:16px!important;}
+}
 </style>
 <script>
 /* iPhone çentik/Dynamic Island algılama: güvenli alan varsa html'ye ios-notch sınıfı eklenir */
@@ -1988,7 +1992,7 @@ try{
 
 <!-- SON ÖDEMELER MODALI -->
 <div class="overlay" id="m-son-odemeler">
-  <div class="sheet" style="height:85vh;max-height:85vh;display:flex;flex-direction:column;overflow:hidden;">
+  <div class="sheet" style="height:calc(var(--vh,1vh)*85);max-height:calc(var(--vh,1vh)*85);display:flex;flex-direction:column;overflow:hidden;">
     <div class="sheet-handle"></div>
     <button class="sheet-close" onclick="closeModal('m-son-odemeler')">✕</button>
     <div class="sheet-title" data-i18n="son_odemeler" style="flex-shrink:0;">Son Ödemeler</div>
@@ -2007,7 +2011,7 @@ try{
 
 <!-- ÇAKIŞAN ÖDEMELER MODAL -->
 <div class="overlay" id="m-cakisan-odemeler">
-  <div class="sheet" style="height:85vh;max-height:85vh;display:flex;flex-direction:column;overflow:hidden;">
+  <div class="sheet" style="height:calc(var(--vh,1vh)*85);max-height:calc(var(--vh,1vh)*85);display:flex;flex-direction:column;overflow:hidden;">
     <div class="sheet-handle"></div>
     <button class="sheet-close" onclick="closeModal('m-cakisan-odemeler')">✕</button>
     <div class="sheet-title" style="flex-shrink:0;">🔍 Çakışan Ödemeler</div>
@@ -2583,7 +2587,7 @@ try{
   </div>
 </div>
 <!-- Numarası Eksik Öğrenciler -->
-<div class="overlay" id="m-tel-eksik"><div class="sheet" style="height:85vh;max-height:85vh;display:flex;flex-direction:column;overflow:hidden;">
+<div class="overlay" id="m-tel-eksik"><div class="sheet" style="height:calc(var(--vh,1vh)*85);max-height:calc(var(--vh,1vh)*85);display:flex;flex-direction:column;overflow:hidden;">
   <div class="sheet-handle"></div><button class="sheet-close" onclick="closeModal('m-tel-eksik')">✕</button>
   <div class="sheet-title" style="flex-shrink:0;">📵 <span data-i18n="tel_eksik_btn">Numarası Eksik Öğrenciler</span></div>
   <div class="tab-row" style="flex-shrink:0;">
@@ -2749,7 +2753,7 @@ try{
 </div></div>
 
 <!-- Özel Paket Ödemeleri (parçalı ödeme) -->
-<div class="overlay" id="m-ozel-odeme"><div class="sheet" style="max-height:90vh;overflow-y:auto;">
+<div class="overlay" id="m-ozel-odeme"><div class="sheet" style="max-height:calc(var(--vh,1vh)*90);overflow-y:auto;">
   <div class="sheet-handle"></div><button class="sheet-close" onclick="closeModal('m-ozel-odeme')">✕</button>
   <div class="sheet-title" id="m-ozel-odeme-title">💰 Ödemeler</div>
   <div id="oo-ozet"></div>
@@ -2769,7 +2773,7 @@ try{
 </div></div>
 
 <!-- Paket — Yapılan Dersler Listesi -->
-<div class="overlay" id="m-paket-dersler"><div class="sheet" style="height:80vh;max-height:80vh;display:flex;flex-direction:column;overflow:hidden;">
+<div class="overlay" id="m-paket-dersler"><div class="sheet" style="height:calc(var(--vh,1vh)*80);max-height:calc(var(--vh,1vh)*80);display:flex;flex-direction:column;overflow:hidden;">
   <div class="sheet-handle"></div><button class="sheet-close" onclick="closeModal('m-paket-dersler')">✕</button>
   <div class="sheet-title" id="m-paket-dersler-title" style="flex-shrink:0;">📋 Dersler</div>
   <div id="m-paket-dersler-content" style="flex:1;min-height:0;overflow-y:auto;"></div>
@@ -2798,7 +2802,7 @@ try{
 </div></div>
 
 <!-- Öğrenci Detay Modal -->
-<div class="overlay" id="m-og-detay"><div class="sheet" style="height:82vh;max-height:82vh;display:flex;flex-direction:column;overflow:hidden;">
+<div class="overlay" id="m-og-detay"><div class="sheet" style="height:calc(var(--vh,1vh)*82);max-height:calc(var(--vh,1vh)*82);display:flex;flex-direction:column;overflow:hidden;">
   <div class="sheet-handle"></div><button class="sheet-close" onclick="closeModal('m-og-detay')">✕</button>
   <div class="sheet-title" id="m-og-detay-title" style="flex-shrink:0;">Öğrenci Detayı</div>
   <div id="m-og-detay-content" style="flex:1;overflow-y:auto;"></div>
@@ -2865,14 +2869,14 @@ try{
 
 
 <!-- Öğrenci Geçmişi -->
-<div class="overlay" id="m-ogrenci-gecmisi"><div class="sheet" style="height:80vh;max-height:80vh;display:flex;flex-direction:column;overflow:hidden;">
+<div class="overlay" id="m-ogrenci-gecmisi"><div class="sheet" style="height:calc(var(--vh,1vh)*80);max-height:calc(var(--vh,1vh)*80);display:flex;flex-direction:column;overflow:hidden;">
   <div class="sheet-handle"></div><button class="sheet-close" onclick="closeModal('m-ogrenci-gecmisi')">✕</button>
   <div class="sheet-title" id="m-ogrenci-gecmisi-title" data-i18n="ogrenci_gecmisi" style="flex-shrink:0;">📜 Öğrenci Geçmişi</div>
   <div id="ogrenci-gecmisi-content" style="flex:1;min-height:0;overflow-y:auto;"></div>
 </div></div>
 
 <!-- Sınıf Geçmişi -->
-<div class="overlay" id="m-sinif-gecmisi"><div class="sheet" style="height:80vh;max-height:80vh;display:flex;flex-direction:column;overflow:hidden;">
+<div class="overlay" id="m-sinif-gecmisi"><div class="sheet" style="height:calc(var(--vh,1vh)*80);max-height:calc(var(--vh,1vh)*80);display:flex;flex-direction:column;overflow:hidden;">
   <div class="sheet-handle"></div><button class="sheet-close" onclick="closeModal('m-sinif-gecmisi')">✕</button>
   <div class="sheet-title" id="m-sinif-gecmisi-title" data-i18n="sinif_gecmisi" style="flex-shrink:0;">📜 Sınıf Geçmişi</div>
   <div id="sinif-gecmisi-content" style="flex:1;min-height:0;overflow-y:auto;"></div>
@@ -2915,7 +2919,7 @@ try{
       <div class="search-wrap"><input id="veri-sil-ara" placeholder="İsim ara..." oninput="veriSilListele();toggleClear('veri-sil-ara-clear',this.value)" style="width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:11px 38px 11px 38px;color:var(--text);font-size:14px;outline:none;transition:border-color .25s,box-shadow .25s;"/><button id="veri-sil-ara-clear" class="search-clear" onclick="clearSearch('veri-sil-ara',veriSilListele)">✕</button></div>
       <span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:15px;color:var(--text3);">🔍</span>
     </div>
-    <div id="veri-sil-liste" style="max-height:48vh;overflow-y:auto;"></div>
+    <div id="veri-sil-liste" style="max-height:calc(var(--vh,1vh)*48);overflow-y:auto;"></div>
   </div>
   <div id="veri-sil-onay-alani" style="display:none;">
     <div id="veri-sil-ozet" style="font-size:13px;line-height:1.55;margin-bottom:10px;"></div>
@@ -2930,7 +2934,7 @@ try{
   <div class="sheet-handle"></div>
   <div style="font-size:17px;font-weight:600;margin-bottom:4px;" id="iptal-baslik">🚫 Ders İptal Et</div>
   <div style="font-size:12.5px;color:var(--text2);margin-bottom:10px;line-height:1.5;">İptal edilen hafta tatil gibi atlanır: öğrencilerin ders zinciri, kalan ders, bitiş tarihi, iade ve eğitmen hakedişi otomatik buna göre hesaplanır. Elle +1 hak vermen gerekmez.</div>
-  <div id="iptal-icerik" style="max-height:52vh;overflow-y:auto;"></div>
+  <div id="iptal-icerik" style="max-height:calc(var(--vh,1vh)*52);overflow-y:auto;"></div>
   <div id="iptal-ozet" style="font-size:12.5px;color:var(--text2);margin:10px 0 0;line-height:1.5;"></div>
   <button class="btn btn-accent" style="width:100%;padding:13px;margin-top:10px;" id="iptal-kaydet" onclick="dersIptalKaydet()">İptali Kaydet</button>
   <button class="btn btn-ghost" style="width:100%;padding:13px;margin-top:8px;" onclick="closeModal('m-ders-iptal')">Vazgeç</button>
@@ -2939,7 +2943,7 @@ try{
   <div class="sheet-handle"></div>
   <div style="font-size:17px;font-weight:600;margin-bottom:6px;" id="pasif-iade-baslik">⏸ Pasife Al</div>
   <div style="font-size:12.5px;color:var(--text2);margin-bottom:12px;line-height:1.5;" id="pasif-iade-desc"></div>
-  <div id="pasif-iade-icerik" style="max-height:42vh;overflow-y:auto;"></div>
+  <div id="pasif-iade-icerik" style="max-height:calc(var(--vh,1vh)*42);overflow-y:auto;"></div>
   <div style="font-size:12px;color:var(--text3);margin-top:10px;line-height:1.5;">İade ödemesini öğrenciye sen yaparsın, uygulama sadece kaydeder. Kaydedilen iade, kalan derslerin payı olarak ilgili dönemlerin eğitmen hakedişinden düşer; verilmiş derslerin payı değişmez.</div>
   <button class="btn btn-accent" style="width:100%;padding:13px;margin-top:12px;" onclick="ogrenciPasifeAlTamam(true)">İadeyi kaydet ve pasife al</button>
   <button class="btn btn-ghost" style="width:100%;padding:13px;margin-top:8px;border:1px solid var(--border2);" onclick="ogrenciPasifeAlTamam(false)">İade yapmadan pasife al</button>
@@ -2949,7 +2953,7 @@ try{
   <div class="sheet-handle"></div>
   <div style="font-size:17px;font-weight:600;margin-bottom:6px;">🛠 Ödeme Onarımı</div>
   <div style="font-size:12.5px;color:var(--text2);margin-bottom:12px;line-height:1.5;">Sınıftan çıkarılmış öğrencilerin "paket" işareti taşımayan ödemeleri. Bunlar şu an derslere yayılmayıp tamamı girildikleri döneme yazılıyor. İşaretlenirlerse eğitmen hakedişinde ders tarihlerine göre sayılırlar. Tek ders ödemeleri listelenmez.</div>
-  <div id="onarim-icerik" style="max-height:46vh;overflow-y:auto;"></div>
+  <div id="onarim-icerik" style="max-height:calc(var(--vh,1vh)*46);overflow-y:auto;"></div>
   <button class="btn btn-ghost" style="width:100%;padding:11px;margin-top:10px;font-size:13px;" onclick="yedekal()">↓ Önce JSON yedek indir</button>
   <div style="display:flex;gap:10px;margin-top:10px;">
     <button class="btn btn-ghost" style="flex:1;padding:13px;" onclick="closeModal('m-onarim')">Kapat</button>
@@ -15319,6 +15323,21 @@ function notiOkundu(id,el){
   el.style.borderColor='var(--border)';const yeni=el.querySelector('.badge-purple');if(yeni)yeni.remove();
   db.collection('ogrenci_notlar').doc(id).update({okundu:true}).catch(()=>{});
 }
+
+// Görünür yükseklik (iOS adres çubuğu / klavye): 1vh yerine --vh kullanılır
+(function(){
+  function vhAyarla(){try{const h=(window.visualViewport&&window.visualViewport.height)||window.innerHeight;document.documentElement.style.setProperty('--vh',(h/100)+'px');}catch(e){}}
+  vhAyarla();
+  window.addEventListener('resize',vhAyarla);window.addEventListener('orientationchange',vhAyarla);
+  if(window.visualViewport){window.visualViewport.addEventListener('resize',vhAyarla);}
+  // Klavye açılınca odaklanan alan pencerenin içinde görünür kalsın
+  document.addEventListener('focusin',e=>{
+    const el=e.target;
+    if(!el||!el.closest||!el.matches||!el.matches('input,select,textarea'))return;
+    if(!el.closest('.overlay.open'))return;
+    setTimeout(()=>{try{el.scrollIntoView({block:'center',behavior:'smooth'});}catch(_){}},350);
+  });
+})();
 
 // Başlangıç
 applyLang();
