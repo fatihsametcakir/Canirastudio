@@ -8334,9 +8334,9 @@ document.getElementById('m-ozel-saat-content').innerHTML=`
   </div>
   ${bitti?`<div style="font-size:12px;color:var(--accent);background:var(--accentbg);border:1px solid #ff6b6b30;border-radius:var(--radius-sm);padding:8px 10px;margin-bottom:12px;">${t('paket_bitti_uyari')}</div>`:''}
   <div style="display:flex;align-items:center;gap:10px;justify-content:center;margin-bottom:12px;">
-    <button class="btn btn-danger" style="width:56px;height:56px;padding:0;font-size:24px;font-weight:700;${bitti?'opacity:.35;pointer-events:none;':''}" onclick="osStep(-1)" ${bitti?'disabled':''}>－</button>
-    <input id="os-miktar" type="text" inputmode="numeric" value="${bitti?'1':'－1'}" style="width:90px;text-align:center;font-size:18px;font-weight:600;" onchange="osInputEdited()"/>
-    <button class="btn btn-ghost" style="width:44px;height:44px;padding:0;font-size:18px;" onclick="osStep(1)">＋</button>
+    <button class="btn btn-danger" style="width:52px;height:52px;padding:0;font-size:24px;font-weight:700;border-radius:14px;${bitti?'opacity:.35;pointer-events:none;':''}" onclick="osStep(-1)" ${bitti?'disabled':''}>－</button>
+    <input id="os-miktar" type="text" inputmode="numeric" value="${bitti?'1':'－1'}" style="width:96px;height:52px;padding:0;text-align:center;font-size:22px;font-weight:600;font-family:Fraunces,serif;color:var(--text);background:var(--surface2);border:1px solid var(--border2);border-radius:14px;outline:none;box-shadow:inset 0 0 0 1px #ffffff08;" onchange="osInputEdited()"/>
+    <button class="btn btn-green" style="width:52px;height:52px;padding:0;font-size:24px;font-weight:700;border-radius:14px;" onclick="osStep(1)">＋</button>
   </div>
   <div id="os-tarih-wrap" class="field" style="${bitti?'opacity:.4;':''}">
     <label>Dersin Yapıldığı Tarih</label>
@@ -8346,12 +8346,7 @@ document.getElementById('m-ozel-saat-content').innerHTML=`
     <label>Dersi Veren Eğitmen</label>
     <select id="os-egitmen">${CUR_PAKET_EGITMENLER.map(e=>`<option value="${e.id}">${e.ad}</option>`).join('')}</select>
   </div>
-  <button id="os-action-btn" class="btn ${bitti?'btn-green':'btn-danger'}" style="width:100%;margin-bottom:14px;" onclick="osUygula()">${bitti?'＋ '+t('ekle'):'－ '+t('dus')}</button>
-  <div class="divider"></div>
-  <div style="display:flex;gap:8px;">
-    <button class="btn btn-ghost" style="flex:1;" onclick="closeModal('m-ozel-saat');openOzelPaketModal('${p.ogrenciId}','${paketId}')">✎ Paketi Düzenle</button>
-    <button class="btn btn-danger" style="flex:1;${ozelPaketSilinebilir(p)?'':'opacity:.4;cursor:not-allowed;'}" ${ozelPaketSilinebilir(p)?'':'disabled'} onclick="silOzelPaket('${paketId}')">🗑 Sil</button>
-  </div>`;
+  <button id="os-action-btn" class="btn ${bitti?'btn-green':'btn-danger'}" style="width:100%;margin-bottom:14px;" onclick="osUygula()">${bitti?'＋ '+t('ekle'):'－ '+t('dus')}</button>`;
 openModal('m-ozel-saat');}
 
 let OS_VAL=-1; // işaretli değer: negatifse Düş, pozitifse Ekle. Asla 0 olmaz.
