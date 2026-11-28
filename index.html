@@ -1553,6 +1553,12 @@ button[onclick^="iosInstallBanneriKapat"]{border:1.5px solid rgba(13,13,20,.55)!
 #ot-legend .ot-legend-dot{width:8px;height:8px;}
 #ozel-takvim-blok .ot-hafta-kutu{margin:0;}
 #ozel-takvim-blok>div:nth-child(2){margin-bottom:6px!important;}
+/* Özel Dersler takvimi: bugünün başlığı ve sütunu belirgin */
+.ot-gun-header.ot-bugun{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 38%,transparent),color-mix(in srgb,var(--accent) 16%,transparent));color:var(--text);font-weight:700;box-shadow:inset 0 3px 0 var(--accent),inset 0 0 0 1.5px var(--accent);border-radius:8px 8px 0 0;position:relative;z-index:2;}
+.ot-gun-header.ot-bugun .ot-gun-num{color:var(--accent)!important;font-size:16px;font-weight:800;}
+.ot-hucre.ot-bugun{background:color-mix(in srgb,var(--accent) 11%,transparent);box-shadow:inset 1.5px 0 0 color-mix(in srgb,var(--accent) 70%,transparent),inset -1.5px 0 0 color-mix(in srgb,var(--accent) 70%,transparent);}
+:root[data-acik="1"] .ot-gun-header.ot-bugun{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 30%,#fff),color-mix(in srgb,var(--accent) 12%,#fff));}
+:root[data-acik="1"] .ot-hucre.ot-bugun{background:color-mix(in srgb,var(--accent) 12%,transparent);}
 </style>
 <script>
 /* iPhone çentik/Dynamic Island algılama: güvenli alan varsa html'ye ios-notch sınıfı eklenir */
@@ -8782,7 +8788,7 @@ function renderOzelTakvim(){
   let html=`<div class="ot-kose">${t('x_saat')}</div>`;
   gunler.forEach((d,i)=>{
     const bugun=otTarihStr(d)===otTarihStr(simdikiZaman());
-    html+=`<div class="ot-gun-header" style="grid-column:${i+2};grid-row:1;">${OT_GUN_ADLARI_F()[d.getDay()]}<div class="ot-gun-num" style="${bugun?'color:var(--accent);':''}">${d.getDate()}</div></div>`;
+    html+=`<div class="ot-gun-header${bugun?' ot-bugun':''}" style="grid-column:${i+2};grid-row:1;">${OT_GUN_ADLARI_F()[d.getDay()]}<div class="ot-gun-num" style="${bugun?'color:var(--accent);':''}">${d.getDate()}</div></div>`;
   });
 
   // Saat etiketleri (her tam saatte, 2 slot yüksekliğinde)
@@ -8797,7 +8803,7 @@ function renderOzelTakvim(){
     const saatStr=String(Math.floor(saatDk/60)).padStart(2,'0')+':'+String(saatDk%60).padStart(2,'0');
     gunler.forEach((d,i)=>{
       const tarih=otTarihStr(d);
-      html+=`<div class="ot-hucre${slot%2===0?' ot-saat-cizgi':''}" style="grid-column:${i+2};grid-row:${slot+2};" onclick="otHucreTikla('${tarih}','${saatStr}')"></div>`;
+      html+=`<div class="ot-hucre${slot%2===0?' ot-saat-cizgi':''}${tarih===otTarihStr(simdikiZaman())?' ot-bugun':''}" style="grid-column:${i+2};grid-row:${slot+2};" onclick="otHucreTikla('${tarih}','${saatStr}')"></div>`;
     });
   }
 
