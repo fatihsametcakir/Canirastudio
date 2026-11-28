@@ -256,6 +256,7 @@ html,body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-seri
 .gd-red{background:var(--accent);box-shadow:0 0 6px var(--accent);animation:gdpulse 1.6s ease-in-out infinite;}
 @keyframes gdpulse{0%,100%{box-shadow:0 0 5px var(--accent);}50%{box-shadow:0 0 11px 1px var(--accent);}}
 .gd-cyan{background:var(--cyan);box-shadow:0 0 6px var(--cyan);}
+.gd-orange{background:#fb923c;box-shadow:0 0 6px #fb923c;}
 .student-item{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);}
 .student-item:last-child{border-bottom:none;}
 .student-item.pasif{opacity:1;}
@@ -9250,7 +9251,7 @@ function renderAnasayfa(){
     const kartlar=items.map(({og,kayit,sinif,dl,hesap})=>{
       const gh=hesap?hesap.hak:kayit.hak,gb=hesap?hesap.bitisTarih:kayit.bitisTarih;
       const cls=dl<=0?'urgent':dl<=3?'soon':'ok';
-      const dc=dl<=0&&gh===0?'gd-red':dl<=0&&gh>0?'gd-amber':dl<=3?'gd-amber':'gd-cyan';
+      const dc=dl<=0&&gh===0?'gd-red':dl<=0&&gh>0?'gd-amber':dl<=3?'gd-amber':'gd-orange';
       const bc=dl<=0&&gh===0?'badge-red':dl<=0&&gh>0?'badge-amber':dl<=3?'badge-amber':'badge-orange';
       const dt=dl<=0&&gh===0?t('son_ders_geldi'):dl<=0&&gh>0?t('sure_doldu'):dl===1?t('yarin_son_ders'):dl+' '+t('gun_kaldi');
       return `<div class="pay-alert ${cls}" style="margin-bottom:6px;padding:8px 10px;">
