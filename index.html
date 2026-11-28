@@ -15228,6 +15228,7 @@ function adminNotifBaslat(){
 }
 let _NOTIF_N=0,_NOTIF_B=0,_NOTIF_O=0,BILDIRIM_TAB='notlar';
 // ── Hareket bildirimleri (Ödemeler / Öğrenciler): herkese düşer, işlemi yapan hariç; okundu durumu her kullanıcıda ayrı ──
+const BILDIRIM_BASLANGIC=Date.UTC(2026,10,28,13,40); // 28 Kas 2026 16:40 (TR): bundan önceki hareketler bildirimde gösterilmez
 const BILDIRIM_OLAYLAR={odeme:['odeme_eklendi','ozel_odeme_eklendi'],ogrenci:['ogrenci_eklendi','pasif','dondur']};
 function bildirimAnahtar(tab){return 'bgoruldu_'+tab+'_'+String(onayKendiEposta()||'').toLowerCase();}
 function bildirimGoruldu(tab){
@@ -15235,7 +15236,7 @@ function bildirimGoruldu(tab){
 }
 function bildirimGoruldu_isaretle(tab){try{localStorage.setItem(bildirimAnahtar(tab),String(Date.now()));}catch(e){}}
 function bildirimOlaylari(tab){
-  const ben=String(onayKendiEposta()||'').toLowerCase(),lim=Date.now()-14*86400000;
+  const ben=String(onayKendiEposta()||'').toLowerCase(),lim=Math.max(Date.now()-14*86400000,BILDIRIM_BASLANGIC);
   return (S.ogrenciGecmisi||[]).filter(g=>BILDIRIM_OLAYLAR[tab].includes(g.olay)&&(g.olusturma||0)>lim&&String(g.kullanici||'').toLowerCase()!==ben)
     .sort((a,b)=>(b.olusturma||0)-(a.olusturma||0)).slice(0,60);
 }
