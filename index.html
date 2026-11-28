@@ -8293,6 +8293,8 @@ async function saveOzelPaket(){
       if(yEl&&yEl.value!==''&&String(yEl.value)!==String(yEl.dataset.orig)){const v=parseFloat(yEl.value);if(!isNaN(v))yapilan=Math.round(Math.max(0,Math.min(toplam,v))*10)/10;}
       else if(mevcut){await ozelPaketTazele(mevcut);yapilan=mevcut.yapilanSaat||0;} // alan elle değiştirilmediyse güncel değeri koru
       const alanlar={yapilanSaat:yapilan,toplamSaat:toplam,tutar,not:document.getElementById('op-not').value,egitmenIds,aktif:yapilan<toplam};
+      {const dsum=S.ozelSeanslar.filter(x=>x.dusuldu&&Array.isArray(x.dusumler)).reduce((t,x)=>t+x.dusumler.filter(d=>d.paketId===EDIT_OZEL_PAKET).reduce((a,d)=>a+(Number(d.saat)||0),0),0);
+        alanlar.bazSaat=Math.round((yapilan-dsum)*10)/10;} // elle düzeltme: otomatik onarım bunu ezmesin
       if(!(mevcut&&Array.isArray(mevcut.odemeler))){
         // Eski (tek ödemeli) paket: tarih/yöntem burada düzenlenir
         alanlar.tarih=document.getElementById('op-tarih').value;
@@ -8455,7 +8457,9 @@ function ozelIadePlani(seans){
   const katki=Math.max(0,Math.min(seans.sure||1,p.yapilanSaat-digerleri));
   return[{paketId:p.id,saat:Math.round(katki*10)/10}];
 }
+let _ozelKilitSon=0; // iade+silme sürerken otomatik onarım araya girip saati geri eklemesin
 async function ozelIadeUygula(seans){
+  _ozelKilitSon=Date.now()+25000;
   const plan=ozelIadePlani(seans);
   for(const d of plan){
     const p=S.ozelPaketler.find(x=>x.id===d.paketId);
@@ -9114,6 +9118,7 @@ let OT_ISLENEN=new Set();
 function otOtoDusKontrol(){
   if(!yazabilir('ozel'))return; // salt okunur kullanıcıda otomatik düşme yapılmaz (yetkili bir kullanıcının ekranı yapar)
   ozelPaketAktifOnar(); // bayrağı bozuk paket varsa oturum başına bir kez düzelt
+  ozelPaketTutarlilikOnar(); // düşülen dersler pakete eksik işlendiyse otomatik tamamla
   const simdi=Date.now();
   S.ozelSeanslar.forEach(s=>{
     if(s.dusuldu||!s.tarih||!s.saat)return;
@@ -9162,6 +9167,34 @@ function otOtoDusKontrol(){
       OT_ISLENEN.delete(s.id);
     })();
   });
+}
+
+// Kendini onaran tutarlılık: "düşüldü" işaretli derslerin (dusumler kaydı olan) paketlere işlediği saat,
+// paketteki yapilanSaat'ten fazlaysa eksik kalan saat otomatik tamamlanır (yalnızca artırır, asla azaltmaz).
+// Elle yapılan düzeltmeler p.bazSaat ile tutulur, böylece ders toplamıyla çakışmaz.
+let _ozelOnarimSuruyor=false;
+async function ozelPaketTutarlilikOnar(){
+  if(_ozelOnarimSuruyor||Date.now()<_ozelKilitSon||!yazabilir('ozel')||!S.ozelPaketler.length)return;
+  const top={};
+  S.ozelSeanslar.filter(x=>x.dusuldu&&Array.isArray(x.dusumler)).forEach(x=>x.dusumler.forEach(d=>{top[d.paketId]=(top[d.paketId]||0)+(Number(d.saat)||0);}));
+  const adaylar=S.ozelPaketler.filter(p=>top[p.id]&&Math.round(Math.min(Number(p.toplamSaat)||0,top[p.id]+(Number(p.bazSaat)||0))*10)/10-(Number(p.yapilanSaat)||0)>0.01);
+  if(!adaylar.length)return;
+  _ozelOnarimSuruyor=true;
+  try{
+    for(const p of adaylar){
+      await ozelPaketTazele(p);
+      const hedef=Math.round(Math.min(Number(p.toplamSaat)||0,top[p.id]+(Number(p.bazSaat)||0))*10)/10;
+      if(hedef-(Number(p.yapilanSaat)||0)<=0.01)continue;
+      const toplamS=Number(p.toplamSaat)||0;
+      await db.collection('ozelPaketler').doc(p.id).update({yapilanSaat:hedef,aktif:hedef<toplamS});
+      p.yapilanSaat=hedef;p.aktif=hedef<toplamS;
+      const og=S.ogrenciler.find(o=>o.id===p.ogrenciId);
+      showToast((og?og.ad:'Paket')+': paket saati derslerle eşitlendi ('+fmtSaat(hedef)+'/'+fmtSaat(toplamS)+')','success');
+    }
+    _poll('ozelPaketler');
+    if(PAGE==='ozel')renderOzel();
+  }catch(e){}
+  _ozelOnarimSuruyor=false;
 }
 
 // ── RENDER ─────────────────────────────────────────────
