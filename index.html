@@ -1617,6 +1617,8 @@ button[onclick^="iosInstallBanneriKapat"]{border:1.5px solid rgba(13,13,20,.55)!
 /* Paket yenileme: gün sayısı rozeti turuncu */
 .badge-orange{background:#fb923c22;color:#fb923c;border:1.5px solid #fb923cb0!important;}
 :root[data-acik="1"] .badge-orange{background:#ea580c1c;color:#c2410c;border-color:#c2410cb0!important;}
+/* Izgara (grid) içindeki kartlarda boşluğu gap belirler; alt kenar boşluğu eklenmesin (yoksa 4+4=8px olur) */
+:is(.gg-grid,.video-grid,.stats-row,.drawer-hizli)>*{margin-bottom:0!important;}
 </style>
 <script>
 /* iPhone çentik/Dynamic Island algılama: güvenli alan varsa html'ye ios-notch sınıfı eklenir */
