@@ -1559,15 +1559,14 @@ button[onclick^="iosInstallBanneriKapat"]{border:1.5px solid rgba(13,13,20,.55)!
 .ot-hucre.ot-bugun{background:color-mix(in srgb,var(--accent) 11%,transparent);box-shadow:inset 1.5px 0 0 color-mix(in srgb,var(--accent) 70%,transparent),inset -1.5px 0 0 color-mix(in srgb,var(--accent) 70%,transparent);}
 :root[data-acik="1"] .ot-gun-header.ot-bugun{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 30%,#fff),color-mix(in srgb,var(--accent) 12%,#fff));}
 :root[data-acik="1"] .ot-hucre.ot-bugun{background:color-mix(in srgb,var(--accent) 12%,transparent);}
-/* STANDART BOŞLUK: kartlar arası = düğmeler/butonlar arası = 4px (Ödemeler ekranındaki kart aralığı) */
+/* STANDART BOŞLUK: dikey aralıklar (kartlar arası = butonlar arası) = 4px; yan yana olanların yatay boşluğu olduğu gibi kalır */
 :root{--bosluk:4px;}
 .card{margin-bottom:var(--bosluk);}
-.gg-grid{gap:var(--bosluk)!important;}
-.tab-row,.form-actions{gap:var(--bosluk)!important;}
-.drawer-hizli{gap:var(--bosluk)!important;}
+.gg-grid{row-gap:var(--bosluk)!important;}
+.tab-row,.form-actions{row-gap:var(--bosluk)!important;}
+.drawer-hizli{row-gap:var(--bosluk)!important;}
 .drawer-btn{margin-bottom:var(--bosluk);}
-:is(div,section):has(>.btn+.btn),:is(div,section):has(>.btn+select),:is(div,section):has(>select+.btn),:is(div,section):has(>.tab-btn+.tab-btn){gap:var(--bosluk)!important;}
-.btn+.btn:not(.chev-kucuk){margin-top:0;}
+:is(div,section):has(>.btn+.btn),:is(div,section):has(>.btn+select),:is(div,section):has(>select+.btn),:is(div,section):has(>.tab-btn+.tab-btn){row-gap:var(--bosluk)!important;}
 </style>
 <script>
 /* iPhone çentik/Dynamic Island algılama: güvenli alan varsa html'ye ios-notch sınıfı eklenir */
