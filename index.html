@@ -4938,6 +4938,8 @@ let OG_EGITMEN='hepsi', OG_SINIF='hepsi';
 let OG_CINSIYET='hepsi', OG_FILTER='aktif', OG_GRUPLU=true, OG_SIRALAMA='ad', OG_AD_TERS=false, ODEME_TAB='odemeler';
 let OD_AYLAR=[], OD_ONCEKI=new Set(), OD_ESKI_AYLAR=[];
 let ODEME_ACIK=new Set(), GELIR_ACIK=new Set();
+const OZEL_ODEME_OG_ACIK=new Set(); // Ödemeler > Özel Dersler: paket dökümü açık öğrenciler
+function toggleOzelOdemeOg(id){if(OZEL_ODEME_OG_ACIK.has(id))OZEL_ODEME_OG_ACIK.delete(id);else OZEL_ODEME_OG_ACIK.add(id);renderOdemeler();}
 let GIDER_RAPOR_ACIK=new Set();
 let ODEME_ARAMA='';
 let BEK_GRUPLAMA='sure', BEK_ACIK=new Set();
@@ -10120,7 +10122,14 @@ function renderOdemeler(){
       const topOzel=paketler.reduce((s,p)=>s+ozelPaketOdenen(p),0);
       const eksikO=paketler.reduce((s,p)=>s+ozelPaketEksikTutar(p),0);
       const aktif=paketler.find(ozelPaketAktifMi);
-      html+=`<div class="odeme-card"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;"><div style="display:flex;align-items:center;gap:8px;min-width:0;"><div><div style="font-size:13px;font-weight:500;">${og.ad} ${og.soyad||''}</div><div style="font-size:11px;color:var(--text2);">${ozelKalanSaatMetni(paketler)||t('aktif_paket_yok')}</div></div></div><div style="text-align:right;flex-shrink:0;"><span class="badge ${aktif?'badge-cyan':'badge-gray'}">${aktif?t('filter_aktif'):t('bitti')}</span><div style="font-size:11px;color:var(--text2);margin-top:2px;font-weight:600;">${topOzel.toLocaleString(LC())} ₺</div>${eksikO>0?`<div style="font-size:11px;color:var(--accent);font-weight:600;">Kalan ${eksikO.toLocaleString(LC())} ₺</div>`:''}</div></div><div style="display:flex;gap:5px;margin-top:9px;flex-wrap:wrap;"><button class="btn btn-purple btn-sm" style="flex:1;" onclick="openOzelPaketModal('${og.id}')">${t('btn_yeni_paket')}</button><button class="btn btn-sm" style="flex:1;background:#22d3ee1c;color:var(--cyan);border:1px solid #22d3ee40;" onclick="goTo('ozel',null)">${t('derse_git')}</button>${waBtnPopup(og.tel,og.ad+' '+(og.soyad||''),t('ozel_dersler'))}</div></div>`;
+      const ogAcikO=OZEL_ODEME_OG_ACIK.has(og.id);
+      const paketSatirlari=ogAcikO?`<div style="margin-top:9px;display:flex;flex-direction:column;gap:4px;">${paketler.length?paketler.map(p=>{
+        const od=ozelPaketOdenen(p),ek=ozelPaketEksikTutar(p),tp=Number(p.tutar)||0;
+        return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:var(--radius-sm);background:var(--surface2);border:1px solid var(--border);border-left:3px solid ${ek>0?'var(--accent)':'var(--green)'};">
+          <div style="min-width:0;"><div style="font-size:12px;font-weight:600;">${fmtSaat(Number(p.toplamSaat)||0)} ${t('saatlik_paket')}</div><div style="font-size:11px;color:var(--text3);">${formatDate(p.tarih)}</div></div>
+          <div style="text-align:right;flex-shrink:0;"><div style="font-size:12px;font-weight:600;">${od.toLocaleString(LC())} / ${tp.toLocaleString(LC())} ₺</div>${ek>0?`<div style="font-size:11px;color:var(--accent);font-weight:600;">Kalan ${ek.toLocaleString(LC())} ₺</div>`:`<div style="font-size:11px;color:var(--green);">${t('odendi')}</div>`}</div>
+        </div>`;}).join(''):`<div style="font-size:12px;color:var(--text3);">${t('henuz_paket_yok')}</div>`}</div>`:'';
+      html+=`<div class="odeme-card" style="cursor:pointer;" onclick="toggleOzelOdemeOg('${og.id}')"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;"><div style="display:flex;align-items:center;gap:8px;min-width:0;"><div><div style="font-size:13px;font-weight:500;">${og.ad} ${og.soyad||''}</div><div style="font-size:11px;color:var(--text2);">${ozelKalanSaatMetni(paketler)||t('aktif_paket_yok')}</div></div></div><div style="text-align:right;flex-shrink:0;"><span class="badge ${aktif?'badge-cyan':'badge-gray'}">${aktif?t('filter_aktif'):t('bitti')}</span><div style="font-size:11px;color:var(--text2);margin-top:2px;font-weight:600;">${topOzel.toLocaleString(LC())} ₺</div>${eksikO>0?`<div style="font-size:11px;color:var(--accent);font-weight:600;">Kalan ${eksikO.toLocaleString(LC())} ₺</div>`:''}</div></div>${paketSatirlari}<div style="display:flex;gap:5px;margin-top:9px;flex-wrap:wrap;" onclick="event.stopPropagation()"><button class="btn btn-purple btn-sm" style="flex:1;" onclick="openOzelPaketModal('${og.id}')">${t('btn_yeni_paket')}</button><button class="btn btn-sm" style="flex:1;background:#22d3ee1c;color:var(--cyan);border:1px solid #22d3ee40;" onclick="goTo('ozel',null)">${t('derse_git')}</button>${waBtnPopup(og.tel,og.ad+' '+(og.soyad||''),t('ozel_dersler'))}</div></div>`;
     });
     html+=`</div></div>`;
   }
