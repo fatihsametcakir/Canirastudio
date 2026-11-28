@@ -8648,8 +8648,8 @@ async function ozelSaatDenetimi(){
     if(Array.isArray(x.dusumler))x.dusumler.forEach(d=>{dusulen[d.paketId]=(dusulen[d.paketId]||0)+(Number(d.saat)||0);});
     else if(x.paketId)dusulen[x.paketId]=(dusulen[x.paketId]||0)+(Number(x.sure)||1);
   });
-  const farkli=S.ozelPaketler.filter(p=>{const b=dusulen[p.id]||0;return b>0&&(Number(p.yapilanSaat)||0)-b>0.01;});
-  if(!farkli.length){alert('Fazla düşülmüş paket bulunmadı. Tüm paketlerde kayıtlı saat, düşülen derslerle uyumlu (veya eksik).');return;}
+  const farkli=S.ozelPaketler.filter(p=>{const b=dusulen[p.id]||0;return b>0&&Math.abs((Number(p.yapilanSaat)||0)-b)>0.01; // hem fazla hem eksik düşülmüş});
+  if(!farkli.length){alert('Tüm paketlerde kayıtlı saat, düşülen derslerle uyumlu.');return;}
   let duzelen=0;
   for(const p of farkli){
     const og=S.ogrenciler.find(o=>o.id===p.ogrenciId);
