@@ -15737,7 +15737,7 @@ function sonOdemelerFiltre(tip){
   let liste=S.odemeler.filter(o=>o.olusturma).map(o=>({...o,_ts:o.olusturma,_saatli:true,_tarih:o.tarih||''}));
   S.ozelPaketler.forEach(p=>ozelPaketOdemeleri(p).forEach(o=>{const z=_ozelZaman(o,p);if(!z.ts)return;liste.push({id:o.id,tutar:o.tutar,yontem:o.yontem,ogrenciId:p.ogrenciId,_ozel:true,_paket:p,_ts:z.ts,_saatli:z.saatli,_tarih:o.tarih||p.tarih||''});}));
   if(limit)liste=liste.filter(o=>(simdi-o._ts)<=limit);
-  liste.sort((a,b)=>b._ts-a._ts);
+  liste.sort((a,b)=>(b._tarih||'').localeCompare(a._tarih||'')||b._ts-a._ts); // ödeme tarihine göre yeni → eski, aynı günde girilme sırasına göre
   const aramaKucuk=SO_ARAMA.trim().toLocaleLowerCase('tr');
   if(aramaKucuk){
     liste=liste.filter(od=>{
