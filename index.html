@@ -9890,7 +9890,7 @@ function renderSinifDetay(siId){
     const dc=sinifKapali?'gd-cyan':donduruldu?'gd-amber':hicOdemeYok?'gd-red':!odendi?'gd-red':dl<=0&&gh===0?'gd-red':dl<=0&&gh>0?'gd-amber':dl<=3?'gd-amber':dl<=7?'gd-cyan':'gd-green';
     const bc=sinifKapali?'badge-gray':donduruldu?'badge-amber':hicOdemeYok?'badge-red':!odendi?'badge-red':dl<=0&&gh===0?'badge-red':dl<=0&&gh>0?'badge-amber':dl<=3?'badge-amber':dl<=7?'badge-cyan':'badge-green';
     const badgeText=donduruldu?'⏸':hicOdemeYok?t('odeme_bekleniyor'):gh+' '+t('ders')+manuelHakEtiketi(h);
-    return `<div class="cs-item" style="${donduruldu?'opacity:.65;':''}">
+    return `<div class="cs-item" onclick="openKayitIslem('${si.id}','${k.id}')" style="cursor:pointer;${donduruldu?'opacity:.65;':''}">
       <div style="flex:1;min-width:0;">
         <div style="font-size:13px;font-weight:500;">${donduruldu?'🧊 ':''}${og.ad} ${og.soyad||''}</div>
         <div style="font-size:11px;color:var(--text3);">${donduruldu?t('donduruldu'):k.tip==='paket'?t('paket'):t('tek')} · ${hicOdemeYok?t('henuz_odeme_yok'):formatDate(gb)}</div>
@@ -9898,7 +9898,7 @@ function renderSinifDetay(siId){
       <div style="display:flex;align-items:center;gap:5px;">
         <div class="glow-dot ${dc}"></div>
         <span class="badge ${bc}" style="font-size:${hicOdemeYok?'10':'11'}px;">${badgeText}</span>
-        <button class="btn btn-ghost btn-sm" onclick="openKayitIslem('${si.id}','${k.id}')">⋯</button>
+        <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();openKayitIslem('${si.id}','${k.id}')">⋯</button>
       </div>
     </div>`;
   }).join(''):'<div style="font-size:13px;color:var(--text3);padding:14px 0;text-align:center;">'+t('empty_ogrenci')+'</div>';
