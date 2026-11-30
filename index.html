@@ -15768,7 +15768,7 @@ function sonOdemelerFiltre(tip){
         <span style="color:var(--green);font-size:15px;font-weight:700;">${(od.tutar||0).toLocaleString(LC())} ₺</span>
       </div>
       <div style="font-size:12px;color:var(--text3);">${odAlt}</div>
-      <div style="font-size:11px;color:var(--text3);margin-top:2px;">${tarihFmt} · ${od.yontem||'—'}</div>
+      <div style="font-size:11px;color:var(--text3);margin-top:2px;">${tarihFmt} · ${od.yontem||'—'}${od._tarih&&od._tarih>bugunTarih()?' <span class="badge badge-amber" style="font-size:10px;margin-left:4px;">⏳ İleri tarihli</span>':''}</div>
     </div>`;
   }).join('');
 }
