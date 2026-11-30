@@ -8214,7 +8214,7 @@ async function saveOdemeDevam(siId,ogId,tutar){
       result=await db.collection('odemeler').add(data);
       S.odemeler.push({...data,id:result.id});
       const _si=S.siniflar.find(x=>x.id===siId);
-      ogrenciOlayEkle(ogId,siId,_si?_si.ad:null,'odeme_eklendi',null,null,{ozet:onayOdemeOzet(data)});
+      ogrenciOlayEkle(ogId,siId,_si?_si.ad:null,'odeme_eklendi',null,null,{ozet:onayOdemeOzet(data),odemeTarih:data.tarih||null});
     }
     closeModal('m-odeme');renderAll();showToast('Ödeme kaydedildi ✓','success');_poll('odemeler');
   }catch(e){showToast('Kayıt başarısız: '+e.message,'error');}
@@ -8348,6 +8348,8 @@ async function saveOzelPaket(){
       if(odenen>tutar){alert('Alınan ödeme paket tutarından büyük olamaz.');btn.disabled=false;setSyncing(false);return;}
       const ilkTarih=document.getElementById('op-tarih').value,ilkYontem=document.getElementById('op-yontem').value;
       await db.collection('ozelPaketler').add({ogrenciId:CUR_OZEL_OG,toplamSaat:toplam,yapilanSaat:0,tutar,odemeler:[{id:ooYeniId(),tarih:ilkTarih,tutar:odenen,yontem:ilkYontem}],tarih:ilkTarih,yontem:ilkYontem,not:document.getElementById('op-not').value,egitmenIds,olusturma:Date.now(),aktif:true});
+      // Yeni pakette alınan ilk ödeme de bildirim/geçmişte görünsün
+      if((Number(odenen)||0)>0)ogrenciOlayEkle(CUR_OZEL_OG,null,null,'ozel_odeme_eklendi',null,null,{ozet:(Number(odenen)||0).toLocaleString('tr-TR')+' ₺ · '+formatDate(ilkTarih)+' · '+ilkYontem,odemeTarih:ilkTarih});
     }
     closeModal('m-ozel-paket');_poll('ozelPaketler');
     if(EDIT_OZEL_PAKET)setTimeout(()=>openOzelSaatModal(EDIT_OZEL_PAKET),300);
@@ -8675,7 +8677,7 @@ async function ooKaydet(){
     return;
   }
   await ooYaz(p,liste);
-  if(p.ogrenciId)ogrenciOlayEkle(p.ogrenciId,null,null,'ozel_odeme_eklendi',null,null,{ozet:(Number(tutar)||0).toLocaleString('tr-TR')+' ₺ · '+formatDate(tarih)+' · '+yontem});
+  if(p.ogrenciId)ogrenciOlayEkle(p.ogrenciId,null,null,'ozel_odeme_eklendi',null,null,{ozet:(Number(tutar)||0).toLocaleString('tr-TR')+' ₺ · '+formatDate(tarih)+' · '+yontem,odemeTarih:tarih});
 }
 ONAY_ISLEM.ozel_odeme_duzenle=ONAY_ISLEM.ozel_odeme;ONAY_ISLEM.ozel_odeme_sil=ONAY_ISLEM.ozel_odeme;
 function ooSil(id){
@@ -15402,7 +15404,7 @@ function bildirimHareketHtml(tab){
     const b=bilgi[g.olay]||['•',g.olay,'var(--text3)'],yeni=(g.olusturma||0)>g0;
     const kim=g.kullanici?String(g.kullanici).split('@')[0]:'';
     const zaman=g.olusturma?new Date(g.olusturma).toLocaleString(LC(),{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
-    return `<div class="portal-not-item" style="${yeni?'border-color:'+b[2]+';':''}"><div style="display:flex;align-items:center;gap:8px;"><span style="font-size:16px;">${b[0]}</span><div style="flex:1;min-width:0;"><div style="font-size:13px;font-weight:600;">${waHtmlEsc(ad)}</div><div style="font-size:12px;color:${b[2]};">${b[1]}${g.sinifAdi?' · '+waHtmlEsc(g.sinifAdi):''}${g.ozet&&g.olay.indexOf('odeme')>=0?' · '+waHtmlEsc(g.ozet):''}</div></div>${yeni?'<span class="badge badge-purple" style="font-size:10px;">'+t('yeni')+'</span>':''}</div><div style="font-size:11px;color:var(--text3);margin-top:4px;">${zaman}${kim?' · '+waHtmlEsc(kim):''}</div></div>`;
+    return `<div class="portal-not-item" style="${yeni?'border-color:'+b[2]+';':''}"><div style="display:flex;align-items:center;gap:8px;"><span style="font-size:16px;">${b[0]}</span><div style="flex:1;min-width:0;"><div style="font-size:13px;font-weight:600;">${waHtmlEsc(ad)}</div><div style="font-size:12px;color:${b[2]};">${b[1]}${g.sinifAdi?' · '+waHtmlEsc(g.sinifAdi):''}${g.ozet&&g.olay.indexOf('odeme')>=0?' · '+waHtmlEsc(g.ozet):''}${g.odemeTarih&&g.odemeTarih>bugunTarih()?' <span class="badge badge-amber" style="font-size:10px;">⏳ İleri tarihli</span>':''}</div></div>${yeni?'<span class="badge badge-purple" style="font-size:10px;">'+t('yeni')+'</span>':''}</div><div style="font-size:11px;color:var(--text3);margin-top:4px;">${zaman}${kim?' · '+waHtmlEsc(kim):''}</div></div>`;
   }).join('');
 }
 function notifBadgeGuncelle(){
