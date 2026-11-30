@@ -1660,6 +1660,9 @@ select#sube-sel,select#std-sube-sel{border-radius:99px!important;padding:11px 30
 /* Menü altındaki Çıkış Yap: dolu kırmızı */
 .cikis-btn.cikis-kirmizi{background:linear-gradient(135deg,#ff3b3b,#d90f1e)!important;color:#fff!important;border:1.5px solid #d9ac52a6!important;box-shadow:inset 0 0 0 1px #ffffff22,0 4px 14px -4px #ff3b3b90!important;}
 
+/* Gelir/Gider kartları: zemin ve çerçeve soldaki renkle (diğer ekranlardaki gruplu kartlar gibi) */
+:root:not([data-acik="1"]) .gg-card{background:linear-gradient(135deg,color-mix(in srgb,var(--gg-c) 22%,var(--surface)),color-mix(in srgb,var(--gg-c) 6%,var(--surface)) 82%)!important;border-top-color:color-mix(in srgb,var(--gg-c) 55%,var(--border2))!important;border-right-color:color-mix(in srgb,var(--gg-c) 55%,var(--border2))!important;border-bottom-color:color-mix(in srgb,var(--gg-c) 55%,var(--border2))!important;}
+
 </style>
 <script>
 /* iPhone çentik/Dynamic Island algılama: güvenli alan varsa html'ye ios-notch sınıfı eklenir */
