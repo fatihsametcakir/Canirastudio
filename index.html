@@ -15734,7 +15734,7 @@ function sonOdemelerFiltre(tip){
     const m=/^od([0-9a-z]{8})/.exec(o.id||'');if(m){const v=parseInt(m[1],36);if(v>1e12&&v<4e12)return{ts:v,saatli:true};}
     const t0=new Date((o.tarih||p.tarih||'')+'T12:00:00').getTime();return{ts:isNaN(t0)?0:t0,saatli:false};
   };
-  let liste=S.odemeler.filter(o=>o.olusturma).map(o=>({...o,_ts:o.olusturma}));
+  let liste=S.odemeler.filter(o=>o.olusturma).map(o=>({...o,_ts:o.olusturma,_saatli:true,_tarih:o.tarih||''}));
   S.ozelPaketler.forEach(p=>ozelPaketOdemeleri(p).forEach(o=>{const z=_ozelZaman(o,p);if(!z.ts)return;liste.push({id:o.id,tutar:o.tutar,yontem:o.yontem,ogrenciId:p.ogrenciId,_ozel:true,_paket:p,_ts:z.ts,_saatli:z.saatli,_tarih:o.tarih||p.tarih||''});}));
   if(limit)liste=liste.filter(o=>(simdi-o._ts)<=limit);
   liste.sort((a,b)=>b._ts-a._ts);
@@ -15750,9 +15750,9 @@ function sonOdemelerFiltre(tip){
   el.innerHTML=liste.map(od=>{
     const og=S.ogrenciler.find(o=>o.id===od.ogrenciId);
     const si=S.siniflar.find(s=>s.id===od.sinifId);
-    // Özel ders ödemesinde görünen tarih, ödemenin girilen "Ödeme Tarihi"dir (ödeme ekranıyla aynı); saat, girildiği güne denk geliyorsa eklenir
+    // Görünen tarih (grup ve özel ders), ödemenin girilen "Ödeme Tarihi"dir (ödeme ekranıyla aynı); saat, girildiği güne denk geliyorsa eklenir
     let tarihFmt;
-    if(od._ozel&&od._tarih){
+    if(od._tarih){
       const gun=new Date(od._tarih+'T12:00:00');
       const ayniGun=od._saatli&&new Date(od._ts).toDateString()===gun.toDateString();
       tarihFmt=ayniGun?new Date(od._ts).toLocaleDateString(LC(),{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):gun.toLocaleDateString(LC(),{day:'numeric',month:'short'});
