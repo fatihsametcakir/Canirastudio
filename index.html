@@ -10068,7 +10068,8 @@ function renderOdemeler(){
   S.siniflar.map((si,i)=>({si,i})).sort((a,b)=>((a.si.durum||'aktif')==='pasif')-((b.si.durum||'aktif')==='pasif')).forEach(({si,i:siIdx})=>{
     const kapali=(si.durum||'aktif')==='pasif';
     const grupRenk=RENK_BAR[siIdx%RENK_BAR.length];
-    const kayitlar=(si.kayitlar||[]).filter(k=>{const og=S.ogrenciler.find(o=>o.id===k.ogrenciId);return og&&(og.durum||'aktif')==='aktif'&&aramaEslesir(og.ad,og.soyad);});
+    // Kapalı sınıflarda pasif/ayrılmış öğrenciler de listelenir (sınıf geçmişi görünsün); açık sınıflarda sadece aktifler
+    const kayitlar=(si.kayitlar||[]).filter(k=>{const og=S.ogrenciler.find(o=>o.id===k.ogrenciId);return og&&(kapali||(og.durum||'aktif')==='aktif')&&aramaEslesir(og.ad,og.soyad);});
     if(!kayitlar.length)return;
     if(kapali&&!kapaliBaslikYazildi){kapaliBaslikYazildi=true;html+=`<div class="sec-title" style="margin:18px 0 8px;">🔒 ${t('pasif_siniflar')}</div>`;}
     // Bekleyen: dondurulmamış ve bu ay ödemesi olmayan (kapalı sınıfta kimse beklenmez)
