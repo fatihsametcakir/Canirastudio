@@ -10237,8 +10237,8 @@ function renderGelir(){
           <div class="gelir-adet">${v.adet} ${t('odeme')}</div>
         </div>
         <div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;">
-          <div style="font-size:13px;font-weight:600;color:var(--cyan);">${t('brut')}: ${v.toplam.toLocaleString(LC())} ₺</div>
-          <div style="font-size:12px;color:${ayNet<0?'var(--accent)':'var(--green)'};${ayNet<0?'font-weight:700;':''}">${t('lbl_net')}: ${ayNet.toLocaleString(LC())} ₺</div>
+          <div style="font-size:16px;font-weight:600;color:var(--cyan);">${t('brut')}: ${v.toplam.toLocaleString(LC())} ₺</div>
+          <div style="font-size:16px;color:${ayNet<0?'var(--accent)':'var(--green)'};${ayNet<0?'font-weight:700;':'font-weight:600;'}">${t('lbl_net')}: ${ayNet.toLocaleString(LC())} ₺</div>
           <span class="chev-btn" style="--kart-renk:${ayRenk};${acik?'transform:rotate(90deg)':''}">›</span>
         </div>
       </div>
