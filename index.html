@@ -1666,6 +1666,10 @@ select#sube-sel,select#std-sube-sel{border-radius:99px!important;padding:11px 30
 /* Açık tema: Aylık Gelir satırlarının sol renk çizgisi altına dönmesin, sınıf/ay rengini korusun */
 :root[data-acik="1"] .gelir-row.odeme-sinif-grup{border-left-color:var(--grup-renk)!important;}
 
+/* Tutma Oranı: sınıf kartlarının zemini/çerçevesi soldaki sınıf rengine göre (koyu + açık tema) */
+:root:not([data-acik="1"]) .reten-kart[style*="--kart-renk"]:not(.reten-kapali){background:linear-gradient(135deg,color-mix(in srgb,var(--kart-renk) 22%,var(--surface)),color-mix(in srgb,var(--kart-renk) 6%,var(--surface)) 82%)!important;border-top-color:color-mix(in srgb,var(--kart-renk) 55%,var(--border2));border-right-color:color-mix(in srgb,var(--kart-renk) 55%,var(--border2));border-bottom-color:color-mix(in srgb,var(--kart-renk) 55%,var(--border2));}
+:root[data-acik="1"] .reten-kart[style*="--kart-renk"]:not(.reten-kapali){background:linear-gradient(135deg,color-mix(in srgb,var(--kart-renk) 34%,var(--surface)),color-mix(in srgb,var(--kart-renk) 10%,var(--surface)) 85%)!important;border-top-color:color-mix(in srgb,var(--kart-renk) 70%,#9a6f1c);border-right-color:color-mix(in srgb,var(--kart-renk) 70%,#9a6f1c);border-bottom-color:color-mix(in srgb,var(--kart-renk) 70%,#9a6f1c);}
+
 </style>
 <script>
 /* iPhone çentik/Dynamic Island algılama: güvenli alan varsa html'ye ios-notch sınıfı eklenir */
