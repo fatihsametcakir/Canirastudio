@@ -1654,6 +1654,9 @@ button[onclick^="iosInstallBanneriKapat"]{border:1.5px solid rgba(13,13,20,.55)!
 /* Stüdyo (şube) seçici: hamburger menüdeki düğmeler gibi hap şeklinde */
 select#sube-sel,select#std-sube-sel{border-radius:99px!important;padding:11px 30px 11px 16px!important;background-position:right 14px center!important;}
 
+/* Gelir/Gider > Sınıf Detayları: kart zemini ve çerçevesi soldaki sınıf rengiyle (diğer ekranlardaki gruplu kartlar gibi) */
+#pg-sinif-detaylari .egitmen-pay-kart[style*="--grup-renk"]{--gr:var(--grup-renk);background:linear-gradient(135deg,color-mix(in srgb,var(--gr) 16%,var(--surface)),color-mix(in srgb,var(--gr) 4%,var(--surface)) 80%)!important;border-top:1px solid color-mix(in srgb,var(--gr) 50%,var(--border2))!important;border-right:1px solid color-mix(in srgb,var(--gr) 50%,var(--border2))!important;border-bottom:1px solid color-mix(in srgb,var(--gr) 50%,var(--border2))!important;}
+
 </style>
 <script>
 /* iPhone çentik/Dynamic Island algılama: güvenli alan varsa html'ye ios-notch sınıfı eklenir */
