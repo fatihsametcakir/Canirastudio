@@ -10236,11 +10236,11 @@ function renderGelir(){
           <div class="gelir-ay">${ayLabel(key)}</div>
           <div class="gelir-adet">${v.adet} ${t('odeme')}</div>
         </div>
-        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;">
+        <div style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:0 6px;">
           <div style="font-size:16px;font-weight:600;color:var(--cyan);">${t('brut')}: ${v.toplam.toLocaleString(LC())} ₺</div>
           <div style="font-size:16px;color:${ayNet<0?'var(--accent)':'var(--green)'};${ayNet<0?'font-weight:700;':'font-weight:600;'}">${t('lbl_net')}: ${ayNet.toLocaleString(LC())} ₺</div>
-          <span class="chev-btn" style="--kart-renk:${ayRenk};${acik?'transform:rotate(90deg)':''}">›</span>
         </div>
+        <span class="chev-btn" style="--kart-renk:${ayRenk};flex:none;${acik?'transform:rotate(90deg)':''}">›</span>
       </div>
       <div class="gelir-detay${acik?' open':''}" id="gelir-detay-${key}">
         ${Object.entries(gruplar).map(([siAd,siToplam])=>{
