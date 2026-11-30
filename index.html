@@ -8574,6 +8574,7 @@ function ooCiz(){
   const toplam=Number(p.tutar)||0,odenen=ozelPaketOdenen(p),eksik=Math.max(0,toplam-odenen);
   const yuzde=toplam>0?Math.min(100,Math.round(odenen/toplam*100)):100;
   document.getElementById('m-ozel-odeme-title').textContent='💰 '+(og?((og.ad||'')+' '+(og.soyad||'')).trim():'')+' · '+fmtSaat(p.toplamSaat)+' saatlik paket';
+  baslikSigdir(document.getElementById('m-ozel-odeme-title'));
   document.getElementById('oo-ozet').innerHTML=`<div style="display:flex;gap:8px;">
       <div style="flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:9px 11px;"><div style="font-size:10px;color:var(--text3);text-transform:uppercase;">Paket</div><div style="font-weight:600;">${tl(toplam)}</div></div>
       <div style="flex:1;background:var(--greenbg);border:1px solid #34d39940;border-radius:var(--radius-sm);padding:9px 11px;"><div style="font-size:10px;color:var(--text3);text-transform:uppercase;">Ödenen</div><div style="font-weight:600;color:var(--green);">${tl(odenen)}</div></div>
@@ -9930,9 +9931,22 @@ function ozelOdemeAl(ogId){
   ozelPaketleriAc(ogId); // hangi pakete ödeme alınacağı seçilsin
 }
 // Ödemeler > Özel Dersler > Paketler: öğrencinin paketlerini pop-up'ta gösterir (ekran değiştirmez)
+// Başlık tek satırda kalsın: sığmıyorsa puntoyu küçült (alt satıra atma)
+function baslikSigdir(el){
+  if(!el)return;
+  el.style.whiteSpace='nowrap';el.style.overflow='hidden';el.style.fontSize='';
+  const uygula=()=>{
+    el.style.fontSize='';
+    let fs=parseFloat(getComputedStyle(el).fontSize)||21;
+    let g=0;
+    while(el.scrollWidth>el.clientWidth+1&&fs>10&&g++<40){fs-=0.5;el.style.fontSize=fs+'px';}
+  };
+  requestAnimationFrame(()=>requestAnimationFrame(uygula));setTimeout(uygula,150);setTimeout(uygula,450); // pencere açılırken genişlik 0 olabilir, birkaç kez dene
+}
 function ozelPaketleriAc(ogId){
   const og=S.ogrenciler.find(o=>o.id===ogId);
   document.getElementById('m-odeme-detay-title').textContent=(og?(og.ad+' '+(og.soyad||'')).trim():'')+' · '+t('ozel_dersler');
+  baslikSigdir(document.getElementById('m-odeme-detay-title'));
   const el=document.getElementById('m-odeme-detay-content');
   const sira=p=>ozelPaketKalan(p)<=0.0001?2:((Number(p.yapilanSaat)||0)>0?0:1);
   const liste=S.ozelPaketler.filter(p=>p.ogrenciId===ogId).sort((a,b)=>sira(a)-sira(b)||(b.olusturma||0)-(a.olusturma||0));
