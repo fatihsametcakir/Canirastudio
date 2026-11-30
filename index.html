@@ -10232,15 +10232,17 @@ function renderGelir(){
     const gruplar=v.gruplar||{};
     html+=`<div class="gelir-row odeme-sinif-grup" style="--grup-renk:${ayRenk};">
       <div class="gelir-row-header" onclick="toggleGelirAy('${key}')">
-        <div>
-          <div class="gelir-ay">${ayLabel(key)}</div>
-          <div class="gelir-adet">${v.adet} ${t('odeme')}</div>
+        <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;">
+          <div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;">
+            <span class="gelir-ay">${ayLabel(key)}</span>
+            <span class="gelir-adet">${v.adet} ${t('odeme')}</span>
+          </div>
+          <div style="display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;">
+            <span style="font-size:16px;font-weight:600;color:var(--cyan);">${t('brut')}: ${v.toplam.toLocaleString(LC())} ₺</span>
+            <span style="font-size:16px;color:${ayNet<0?'var(--accent)':'var(--green)'};${ayNet<0?'font-weight:700;':'font-weight:600;'}">${t('lbl_net')}: ${ayNet.toLocaleString(LC())} ₺</span>
+          </div>
         </div>
-        <div style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:0 6px;">
-          <div style="font-size:16px;font-weight:600;color:var(--cyan);">${t('brut')}: ${v.toplam.toLocaleString(LC())} ₺</div>
-          <div style="font-size:16px;color:${ayNet<0?'var(--accent)':'var(--green)'};${ayNet<0?'font-weight:700;':'font-weight:600;'}">${t('lbl_net')}: ${ayNet.toLocaleString(LC())} ₺</div>
-        </div>
-        <span class="chev-btn" style="--kart-renk:${ayRenk};flex:none;${acik?'transform:rotate(90deg)':''}">›</span>
+        <span class="chev-btn" style="--kart-renk:${ayRenk};flex:none;margin-left:8px;${acik?'transform:rotate(90deg)':''}">›</span>
       </div>
       <div class="gelir-detay${acik?' open':''}" id="gelir-detay-${key}">
         ${Object.entries(gruplar).map(([siAd,siToplam])=>{
