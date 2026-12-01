@@ -8895,6 +8895,7 @@ function otBugunuGoster(){
 // Özel ders takvimi blok rengi: kadın pembe, erkek mavi, asistan turuncu (eğitmen rengi sol şeritte gösterilir)
 function otCinsiyetRenk(og){
   if(!og)return '#5c5a78';
+  if(og._egitmen)return '#a78bfa';
   if(og.asistan)return '#fb923c';
   if(og.cinsiyet==='e')return '#60a5fa';
   if(og.cinsiyet==='k')return '#f472b6';
@@ -8958,7 +8959,7 @@ function renderOzelTakvim(){
   {const ss=document.getElementById('ot-studyo-sel');
    if(ss){if(OT_STUDYO!=='hepsi'&&!studyoListe().some(x=>String(x.id)===String(OT_STUDYO)))OT_STUDYO='hepsi';ss.innerHTML=studyoSecenekleri('<option value="hepsi">'+(LANG==='en'?(innerWidth<420?'Studios':'All studios'):LANG==='ru'?(innerWidth<420?'Студии':'Все студии'):(innerWidth<420?'Stüdyolar':'Tüm stüdyolar'))+'</option>');ss.value=String(OT_STUDYO);}}
   // Renk boncukları: blok rengi cinsiyeti/asistanı gösterir
-  legendEl.innerHTML=[['#f472b6',t('ot_kadin')],['#60a5fa',t('ot_erkek')],['#fb923c',t('ot_asistan')]].map(x=>'<span class="ot-legend-item"><span class="ot-legend-dot" style="background:'+x[0]+';color:'+x[0]+';"></span>'+x[1]+'</span>').join('');
+  legendEl.innerHTML=[['#f472b6',t('ot_kadin')],['#60a5fa',t('ot_erkek')],['#fb923c',t('ot_asistan')],['#a78bfa',t('egitmen')+' ★']].map(x=>'<span class="ot-legend-item"><span class="ot-legend-dot" style="background:'+x[0]+';color:'+x[0]+';"></span>'+x[1]+'</span>').join('');
 
   // Başlık satırı
   let html=`<div class="ot-kose">${t('x_saat')}</div>`;
