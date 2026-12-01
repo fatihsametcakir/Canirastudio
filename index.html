@@ -8935,6 +8935,14 @@ function otSlotIndex(saatStr){
   if(isNaN(h))return null;
   return Math.round(((h*60+m)-(OT_BASLANGIC*60))/30);
 }
+// Uzun isim dar blokta stüdyo rozetinin altına taşmasın: puntoyu küçült, rozetin altından başlat
+function otAdStil(ad,kolon){
+  const k=Math.max(1,kolon||1),enUzunKelime=Math.max(0,...(ad||'').split(/\s+/).map(x=>x.length));
+  const u=Math.max((ad||'').length*k,enUzunKelime*k*1.6);
+  if(u<=9)return '';
+  const f=u>30?6.5:u>22?7.5:8.5;
+  return ` style="font-size:${f}px;padding-top:12px;line-height:1.1;"`;
+}
 function otSureSlot(sure){return Math.max(1,Math.round((sure||1)/0.5));}
 function saatFromSlot(slotIdx){
   const dk=OT_BASLANGIC*60+slotIdx*30;
@@ -9025,7 +9033,7 @@ function renderOzelTakvim(){
         ontouchstart="otLpBaslat('${tarih}','${s.saat}')" ontouchend="otLpBitir()" ontouchmove="otLpBitir()"
         onclick="event.stopPropagation();if(!OT_LP_TETIKLENDI)otSeansDetay('${s.id}')"
         title="${etiket} — uzun basarak bu saate yeni ders ekleyebilirsiniz">
-        <span class="ot-block-studyo" style="background:${studyoRenk(s.studyo||1)};color:#0d0d14;box-shadow:0 0 0 1px #0d0d14;">${studyoKisa(s.studyo||1)}</span><span class="ot-block-adsoyad">${adSoyad}</span>
+        <span class="ot-block-studyo" style="background:${studyoRenk(s.studyo||1)};color:#0d0d14;box-shadow:0 0 0 1px #0d0d14;">${studyoKisa(s.studyo||1)}</span><span class="ot-block-adsoyad"${otAdStil(adSoyad,toplamKolon)}>${adSoyad}</span>
       </div>`;
     });
     // Dolu saatlere de yeni ders ekleyebilmek için, boş bırakılan kenar şeride
