@@ -3428,6 +3428,8 @@ async function ozStdKaydet(){
   confirm_(t('onay_baslik'),t('onay_gonderilecek'),()=>onayIste('ozel_studyo_ayar','ozel',t('onay_i_ozel_studyo_ayar'),[],farklar,{liste}));
 }
 function studyoAd(id){const x=studyoListe().find(y=>String(y.id)===String(id));return x?x.ad:'Stüdyo '+id;}
+const STUDYO_RENKLER=['#34d399','#facc15','#22d3ee','#f87171','#a3e635','#2dd4bf','#e879f9','#fde68a']; // takvimdeki cinsiyet/asistan/eğitmen renkleriyle (pembe, mavi, turuncu, mor) karışmasın
+function studyoRenk(id){const i=studyoListe().findIndex(y=>String(y.id)===String(id));return STUDYO_RENKLER[(i<0?0:i)%STUDYO_RENKLER.length];}
 function studyoKisa(id){const ad=studyoAd(id);const m=/^Stüdyo\s*(\d+)$/i.exec(ad);return m?'S'+m[1]:ad.replace(/\s+/g,'').slice(0,3);}
 function studyoSecenekleri(ilkHepsi){
   return (ilkHepsi||'')+studyoListe().map(x=>'<option value="'+x.id+'">'+String(x.ad).replace(/</g,'&lt;')+'</option>').join('');
@@ -9023,7 +9025,7 @@ function renderOzelTakvim(){
         ontouchstart="otLpBaslat('${tarih}','${s.saat}')" ontouchend="otLpBitir()" ontouchmove="otLpBitir()"
         onclick="event.stopPropagation();if(!OT_LP_TETIKLENDI)otSeansDetay('${s.id}')"
         title="${etiket} — uzun basarak bu saate yeni ders ekleyebilirsiniz">
-        <span class="ot-block-studyo">${studyoKisa(s.studyo||1)}</span><span class="ot-block-adsoyad">${adSoyad}</span>
+        <span class="ot-block-studyo" style="background:${studyoRenk(s.studyo||1)};color:#0d0d14;box-shadow:0 0 0 1px #0d0d14;">${studyoKisa(s.studyo||1)}</span><span class="ot-block-adsoyad">${adSoyad}</span>
       </div>`;
     });
     // Dolu saatlere de yeni ders ekleyebilmek için, boş bırakılan kenar şeride
