@@ -1779,6 +1779,10 @@ select#sube-sel,select#std-sube-sel{border-radius:99px!important;padding:11px 30
 /* İşaret renkleri (Gider Raporu): artı yeşil, eksi kırmızı, sıfır mavi */
 :root{--sr-pos:#34d399;--sr-neg:#ff6b6b;--sr-zero:#60a5fa;}
 :root[data-acik="1"]{--sr-pos:#0b7a4b;--sr-neg:#c1121f;--sr-zero:#1d4ed8;}
+/* Aylık Gelir kartları: tarih satırı 4px yukarı, altında ince altın çizgi (kart boyu aynı kalır) */
+.gelir-row.odeme-sinif-grup .gelir-row-header{padding-top:8px;}
+.gelir-tarih-satir{border-bottom:1px solid #d9ac52a6;padding-bottom:3px;}
+:root[data-acik="1"] .gelir-tarih-satir{border-bottom-color:#9a6f1ca0;}
 </style>
 <script>
 /* iPhone çentik/Dynamic Island algılama: güvenli alan varsa html'ye ios-notch sınıfı eklenir */
@@ -10520,7 +10524,7 @@ function renderGelir(){
     html+=`<div class="gelir-row odeme-sinif-grup" style="--grup-renk:${ayRenk};">
       <div class="gelir-row-header" onclick="toggleGelirAy('${key}')">
         <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;">
-          <div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;">
+          <div class="gelir-tarih-satir" style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;">
             <span class="gelir-ay">${ayLabel(key)}</span>
             <span class="gelir-adet">${v.adet} ${t('odeme')}</span>
           </div>
