@@ -6266,7 +6266,7 @@ function telNormalizeEt(raw){
 }
 
 function openOgrenciModal(id){
-  EDIT_OG=id||null;
+  EDIT_OG=id||null;eksikTemizle('m-ogrenci');
   if(id){
     const og=S.ogrenciler.find(o=>o.id===id);
     document.getElementById('og-ad').value=og.ad;
@@ -6307,11 +6307,17 @@ function ogrenciBilgiDegisiklikleriGunlukle(ogId,eski,yeni){
 }
 async function saveOgrenci(){
   const ad=document.getElementById('og-ad').value.trim(),so=document.getElementById('og-soyad').value.trim();
-  if(!ad){showToast('Ad zorunludur.','error');return;}
-  // Cinsiyet seçimi kontrolü (sadece yeni kayıtta)
-  if(!EDIT_OG&&!SEG_CINSIYET){showToast('Lütfen cinsiyet seçin.','error');return;}
-  // Mükerrer kayıt kontrolü (kendisi hariç)
   const tel=telFormuBirlestir();
+  {
+    // Boş zorunlu alanlar: pop-up yok, alanlar kızarıp parlar, altta uyarı çıkar
+    const eksik=[];
+    if(!ad)eksik.push('og-ad');
+    if(!EDIT_OG&&!SEG_CINSIYET)eksik.push('seg-k','seg-e');
+    if(!EDIT_OG&&!document.getElementById('og-asistan').checked&&!tel)eksik.push('og-tel-numara');
+    if(eksik.length){eksikGoster('m-ogrenci',eksik);return;}
+    eksikTemizle('m-ogrenci');
+  }
+  // Mükerrer kayıt kontrolü (kendisi hariç)
   const adSoyadEsles=S.ogrenciler.find(o=>
     o.id!==EDIT_OG&&
     o.ad.toLowerCase()===ad.toLowerCase()&&
@@ -6369,7 +6375,7 @@ async function toggleOgrenciDurum(id){
 // ── SINIF ──────────────────────────────────────────────
 let EDIT_SINIF=null;
 function openSinifModal(id){
-  EDIT_SINIF=id||null;
+  EDIT_SINIF=id||null;eksikTemizle('m-sinif');
   const egSel=document.getElementById('si-egitmen');
   egSel.innerHTML='<option value="">'+t('secin')+'</option>'+
     S.egitmenler.map(e=>`<option value="${e.id}">${e.ad}${e.basEgitmen?' ⭐':''}</option>`).join('');
@@ -6429,7 +6435,9 @@ function openSinifModal(id){
   openModal('m-sinif');
 }
 async function saveSinif(){
-  const ad=document.getElementById('si-ad').value.trim();if(!ad)return;
+  const ad=document.getElementById('si-ad').value.trim();
+  {const eksik=[];if(!ad)eksik.push('si-ad');if(!document.getElementById('si-saat').value)eksik.push('si-saat');
+   if(eksik.length){eksikGoster('m-sinif',eksik);return;}eksikTemizle('m-sinif');}
   const btn=document.getElementById('btn-save-si');btn.disabled=true;setSyncing(true);
   // Not: "kira" alanı artık bu formda yok — sınıf bazlı kira, "Eğitmenler & Giderler"
   // panelindeki ortak "Grup Dersleri Kirası" geçmişinden geliyor. Burada göndermediğimiz
@@ -8159,8 +8167,9 @@ function buildAyGrid(ogId,siId,editId){
   if(uyariEl)uyariEl.style.display=eskiFormatliUyari?'block':'none';
 }
 function toggleAy(el,k){el.classList.toggle('active');if(OD_AYLAR.includes(k))OD_AYLAR=OD_AYLAR.filter(x=>x!==k);else OD_AYLAR.push(k);}
-function openOdemeModal(preOg,preSi,editId){EDIT_ODEME=editId||null;document.getElementById('m-odeme-title').textContent=editId?t('odeme_duzenle'):t('odeme_ekle');document.getElementById('od-edit-sil-row').style.display=editId?'block':'none';const ss=document.getElementById('od-sinif');const _od0=editId?S.odemeler.find(o=>o.id===editId):null;const _korun=new Set([_od0&&_od0.sinifId,preSi].filter(Boolean));ss.innerHTML=S.siniflar.filter(s=>(s.durum||'aktif')!=='pasif'||_korun.has(s.id)).map(s=>`<option value="${s.id}">${s.ad}</option>`).join('');if(editId){const od=S.odemeler.find(o=>o.id===editId);if(od){ss.value=od.sinifId;odSinifChange();document.getElementById('od-ogrenci').value=od.ogrenciId;document.getElementById('od-tutar').value=od.tutar||'';document.getElementById('od-tarih').value=od.tarih||'';document.getElementById('od-yontem').value=od.yontem||'nakit';document.getElementById('od-not').value=od.not||'';buildAyGrid(od.ogrenciId,od.sinifId,editId);}}else{if(preSi)ss.value=preSi;odSinifChange(true);if(preOg)document.getElementById('od-ogrenci').value=preOg;odOgrenciChange();document.getElementById('od-tarih').value=bugunTarih();document.getElementById('od-not').value='';const s=S.siniflar.find(x=>x.id===ss.value);if(s)document.getElementById('od-tutar').value=s.paket||'';}openModal('m-odeme');}
-function odSinifChange(skipOgChange){const siId=document.getElementById('od-sinif').value;const s=S.siniflar.find(x=>x.id===siId);const ids=(s?.kayitlar||[]).map(k=>k.ogrenciId);const list=S.ogrenciler.filter(o=>ids.includes(o.id)&&(o.durum||'aktif')==='aktif');const ogSel=document.getElementById('od-ogrenci');ogSel.innerHTML=list.length?list.map(o=>`<option value="${o.id}">${o.ad} ${o.soyad}</option>`).join(''):'<option value="">Aktif öğrenci yok</option>';if(EDIT_ODEME){const od=S.odemeler.find(o=>o.id===EDIT_ODEME);if(od&&list.some(o=>o.id===od.ogrenciId))ogSel.value=od.ogrenciId;}if(!EDIT_ODEME&&s)document.getElementById('od-tutar').value=s.paket||'';if(!skipOgChange)odOgrenciChange();}
+let OD_BOS=false;
+function openOdemeModal(preOg,preSi,editId){EDIT_ODEME=editId||null;eksikTemizle('m-odeme');OD_BOS=!editId&&!preOg;document.getElementById('m-odeme-title').textContent=editId?t('odeme_duzenle'):t('odeme_ekle');document.getElementById('od-edit-sil-row').style.display=editId?'block':'none';const ss=document.getElementById('od-sinif');const _od0=editId?S.odemeler.find(o=>o.id===editId):null;const _korun=new Set([_od0&&_od0.sinifId,preSi].filter(Boolean));ss.innerHTML=S.siniflar.filter(s=>(s.durum||'aktif')!=='pasif'||_korun.has(s.id)).map(s=>`<option value="${s.id}">${s.ad}</option>`).join('');if(editId){const od=S.odemeler.find(o=>o.id===editId);if(od){ss.value=od.sinifId;odSinifChange();document.getElementById('od-ogrenci').value=od.ogrenciId;document.getElementById('od-tutar').value=od.tutar||'';document.getElementById('od-tarih').value=od.tarih||'';document.getElementById('od-yontem').value=od.yontem||'nakit';document.getElementById('od-not').value=od.not||'';buildAyGrid(od.ogrenciId,od.sinifId,editId);}}else{if(OD_BOS&&!preSi){ss.insertAdjacentHTML('afterbegin','<option value="">'+t('secin')+'</option>');ss.value='';}else if(preSi)ss.value=preSi;odSinifChange(true);if(OD_BOS&&!preSi)document.getElementById('od-tutar').value='';if(preOg)document.getElementById('od-ogrenci').value=preOg;odOgrenciChange();document.getElementById('od-tarih').value=bugunTarih();document.getElementById('od-not').value='';const s=S.siniflar.find(x=>x.id===ss.value);if(s)document.getElementById('od-tutar').value=s.paket||'';else document.getElementById('od-tutar').value='';}openModal('m-odeme');}
+function odSinifChange(skipOgChange){const siId=document.getElementById('od-sinif').value;const s=S.siniflar.find(x=>x.id===siId);const ids=(s?.kayitlar||[]).map(k=>k.ogrenciId);const list=S.ogrenciler.filter(o=>ids.includes(o.id)&&(o.durum||'aktif')==='aktif');const ogSel=document.getElementById('od-ogrenci');ogSel.innerHTML=list.length?((OD_BOS&&!EDIT_ODEME?'<option value="">'+t('secin')+'</option>':'')+list.map(o=>`<option value="${o.id}">${o.ad} ${o.soyad}</option>`).join('')):(OD_BOS&&!EDIT_ODEME&&!s?'<option value="">'+t('secin')+'</option>':'<option value="">Aktif öğrenci yok</option>');if(OD_BOS&&!EDIT_ODEME)ogSel.value='';if(EDIT_ODEME){const od=S.odemeler.find(o=>o.id===EDIT_ODEME);if(od&&list.some(o=>o.id===od.ogrenciId))ogSel.value=od.ogrenciId;}if(!EDIT_ODEME&&s)document.getElementById('od-tutar').value=s.paket||'';{const _t=document.getElementById('od-tutar');if(_t&&_t.value)_t.classList.remove('eksik-alan');}if(!skipOgChange)odOgrenciChange();}
 function odOgrenciChange(){const siId=document.getElementById('od-sinif').value,ogId=document.getElementById('od-ogrenci').value;if(ogId&&siId)buildAyGrid(ogId,siId,EDIT_ODEME);else document.getElementById('od-ay-grid').innerHTML='';}
 function toggleClear(btnId,val){const b=document.getElementById(btnId);if(b)b.classList.toggle('visible',val.length>0);}
 function clearSearch(inputId,cb){const el=document.getElementById(inputId);if(el){el.value='';const clr=document.getElementById(inputId+'-clear');if(clr)clr.classList.remove('visible');}if(cb)cb();}
@@ -8244,11 +8253,14 @@ function setOdTip(tip){
 
 async function saveOdeme(){
   const siId=document.getElementById('od-sinif').value,ogId=document.getElementById('od-ogrenci').value,tutar=parseFloat(document.getElementById('od-tutar').value);
-  if(!ogId||!siId||!tutar){showToast('Lütfen sınıf, öğrenci ve tutar girin.','error');return;}
-  if(OD_TIP==='aylik'&&!OD_AYLAR.length&&!OD_ESKI_AYLAR.length){
-    const grid=document.getElementById('od-ay-grid');
-    if(grid){grid.style.outline='2px solid var(--accent)';grid.style.borderRadius='8px';setTimeout(()=>{grid.style.outline='';},2000);}
-    showToast('Lütfen en az bir dönem seçin.','error');return;
+  {
+    const eksik=[];
+    if(!siId)eksik.push('od-sinif');
+    if(!ogId)eksik.push('od-ogrenci');
+    if(!tutar)eksik.push('od-tutar');
+    if(OD_TIP==='aylik'&&!OD_AYLAR.length&&!OD_ESKI_AYLAR.length&&siId&&ogId)eksik.push('od-ay-grid');
+    if(eksik.length){eksikGoster('m-odeme',eksik);return;}
+    eksikTemizle('m-odeme');
   }
   // Güvenlik: bir ödeme düzenlenirken öğrenci beklenmedik şekilde değişmişse
   // (örn. sınıf değiştirilirken listenin sessizce başka birine kayması gibi
@@ -8981,23 +8993,36 @@ function otAdStil(ad,kolon){
   return ` style="font-size:${f}px;padding-top:12px;line-height:1.1;"`;
 }
 // Zorunlu alan eksikse pop-up yok: eksik alan kızarıp parlar, altta yazı çıkar
-function dpEksikTemizle(){
-  document.querySelectorAll('#m-ders-planla .eksik-alan').forEach(e=>e.classList.remove('eksik-alan'));
-  const h=document.getElementById('dp-hata');if(h)h.style.display='none';
+function eksikTemizle(modalId){
+  const m=document.getElementById(modalId);if(!m)return;
+  m.querySelectorAll('.eksik-alan').forEach(e=>e.classList.remove('eksik-alan'));
+  const h=m.querySelector('.eksik-mesaj');if(h)h.style.display='none';
 }
-function dpEksikGoster(idler,mesaj){
-  dpEksikTemizle();
+function eksikGoster(modalId,idler,mesaj){
+  const m=document.getElementById(modalId);if(!m)return;
+  eksikTemizle(modalId);
   idler.forEach(id=>{const e=document.getElementById(id);if(e)e.classList.add('eksik-alan');});
-  const h=document.getElementById('dp-hata');if(h){h.textContent=mesaj||'Zorunlu alanları seçiniz';h.style.display='block';}
+  let h=m.querySelector('.eksik-mesaj');
+  if(!h){h=document.createElement('div');h.className='eksik-mesaj';const fa=m.querySelector('.form-actions');if(fa)fa.parentNode.insertBefore(h,fa);else m.querySelector('.sheet').appendChild(h);}
+  h.textContent=mesaj||'Zorunlu alanları doldurun';h.style.display='block';
   const ilk=document.getElementById(idler[0]);if(ilk&&ilk.scrollIntoView)ilk.scrollIntoView({block:'center',behavior:'smooth'});
 }
-function dpEksikAlanDegisti(e){
-  const t=e.target;if(!t||!t.classList||!t.closest||!t.closest('#m-ders-planla'))return;
-  if(t.id==='dp-ogrenci'||t.id==='dp-ogrenci-eg'){if(t.value)document.querySelectorAll('#dp-ogrenci,#dp-ogrenci-eg').forEach(x=>x.classList.remove('eksik-alan'));}
-  else if(t.value!==''&&t.classList.contains('eksik-alan'))t.classList.remove('eksik-alan');
-  if(!document.querySelector('#m-ders-planla .eksik-alan')){const h=document.getElementById('dp-hata');if(h)h.style.display='none';}
+function dpEksikTemizle(){eksikTemizle('m-ders-planla');}
+function dpEksikGoster(idler,mesaj){eksikGoster('m-ders-planla',idler,mesaj||'Zorunlu alanları seçiniz');}
+function eksikAlanDegisti(e){
+  const t=e.target;if(!t||!t.closest)return;
+  const m=t.closest('.overlay');if(!m||!m.querySelector('.eksik-alan'))return;
+  if(e.type==='click'){
+    if(t.closest('.seg-btn')){m.querySelectorAll('#seg-k,#seg-e').forEach(x=>x.classList.remove('eksik-alan'));}
+    if(t.closest('.ay-btn')){const g=m.querySelector('#od-ay-grid');if(g)g.classList.remove('eksik-alan');}
+  }else if(t.classList&&(t.tagName==='INPUT'||t.tagName==='SELECT'||t.tagName==='TEXTAREA')){
+    if(t.id==='dp-ogrenci'||t.id==='dp-ogrenci-eg'){if(t.value)m.querySelectorAll('#dp-ogrenci,#dp-ogrenci-eg').forEach(x=>x.classList.remove('eksik-alan'));}
+    else if(t.id==='og-tel-ulke'||t.id==='og-tel-numara'){if(t.value)m.querySelectorAll('#og-tel-ulke,#og-tel-numara').forEach(x=>x.classList.remove('eksik-alan'));}
+    else if(t.value!=='')t.classList.remove('eksik-alan');
+  }
+  if(!m.querySelector('.eksik-alan')){const h=m.querySelector('.eksik-mesaj');if(h)h.style.display='none';}
 }
-['input','change'].forEach(ev=>document.addEventListener(ev,dpEksikAlanDegisti,true));
+['input','change','click'].forEach(ev=>document.addEventListener(ev,eksikAlanDegisti,true));
 function otSureSlot(sure){return Math.max(1,Math.round((sure||1)/0.5));}
 function saatFromSlot(slotIdx){
   const dk=OT_BASLANGIC*60+slotIdx*30;
