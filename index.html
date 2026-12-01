@@ -9977,6 +9977,8 @@ let SINIF_EGITMEN_FILTRE='hepsi';
 function setSinifGunFiltre(g){SINIF_GUN_FILTRE=g;renderSiniflar();}
 function setSinifEgitmenFiltre(g){SINIF_EGITMEN_FILTRE=g;renderSiniflar();}
 function saatSiraDegeri(s){const m=String(s||'').match(/(\d{1,2})[:.](\d{2})/);return m?(+m[1])*60+(+m[2]):9999;}
+let SINIF_KAPALI_ACIK=false;
+function toggleSinifKapali(){SINIF_KAPALI_ACIK=!SINIF_KAPALI_ACIK;renderSiniflar();}
 function renderSiniflar(){
   const el=document.getElementById('sinif-list');
   const aramaEl=document.getElementById('si-arama');
@@ -10048,10 +10050,13 @@ function renderSiniflar(){
   if(aktifler.length) html+=aktifler.map(sinifKart).join('');
 
   if(pasifler.length){
-    html+=`<div style="margin-top:${aktifler.length?'20':'0'}px;margin-bottom:10px;">
-      <div style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;padding:0 2px;">${t('pasif_siniflar')}</div>
+    // Kapalı sınıflar varsayılan olarak kapalı (katlanmış) gelir; başlığa dokununca açılır. Arama yapılıyorsa otomatik açık.
+    const kapaliAcik=SINIF_KAPALI_ACIK||!!arama;
+    html+=`<div onclick="toggleSinifKapali()" style="margin-top:${aktifler.length?'20':'0'}px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;user-select:none;">
+      <div style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;padding:0 2px;">${t('pasif_siniflar')} (${pasifler.length})</div>
+      <span style="font-size:18px;color:var(--text3);line-height:1;transition:transform .2s;transform:rotate(${kapaliAcik?'90':'0'}deg);">›</span>
     </div>`;
-    html+=pasifler.map(sinifKart).join('');
+    if(kapaliAcik)html+=pasifler.map(sinifKart).join('');
   }
 
   if(!html) html='<div class="empty"><div class="empty-icon">◈</div><div class="empty-text">Sonuç bulunamadı</div></div>';
