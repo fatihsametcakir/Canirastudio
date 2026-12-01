@@ -9204,6 +9204,18 @@ async function saveDersPlan(){
   }
   if(eksik.length){dpEksikGoster(eksik);return;}
   dpEksikTemizle();
+  // Aynı gün, aynı stüdyoda saat aralığı çakışan başka ders varsa (hangi eğitmen olursa olsun) kayıt engellenir
+  {
+    const dk=x=>{const m=/^(\d{1,2}):(\d{2})/.exec(x||'');return m?(+m[1])*60+(+m[2]):null;};
+    const bas=dk(saat),bit=bas+Math.round((sure||1)*60);
+    const cakisan=S.ozelSeanslar.filter(x=>x.id!==EDIT_DERS_PLAN&&x.tarih===DP_TARIH&&x.saat!=null&&String(x.studyo||1)===String(studyo)&&(()=>{const b0=dk(x.saat);if(b0==null)return false;const b1=b0+Math.round((x.sure||1)*60);return bas<b1&&b0<bit;})());
+    if(cakisan.length){
+      const fmtDk=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+      const satirlar=cakisan.map(x=>{const eg=S.egitmenler.find(e=>e.id===x.egitmenId);const b0=dk(x.saat),b1=b0+Math.round((x.sure||1)*60);return (eg?eg.ad:'Eğitmen atanmamış')+' ('+fmtDk(b0)+'–'+fmtDk(b1)+')';});
+      dpEksikGoster(['dp-saat','dp-studyo'],'Çakışan özel ders var: '+satirlar.join(', ')+' · '+studyoAd(studyo));
+      return;
+    }
+  }
   const btn=document.getElementById('btn-save-dp');btn.disabled=true;setSyncing(true);
   try{
     if(EDIT_DERS_PLAN){
