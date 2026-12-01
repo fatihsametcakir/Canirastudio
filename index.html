@@ -9587,8 +9587,8 @@ function renderAnasayfa(){
   const fmt=v=>v>=1000?Math.round(v/1000)+'K':(Math.round(v)||'0');
   document.getElementById('st-odeme').textContent=fmt(total);
   document.getElementById('st-net').textContent=fmt(netTotal);
-  const ggGelirEl=document.getElementById('gg-st-gelir');if(ggGelirEl)ggGelirEl.textContent=fmt(total);
-  const ggNetEl=document.getElementById('gg-st-net');if(ggNetEl){ggNetEl.textContent=fmt(netTotal);ggNetEl.dataset.isaret=Math.abs(netTotal)<0.5?'0':(netTotal<0?'-':'+');}
+  const ggGelirEl=document.getElementById('gg-st-gelir');if(ggGelirEl)ggGelirEl.textContent=Math.round(total).toLocaleString(LC())+' ₺';
+  const ggNetEl=document.getElementById('gg-st-net');if(ggNetEl){ggNetEl.textContent=Math.round(netTotal).toLocaleString(LC())+' ₺';ggNetEl.dataset.isaret=Math.abs(netTotal)<0.5?'0':(netTotal<0?'-':'+');}
   const el=document.getElementById('anasayfa-alerts');
 
   // ── Paket Yenileme Zamanı ──────────────────────────────
