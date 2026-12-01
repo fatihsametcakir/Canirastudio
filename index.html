@@ -10310,6 +10310,8 @@ function odemeAramaDegisti(val){
   if(inp){inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length);}
 }
 function odemeAramaTemizle(){ODEME_ARAMA='';renderOdemeler();}
+let ODEME_KAPALI_ACIK=false;
+function toggleOdemeKapali(){ODEME_KAPALI_ACIK=!ODEME_KAPALI_ACIK;renderOdemeler();}
 function renderOdemeler(){
   const el=document.getElementById('odeme-content');
   if(!S.siniflar.length&&!S.ozelPaketler.length){el.innerHTML='<div class="empty"><div class="empty-icon">◎</div><div class="empty-text">'+t('once_sinif_ekle')+'</div>'+bosCta('Sınıf ekle','openSinifModal()')+'</div>';return;}
@@ -10354,7 +10356,13 @@ function renderOdemeler(){
     // Kapalı sınıflarda pasif/ayrılmış öğrenciler de listelenir (sınıf geçmişi görünsün); açık sınıflarda sadece aktifler
     const kayitlar=(si.kayitlar||[]).filter(k=>{const og=S.ogrenciler.find(o=>o.id===k.ogrenciId);return og&&(kapali||(og.durum||'aktif')==='aktif')&&aramaEslesir(og.ad,og.soyad);});
     if(!kayitlar.length)return;
-    if(kapali&&!kapaliBaslikYazildi){kapaliBaslikYazildi=true;html+=`<div class="sec-title" style="margin:18px 0 8px;">🔒 ${t('pasif_siniflar')}</div>`;}
+    if(kapali&&!kapaliBaslikYazildi){
+      kapaliBaslikYazildi=true;
+      // Kapalı sınıflar varsayılan olarak katlanmış gelir; başlığa dokununca açılır (arama yapılıyorsa otomatik açık)
+      const _kapaliSay=S.siniflar.filter(x=>(x.durum||'aktif')==='pasif'&&(x.kayitlar||[]).some(k=>{const o=S.ogrenciler.find(z=>z.id===k.ogrenciId);return o&&aramaEslesir(o.ad,o.soyad);})).length;
+      html+=`<div class="sec-title" onclick="toggleOdemeKapali()" style="margin:18px 0 8px;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;user-select:none;"><span>🔒 ${t('pasif_siniflar')} (${_kapaliSay})</span><span style="font-size:18px;line-height:1;transition:transform .2s;transform:rotate(${(ODEME_KAPALI_ACIK||aramaKucuk)?'90':'0'}deg);">›</span></div>`;
+    }
+    if(kapali&&!ODEME_KAPALI_ACIK&&!aramaKucuk)return;
     // Bekleyen: dondurulmamış ve bu ay ödemesi olmayan (kapalı sınıfta kimse beklenmez)
     const bek=kapali?0:kayitlar.filter(k=>{
       if(k.donduruldu)return false;
