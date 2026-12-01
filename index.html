@@ -9623,6 +9623,10 @@ function renderAnasayfa(){
       if(kayit&&kayit.tip==='tekders')return;
       const buAyOdendi=S.odemeler.some(o=>o.ogrenciId===og.id&&o.sinifId===si.id&&odemeAyiKapsiyorMu(o,bk));
       if(!buAyOdendi){
+        // Daha önce ödeme alınmış ve ders hakkı (manuel dahil) hâlâ sürüyorsa ödeme beklenmez
+        const _hicOd=!S.odemeler.some(o=>o.ogrenciId===og.id&&o.sinifId===si.id);
+        const _h=hesaplaKayit(og.id,si.id);
+        if(!_hicOd&&_h&&(_h.hak||0)>0)return;
         if(!bekGruplar[si.ad])bekGruplar[si.ad]={si,ogList:[]};
         bekGruplar[si.ad].ogList.push(og);
       }
