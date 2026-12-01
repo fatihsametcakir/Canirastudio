@@ -14096,11 +14096,11 @@ async function renderGiderRapor(){
 
     <div class="gider-ozet-kart" style="background:linear-gradient(135deg,var(--greenbg),transparent);border:1px solid #34d39930;margin-bottom:10px;">
       <div style="font-size:11px;color:var(--text2);margin-bottom:8px;text-transform:uppercase;letter-spacing:.08em;">${t('gelir')}</div>
-      <div class="gider-satir"><span style="font-size:13px;color:var(--text2);">${t('grup_dersler')}</span><span style="font-weight:600;color:var(--text);">${grupGelir.toLocaleString(LC())} ₺</span></div>
-      <div class="gider-satir"><span style="font-size:13px;color:var(--text2);">${t('ozel_dersler')}</span><span style="font-weight:600;color:var(--text);">${ozelGelir.toLocaleString(LC())} ₺</span></div>
+      <div class="gider-satir"><span style="font-size:13px;color:var(--text2);">${t('grup_dersler')}</span><span style="font-weight:600;color:${srRenk(grupGelir)};">${grupGelir.toLocaleString(LC())} ₺</span></div>
+      <div class="gider-satir"><span style="font-size:13px;color:var(--text2);">${t('ozel_dersler')}</span><span style="font-weight:600;color:${srRenk(ozelGelir)};">${ozelGelir.toLocaleString(LC())} ₺</span></div>
       <div class="gider-satir" style="border-top:1px solid #34d39940;margin-top:4px;padding-top:8px;">
         <span style="font-weight:700;">${t('toplam_gelir')}</span>
-        <span style="font-size:16px;font-weight:700;color:var(--text);">${toplamGelir.toLocaleString(LC())} ₺</span>
+        <span style="font-size:16px;font-weight:700;color:${srRenk(toplamGelir)};">${toplamGelir.toLocaleString(LC())} ₺</span>
       </div>
     </div>
 
@@ -14120,7 +14120,7 @@ async function renderGiderRapor(){
     ${ozelKomGruplari.map(g=>`
     <div class="gider-ozet-kart" style="background:linear-gradient(135deg,var(--cyanbg),transparent);border:1px solid #22d3ee30;margin-bottom:10px;">
       <div style="font-size:11px;color:var(--text2);margin-bottom:8px;text-transform:uppercase;letter-spacing:.08em;">🎓 ${t('ozel_dersler')} · ${g.egitmen.ad}</div>
-      <div class="gider-satir"><span style="font-size:13px;color:var(--text2);">${t('paket_tutari')}</span><span style="font-weight:600;color:var(--text);">${g.tutar.toLocaleString(LC())} ₺</span></div>
+      <div class="gider-satir"><span style="font-size:13px;color:var(--text2);">${t('paket_tutari')}</span><span style="font-weight:600;color:${srRenk(g.tutar)};">${g.tutar.toLocaleString(LC())} ₺</span></div>
       <div class="gider-satir"><span style="font-size:13px;color:var(--text2);">👤 ${g.egitmen.ad} (%${g.pct})</span><span style="font-weight:600;color:${srRenk(-g.pay)};">−${g.pay.toLocaleString(LC())} ₺</span></div>
       <div class="gider-satir" style="border-top:1px solid #22d3ee40;margin-top:4px;padding-top:8px;"><span style="font-weight:700;">${t('studyo_kari')} (%${Math.round((100-g.pct)*100)/100})</span><span style="font-size:15px;font-weight:700;color:${srRenk(g.studyo)};">${g.studyo.toLocaleString(LC())} ₺</span></div>
     </div>`).join('')}
