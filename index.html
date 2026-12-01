@@ -1726,8 +1726,9 @@ select#sube-sel,select#std-sube-sel{border-radius:99px!important;padding:11px 30
 .ot-kose{z-index:7!important;}
 /* Tüm sayfalar: son kartın altında gereksiz boşluk kalmasın (alt menü + küçük pay kadar). Sağ alttaki + butonu görünen sayfalarda (sınıf detayı vb.) eski boşluk korunur. */
 .app:not(:has(#mainFab:not([style*="none"]))){padding-bottom:calc(max(12px,calc(env(safe-area-inset-bottom) - 6px)) + 56px + 14px)!important;}
-/* Ana sayfa Bekleyen Ödeme kartları 5px alçaltıldı */
-.yen-bekleyen .pay-alert{padding-top:10.5px!important;padding-bottom:10.5px!important;}
+/* Ana sayfa kartları alçaltıldı: Paket Yenileme -5px, Bekleyen Ödeme -10px */
+.yen-bolum .pay-alert{padding-top:10.5px!important;padding-bottom:10.5px!important;}
+.yen-bekleyen .pay-alert{padding-top:8px!important;padding-bottom:8px!important;}
 /* Gelir Gider: kartlar ekranın kalan yüksekliğini paylaşır; scroll olmaz, kart eklenirse kartlar kendiliğinden daralır */
 #pg-gelirgider.active{display:flex;flex-direction:column;}
 #pg-gelirgider .gg-grid{flex:1 1 auto;min-height:0;grid-auto-rows:minmax(0,1fr);align-content:stretch;}
