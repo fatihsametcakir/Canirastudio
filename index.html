@@ -68,6 +68,7 @@ if('navigation' in window){
       else if(drawerAcik)drawerKapat(true);
       else if(_SAYFA_DRAWER)goBack(); // menüden açılan sayfa → menüye dön
       else if(PAGE==='sinif-detay')goBack(); // sınıf detayı → Sınıflar
+      else if(PAGE==='bildirimler')goBack(); // çan sayfası → önceki ekran
       else if(typeof RAPOR_SAYFA_ID_LISTESI!=='undefined'&&RAPOR_SAYFA_ID_LISTESI.includes(PAGE))goBack(); // rapor sayfası → Gelir/Gider kartlarına dön
       else if(PAGE!=='anasayfa')goTo('anasayfa',document.querySelector('.nav-item'));
       geriTusuTamponDoldur(1);
@@ -88,6 +89,7 @@ if('navigation' in window){
     if(drawer&&drawer.classList.contains('open')){drawerKapat(true);geriTusuTamponDoldur(1);return;}
     if(_SAYFA_DRAWER){goBack();geriTusuTamponDoldur(1);return;}
     if(PAGE==='sinif-detay'){goBack();geriTusuTamponDoldur(1);return;}
+    if(PAGE==='bildirimler'){goBack();geriTusuTamponDoldur(1);return;}
     if(typeof RAPOR_SAYFA_ID_LISTESI!=='undefined'&&RAPOR_SAYFA_ID_LISTESI.includes(PAGE)){goBack();geriTusuTamponDoldur(1);return;}
     if(PAGE!=='anasayfa'){goTo('anasayfa',document.querySelector('.nav-item'));geriTusuTamponDoldur(1);return;}
     // Ana Sayfa'da, hiçbir şey açık değil — hiç müdahale etme, doğal kapanış
@@ -2352,6 +2354,11 @@ try{
 <div class="page" id="pg-gider-rapor">
   <div id="gider-rapor-content"></div>
 </div>
+<!-- BİLDİRİMLER (çan) SAYFASI -->
+<div class="page" id="pg-bildirimler">
+  <div id="bildirimler-sayfa-content"></div>
+</div>
+
 <div class="page" id="pg-sinif-detaylari">
   <div id="sinif-detaylari-content"></div>
 </div>
@@ -5519,6 +5526,7 @@ function goBack(){
   const donDrawer=_SAYFA_DRAWER;_SAYFA_DRAWER=false;
   let bt=(PAGE==='sinif-detay'||PREV_PAGE==='sinif-detay')?'siniflar':PREV_PAGE; // sınıf detayından geri → her zaman Sınıflar
   if(RAPOR_SAYFA_ID_LISTESI.includes(bt))bt='gelirgider';
+  if(PAGE==='bildirimler'&&(bt==='bildirimler'||!bt))bt='anasayfa';
   PAGE=bt;showPage(bt);setTopbar(false);
   const map={anasayfa:0,ogrenciler:1,siniflar:2,'sinif-detay':2,takvim:-1,ozel:3,odemeler:4,gelirgider:5,yoklama:-1};
   document.querySelectorAll('.nav-item[onclick^="goTo("]').forEach((b,i)=>b.classList.toggle('active',i===(map[bt]??-1)));
@@ -15428,6 +15436,7 @@ function bildirimlerAcBas(){
   else if(bildirimYeniSayi('ogrenci')>0)tab='ogrenci';
   bildirimlerAc(tab);
 }
+function closeDrawerIfOpen(){const d=document.getElementById('drawer');if(d&&d.classList.contains('open')&&typeof drawerKapat==='function')drawerKapat(true);}
 async function bildirimlerAc(tab){
   if(typeof tab==='string')BILDIRIM_TAB=tab;
   const tumNotlar=await fsTumBelgeler('ogrenci_notlar');
@@ -15460,8 +15469,13 @@ async function bildirimlerAc(tab){
   if(BILDIRIM_TAB==='onaygecmis')icerik=await onayGecmisiHtml();
   if(BILDIRIM_TAB==='bekleyenlerim')icerik=await onayBekleyenlerimHtml();
   if(BILDIRIM_TAB==='odeme'||BILDIRIM_TAB==='ogrenci'){icerik=bildirimHareketHtml(BILDIRIM_TAB);}
-  document.getElementById('m-bildirimler-content').innerHTML=sekmeler+icerik;
-  openModal('m-bildirimler');
+  document.getElementById('bildirimler-sayfa-content').innerHTML=sekmeler+icerik;
+  if(PAGE!=='bildirimler'){ // modal yerine tam ekran sayfa olarak aç (geri → önceki ekran)
+    closeDrawerIfOpen();
+    PREV_PAGE=PAGE;PAGE='bildirimler';showPage('bildirimler');setTopbar(true,t('bildirimler_baslik'));
+    const fab=document.getElementById('mainFab');if(fab)fab.style.display='none';
+    window.scrollTo(0,0);
+  }
   if(BILDIRIM_TAB==='odeme'||BILDIRIM_TAB==='ogrenci'){bildirimGoruldu_isaretle(BILDIRIM_TAB);notifBadgeGuncelle();} // bu kullanıcı için okundu; diğerlerinde kalır
 }
 async function bildirimlerOkunduYap(){
