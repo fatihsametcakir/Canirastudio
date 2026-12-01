@@ -1145,8 +1145,9 @@ body,body *:not(#splash):not(#splash *):not(.topbar-title):not(.topbar-title *):
 .ogb{max-width:350px}
 .ogb details>div{border:1.5px solid var(--border2);border-radius:var(--radius-sm);padding:2px 10px;background:var(--surface2)}
 .ogb details>div>div:first-child{border-top:none!important}
-:root[data-acik="1"] .ogb{border-color:#d63a3a!important;box-shadow:0 18px 50px rgba(0,0,0,.35)!important}
+:root[data-acik="1"] .ogb{--text2:#1c1c2b;--text3:#3a3a4d;border-color:#d63a3a!important;box-shadow:0 18px 50px rgba(0,0,0,.35)!important}
 :root[data-acik="1"] .ogb details>div{border-color:#8a8a99}
+:root[data-acik="1"] .ogb span[style*="letter-spacing"]{filter:saturate(1.4) brightness(.7)}
 @media(min-width:900px){
 .ogb{max-width:820px!important;padding:28px 32px!important}
 .ogb-grid{display:grid;grid-template-columns:1fr 1fr;gap:34px}
@@ -9479,7 +9480,7 @@ function ogKartBilgiAc(ev){
   if(d.kDiger)dagilim+=satir(d.kDiger,T.diger,'var(--text3)');
   const cokluListe=d.coklu.length?d.coklu.map(c=>'<div style="padding:5px 0;border-top:1px solid var(--border);font-size:12.5px;"><b style="font-weight:600;">'+waHtmlEsc(c.ad)+'</b><div style="color:var(--text3);font-size:11.5px;">'+c.siniflar.map(waHtmlEsc).join(' · ')+'</div></div>').join(''):'<div style="font-size:12px;color:var(--text3);">'+T.yok+'</div>';
   const dondurListe=d.dondurulmus.length?d.dondurulmus.map(c=>'<div style="padding:5px 0;border-top:1px solid var(--border);font-size:12.5px;"><b style="font-weight:600;">'+waHtmlEsc(c.ad)+'</b><div style="color:var(--text3);font-size:11.5px;">'+c.siniflar.map(waHtmlEsc).join(' · ')+'</div></div>').join(''):'<div style="font-size:12px;color:var(--text3);">'+T.dondurYok+'</div>';
-  ov.innerHTML='<div class="ogb" onclick="event.stopPropagation()" style="background:linear-gradient(160deg,#ff6b6b14,var(--surface) 55%);border:2px solid #ff6b6bb0;border-radius:var(--radius);padding:14px;width:100%;max-height:calc(100dvh - 24px);overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 30px #ff6b6b30;"><div class="ogb-ic">'
+  ov.innerHTML='<div class="ogb" onclick="event.stopPropagation()" style="background:linear-gradient(160deg,#ff6b6b14,transparent 55%);background-color:var(--surface);border:2px solid #ff6b6bb0;border-radius:var(--radius);padding:14px;width:100%;max-height:calc(100dvh - 24px);overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 30px #ff6b6b30;"><div class="ogb-ic">'
     +'<div class="ogb-grid"><div class="ogb-sol">'+'<div style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text2);">'+T.baslik+etiket(T.kisi,'#ff6b6b')+'</div>'
     +'<div style="font-family:Fraunces,serif;font-size:42px;font-weight:600;color:var(--accent);text-shadow:0 0 20px #ff6b6b50;line-height:1.1;margin:2px 0;">'+d.toplam+'</div>'
     +'<div style="font-size:11.5px;color:var(--text3);margin-bottom:12px;">'+T.alt+'</div>'
