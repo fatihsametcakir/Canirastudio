@@ -1671,8 +1671,8 @@ select#sube-sel,select#std-sube-sel{border-radius:99px!important;padding:11px 30
 :root[data-acik="1"] .reten-kart[style*="--kart-renk"]:not(.reten-kapali){background:linear-gradient(135deg,color-mix(in srgb,var(--kart-renk) 34%,var(--surface)),color-mix(in srgb,var(--kart-renk) 10%,var(--surface)) 85%)!important;border-top-color:color-mix(in srgb,var(--kart-renk) 70%,#9a6f1c);border-right-color:color-mix(in srgb,var(--kart-renk) 70%,#9a6f1c);border-bottom-color:color-mix(in srgb,var(--kart-renk) 70%,#9a6f1c);}
 
 /* Ödeme pencereleri: başlık ile içerik arasında belirgin ayırıcı çizgi (koyu + açık tema) */
-#m-odeme-title,#m-ozel-odeme-title,#m-odeme-detay-title,#m-paket-dersler-title{padding-bottom:10px!important;margin-bottom:10px!important;border-bottom:1.5px solid #d9ac52a6;}
-:root[data-acik="1"] #m-odeme-title,:root[data-acik="1"] #m-ozel-odeme-title,:root[data-acik="1"] #m-odeme-detay-title,:root[data-acik="1"] #m-paket-dersler-title{border-bottom-color:#9a6f1ca0;}
+#m-bildirimler-title,#m-odeme-title,#m-ozel-odeme-title,#m-odeme-detay-title,#m-paket-dersler-title{padding-bottom:10px!important;margin-bottom:10px!important;border-bottom:1.5px solid #d9ac52a6;}
+:root[data-acik="1"] #m-bildirimler-title,:root[data-acik="1"] #m-odeme-title,:root[data-acik="1"] #m-ozel-odeme-title,:root[data-acik="1"] #m-odeme-detay-title,:root[data-acik="1"] #m-paket-dersler-title{border-bottom-color:#9a6f1ca0;}
 
 </style>
 <script>
@@ -2132,7 +2132,7 @@ try{
 <!-- Admin Bildirimler Modal -->
 <div class="overlay" id="m-bildirimler"><div class="sheet">
   <div class="sheet-handle"></div><button class="sheet-close" onclick="closeModal('m-bildirimler')">✕</button>
-  <div class="sheet-title" data-i18n="bildirimler_baslik">Bildirimler</div>
+  <div class="sheet-title" id="m-bildirimler-title" data-i18n="bildirimler_baslik">Bildirimler</div>
   <div id="m-bildirimler-content"></div>
 </div></div>
 
