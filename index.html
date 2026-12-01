@@ -9127,11 +9127,15 @@ function renderOzelTakvim(){
     });
     // Dolu saatlere de yeni ders ekleyebilmek için, boş bırakılan kenar şeride
     // küçük bir "+" ipucu — her benzersiz başlangıç saatinde bir kez
-    const gosterilenBaslangic=new Set();
-    seanslar.forEach(s=>{
-      if(gosterilenBaslangic.has(s._start))return;
-      gosterilenBaslangic.add(s._start);
-      html+=`<div class="ot-ekle-ipucu" style="grid-column:${dayIdx+2};grid-row:${s._start+2};margin-left:auto;width:${REZERV_YUZDE}%;" onclick="event.stopPropagation();otHucreTikla('${tarih}','${saatFromSlot(s._start)}')" title="Bu saate başka bir ders ekle">+</div>`;
+    // "+" butonu dersin süresi boyunca uzar (sonraki başlangıç saatine kadar; üst üste binmesin)
+    const baslangiclar=[...new Set(seanslar.map(x=>x._start))].sort((a,b)=>a-b);
+    baslangiclar.forEach((bas,i)=>{
+      const ayni=seanslar.filter(x=>x._start===bas);
+      let span=Math.max(...ayni.map(x=>x._span));
+      const sonraki=baslangiclar[i+1];
+      if(sonraki!=null)span=Math.min(span,sonraki-bas);
+      span=Math.max(1,Math.min(span,OT_TOPLAM_SLOT-bas));
+      html+=`<div class="ot-ekle-ipucu" style="grid-column:${dayIdx+2};grid-row:${bas+2} / span ${span};margin-left:auto;width:${REZERV_YUZDE}%;" onclick="event.stopPropagation();otHucreTikla('${tarih}','${saatFromSlot(bas)}')" title="Bu saate başka bir ders ekle">+</div>`;
     });
   });
 
