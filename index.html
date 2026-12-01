@@ -5065,6 +5065,17 @@ function initials(a,b){return((a||'')[0]||'').toUpperCase()+((b||'')[0]||'').toU
 // S.ogrenciler içindeki kaydına bağlı en az bir ozelPaketler kaydı olması.
 // Asistan: sınıfa eklenmez, ödeme alınmaz, aktif öğrenci sayılmaz (yalnız özel ders girilebilir)
 function ogAsistanMi(o){return !!(o&&o.asistan);}
+// Özel ders takviminde "öğrenci" yerine eğitmen de seçilebilir (id: 'eg:<egitmenId>') — asistan gibi davranır
+function seansKisi(id){
+  if(typeof id==='string'&&id.indexOf('eg:')===0){
+    const e=S.egitmenler.find(x=>x.id===id.slice(3));
+    return e?{id,ad:e.ad+' ★',soyad:'',asistan:true,durum:'aktif',_egitmen:true}:null;
+  }
+  return S.ogrenciler.find(o=>o.id===id);
+}
+function dpEgitmenSecenekleri(secili){
+  return S.egitmenler.map(e=>`<option value="eg:${e.id}" ${('eg:'+e.id)===secili?'selected':''}>${e.ad} ★</option>`).join('');
+}
 function ogSayilanAktifMi(o){return !!o&&(o.durum||'aktif')==='aktif'&&!o.asistan;}
 function ozelDersOgrencileri(){
   const idSet=new Set(S.ozelPaketler.map(p=>p.ogrenciId));
@@ -8982,7 +8993,7 @@ function renderOzelTakvim(){
     const toplamKolon=Math.max(1,kolonBitis.length);
     const REZERV_YUZDE=16; // hücrenin bir kısmı her zaman boş/tıklanabilir kalsın — yeni ders eklenebilsin diye
     seanslar.forEach(s=>{
-      const og=S.ogrenciler.find(o=>o.id===s.ogrenciId);
+      const og=seansKisi(s.ogrenciId);
       const genislikYuzde=(100-REZERV_YUZDE)/toplamKolon;
       const solYuzde=genislikYuzde*s._kol;
       const span=Math.min(s._span,OT_TOPLAM_SLOT-s._start);
@@ -9017,7 +9028,7 @@ function otHucreTikla(tarih,saat){
   const ogSel=document.getElementById('dp-ogrenci');
   ogSel.innerHTML='<option value="">'+t('secin')+'</option>'+
     [...dpOgrenciSecenekleri()].sort((a,b)=>(a.ad+(a.soyad||'')).localeCompare(b.ad+(b.soyad||''),'tr'))
-      .map(o=>`<option value="${o.id}">${o.ad} ${o.soyad||''}${o.asistan?' 🤝':''}</option>`).join('');
+      .map(o=>`<option value="${o.id}">${o.ad} ${o.soyad||''}${o.asistan?' 🤝':''}</option>`).join('')+dpEgitmenSecenekleri('');
   document.getElementById('dp-egitmen').value='';
   document.getElementById('dp-egitmen-single-wrap').style.display='block';
   document.getElementById('dp-egitmen-multi-wrap').style.display='none';
@@ -9036,7 +9047,7 @@ function dpAktifPaket(ogId){
 }
 function dpOgrenciChange(){
   const ogId=document.getElementById('dp-ogrenci').value;
-  const og=S.ogrenciler.find(o=>o.id===ogId);
+  const og=seansKisi(ogId);
   const singleWrap=document.getElementById('dp-egitmen-single-wrap');
   const multiWrap=document.getElementById('dp-egitmen-multi-wrap');
   const uyari=document.getElementById('dp-paket-uyari');
@@ -9061,7 +9072,7 @@ function dpOgrenciChange(){
 async function saveDersPlan(){
   const ogId=document.getElementById('dp-ogrenci').value;
   if(!ogId){alert('Öğrenci seçin.');return;}
-  const og=S.ogrenciler.find(o=>o.id===ogId);
+  const og=seansKisi(ogId);
   const saat=document.getElementById('dp-saat').value;
   const sure=parseFloat(document.getElementById('dp-sure').value);
   const studyo=parseInt(document.getElementById('dp-studyo').value)||1;
@@ -9103,7 +9114,7 @@ function otSeansDuzenle(id){
   const ogSel=document.getElementById('dp-ogrenci');
   ogSel.innerHTML='<option value="">'+t('secin')+'</option>'+
     [...S.ogrenciler].sort((a,b)=>(a.ad+(a.soyad||'')).localeCompare(b.ad+(b.soyad||''),'tr'))
-      .map(o=>`<option value="${o.id}" ${o.id===s.ogrenciId?'selected':''}>${o.ad} ${o.soyad||''}</option>`).join('');
+      .map(o=>`<option value="${o.id}" ${o.id===s.ogrenciId?'selected':''}>${o.ad} ${o.soyad||''}</option>`).join('')+dpEgitmenSecenekleri(s.ogrenciId);
   document.getElementById('dp-saat').value=s.saat;
   document.getElementById('dp-sure').value=String(s.sure||1);
   document.getElementById('dp-studyo').innerHTML=studyoSecenekleri();document.getElementById('dp-studyo').value=String(s.studyo||1); // eski dersler Stüdyo 1 sayılır
@@ -9117,7 +9128,7 @@ function otSeansDuzenle(id){
 }
 function otSeansDetay(id){
   const s=S.ozelSeanslar.find(x=>x.id===id);if(!s)return;
-  const og=S.ogrenciler.find(o=>o.id===s.ogrenciId);
+  const og=seansKisi(s.ogrenciId);
   const eg=S.egitmenler.find(e=>e.id===s.egitmenId);
   const durum=s.paketId?(s.dusuldu?'Paketten düşüldü ✓':'Ders saati henüz geçmedi, düşülmedi'):'Aktif pakete bağlı değil';
   document.getElementById('m-seans-detay-title').textContent=og?og.ad+' '+(og.soyad||''):'Ders';
@@ -9177,7 +9188,7 @@ function otOtoDusKontrol(){
     if(isNaN(dt.getTime())||dt.getTime()>simdi)return;
     // paketId kayıtlı değilse (o an aktif paket yoktu ya da değişti), o öğrencinin şu anki aktif paketini bul
     let paketId=s.paketId;
-    if(!paketId&&ogAsistanMi(S.ogrenciler.find(o=>o.id===s.ogrenciId))){
+    if(!paketId&&ogAsistanMi(seansKisi(s.ogrenciId))){
       // Asistan: paket/ödeme yok; ders saati geçince sadece "yapıldı" işaretlenir
       OT_ISLENEN.add(s.id);
       db.collection('ozelSeanslar').doc(s.id).update({dusuldu:true}).then(()=>{s.dusuldu=true;OT_ISLENEN.delete(s.id);if(PAGE==='ozel'&&OZEL_SEKME==='takvim')renderOzelTakvim();}).catch(()=>OT_ISLENEN.delete(s.id));
