@@ -1680,6 +1680,11 @@ select#sube-sel,select#std-sube-sel{border-radius:99px!important;padding:11px 30
 @keyframes notifYanip{0%,100%{opacity:1;box-shadow:0 0 0 0 #fbbf2400,0 0 10px 2px #fbbf2480;}50%{opacity:.35;box-shadow:0 0 0 0 #fbbf2400,0 0 0 0 #fbbf2400;}}
 .notif-btn.notif-yanip{animation:notifYanip 1.1s ease-in-out infinite;}
 @media(prefers-reduced-motion:reduce){.notif-btn.notif-yanip{animation-duration:2.4s;}}
+/* Zorunlu alan eksikse: kırmızı çerçeve + parlama (koyu ve açık tema) */
+@keyframes eksikParla{0%,100%{box-shadow:0 0 0 1px #ff4d4d,0 0 6px 1px #ff4d4d80;}50%{box-shadow:0 0 0 2px #ff4d4d,0 0 16px 4px #ff4d4dc0;}}
+.eksik-alan,:root[data-acik="1"] .eksik-alan{border-color:#ff4d4d!important;background-color:#ff4d4d1f!important;animation:eksikParla 1s ease-in-out infinite;}
+.eksik-mesaj{font-size:13px;font-weight:600;color:#ff5c5c;text-align:center;margin:0 0 8px;padding:8px 10px;border:1px solid #ff4d4d80;border-radius:var(--radius-sm);background:#ff4d4d14;}
+:root[data-acik="1"] .eksik-mesaj{color:#c62828;border-color:#c6282880;}
 </style>
 <script>
 /* iPhone çentik/Dynamic Island algılama: güvenli alan varsa html'ye ios-notch sınıfı eklenir */
@@ -2840,6 +2845,7 @@ try{
   <div class="field"><label>Stüdyo</label><select id="dp-studyo" class="tema-sel" style="width:100%;"><option value="1">Stüdyo 1</option><option value="2">Stüdyo 2</option><option value="3">Stüdyo 3</option></select></div>
   <div id="dp-paket-uyari" style="display:none;font-size:12px;color:var(--accent);background:var(--accentbg);border:1px solid #ff6b6b30;border-radius:var(--radius-sm);padding:8px 10px;margin-bottom:8px;" data-i18n="aktif_paket_olmadan_ders_engel">Bu öğrencinin aktif paketi yok — ders planlanamaz. Önce paket ekleyin.</div>
   <div id="dp-mevcut" style="display:none;margin-bottom:8px;"></div>
+  <div id="dp-hata" class="eksik-mesaj" style="display:none;"></div>
   <div class="form-actions"><button class="btn btn-ghost" onclick="closeModal('m-ders-planla')" data-i18n="btn_iptal">İptal</button><button class="btn btn-accent" id="btn-save-dp" onclick="saveDersPlan()" data-i18n="btn_kaydet">Kaydet</button></div>
 </div></div>
 
@@ -8943,6 +8949,18 @@ function otAdStil(ad,kolon){
   const f=u>30?6.5:u>22?7.5:8.5;
   return ` style="font-size:${f}px;padding-top:12px;line-height:1.1;"`;
 }
+// Zorunlu alan eksikse pop-up yok: eksik alan kızarıp parlar, altta yazı çıkar
+function dpEksikTemizle(){
+  document.querySelectorAll('#m-ders-planla .eksik-alan').forEach(e=>e.classList.remove('eksik-alan'));
+  const h=document.getElementById('dp-hata');if(h)h.style.display='none';
+}
+function dpEksikGoster(idler,mesaj){
+  dpEksikTemizle();
+  idler.forEach(id=>{const e=document.getElementById(id);if(e)e.classList.add('eksik-alan');});
+  const h=document.getElementById('dp-hata');if(h){h.textContent=mesaj||'Zorunlu alanları seçiniz';h.style.display='block';}
+  const ilk=document.getElementById(idler[0]);if(ilk&&ilk.scrollIntoView)ilk.scrollIntoView({block:'center',behavior:'smooth'});
+}
+document.addEventListener('input',e=>{if(e.target&&e.target.classList&&e.target.classList.contains('eksik-alan')&&e.target.closest('#m-ders-planla')){e.target.classList.remove('eksik-alan');if(e.target.id==='dp-ogrenci'||e.target.id==='dp-ogrenci-eg')document.querySelectorAll('#dp-ogrenci,#dp-ogrenci-eg').forEach(x=>x.classList.remove('eksik-alan'));if(!document.querySelector('#m-ders-planla .eksik-alan')){const h=document.getElementById('dp-hata');if(h)h.style.display='none';}}});
 function otSureSlot(sure){return Math.max(1,Math.round((sure||1)/0.5));}
 function saatFromSlot(slotIdx){
   const dk=OT_BASLANGIC*60+slotIdx*30;
@@ -9053,7 +9071,7 @@ function renderOzelTakvim(){
 
 let DP_TARIH=null,EDIT_DERS_PLAN=null;
 function otHucreTikla(tarih,saat){
-  DP_TARIH=tarih;EDIT_DERS_PLAN=null;
+  DP_TARIH=tarih;EDIT_DERS_PLAN=null;dpEksikTemizle();
   const ogSel=document.getElementById('dp-ogrenci');
   ogSel.innerHTML='<option value="">'+t('secin')+'</option>'+
     [...dpOgrenciSecenekleri()].sort((a,b)=>(a.ad+(a.soyad||'')).localeCompare(b.ad+(b.soyad||''),'tr'))
@@ -9100,26 +9118,29 @@ function dpOgrenciChange(){
 }
 async function saveDersPlan(){
   const ogId=dpKisiId();
-  if(!ogId){alert('Öğrenci seçin.');return;}
   const og=seansKisi(ogId);
   const saat=document.getElementById('dp-saat').value;
   const sure=parseFloat(document.getElementById('dp-sure').value);
   const studyo=parseInt(document.getElementById('dp-studyo').value);
-  if(!saat){alert('Saat girin.');return;}
-  if(!studyo){alert('Stüdyo seçin.');return;}
+  const eksik=[];
+  if(!ogId)eksik.push('dp-ogrenci','dp-ogrenci-eg');
+  if(!saat)eksik.push('dp-saat');
+  if(!studyo)eksik.push('dp-studyo');
   const asistanMi=ogAsistanMi(og);
   const paket=asistanMi?null:dpAktifPaket(ogId);
-  if(!paket&&!asistanMi){alert(t('aktif_paket_olmadan_ders_engel'));return;}
+  if(ogId&&!paket&&!asistanMi){dpEksikGoster(['dp-ogrenci'],t('aktif_paket_olmadan_ders_engel'));return;}
   const paketEgitmenler=(asistanMi?[...S.egitmenler]:(paket&&paket.egitmenIds||[]).map(id=>S.egitmenler.find(e=>e.id===id)).filter(Boolean)).filter(e=>'eg:'+e.id!==ogId); // eğitmen kendi kendine ders veremez
   let egitmenId=null;
   if(paketEgitmenler.length>=2){
     egitmenId=document.getElementById('dp-egitmen-select').value;
-    if(!egitmenId){alert('Dersi veren eğitmeni seçin.');return;}
+    if(!egitmenId)eksik.push('dp-egitmen-select');
   }else if(paketEgitmenler.length===1){
     egitmenId=paketEgitmenler[0].id;
   }else{
     egitmenId=null;
   }
+  if(eksik.length){dpEksikGoster(eksik);return;}
+  dpEksikTemizle();
   const btn=document.getElementById('btn-save-dp');btn.disabled=true;setSyncing(true);
   try{
     if(EDIT_DERS_PLAN){
@@ -9140,7 +9161,7 @@ async function saveDersPlan(){
 function otSeansDuzenle(id){
   const s=S.ozelSeanslar.find(x=>x.id===id);if(!s)return;
   if(s.dusuldu){alert('Bu ders zaten paketten düşüldü, düzenlenemez. Gerekirse silip yeniden planla.');return;}
-  EDIT_DERS_PLAN=id;DP_TARIH=s.tarih;
+  EDIT_DERS_PLAN=id;DP_TARIH=s.tarih;dpEksikTemizle();
   const ogSel=document.getElementById('dp-ogrenci');
   ogSel.innerHTML='<option value="">'+t('secin')+'</option>'+
     [...S.ogrenciler].sort((a,b)=>(a.ad+(a.soyad||'')).localeCompare(b.ad+(b.soyad||''),'tr'))
