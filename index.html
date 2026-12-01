@@ -1756,6 +1756,14 @@ select#sube-sel,select#std-sube-sel{border-radius:99px!important;padding:11px 30
 .wa-btn:not(.wa-btn-devre-disi){border:2px solid #25D366!important;box-shadow:inset 0 0 0 1px #25D36630,0 0 8px -2px #25D36666;}
 :root[data-acik="1"] .wa-btn:not(.wa-btn-devre-disi){border-color:#15803d!important;background:#25D36630!important;box-shadow:inset 0 0 0 1px #15803d22;}
 .wa-btn.wa-btn-devre-disi{border:2px solid var(--text3)!important;}
+/* Dağılımı gör: altın renkli, yanıp sönen buton (koyu + açık tema) */
+@keyframes ogPilAltin{0%,100%{background:linear-gradient(135deg,#d9ac5233,#d9ac5214);border-color:#d9ac52;color:#e8c46e;box-shadow:0 0 0 0 #d9ac5288;}50%{background:linear-gradient(135deg,#f4dc9255,#d9ac5233);border-color:#f4dc92;color:#fbe9b0;box-shadow:0 0 12px 2px #f4dc9266,0 0 0 5px #d9ac5200;}}
+@keyframes ogPilAltinAcik{0%,100%{background:#fff8e1;border-color:#a8740a;color:#7a5200;box-shadow:0 0 0 0 rgba(184,134,11,.5);}50%{background:#ffe9a8;border-color:#8a5d00;color:#5f3f00;box-shadow:0 0 10px 2px rgba(184,134,11,.45),0 0 0 5px rgba(184,134,11,0);}}
+.og-bilgi-pil{border:1.5px solid #d9ac52!important;color:#e8c46e!important;animation:ogPilAltin 1.4s ease-in-out infinite!important;}
+.og-bilgi-pil .og-bilgi-i{background:#d9ac52!important;color:#1a1a24!important;}
+:root[data-acik="1"] .og-bilgi-pil{border:2px solid #a8740a!important;color:#7a5200!important;animation:ogPilAltinAcik 1.4s ease-in-out infinite!important;}
+:root[data-acik="1"] .og-bilgi-pil .og-bilgi-i{background:#a8740a!important;color:#fff!important;}
+@media (prefers-reduced-motion:reduce){.og-bilgi-pil,:root[data-acik="1"] .og-bilgi-pil{animation:none!important;}}
 </style>
 <script>
 /* iPhone çentik/Dynamic Island algılama: güvenli alan varsa html'ye ios-notch sınıfı eklenir */
