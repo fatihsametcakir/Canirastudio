@@ -9064,7 +9064,7 @@ function otHucreTikla(tarih,saat){
   document.getElementById('dp-paket-uyari').style.display='none';
   document.getElementById('dp-saat').value=saat;
   document.getElementById('dp-sure').value='1';
-  document.getElementById('dp-studyo').innerHTML=studyoSecenekleri();document.getElementById('dp-studyo').value=String(studyoListe()[0].id);
+  document.getElementById('dp-studyo').innerHTML='<option value="">'+t('secin')+'</option>'+studyoSecenekleri();document.getElementById('dp-studyo').value=''; // boş gelir, dersi giren seçer
   const dObj=new Date(tarih+'T00:00:00');
   document.getElementById('m-ders-planla-title').textContent=`Ders Planla — ${OT_GUN_ADLARI_F()[dObj.getDay()]} ${dObj.getDate()} ${dObj.toLocaleDateString(LC(),{month:'short'})}`;
   openModal('m-ders-planla');
@@ -9104,8 +9104,9 @@ async function saveDersPlan(){
   const og=seansKisi(ogId);
   const saat=document.getElementById('dp-saat').value;
   const sure=parseFloat(document.getElementById('dp-sure').value);
-  const studyo=parseInt(document.getElementById('dp-studyo').value)||1;
+  const studyo=parseInt(document.getElementById('dp-studyo').value);
   if(!saat){alert('Saat girin.');return;}
+  if(!studyo){alert('Stüdyo seçin.');return;}
   const asistanMi=ogAsistanMi(og);
   const paket=asistanMi?null:dpAktifPaket(ogId);
   if(!paket&&!asistanMi){alert(t('aktif_paket_olmadan_ders_engel'));return;}
