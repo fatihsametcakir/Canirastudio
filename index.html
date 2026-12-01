@@ -14260,17 +14260,21 @@ function giderRaporSigdir(){
   const el=document.getElementById('gider-rapor-content');if(!el)return;
   const uygula=()=>{
     el.style.zoom='';
+    const nav=el.querySelector('.gider-ay-nav');if(nav)nav.style.zoom='';
     if(!el.offsetParent)return; // sayfa gizliyken ölçülemez
     const ust=el.getBoundingClientRect().top;
     const alt=parseFloat(getComputedStyle(document.querySelector('.app')).paddingBottom)||82;
     const musait=window.innerHeight-ust-alt-4;
-    const h=el.scrollHeight;
+    // Ay başlığı (‹ Aralık 2026 ›) ölçekten muaf: ay değişince başlık büyüklüğü/konumu sabit kalır
+    const navBlok=nav?nav.offsetHeight+24:0;
+    const h=el.scrollHeight-navBlok, m=musait-navBlok;
+    const uyg=z=>{el.style.zoom=z<1?String(z):'';if(nav)nav.style.zoom=z<1?String(Math.round(100/z)/100):'';};
     let z=1;
-    if(h>musait&&h>0)z=Math.max(0.5,Math.floor(musait/h*100)/100);
-    el.style.zoom=z<1?String(z):'';
+    if(h>m&&h>0)z=Math.max(0.5,Math.floor(m/h*100)/100);
+    uyg(z);
     // Güvenlik: hâlâ sayfa kayıyorsa, kayma bitene kadar %2'şer küçült
     let g=0;
-    while(document.documentElement.scrollHeight>window.innerHeight+1&&z>0.5&&g++<30){z=Math.round((z-0.02)*100)/100;el.style.zoom=String(z);}
+    while(document.documentElement.scrollHeight>window.innerHeight+1&&z>0.5&&g++<30){z=Math.round((z-0.02)*100)/100;uyg(z);}
   };
   requestAnimationFrame(()=>requestAnimationFrame(uygula));
   [200,600,1200,2200].forEach(ms=>setTimeout(uygula,ms)); // yazı tipleri/veri geç yüklenirse tekrar ölç
