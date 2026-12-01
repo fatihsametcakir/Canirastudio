@@ -1767,6 +1767,15 @@ select#sube-sel,select#std-sube-sel{border-radius:99px!important;padding:11px 30
 /* Ana sayfa üst kartları: rakamlar renkli değil, temaya uygun nötr */
 #anasayfa-stats-row .stat-card .stat-val{color:var(--text)!important;text-shadow:none!important;}
 :root[data-acik="1"] #anasayfa-stats-row .stat-card .stat-val{color:#1c1c2b!important;}
+/* Gelir/Gider üst kartları: rakamlar nötr; Net: eksi kırmızı, artı yeşil, sıfır mavi */
+#gg-ozet-row .stat-card .stat-val{color:var(--text)!important;text-shadow:none!important;}
+:root[data-acik="1"] #gg-ozet-row .stat-card .stat-val{color:#1c1c2b!important;}
+#gg-ozet-row #gg-st-net[data-isaret="-"]{color:#ff6b6b!important;}
+#gg-ozet-row #gg-st-net[data-isaret="+"]{color:#34d399!important;}
+#gg-ozet-row #gg-st-net[data-isaret="0"]{color:#60a5fa!important;}
+:root[data-acik="1"] #gg-ozet-row #gg-st-net[data-isaret="-"]{color:#c1121f!important;}
+:root[data-acik="1"] #gg-ozet-row #gg-st-net[data-isaret="+"]{color:#0b7a4b!important;}
+:root[data-acik="1"] #gg-ozet-row #gg-st-net[data-isaret="0"]{color:#1d4ed8!important;}
 </style>
 <script>
 /* iPhone çentik/Dynamic Island algılama: güvenli alan varsa html'ye ios-notch sınıfı eklenir */
@@ -9572,7 +9581,7 @@ function renderAnasayfa(){
   document.getElementById('st-odeme').textContent=fmt(total);
   document.getElementById('st-net').textContent=fmt(netTotal);
   const ggGelirEl=document.getElementById('gg-st-gelir');if(ggGelirEl)ggGelirEl.textContent=fmt(total);
-  const ggNetEl=document.getElementById('gg-st-net');if(ggNetEl)ggNetEl.textContent=fmt(netTotal);
+  const ggNetEl=document.getElementById('gg-st-net');if(ggNetEl){ggNetEl.textContent=fmt(netTotal);ggNetEl.dataset.isaret=Math.abs(netTotal)<0.5?'0':(netTotal<0?'-':'+');}
   const el=document.getElementById('anasayfa-alerts');
 
   // ── Paket Yenileme Zamanı ──────────────────────────────
