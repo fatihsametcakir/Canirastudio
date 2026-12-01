@@ -1725,7 +1725,9 @@ select#sube-sel,select#std-sube-sel{border-radius:99px!important;padding:11px 30
 .ot-saat-label{z-index:6!important;}
 .ot-kose{z-index:7!important;}
 /* Tüm sayfalar: son kartın altında gereksiz boşluk kalmasın (alt menü + küçük pay kadar). Sağ alttaki + butonu görünen sayfalarda (sınıf detayı vb.) eski boşluk korunur. */
-.app:not(:has(#mainFab:not([style*="none"]))){padding-bottom:calc(max(12px,calc(env(safe-area-inset-bottom) - 6px)) + 56px + 30px)!important;}
+.app:not(:has(#mainFab:not([style*="none"]))){padding-bottom:calc(max(12px,calc(env(safe-area-inset-bottom) - 6px)) + 56px + 14px)!important;}
+/* Ana sayfa Bekleyen Ödeme kartları 5px alçaltıldı */
+.yen-bekleyen .pay-alert{padding-top:10.5px!important;padding-bottom:10.5px!important;}
 </style>
 <script>
 /* iPhone çentik/Dynamic Island algılama: güvenli alan varsa html'ye ios-notch sınıfı eklenir */
@@ -9707,7 +9709,7 @@ function renderAnasayfa(){
   }
 
   if(herhangiVar){
-    html+=`<div class="yen-bolum"><div class="sec-header" style="margin-top:0;">
+    html+=`<div class="yen-bolum yen-bekleyen"><div class="sec-header" style="margin-top:0;">
       <span class="sec-title">${t('bekleyen_odeme')} <span style="color:var(--accent);font-family:'Fraunces',serif;">(${tumBekleyenler.length})</span></span>
       <div class="grp-seg">
         <button class="grp-seg-btn${BEK_GRUPLAMA==='sinif'?' active':''}" onclick="setBekGruplama('sinif')">${t('siniftagore')}</button>
