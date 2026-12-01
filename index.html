@@ -9063,7 +9063,7 @@ function dpOgrenciChange(){
   const paket=og?dpAktifPaket(ogId):null;
   const asistanMi=ogAsistanMi(og);
   // Asistanın paketi yoktur: eğitmen listesi tüm eğitmenlerden seçilir
-  const paketEgitmenler=asistanMi?[...S.egitmenler]:(paket&&paket.egitmenIds||[]).map(id=>S.egitmenler.find(e=>e.id===id)).filter(Boolean);
+  const paketEgitmenler=(asistanMi?[...S.egitmenler]:(paket&&paket.egitmenIds||[]).map(id=>S.egitmenler.find(e=>e.id===id)).filter(Boolean)).filter(e=>'eg:'+e.id!==ogId); // eğitmen kendi kendine ders veremez
   if(paketEgitmenler.length>=2){
     multiWrap.style.display='block';singleWrap.style.display='none';
     document.getElementById('dp-egitmen-select').innerHTML=(asistanMi?`<option value="">${t('secin')}</option>`:'')+paketEgitmenler.map(e=>`<option value="${e.id}">${e.ad}</option>`).join('');
@@ -9089,7 +9089,7 @@ async function saveDersPlan(){
   const asistanMi=ogAsistanMi(og);
   const paket=asistanMi?null:dpAktifPaket(ogId);
   if(!paket&&!asistanMi){alert(t('aktif_paket_olmadan_ders_engel'));return;}
-  const paketEgitmenler=asistanMi?[...S.egitmenler]:(paket&&paket.egitmenIds||[]).map(id=>S.egitmenler.find(e=>e.id===id)).filter(Boolean);
+  const paketEgitmenler=(asistanMi?[...S.egitmenler]:(paket&&paket.egitmenIds||[]).map(id=>S.egitmenler.find(e=>e.id===id)).filter(Boolean)).filter(e=>'eg:'+e.id!==ogId); // eğitmen kendi kendine ders veremez
   let egitmenId=null;
   if(paketEgitmenler.length>=2){
     egitmenId=document.getElementById('dp-egitmen-select').value;
