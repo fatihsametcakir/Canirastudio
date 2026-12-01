@@ -2827,7 +2827,8 @@ try{
 <div class="overlay" id="m-ders-planla"><div class="sheet">
   <div class="sheet-handle"></div><button class="sheet-close" onclick="closeModal('m-ders-planla')">✕</button>
   <div class="sheet-title" id="m-ders-planla-title">Ders Planla</div>
-  <div class="field"><label>Öğrenci</label><select id="dp-ogrenci" onchange="dpOgrenciChange()"><option value="">— Seçin —</option></select></div>
+  <div class="field"><label>Öğrenci</label><select id="dp-ogrenci" onchange="dpKisiSecildi('o')"><option value="">— Seçin —</option></select></div>
+  <div class="field"><label>Eğitmen ★ (eğitmen ders alıyorsa)</label><select id="dp-ogrenci-eg" onchange="dpKisiSecildi('e')"><option value="">— Seçin —</option></select></div>
   <div class="field" id="dp-egitmen-single-wrap"><label>Eğitmen</label><input id="dp-egitmen" disabled placeholder="Öğrenci seçince otomatik gelir"/></div>
   <div class="field" id="dp-egitmen-multi-wrap" style="display:none;"><label>Dersi Veren Eğitmen</label><select id="dp-egitmen-select"></select></div>
   <div class="field"><label>Başlangıç Saati</label><input id="dp-saat" type="time" step="1800"/></div>
@@ -5073,8 +5074,16 @@ function seansKisi(id){
   }
   return S.ogrenciler.find(o=>o.id===id);
 }
-function dpEgitmenSecenekleri(secili){
-  return S.egitmenler.map(e=>`<option value="eg:${e.id}" ${('eg:'+e.id)===secili?'selected':''}>${e.ad} ★</option>`).join('');
+function dpEgitmenCombo(secili){
+  const el=document.getElementById('dp-ogrenci-eg');if(!el)return;
+  el.innerHTML='<option value="">'+t('secin')+'</option>'+S.egitmenler.map(e=>`<option value="eg:${e.id}" ${('eg:'+e.id)===secili?'selected':''}>${e.ad} ★</option>`).join('');
+}
+function dpKisiId(){return document.getElementById('dp-ogrenci').value||document.getElementById('dp-ogrenci-eg').value;}
+function dpKisiSecildi(kaynak){
+  // iki combodan biri seçilince diğeri boşalır
+  if(kaynak==='o'&&document.getElementById('dp-ogrenci').value)document.getElementById('dp-ogrenci-eg').value='';
+  if(kaynak==='e'&&document.getElementById('dp-ogrenci-eg').value)document.getElementById('dp-ogrenci').value='';
+  dpOgrenciChange();
 }
 function ogSayilanAktifMi(o){return !!o&&(o.durum||'aktif')==='aktif'&&!o.asistan;}
 function ozelDersOgrencileri(){
@@ -9028,7 +9037,7 @@ function otHucreTikla(tarih,saat){
   const ogSel=document.getElementById('dp-ogrenci');
   ogSel.innerHTML='<option value="">'+t('secin')+'</option>'+
     [...dpOgrenciSecenekleri()].sort((a,b)=>(a.ad+(a.soyad||'')).localeCompare(b.ad+(b.soyad||''),'tr'))
-      .map(o=>`<option value="${o.id}">${o.ad} ${o.soyad||''}${o.asistan?' 🤝':''}</option>`).join('')+dpEgitmenSecenekleri('');
+      .map(o=>`<option value="${o.id}">${o.ad} ${o.soyad||''}${o.asistan?' 🤝':''}</option>`).join('');dpEgitmenCombo('');
   document.getElementById('dp-egitmen').value='';
   document.getElementById('dp-egitmen-single-wrap').style.display='block';
   document.getElementById('dp-egitmen-multi-wrap').style.display='none';
@@ -9046,7 +9055,7 @@ function dpAktifPaket(ogId){
     .sort((a,b)=>(a.tarih||'').localeCompare(b.tarih||'')||((a.olusturma||0)-(b.olusturma||0)))[0];
 }
 function dpOgrenciChange(){
-  const ogId=document.getElementById('dp-ogrenci').value;
+  const ogId=dpKisiId();
   const og=seansKisi(ogId);
   const singleWrap=document.getElementById('dp-egitmen-single-wrap');
   const multiWrap=document.getElementById('dp-egitmen-multi-wrap');
@@ -9070,7 +9079,7 @@ function dpOgrenciChange(){
   if(saveBtn)saveBtn.disabled=!!(og&&!paketVarMi);
 }
 async function saveDersPlan(){
-  const ogId=document.getElementById('dp-ogrenci').value;
+  const ogId=dpKisiId();
   if(!ogId){alert('Öğrenci seçin.');return;}
   const og=seansKisi(ogId);
   const saat=document.getElementById('dp-saat').value;
@@ -9114,7 +9123,7 @@ function otSeansDuzenle(id){
   const ogSel=document.getElementById('dp-ogrenci');
   ogSel.innerHTML='<option value="">'+t('secin')+'</option>'+
     [...S.ogrenciler].sort((a,b)=>(a.ad+(a.soyad||'')).localeCompare(b.ad+(b.soyad||''),'tr'))
-      .map(o=>`<option value="${o.id}" ${o.id===s.ogrenciId?'selected':''}>${o.ad} ${o.soyad||''}</option>`).join('')+dpEgitmenSecenekleri(s.ogrenciId);
+      .map(o=>`<option value="${o.id}" ${o.id===s.ogrenciId?'selected':''}>${o.ad} ${o.soyad||''}</option>`).join('');dpEgitmenCombo(s.ogrenciId);
   document.getElementById('dp-saat').value=s.saat;
   document.getElementById('dp-sure').value=String(s.sure||1);
   document.getElementById('dp-studyo').innerHTML=studyoSecenekleri();document.getElementById('dp-studyo').value=String(s.studyo||1); // eski dersler Stüdyo 1 sayılır
