@@ -1716,6 +1716,11 @@ select#sube-sel,select#std-sube-sel{border-radius:99px!important;padding:11px 30
 /* Son Ödemeler: başlık ile butonlar altın çizgiyle ayrılır */
 #m-son-odemeler .sheet-title{padding-bottom:10px!important;margin-bottom:10px!important;border-bottom:1.5px solid #d9ac52a6;}
 :root[data-acik="1"] #m-son-odemeler .sheet-title{border-bottom-color:#9a6f1ca0;}
+/* Takvimdeki "+" (aynı saate ders ekle) butonu: belirgin ve kolay basılır */
+.ot-ekle-ipucu{opacity:1!important;color:#e8c36a!important;font-size:22px!important;font-weight:800!important;line-height:1;background:#d9ac5226;border:1.5px solid #d9ac52b0;border-radius:8px!important;margin-top:2px;margin-bottom:2px;height:calc(100% - 2px)!important;margin-top:1px;margin-bottom:1px;overflow:visible;}
+.ot-ekle-ipucu::after{content:'';position:absolute;inset:-6px -4px;} /* görünmez, büyütülmüş dokunma alanı */
+.ot-ekle-ipucu:active{background:#d9ac5255!important;transform:scale(.92);}
+:root[data-acik="1"] .ot-ekle-ipucu{color:#7a5410!important;background:#9a6f1c22;border-color:#9a6f1ca0;}
 </style>
 <script>
 /* iPhone çentik/Dynamic Island algılama: güvenli alan varsa html'ye ios-notch sınıfı eklenir */
@@ -9101,7 +9106,7 @@ function renderOzelTakvim(){
       if(!atandi){s._kol=kolonBitis.length;kolonBitis.push(s._start+s._span);}
     });
     const toplamKolon=Math.max(1,kolonBitis.length);
-    const REZERV_YUZDE=16; // hücrenin bir kısmı her zaman boş/tıklanabilir kalsın — yeni ders eklenebilsin diye
+    const REZERV_YUZDE=28; // hücrenin bir kısmı her zaman boş/tıklanabilir kalsın — yeni ders eklenebilsin diye
     seanslar.forEach(s=>{
       const og=seansKisi(s.ogrenciId);
       const genislikYuzde=(100-REZERV_YUZDE)/toplamKolon;
