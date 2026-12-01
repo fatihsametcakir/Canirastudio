@@ -9046,7 +9046,8 @@ function dpOgrenciChange(){
   const paketEgitmenler=asistanMi?[...S.egitmenler]:(paket&&paket.egitmenIds||[]).map(id=>S.egitmenler.find(e=>e.id===id)).filter(Boolean);
   if(paketEgitmenler.length>=2){
     multiWrap.style.display='block';singleWrap.style.display='none';
-    document.getElementById('dp-egitmen-select').innerHTML=paketEgitmenler.map(e=>`<option value="${e.id}">${e.ad}</option>`).join('');
+    document.getElementById('dp-egitmen-select').innerHTML=(asistanMi?`<option value="">${t('secin')}</option>`:'')+paketEgitmenler.map(e=>`<option value="${e.id}">${e.ad}</option>`).join('');
+    if(asistanMi)document.getElementById('dp-egitmen-select').value='';
   }else{
     multiWrap.style.display='none';singleWrap.style.display='block';
     const eg=paketEgitmenler.length===1?paketEgitmenler[0]:null;
