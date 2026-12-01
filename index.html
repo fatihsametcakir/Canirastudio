@@ -14209,9 +14209,15 @@ function giderRaporSigdir(){
     const alt=parseFloat(getComputedStyle(document.querySelector('.app')).paddingBottom)||82;
     const musait=window.innerHeight-ust-alt-4;
     const h=el.scrollHeight;
-    if(h>musait&&h>0)el.style.zoom=String(Math.max(0.55,Math.floor(musait/h*100)/100));
+    let z=1;
+    if(h>musait&&h>0)z=Math.max(0.5,Math.floor(musait/h*100)/100);
+    el.style.zoom=z<1?String(z):'';
+    // Güvenlik: hâlâ sayfa kayıyorsa, kayma bitene kadar %2'şer küçült
+    let g=0;
+    while(document.documentElement.scrollHeight>window.innerHeight+1&&z>0.5&&g++<30){z=Math.round((z-0.02)*100)/100;el.style.zoom=String(z);}
   };
-  requestAnimationFrame(()=>requestAnimationFrame(uygula));setTimeout(uygula,200);setTimeout(uygula,600);
+  requestAnimationFrame(()=>requestAnimationFrame(uygula));
+  [200,600,1200,2200].forEach(ms=>setTimeout(uygula,ms)); // yazı tipleri/veri geç yüklenirse tekrar ölç
 }
 window.addEventListener('resize',()=>{try{giderRaporSigdir();}catch(e){}});
 function giderAyDegis(ay){
