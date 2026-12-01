@@ -1724,6 +1724,8 @@ select#sube-sel,select#std-sube-sel{border-radius:99px!important;padding:11px 30
 /* Yana kaydırılmış (ekran dışı) günlerin "+" butonları saat sütununun üstüne taşmasın */
 .ot-saat-label{z-index:6!important;}
 .ot-kose{z-index:7!important;}
+/* Ana sayfa: son kartın altında gereksiz boşluk kalmasın (alt menü + küçük pay kadar) */
+.app:has(#pg-anasayfa.active){padding-bottom:calc(max(12px,calc(env(safe-area-inset-bottom) - 6px)) + 56px + 30px)!important;}
 </style>
 <script>
 /* iPhone çentik/Dynamic Island algılama: güvenli alan varsa html'ye ios-notch sınıfı eklenir */
