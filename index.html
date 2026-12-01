@@ -2989,6 +2989,7 @@ try{
   <div style="font-size:17px;font-weight:600;margin-bottom:6px;" id="pasif-iade-baslik">⏸ Pasife Al</div>
   <div style="font-size:12.5px;color:var(--text2);margin-bottom:12px;line-height:1.5;" id="pasif-iade-desc"></div>
   <div id="pasif-iade-icerik" style="max-height:calc(var(--vh,1vh)*42);overflow-y:auto;"></div>
+  <textarea id="pasif-not" rows="2" maxlength="300" placeholder="Açıklama (opsiyonel)" style="width:100%;margin-top:10px;padding:10px 12px;border-radius:var(--radius-sm);border:1px solid var(--border2);background:var(--surface2);color:var(--text);font:inherit;font-size:14px;resize:none;box-sizing:border-box;"></textarea>
   <div style="font-size:12px;color:var(--text3);margin-top:10px;line-height:1.5;">İade ödemesini öğrenciye sen yaparsın, uygulama sadece kaydeder. Kaydedilen iade, kalan derslerin payı olarak ilgili dönemlerin eğitmen hakedişinden düşer; verilmiş derslerin payı değişmez.</div>
   <button class="btn btn-accent" style="width:100%;padding:13px;margin-top:12px;" onclick="ogrenciPasifeAlTamam(true)">İadeyi kaydet ve pasife al</button>
   <button class="btn btn-ghost" style="width:100%;padding:13px;margin-top:8px;border:1px solid var(--border2);" onclick="ogrenciPasifeAlTamam(false)">İade yapmadan pasife al</button>
@@ -3009,6 +3010,7 @@ try{
   <div class="sheet-handle"></div>
   <div style="font-size:17px;font-weight:600;margin-bottom:8px;" id="confirm-title">Emin misiniz?</div>
   <div style="font-size:14px;color:var(--text2);margin-bottom:20px;white-space:pre-line;" id="confirm-desc"></div>
+  <textarea id="confirm-not" rows="2" maxlength="300" placeholder="Açıklama (opsiyonel)" style="display:none;width:100%;margin:-8px 0 16px;padding:10px 12px;border-radius:var(--radius-sm);border:1px solid var(--border2);background:var(--surface2);color:var(--text);font:inherit;font-size:14px;resize:none;box-sizing:border-box;"></textarea>
   <div style="display:flex;gap:10px;">
     <button class="btn btn-ghost" style="flex:1;padding:13px;" onclick="closeModal('m-confirm')" data-i18n="btn_iptal">İptal</button>
     <button class="btn btn-accent" style="flex:1;padding:13px;" id="confirm-ok">Onayla</button>
@@ -5241,11 +5243,12 @@ async function odemeGeriYukle(kopya){
   if(!S.odemeler.some(o=>o.id===id))S.odemeler.push(kopya);_poll('odemeler');
   try{renderAll();}catch(e){}
 }
-function confirm_(title,desc,cb){
+function confirm_(title,desc,cb,aciklamaAlani){
   CONFIRM_CB=cb;
+  const _not=document.getElementById('confirm-not');if(_not){_not.value='';_not.style.display=aciklamaAlani?'block':'none';}
   document.getElementById('confirm-title').textContent=title;
   document.getElementById('confirm-desc').textContent=desc;
-  document.getElementById('confirm-ok').onclick=()=>{CONFIRM_CB&&CONFIRM_CB();closeModal('m-confirm');};
+  document.getElementById('confirm-ok').onclick=()=>{const _n=aciklamaAlani?((document.getElementById('confirm-not')||{}).value||'').trim():'';CONFIRM_CB&&CONFIRM_CB(_n);closeModal('m-confirm');};
   // Drawer açıksa geçici olarak arkaya al
   const drawer=document.getElementById('drawer');
   if(drawer.classList.contains('open'))drawer.style.zIndex='1';
@@ -7803,10 +7806,11 @@ function ogrenciPasifeAlAkis(id){
   const plan=ogrenciIadeHesapla(id);
   if(!plan.toplam){
     const kalanHaklar=(plan.digerler||[]).map(c=>`${c.si.ad}: ${c.hak} ders${manuelHakEtiketi({manuel:c.manuel})}`).join('; ');
-    confirm_('Pasife Al',onayMesaji('Öğrenci pasif yapılacak.'+(kalanHaklar?' Kalan haklar (ödemesi alınmış ders olmadığı için iade yok): '+kalanHaklar+'.':'')),()=>pasifOnayaGonder(id,null));
+    confirm_('Pasife Al',onayMesaji('Öğrenci pasif yapılacak.'+(kalanHaklar?' Kalan haklar (ödemesi alınmış ders olmadığı için iade yok): '+kalanHaklar+'.':'')),(n)=>pasifOnayaGonder(id,null,n),true);
     return;
   }
   _PASIF_CTX={id,plan};
+  document.getElementById('pasif-not').value='';
   const fmt=n=>Math.round(n).toLocaleString('tr-TR');
   document.getElementById('pasif-iade-baslik').textContent='⏸ '+((og.ad||'')+' '+(og.soyad||'')).trim()+' pasife alınıyor';
   document.getElementById('pasif-iade-desc').textContent='Kalan ders hakkı var. Bugünden itibaren kalan dersler için iade tutarı sınıf sınıf aşağıda:';
@@ -7826,25 +7830,26 @@ function ogrenciPasifeAlAkis(id){
 }
 function ogrenciPasifeAlTamam(iadeKaydet){
   const c=_PASIF_CTX;
+  const not=(document.getElementById('pasif-not').value||'').trim();
   closeModal('m-pasif-iade');
   if(!c)return;
   _PASIF_CTX=null;
-  pasifOnayaGonder(c.id,iadeKaydet?c.plan:null);
+  pasifOnayaGonder(c.id,iadeKaydet?c.plan:null,not);
 }
 function pasifPlanSade(plan){return{toplam:plan.toplam,siniflar:plan.siniflar.map(c=>({si:{id:c.si.id,ad:c.si.ad},kalemler:c.kalemler.map(x=>({odemeId:x.odemeId,tutar:x.tutar,kalanDers:x.kalanDers}))}))};}
-async function pasifOnayaGonder(id,plan){
+async function pasifOnayaGonder(id,plan,aciklama){
   const og=S.ogrenciler.find(o=>o.id===id);if(!og)return;
   const ad=((og.ad||'')+' '+(og.soyad||'')).trim();
   const sade=plan?pasifPlanSade(plan):null;
-  const ok=await onayIste('ogrenci_pasif',id,ad,[sade?'İade kaydedilecek: '+Math.round(sade.toplam).toLocaleString(LC())+' ₺':'İade yok'],[],{id,plan:sade});
+  const ok=await onayIste('ogrenci_pasif',id,ad,[sade?'İade kaydedilecek: '+Math.round(sade.toplam).toLocaleString(LC())+' ₺':'İade yok'].concat(aciklama?['Açıklama: '+aciklama]:[]),[],{id,plan:sade,aciklama:aciklama||''});
   return ok;
 }
 ONAY_ISLEM.ogrenci_pasif=async(a,ek)=>{
   const d=await db.collection('ogrenciler').doc(a.id).get();if(!d.exists)throw new OnayGecersiz();
   if((d.data().durum||'aktif')==='pasif')throw new OnayGecersiz();
-  await ogrenciPasifeAlYap(a.id,a.plan,ek);
+  await ogrenciPasifeAlYap(a.id,a.plan,ek,a.aciklama);
 };
-async function ogrenciPasifeAlYap(id,plan,ek){
+async function ogrenciPasifeAlYap(id,plan,ek,aciklama){
   setSyncing(true);
   try{
     if(plan){
@@ -7863,7 +7868,7 @@ async function ogrenciPasifeAlYap(id,plan,ek){
       }
     }
     await db.collection('ogrenciler').doc(id).update({durum:'pasif',pasifTarih:Date.now()});
-    await ogrenciOlayEkle(id,null,null,'pasif',null,null,ek);
+    await ogrenciOlayEkle(id,null,null,'pasif',null,null,aciklama?{...(ek||{}),ozet:'Açıklama: '+aciklama}:ek);
     _poll('ogrenciler');
     if(plan)_poll('odemeler');
     renderAll();
