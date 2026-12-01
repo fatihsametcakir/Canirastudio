@@ -1721,6 +1721,9 @@ select#sube-sel,select#std-sube-sel{border-radius:99px!important;padding:11px 30
 .ot-ekle-ipucu::after{content:'';position:absolute;inset:-6px -4px;} /* görünmez, büyütülmüş dokunma alanı */
 .ot-ekle-ipucu:active{background:#d9ac5255!important;transform:scale(.92);}
 :root[data-acik="1"] .ot-ekle-ipucu{color:#7a5410!important;background:#9a6f1c22;border-color:#9a6f1ca0;}
+/* Yana kaydırılmış (ekran dışı) günlerin "+" butonları saat sütununun üstüne taşmasın */
+.ot-saat-label{z-index:6!important;}
+.ot-kose{z-index:7!important;}
 </style>
 <script>
 /* iPhone çentik/Dynamic Island algılama: güvenli alan varsa html'ye ios-notch sınıfı eklenir */
