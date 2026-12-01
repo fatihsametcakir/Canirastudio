@@ -1728,6 +1728,10 @@ select#sube-sel,select#std-sube-sel{border-radius:99px!important;padding:11px 30
 .app:not(:has(#mainFab:not([style*="none"]))){padding-bottom:calc(max(12px,calc(env(safe-area-inset-bottom) - 6px)) + 56px + 14px)!important;}
 /* Ana sayfa Bekleyen Ödeme kartları 5px alçaltıldı */
 .yen-bekleyen .pay-alert{padding-top:10.5px!important;padding-bottom:10.5px!important;}
+/* Gelir Gider: kartlar ekranın kalan yüksekliğini paylaşır; scroll olmaz, kart eklenirse kartlar kendiliğinden daralır */
+#pg-gelirgider.active{display:flex;flex-direction:column;}
+#pg-gelirgider .gg-grid{flex:1 1 auto;min-height:0;grid-auto-rows:minmax(0,1fr);align-content:stretch;}
+#pg-gelirgider .gg-card{min-height:0;max-height:130px;padding-top:6px;padding-bottom:6px;}
 </style>
 <script>
 /* iPhone çentik/Dynamic Island algılama: güvenli alan varsa html'ye ios-notch sınıfı eklenir */
