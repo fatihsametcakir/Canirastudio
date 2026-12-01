@@ -9066,7 +9066,7 @@ function otHucreTikla(tarih,saat){
   document.getElementById('dp-sure').value='1';
   document.getElementById('dp-studyo').innerHTML='<option value="">'+t('secin')+'</option>'+studyoSecenekleri();document.getElementById('dp-studyo').value=''; // boş gelir, dersi giren seçer
   const dObj=new Date(tarih+'T00:00:00');
-  document.getElementById('m-ders-planla-title').textContent=`Ders Planla — ${OT_GUN_ADLARI_F()[dObj.getDay()]} ${dObj.getDate()} ${dObj.toLocaleDateString(LC(),{month:'short'})}`;
+  document.getElementById('m-ders-planla-title').textContent=`Ders Planla — ${dObj.toLocaleDateString(LC(),{weekday:'long'})} ${dObj.getDate()} ${dObj.toLocaleDateString(LC(),{month:'long'})}`;baslikSigdir(document.getElementById('m-ders-planla-title'));
   openModal('m-ders-planla');
 }
 function dpAktifPaket(ogId){
@@ -9152,7 +9152,7 @@ function otSeansDuzenle(id){
   const multiSel=document.getElementById('dp-egitmen-select');
   if(multiSel&&s.egitmenId&&[...multiSel.options].some(o=>o.value===s.egitmenId))multiSel.value=s.egitmenId;
   const dObj=new Date(s.tarih+'T00:00:00');
-  document.getElementById('m-ders-planla-title').textContent=`Dersi Düzenle — ${OT_GUN_ADLARI_F()[dObj.getDay()]} ${dObj.getDate()} ${dObj.toLocaleDateString(LC(),{month:'short'})}`;
+  document.getElementById('m-ders-planla-title').textContent=`Dersi Düzenle — ${dObj.toLocaleDateString(LC(),{weekday:'long'})} ${dObj.getDate()} ${dObj.toLocaleDateString(LC(),{month:'long'})}`;baslikSigdir(document.getElementById('m-ders-planla-title'));
   closeModal('m-seans-detay');
   openModal('m-ders-planla');
 }
