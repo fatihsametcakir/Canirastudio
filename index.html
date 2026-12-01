@@ -1776,6 +1776,9 @@ select#sube-sel,select#std-sube-sel{border-radius:99px!important;padding:11px 30
 :root[data-acik="1"] #gg-ozet-row #gg-st-net[data-isaret="-"]{color:#c1121f!important;}
 :root[data-acik="1"] #gg-ozet-row #gg-st-net[data-isaret="+"]{color:#0b7a4b!important;}
 :root[data-acik="1"] #gg-ozet-row #gg-st-net[data-isaret="0"]{color:#1d4ed8!important;}
+/* İşaret renkleri (Gider Raporu): artı yeşil, eksi kırmızı, sıfır mavi */
+:root{--sr-pos:#34d399;--sr-neg:#ff6b6b;--sr-zero:#60a5fa;}
+:root[data-acik="1"]{--sr-pos:#0b7a4b;--sr-neg:#c1121f;--sr-zero:#1d4ed8;}
 </style>
 <script>
 /* iPhone çentik/Dynamic Island algılama: güvenli alan varsa html'ye ios-notch sınıfı eklenir */
@@ -9493,7 +9496,7 @@ function ogKartBilgiAc(ev){
   ov.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(8,8,14,.72);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:20px;';
   ov.onclick=()=>ov.remove();
   const satir=(sayi,etiket,renk)=>'<div style="display:flex;align-items:center;gap:10px;padding:5px 10px;margin-bottom:4px;background:var(--surface2);border:1.5px solid color-mix(in srgb,'+renk+' 60%,transparent);border-left:4px solid '+renk+';border-radius:var(--radius-sm);">'
-    +'<span style="font-family:Fraunces,serif;font-size:18px;font-weight:600;color:'+renk+';min-width:30px;text-shadow:0 0 14px '+renk+'55;">'+sayi+'</span>'
+    +'<span style="font-family:Fraunces,serif;font-size:18px;font-weight:600;color:var(--text);min-width:30px;">'+sayi+'</span>'
     +'<span style="font-size:13.5px;color:var(--text2);line-height:1.3;">'+etiket+'</span></div>';
   const etiket=(txt,renk)=>'<span style="font-size:9px;font-weight:700;letter-spacing:.08em;padding:2px 6px;border-radius:6px;background:'+renk+'22;color:'+renk+';margin-left:6px;vertical-align:middle;">'+txt+'</span>';
   let dagilim=satir(d.kSinif,T.sadeceSinif,'var(--purple)')+satir(d.kOzel,T.sadeceOzel,'var(--cyan)')+satir(d.kIkisi,T.ikisi,'var(--amber)');
@@ -9502,7 +9505,7 @@ function ogKartBilgiAc(ev){
   const dondurListe=d.dondurulmus.length?d.dondurulmus.map(c=>'<div style="padding:5px 0;border-top:1px solid var(--border);font-size:12.5px;"><b style="font-weight:600;">'+waHtmlEsc(c.ad)+'</b><div style="color:var(--text3);font-size:11.5px;">'+c.siniflar.map(waHtmlEsc).join(' · ')+'</div></div>').join(''):'<div style="font-size:12px;color:var(--text3);">'+T.dondurYok+'</div>';
   ov.innerHTML='<div class="ogb" onclick="event.stopPropagation()" style="background:linear-gradient(160deg,#ff6b6b14,transparent 55%);background-color:var(--surface);border:2px solid #ff6b6bb0;border-radius:var(--radius);padding:14px;width:100%;max-height:calc(100dvh - 24px);overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 30px #ff6b6b30;"><div class="ogb-ic">'
     +'<div class="ogb-grid"><div class="ogb-sol">'+'<div style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text2);">'+T.baslik+etiket(T.kisi,'#ff6b6b')+'</div>'
-    +'<div style="font-family:Fraunces,serif;font-size:42px;font-weight:600;color:var(--accent);text-shadow:0 0 20px #ff6b6b50;line-height:1.1;margin:2px 0;">'+d.toplam+'</div>'
+    +'<div style="font-family:Fraunces,serif;font-size:42px;font-weight:600;color:var(--text);line-height:1.1;margin:2px 0;">'+d.toplam+'</div>'
     +'<div style="font-size:11.5px;color:var(--text3);margin-bottom:12px;">'+T.alt+'</div>'
     +'<div style="font-size:11px;font-weight:600;color:var(--text3);margin-bottom:6px;">'+T.dag+'</div>'
     +dagilim
@@ -14089,33 +14092,33 @@ async function renderGiderRapor(){
 
     <div class="gider-ozet-kart" style="background:linear-gradient(135deg,var(--greenbg),transparent);border:1px solid #34d39930;margin-bottom:10px;">
       <div style="font-size:11px;color:var(--text2);margin-bottom:8px;text-transform:uppercase;letter-spacing:.08em;">${t('gelir')}</div>
-      <div class="gider-satir"><span style="font-size:13px;color:var(--text2);">${t('grup_dersler')}</span><span style="font-weight:600;color:var(--green);">${grupGelir.toLocaleString(LC())} ₺</span></div>
-      <div class="gider-satir"><span style="font-size:13px;color:var(--text2);">${t('ozel_dersler')}</span><span style="font-weight:600;color:var(--green);">${ozelGelir.toLocaleString(LC())} ₺</span></div>
+      <div class="gider-satir"><span style="font-size:13px;color:var(--text2);">${t('grup_dersler')}</span><span style="font-weight:600;color:${srRenk(grupGelir)};">${grupGelir.toLocaleString(LC())} ₺</span></div>
+      <div class="gider-satir"><span style="font-size:13px;color:var(--text2);">${t('ozel_dersler')}</span><span style="font-weight:600;color:${srRenk(ozelGelir)};">${ozelGelir.toLocaleString(LC())} ₺</span></div>
       <div class="gider-satir" style="border-top:1px solid #34d39940;margin-top:4px;padding-top:8px;">
         <span style="font-weight:700;">${t('toplam_gelir')}</span>
-        <span style="font-size:16px;font-weight:700;color:var(--green);">${toplamGelir.toLocaleString(LC())} ₺</span>
+        <span style="font-size:16px;font-weight:700;color:${srRenk(toplamGelir)};">${toplamGelir.toLocaleString(LC())} ₺</span>
       </div>
     </div>
 
     <div class="gider-ozet-kart" style="background:linear-gradient(135deg,var(--accentbg),transparent);border:1px solid #ff6b6b30;margin-bottom:10px;">
       <div style="font-size:11px;color:var(--text2);margin-bottom:8px;text-transform:uppercase;letter-spacing:.08em;">${t('giderler')}</div>
-      <div class="gider-satir"><span style="font-size:13px;color:var(--text2);">🏠 ${t('toplam_kira')}</span><span style="font-weight:600;color:var(--accent);">−${toplamKira.toLocaleString(LC())} ₺</span></div>
-      ${toplamPratikKira>0?`<div class="gider-satir"><span style="font-size:13px;color:var(--text2);">🏋️ ${t('x_pratik_kirasi')}</span><span style="font-weight:600;color:var(--accent);">−${toplamPratikKira.toLocaleString(LC())} ₺</span></div>`:''}
-      ${toplamAsistanOdeme>0?`<div class="gider-satir"><span style="font-size:13px;color:var(--text2);">🧑‍🏫 ${t('asistan_odemeleri')}</span><span style="font-weight:600;color:var(--accent);">−${toplamAsistanOdeme.toLocaleString(LC())} ₺</span></div>`:''}
-      ${toplamOzelKomisyon>0?`<div class="gider-satir"><span style="font-size:13px;color:var(--text2);">🎓 ${t('ozel_egitmen_paylari')}</span><span style="font-weight:600;color:var(--accent);">−${toplamOzelKomisyon.toLocaleString(LC())} ₺</span></div>`:''}
-      ${ozelStudyoKira>0?`<div class="gider-satir"><span style="font-size:13px;color:var(--text2);">🎓 ${t('ozel_ders_studyo_kirasi')}</span><span style="font-weight:600;color:var(--accent);">−${ozelStudyoKira.toLocaleString(LC())} ₺</span></div>`:''}
+      <div class="gider-satir"><span style="font-size:13px;color:var(--text2);">🏠 ${t('toplam_kira')}</span><span style="font-weight:600;color:${srRenk(-toplamKira)};">−${toplamKira.toLocaleString(LC())} ₺</span></div>
+      ${toplamPratikKira>0?`<div class="gider-satir"><span style="font-size:13px;color:var(--text2);">🏋️ ${t('x_pratik_kirasi')}</span><span style="font-weight:600;color:${srRenk(-toplamPratikKira)};">−${toplamPratikKira.toLocaleString(LC())} ₺</span></div>`:''}
+      ${toplamAsistanOdeme>0?`<div class="gider-satir"><span style="font-size:13px;color:var(--text2);">🧑‍🏫 ${t('asistan_odemeleri')}</span><span style="font-weight:600;color:${srRenk(-toplamAsistanOdeme)};">−${toplamAsistanOdeme.toLocaleString(LC())} ₺</span></div>`:''}
+      ${toplamOzelKomisyon>0?`<div class="gider-satir"><span style="font-size:13px;color:var(--text2);">🎓 ${t('ozel_egitmen_paylari')}</span><span style="font-weight:600;color:${srRenk(-toplamOzelKomisyon)};">−${toplamOzelKomisyon.toLocaleString(LC())} ₺</span></div>`:''}
+      ${ozelStudyoKira>0?`<div class="gider-satir"><span style="font-size:13px;color:var(--text2);">🎓 ${t('ozel_ders_studyo_kirasi')}</span><span style="font-weight:600;color:${srRenk(-ozelStudyoKira)};">−${ozelStudyoKira.toLocaleString(LC())} ₺</span></div>`:''}
       <div class="gider-satir" style="border-top:1px solid #ff6b6b40;margin-top:4px;padding-top:8px;">
         <span style="font-weight:700;">${t('toplam_gider')}</span>
-        <span style="font-size:16px;font-weight:700;color:var(--accent);">−${toplamKira+toplamPratikKira+toplamAsistanOdeme+toplamOzelKomisyon+ozelStudyoKira>0?(toplamKira+toplamPratikKira+toplamAsistanOdeme+toplamOzelKomisyon+ozelStudyoKira).toLocaleString(LC())+' ₺':'0 ₺'}</span>
+        <span style="font-size:16px;font-weight:700;color:${srRenk(-(toplamKira+toplamPratikKira+toplamAsistanOdeme+toplamOzelKomisyon+ozelStudyoKira))};">−${toplamKira+toplamPratikKira+toplamAsistanOdeme+toplamOzelKomisyon+ozelStudyoKira>0?(toplamKira+toplamPratikKira+toplamAsistanOdeme+toplamOzelKomisyon+ozelStudyoKira).toLocaleString(LC())+' ₺':'0 ₺'}</span>
       </div>
     </div>
 
     ${ozelKomGruplari.map(g=>`
     <div class="gider-ozet-kart" style="background:linear-gradient(135deg,var(--cyanbg),transparent);border:1px solid #22d3ee30;margin-bottom:10px;">
       <div style="font-size:11px;color:var(--text2);margin-bottom:8px;text-transform:uppercase;letter-spacing:.08em;">🎓 ${t('ozel_dersler')} · ${g.egitmen.ad}</div>
-      <div class="gider-satir"><span style="font-size:13px;color:var(--text2);">${t('paket_tutari')}</span><span style="font-weight:600;color:var(--green);">${g.tutar.toLocaleString(LC())} ₺</span></div>
-      <div class="gider-satir"><span style="font-size:13px;color:var(--text2);">👤 ${g.egitmen.ad} (%${g.pct})</span><span style="font-weight:600;color:var(--accent);">−${g.pay.toLocaleString(LC())} ₺</span></div>
-      <div class="gider-satir" style="border-top:1px solid #22d3ee40;margin-top:4px;padding-top:8px;"><span style="font-weight:700;">${t('studyo_kari')} (%${Math.round((100-g.pct)*100)/100})</span><span style="font-size:15px;font-weight:700;color:var(--cyan);">${g.studyo.toLocaleString(LC())} ₺</span></div>
+      <div class="gider-satir"><span style="font-size:13px;color:var(--text2);">${t('paket_tutari')}</span><span style="font-weight:600;color:${srRenk(g.tutar)};">${g.tutar.toLocaleString(LC())} ₺</span></div>
+      <div class="gider-satir"><span style="font-size:13px;color:var(--text2);">👤 ${g.egitmen.ad} (%${g.pct})</span><span style="font-weight:600;color:${srRenk(-g.pay)};">−${g.pay.toLocaleString(LC())} ₺</span></div>
+      <div class="gider-satir" style="border-top:1px solid #22d3ee40;margin-top:4px;padding-top:8px;"><span style="font-weight:700;">${t('studyo_kari')} (%${Math.round((100-g.pct)*100)/100})</span><span style="font-size:15px;font-weight:700;color:${srRenk(g.studyo)};">${g.studyo.toLocaleString(LC())} ₺</span></div>
     </div>`).join('')}
 
     ${basEgitmenler.length>0?basEgitmenler.map(be=>{const beKar=basEgitmenKarMap[be.id]||0;return `
@@ -14125,7 +14128,7 @@ async function renderGiderRapor(){
           <div style="font-size:13px;font-weight:600;">⭐ ${be.ad} ${t('kari')}</div>
           <div style="font-size:11px;color:var(--text2);margin-top:2px;">${t('kendi_siniflari')}</div>
         </div>
-        <div style="font-size:18px;font-weight:700;color:var(--purple);">${beKar.toLocaleString(LC())} ₺</div>
+        <div style="font-size:18px;font-weight:700;color:${srRenk(beKar)};">${beKar.toLocaleString(LC())} ₺</div>
       </div>
     </div>`;}).join(''):''}
 
@@ -14136,7 +14139,7 @@ async function renderGiderRapor(){
           <div style="font-size:15px;font-weight:700;">${t('net_kar')}</div>
           <div style="font-size:11px;color:var(--text2);margin-top:2px;">${t('toplam_gelir_kira_asistan')}</div>
         </div>
-        <div style="font-size:22px;font-weight:700;color:${netKar>=0?'var(--cyan)':'var(--accent)'};">${netKar>=0?'+':''}${netKar.toLocaleString(LC())} ₺</div>
+        <div style="font-size:22px;font-weight:700;color:${srRenk(netKar)};">${netKar>=0?'+':''}${netKar.toLocaleString(LC())} ₺</div>
       </div>
       ${netKar===0?`<div style="font-size:10.5px;color:var(--amber);margin-top:6px;line-height:1.4;">ℹ️ ${toplamGelir>0?'Bu ayki gelir giderleri tam karşıladığı için net kâr 0 ₺.':'Bu ay henüz gelir kaydı olmadığı için net kâr 0 ₺.'}</div>`:''}
     </div>`;
@@ -14153,7 +14156,7 @@ async function renderGiderRapor(){
     <div style="font-size:11px;color:var(--text3);background:var(--surface2);border-radius:8px;padding:8px 10px;margin-bottom:10px;line-height:1.5;">${t('x_gelir_not')}</div>`;
     sinifDetaylar.forEach(d=>{
       const renk=RENK_BAR[d.idx%RENK_BAR.length];
-      const karRenk=d.basEgitmenKar>=0?'var(--purple)':'var(--accent)';
+      const karRenk=srRenk(d.basEgitmenKar);
       const isAsistan=d.egitmen&&!d.egitmen.basEgitmen;
       const donemFmt=dt=>dt.toLocaleDateString(LC(),{day:'numeric',month:'short'});
       const donemAyEtiketi=(bas,bitis)=>{
@@ -14173,7 +14176,7 @@ async function renderGiderRapor(){
               ${egOdenmemisEtiket(d.si.id)}
             </div>
           </div>
-          <span style="display:flex;align-items:center;gap:10px;flex-shrink:0;"><span style="font-size:14px;font-weight:700;color:var(--green);">${d.sinifGelir.toLocaleString(LC())} ₺</span><span class="odeme-sinif-chevron${kartAcik?' open':''}" id="gr-chev-${d.si.id}" style="flex-shrink:0;">›</span></span>
+          <span style="display:flex;align-items:center;gap:10px;flex-shrink:0;"><span style="font-size:14px;font-weight:700;color:${srRenk(d.sinifGelir)};">${d.sinifGelir.toLocaleString(LC())} ₺</span><span class="odeme-sinif-chevron${kartAcik?' open':''}" id="gr-chev-${d.si.id}" style="flex-shrink:0;">›</span></span>
         </div>
         <div class="gr-kart-body${kartAcik?' open':''}" id="gr-body-${d.si.id}">
         <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:2px;margin-top:10px;">
@@ -14186,37 +14189,37 @@ async function renderGiderRapor(){
         ${isAsistan?`
         <div class="gider-satir${egSatirSinif(d.si.id,d.donemIdx,d.egitmen.id,d.donemAralik.bitis,d.asistanOdeme)}" style="font-size:12px;">
           <span style="color:var(--text2);">👤 ${d.asistanAd} ${t('payi')} (%${d.asistanPct})</span>
-          <span style="display:flex;align-items:center;gap:8px;"><span style="color:${d.asistanOdeme>0?'var(--accent)':'var(--text3)'};font-weight:600;">${d.asistanOdeme>0?'−'+d.asistanOdeme.toLocaleString(LC())+' ₺':'0 ₺'}</span>${egSatirTik(d.si.id,d.donemIdx,d.egitmen.id,d.donemAralik.bitis,d.asistanOdeme)}</span>
+          <span style="display:flex;align-items:center;gap:8px;"><span style="color:${srRenk(-d.asistanOdeme)};font-weight:600;">${d.asistanOdeme>0?'−'+d.asistanOdeme.toLocaleString(LC())+' ₺':'0 ₺'}</span>${egSatirTik(d.si.id,d.donemIdx,d.egitmen.id,d.donemAralik.bitis,d.asistanOdeme)}</span>
         </div>
         ${d.asistanOdeme===0&&d.asistanPct<100?`<div style="font-size:10.5px;color:var(--amber);margin:-4px 0 4px;">${t('kira_yetmedi_uyari')}</div>`:''}`:''}
 
         ${d.asistan2Ad?`
         <div class="gider-satir${d.egitmen2?egSatirSinif(d.si.id,d.donemIdx,d.egitmen2.id,d.donemAralik.bitis,d.asistan2Odeme):''}" style="font-size:12px;">
           <span style="color:var(--text2);">👤 ${d.asistan2Ad} payı (%${d.asistan2Pct})</span>
-          <span style="display:flex;align-items:center;gap:8px;"><span style="color:${d.asistan2Odeme>0?'var(--accent)':'var(--text3)'};font-weight:600;">${d.asistan2Odeme>0?'−'+d.asistan2Odeme.toLocaleString(LC())+' ₺':'0 ₺'}</span>${d.egitmen2?egSatirTik(d.si.id,d.donemIdx,d.egitmen2.id,d.donemAralik.bitis,d.asistan2Odeme):''}</span>
+          <span style="display:flex;align-items:center;gap:8px;"><span style="color:${srRenk(-d.asistan2Odeme)};font-weight:600;">${d.asistan2Odeme>0?'−'+d.asistan2Odeme.toLocaleString(LC())+' ₺':'0 ₺'}</span>${d.egitmen2?egSatirTik(d.si.id,d.donemIdx,d.egitmen2.id,d.donemAralik.bitis,d.asistan2Odeme):''}</span>
         </div>
         ${d.asistan2Odeme===0&&d.asistan2Pct<100?`<div style="font-size:10.5px;color:var(--amber);margin:-4px 0 4px;">Kalan tutar bu payı karşılamadı</div>`:''}`:''}
 
         ${d.iade&&d.iade.toplam>0?`
         <div class="gider-satir" style="font-size:12px;">
           <span style="color:var(--text2);">↩ İade edilen dersler</span>
-          <span style="color:var(--amber);font-weight:600;">−${d.iade.toplam.toLocaleString(LC())} ₺</span>
+          <span style="color:${srRenk(-d.iade.toplam)};font-weight:600;">−${d.iade.toplam.toLocaleString(LC())} ₺</span>
         </div>
         <div style="font-size:10.5px;color:var(--text3);margin:-4px 0 4px;">Gelirden zaten düşüldü: ${d.iade.kalemler.map(x=>x.ad+' −'+x.tutar.toLocaleString(LC())+' ₺').join(' · ')}</div>`:''}
         <div class="gider-satir" style="font-size:12px;">
           <span style="color:var(--text2);">${t('kira')}</span>
-          <span style="color:var(--accent);font-weight:600;">−${d.kira.toLocaleString(LC())} ₺</span>
+          <span style="color:${srRenk(-d.kira)};font-weight:600;">−${d.kira.toLocaleString(LC())} ₺</span>
         </div>
         ${d.pratikPay>0?`
         <div class="gider-satir" style="font-size:12px;">
           <span style="color:var(--text2);">🏋️ ${t('x_pratik_kira_payi')}</span>
-          <span style="color:var(--accent);font-weight:600;">−${d.pratikPay.toLocaleString(LC())} ₺</span>
+          <span style="color:${srRenk(-d.pratikPay)};font-weight:600;">−${d.pratikPay.toLocaleString(LC())} ₺</span>
         </div>`:''}
 
         ${d.ikiBasEgitmen?d.karPaylari.map(kp=>`
         <div class="gider-satir" style="font-size:13px;font-weight:700;border-top:1px solid var(--border2);margin-top:4px;padding-top:8px;">
           <span style="color:var(--text2);">⭐ ${kp.ad} ${t('kari')}</span>
-          <span style="color:${kp.tutar>=0?'var(--purple)':'var(--accent)'};">${kp.tutar.toLocaleString(LC())} ₺</span>
+          <span style="color:${srRenk(kp.tutar)};">${kp.tutar.toLocaleString(LC())} ₺</span>
         </div>`).join(''):`
         <div class="gider-satir" style="font-size:13px;font-weight:700;border-top:1px solid var(--border2);margin-top:4px;padding-top:8px;">
           <span style="color:var(--text2);">⭐ ${isAsistan?t('stuydo_kari'):(d.egitmen?.ad||basEgitmen?.ad||t('bas_egitmen'))} ${isAsistan?'':t('kari')}</span>
@@ -14248,6 +14251,7 @@ async function renderGiderRapor(){
 }
 
 // Gider Raporu ekrana sığacak şekilde ölçeklenir (scroll olmasın). Satır sayısı değişirse (özel ders, asistan vb.) otomatik küçülür.
+function srRenk(v){return v>0?'var(--sr-pos)':(v<0?'var(--sr-neg)':'var(--sr-zero)');}
 function giderRaporSigdir(){
   const el=document.getElementById('gider-rapor-content');if(!el)return;
   const uygula=()=>{
