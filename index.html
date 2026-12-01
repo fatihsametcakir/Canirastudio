@@ -1741,6 +1741,8 @@ select#sube-sel,select#std-sube-sel{border-radius:99px!important;padding:11px 30
 .yen-bolum .odeme-sinif-baslik{padding-top:8.5px!important;padding-bottom:8.5px!important;}
 /* Açık tema: Pasife Al (amber) butonlarının çerçevesi belirgin */
 :root[data-acik="1"] .btn-amber,:root[data-acik="1"] .student-actions .btn-amber{border:1.5px solid #b45309!important;color:#92400e!important;background:#fbbf2433!important;box-shadow:inset 0 0 0 1px #b4530922;}
+/* Koyu tema: Pasife Al (amber) butonlarının çerçevesi belirgin (ana sayfa kartları dahil) */
+:root:not([data-acik="1"]) .btn-amber{border:1.5px solid #fbbf24!important;box-shadow:inset 0 0 0 1px #fbbf2426,0 0 8px -2px #fbbf2455;}
 </style>
 <script>
 /* iPhone çentik/Dynamic Island algılama: güvenli alan varsa html'ye ios-notch sınıfı eklenir */
@@ -14189,9 +14191,25 @@ async function renderGiderRapor(){
   }
 
   el.innerHTML=html;
+  giderRaporSigdir();
   {const el2=document.getElementById('sinif-detaylari-content');if(el2)el2.innerHTML=sinifHtml||`<div style="font-size:13px;color:var(--text2);text-align:center;padding:16px 0;">${t('bu_ay_kayit_yok')}</div>`;}
 }
 
+// Gider Raporu ekrana sığacak şekilde ölçeklenir (scroll olmasın). Satır sayısı değişirse (özel ders, asistan vb.) otomatik küçülür.
+function giderRaporSigdir(){
+  const el=document.getElementById('gider-rapor-content');if(!el)return;
+  const uygula=()=>{
+    el.style.zoom='';
+    if(!el.offsetParent)return; // sayfa gizliyken ölçülemez
+    const ust=el.getBoundingClientRect().top;
+    const alt=parseFloat(getComputedStyle(document.querySelector('.app')).paddingBottom)||82;
+    const musait=window.innerHeight-ust-alt-4;
+    const h=el.scrollHeight;
+    if(h>musait&&h>0)el.style.zoom=String(Math.max(0.55,Math.floor(musait/h*100)/100));
+  };
+  requestAnimationFrame(()=>requestAnimationFrame(uygula));setTimeout(uygula,200);setTimeout(uygula,600);
+}
+window.addEventListener('resize',()=>{try{giderRaporSigdir();}catch(e){}});
 function giderAyDegis(ay){
   GIDER_AY=ay;
   GIDER_DONEM_IDX={}; // ay değişince sınıf bazlı dönem seçimleri sıfırlanır, seçilen aya göre belirlenir
