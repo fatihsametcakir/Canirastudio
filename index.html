@@ -13790,7 +13790,12 @@ function giderSinifDonemIdx(si){
   const [y,m]=GIDER_AY.split('-').map(Number);
   const son=new Date(y,m,0);
   const str=son.getFullYear()+'-'+String(son.getMonth()+1).padStart(2,'0')+'-'+String(son.getDate()).padStart(2,'0');
-  return Math.max(0,sinifDonemIndex(si,str));
+  // Dönemler 28 gün olduğu için ay sonu çoğu zaman bir SONRAKİ ayda biten dönemin içine düşer
+  // (Kasım ve Aralık aynı dönemi gösterirdi). Bu yüzden seçilen ayda BİTEN dönem alınır.
+  let i=Math.max(0,sinifDonemIndex(si,str));
+  const ar=sinifDonemAraligi(si,i);
+  if(i>0&&ar.bitis>son)i--;
+  return i;
 }
 function sinifDonemDegistir(siId,delta){
   const si=S.siniflar.find(s=>s.id===siId);
