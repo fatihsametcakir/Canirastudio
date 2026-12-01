@@ -8962,7 +8962,13 @@ function dpEksikGoster(idler,mesaj){
   const h=document.getElementById('dp-hata');if(h){h.textContent=mesaj||'Zorunlu alanları seçiniz';h.style.display='block';}
   const ilk=document.getElementById(idler[0]);if(ilk&&ilk.scrollIntoView)ilk.scrollIntoView({block:'center',behavior:'smooth'});
 }
-document.addEventListener('input',e=>{if(e.target&&e.target.classList&&e.target.classList.contains('eksik-alan')&&e.target.closest('#m-ders-planla')){e.target.classList.remove('eksik-alan');if(e.target.id==='dp-ogrenci'||e.target.id==='dp-ogrenci-eg')document.querySelectorAll('#dp-ogrenci,#dp-ogrenci-eg').forEach(x=>x.classList.remove('eksik-alan'));if(!document.querySelector('#m-ders-planla .eksik-alan')){const h=document.getElementById('dp-hata');if(h)h.style.display='none';}}});
+function dpEksikAlanDegisti(e){
+  const t=e.target;if(!t||!t.classList||!t.closest||!t.closest('#m-ders-planla'))return;
+  if(t.id==='dp-ogrenci'||t.id==='dp-ogrenci-eg'){if(t.value)document.querySelectorAll('#dp-ogrenci,#dp-ogrenci-eg').forEach(x=>x.classList.remove('eksik-alan'));}
+  else if(t.value!==''&&t.classList.contains('eksik-alan'))t.classList.remove('eksik-alan');
+  if(!document.querySelector('#m-ders-planla .eksik-alan')){const h=document.getElementById('dp-hata');if(h)h.style.display='none';}
+}
+['input','change'].forEach(ev=>document.addEventListener(ev,dpEksikAlanDegisti,true));
 function otSureSlot(sure){return Math.max(1,Math.round((sure||1)/0.5));}
 function saatFromSlot(slotIdx){
   const dk=OT_BASLANGIC*60+slotIdx*30;
