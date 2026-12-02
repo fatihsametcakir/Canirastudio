@@ -5173,20 +5173,28 @@ function ayLabel(k){
   if(donemEs)return (parseInt(donemEs[1],10)+1)+'. Dönem'; // yeni sistem: dönem anahtarı (d0, d1, ...)
   const[y,m]=k.split('-');const d=new Date(parseInt(y),parseInt(m)-1,1);return d.toLocaleDateString(LC(),{month:'long'})+' '+y;
 }
-// Öğrencinin KENDİ dönem numarası: öğrencinin bu sınıftaki ilk ödemesinin düştüğü dönem "1. Dönem" sayılır.
-// Yalnızca GÖSTERİM — ödemelerde saklanan anahtarlar (d0, d1...) sınıf dönemine bağlı kalır.
-function ogDonemBaslangic(ogId,siId){
-  const si=S.siniflar.find(s=>s.id===siId);if(!si)return{idx:0,bas:null};
-  const ods=ogSiOd(ogId,siId);
-  const keys=[];ods.forEach(o=>(o.aylar||[]).forEach(a=>{const m=/^d(\d+)$/.exec(a);if(m)keys.push(parseInt(m[1],10));}));
-  const tarihler=ods.map(o=>o.tarih).filter(Boolean).sort();
-  let idx=keys.length?Math.min(...keys):null;
-  if(tarihler.length){const ti=Math.max(0,sinifDonemIndex(si,tarihler[0]));idx=idx==null?ti:Math.min(idx,ti);}
-  if(idx==null){const kk=(si.kayitlar||[]).find(k=>k.ogrenciId===ogId);idx=Math.max(0,kk&&kk.basTarih?sinifDonemIndex(si,kk.basTarih):sinifGuncelDonemIndex(si));}
-  const bas=(tarihler.length&&idx===Math.max(0,sinifDonemIndex(si,tarihler[0])))?tarihler[0]:null; // ilk ödeme tarihi = öğrencinin dönem başlangıcı
-  return{idx,bas};
+// Öğrencinin KENDİ dönemleri ÖDEME SIRASINA göre zincirlenir: 1. ödeme 1. Dönem, 2. ödeme 2. Dönem...
+// Her ödemenin dönemi, ödeme gününden (önceki dönem bitmemişse onun bittiği günden) başlar.
+// Ara/boşluk dönem numarasını kaydırmaz. Yalnızca GÖSTERİM — saklanan anahtarlar (d0, d1...) sınıf dönemine bağlıdır.
+function ogDonemZinciri(ogId,siId){
+  const harita={};let sayac=0,sonBitis=null,ilkIdx=null,sonIdx=null;
+  const ods=ogSiOd(ogId,siId).filter(o=>o.tarih).slice().sort((x,y)=>x.tarih<y.tarih?-1:x.tarih>y.tarih?1:0);
+  ods.forEach(o=>{
+    const keys=[...new Set((o.aylar||[]).filter(a=>/^d\d+$/.test(a)&&!harita[a]))].sort((x,y)=>parseInt(x.slice(1),10)-parseInt(y.slice(1),10));
+    if(!keys.length)return;
+    let bas=new Date(o.tarih+'T00:00:00');
+    if(sonBitis){const g=new Date(sonBitis);g.setDate(g.getDate()+1);if(g>bas)bas=g;}
+    sayac++;
+    keys.forEach((k,j)=>{
+      const b=new Date(bas);b.setDate(b.getDate()+j*DONEM_GUN);const e=new Date(b);e.setDate(e.getDate()+DONEM_GUN-1);
+      harita[k]={no:sayac+j,bas:b,bitis:e};sonBitis=e;
+      const ix=parseInt(k.slice(1),10);if(ilkIdx==null||ix<ilkIdx)ilkIdx=ix;if(sonIdx==null||ix>sonIdx)sonIdx=ix;
+    });
+    sayac+=keys.length-1;
+  });
+  return{harita,adet:sayac,sonBitis,ilkIdx,sonIdx};
 }
-function ogDonemNo(a,ogId,siId){const m=/^d(\d+)$/.exec(a);if(!m)return ayLabel(a);return (parseInt(m[1],10)-ogDonemBaslangic(ogId,siId).idx+1)+'. Dönem';}
+function ogDonemNo(a,ogId,siId){const m=/^d(\d+)$/.exec(a);if(!m)return ayLabel(a);const z=ogDonemZinciri(ogId,siId).harita[a];return z?z.no+'. Dönem':ayLabel(a);}
 function addDays(s,d){const dt=new Date(s+'T00:00:00');dt.setDate(dt.getDate()+d);return otTarihStr(dt);}
 function formatDate(d){if(!d)return'—';try{return new Date(d+'T00:00:00').toLocaleDateString(LC(),{day:'numeric',month:'short'});}catch(e){return d;}}
 function formatDateTamYil(d){if(!d)return'—';try{return new Date(d+'T00:00:00').toLocaleDateString(LC(),{day:'numeric',month:'short',year:'numeric'});}catch(e){return d;}}
@@ -8291,15 +8299,21 @@ function buildAyGrid(ogId,siId,editId){
   // ilk dönem) o dönem her zaman görünür kalsın diye "güncele göre son 2 dönem"
   // gibi bir pencereleme yapılmıyor.
   const donemler=[];
-  // Dönemler ÖĞRENCİNİN kendi ilk ödemesinden başlar (1. Dönem = öğrencinin ilk dönemi).
-  // Saklanan anahtar (dN) sınıf dönemine bağlı kalır; yalnızca numara ve tarih gösterimi öğrenciye göre.
-  const ogBas=ogDonemBaslangic(ogId,siId);
-  for(let idx=ogBas.idx;idx<=guncelIdx+7;idx++){
-    const n=idx-ogBas.idx;
-    let b,e;
-    if(ogBas.bas){b=new Date(ogBas.bas+'T00:00:00');b.setDate(b.getDate()+n*DONEM_GUN);e=new Date(b);e.setDate(e.getDate()+DONEM_GUN-1);}
-    else{const ar=sinifDonemAraligi(si,idx);b=ar.bas;e=ar.bitis;}
-    donemler.push({key:'d'+idx,label:(n+1)+'. Dönem',altLabel:donemFmt(b)+'–'+donemFmt(e)});
+  // Dönemler ÖĞRENCİNİN ödeme sırasına göre numaralanır (bkz. ogDonemZinciri); saklanan anahtar sınıf dönemine bağlı kalır.
+  const z=ogDonemZinciri(ogId,siId);
+  const bas0=z.ilkIdx!=null?z.ilkIdx:Math.max(0,(()=>{const kk=(si.kayitlar||[]).find(k=>k.ogrenciId===ogId);return kk&&kk.basTarih?sinifDonemIndex(si,kk.basTarih):guncelIdx;})());
+  let yeniSay=0;
+  for(let idx=bas0;idx<=guncelIdx+7;idx++){
+    const k='d'+idx,zz=z.harita[k];
+    let label,b,e;
+    if(zz){label=zz.no+'. Dönem';b=zz.bas;e=zz.bitis;}
+    else if(z.sonIdx!=null&&idx<z.sonIdx){const ar=sinifDonemAraligi(si,idx);label='—';b=ar.bas;e=ar.bitis;} // ödenmemiş boşluk
+    else{
+      yeniSay++;label=(z.adet+yeniSay)+'. Dönem';
+      if(z.sonBitis){b=new Date(z.sonBitis);b.setDate(b.getDate()+1+(yeniSay-1)*DONEM_GUN);e=new Date(b);e.setDate(e.getDate()+DONEM_GUN-1);}
+      else{const ar=sinifDonemAraligi(si,idx);b=ar.bas;e=ar.bitis;}
+    }
+    donemler.push({key:k,label,altLabel:donemFmt(b)+'–'+donemFmt(e)});
   }
   grid.innerHTML=donemler.map(d=>{
     const odendi=odenenDonemler.has(d.key);
