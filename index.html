@@ -1783,6 +1783,9 @@ select#sube-sel,select#std-sube-sel{border-radius:99px!important;padding:11px 30
 .gelir-row.odeme-sinif-grup .gelir-row-header{padding-top:8px;}
 .gelir-tarih-satir{border-bottom:1px solid #d9ac52a6;padding-bottom:3px;}
 :root[data-acik="1"] .gelir-tarih-satir{border-bottom-color:#9a6f1ca0;}
+/* Ödemeler: öğrenci kartları kenarlara 4px daha yakın; ders satırı tek satırda kalır */
+.odeme-sinif-body{padding:0 8px 12px;}
+.tek-satir-sigdir{white-space:nowrap;overflow:hidden;}
 </style>
 <script>
 /* iPhone çentik/Dynamic Island algılama: güvenli alan varsa html'ye ios-notch sınıfı eklenir */
@@ -5733,7 +5736,17 @@ function toggleOgGrup(ad){
 }
 function setOgrenciFilter(f){OG_FILTER=f;OG_CINSIYET='hepsi';renderOgrenciler();}
 function setOgDurumSel(d,c){OG_FILTER=d;OG_CINSIYET=c;renderOgrenciler();}
-function toggleOdemeSinif(id){if(ODEME_ACIK.has(id))ODEME_ACIK.delete(id);else ODEME_ACIK.add(id);const body=document.getElementById('odeme-body-'+id),chev=document.getElementById('odeme-chev-'+id);if(!body||!chev)return;const a=ODEME_ACIK.has(id);body.classList.toggle('open',a);chev.classList.toggle('open',a);}
+// Ders satırı (örn. '4 ders (0 paket + 4 manuel = toplam 4) · Bitiş: 23 Ara') sığmazsa puntosu küçülür; alt satıra geçmez
+function odemeSatirSigdir(){
+  requestAnimationFrame(()=>document.querySelectorAll('.tek-satir-sigdir').forEach(el=>{
+    if(!el.offsetParent)return;
+    if(!el.dataset.f0)el.dataset.f0=parseFloat(getComputedStyle(el).fontSize)||11;
+    let f=parseFloat(el.dataset.f0),g=0;el.style.fontSize=f+'px';
+    while(el.scrollWidth>el.clientWidth+0.5&&f>7&&g++<20){f-=0.5;el.style.fontSize=f+'px';}
+  }));
+}
+window.addEventListener('resize',()=>{try{odemeSatirSigdir();}catch(e){}});
+function toggleOdemeSinif(id){try{setTimeout(odemeSatirSigdir,30);}catch(e){}if(ODEME_ACIK.has(id))ODEME_ACIK.delete(id);else ODEME_ACIK.add(id);const body=document.getElementById('odeme-body-'+id),chev=document.getElementById('odeme-chev-'+id);if(!body||!chev)return;const a=ODEME_ACIK.has(id);body.classList.toggle('open',a);chev.classList.toggle('open',a);}
 function toggleGiderKart(id){if(GIDER_RAPOR_ACIK.has(id))GIDER_RAPOR_ACIK.delete(id);else GIDER_RAPOR_ACIK.add(id);const body=document.getElementById('gr-body-'+id),chev=document.getElementById('gr-chev-'+id);if(!body||!chev)return;const a=GIDER_RAPOR_ACIK.has(id);body.classList.toggle('open',a);chev.classList.toggle('open',a);}
 function toggleGelirSinif(id){
   if(GELIR_ACIK.has(id))GELIR_ACIK.delete(id);
@@ -10541,7 +10554,7 @@ function odemeAramaDegisti(val){
 function odemeAramaTemizle(){ODEME_ARAMA='';renderOdemeler();}
 let ODEME_KAPALI_ACIK=false;
 function toggleOdemeKapali(){ODEME_KAPALI_ACIK=!ODEME_KAPALI_ACIK;renderOdemeler();}
-function renderOdemeler(){
+function renderOdemeler(){try{setTimeout(odemeSatirSigdir,0);}catch(e){}
   const el=document.getElementById('odeme-content');
   if(!S.siniflar.length&&!S.ozelPaketler.length){el.innerHTML='<div class="empty"><div class="empty-icon">◎</div><div class="empty-text">'+t('once_sinif_ekle')+'</div>'+bosCta('Sınıf ekle','openSinifModal()')+'</div>';return;}
   const bk=ayKey(simdikiZaman().getFullYear(),simdikiZaman().getMonth()+1);
@@ -10618,9 +10631,9 @@ function renderOdemeler(){
         :`<span class="badge ${odendi?'badge-green':'badge-red'}">${odendi?t('odendi'):t('bekliyor')}</span>`;
       html+=`<div class="odeme-card" style="${donduruldu?'opacity:.7;':''}">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-          <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-            <div><div style="font-size:13px;font-weight:500;">${og.ad} ${og.soyad||''}</div>
-            <div style="font-size:11px;color:var(--text2);">${donduruldu?'🧊 '+t('donduruldu'):k.tip==='paket'?t('paket'):t('tek')} · ${gh} ${t('ders')}${manuelHakEtiketi(h)}${k.tip==='paket'&&h?.bitisTarih?' · '+t('bitis')+': '+formatDate(h.bitisTarih):''}</div></div>
+          <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
+            <div style="min-width:0;flex:1;"><div style="font-size:13px;font-weight:500;">${og.ad} ${og.soyad||''}</div>
+            <div class="tek-satir-sigdir" style="font-size:11px;color:var(--text2);">${donduruldu?'🧊 '+t('donduruldu'):k.tip==='paket'?t('paket'):t('tek')} · ${gh} ${t('ders')}${manuelHakEtiketi(h)}${k.tip==='paket'&&h?.bitisTarih?' · '+t('bitis')+': '+formatDate(h.bitisTarih):''}</div></div>
           </div>
           <div style="text-align:right;flex-shrink:0;">${statusBadge}<div style="font-size:11px;color:var(--text2);margin-top:2px;font-weight:600;">${top.toLocaleString(LC())} ₺</div></div>
         </div>
