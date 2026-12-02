@@ -10656,7 +10656,7 @@ function renderOdemeler(){try{setTimeout(odemeSatirSigdir,0);}catch(e){}
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
             <div style="min-width:0;flex:1;"><div style="font-size:13px;font-weight:500;">${og.ad} ${og.soyad||''}</div>
-            <div class="tek-satir-sigdir" style="font-size:11px;color:var(--text2);">${donduruldu?'🧊 '+t('donduruldu'):k.tip==='paket'?t('paket'):t('tek')} · ${gh} ${t('ders')}${manuelHakEtiketi(h)}${k.tip==='paket'&&h?.bitisTarih?' · '+t('bitis')+': '+formatDate(h.bitisTarih):''}</div></div>
+            <div class="tek-satir-sigdir" style="font-size:11px;color:var(--text2);">${donduruldu?'🧊 '+t('donduruldu'):k.tip==='paket'?t('paket'):t('tek')} · ${gh} ${t('ders_kaldi')}${k.tip==='paket'&&h?.bitisTarih?' · '+bitisCumle(h.bitisTarih):''}</div>${manuelHakEtiketi(h)?'<div class="tek-satir-sigdir" style="font-size:10.5px;color:var(--text3);">'+manuelHakEtiketi(h).trim().replace(/^\(|\)$/g,'')+'</div>':''}</div>
           </div>
           <div style="text-align:right;flex-shrink:0;">${statusBadge}<div style="font-size:11px;color:var(--text2);margin-top:2px;font-weight:600;">${top.toLocaleString(LC())} ₺</div></div>
         </div>
