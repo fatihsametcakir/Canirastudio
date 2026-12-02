@@ -10430,7 +10430,7 @@ function renderSiniflar(){
   const el=document.getElementById('sinif-list');
   const aramaEl=document.getElementById('si-arama');
   const arama=(aramaEl?aramaEl.value:'').toLowerCase().trim();
-  let liste=[...S.siniflar].sort((a,b)=>a.ad.localeCompare(b.ad,'tr'));
+  let liste=[...S.siniflar].sort((a,b)=>{const gi=x=>{const k=SINIF_GUNLER.indexOf(x.gun);return k<0?99:k;};return gi(a)-gi(b)||saatSiraDegeri(a.saat)-saatSiraDegeri(b.saat)||a.ad.localeCompare(b.ad,'tr');});
   if(arama)liste=liste.filter(s=>s.ad.toLowerCase().includes(arama)||(s.kayitlar||[]).some(k=>{const o=S.ogrenciler.find(x=>x.id===k.ogrenciId);return o&&((o.ad||'')+' '+(o.soyad||'')).toLowerCase().includes(arama);}));
   // Eğitmen ve gün seçim kutuları (gün sayıları: aktif sınıf adedi, arama + eğitmen filtresi uygulanmış)
   if(SINIF_EGITMEN_FILTRE!=='hepsi'&&!S.egitmenler.some(e=>e.id===SINIF_EGITMEN_FILTRE))SINIF_EGITMEN_FILTRE='hepsi';
