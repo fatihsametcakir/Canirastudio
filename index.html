@@ -6821,7 +6821,7 @@ async function saveSinifOgrenci(){
   try{
     const fresh=await db.collection('siniflar').doc(CUR_SINIF).get();
     const mevcutKayitlar=fresh.exists?(fresh.data().kayitlar||[]):(si.kayitlar||[]);
-    const zatenVar=new Set(mevcutKayitlar.map(k=>k.ogrenciId));const kayitlar=[...mevcutKayitlar,...yeniKayitlar.filter(k=>!zatenVar.has(k.ogrenciId))];
+    const zatenVar=new Set(mevcutKayitlar.map(k=>k.ogrenciId));const kayitlar=[...mevcutKayitlar,...yeniKayitlar.filter((k,i,a)=>!zatenVar.has(k.ogrenciId)&&a.findIndex(x=>x.ogrenciId===k.ogrenciId)===i)];
     await db.collection('siniflar').doc(CUR_SINIF).update({kayitlar});
     // Local state güncelle
     const idx=S.siniflar.findIndex(s=>s.id===CUR_SINIF);
@@ -9558,7 +9558,7 @@ function veriKontrolHesapla(){
   S.siniflar.forEach(si=>{
     const kay=si.kayitlar||[];
     const sayim={};kay.forEach(k=>{sayim[k.ogrenciId]=(sayim[k.ogrenciId]||0)+1;});
-    Object.keys(sayim).filter(id=>sayim[id]>1).forEach(id=>r.tekrarKayit.push({ad:ogAd(id),sinif:si.ad,not:sayim[id]+' kez kayıtlı'}));
+    Object.keys(sayim).filter(id=>sayim[id]>1).forEach(id=>{const kl=kay.filter(k=>k.ogrenciId===id);r.tekrarKayit.push({ad:ogAd(id),sinif:si.ad,not:sayim[id]+' kez kayıtlı · '+kl.map(k=>(k.tip==='paket'?'paket':'tek')+(k.manuelHak?' manuel '+k.manuelHak:'')+(k.donduruldu?' dondurulmuş':'')).join(' | '),islem:"tekrarKayitBirlestir('"+si.id+"','"+id+"')"});});
     kay.forEach(k=>{if(!S.ogrenciler.some(o=>o.id===k.ogrenciId))r.yetim.push({ad:'(silinmiş öğrenci)',sinif:si.ad,not:'sınıf kaydı var, öğrenci yok'});});
     if((si.durum||'aktif')==='pasif')return;
     kay.filter((k,i,a)=>a.findIndex(x=>x.ogrenciId===k.ogrenciId)===i).forEach(k=>{
@@ -9583,6 +9583,39 @@ function veriKontrolHesapla(){
   Object.keys(adlar).filter(a=>adlar[a].length>1).forEach(a=>r.ayniAd.push({ad:((adlar[a][0].ad||'')+' '+(adlar[a][0].soyad||'')).trim(),sinif:'',not:adlar[a].length+' ayrı kayıt'+adlar[a].map(o=>(o.durum==='pasif'?' · pasif':'')+(ogAsistanMi(o)?' · asistan':'')).join('')}));
   return r;
 }
+// Aynı öğrencinin aynı sınıftaki tekrarlı kayıtlarını TEK kayıtta birleştirir:
+// ilk kayıt kalır, manuel haklar toplanır, kayıt yalnızca hepsi dondurulmuşsa dondurulmuş kalır.
+function tekrarKayitBirlestir(siId,ogId){
+  if(!yazabilir('sinif')){showToast(YAZMA_RED_MESAJ,'error');return;}
+  const si=S.siniflar.find(x=>x.id===siId);if(!si)return;
+  const kl=(si.kayitlar||[]).filter(k=>k.ogrenciId===ogId);if(kl.length<2)return;
+  const o=S.ogrenciler.find(x=>x.id===ogId);
+  const birlesik={...kl[0],manuelHak:kl.reduce((t,k)=>t+(k.manuelHak||0),0)};
+  if(!birlesik.manuelHak)delete birlesik.manuelHak;
+  birlesik.donduruldu=kl.every(k=>k.donduruldu)?true:false;
+  if(!birlesik.donduruldu)delete birlesik.donduruldu;
+  const ozet=kl.map((k,i)=>(i+1)+'. kayıt: '+(k.tip==='paket'?'paket':'tek ders')+(k.manuelHak?', manuel hak '+k.manuelHak:'')+(k.donduruldu?', dondurulmuş':'')).join('\n');
+  confirm_('Tekrarlı kaydı birleştir',((o?((o.ad||'')+' '+(o.soyad||'')).trim():'Öğrenci')+' · '+si.ad+'\n'+ozet+'\n→ Tek kayıt kalacak: '+(birlesik.manuelHak?'manuel hak '+birlesik.manuelHak:'manuel hak yok')+(birlesik.donduruldu?', dondurulmuş':'')+'. Ödemelere dokunulmaz.'),async()=>{
+    let yeni=(si.kayitlar||[]).filter(k=>k.ogrenciId!==ogId||k.id===kl[0].id).map(k=>k.id===kl[0].id?birlesik:k);
+    setSyncing(true);
+    try{
+      const fresh=await db.collection('siniflar').doc(siId).get();
+      const guncel=fresh.exists?(fresh.data().kayitlar||[]):si.kayitlar;
+      const g=guncel.filter(k=>k.ogrenciId===ogId);
+      if(g.length<2){showToast('Zaten tek kayıt','success');setSyncing(false);return;}
+      const b2={...g[0],manuelHak:g.reduce((t,k)=>t+(k.manuelHak||0),0)};
+      if(!b2.manuelHak)delete b2.manuelHak;
+      b2.donduruldu=g.every(k=>k.donduruldu);if(!b2.donduruldu)delete b2.donduruldu;
+      yeni=guncel.filter(k=>k.ogrenciId!==ogId||k.id===g[0].id).map(k=>k.id===g[0].id?b2:k);
+      await db.collection('siniflar').doc(siId).update({kayitlar:yeni});
+      si.kayitlar=yeni;_poll('siniflar');
+      ogrenciOlayEkle(ogId,siId,si.ad,'hak_degisti',null,null,{ozet:'Tekrarlı sınıf kaydı birleştirildi'});
+      showToast('Kayıtlar birleştirildi ✓','success');
+    }catch(e){showToast('Birleştirilemedi: '+e.message,'error');}
+    setSyncing(false);
+    veriKontrolAc();
+  });
+}
 function veriKontrolAc(){
   const mevcut=document.getElementById('veri-kontrol');if(mevcut)mevcut.remove();
   const r=veriKontrolHesapla();
@@ -9603,12 +9636,12 @@ function veriKontrolAc(){
     return '<div style="margin-bottom:10px;border:1.5px solid color-mix(in srgb,'+b[3]+' 55%,transparent);border-left:4px solid '+b[3]+';border-radius:var(--radius-sm);background:var(--surface2);padding:8px 10px;">'
       +'<div style="display:flex;align-items:center;gap:8px;"><span style="font-family:Fraunces,serif;font-size:18px;font-weight:600;color:var(--text);">'+l.length+'</span><b style="font-size:13px;color:var(--text);font-weight:600;">'+b[1]+'</b></div>'
       +'<div style="font-size:11.5px;color:var(--text3);margin:2px 0 '+(l.length?'6':'0')+'px;">'+b[2]+'</div>'
-      +l.slice(0,40).map(x=>'<div style="padding:4px 0;border-top:1px solid var(--border2);font-size:12.5px;"><b style="font-weight:600;color:var(--text);">'+waHtmlEsc(x.ad)+'</b>'+(x.sinif?' <span style="color:var(--text2);">· '+waHtmlEsc(x.sinif)+'</span>':'')+'<div style="color:var(--text3);font-size:11.5px;">'+waHtmlEsc(x.not)+'</div></div>').join('')
+      +l.slice(0,40).map(x=>'<div style="padding:4px 0;border-top:1px solid var(--border2);font-size:12.5px;"><b style="font-weight:600;color:var(--text);">'+waHtmlEsc(x.ad)+'</b>'+(x.sinif?' <span style="color:var(--text2);">· '+waHtmlEsc(x.sinif)+'</span>':'')+'<div style="color:var(--text3);font-size:11.5px;">'+waHtmlEsc(x.not)+'</div>'+(x.islem?'<button class="btn" style="margin-top:4px;padding:4px 12px;font-size:12px;" onclick="'+x.islem+'">Birleştir</button>':'')+'</div>').join('')
       +(l.length>40?'<div style="font-size:11.5px;color:var(--text3);padding-top:4px;">… ve '+(l.length-40)+' kayıt daha</div>':'')
       +'</div>';
   }).join('');
   const ov=document.createElement('div');ov.id='veri-kontrol';
-  ov.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(8,8,14,.72);display:flex;align-items:flex-start;justify-content:center;padding:16px 14px;';
+  ov.style.cssText='position:fixed;inset:0;z-index:9000;background:rgba(8,8,14,.72);display:flex;align-items:flex-start;justify-content:center;padding:16px 14px;';
   ov.onclick=e=>{if(e.target===ov)ov.remove();};
   ov.innerHTML='<div style="background-color:var(--surface);border:2px solid #d9ac52b0;border-radius:var(--radius);width:100%;max-width:420px;max-height:calc(100dvh - 32px);display:flex;flex-direction:column;box-shadow:0 18px 50px rgba(0,0,0,.6);">'
     +'<div style="padding:14px 16px 8px;border-bottom:1px solid #d9ac52a6;"><div style="font-family:Fraunces,serif;font-size:19px;font-weight:600;color:#d9ac52;">Veri Kontrolü</div>'
@@ -15979,7 +16012,11 @@ async function ogrenciSinifTasiOrtak(ogId,eskiSiId,yeniSiId,eskiKayitId,ek){
   const freshHedef=await db.collection('siniflar').doc(yeniSiId).get();
   const hedefKayitlar=freshHedef.exists?(freshHedef.data().kayitlar||[]):(yeni.kayitlar||[]);
   const eskiKalan=(eski.kayitlar||[]).filter(k=>k.id!==eskiKayit.id);
-  const hedefYeni=[...hedefKayitlar,{...eskiKayit,id:'k'+Date.now()}];
+  // Öğrenci hedef sınıfta zaten kayıtlıysa İKİNCİ kayıt açılmaz (tekrarlı kayıt hak/ödeme hesabını bozuyordu);
+  // eski kaydın manuel hakkı mevcut kayda eklenir.
+  const hedefYeni=hedefKayitlar.some(k=>k.ogrenciId===eskiKayit.ogrenciId)
+    ?hedefKayitlar.map(k=>k.ogrenciId===eskiKayit.ogrenciId?{...k,manuelHak:(k.manuelHak||0)+(eskiKayit.manuelHak||0)}:k)
+    :[...hedefKayitlar,{...eskiKayit,id:'k'+Date.now()}];
   await db.collection('siniflar').doc(eskiSiId).update({kayitlar:eskiKalan});
   await db.collection('siniflar').doc(yeniSiId).update({kayitlar:hedefYeni});
   await ogrenciOlayEkle(ogId,eskiSiId,eski.ad,'cikis',null,null,ek);
