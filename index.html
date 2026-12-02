@@ -5175,17 +5175,19 @@ function ayLabel(k){
 function addDays(s,d){const dt=new Date(s+'T00:00:00');dt.setDate(dt.getDate()+d);return otTarihStr(dt);}
 function formatDate(d){if(!d)return'—';try{return new Date(d+'T00:00:00').toLocaleDateString(LC(),{day:'numeric',month:'short'});}catch(e){return d;}}
 function formatDateTamYil(d){if(!d)return'—';try{return new Date(d+'T00:00:00').toLocaleDateString(LC(),{day:'numeric',month:'short',year:'numeric'});}catch(e){return d;}}
-function bitisCumle(d){
+function bitisCumle(d,gecmisAyir){
   if(!d)return'—';
   try{
     const dt=new Date(d+'T00:00:00');
+    const gecti=!!gecmisAyir&&d<bugunTarih(); // geçmişse "bitti", değilse "bitecek"
     if(LANG==='tr'){
       const ek=['ta','ta','ta','da','ta','da','da','ta','de','de','de','ta'][dt.getMonth()];
       const ay=dt.toLocaleDateString('tr-TR',{month:'long'});
-      return dt.getDate()+' '+ay+"'"+ek+' bitiyor';
+      return dt.getDate()+' '+ay+"'"+ek+' '+(gecmisAyir?(gecti?'bitti':'bitecek'):'bitiyor');
     }
-    if(LANG==='ru')return 'до '+dt.toLocaleDateString(LC(),{day:'numeric',month:'long'});
-    return 'ends '+dt.toLocaleDateString(LC(),{day:'numeric',month:'long'});
+    const tam=dt.toLocaleDateString(LC(),{day:'numeric',month:'long'});
+    if(LANG==='ru')return (gecmisAyir?(gecti?'закончился ':'закончится '):'до ')+tam;
+    return (gecmisAyir?(gecti?'ended ':'ends '):'ends ')+tam;
   }catch(e){return d;}
 }
 function daysLeft(d){if(!d)return 999;return Math.ceil((new Date(d+'T00:00:00')-simdikiZaman())/864e5);}
@@ -9808,7 +9810,7 @@ function renderAnasayfa(){
           <div style="display:flex;align-items:center;gap:6px;min-width:0;flex:1;">
             <div class="glow-dot ${dc}" style="flex-shrink:0;"></div>
             <div style="min-width:0;"><div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${og.ad} ${og.soyad||''}</div>
-            <div style="font-size:11px;color:var(--text3);">${sinif.ad}</div><div style="font-size:11px;color:var(--text3);">${gh} ${t('ders_kaldi')}${manuelHakEtiketi(hesap)} · ${(()=>{try{return new Date(gb+'T00:00:00').toLocaleDateString(LC(),{day:'numeric',month:'long'});}catch(e){return formatDate(gb);}})()}</div></div>
+            <div style="font-size:11px;color:var(--text3);">${sinif.ad}</div><div style="font-size:11px;color:var(--text3);">${gh} ${t('ders_kaldi')}${manuelHakEtiketi(hesap)} · ${bitisCumle(gb,true)}</div></div>
           </div>
           <span class="badge ${bc}" style="flex-shrink:0;white-space:nowrap;font-size:10px;">${dt}</span>
         </div>
