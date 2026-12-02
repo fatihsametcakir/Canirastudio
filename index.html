@@ -9511,8 +9511,27 @@ function ogbSigdir(ov){
 // ── VERİ KONTROLÜ: şüpheli/tekrarlı kayıtları listeler (hiçbir şeyi değiştirmez) ──
 function veriKontrolHesapla(){
   const ogAd=id=>{const o=S.ogrenciler.find(x=>x.id===id);return o?((o.ad||'')+' '+(o.soyad||'')).trim():'(silinmiş öğrenci)';};
-  const r={ozelDusmeyen:[],ozelDusumEksik:[],tekrarKayit:[],tekrarDonem:[],kayitsizOdeme:[],odemesizKayit:[],ayniAd:[],yetim:[]};
+  const r={manuelHak:[],ozelDusmeyen:[],ozelDusumEksik:[],tekrarKayit:[],tekrarDonem:[],kayitsizOdeme:[],odemesizKayit:[],ayniAd:[],yetim:[]};
   const simdiMs=Date.now();
+  // Grup dersi manuel (+) haklar: her kayıt için manuel hakkın durumu
+  S.siniflar.forEach(si=>{
+    if((si.durum||'aktif')==='pasif')return;
+    (si.kayitlar||[]).filter((k,i,a)=>a.findIndex(x=>x.ogrenciId===k.ogrenciId)===i).forEach(k=>{
+      if(!(k.manuelHak>0))return;
+      const o=S.ogrenciler.find(x=>x.id===k.ogrenciId);if(!o||(o.durum||'aktif')!=='aktif')return;
+      const h=hesaplaKayit(k.ogrenciId,si.id)||{hak:0,manuel:0};
+      const odSay=S.odemeler.filter(x=>x.ogrenciId===k.ogrenciId&&x.sinifId===si.id).length;
+      const kalanManuel=h.manuel>0?h.manuel:0,odenenKalan=Math.max(0,(h.hak||0)-kalanManuel);
+      let durum;
+      if(k.tip!=='paket')durum='⚠ paket tipi değil: manuel hak hesaba katılmıyor';
+      else if(!odSay)durum='⚠ hiç ödeme yok: manuel hak hesaba katılmıyor (0 ders görünür)';
+      else if(k.donduruldu)durum='kayıt dondurulmuş, haklar işlemiyor';
+      else if(kalanManuel===0)durum='manuel haklar tükenmiş (ders günleri geçti)';
+      else if(kalanManuel===k.manuelHak&&odenenKalan>0)durum='manuel haklar ödenmiş paketin SONUNA ekleniyor; önce ödenmiş '+odenenKalan+' ders bitecek, sonra manuel haklar tükenmeye başlar';
+      else durum='normal: tarih geçtikçe tükeniyor';
+      r.manuelHak.push({ad:((o.ad||'')+' '+(o.soyad||'')).trim(),sinif:si.ad,not:'manuel '+k.manuelHak+' → kalan manuel '+kalanManuel+' · toplam kalan '+(h.hak||0)+' · ödeme '+odSay+' adet · '+durum});
+    });
+  });
   S.ozelSeanslar.forEach(x=>{
     const kisi=seansKisi(x.ogrenciId);const ad=kisi?((kisi.ad||'')+' '+(kisi.soyad||'')).trim():'(silinmiş öğrenci)';
     if(kisi&&ogAsistanMi(kisi))return;
@@ -9566,6 +9585,7 @@ function veriKontrolAc(){
   const mevcut=document.getElementById('veri-kontrol');if(mevcut)mevcut.remove();
   const r=veriKontrolHesapla();
   const bolumler=[
+    ['manuelHak','Grup dersi: manuel (+) haklar','Manuel hakkı olan her öğrenci ve hakkın şu anki durumu (bilgi amaçlı).','var(--purple)'],
     ['ozelDusmeyen','Özel ders: saati geçmiş ama düşülmemiş','Ders saati geçti, paketten saat düşülmedi (ödeme bu yüzden istenmiyor olabilir).','var(--accent)'],
     ['ozelDusumEksik','Özel ders: düşüldü ama paket eksik işlenmiş','Ders "düşüldü" görünüyor ama paketten eksik/hiç saat düşülmemiş.','var(--amber)'],
     ['tekrarKayit','Sınıfta tekrarlı öğrenci kaydı','Aynı öğrenci aynı sınıfta birden fazla kez kayıtlı (liste ve sayılarda tek sayılıyor).','var(--accent)'],
