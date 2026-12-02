@@ -6858,9 +6858,9 @@ function guncelDonemOdemesiBul(ogId,siId){
   function nDersSonra(bas,n){const t=new Date(bas.getFullYear(),bas.getMonth(),bas.getDate());let sayac=1;while(tatilSet.has(dateStr(t))){t.setDate(t.getDate()+7);}while(sayac<n){t.setDate(t.getDate()+7);if(!tatilSet.has(dateStr(t)))sayac++;}return t;}
   const siraliOd=ods.filter(o=>o.tarih).sort((a,b)=>a.tarih.localeCompare(b.tarih));
   if(!siraliOd.length)return null;
-  let zincirBitis=null;
+  let zincirBitis=null;const gorulenDonem1=new Set();
   for(const od of siraliOd){
-    const dersSayisi=odemeDersSayisi(od);
+    const dersSayisi=odemeDersSayisiTekil(od,gorulenDonem1);
     let donemBas;
     if(!zincirBitis){
       donemBas=ilkDersGunu(od.tarih);
@@ -6927,6 +6927,17 @@ function odemeDersSayisi(od){
   const aySayisi=(od&&od.aylar||[]).length>0?od.aylar.length:1;
   return aySayisi*4;
 }
+// Bir ödemenin kapsadığı ders sayısı — AYNI dönem anahtarı (örn. d5) önceki bir ödemede zaten
+// sayıldıysa tekrar sayılmaz. (Hatalı/tekrarlı "aylar" kaydı örn. '6. Dönem, 11. Dönem' ikinci
+// ödemeye 4 ders fazla yazdırıp öğrenciye olmayan ders hakkı veriyordu.)
+function odemeDersSayisiTekil(od,gorulen){
+  if(od&&od.odTip==='tekders')return 1;
+  const ay=(od&&od.aylar)||[];
+  if(!ay.length)return 4;
+  let yeni=0;
+  ay.forEach((a,i)=>{if(ay.indexOf(a)===i&&!gorulen.has(a)){gorulen.add(a);yeni++;}});
+  return yeni*4;
+}
 function hesaplaKayit(ogId,siId){
   const si=S.siniflar.find(s=>s.id===siId);
   if(!si)return null;
@@ -6970,7 +6981,7 @@ function hesaplaKayit(ogId,siId){
   const siraliOd=ods.filter(o=>o.tarih).sort((a,b)=>a.tarih.localeCompare(b.tarih));
   if(!siraliOd.length)return{hak:0,bitisTarih:k.bitisTarih};
 
-  let zincirBitis=null,toplamBitis=null,ilkDonemBas=null;
+  let zincirBitis=null,toplamBitis=null,ilkDonemBas=null;const gorulenDonem2=new Set();
   for(const od of siraliOd){
     const aySayisi=(od.aylar||[]).length>0?od.aylar.length:1;
     // Normalde bir ödeme her zaman TAM dönem(ler) (4'er ders) kapsar, o yüzden
@@ -6980,7 +6991,8 @@ function hesaplaKayit(ogId,siId){
     // "aylar" alanına 2 farklı dönem anahtarı düşürüp 4×2=8 gibi yanlış bir
     // sayı üretebilir). Böyle durumlarda ödeme kaydı üzerindeki dersSayisiOzel
     // gerçek ders sayısını override eder.
-    const dersSayisiHam=od.dersSayisiOzel!=null?od.dersSayisiOzel:odemeDersSayisi(od);
+    const dersSayisiTekil=odemeDersSayisiTekil(od,gorulenDonem2);
+    const dersSayisiHam=od.dersSayisiOzel!=null?od.dersSayisiOzel:dersSayisiTekil;
     const dersSayisi=dersSayisiHam-((od.iade&&od.iade.ders)||0); // iade edilen dersler düşülür
     if(dersSayisi<=0)continue; // tamamen iade edilmiş ödeme
     let donemBas;
@@ -7107,13 +7119,14 @@ function hesaplaOdemeDersTarihleri(ogId,siId,iadeUygula=true){
   }
 
   const sonuc=[];
-  let zincirBitis=null;
+  let zincirBitis=null;const gorulenDonem3=new Set();
   for(const od of siraliOd){
     const aySayisi=(od.aylar||[]).length>0?od.aylar.length:1;
     // bkz. hesaplaKayit'teki aynı isimli yorum — bölünmüş ödemelerde dönem
     // sayısı × 4 gerçek ders sayısını yansıtmayabilir, dersSayisiOzel varsa
     // onu kullan.
-    const dersSayisiHam=od.dersSayisiOzel!=null?od.dersSayisiOzel:odemeDersSayisi(od);
+    const dersSayisiTekil3=odemeDersSayisiTekil(od,gorulenDonem3);
+    const dersSayisiHam=od.dersSayisiOzel!=null?od.dersSayisiOzel:dersSayisiTekil3;
     // İade edilmiş kalan dersler (bkz. ogrenciIadeHesapla): ödemenin kapsadığı
     // ders sayısından düşülür, tutardan da iade tutarı düşülür — böylece ders
     // başı ücret aynı kalır, ama iade edilen dersler hakedişe hiç yansımaz.
