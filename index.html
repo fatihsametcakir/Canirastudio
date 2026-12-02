@@ -10774,7 +10774,7 @@ function renderOdemeler(){try{setTimeout(odemeSatirSigdir,0);}catch(e){}
   // Grup sınıfları
   // Kapalı sınıflar en altta ayrı bir başlıkla gösterilir; kapalı sınıf için ödeme beklenmez
   let kapaliBaslikYazildi=false;
-  S.siniflar.map((si,i)=>({si,i})).sort((a,b)=>((a.si.durum||'aktif')==='pasif')-((b.si.durum||'aktif')==='pasif')).forEach(({si,i:siIdx})=>{
+  S.siniflar.map((si,i)=>({si,i})).sort((a,b)=>{const gi=x=>{const k=SINIF_GUNLER.indexOf(x.si.gun);return k<0?99:k;};return ((a.si.durum||'aktif')==='pasif')-((b.si.durum||'aktif')==='pasif')||gi(a)-gi(b)||saatSiraDegeri(a.si.saat)-saatSiraDegeri(b.si.saat)||(a.si.ad||'').localeCompare(b.si.ad||'','tr');}).forEach(({si,i:siIdx})=>{
     const kapali=(si.durum||'aktif')==='pasif';
     const grupRenk=RENK_BAR[siIdx%RENK_BAR.length];
     // Kapalı sınıflarda pasif/ayrılmış öğrenciler de listelenir (sınıf geçmişi görünsün); açık sınıflarda sadece aktifler
