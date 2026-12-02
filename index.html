@@ -15768,7 +15768,7 @@ const ONAY_ALANLAR=[
   {k:'tutar',a:'onay_a_tutar',f:onayTL},
   {k:'tarih',a:'onay_a_tarih',f:v=>v?formatDate(v):'—'},
   {k:'yontem',a:'onay_a_yontem',f:v=>v||'—'},
-  {k:'aylar',a:'onay_a_aylar',f:v=>(Array.isArray(v)&&v.length)?v.map(m=>ayLabel(m)).join(', '):'—',eq:(x,y)=>JSON.stringify(x||[])===JSON.stringify(y||[])},
+  {k:'aylar',a:'onay_a_aylar',f:v=>(Array.isArray(v)&&v.length)?v.map(m=>/^d\d+$/.test(m)?ayLabel(m)+' (sınıf)':ayLabel(m)).join(', '):'—',eq:(x,y)=>JSON.stringify(x||[])===JSON.stringify(y||[])},
   {k:'not',a:'onay_a_not',f:v=>v||'—',eq:(x,y)=>String(x||'')===String(y||'')},
 ];
 function onayFarklar(eski,yeni){
