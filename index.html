@@ -5175,6 +5175,19 @@ function ayLabel(k){
 function addDays(s,d){const dt=new Date(s+'T00:00:00');dt.setDate(dt.getDate()+d);return otTarihStr(dt);}
 function formatDate(d){if(!d)return'—';try{return new Date(d+'T00:00:00').toLocaleDateString(LC(),{day:'numeric',month:'short'});}catch(e){return d;}}
 function formatDateTamYil(d){if(!d)return'—';try{return new Date(d+'T00:00:00').toLocaleDateString(LC(),{day:'numeric',month:'short',year:'numeric'});}catch(e){return d;}}
+function bitisCumle(d){
+  if(!d)return'—';
+  try{
+    const dt=new Date(d+'T00:00:00');
+    if(LANG==='tr'){
+      const ek=['ta','ta','ta','da','ta','da','da','ta','de','de','de','ta'][dt.getMonth()];
+      const ay=dt.toLocaleDateString('tr-TR',{month:'long'});
+      return dt.getDate()+' '+ay+"'"+ek+' bitiyor';
+    }
+    if(LANG==='ru')return 'до '+dt.toLocaleDateString(LC(),{day:'numeric',month:'long'});
+    return 'ends '+dt.toLocaleDateString(LC(),{day:'numeric',month:'long'});
+  }catch(e){return d;}
+}
 function daysLeft(d){if(!d)return 999;return Math.ceil((new Date(d+'T00:00:00')-simdikiZaman())/864e5);}
 function initials(a,b){return((a||'')[0]||'').toUpperCase()+((b||'')[0]||'').toUpperCase();}
 
@@ -10326,7 +10339,7 @@ function renderSinifDetay(siId){
     return `<div class="cs-item" onclick="openKayitIslem('${si.id}','${k.id}')" style="cursor:pointer;${donduruldu?'opacity:.65;':''}">
       <div style="flex:1;min-width:0;">
         <div style="font-size:13px;font-weight:500;">${donduruldu?'🧊 ':''}${og.ad} ${og.soyad||''}</div>
-        <div style="font-size:11px;color:var(--text3);">${donduruldu?t('donduruldu'):k.tip==='paket'?t('paket'):t('tek')} · ${hicOdemeYok?t('henuz_odeme_yok'):formatDate(gb)}</div>
+        <div class="tek-satir-sigdir" style="font-size:11px;color:var(--text3);">${donduruldu?t('donduruldu'):k.tip==='paket'?t('paket'):t('tek')} · ${hicOdemeYok?t('henuz_odeme_yok'):k.tip==='paket'?bitisCumle(gb):formatDate(gb)}</div>
         ${dokum?'<div style="font-size:10.5px;color:var(--text2);margin-top:1px;">'+dokum+'</div>':''}
       </div>
       <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
@@ -10345,6 +10358,7 @@ function renderSinifDetay(siId){
   <button class="btn btn-ghost btn-sm" style="flex:1;" onclick="openBirlestirModal('${si.id}')">⇄ ${t('birlestir')}</button>
   <button class="btn btn-ghost btn-sm" style="flex:1;" onclick="dersIptalAc('${si.id}')">🚫 Ders İptal</button>
 </div><div style="display:flex;gap:8px;margin-bottom:14px;"><button class="btn btn-cyan btn-sm" style="flex:1;" onclick="qrGoster('${si.id}')">📱 ${t('qr_yoklama')}</button><button class="btn btn-ghost btn-sm" style="flex:1;" onclick="yoklamaGecmis('${si.id}')">${t('yoklama_gecmisi')}</button><button class="btn btn-ghost btn-sm" style="flex:1;" onclick="openSinifGecmisi('${si.id}')">📜 ${t('gecmis')}</button></div><div class="card" style="padding:0 16px;">${kHTML}</div>`;
+  try{odemeSatirSigdir();}catch(e){}
 }
 
 let OG_PAKET_ACIK=new Set();
