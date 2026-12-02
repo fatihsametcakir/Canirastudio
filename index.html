@@ -7044,6 +7044,8 @@ function hesaplaKayit(ogId,siId){
 function manuelHakEtiketi(h,uzun){
   const m=h&&h.manuel;
   if(!m)return'';
+  // Manuel hak varsa: kaç ders ödemeli paketten, kaç ders manuel, toplam kaç ders — açıkça yazılır
+  if(m>0&&h.hak!=null){const paket=Math.max(0,h.hak-m);const w=({en:['package','manual','total'],ru:['пакет','вручную','всего']})[LANG]||['paket','manuel','toplam'];return ` (${paket} ${w[0]} + ${m} ${w[1]} = ${w[2]} ${h.hak})`;}
   const sayi=(m>0?'+':'−')+Math.abs(m);
   return uzun?` (${sayi} manuel hak dahil)`:` (${sayi} manuel)`;
 }
@@ -7937,7 +7939,7 @@ function ogrenciPasifeAlAkis(id){
   if(!og)return;
   const plan=ogrenciIadeHesapla(id);
   if(!plan.toplam){
-    const kalanHaklar=(plan.digerler||[]).map(c=>`${c.si.ad}: ${c.hak} ders${manuelHakEtiketi({manuel:c.manuel})}`).join('; ');
+    const kalanHaklar=(plan.digerler||[]).map(c=>`${c.si.ad}: ${c.hak} ders${manuelHakEtiketi({hak:c.hak,manuel:c.manuel})}`).join('; ');
     confirm_('Pasife Al',onayMesaji('Öğrenci pasif yapılacak.'+(kalanHaklar?' Kalan haklar (ödemesi alınmış ders olmadığı için iade yok): '+kalanHaklar+'.':'')),(n)=>pasifOnayaGonder(id,null,n),true);
     return;
   }
@@ -7950,13 +7952,13 @@ function ogrenciPasifeAlAkis(id){
     const satirlar=c.kalemler.map(x=>`<div style="font-size:12px;color:var(--text2);padding:3px 0;">${x.odemeTarih?formatDate(x.odemeTarih):'tarihsiz'} ödemesi: ${fmt(x.odemeTutar)} ₺ ÷ ${x.toplamDers} ders = ${fmt(x.dersBasi)} ₺ × ${x.kalanDers} kalan ders = <b>${fmt(x.tutar)} ₺</b></div>`).join('');
     return `<div style="border:1px solid var(--border2);border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:8px;">
       <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;"><span style="font-size:14px;font-weight:600;">${c.si.ad}</span><span style="font-size:15px;font-weight:600;color:var(--amber);">${fmt(c.tutar)} ₺</span></div>
-      <div style="font-size:12px;color:var(--text3);margin:2px 0 4px;">${c.si.gun||''} ${c.si.saat||''} · ${c.toplamHak} ders kalan${manuelHakEtiketi({manuel:c.manuel})}</div>
+      <div style="font-size:12px;color:var(--text3);margin:2px 0 4px;">${c.si.gun||''} ${c.si.saat||''} · ${c.toplamHak} ders kalan${manuelHakEtiketi({hak:c.toplamHak,manuel:c.manuel})}</div>
       ${c.manuel?`<div style="font-size:11.5px;color:var(--text3);margin:0 0 4px;">İade yalnızca ödemesi alınmış ${c.kalanDers} ders için hesaplandı, manuel haklar iadeye dahil değil.</div>`:''}
       ${satirlar}
     </div>`;
   }).join('')+(plan.digerler||[]).map(c=>`<div style="border:1px dashed var(--border2);border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:8px;">
       <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;"><span style="font-size:14px;font-weight:600;">${c.si.ad}</span><span style="font-size:13px;color:var(--text3);">iade yok</span></div>
-      <div style="font-size:12px;color:var(--text3);margin-top:2px;">${c.si.gun||''} ${c.si.saat||''} · ${c.hak} ders kalan${manuelHakEtiketi({manuel:c.manuel})} · ödemesi alınmış kalan ders yok</div>
+      <div style="font-size:12px;color:var(--text3);margin-top:2px;">${c.si.gun||''} ${c.si.saat||''} · ${c.hak} ders kalan${manuelHakEtiketi({hak:c.hak,manuel:c.manuel})} · ödemesi alınmış kalan ders yok</div>
     </div>`).join('')+`<div style="display:flex;justify-content:space-between;font-size:15px;font-weight:600;padding:6px 2px;"><span>Toplam iade</span><span style="color:var(--amber);">${fmt(plan.toplam)} ₺</span></div>`;
   openModal('m-pasif-iade');
 }
@@ -11636,7 +11638,9 @@ function excelIndir(){
             'Paket (₺)':si.paket||0,'Tek Ders (₺)':si.tekders||0,
             'Öğrenci':og?og.ad+' '+(og.soyad||''):'—',
             'Kayıt Türü':k.tip==='paket'?'4 Haftalık Paket':'Tek Ders',
-            'Kalan Ders':h?h.hak:k.hak,
+            'Kalan Ders (toplam)':h?h.hak:k.hak,
+            'Paket Dersi':h?Math.max(0,h.hak-(h.manuel>0?h.manuel:0)):k.hak,
+            'Manuel Hak':h&&h.manuel>0?h.manuel:0,
             'Bitiş Tarihi':h?h.bitisTarih:k.bitisTarih
           });
         });
