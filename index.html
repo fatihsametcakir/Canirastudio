@@ -1787,10 +1787,6 @@ select#sube-sel,select#std-sube-sel{border-radius:99px!important;padding:11px 30
 /* Ödemeler: öğrenci kartları kenarlara 4px daha yakın; ders satırı tek satırda kalır */
 .odeme-sinif-body{padding:0 8px 12px;}
 .tek-satir-sigdir{white-space:nowrap;overflow:hidden;}
-/* Yukarıdan çekince yenile */
-#ptr-gosterge{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translate(-50%,-70px);z-index:99999;width:38px;height:38px;border-radius:50%;background:var(--surface);border:1.5px solid #d9ac52a6;box-shadow:0 6px 16px -6px #000000aa;display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--text);pointer-events:none;opacity:0;}
-#ptr-gosterge.don span{display:inline-block;animation:ptrDon .8s linear infinite;}
-@keyframes ptrDon{to{transform:rotate(360deg);}}
 
 </style>
 <script>
@@ -16566,42 +16562,6 @@ function sonOdemelerFiltre(tip){
   },2000);
 })();
 
-// ── Yukarıdan çekince yenile (pull-to-refresh) ──
-(function(){
-  const g=document.createElement('div');g.id='ptr-gosterge';g.innerHTML='<span>↻</span>';document.body.appendChild(g);
-  const ESIK=80;let y0=0,cek=0,aktif=false,mesgul=false;
-  const engel=el=>{
-    if(document.querySelector('.overlay.open,.drawer-overlay.open,.sheet-overlay.open'))return true;
-    for(;el&&el!==document.body&&el.nodeType===1;el=el.parentElement){
-      if(/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))return true;
-      if(el.scrollHeight>el.clientHeight+2){const oy=getComputedStyle(el).overflowY;if((oy==='auto'||oy==='scroll')&&el.scrollTop>0)return true;}
-    }
-    return false;
-  };
-  const koy=(d,don)=>{g.style.opacity=Math.min(1,d/ESIK);g.style.transform='translate(-50%,'+(Math.min(d,ESIK*1.3)-70+(window.innerWidth?0:0))+'px) rotate('+(don?0:d*3)+'deg)';};
-  document.addEventListener('touchstart',e=>{
-    aktif=false;cek=0;
-    if(mesgul||e.touches.length!==1||(window.scrollY||0)>0)return;
-    if(typeof PAGE!=='undefined'&&document.getElementById('egitmen-screen')&&getComputedStyle(document.getElementById('egitmen-screen')).display!=='none')return;
-    if(engel(e.target))return;
-    y0=e.touches[0].clientY;aktif=true;g.style.transition='none';
-  },{passive:true});
-  document.addEventListener('touchmove',e=>{
-    if(!aktif)return;
-    const d=e.touches[0].clientY-y0;
-    if(d<=0||(window.scrollY||0)>0){aktif=false;g.style.opacity=0;return;}
-    cek=d*0.5;koy(cek,false);
-  },{passive:true});
-  const bitir=()=>{g.style.transition='transform .25s,opacity .25s';g.style.opacity=0;g.style.transform='translate(-50%,-70px)';g.classList.remove('don');mesgul=false;};
-  document.addEventListener('touchend',()=>{
-    if(!aktif)return;aktif=false;
-    if(cek<ESIK*0.6){bitir();return;}
-    mesgul=true;g.style.transition='transform .2s';g.style.opacity=1;g.style.transform='translate(-50%,'+(ESIK*0.5)+'px)';g.classList.add('don');
-    try{Object.keys(_listeners).forEach(c=>_poll(c));}catch(_){}
-    setTimeout(()=>{bitir();try{showToast('Güncellendi');}catch(_){}},1200);
-  },{passive:true});
-  document.addEventListener('touchcancel',()=>{if(aktif){aktif=false;bitir();}},{passive:true});
-})();
 </script>
 </body>
 </html>
