@@ -5186,7 +5186,7 @@ function ayLabel(k){
 // Ara/boşluk dönem numarasını kaydırmaz. Yalnızca GÖSTERİM — saklanan anahtarlar (d0, d1...) sınıf dönemine bağlıdır.
 function ogDonemZinciri(ogId,siId,ovr){ // ovr={id,tarih}: düzenlenen ödemenin formdaki (henüz kaydedilmemiş) tarihi — zincir önizlemesi için
   const harita={};let sayac=0,sonBitis=null,ilkIdx=null,sonIdx=null;
-  const ods=ogSiOd(ogId,siId).map(o=>(ovr&&ovr.id&&o.id===ovr.id&&/^\d{4}-\d{2}-\d{2}$/.test(ovr.tarih||''))?{...o,tarih:ovr.tarih}:o).filter(o=>o.tarih).slice().sort((x,y)=>x.tarih<y.tarih?-1:x.tarih>y.tarih?1:0);
+  const ods=ogSiOd(ogId,siId).map(o=>{if(!(ovr&&ovr.id&&o.id===ovr.id))return o;const x={...o};if(/^\d{4}-\d{2}-\d{2}$/.test(ovr.tarih||''))x.tarih=ovr.tarih;if(ovr.aylar)x.aylar=ovr.aylar;return x;}).filter(o=>o.tarih).slice().sort((x,y)=>x.tarih<y.tarih?-1:x.tarih>y.tarih?1:0);
   ods.forEach(o=>{
     const keys=[...new Set((o.aylar||[]).filter(a=>/^d\d+$/.test(a)&&!harita[a]))].sort((x,y)=>parseInt(x.slice(1),10)-parseInt(y.slice(1),10));
     if(!keys.length)return;
@@ -8333,7 +8333,17 @@ function buildAyGrid(ogId,siId,editId,koru){ // koru: tarih değişince kartlar�
   // gibi bir pencereleme yapılmıyor.
   const donemler=[];
   // Dönemler ÖĞRENCİNİN ödeme sırasına göre numaralanır (bkz. ogDonemZinciri); saklanan anahtar sınıf dönemine bağlı kalır.
-  const z=ogDonemZinciri(ogId,siId,editId?{id:editId,tarih:(document.getElementById('od-tarih')||{}).value}:null);
+  // Düzenlenen ödeme eski "ay" formatındaysa (hiç dönem anahtarı yok): onun tarihine denk gelen, başka ödemede KULLANILMAMIŞ sınıf dönemi
+  // geçici anahtar sayılır; böylece bu ödeme zincire doğru yerden (örn. 1. dönem) girer, sonraki ödemeler 2., 3. diye kayar ve kart seçilebilir olur.
+  let ovrAylar=null;
+  if(editId){
+    if(OD_AYLAR.length)ovrAylar=OD_AYLAR.slice();
+    else if(OD_ESKI_AYLAR.length){
+      const ft=(document.getElementById('od-tarih')||{}).value||'';
+      if(/^\d{4}-\d{2}-\d{2}$/.test(ft)){let ix=Math.max(0,sinifDonemIndex(si,ft));while(ix>0&&odenenDonemler.has('d'+ix))ix--;if(!odenenDonemler.has('d'+ix))ovrAylar=['d'+ix];}
+    }
+  }
+  const z=ogDonemZinciri(ogId,siId,editId?{id:editId,tarih:(document.getElementById('od-tarih')||{}).value,aylar:ovrAylar}:null);
   // Öğrencinin hiç ödemesi yoksa (ilk ödeme): dönemler formdaki ÖDEME TARİHİNDEN başlar, tarih değişince yenilenir
   const formTarih=(document.getElementById('od-tarih')||{}).value||'';
   const ilkOdemeTarihli=z.ilkIdx==null&&/^\d{4}-\d{2}-\d{2}$/.test(formTarih);
