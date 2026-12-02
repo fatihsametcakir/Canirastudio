@@ -3537,7 +3537,7 @@ async function ozStdKaydet(){
   if(new Set(liste.map(x=>x.ad.toLocaleLowerCase('tr-TR'))).size!==liste.length){showToast('Aynı isimde iki stüdyo olamaz.','error');return;}
   const farklar=listeFarklari(studyoListe(),liste,'Özel ders stüdyosu');
   if(!farklar.length){showToast(t('onay_degisiklik_yok'),'error');return;}
-  confirm_(t('onay_baslik'),onayAciklama('ozel_studyo_ayar'),()=>onayIste('ozel_studyo_ayar','ozel',t('onay_i_ozel_studyo_ayar'),[],farklar,{liste}));
+  confirm_(onayBaslik('ozel_studyo_ayar'),onayAciklama('ozel_studyo_ayar'),()=>onayIste('ozel_studyo_ayar','ozel',t('onay_i_ozel_studyo_ayar'),[],farklar,{liste}));
 }
 function studyoAd(id){const x=studyoListe().find(y=>String(y.id)===String(id));return x?x.ad:'Stüdyo '+id;}
 const STUDYO_RENKLER=['#34d399','#facc15','#22d3ee','#f87171','#a3e635','#2dd4bf','#e879f9','#fde68a']; // takvimdeki cinsiyet/asistan/eğitmen renkleriyle (pembe, mavi, turuncu, mor) karışmasın
@@ -3584,7 +3584,7 @@ async function studyoKaydet(){
   const eskiB=SUBE.liste.find(x=>x.id===b.id);
   const farklar=listeFarklari((eskiB&&eskiB.studyolar)||STUDYO_VARSAYILAN,liste,'Stüdyo');
   if(!farklar.length){showToast(t('onay_degisiklik_yok'),'error');return;}
-  confirm_(t('onay_baslik'),onayAciklama('studyo_ayar'),async()=>{if(await onayIste('studyo_ayar',b.id,b.ad,[],farklar,{subeId:b.id,studyolar:liste})&&PAGE==='studyolar')goBack();});
+  confirm_(onayBaslik('studyo_ayar'),onayAciklama('studyo_ayar'),async()=>{if(await onayIste('studyo_ayar',b.id,b.ad,[],farklar,{subeId:b.id,studyolar:liste})&&PAGE==='studyolar')goBack();});
 }
 let SUBE_TASLAK=[];
 function subeSayfaAc(){
@@ -3605,7 +3605,7 @@ async function subeKaydet(){
   if(!liste.length){showToast('En az bir şube adı gerekli.','error');return;}
   const farklar=listeFarklari(SUBE.liste,liste,'Şube');
   if(!farklar.length){showToast(t('onay_degisiklik_yok'),'error');return;}
-  confirm_(t('onay_baslik'),onayAciklama('sube_ayar'),async()=>{if(await onayIste('sube_ayar','subeler',t('onay_i_sube_ayar'),[],farklar,{liste})&&PAGE==='subeler')goBack();});
+  confirm_(onayBaslik('sube_ayar'),onayAciklama('sube_ayar'),async()=>{if(await onayIste('sube_ayar','subeler',t('onay_i_sube_ayar'),[],farklar,{liste})&&PAGE==='subeler')goBack();});
 }
 let SEG_CINSIYET='k', SEG_TIP='paket';
 let CUR_SINIF=null, CUR_KAYIT=null, EDIT_OG=null, EDIT_ODEME=null, EDIT_EGITMEN=null;
@@ -6582,7 +6582,7 @@ async function saveSinif(){
       const farklar=eski?sinifFarklar(eski,data):[];
       btn.disabled=false;setSyncing(false);
       if(!farklar.length){showToast(t('onay_degisiklik_yok'),'error');return;}
-      confirm_(t('onay_baslik'),onayAciklama('sinif_duzenle'),async()=>{if(await onayIste('sinif_duzenle',sid,eski.ad,[],farklar,{id:sid,data}))closeModal('m-sinif');});
+      confirm_(onayBaslik('sinif_duzenle'),onayAciklama('sinif_duzenle'),async()=>{if(await onayIste('sinif_duzenle',sid,eski.ad,[],farklar,{id:sid,data}))closeModal('m-sinif');});
       return;
     } else {
       await db.collection('siniflar').add({...data,kayitlar:[]});
@@ -8455,7 +8455,7 @@ async function saveOdeme(){
       uyari=`Bu ödeme "${eskiOg?eskiOg.ad+' '+(eskiOg.soyad||''):'?'}" için kayıtlıydı, şimdi "${yeniOg?yeniOg.ad+' '+(yeniOg.soyad||''):'?'}" için kaydedilecek.\n\n`;
     }
     // Düzenleme doğrudan uygulanmaz: başka bir yöneticinin onayına gider
-    confirm_(t('onay_baslik'),uyari+onayAciklama('odeme_duzenle','onay_duzenle_desc'),()=>saveOdemeDevam(siId,ogId,tutar));
+    confirm_(onayBaslik('odeme_duzenle'),uyari+onayAciklama('odeme_duzenle','onay_duzenle_desc'),()=>saveOdemeDevam(siId,ogId,tutar));
     return;
   }
   saveOdemeDevam(siId,ogId,tutar);
@@ -8487,7 +8487,7 @@ async function saveOdemeDevam(siId,ogId,tutar){
   }catch(e){showToast('Kayıt başarısız: '+e.message,'error');}
   btn.disabled=false;setSyncing(false);
 }
-async function silOdeme(){if(!EDIT_ODEME)return;const _od=S.odemeler.find(o=>o.id===EDIT_ODEME);if(!_od)return;confirm_(t('onay_baslik'),onayAciklama('odeme_sil','onay_sil_desc'),async()=>{setSyncing(true);const ok=await onayTalepGonder('odeme_sil',_od,null);setSyncing(false);if(ok){closeModal('m-odeme');onayGonderildiPopup();}});}
+async function silOdeme(){if(!EDIT_ODEME)return;const _od=S.odemeler.find(o=>o.id===EDIT_ODEME);if(!_od)return;confirm_(onayBaslik('odeme_sil'),onayAciklama('odeme_sil','onay_sil_desc'),async()=>{setSyncing(true);const ok=await onayTalepGonder('odeme_sil',_od,null);setSyncing(false);if(ok){closeModal('m-odeme');onayGonderildiPopup();}});}
 function openOdemeDetay(ogId,siId){const og=S.ogrenciler.find(o=>o.id===ogId);const si=S.siniflar.find(s=>s.id===siId);const list=ogSiOd(ogId,siId).sort((a,b)=>b.olusturma-a.olusturma);document.getElementById('m-odeme-detay-title').textContent=(og?og.ad+' '+og.soyad:'')+(si?' · '+si.ad:'');const el=document.getElementById('m-odeme-detay-content');if(!list.length){el.innerHTML='<div class="empty"><div class="empty-icon">◎</div><div class="empty-text">Henüz ödeme kaydı yok</div></div>';openModal('m-odeme-detay');return;}el.innerHTML=list.map(od=>`<div class="odeme-gecmis-item"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;"><span style="color:var(--green);font-size:15px;font-weight:600;">${(od.tutar||0).toLocaleString(LC())} ₺</span><div style="display:flex;gap:6px;align-items:center;"><span class="badge badge-amber">${od.yontem||'—'}</span><button class="btn btn-sm" style="background:#22d3ee1c;color:var(--cyan);border:1px solid #22d3ee40;" onclick="closeModal('m-odeme-detay');openOdemeModal('${ogId}','${siId}','${od.id}')">Düzenle</button></div></div><div style="font-size:12px;color:var(--text2);">${formatDate(od.tarih)}${od.aylar&&od.aylar.length?' · '+od.aylar.map(a=>ogDonemNo(a,ogId,siId)).join(', '):''}</div>${od.iade?`<div style="font-size:12px;color:var(--amber);margin-top:3px;">↩ İade: −${(od.iade.tutar||0).toLocaleString(LC())} ₺ · ${od.iade.ders} ders · ${formatDate(od.iade.tarih)}</div>`:''}${od.not?`<div style="font-size:12px;color:var(--text2);margin-top:3px;">${od.not}</div>`:''}</div>`).join('');openModal('m-odeme-detay');}
 
 // ── ÖZEL DERSE ÖĞRENCİ EKLE (birleşik model) ────────────
@@ -14027,7 +14027,7 @@ async function egitmenKaydet(){
       if(farklar.length){
         // Komisyon yüzdesi / baş eğitmen değişikliği gelir-gider hesabını etkiler: onaya gider
         setSyncing(false);
-        confirm_(t('onay_baslik'),onayAciklama('egitmen_duzenle'),async()=>{if(await onayIste('egitmen_duzenle',eid,eskiE.ad||ad,[],farklar,{id:eid,veri:{ad,basEgitmen,tel,ozelPayPct}})){closeModal('m-kayit-islem');}});
+        confirm_(onayBaslik('egitmen_duzenle'),onayAciklama('egitmen_duzenle'),async()=>{if(await onayIste('egitmen_duzenle',eid,eskiE.ad||ad,[],farklar,{id:eid,veri:{ad,basEgitmen,tel,ozelPayPct}})){closeModal('m-kayit-islem');}});
         return;
       }
       await db.collection('egitmenler').doc(EDIT_EGITMEN).update({ad,basEgitmen,tel,ozelPayPct});
@@ -15828,9 +15828,10 @@ const ONAY_TURLER=[
 function onayAyarYetkili(){try{return onayKendiEposta()===ONAY_AYAR_EPOSTA;}catch(e){return false;}}
 let _ONAYSIZ=0;
 // Onay kapalı mı? (senkron okuma için önbellek; asıl karar işlem anında Firestore'dan verilir)
-const ONAY_DOGRUDAN_METIN='Onay kapalı: bu işlem onay beklemeden hemen uygulanacak.';
+const ONAY_DOGRUDAN_METIN=''; // onay kapalıyken onayla ilgili hiçbir metin gösterilmez
 let ONAY_KAPALI_ONBELLEK={};
 function onayKapaliMi(tur){if(tur==='sinif_ac')tur='sinif_kapat';return ONAY_KAPALI_ONBELLEK[tur]===true;}
+function onayBaslik(tur){return onayKapaliMi(tur)?'Emin misiniz?':t('onay_baslik');}
 function onayAciklama(tur,anahtar){return onayKapaliMi(tur)?ONAY_DOGRUDAN_METIN:t(anahtar||'onay_gonderilecek');}
 async function onayKapaliYukle(){try{const d=await db.collection('ayarlar').doc('onayAyarlari').get();ONAY_KAPALI_ONBELLEK=(d.exists&&d.data()&&d.data().kapali)||{};}catch(e){}}
 setTimeout(()=>{try{onayKapaliYukle();}catch(e){}},5000);setInterval(()=>{try{if(!document.hidden)onayKapaliYukle();}catch(e){}},60000);
@@ -15907,7 +15908,7 @@ async function onayIste(islem,hedefId,hedefAd,satirlar,farklar,args){
 
 // Onaya gönderildi pop-up'ı (tüm onay akışları): temaya uygun, ortada kart
 function onayGonderildiPopup(){
-  if(_ONAYSIZ&&Date.now()-_ONAYSIZ<5000){_ONAYSIZ=0;showToast('Uygulandı ✓ (onay kapalı)','success');return;}
+  if(_ONAYSIZ&&Date.now()-_ONAYSIZ<5000){_ONAYSIZ=0;return;} // onay kapalıyken işlem direkt yapıldı: onaya gönderildi penceresi/yazısı yok
   try{
     document.querySelectorAll('.onay-pop-ov').forEach(e=>e.remove());
     const ov=document.createElement('div');ov.className='onay-pop-ov';
@@ -15919,7 +15920,7 @@ function onayGonderildiPopup(){
     requestAnimationFrame(()=>requestAnimationFrame(()=>ov.classList.add('show')));
   }catch(e){showToast(t('onay_gonderildi'),'success');}
 }
-const onayMesaji=(m,tur)=>m+(tur&&onayKapaliMi(tur)?'\n\n'+ONAY_DOGRUDAN_METIN:'\n\n'+t('onay_gonderilecek'));
+const onayMesaji=(m,tur)=>(tur&&onayKapaliMi(tur))?m:m+'\n\n'+t('onay_gonderilecek');
 function onayDurumEtiket(d){return t('onay_d_'+d);}
 // Eski kayıtlı onay metinlerinde "13. Dönem" / "13. Dönem (sınıf)" yazar: hepsi SINIF dönemidir → açıkça belirt
 function onayDonemMetni(m){return String(m==null?'':m).replace(/(?<!dönemi )(\d+)\. Dönem(?: \(sınıf\))?/g,'Sınıf dönemi $1');}
@@ -16441,7 +16442,7 @@ function openCakisanOdemelerModal(){
 }
 async function cakisanOdemeSil(odemeId,idx){
   const od=S.odemeler.find(o=>o.id===odemeId);if(!od)return;
-  confirm_(t('onay_baslik'),onayAciklama('odeme_sil','onay_sil_desc'),async()=>{
+  confirm_(onayBaslik('odeme_sil'),onayAciklama('odeme_sil','onay_sil_desc'),async()=>{
     setSyncing(true);
     const ok=await onayTalepGonder('odeme_sil',od,null);
     setSyncing(false);
