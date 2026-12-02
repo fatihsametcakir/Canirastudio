@@ -7008,7 +7008,7 @@ function odemeDersSayisiTekil(od,gorulen){
   ay.forEach((a,i)=>{if(ay.indexOf(a)===i&&!gorulen.has(a)){gorulen.add(a);yeni++;}});
   return yeni*4;
 }
-function hesaplaKayit(ogId,siId){
+function hesaplaKayit(ogId,siId,manuelYok){
   const si=S.siniflar.find(s=>s.id===siId);
   if(!si)return null;
   const k=(si.kayitlar||[]).find(x=>x.ogrenciId===ogId);
@@ -7052,7 +7052,7 @@ function hesaplaKayit(ogId,siId){
   if(!siraliOd.length)return{hak:0,bitisTarih:k.bitisTarih};
 
   let zincirBitis=null,toplamBitis=null,ilkDonemBas=null;const gorulenDonem2=new Set();
-  let manuelEf=k.manuelHak||0; // etkin manuel hak: bir ödeme, hediye dersler bittikten SONRA başlıyorsa o dersler tükenmiş sayılır (yeniden eklenmez)
+  let manuelEf=manuelYok?0:(k.manuelHak||0); // etkin manuel hak: bir ödeme, hediye dersler bittikten SONRA başlıyorsa o dersler tükenmiş sayılır (yeniden eklenmez)
   for(const od of siraliOd){
     const aySayisi=(od.aylar||[]).length>0?od.aylar.length:1;
     // Normalde bir ödeme her zaman TAM dönem(ler) (4'er ders) kapsar, o yüzden
@@ -7667,7 +7667,16 @@ function anaKayitDondur(siId,kayitId){
 }
 async function hakEkle(n){
   const si=S.siniflar.find(s=>s.id===CUR_SINIF);
-  const kayitlar=si.kayitlar.map(k=>k.id!==CUR_KAYIT?k:{...k,manuelHak:(k.manuelHak||0)+n});
+  // Her manuel (+/−) değişiklik KAYDA tarihiyle işlenir (kayıt.manuelGecmis): ileride hediye derslerin zincirdeki yerini
+  // doğru hesaplamak için gerekli bilgi. Şu an hesaplamada kullanılmaz; yalnızca saklanır.
+  const _ham=si.kayitlar.find(k=>k.id===CUR_KAYIT);
+  let _gecmisKaydi=null;
+  try{
+    const _h0=_ham?hesaplaKayit(_ham.ogrenciId,CUR_SINIF):null,_h1=_ham?hesaplaKayit(_ham.ogrenciId,CUR_SINIF,true):null;
+    _gecmisKaydi={tur:n>0?'ekle':'cikar',adet:n,tarih:bugunTarih(),zaman:Date.now(),ekleyen:onayKendiEposta()||null,
+      hakOnce:_h0&&_h0.hak!=null?_h0.hak:null,manuelOnce:_ham?(_ham.manuelHak||0):0,odenmisBitis:(_h1&&_h1.bitisTarih)||null};
+  }catch(e){_gecmisKaydi={tur:n>0?'ekle':'cikar',adet:n,tarih:bugunTarih(),zaman:Date.now()};}
+  const kayitlar=si.kayitlar.map(k=>k.id!==CUR_KAYIT?k:{...k,manuelHak:(k.manuelHak||0)+n,manuelGecmis:[...(k.manuelGecmis||[]),_gecmisKaydi]});
   setSyncing(true);
   try{
     await db.collection('siniflar').doc(CUR_SINIF).update({kayitlar});
@@ -7955,7 +7964,7 @@ async function dersIptalKaydet(){
         const dus=Math.min(k.manuelHak||0,tarihler.length);
         if(dus<=0)return k;
         dusenSayi++;
-        return{...k,manuelHak:(k.manuelHak||0)-dus};
+        return{...k,manuelHak:(k.manuelHak||0)-dus,manuelGecmis:[...(k.manuelGecmis||[]),{tur:'ders_iptali',adet:-dus,tarih:bugunTarih(),zaman:Date.now(),iptalTarihleri:tarihler.slice()}]};
       });
       await db.collection('siniflar').doc(id).update({iptalTarihleri:iptal,kayitlar});
       sinifOlayEkle(id,'ders_iptal',null,null,{ozet:tarihler.map(x=>formatDate(x)).join(', ')+' tarihli ders iptal edildi'});
@@ -9730,7 +9739,8 @@ function tekrarKayitBirlestir(siId,ogId){
   const si=S.siniflar.find(x=>x.id===siId);if(!si)return;
   const kl=(si.kayitlar||[]).filter(k=>k.ogrenciId===ogId);if(kl.length<2)return;
   const o=S.ogrenciler.find(x=>x.id===ogId);
-  const birlesik={...kl[0],manuelHak:kl.reduce((t,k)=>t+(k.manuelHak||0),0)};
+  const birlesik={...kl[0],manuelHak:kl.reduce((t,k)=>t+(k.manuelHak||0),0),manuelGecmis:kl.flatMap(k=>k.manuelGecmis||[]).sort((a,b)=>(a.zaman||0)-(b.zaman||0))};
+  if(!birlesik.manuelGecmis.length)delete birlesik.manuelGecmis;
   if(!birlesik.manuelHak)delete birlesik.manuelHak;
   birlesik.donduruldu=kl.every(k=>k.donduruldu)?true:false;
   if(!birlesik.donduruldu)delete birlesik.donduruldu;
@@ -9743,7 +9753,8 @@ function tekrarKayitBirlestir(siId,ogId){
       const guncel=fresh.exists?(fresh.data().kayitlar||[]):si.kayitlar;
       const g=guncel.filter(k=>k.ogrenciId===ogId);
       if(g.length<2){showToast('Zaten tek kayıt','success');setSyncing(false);return;}
-      const b2={...g[0],manuelHak:g.reduce((t,k)=>t+(k.manuelHak||0),0)};
+      const b2={...g[0],manuelHak:g.reduce((t,k)=>t+(k.manuelHak||0),0),manuelGecmis:g.flatMap(k=>k.manuelGecmis||[]).sort((a,b)=>(a.zaman||0)-(b.zaman||0))};
+      if(!b2.manuelGecmis.length)delete b2.manuelGecmis;
       if(!b2.manuelHak)delete b2.manuelHak;
       b2.donduruldu=g.every(k=>k.donduruldu);if(!b2.donduruldu)delete b2.donduruldu;
       yeni=guncel.filter(k=>k.ogrenciId!==ogId||k.id===g[0].id).map(k=>k.id===g[0].id?b2:k);
@@ -16308,7 +16319,7 @@ async function ogrenciSinifTasiOrtak(ogId,eskiSiId,yeniSiId,eskiKayitId,ek){
   // Öğrenci hedef sınıfta zaten kayıtlıysa İKİNCİ kayıt açılmaz (tekrarlı kayıt hak/ödeme hesabını bozuyordu);
   // eski kaydın manuel hakkı mevcut kayda eklenir.
   const hedefYeni=hedefKayitlar.some(k=>k.ogrenciId===eskiKayit.ogrenciId)
-    ?hedefKayitlar.map(k=>k.ogrenciId===eskiKayit.ogrenciId?{...k,manuelHak:(k.manuelHak||0)+(eskiKayit.manuelHak||0)}:k)
+    ?hedefKayitlar.map(k=>k.ogrenciId===eskiKayit.ogrenciId?{...k,manuelHak:(k.manuelHak||0)+(eskiKayit.manuelHak||0),manuelGecmis:[...(k.manuelGecmis||[]),...(eskiKayit.manuelGecmis||[])]}:k)
     :[...hedefKayitlar,{...eskiKayit,id:'k'+Date.now()}];
   await db.collection('siniflar').doc(eskiSiId).update({kayitlar:eskiKalan});
   await db.collection('siniflar').doc(yeniSiId).update({kayitlar:hedefYeni});
