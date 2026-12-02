@@ -5095,7 +5095,7 @@ function cycleLang(){
 }
 let OG_EGITMEN='hepsi', OG_SINIF='hepsi';
 let OG_CINSIYET='hepsi', OG_FILTER='aktif', OG_GRUPLU=true, OG_SIRALAMA='ad', OG_AD_TERS=false, ODEME_TAB='odemeler';
-let OD_AYLAR=[], OD_ONCEKI=new Set(), OD_ESKI_AYLAR=[];
+let OD_AYLAR=[], OD_ONCEKI=new Set(), OD_ESKI_AYLAR=[], OD_BASKA=new Set();
 let ODEME_ACIK=new Set(), GELIR_ACIK=new Set();
 const OZEL_ODEME_OG_ACIK=new Set(); // Ödemeler > Özel Dersler: paket dökümü açık öğrenciler
 function toggleOzelOdemeOg(id){if(OZEL_ODEME_OG_ACIK.has(id))OZEL_ODEME_OG_ACIK.delete(id);else OZEL_ODEME_OG_ACIK.add(id);renderOdemeler();}
@@ -8277,6 +8277,7 @@ function buildAyGrid(ogId,siId,editId){
   const donemKeyRegex=/^d\d+$/;
   const odenenDonemler=new Set();
   ogSiOd(ogId,siId).forEach(o=>{if(o.id===editId)return;(o.aylar||[]).filter(a=>donemKeyRegex.test(a)).forEach(a=>odenenDonemler.add(a));});
+  OD_BASKA=odenenDonemler; // başka ödemede zaten yazılı dönemler: tekrar seçilemez
   let eskiFormatliUyari=false;
   if(editId){
     const ed=S.odemeler.find(o=>o.id===editId);
@@ -8328,7 +8329,9 @@ function buildAyGrid(ogId,siId,editId){
   const uyariEl=document.getElementById('od-ay-eski-uyari');
   if(uyariEl)uyariEl.style.display=eskiFormatliUyari?'block':'none';
 }
-function toggleAy(el,k){el.classList.toggle('active');if(OD_AYLAR.includes(k))OD_AYLAR=OD_AYLAR.filter(x=>x!==k);else OD_AYLAR.push(k);}
+function toggleAy(el,k){
+  if(OD_BASKA.has(k)&&!OD_AYLAR.includes(k)){showToast('Bu dönem başka bir ödemede zaten ödenmiş — tekrar seçilemez.','error');return;}
+  el.classList.toggle('active');if(OD_AYLAR.includes(k))OD_AYLAR=OD_AYLAR.filter(x=>x!==k);else OD_AYLAR.push(k);}
 let OD_BOS=false;
 function openOdemeModal(preOg,preSi,editId){EDIT_ODEME=editId||null;eksikTemizle('m-odeme');OD_BOS=!editId&&!preOg;document.getElementById('m-odeme-title').textContent=editId?t('odeme_duzenle'):t('odeme_ekle');document.getElementById('od-edit-sil-row').style.display=editId?'block':'none';const ss=document.getElementById('od-sinif');const _od0=editId?S.odemeler.find(o=>o.id===editId):null;const _korun=new Set([_od0&&_od0.sinifId,preSi].filter(Boolean));ss.innerHTML=S.siniflar.filter(s=>(s.durum||'aktif')!=='pasif'||_korun.has(s.id)).map(s=>`<option value="${s.id}">${s.ad}</option>`).join('');if(editId){const od=S.odemeler.find(o=>o.id===editId);if(od){ss.value=od.sinifId;odSinifChange();document.getElementById('od-ogrenci').value=od.ogrenciId;document.getElementById('od-tutar').value=od.tutar||'';document.getElementById('od-tarih').value=od.tarih||'';document.getElementById('od-yontem').value=od.yontem||'nakit';document.getElementById('od-not').value=od.not||'';buildAyGrid(od.ogrenciId,od.sinifId,editId);}}else{if(OD_BOS&&!preSi){ss.insertAdjacentHTML('afterbegin','<option value="">'+t('secin')+'</option>');ss.value='';}else if(preSi)ss.value=preSi;odSinifChange(true);if(OD_BOS&&!preSi)document.getElementById('od-tutar').value='';if(preOg)document.getElementById('od-ogrenci').value=preOg;odOgrenciChange();document.getElementById('od-tarih').value=bugunTarih();document.getElementById('od-not').value='';const s=S.siniflar.find(x=>x.id===ss.value);if(s)document.getElementById('od-tutar').value=s.paket||'';else document.getElementById('od-tutar').value='';}{const _kilit=!editId&&!!preOg;['od-sinif','od-ogrenci'].forEach(i=>{const e=document.getElementById(i);if(e){e.disabled=_kilit;e.style.opacity=_kilit?'.75':'';}});} // öğrenci kartından/bekleyen ödemeden gelince öğrenci ve sınıf değiştirilemez
 openModal('m-odeme');}
@@ -8424,6 +8427,13 @@ async function saveOdeme(){
     if(OD_TIP==='aylik'&&!OD_AYLAR.length&&!OD_ESKI_AYLAR.length&&siId&&ogId)eksik.push('od-ay-grid');
     if(eksik.length){eksikGoster('m-odeme',eksik);return;}
     eksikTemizle('m-odeme');
+    // Aynı dönem, aynı öğrencinin başka bir ödemesinde zaten varsa kaydetmeyi engelle (çift ödeme)
+    if(OD_TIP==='aylik'&&siId&&ogId){
+      const baska=new Set();
+      ogSiOd(ogId,siId).forEach(o=>{if(o.id===EDIT_ODEME)return;(o.aylar||[]).filter(a=>/^d\d+$/.test(a)).forEach(a=>baska.add(a));});
+      const cakis=OD_AYLAR.filter(a=>baska.has(a));
+      if(cakis.length){showToast(cakis.map(a=>ogDonemNo(a,ogId,siId)).join(', ')+' başka bir ödemede zaten yazılı. Önce o ödemeyi düzelt ya da sil.','error');return;}
+    }
   }
   // Güvenlik: bir ödeme düzenlenirken öğrenci beklenmedik şekilde değişmişse
   // (örn. sınıf değiştirilirken listenin sessizce başka birine kayması gibi
