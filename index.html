@@ -9387,6 +9387,8 @@ function otSeansSil(id){
 
 // Ders saati geçen takvim seanslarını otomatik olarak paketten düşer
 let OT_ISLENEN=new Set();
+// '9:00' gibi tek haneli saatleri '09:00' yapar (ISO tarih ayrıştırması tek haneli saati geçersiz sayabiliyor)
+function ozelSaatDuzelt(sa){const m=/^(\d{1,2}):(\d{2})/.exec(String(sa||''));return m?m[1].padStart(2,'0')+':'+m[2]:String(sa||'');}
 function otOtoDusKontrol(){
   if(!yazabilir('ozel'))return; // salt okunur kullanıcıda otomatik düşme yapılmaz (yetkili bir kullanıcının ekranı yapar)
   ozelPaketAktifOnar(); // bayrağı bozuk paket varsa oturum başına bir kez düzelt
@@ -9395,7 +9397,7 @@ function otOtoDusKontrol(){
   S.ozelSeanslar.forEach(s=>{
     if(s.dusuldu||!s.tarih||!s.saat)return;
     if(OT_ISLENEN.has(s.id))return;
-    const dt=new Date(s.tarih+'T'+s.saat+':00');
+    const dt=new Date(s.tarih+'T'+ozelSaatDuzelt(s.saat)+':00');
     if(isNaN(dt.getTime())||dt.getTime()>simdi)return;
     // paketId kayıtlı değilse (o an aktif paket yoktu ya da değişti), o öğrencinin şu anki aktif paketini bul
     let paketId=s.paketId;
@@ -9509,7 +9511,29 @@ function ogbSigdir(ov){
 // ── VERİ KONTROLÜ: şüpheli/tekrarlı kayıtları listeler (hiçbir şeyi değiştirmez) ──
 function veriKontrolHesapla(){
   const ogAd=id=>{const o=S.ogrenciler.find(x=>x.id===id);return o?((o.ad||'')+' '+(o.soyad||'')).trim():'(silinmiş öğrenci)';};
-  const r={tekrarKayit:[],tekrarDonem:[],kayitsizOdeme:[],odemesizKayit:[],ayniAd:[],yetim:[]};
+  const r={ozelDusmeyen:[],ozelDusumEksik:[],tekrarKayit:[],tekrarDonem:[],kayitsizOdeme:[],odemesizKayit:[],ayniAd:[],yetim:[]};
+  const simdiMs=Date.now();
+  S.ozelSeanslar.forEach(x=>{
+    const kisi=seansKisi(x.ogrenciId);const ad=kisi?((kisi.ad||'')+' '+(kisi.soyad||'')).trim():'(silinmiş öğrenci)';
+    if(kisi&&ogAsistanMi(kisi))return;
+    const tarihTxt=x.tarih?formatDate(x.tarih)+(x.saat?' '+x.saat:''):'tarihsiz';
+    if(!x.dusuldu){
+      if(!x.tarih){r.ozelDusmeyen.push({ad,sinif:tarihTxt,not:'tarihi yok, hiç düşülemez'});return;}
+      if(!x.saat){if(x.tarih<bugunTarih())r.ozelDusmeyen.push({ad,sinif:tarihTxt,not:'saati girilmemiş, geçmiş ders otomatik düşmez'});return;}
+      const dt=new Date(x.tarih+'T'+ozelSaatDuzelt(x.saat)+':00');
+      if(isNaN(dt.getTime())){r.ozelDusmeyen.push({ad,sinif:tarihTxt,not:'tarih/saat okunamıyor ('+x.saat+')'});return;}
+      if(dt.getTime()>simdiMs)return;
+      let neden='saati geçmiş, otomatik düşme çalışmamış';
+      if(x.paketId&&!S.ozelPaketler.some(pk=>pk.id===x.paketId))neden='bağlı paket bulunamıyor (silinmiş olabilir)';
+      else if(!x.paketId&&!dpAktifPaket(x.ogrenciId))neden='öğrencinin kalan saati olan özel paketi yok';
+      else if(x.paketId&&!dpAktifPaket(x.ogrenciId))neden='öğrencinin hiçbir paketinde kalan saat yok';
+      r.ozelDusmeyen.push({ad,sinif:tarihTxt,not:neden+' · '+(x.sure||1)+' saat'});
+    }else{
+      const dus=Array.isArray(x.dusumler)?x.dusumler.reduce((t,d)=>t+(Number(d.saat)||0),0):null;
+      if(x.fazla>0)r.ozelDusumEksik.push({ad,sinif:tarihTxt,not:'düşüldü işaretli ama '+x.fazla+' saat hiçbir paketten düşülmemiş'});
+      else if(dus!==null&&dus<(Number(x.sure)||1)-0.01)r.ozelDusumEksik.push({ad,sinif:tarihTxt,not:'ders '+(x.sure||1)+' saat, pakete yalnızca '+dus+' saat işlenmiş'});
+    }
+  });
   S.siniflar.forEach(si=>{
     const kay=si.kayitlar||[];
     const sayim={};kay.forEach(k=>{sayim[k.ogrenciId]=(sayim[k.ogrenciId]||0)+1;});
@@ -9542,6 +9566,8 @@ function veriKontrolAc(){
   const mevcut=document.getElementById('veri-kontrol');if(mevcut)mevcut.remove();
   const r=veriKontrolHesapla();
   const bolumler=[
+    ['ozelDusmeyen','Özel ders: saati geçmiş ama düşülmemiş','Ders saati geçti, paketten saat düşülmedi (ödeme bu yüzden istenmiyor olabilir).','var(--accent)'],
+    ['ozelDusumEksik','Özel ders: düşüldü ama paket eksik işlenmiş','Ders "düşüldü" görünüyor ama paketten eksik/hiç saat düşülmemiş.','var(--amber)'],
     ['tekrarKayit','Sınıfta tekrarlı öğrenci kaydı','Aynı öğrenci aynı sınıfta birden fazla kez kayıtlı (liste ve sayılarda tek sayılıyor).','var(--accent)'],
     ['tekrarDonem','Aynı dönem birden fazla ödemede','Aynı dönem iki ödemede yazılı (hesapta tekrar ders yazılmıyor; kaydı Ödemeler\'den düzeltebilirsin).','var(--amber)'],
     ['ayniAd','Aynı ad-soyadda birden fazla öğrenci','Aynı kişi iki kez açılmış olabilir.','var(--purple)'],
