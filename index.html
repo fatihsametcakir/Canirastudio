@@ -10126,6 +10126,35 @@ function renderAnasayfa(){
     html+='</div>';
   }
 
+  // Özel ders: ödemesi eksik paketler — ayrı çerçevede (toplam ücretin alınmayan kısmı)
+  try{
+    const ozelEksik=(S.ozelPaketler||[]).filter(p=>ozelPaketEksikTutar(p)>0.0001).map(p=>({p,og:S.ogrenciler.find(o=>o.id===p.ogrenciId)})).filter(x=>x.og)
+      .sort((a,b)=>((a.og.ad||'')+' '+(a.og.soyad||'')).localeCompare((b.og.ad||'')+' '+(b.og.soyad||''),'tr'));
+    if(ozelEksik.length){
+      const toplamEksik=ozelEksik.reduce((t0,x)=>t0+ozelPaketEksikTutar(x.p),0);
+      html+=`<div class="yen-bolum yen-bekleyen"><div class="sec-header" style="margin-top:0;">
+        <span class="sec-title">${LANG==='en'?'Private Lessons · Unpaid':LANG==='ru'?'Частные · Долги':'Özel Ders · Eksik Ödemeler'} <span style="color:var(--accent);font-family:'Fraunces',serif;">(${ozelEksik.length})</span></span>
+        <span style="font-size:12px;font-weight:700;color:var(--accent);">${toplamEksik.toLocaleString(LC())} ₺</span>
+      </div>`+ozelEksik.map(({p,og})=>{
+        const ek=ozelPaketEksikTutar(p),tp=Number(p.tutar)||0,ad=((og.ad||'')+' '+(og.soyad||'')).trim();
+        return `<div class="pay-alert soon" style="margin-bottom:8px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+              <div class="glow-dot gd-red"></div>
+              <div style="min-width:0;"><div style="font-size:14px;font-weight:600;">${waHtmlEsc(ad)}</div>
+              <div style="font-size:12px;color:var(--text3);">${fmtSaat(p.toplamSaat)} ${t('saatlik_paket')||''} · ${tp.toLocaleString(LC())} ₺ ${LANG==='en'?'total':LANG==='ru'?'всего':'toplam'}</div></div>
+            </div>
+            <span class="badge badge-red" style="flex-shrink:0;white-space:nowrap;">${ek.toLocaleString(LC())} ₺ ${LANG==='en'?'left':LANG==='ru'?'осталось':'eksik'}</span>
+          </div>
+          <div class="yen-btn-satir" style="margin-top:6px;">
+            ${waBtnPopup(og.tel,ad)}
+            <button class="btn btn-accent btn-sm" onclick="openOzelOdemeModal('${p.id}')">＋ ${LANG==='en'?'Payment':LANG==='ru'?'Оплата':'Ödeme'}</button>
+          </div>
+        </div>`;
+      }).join('')+'</div>';
+    }
+  }catch(e){console.error('Özel eksik ödeme bölümü',e);}
+
   el.innerHTML=html||'<div class="empty"><div class="empty-icon">✓</div><div class="empty-text">'+t('her_sey_yolunda')+'</div></div>';
 }
 
