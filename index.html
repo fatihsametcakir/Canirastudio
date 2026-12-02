@@ -8340,7 +8340,9 @@ function buildAyGrid(ogId,siId,editId,koru){ // koru: tarih değişince kartlar�
     if(OD_AYLAR.length)ovrAylar=OD_AYLAR.slice();
     else if(OD_ESKI_AYLAR.length){
       const ft=(document.getElementById('od-tarih')||{}).value||'';
-      if(/^\d{4}-\d{2}-\d{2}$/.test(ft)){let ix=Math.max(0,sinifDonemIndex(si,ft));while(ix>0&&odenenDonemler.has('d'+ix))ix--;if(!odenenDonemler.has('d'+ix))ovrAylar=['d'+ix];}
+      if(/^\d{4}-\d{2}-\d{2}$/.test(ft)){let ix=Math.max(0,sinifDonemIndex(si,ft));while(ix>0&&odenenDonemler.has('d'+ix))ix--;
+        if(odenenDonemler.has('d'+ix)){ix=Math.max(0,sinifDonemIndex(si,ft));while(odenenDonemler.has('d'+ix))ix++;} // sınıf açılışından önceki tarih (indeks 0'a sıkışır) ya da aşağıda boş dönem yok: ilk boş anahtar
+        ovrAylar=['d'+ix];}
     }
   }
   const z=ogDonemZinciri(ogId,siId,editId?{id:editId,tarih:(document.getElementById('od-tarih')||{}).value,aylar:ovrAylar}:null);
