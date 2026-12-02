@@ -8303,9 +8303,12 @@ function buildAyGrid(ogId,siId,editId){
   const donemler=[];
   // Dönemler ÖĞRENCİNİN ödeme sırasına göre numaralanır (bkz. ogDonemZinciri); saklanan anahtar sınıf dönemine bağlı kalır.
   const z=ogDonemZinciri(ogId,siId);
-  const bas0=z.ilkIdx!=null?z.ilkIdx:Math.max(0,(()=>{const kk=(si.kayitlar||[]).find(k=>k.ogrenciId===ogId);return kk&&kk.basTarih?sinifDonemIndex(si,kk.basTarih):guncelIdx;})());
+  // Öğrencinin hiç ödemesi yoksa (ilk ödeme): dönemler formdaki ÖDEME TARİHİNDEN başlar, tarih değişince yenilenir
+  const formTarih=(document.getElementById('od-tarih')||{}).value||'';
+  const ilkOdemeTarihli=z.ilkIdx==null&&!editId&&/^\d{4}-\d{2}-\d{2}$/.test(formTarih);
+  const bas0=ilkOdemeTarihli?Math.max(0,sinifDonemIndex(si,formTarih)):z.ilkIdx!=null?z.ilkIdx:Math.max(0,(()=>{const kk=(si.kayitlar||[]).find(k=>k.ogrenciId===ogId);return kk&&kk.basTarih?sinifDonemIndex(si,kk.basTarih):guncelIdx;})());
   let yeniSay=0;
-  for(let idx=bas0;idx<=guncelIdx+7;idx++){
+  for(let idx=bas0;idx<=Math.max(guncelIdx,bas0)+7;idx++){
     const k='d'+idx,zz=z.harita[k];
     let label,b,e;
     if(zz){label=zz.no+'. Dönem';b=zz.bas;e=zz.bitis;}
@@ -8313,6 +8316,7 @@ function buildAyGrid(ogId,siId,editId){
     else{
       yeniSay++;label=(z.adet+yeniSay)+'. Dönem';
       if(z.sonBitis){b=new Date(z.sonBitis);b.setDate(b.getDate()+1+(yeniSay-1)*DONEM_GUN);e=new Date(b);e.setDate(e.getDate()+DONEM_GUN-1);}
+      else if(ilkOdemeTarihli){b=new Date(formTarih+'T00:00:00');b.setDate(b.getDate()+(yeniSay-1)*DONEM_GUN);e=new Date(b);e.setDate(e.getDate()+DONEM_GUN-1);}
       else{const ar=sinifDonemAraligi(si,idx);b=ar.bas;e=ar.bitis;}
     }
     donemler.push({key:k,label,altLabel:donemFmt(b)+'–'+donemFmt(e)});
@@ -16632,6 +16636,16 @@ function sonOdemelerFiltre(tip){
   },2000);
 })();
 
+
+// İlk ödeme girilirken ödeme tarihi değişince dönem kartları yenilenir (dönemler ödeme tarihinden başlar)
+document.addEventListener('change',e=>{
+  if(!e.target||e.target.id!=='od-tarih')return;
+  try{
+    if(EDIT_ODEME||OD_TIP!=='aylik')return;
+    const ogId=document.getElementById('od-ogrenci').value,siId=document.getElementById('od-sinif').value;
+    if(ogId&&siId)buildAyGrid(ogId,siId,null);
+  }catch(_){}
+});
 </script>
 </body>
 </html>
