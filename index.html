@@ -7305,9 +7305,10 @@ async function ogrenciSinifDegistirOdemeleriBol(ogId,eskiSiId,yeniSiId,degisimTa
       // sayısını dersSayisiOzel ile AYRICA sabitliyoruz, "dönem sayısı × 4"
       // varsayımına güvenmiyoruz (bkz. hesaplaKayit/hesaplaOdemeDersTarihleri).
       const yeniAylarTam=donemAnahtarlariniHesapla(yeniSi,tarihler);
-      await db.collection('odemeler').doc(od.id).update({sinifId:yeniSiId,aylar:yeniAylarTam,paketTipi:true,dersSayisiOzel:tarihler.length});
+      const notT=(od.not?od.not+' — ':'')+`Sınıf değişikliği (${formatDate(degisimTarihStr)}): ${eskiSi?eskiSi.ad:'?'} → ${yeniSi.ad} sınıfından taşındı.`;
+      await db.collection('odemeler').doc(od.id).update({sinifId:yeniSiId,aylar:yeniAylarTam,paketTipi:true,dersSayisiOzel:tarihler.length,not:notT});
       const idx=S.odemeler.findIndex(o=>o.id===od.id);
-      if(idx>=0)S.odemeler[idx]={...S.odemeler[idx],sinifId:yeniSiId,aylar:yeniAylarTam,paketTipi:true,dersSayisiOzel:tarihler.length};
+      if(idx>=0)S.odemeler[idx]={...S.odemeler[idx],sinifId:yeniSiId,aylar:yeniAylarTam,paketTipi:true,dersSayisiOzel:tarihler.length,not:notT};
       sonuc.tasinanTam++;
       continue;
     }
@@ -7320,7 +7321,7 @@ async function ogrenciSinifDegistirOdemeleriBol(ogId,eskiSiId,yeniSiId,degisimTa
     const yeniAylar=donemAnahtarlariniHesapla(yeniSi,kalan);
     const eskiTutar=Math.round((od.tutar||0)*gecmis.length/tarihler.length);
     const yeniTutar=(od.tutar||0)-eskiTutar;
-    const not_=(od.not?od.not+' — ':'')+`Sınıf değişikliği (${formatDate(degisimTarihStr)}): ${gecmis.length} ders eski, ${kalan.length} ders yeni sınıfta.`;
+    const not_=(od.not?od.not+' — ':'')+`Sınıf değişikliği (${formatDate(degisimTarihStr)}): ${gecmis.length} ders eski, ${kalan.length} ders yeni sınıfta. (${eskiSi?eskiSi.ad:'?'} → ${yeniSi.ad})`;
     await db.collection('odemeler').doc(od.id).update({tutar:eskiTutar,aylar:eskiAylar,not:not_,paketTipi:true,dersSayisiOzel:gecmis.length});
     const eskiIdx=S.odemeler.findIndex(o=>o.id===od.id);
     if(eskiIdx>=0)S.odemeler[eskiIdx]={...S.odemeler[eskiIdx],tutar:eskiTutar,aylar:eskiAylar,not:not_,paketTipi:true,dersSayisiOzel:gecmis.length};
