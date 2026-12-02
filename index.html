@@ -625,6 +625,8 @@ body.portal-modu .overlay{z-index:9500;}
 .toast.toast-success{background:var(--green);}
 .toast.toast-error{background:#e05252;}
 .toast.show{opacity:1;transform:translateY(0);}
+#toast-container{left:16px !important;right:16px;transform:none !important;}
+.toast{white-space:normal !important;max-width:min(360px,100%) !important;word-break:break-word;line-height:1.35;}
 .search-wrap{position:relative;display:flex;align-items:center;}
 #og-arama:focus{border-color:#ff6b6b70;box-shadow:0 0 0 3px #ff6b6b1a;}
 #si-arama:focus{border-color:#a78bfa70;box-shadow:0 0 0 3px #a78bfa1a;}
@@ -8353,17 +8355,18 @@ function buildAyGrid(ogId,siId,editId,koru){ // koru: tarih değişince kartlar�
   let yeniSay=0;
   for(let idx=bas0;idx<=Math.max(guncelIdx,bas0)+7;idx++){
     const k='d'+idx,zz=z.harita[k];
-    let label,b,e;
-    if(zz){label=zz.no+'. Dönem';b=zz.bas;e=zz.bitis;}
-    else if(z.sonIdx!=null&&idx<z.sonIdx){const ar=sinifDonemAraligi(si,idx);label='—';b=ar.bas;e=ar.bitis;} // ödenmemiş boşluk
+    let label,b,e,sira;
+    if(zz){label=zz.no+'. Dönem';b=zz.bas;e=zz.bitis;sira=zz.no;}
+    else if(z.sonIdx!=null&&idx<z.sonIdx){const ar=sinifDonemAraligi(si,idx);label='—';b=ar.bas;e=ar.bitis;sira=1000+idx;} // ödenmemiş boşluk: listenin sonunda
     else{
-      yeniSay++;label=(z.adet+yeniSay)+'. Dönem';
+      yeniSay++;label=(z.adet+yeniSay)+'. Dönem';sira=z.adet+yeniSay;
       if(z.sonBitis){b=new Date(z.sonBitis);b.setDate(b.getDate()+1+(yeniSay-1)*DONEM_GUN);e=new Date(b);e.setDate(e.getDate()+DONEM_GUN-1);}
       else if(ilkOdemeTarihli){b=new Date(formTarih+'T00:00:00');b.setDate(b.getDate()+(yeniSay-1)*DONEM_GUN);e=new Date(b);e.setDate(e.getDate()+DONEM_GUN-1);}
       else{const ar=sinifDonemAraligi(si,idx);b=ar.bas;e=ar.bitis;}
     }
-    donemler.push({key:k,label,altLabel:donemFmt(b)+'–'+donemFmt(e)});
+    donemler.push({key:k,label,sira,altLabel:donemFmt(b)+'–'+donemFmt(e)});
   }
+  donemler.sort((x,y)=>x.sira-y.sira); // kartlar öğrencinin dönem sırasıyla (1., 2., 3. …); ödenmemiş boşluklar sona
   grid.innerHTML=donemler.map(d=>{
     const odendi=odenenDonemler.has(d.key);
     const sec=OD_AYLAR.includes(d.key);
