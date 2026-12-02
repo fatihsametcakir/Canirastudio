@@ -8335,7 +8335,7 @@ function buildAyGrid(ogId,siId,editId,koru){ // koru: tarih değişince kartlar�
   const z=ogDonemZinciri(ogId,siId,editId?{id:editId,tarih:(document.getElementById('od-tarih')||{}).value}:null);
   // Öğrencinin hiç ödemesi yoksa (ilk ödeme): dönemler formdaki ÖDEME TARİHİNDEN başlar, tarih değişince yenilenir
   const formTarih=(document.getElementById('od-tarih')||{}).value||'';
-  const ilkOdemeTarihli=z.ilkIdx==null&&!editId&&/^\d{4}-\d{2}-\d{2}$/.test(formTarih);
+  const ilkOdemeTarihli=z.ilkIdx==null&&/^\d{4}-\d{2}-\d{2}$/.test(formTarih);
   const bas0=ilkOdemeTarihli?Math.max(0,sinifDonemIndex(si,formTarih)):z.ilkIdx!=null?z.ilkIdx:Math.max(0,(()=>{const kk=(si.kayitlar||[]).find(k=>k.ogrenciId===ogId);return kk&&kk.basTarih?sinifDonemIndex(si,kk.basTarih):guncelIdx;})());
   let yeniSay=0;
   for(let idx=bas0;idx<=Math.max(guncelIdx,bas0)+7;idx++){
