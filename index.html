@@ -61,7 +61,7 @@ if('navigation' in window){
     const acikModal=document.querySelector('.overlay.open');
     const drawer=document.getElementById('drawer');
     const drawerAcik=drawer&&drawer.classList.contains('open');
-    const ogPop=document.getElementById('og-kart-bilgi');
+    const ogPop=document.getElementById('og-kart-bilgi')||document.getElementById('veri-kontrol');
     const mudahaleGerekli=ogPop||acikModal||drawerAcik||PAGE!=='anasayfa';
     if(!mudahaleGerekli)return; // Ana Sayfa'da, hiçbir şey açık değil — doğal davranış: kapanır
     e.intercept({handler:function(){
@@ -85,7 +85,7 @@ if('navigation' in window){
     if(simdi-_sonPopstateZamani<80)return;
     _sonPopstateZamani=simdi;
     if(typeof closeModal!=='function'||typeof PAGE==='undefined')return;
-    const ogPop=document.getElementById('og-kart-bilgi');
+    const ogPop=document.getElementById('og-kart-bilgi')||document.getElementById('veri-kontrol');
     if(ogPop){ogPop.remove();geriTusuTamponDoldur(1);return;}
     const acikModal=document.querySelector('.overlay.open');
     if(acikModal){closeModal(acikModal.id);geriTusuTamponDoldur(1);return;}
@@ -2590,6 +2590,7 @@ try{
         <button class="btn" id="drawerBtnWaSablon" style="width:100%;margin-bottom:10px;background:var(--greenbg,rgba(52,211,153,.12));color:var(--green,#34d399);border:1px solid #34d39945;" onclick="yonetimSayfaAc(openWaSablonModal)">💬 <span data-i18n="acc_wa">WhatsApp Şablonları</span></button>
         <button class="btn" style="width:100%;margin-bottom:10px;background:var(--cyanbg,rgba(34,211,238,.12));color:var(--cyan,#22d3ee);border:1px solid #22d3ee45;" onclick="yonetimSayfaAc(subeSayfaAc)">🏢 <span data-i18n="sube_yonetimi">Şubeler</span></button>
         <button class="btn" style="width:100%;margin-bottom:10px;background:var(--amberbg);color:var(--amber);border:1px solid #fbbf2445;" onclick="yonetimSayfaAc(studyoSayfaAc)">🎛 <span data-i18n="studyo_yonetimi">Stüdyolar</span></button>
+        <button class="btn" style="width:100%;margin-bottom:10px;background:#a78bfa22;color:var(--purple);border:1px solid #a78bfa45;" onclick="yonetimSayfaAc(veriKontrolAc)">🔍 <span>Veri Kontrolü</span></button>
       </div>
     </div>
 
@@ -9503,6 +9504,70 @@ function ogbSigdir(ov){
   const p=ov.querySelector('.ogb'),ic=ov.querySelector('.ogb-ic');if(!p||!ic)return;
   let z=1;ic.style.zoom=1;
   while(z>0.5&&ic.getBoundingClientRect().height>p.clientHeight-28){z=Math.round((z-0.03)*100)/100;ic.style.zoom=z;}
+}
+
+// ── VERİ KONTROLÜ: şüpheli/tekrarlı kayıtları listeler (hiçbir şeyi değiştirmez) ──
+function veriKontrolHesapla(){
+  const ogAd=id=>{const o=S.ogrenciler.find(x=>x.id===id);return o?((o.ad||'')+' '+(o.soyad||'')).trim():'(silinmiş öğrenci)';};
+  const r={tekrarKayit:[],tekrarDonem:[],kayitsizOdeme:[],odemesizKayit:[],ayniAd:[],yetim:[]};
+  S.siniflar.forEach(si=>{
+    const kay=si.kayitlar||[];
+    const sayim={};kay.forEach(k=>{sayim[k.ogrenciId]=(sayim[k.ogrenciId]||0)+1;});
+    Object.keys(sayim).filter(id=>sayim[id]>1).forEach(id=>r.tekrarKayit.push({ad:ogAd(id),sinif:si.ad,not:sayim[id]+' kez kayıtlı'}));
+    kay.forEach(k=>{if(!S.ogrenciler.some(o=>o.id===k.ogrenciId))r.yetim.push({ad:'(silinmiş öğrenci)',sinif:si.ad,not:'sınıf kaydı var, öğrenci yok'});});
+    if((si.durum||'aktif')==='pasif')return;
+    kay.filter((k,i,a)=>a.findIndex(x=>x.ogrenciId===k.ogrenciId)===i).forEach(k=>{
+      const o=S.ogrenciler.find(x=>x.id===k.ogrenciId);
+      if(!o||(o.durum||'aktif')!=='aktif'||ogAsistanMi(o))return;
+      if(k.tip==='paket'&&!S.odemeler.some(x=>x.ogrenciId===k.ogrenciId&&x.sinifId===si.id))r.odemesizKayit.push({ad:ogAd(k.ogrenciId),sinif:si.ad,not:'paket kaydı var, hiç ödeme yok'});
+    });
+  });
+  // aynı öğrenci+sınıf için aynı dönem anahtarı birden fazla ödemede (ya da aynı ödemede iki kez)
+  const grup={};
+  S.odemeler.forEach(od=>{if(od.ogrenciId&&od.sinifId)(grup[od.ogrenciId+'|'+od.sinifId]=grup[od.ogrenciId+'|'+od.sinifId]||[]).push(od);});
+  Object.keys(grup).forEach(g=>{
+    const [ogId,siId]=g.split('|');const si=S.siniflar.find(x=>x.id===siId);
+    const harita={};
+    grup[g].forEach(od=>(od.aylar||[]).forEach(a=>{(harita[a]=harita[a]||[]).push(od.tarih||'?');}));
+    const cift=Object.keys(harita).filter(a=>harita[a].length>1);
+    if(cift.length)r.tekrarDonem.push({ad:ogAd(ogId),sinif:si?si.ad:'(silinmiş sınıf)',not:cift.map(a=>ayLabel(a)+' ('+harita[a].map(t=>formatDate(t)).join(' + ')+')').join(', ')});
+    if(si&&!(si.kayitlar||[]).some(k=>k.ogrenciId===ogId)&&S.ogrenciler.some(o=>o.id===ogId&&(o.durum||'aktif')==='aktif'))r.kayitsizOdeme.push({ad:ogAd(ogId),sinif:si.ad,not:grup[g].length+' ödeme var, sınıfta kaydı yok'});
+  });
+  // aynı ad-soyadlı birden fazla öğrenci kaydı
+  const adlar={};S.ogrenciler.forEach(o=>{const a=((o.ad||'')+' '+(o.soyad||'')).trim().toLocaleLowerCase('tr');if(a)(adlar[a]=adlar[a]||[]).push(o);});
+  Object.keys(adlar).filter(a=>adlar[a].length>1).forEach(a=>r.ayniAd.push({ad:((adlar[a][0].ad||'')+' '+(adlar[a][0].soyad||'')).trim(),sinif:'',not:adlar[a].length+' ayrı kayıt'+adlar[a].map(o=>(o.durum==='pasif'?' · pasif':'')+(ogAsistanMi(o)?' · asistan':'')).join('')}));
+  return r;
+}
+function veriKontrolAc(){
+  const mevcut=document.getElementById('veri-kontrol');if(mevcut)mevcut.remove();
+  const r=veriKontrolHesapla();
+  const bolumler=[
+    ['tekrarKayit','Sınıfta tekrarlı öğrenci kaydı','Aynı öğrenci aynı sınıfta birden fazla kez kayıtlı (liste ve sayılarda tek sayılıyor).','var(--accent)'],
+    ['tekrarDonem','Aynı dönem birden fazla ödemede','Aynı dönem iki ödemede yazılı (hesapta tekrar ders yazılmıyor; kaydı Ödemeler\'den düzeltebilirsin).','var(--amber)'],
+    ['ayniAd','Aynı ad-soyadda birden fazla öğrenci','Aynı kişi iki kez açılmış olabilir.','var(--purple)'],
+    ['kayitsizOdeme','Sınıfta kaydı olmayan ödeme','Öğrenci o sınıftan çıkarılmış ama ödemesi duruyor.','var(--cyan)'],
+    ['odemesizKayit','Ödemesi olmayan paket kaydı','Paketli kayıt var ama hiç ödeme girilmemiş.','var(--cyan)'],
+    ['yetim','Öğrencisi silinmiş sınıf kaydı','Sınıf kaydı var ama öğrenci kaydı bulunamıyor.','var(--accent)']
+  ];
+  const toplam=bolumler.reduce((n,b)=>n+r[b[0]].length,0);
+  const html=bolumler.map(b=>{
+    const l=r[b[0]];
+    return '<div style="margin-bottom:10px;border:1.5px solid color-mix(in srgb,'+b[3]+' 55%,transparent);border-left:4px solid '+b[3]+';border-radius:var(--radius-sm);background:var(--surface2);padding:8px 10px;">'
+      +'<div style="display:flex;align-items:center;gap:8px;"><span style="font-family:Fraunces,serif;font-size:18px;font-weight:600;color:var(--text);">'+l.length+'</span><b style="font-size:13px;color:var(--text);font-weight:600;">'+b[1]+'</b></div>'
+      +'<div style="font-size:11.5px;color:var(--text3);margin:2px 0 '+(l.length?'6':'0')+'px;">'+b[2]+'</div>'
+      +l.slice(0,40).map(x=>'<div style="padding:4px 0;border-top:1px solid var(--border2);font-size:12.5px;"><b style="font-weight:600;color:var(--text);">'+waHtmlEsc(x.ad)+'</b>'+(x.sinif?' <span style="color:var(--text2);">· '+waHtmlEsc(x.sinif)+'</span>':'')+'<div style="color:var(--text3);font-size:11.5px;">'+waHtmlEsc(x.not)+'</div></div>').join('')
+      +(l.length>40?'<div style="font-size:11.5px;color:var(--text3);padding-top:4px;">… ve '+(l.length-40)+' kayıt daha</div>':'')
+      +'</div>';
+  }).join('');
+  const ov=document.createElement('div');ov.id='veri-kontrol';
+  ov.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(8,8,14,.72);display:flex;align-items:flex-start;justify-content:center;padding:16px 14px;';
+  ov.onclick=e=>{if(e.target===ov)ov.remove();};
+  ov.innerHTML='<div style="background-color:var(--surface);border:2px solid #d9ac52b0;border-radius:var(--radius);width:100%;max-width:420px;max-height:calc(100dvh - 32px);display:flex;flex-direction:column;box-shadow:0 18px 50px rgba(0,0,0,.6);">'
+    +'<div style="padding:14px 16px 8px;border-bottom:1px solid #d9ac52a6;"><div style="font-family:Fraunces,serif;font-size:19px;font-weight:600;color:#d9ac52;">Veri Kontrolü</div>'
+    +'<div style="font-size:12px;color:var(--text2);margin-top:2px;">'+(toplam?toplam+' şüpheli kayıt bulundu. Bu ekran yalnızca gösterir, hiçbir veriyi değiştirmez.':'Şüpheli kayıt bulunamadı.')+'</div></div>'
+    +'<div style="overflow-y:auto;padding:12px 14px;flex:1;">'+html+'</div>'
+    +'<div style="padding:8px 14px 12px;"><button class="btn" style="width:100%;" onclick="document.getElementById(\'veri-kontrol\').remove()">Kapat</button></div></div>';
+  document.body.appendChild(ov);
 }
 function ogKartBilgiAc(ev){
   if(ev){ev.stopPropagation();ev.preventDefault();}
