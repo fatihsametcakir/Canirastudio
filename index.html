@@ -10074,7 +10074,8 @@ function renderSiniflar(){
   const sinifKart=(si)=>{
     const origIdx=S.siniflar.indexOf(si);
     const pasif=si.durum==='pasif';
-    const kayitlar=si.kayitlar||[];
+    // Aynı öğrenci iki kez kayıtlıysa (tekrarlı kayıt) listede tek sayılır
+    const kayitlar=(si.kayitlar||[]).filter((k,i,a)=>a.findIndex(x=>x.ogrenciId===k.ogrenciId)===i);
     const aktifOgList=kayitlar
       .map(k=>S.ogrenciler.find(o=>o.id===k.ogrenciId))
       .filter(o=>o&&(o.durum||'aktif')==='aktif')
@@ -10127,7 +10128,7 @@ function renderSiniflar(){
 
 function renderSinifDetay(siId){
   const si=S.siniflar.find(s=>s.id===siId);if(!si){document.getElementById('sinif-detay-content').innerHTML='';return;}
-  const kayitlar=si.kayitlar||[];const idx=S.siniflar.indexOf(si);const gc=RENK_GC[idx%RENK_GC.length];
+  const kayitlar=(si.kayitlar||[]).filter((k,i,a)=>a.findIndex(x=>x.ogrenciId===k.ogrenciId)===i);const idx=S.siniflar.indexOf(si);const gc=RENK_GC[idx%RENK_GC.length];
   const bk=ayKey(simdikiZaman().getFullYear(),simdikiZaman().getMonth()+1);
   const kHTML=kayitlar.length?kayitlar.map(k=>{
     const og=S.ogrenciler.find(o=>o.id===k.ogrenciId);if(!og||(og.durum||'aktif')==='pasif')return'';
