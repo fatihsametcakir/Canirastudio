@@ -9592,7 +9592,7 @@ function ogbSigdir(ov){
 // ── VERİ KONTROLÜ: şüpheli/tekrarlı kayıtları listeler (hiçbir şeyi değiştirmez) ──
 function veriKontrolHesapla(){
   const ogAd=id=>{const o=S.ogrenciler.find(x=>x.id===id);return o?((o.ad||'')+' '+(o.soyad||'')).trim():'(silinmiş öğrenci)';};
-  const r={manuelHak:[],ozelDusmeyen:[],ozelDusumEksik:[],tekrarKayit:[],tekrarDonem:[],kayitsizOdeme:[],odemesizKayit:[],ayniAd:[],yetim:[]};
+  const r={manuelHak:[],ozelDusmeyen:[],ozelDusumEksik:[],tekrarKayit:[],tekrarDonem:[],hakSifir:[],kayitsizOdeme:[],odemesizKayit:[],ayniAd:[],yetim:[]};
   const simdiMs=Date.now();
   // Grup dersi manuel (+) haklar: her kayıt için manuel hakkın durumu
   S.siniflar.forEach(si=>{
@@ -9657,6 +9657,24 @@ function veriKontrolHesapla(){
     if(cift.length)r.tekrarDonem.push({ad:ogAd(ogId),sinif:si?si.ad:'(silinmiş sınıf)',not:cift.map(a=>ogDonemNo(a,ogId,siId)+' ('+harita[a].map(t=>formatDate(t)).join(' + ')+')').join(', ')});
     if(si&&!(si.kayitlar||[]).some(k=>k.ogrenciId===ogId)&&S.ogrenciler.some(o=>o.id===ogId&&(o.durum||'aktif')==='aktif'))r.kayitsizOdeme.push({ad:ogAd(ogId),sinif:si.ad,not:grup[g].length+' ödeme var, sınıfta kaydı yok'});
   });
+  // Ödemesi olduğu halde hakkı 0 görünen paketli grup öğrencileri (neden: tarih/dönem eksik mi, paket mi bitmiş)
+  S.siniflar.forEach(si=>{
+    if((si.durum||'aktif')==='pasif')return;
+    (si.kayitlar||[]).filter((k,i,a)=>a.findIndex(x=>x.ogrenciId===k.ogrenciId)===i).forEach(k=>{
+      if(k.tip!=='paket'||k.donduruldu)return;
+      const o=S.ogrenciler.find(x=>x.id===k.ogrenciId);if(!o||(o.durum||'aktif')!=='aktif')return;
+      const ods=S.odemeler.filter(x=>x.ogrenciId===k.ogrenciId&&x.sinifId===si.id);
+      if(!ods.length)return;
+      const h=hesaplaKayit(k.ogrenciId,si.id);if(!h||h.hak>0)return;
+      const tarihsiz=ods.filter(x=>!x.tarih).length,donemsiz=ods.filter(x=>!(x.aylar&&x.aylar.length)).length;
+      const son=ods.map(x=>x.tarih).filter(Boolean).sort().pop();
+      let neden;
+      if(tarihsiz)neden=tarihsiz+' ödemede tarih yok';
+      else if(donemsiz)neden=donemsiz+' ödemede dönem seçilmemiş (ders sayılmaz)';
+      else neden='ödenen dersler bitmiş'+(son?' (son ödeme '+formatDate(son)+(h.bitisTarih?', bitiş '+formatDate(h.bitisTarih):'')+')':'')+' — yeni ödeme bekleniyor olabilir';
+      r.hakSifir.push({ad:ogAd(k.ogrenciId),sinif:si.ad,not:ods.length+' ödeme var, hak 0: '+neden});
+    });
+  });
   // aynı ad-soyadlı birden fazla öğrenci kaydı
   const adlar={};S.ogrenciler.forEach(o=>{const a=((o.ad||'')+' '+(o.soyad||'')).trim().toLocaleLowerCase('tr');if(a)(adlar[a]=adlar[a]||[]).push(o);});
   Object.keys(adlar).filter(a=>adlar[a].length>1).forEach(a=>r.ayniAd.push({ad:((adlar[a][0].ad||'')+' '+(adlar[a][0].soyad||'')).trim(),sinif:'',not:adlar[a].length+' ayrı kayıt'+adlar[a].map(o=>(o.durum==='pasif'?' · pasif':'')+(ogAsistanMi(o)?' · asistan':'')).join('')}));
@@ -9704,6 +9722,7 @@ function veriKontrolAc(){
     ['ozelDusumEksik','Özel ders: düşüldü ama paket eksik işlenmiş','Ders "düşüldü" görünüyor ama paketten eksik/hiç saat düşülmemiş.','var(--amber)'],
     ['tekrarKayit','Sınıfta tekrarlı öğrenci kaydı','Aynı öğrenci aynı sınıfta birden fazla kez kayıtlı (liste ve sayılarda tek sayılıyor).','var(--accent)'],
     ['tekrarDonem','Aynı dönem birden fazla ödemede','Aynı dönem iki ödemede yazılı (hesapta tekrar ders yazılmıyor; kaydı Ödemeler\'den düzeltebilirsin).','var(--amber)'],
+    ['hakSifir','Ödemesi var ama hakkı 0 görünen paket','Ödeme kaydı var, kalan ders 0 çıkıyor; yanındaki not nedenini söyler (tarih/dönem eksik ya da paket bitmiş).','var(--accent)'],
     ['ayniAd','Aynı ad-soyadda birden fazla öğrenci','Aynı kişi iki kez açılmış olabilir.','var(--purple)'],
     ['kayitsizOdeme','Sınıfta kaydı olmayan ödeme','Öğrenci o sınıftan çıkarılmış ama ödemesi duruyor.','var(--cyan)'],
     ['odemesizKayit','Ödemesi olmayan paket kaydı','Paketli kayıt var ama hiç ödeme girilmemiş.','var(--cyan)'],
@@ -16338,7 +16357,10 @@ function sonOdemelerFiltre(tip){
     const m=/^od([0-9a-z]{8})/.exec(o.id||'');if(m){const v=parseInt(m[1],36);if(v>1e12&&v<4e12)return{ts:v,saatli:true};}
     const t0=new Date((o.tarih||p.tarih||'')+'T12:00:00').getTime();return{ts:isNaN(t0)?0:t0,saatli:false};
   };
-  let liste=S.odemeler.filter(o=>o.olusturma).map(o=>({...o,_ts:o.olusturma,_saatli:true,_tarih:o.tarih||''}));
+  let liste=S.odemeler.map(o=>{ // 'olusturma' alanı olmayan (eski/başka yoldan girilmiş) ödemeler de listelenir: zaman ödeme tarihinden alınır
+    const ts=o.olusturma||(o.tarih?new Date(o.tarih+'T12:00:00').getTime():0);
+    return ts&&!isNaN(ts)?{...o,_ts:ts,_saatli:!!o.olusturma,_tarih:o.tarih||''}:null;
+  }).filter(Boolean);
   S.ozelPaketler.forEach(p=>ozelPaketOdemeleri(p).forEach(o=>{const z=_ozelZaman(o,p);if(!z.ts)return;liste.push({id:o.id,tutar:o.tutar,yontem:o.yontem,ogrenciId:p.ogrenciId,_ozel:true,_paket:p,_ts:z.ts,_saatli:z.saatli,_tarih:o.tarih||p.tarih||''});}));
   if(limit)liste=liste.filter(o=>(simdi-o._ts)<=limit);
   liste.sort((a,b)=>(b._tarih||'').localeCompare(a._tarih||'')||b._ts-a._ts); // ödeme tarihine göre yeni → eski, aynı günde girilme sırasına göre
