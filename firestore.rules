@@ -121,7 +121,8 @@ service cloud.firestore {
     match /ayarlar/{id} {
       // Kira/gider ayarları (Gelir-Gider menüsü) o menüyü göremeyen kullanıcıya kapalı
       allow read: if id.matches('giderAyarlari.*') ? giderGorebilir() : oku();
-      allow write: if yaz('ayar');
+      // 'onayAyarlari' (hangi işlemlerde onay aranır) yalnızca yetkili kişi tarafından değiştirilebilir
+      allow write: if yaz('ayar') && (id != 'onayAyarlari' || request.auth.token.email == 'fatihsametcakir@gmail.com');
     }
     match /gider_ayarlari/{id} {
       allow read: if giderGorebilir();

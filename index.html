@@ -2597,6 +2597,7 @@ try{
         <button class="btn" style="width:100%;margin-bottom:10px;background:var(--cyanbg,rgba(34,211,238,.12));color:var(--cyan,#22d3ee);border:1px solid #22d3ee45;" onclick="yonetimSayfaAc(subeSayfaAc)">🏢 <span data-i18n="sube_yonetimi">Şubeler</span></button>
         <button class="btn" style="width:100%;margin-bottom:10px;background:var(--amberbg);color:var(--amber);border:1px solid #fbbf2445;" onclick="yonetimSayfaAc(studyoSayfaAc)">🎛 <span data-i18n="studyo_yonetimi">Stüdyolar</span></button>
         <button class="btn" style="width:100%;margin-bottom:10px;background:#a78bfa22;color:var(--purple);border:1px solid #a78bfa45;" onclick="yonetimSayfaAc(veriKontrolAc)">🔍 <span>Veri Kontrolü</span></button>
+        <button class="btn" id="drawerBtnOnayAyar" style="display:none;width:100%;margin-bottom:10px;background:var(--amberbg);color:var(--amber);border:1px solid #fbbf2445;" onclick="yonetimSayfaAc(onayAyarAc)">🛡 <span>Onay Ayarları</span></button>
       </div>
     </div>
 
@@ -5963,6 +5964,7 @@ function yarismayaAc(){
   window.open('./yarisma.html','_blank');
 }
 function drawerAc(){
+  try{const b=document.getElementById('drawerBtnOnayAyar');if(b)b.style.display=onayAyarYetkili()?'block':'none';}catch(e){}
   document.getElementById('drawer').classList.add('open');
   try{if(window.__sigdirHepsi)window.__sigdirHepsi();}catch(e){}
   document.getElementById('drawerOverlay').classList.add('open');
@@ -15782,6 +15784,23 @@ function onayFarklar(eski,yeni){
 function onayOdemeOzet(od){return [onayTL(od.tutar),od.tarih?formatDate(od.tarih):null,od.yontem||null,(od.aylar&&od.aylar.length)?od.aylar.map(m=>{const x=/^d(\d+)$/.exec(m);if(!x)return ayLabel(m);const z=ogDonemZinciri(od.ogrenciId,od.sinifId).harita[m];return z?'Öğrenci dönemi '+z.no:'Sınıf dönemi '+(parseInt(x[1],10)+1);}).join(', '):null,od.not||null].filter(Boolean).join(' · ');}
 async function onayTalepGonder(tip,od,yeni){
   try{
+    if(!(await onayGerekliMi(tip))){ // onay kapalı: ödeme silme/düzenleme hemen uygulanır
+      const ben=onayKendiEposta(),ek={talepEden:ben,onaylayan:ben,onaysiz:true};
+      const og0=S.ogrenciler.find(o=>o.id===od.ogrenciId),si0=S.siniflar.find(x=>x.id===od.sinifId);
+      if(tip==='odeme_sil'){
+        await db.collection('odemeler').doc(od.id).delete();
+        S.odemeler=S.odemeler.filter(o=>o.id!==od.id);
+        await ogrenciOlayEkle(od.ogrenciId,od.sinifId,si0?si0.ad:'?','odeme_silindi',null,null,{...ek,ozet:onayOdemeOzet(od)+(od.iade?' · ↩ '+onayTL(od.iade.tutar):'')});
+      }else{
+        await db.collection('odemeler').doc(od.id).update(yeni);
+        const i=S.odemeler.findIndex(o=>o.id===od.id);
+        if(i>=0)S.odemeler[i]={...S.odemeler[i],...yeni,id:od.id};
+        await ogrenciOlayEkle(yeni.ogrenciId||od.ogrenciId,yeni.sinifId||od.sinifId,si0?si0.ad:'?','odeme_duzenlendi',null,null,{...ek,detay:onayFarklar(od,yeni)});
+      }
+      _poll('odemeler');try{renderAll();}catch(_){}
+      _ONAYSIZ=Date.now();
+      return true;
+    }
     const mevcut=(await fsTumBelgeler('onay_talepleri')).find(x=>x.durum==='bekliyor'&&x.odemeId===od.id);
     if(mevcut){showToast(t('onay_zaten'),'error');return false;}
     const og=S.ogrenciler.find(o=>o.id===od.ogrenciId),si=S.siniflar.find(x=>x.id===od.sinifId);
@@ -15796,9 +15815,77 @@ async function onayTalepGonder(tip,od,yeni){
   }catch(e){showToast('Talep gönderilemedi: '+e.message,'error');return false;}
 }
 const ONAY_BASLIK_RENK={sinif_birlestir:'var(--purple)',ogrenci_tasi:'var(--cyan)',ogrenci_pasif:'var(--accent)',sinif_kapat:'var(--accent)',ozel_paket_sil:'var(--accent)',ozel_odeme_sil:'var(--accent)',gider_ayar:'var(--amber)'};
+// ── ONAY AYARLARI (yalnızca yetkili kişi): işlem türü bazında onay gerekli mi? ──
+const ONAY_AYAR_EPOSTA='fatihsametcakir@gmail.com';
+const ONAY_TURLER=[
+  {k:'odeme_duzenle',ad:'Ödeme düzenleme (grup)'},{k:'odeme_sil',ad:'Ödeme silme (grup)'},
+  {k:'ozel_odeme_duzenle',ad:'Özel ders ödemesi düzenleme'},{k:'ozel_odeme_sil',ad:'Özel ders ödemesi silme'},{k:'ozel_paket_sil',ad:'Özel ders paketi silme'},
+  {k:'ogrenci_pasif',ad:'Öğrenciyi pasife alma'},{k:'sinif_cikar',ad:'Öğrenciyi sınıftan çıkarma'},{k:'ogrenci_tasi',ad:'Öğrenci taşıma'},
+  {k:'sinif_birlestir',ad:'Sınıf birleştirme'},{k:'sinif_duzenle',ad:'Sınıf düzenleme'},{k:'sinif_kapat',ad:'Sınıf kapatma / yeniden açma'},
+  {k:'gider_ayar',ad:'Kira / gider ayarları'},{k:'egitmen_duzenle',ad:'Eğitmen düzenleme'},
+  {k:'sube_ayar',ad:'Şube ayarları'},{k:'studyo_ayar',ad:'Stüdyo ayarları'},{k:'ozel_studyo_ayar',ad:'Özel stüdyo ayarları'}
+];
+function onayAyarYetkili(){try{return onayKendiEposta()===ONAY_AYAR_EPOSTA;}catch(e){return false;}}
+let _ONAYSIZ=0;
+// Tüm cihazlarda ortak (Firestore ayarlar/onayAyarlari). Okunamazsa güvenli taraf: onay GEREKLİ.
+async function onayGerekliMi(tur){
+  try{
+    if(tur==='sinif_ac')tur='sinif_kapat';
+    const d=await db.collection('ayarlar').doc('onayAyarlari').get();
+    return !(d.exists&&d.data()&&d.data().kapali&&d.data().kapali[tur]===true);
+  }catch(e){return true;}
+}
+function onayAyarAc(){
+  if(!onayAyarYetkili()){showToast('Bu ayar yalnızca yetkili kişiye açık.','error');return;}
+  const mevcut=document.getElementById('veri-kontrol');if(mevcut)mevcut.remove();
+  const ov=document.createElement('div');ov.id='veri-kontrol';
+  ov.style.cssText='position:fixed;inset:0;z-index:9000;background:rgba(8,8,14,.72);display:flex;align-items:flex-start;justify-content:center;padding:16px 14px;';
+  ov.onclick=e=>{if(e.target===ov)ov.remove();};
+  ov.innerHTML='<div style="background-color:var(--surface);border:2px solid #d9ac52b0;border-radius:var(--radius);width:100%;max-width:420px;max-height:calc(100dvh - 32px);display:flex;flex-direction:column;box-shadow:0 18px 50px rgba(0,0,0,.6);">'
+    +'<div style="padding:14px 16px 8px;border-bottom:1px solid #d9ac52a6;"><div style="font-family:Fraunces,serif;font-size:19px;font-weight:600;color:#d9ac52;">Onay Ayarları</div>'
+    +'<div style="font-size:12px;color:var(--text2);margin-top:2px;">Açık: işlem başka bir yöneticinin onayına gider. Kapalı: işlem onaysız, hemen uygulanır. Tüm cihazlarda geçerlidir.</div></div>'
+    +'<div id="onay-ayar-liste" style="overflow-y:auto;padding:12px 14px;flex:1;"><div style="color:var(--text3);font-size:13px;">Yükleniyor…</div></div>'
+    +'<div style="padding:8px 14px 12px;"><button class="btn" style="width:100%;" onclick="document.getElementById(\'veri-kontrol\').remove()">Kapat</button></div></div>';
+  document.body.appendChild(ov);
+  (async()=>{
+    let kapali={};
+    try{const d=await db.collection('ayarlar').doc('onayAyarlari').get();if(d.exists&&d.data()&&d.data().kapali)kapali=d.data().kapali;}catch(e){}
+    const el=document.getElementById('onay-ayar-liste');if(!el)return;
+    el.innerHTML=ONAY_TURLER.map(x=>{
+      const acik=kapali[x.k]!==true;
+      return '<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--border2);"><div style="flex:1;font-size:13.5px;color:var(--text);">'+x.ad+'</div>'
+        +'<button class="btn btn-sm onay-ayar-btn" data-k="'+x.k+'" data-acik="'+(acik?1:0)+'" onclick="onayAyarDegistir(this)" style="min-width:74px;'+(acik?'background:var(--greenbg);color:var(--green);border:1px solid #34d39950;':'background:#ef444422;color:var(--red);border:1px solid #ef444450;')+'">'+(acik?'Onay AÇIK':'Onay KAPALI')+'</button></div>';
+    }).join('');
+  })();
+}
+async function onayAyarDegistir(btn){
+  if(!onayAyarYetkili())return;
+  const k=btn.dataset.k,yeniAcik=btn.dataset.acik!=='1';
+  btn.disabled=true;
+  try{
+    const d=await db.collection('ayarlar').doc('onayAyarlari').get();
+    const kapali={...((d.exists&&d.data()&&d.data().kapali)||{})};
+    if(yeniAcik)delete kapali[k];else kapali[k]=true;
+    await db.collection('ayarlar').doc('onayAyarlari').set({kapali,guncelleyen:onayKendiEposta(),zaman:Date.now()});
+    btn.dataset.acik=yeniAcik?'1':'0';
+    btn.textContent=yeniAcik?'Onay AÇIK':'Onay KAPALI';
+    btn.style.cssText='min-width:74px;'+(yeniAcik?'background:var(--greenbg);color:var(--green);border:1px solid #34d39950;':'background:#ef444422;color:var(--red);border:1px solid #ef444450;');
+    showToast(yeniAcik?'Onay açıldı':'Onay kapatıldı — bu işlem artık hemen uygulanır','success');
+  }catch(e){showToast('Kaydedilemedi: '+e.message,'error');}
+  btn.disabled=false;
+}
 // Genel onay talebi: kritik bir işlem doğrudan yapılmaz; ONAY_ISLEM[islem] başka bir yönetici onaylayınca çalıştırılır.
 async function onayIste(islem,hedefId,hedefAd,satirlar,farklar,args){
   try{
+    if(!(await onayGerekliMi(islem))){ // bu işlem türü için onay kapalı: hemen uygulanır
+      const h=ONAY_ISLEM[islem];if(!h)throw new Error('Bilinmeyen işlem: '+islem);
+      const ben=onayKendiEposta();
+      try{await h(JSON.parse(JSON.stringify(args||{})),{talepEden:ben,onaylayan:ben,onaysiz:true});}
+      catch(e){if(e instanceof OnayGecersiz){showToast(t('onay_gecersiz'),'error');return false;}throw e;}
+      _poll('ogrenciler');_poll('siniflar');_poll('odemeler');try{renderAll();}catch(_){}
+      _ONAYSIZ=Date.now();onayGonderildiPopup();
+      return true;
+    }
     const anahtar=islem+':'+hedefId;
     const mevcut=(await fsTumBelgeler('onay_talepleri')).find(x=>x.durum==='bekliyor'&&x.anahtar===anahtar);
     if(mevcut){showToast(t('onay_zaten'),'error');return false;}
@@ -15810,6 +15897,7 @@ async function onayIste(islem,hedefId,hedefAd,satirlar,farklar,args){
 
 // Onaya gönderildi pop-up'ı (tüm onay akışları): temaya uygun, ortada kart
 function onayGonderildiPopup(){
+  if(_ONAYSIZ&&Date.now()-_ONAYSIZ<5000){_ONAYSIZ=0;showToast('Uygulandı ✓ (onay kapalı)','success');return;}
   try{
     document.querySelectorAll('.onay-pop-ov').forEach(e=>e.remove());
     const ov=document.createElement('div');ov.className='onay-pop-ov';
