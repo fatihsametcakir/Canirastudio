@@ -15851,11 +15851,11 @@ function onayAyarAc(){
   const ov=document.createElement('div');ov.id='veri-kontrol';
   ov.style.cssText='position:fixed;inset:0;z-index:9000;background:rgba(8,8,14,.72);display:flex;align-items:flex-start;justify-content:center;padding:16px 14px;';
   ov.onclick=e=>{if(e.target===ov)ov.remove();};
-  ov.innerHTML='<div style="background-color:var(--surface);border:2px solid #d9ac52b0;border-radius:var(--radius);width:100%;max-width:420px;max-height:calc(100dvh - 32px);display:flex;flex-direction:column;box-shadow:0 18px 50px rgba(0,0,0,.6);">'
+  ov.innerHTML='<div style="background-color:var(--surface);border:2px solid #d9ac52b0;border-radius:var(--radius);width:100%;max-width:420px;height:min(640px,calc(100dvh - 32px));display:flex;flex-direction:column;box-shadow:0 18px 50px rgba(0,0,0,.6);">'
     +'<div style="padding:14px 16px 8px;border-bottom:1px solid #d9ac52a6;"><div style="font-family:Fraunces,serif;font-size:19px;font-weight:600;color:#d9ac52;">Onay Ayarları</div>'
-    +'<div style="font-size:12px;color:var(--text2);margin-top:2px;">Açık: işlem başka bir yöneticinin onayına gider. Kapalı: işlem onaysız, hemen uygulanır. Tüm cihazlarda geçerlidir.</div></div>'
+    +'<div style="font-size:12px;color:var(--text2);margin-top:2px;">Açık: başka yöneticinin onayına gider. Kapalı: hemen uygulanır. Tüm cihazlarda geçerli.</div></div>'
     +'<div style="display:flex;gap:8px;padding:10px 14px 0;"><button class="btn btn-sm" style="flex:1;background:var(--greenbg);color:var(--green);border:1px solid #34d39950;" onclick="onayAyarTumu(true)">Tümünü AÇ</button><button class="btn btn-sm" style="flex:1;background:#ef444422;color:var(--red);border:1px solid #ef444450;" onclick="onayAyarTumu(false)">Tümünü KAPAT</button></div>'
-    +'<div id="onay-ayar-liste" style="overflow-y:auto;padding:12px 14px;flex:1;"><div style="color:var(--text3);font-size:13px;">Yükleniyor…</div></div>'
+    +'<div id="onay-ayar-liste" style="overflow:hidden;padding:6px 14px;flex:1;min-height:0;display:flex;flex-direction:column;"><div style="color:var(--text3);font-size:13px;">Yükleniyor…</div></div>'
     +'<div style="padding:8px 14px 12px;"><button class="btn" style="width:100%;" onclick="document.getElementById(\'veri-kontrol\').remove()">Kapat</button></div></div>';
   document.body.appendChild(ov);
   (async()=>{
@@ -15864,8 +15864,8 @@ function onayAyarAc(){
     const el=document.getElementById('onay-ayar-liste');if(!el)return;
     el.innerHTML=ONAY_TURLER.map(x=>{
       const acik=kapali[x.k]!==true;
-      return '<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--border2);"><div style="flex:1;font-size:13.5px;color:var(--text);">'+x.ad+'</div>'
-        +'<button class="btn btn-sm onay-ayar-btn" data-k="'+x.k+'" data-acik="'+(acik?1:0)+'" onclick="onayAyarDegistir(this)" style="min-width:74px;'+(acik?'background:var(--greenbg);color:var(--green);border:1px solid #34d39950;':'background:#ef444422;color:var(--red);border:1px solid #ef444450;')+'">'+(acik?'Onay AÇIK':'Onay KAPALI')+'</button></div>';
+      return '<div style="display:flex;align-items:center;gap:8px;flex:1 1 0;min-height:0;max-height:40px;border-top:1px solid var(--border2);"><div style="flex:1;font-size:12.5px;color:var(--text);line-height:1.2;">'+x.ad+'</div>'
+        +'<button class="btn btn-sm onay-ayar-btn" data-k="'+x.k+'" data-acik="'+(acik?1:0)+'" onclick="onayAyarDegistir(this)" style="min-width:74px;padding:3px 8px;font-size:11.5px;'+(acik?'background:var(--greenbg);color:var(--green);border:1px solid #34d39950;':'background:#ef444422;color:var(--red);border:1px solid #ef444450;')+'">'+(acik?'Onay AÇIK':'Onay KAPALI')+'</button></div>';
     }).join('');
   })();
 }
@@ -15880,7 +15880,7 @@ async function onayAyarTumu(acik){
       ONAY_KAPALI_ONBELLEK=kapali;
       document.querySelectorAll('.onay-ayar-btn').forEach(btn=>{
         btn.dataset.acik=acik?'1':'0';btn.textContent=acik?'Onay AÇIK':'Onay KAPALI';
-        btn.style.cssText='min-width:74px;'+(acik?'background:var(--greenbg);color:var(--green);border:1px solid #34d39950;':'background:#ef444422;color:var(--red);border:1px solid #ef444450;');
+        btn.style.cssText='min-width:74px;padding:3px 8px;font-size:11.5px;'+(acik?'background:var(--greenbg);color:var(--green);border:1px solid #34d39950;':'background:#ef444422;color:var(--red);border:1px solid #ef444450;');
       });
       showToast(acik?'Tüm onaylar açıldı':'Tüm onaylar kapatıldı','success');
     }catch(e){showToast('Kaydedilemedi: '+e.message,'error');}
@@ -15898,7 +15898,7 @@ async function onayAyarDegistir(btn){
     ONAY_KAPALI_ONBELLEK=kapali;
     btn.dataset.acik=yeniAcik?'1':'0';
     btn.textContent=yeniAcik?'Onay AÇIK':'Onay KAPALI';
-    btn.style.cssText='min-width:74px;'+(yeniAcik?'background:var(--greenbg);color:var(--green);border:1px solid #34d39950;':'background:#ef444422;color:var(--red);border:1px solid #ef444450;');
+    btn.style.cssText='min-width:74px;padding:3px 8px;font-size:11.5px;'+(yeniAcik?'background:var(--greenbg);color:var(--green);border:1px solid #34d39950;':'background:#ef444422;color:var(--red);border:1px solid #ef444450;');
     showToast(yeniAcik?'Onay açıldı':'Onay kapatıldı — bu işlem artık hemen uygulanır','success');
   }catch(e){showToast('Kaydedilemedi: '+e.message,'error');}
   btn.disabled=false;
