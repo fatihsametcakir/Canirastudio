@@ -7589,6 +7589,7 @@ function openKayitIslem(siId,kayitId){
       <button class="btn btn-green" style="flex:1;" onclick="hakEkle(1)">＋1 Hak</button>
       <button class="btn btn-ghost" style="flex:1;" onclick="hakEkle(-1)">－1 Hak</button>
     </div>
+    <button class="btn btn-ghost" style="width:100%;margin-bottom:14px;" onclick="kayitTipDegistir()">🔁 Kayıt türü: ${k.tip==='paket'?'4 Haftalık Paket → Tek Ders yap':'Tek Ders → 4 Haftalık Paket yap'}</button>
     <div class="divider"></div>
     ${tasHTML}
     <button class="btn btn-amber" id="btn-pasife-al" style="width:100%;margin-bottom:8px;" onclick="kayitOgrenciPasife()">⏸ Öğrenciyi Pasife Al</button>
@@ -7666,6 +7667,25 @@ function anaKayitDondur(siId,kayitId){
     CUR_SINIF=siId;CUR_KAYIT=kayitId;
     await toggleDondur();
     closeModal('m-kayit-islem');
+  });
+}
+// Kayıt türünü (4 haftalık paket ↔ tek ders) değiştirir. Tek ders kayıtları ana sayfada "bekleyen ödeme" sayılmaz. Ödeme/hak verisine dokunmaz.
+function kayitTipDegistir(){
+  const si=S.siniflar.find(s=>s.id===CUR_SINIF);const k=si&&(si.kayitlar||[]).find(x=>x.id===CUR_KAYIT);if(!k)return;
+  const yeni=k.tip==='paket'?'tekders':'paket';
+  const og=S.ogrenciler.find(o=>o.id===k.ogrenciId);
+  confirm_('Kayıt türü değişsin mi?',`${og?og.ad+' '+(og.soyad||''):''} · ${si.ad}\n${k.tip==='paket'?'4 Haftalık Paket':'Tek Ders'} → ${yeni==='paket'?'4 Haftalık Paket':'Tek Ders'}\n\nÖdemelere dokunulmaz.`,async()=>{
+    setSyncing(true);
+    try{
+      const kayitlar=si.kayitlar.map(x=>x.id!==CUR_KAYIT?x:{...x,tip:yeni});
+      await db.collection('siniflar').doc(CUR_SINIF).update({kayitlar});
+      si.kayitlar=kayitlar;
+      ogrenciOlayEkle(k.ogrenciId,CUR_SINIF,si.ad,'hak_degisti',null,null,{ozet:'Kayıt türü: '+(yeni==='paket'?'Tek Ders → Paket':'Paket → Tek Ders')});
+      _poll('siniflar');try{renderAll();}catch(_){}
+      showToast('Kayıt türü güncellendi ✓','success');
+    }catch(e){showToast('Güncellenemedi: '+e.message,'error');}
+    setSyncing(false);
+    openKayitIslem(CUR_SINIF,CUR_KAYIT);
   });
 }
 async function hakEkle(n){
