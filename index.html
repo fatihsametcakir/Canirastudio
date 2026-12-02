@@ -1789,6 +1789,11 @@ select#sube-sel,select#std-sube-sel{border-radius:99px!important;padding:11px 30
 .odeme-sinif-body{padding:0 8px 12px;}
 .tek-satir-sigdir{white-space:nowrap;overflow:hidden;}
 
+/* iOS: yukarıdan çekince yenile göstergesi (yalnızca iOS ana ekran uygulamasında oluşturulur) */
+#ptr-gosterge{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);transform:translate(-50%,-70px);z-index:99999;width:38px;height:38px;border-radius:50%;background:var(--surface);border:1.5px solid #d9ac52a6;box-shadow:0 6px 16px -6px #000000aa;display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--text);pointer-events:none;opacity:0;}
+#ptr-gosterge.don span{display:inline-block;animation:ptrDon .8s linear infinite;}
+@keyframes ptrDon{to{transform:rotate(360deg);}}
+
 </style>
 <script>
 /* iPhone çentik/Dynamic Island algılama: güvenli alan varsa html'ye ios-notch sınıfı eklenir */
@@ -16765,6 +16770,50 @@ document.addEventListener('change',e=>{
     if(ogId&&siId)buildAyGrid(ogId,siId,null);
   }catch(_){}
 });
+
+// ── iOS ana ekran uygulamasında yukarıdan çekince yenile ──
+// Yalnızca iOS + ana ekrandan açılmış uygulamada çalışır (Android/diğerleri ETKİLENMEZ: hiçbir dinleyici eklenmez).
+// Kaydırmayı engellemez (passive dinleyiciler, preventDefault yok); CSS'te overscroll ayarı yok.
+(function(){
+  try{
+    const ua=navigator.userAgent||'';
+    const ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+    const standalone=window.navigator.standalone===true||(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches);
+    if(!ios||!standalone)return;
+    const g=document.createElement('div');g.id='ptr-gosterge';g.innerHTML='<span>↻</span>';document.body.appendChild(g);
+    const ESIK=70;let x0=0,y0=0,cek=0,aktif=false,mesgul=false,yatay=false;
+    const engel=el=>{
+      if(document.querySelector('.overlay.open,.drawer-overlay.open,#veri-kontrol,#og-kart-bilgi,.onay-pop-ov'))return true;
+      for(;el&&el!==document.body&&el.nodeType===1;el=el.parentElement){
+        if(/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)||el.isContentEditable)return true;
+        if(el.scrollHeight>el.clientHeight+2){const oy=getComputedStyle(el).overflowY;if((oy==='auto'||oy==='scroll')&&el.scrollTop>0)return true;}
+      }
+      return false;
+    };
+    const koy=d=>{g.style.opacity=Math.min(1,d/ESIK);g.style.transform='translate(-50%,'+(Math.min(d,ESIK*1.3)-70)+'px) rotate('+(d*3)+'deg)';};
+    const bitir=()=>{g.style.transition='transform .25s,opacity .25s';g.style.opacity=0;g.style.transform='translate(-50%,-70px)';g.classList.remove('don');mesgul=false;};
+    document.addEventListener('touchstart',e=>{
+      aktif=false;cek=0;yatay=false;
+      if(mesgul||e.touches.length!==1||(window.scrollY||0)>0)return;
+      if(engel(e.target))return;
+      x0=e.touches[0].clientX;y0=e.touches[0].clientY;aktif=true;g.style.transition='none';
+    },{passive:true});
+    document.addEventListener('touchmove',e=>{
+      if(!aktif)return;
+      const dy=e.touches[0].clientY-y0,dx=e.touches[0].clientX-x0;
+      if(yatay||(Math.abs(dx)>Math.abs(dy)&&Math.abs(dx)>10)){yatay=true;aktif=false;g.style.opacity=0;return;}
+      if(dy<=0||(window.scrollY||0)>0){aktif=false;g.style.opacity=0;return;}
+      cek=dy*0.5;koy(cek);
+    },{passive:true});
+    document.addEventListener('touchend',()=>{
+      if(!aktif)return;aktif=false;
+      if(cek<ESIK*0.8){bitir();return;}
+      mesgul=true;g.style.transition='transform .2s';g.style.opacity=1;g.style.transform='translate(-50%,'+(ESIK*0.5)+'px)';g.classList.add('don');
+      setTimeout(()=>{try{location.reload();}catch(_){bitir();}},250);
+    },{passive:true});
+    document.addEventListener('touchcancel',()=>{if(aktif){aktif=false;bitir();}},{passive:true});
+  }catch(e){}
+})();
 </script>
 </body>
 </html>
