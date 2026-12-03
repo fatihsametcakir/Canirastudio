@@ -6916,7 +6916,8 @@ async function saveSinifOgrenci(){
 // bittiği yerden devam eder; yalnızca öğrenci arada pasife alınmış/sınıftan çıkmışsa ya da 28 günden fazla gecikmişse ödeme gününden başlar.
 function zincirDonemBasi(od,zincirBitis,odemeIlkDers,ogId,siId,gecersizFn,dateStrFn){
   const sonraki=()=>{const d=new Date(zincirBitis.getFullYear(),zincirBitis.getMonth(),zincirBitis.getDate());d.setDate(d.getDate()+7);while(gecersizFn(dateStrFn(d)))d.setDate(d.getDate()+7);return d;};
-  if(!(od&&od.zincirDevam)){
+  // Normal TEK DERS ödemeleri (hediye olmayanlar) geldikçe ödenir: ödeme gününe sabit kalır, zincire geriye doğru yedirilmez
+  if(!(od&&od.zincirDevam)||(od.odTip==='tekders'&&!od.hediye)){
     if(odemeIlkDers.getTime()===zincirBitis.getTime())return new Date(zincirBitis);
     if(odemeIlkDers<zincirBitis)return sonraki();
     return odemeIlkDers;
@@ -7115,7 +7116,7 @@ function hesaplaKayit(ogId,siId,manuelYok){
   const bitisTarihSonuc=manuelHak>0?dateStr(genisBitis):bitisTarih;
   // Gecikme (borç): paket bitmiş, yeni ödeme girilmemiş ve ders günleri geçmişse kaç ders geçti (hak 0 kalır; ekranlarda −N gösterilir)
   let borc=0;
-  if(kalan===0&&!manuelYok&&siraliOd[siraliOd.length-1].odTip!=='tekders'){ // son ödemesi tek ders olanlar (geldikçe ödeyenler) gecikmiş sayılmaz
+  if(kalan===0&&!manuelYok&&(siraliOd[siraliOd.length-1].odTip!=='tekders'||siraliOd[siraliOd.length-1].hediye)){ // son ödemesi tek ders olanlar (geldikçe ödeyenler) gecikmiş sayılmaz
     const og0=S.ogrenciler.find(x=>x.id===ogId);
     if(og0&&(og0.durum||'aktif')==='aktif'&&!k.donduruldu&&(si.durum||'aktif')!=='pasif'){
       const tb=new Date(genisBitis.getFullYear(),genisBitis.getMonth(),genisBitis.getDate());
