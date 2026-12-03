@@ -9754,7 +9754,7 @@ function ogbSigdir(ov){
 // ── VERİ KONTROLÜ: şüpheli/tekrarlı kayıtları listeler (hiçbir şeyi değiştirmez) ──
 function veriKontrolHesapla(){
   const ogAd=id=>{const o=S.ogrenciler.find(x=>x.id===id);return o?((o.ad||'')+' '+(o.soyad||'')).trim():'(silinmiş öğrenci)';};
-  const r={manuelHak:[],ozelDusmeyen:[],ozelDusumEksik:[],tekrarKayit:[],tekrarDonem:[],hakSifir:[],cakisma:[],kayitsizOdeme:[],odemesizKayit:[],ayniAd:[],yetim:[]};
+  const r={manuelHak:[],ozelDusmeyen:[],ozelDusumEksik:[],tekrarKayit:[],tekrarDonem:[],hakSifir:[],cakisma:[],kayitsizOdeme:[],odemesizKayit:[],ilkOdemeGun:[],ayniAd:[],yetim:[]};
   const simdiMs=Date.now();
   // Grup dersi manuel (+) haklar: her kayıt için manuel hakkın durumu
   S.siniflar.forEach(si=>{
@@ -9814,6 +9814,20 @@ function veriKontrolHesapla(){
       const o=S.ogrenciler.find(x=>x.id===k.ogrenciId);
       if(!o||(o.durum||'aktif')!=='aktif'||ogAsistanMi(o))return;
       if(k.tip==='paket'&&!S.odemeler.some(x=>x.ogrenciId===k.ogrenciId&&x.sinifId===si.id)&&!_tasinmisMi(k.ogrenciId,si.id))r.odemesizKayit.push({ad:ogAd(k.ogrenciId),sinif:si.ad,not:'paket kaydı var, hiç ödeme yok'});
+    });
+  });
+  // İlk (en eski) paket ödemesinin haftanın günü sınıf gününden farklı olanlar
+  S.siniflar.forEach(si=>{
+    if((si.durum||'aktif')==='pasif')return;
+    const gn=sinifGunNo(si);if(gn<0)return;
+    (si.kayitlar||[]).filter((k,i,a)=>a.findIndex(x=>x.ogrenciId===k.ogrenciId)===i).forEach(k=>{
+      const o=S.ogrenciler.find(x=>x.id===k.ogrenciId);
+      if(!o||(o.durum||'aktif')!=='aktif'||ogAsistanMi(o))return;
+      const ods=S.odemeler.filter(x=>x.ogrenciId===k.ogrenciId&&x.sinifId===si.id&&x.odTip!=='tekders'&&x.tarih).sort((x,y)=>x.tarih.localeCompare(y.tarih));
+      if(!ods.length)return;
+      const d=new Date(ods[0].tarih+'T00:00:00');if(isNaN(d.getTime())||d.getDay()===gn)return;
+      const gunAd=dt=>dt.toLocaleDateString('tr-TR',{weekday:'long'});
+      r.ilkOdemeGun.push({ad:((o.ad||'')+' '+(o.soyad||'')).trim(),sinif:si.ad,not:'ilk ödeme '+formatDateTamYil(ods[0].tarih)+' '+gunAd(d)+' · sınıf günü '+(si.gun||'?')});
     });
   });
   // aynı öğrenci+sınıf için aynı dönem anahtarı birden fazla ödemede (ya da aynı ödemede iki kez)
@@ -10017,6 +10031,7 @@ function veriKontrolAc(){
     ['tekrarDonem','Aynı dönem birden fazla ödemede','Aynı dönem iki ödemede yazılı (hesapta tekrar ders yazılmıyor; kaydı Ödemeler\'den düzeltebilirsin).','var(--amber)'],
     ['hakSifir','Ödemesi var ama hakkı 0 görünen paket','Ödeme kaydı var ama tarih ya da dönem eksik olduğu için ders sayılmıyor. Paketi normal biten öğrenciler burada gösterilmez.','var(--accent)'],
     ['cakisma','Ödeme, önceki paketin son ders gününe denk geliyor','Yeni paketin ilk dersi öncekinin son dersiyle aynı güne düşüyor, o gün iki kez sayılıyor (1 ders eksik görünür). Henüz düzeltilmedi; pasif öğrenciler ve kapalı sınıflar da dahil, düzeltmeden etkilenecek tüm kayıtları gösterir.','var(--amber)'],
+    ['ilkOdemeGun','İlk ödemesi sınıf gününden farklı güne girilmiş','İlk paket ödemesinin haftanın günü sınıfın ders gününden farklı. Öğrenci ilk derse ödemeden önce girdiyse o ders pakete sayılmamış olabilir (bilgi amaçlı, kayıtlara dokunulmaz).','var(--amber)'],
     ['ayniAd','Aynı ad-soyadda birden fazla öğrenci','Aynı kişi iki kez açılmış olabilir.','var(--purple)'],
     ['kayitsizOdeme','Sınıfta kaydı olmayan ödeme','Öğrenci o sınıftan çıkarılmış ama ödemesi duruyor.','var(--cyan)'],
     ['odemesizKayit','Ödemesi olmayan paket kaydı','Paketli kayıt var ama hiç ödeme girilmemiş.','var(--cyan)'],
