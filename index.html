@@ -7055,7 +7055,6 @@ function hesaplaKayit(ogId,siId,manuelYok){
   if(!siraliOd.length)return{hak:0,bitisTarih:k.bitisTarih};
 
   let zincirBitis=null,toplamBitis=null,ilkDonemBas=null;const gorulenDonem2=new Set();
-  let manuelEf=manuelYok?0:(k.manuelHak||0); // etkin manuel hak: bir ödeme, hediye dersler bittikten SONRA başlıyorsa o dersler tükenmiş sayılır (yeniden eklenmez)
   for(const od of siraliOd){
     const aySayisi=(od.aylar||[]).length>0?od.aylar.length:1;
     // Normalde bir ödeme her zaman TAM dönem(ler) (4'er ders) kapsar, o yüzden
@@ -7083,17 +7082,6 @@ function hesaplaKayit(ogId,siId,manuelYok){
         while(gecersiz(dateStr(donemBas)))donemBas.setDate(donemBas.getDate()+7);
       } else {
         donemBas=odemeIlkDers;
-        // Gerçek boşluk (en az bir ders günü ödemesiz geçmiş): zincirin sonuna eklenmiş hediye (manuel) dersler,
-        // bu ödemenin ilk ders gününden ÖNCE kalan günlerde tükenmiş sayılır; yalnızca sonrasındakiler kalır (yeniden eklenmez).
-        if(manuelEf>0){
-          const sonraki=new Date(zincirBitis.getFullYear(),zincirBitis.getMonth(),zincirBitis.getDate());
-          do{sonraki.setDate(sonraki.getDate()+7);}while(gecersiz(dateStr(sonraki)));
-          if(odemeIlkDers.getTime()>sonraki.getTime()){
-            const g=new Date(zincirBitis.getFullYear(),zincirBitis.getMonth(),zincirBitis.getDate());let kalanG=0;
-            for(let i=0;i<manuelEf;i++){g.setDate(g.getDate()+7);while(gecersiz(dateStr(g)))g.setDate(g.getDate()+7);if(g.getTime()>odemeIlkDers.getTime())kalanG++;}
-            manuelEf=kalanG;
-          }
-        }
       }
     }
     const donemBitis=nDersSonra(donemBas,dersSayisi);
@@ -7105,7 +7093,7 @@ function hesaplaKayit(ogId,siId,manuelYok){
   const bitisTarih=dateStr(toplamBitis);
   // Manuel (+) haklar ödenen paketin SONUNA eklenen ekstra ders günleridir (tatil/iptal/donukluk günleri atlanır).
   // Ders günü geçtikçe bu haklar da diğer haklar gibi tükenir; sabit bir sayı olarak kalmaz.
-  const manuelHak=manuelEf;
+  const manuelHak=manuelYok?0:(k.manuelHak||0);
   let genisBitis=new Date(toplamBitis.getFullYear(),toplamBitis.getMonth(),toplamBitis.getDate());
   if(manuelHak>0){
     for(let i=0;i<manuelHak;i++){
