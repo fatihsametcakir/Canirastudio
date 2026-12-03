@@ -9864,6 +9864,76 @@ function tekrarKayitBirlestir(siId,ogId){
     veriKontrolAc();
   });
 }
+// ── DERS HAKKI KARŞILAŞTIRMA (Veri Kontrolü içinde) ─────────────────────────────
+// "Kaydet": tüm öğrencilerin (sınıf bazında) o anki kalan hak/bitiş değerlerini bu cihaza kaydeder (veritabanına YAZILMAZ).
+// "Karşılaştır": hesabı kayıt ANINDAKİ tarihle yeniden çalıştırır; günler geçtiği için doğal azalma fark sayılmaz,
+// yalnızca hesap kuralı ya da veri değişikliğinden doğan farklar görünür.
+const HAK_SNAP_KEY='hakSnapshot';
+function hakSnapHesapla(){
+  const o={};
+  S.siniflar.forEach(si=>{
+    (si.kayitlar||[]).filter((k,i,a)=>a.findIndex(x=>x.ogrenciId===k.ogrenciId)===i).forEach(k=>{
+      const og=S.ogrenciler.find(x=>x.id===k.ogrenciId);
+      const h=hesaplaKayit(k.ogrenciId,si.id);
+      const hak=h?h.hak:(k.hak||0);
+      o[k.ogrenciId+'|'+si.id]={ad:og?((og.ad||'')+' '+(og.soyad||'')).trim():'(silinmiş öğrenci)',sinif:si.ad,gun:si.gun||'',saat:si.saat||'',kapali:(si.durum||'aktif')==='pasif',pasif:!!og&&(og.durum||'aktif')!=='aktif',
+        tip:k.tip||'',hak:hak,borc:(h&&h.borc)||0,bitis:(h&&h.bitisTarih)||k.bitisTarih||'',donduruldu:!!k.donduruldu};
+    });
+  });
+  return o;
+}
+function hakSnapKaydet(){
+  try{
+    const veri={zaman:simdikiZaman().getTime(),satirlar:hakSnapHesapla()};
+    localStorage.setItem(HAK_SNAP_KEY,JSON.stringify(veri));
+    showToast('Ders hakları kaydedildi ('+Object.keys(veri.satirlar).length+' kayıt) ✓','success');
+    veriKontrolAc();
+  }catch(e){showToast('Kaydedilemedi: '+e.message,'error');}
+}
+function hakSnapOku(){try{return JSON.parse(localStorage.getItem(HAK_SNAP_KEY)||'null');}catch(e){return null;}}
+function hakSnapIndir(){
+  const v=hakSnapOku();if(!v){showToast('Kayıtlı bir görüntü yok','error');return;}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(v,null,1)],{type:'application/json'}));
+  a.download='ders-haklari-'+new Date(v.zaman).toISOString().slice(0,16).replace(/[T:]/g,'-')+'.json';document.body.appendChild(a);a.click();document.body.removeChild(a);
+}
+function hakSnapKarsilastir(sadeceFark){
+  const eski=hakSnapOku();
+  if(!eski){showToast('Önce "Kaydet"e bas','error');return;}
+  const asil=window.simdikiZaman;let yeni;
+  try{window.simdikiZaman=()=>new Date(eski.zaman);yeni=hakSnapHesapla();}finally{window.simdikiZaman=asil;}
+  const anahtarlar=[...new Set([...Object.keys(eski.satirlar),...Object.keys(yeni)])];
+  const gosterHak=x=>x?(x.hak<=0&&x.borc>0?'−'+x.borc:String(x.hak)):'yok';
+  const satirlar=anahtarlar.map(a=>{
+    const e=eski.satirlar[a],y=yeni[a],ref=y||e;
+    const fark=!e||!y||e.hak!==y.hak||(e.bitis||'')!==(y.bitis||'');
+    return {a,e,y,ref,fark,durum:!e?'yeni kayıt':!y?'artık yok':''};
+  });
+  const farkSay=satirlar.filter(x=>x.fark).length;
+  const gi=g=>{const k=SINIF_GUNLER.indexOf(g);return k<0?99:k;};
+  const gruplar={};
+  satirlar.filter(x=>!sadeceFark||x.fark).forEach(x=>{const k=x.ref.sinif+'|'+x.ref.gun+'|'+x.ref.saat;(gruplar[k]=gruplar[k]||{ref:x.ref,l:[]}).l.push(x);});
+  const sirali=Object.values(gruplar).sort((p,q)=>gi(p.ref.gun)-gi(q.ref.gun)||saatSiraDegeri(p.ref.saat)-saatSiraDegeri(q.ref.saat)||p.ref.sinif.localeCompare(q.ref.sinif,'tr'));
+  const tarihStr=new Date(eski.zaman).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+  const esc=waHtmlEsc;
+  const govde=sirali.map(g=>'<div style="margin-bottom:10px;border:1.5px solid #d9ac5266;border-radius:var(--radius-sm);background:var(--surface2);padding:8px 10px;">'
+    +'<div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px;">'+esc(g.ref.sinif)+(g.ref.kapali?' <span style="color:var(--text3);font-weight:400;">(kapalı)</span>':'')+'<span style="color:var(--text3);font-weight:400;"> · '+esc((g.ref.gun||'')+' '+(g.ref.saat||''))+'</span></div>'
+    +g.l.sort((p,q)=>p.ref.ad.localeCompare(q.ref.ad,'tr')).map(x=>'<div style="display:flex;align-items:baseline;gap:6px;padding:3px 0;border-top:1px solid var(--border2);font-size:12.5px;'+(x.fark?'color:#ff6b6b;':'color:var(--text);')+'">'
+      +'<span style="flex:1;min-width:0;">'+esc(x.ref.ad)+(x.ref.pasif?' <span style="color:var(--text3);">· pasif</span>':'')+'</span>'
+      +'<span style="white-space:nowrap;font-weight:600;">'+gosterHak(x.e)+' → '+gosterHak(x.y)+'</span>'
+      +(x.fark&&x.e&&x.y&&(x.e.bitis||'')!==(x.y.bitis||'')&&x.e.hak===x.y.hak?'<span style="font-size:11px;white-space:nowrap;">bitiş</span>':'')
+      +(x.durum?'<span style="font-size:11px;">'+x.durum+'</span>':'')+'</div>').join('')+'</div>').join('')||'<div style="color:var(--text3);font-size:13px;padding:10px 0;">'+(sadeceFark?'Hiç fark yok ✓':'Kayıt yok')+'</div>';
+  const mev=document.getElementById('hak-karsi');if(mev)mev.remove();
+  const ov=document.createElement('div');ov.id='hak-karsi';
+  ov.style.cssText='position:fixed;inset:0;z-index:9100;background:rgba(8,8,14,.78);display:flex;align-items:flex-start;justify-content:center;padding:16px 14px;';
+  ov.onclick=e=>{if(e.target===ov)ov.remove();};
+  ov.innerHTML='<div style="background-color:var(--surface);border:2px solid #d9ac52b0;border-radius:var(--radius);width:100%;max-width:420px;max-height:calc(100dvh - 32px);display:flex;flex-direction:column;">'
+    +'<div style="padding:14px 16px 8px;border-bottom:1px solid #d9ac52a6;"><div style="font-family:Fraunces,serif;font-size:19px;font-weight:600;color:#d9ac52;">Ders Hakları Karşılaştırma</div>'
+    +'<div style="font-size:12px;color:var(--text2);margin-top:2px;">Kayıt: '+tarihStr+' · '+(farkSay?'<b style="color:#ff6b6b;">'+farkSay+' kayıtta fark</b>':'<b style="color:var(--green);">fark yok ✓</b>')+'</div>'
+    +'<div style="font-size:11px;color:var(--text3);margin-top:4px;">Soldaki: kayıt anındaki hak · sağdaki: bugünkü kuralla, AYNI tarihe göre hesaplanan hak. Kayıttan sonra yeni ödeme/kayıt/taşıma yaptığın öğrencilerde fark çıkması normaldir.</div></div>'
+    +'<div style="overflow-y:auto;padding:12px 14px;flex:1;">'+govde+'</div>'
+    +'<div style="padding:8px 14px 12px;display:flex;gap:8px;"><button class="btn" style="flex:1;" onclick="hakSnapKarsilastir('+(sadeceFark?'false':'true')+')">'+(sadeceFark?'Hepsini göster':'Sadece farklar')+'</button><button class="btn" style="flex:1;" onclick="document.getElementById(\'hak-karsi\').remove()">Kapat</button></div></div>';
+  document.body.appendChild(ov);
+}
 function veriKontrolAc(){
   const mevcut=document.getElementById('veri-kontrol');if(mevcut)mevcut.remove();
   const r=veriKontrolHesapla();
@@ -9890,13 +9960,18 @@ function veriKontrolAc(){
       +(l.length>40?'<div style="font-size:11.5px;color:var(--text3);padding-top:4px;">… ve '+(l.length-40)+' kayıt daha</div>':'')
       +'</div>';
   }).join('');
+  const _sn=hakSnapOku();
+  const hakKart='<div style="margin-bottom:10px;border:1.5px solid #d9ac5266;border-left:4px solid var(--green);border-radius:var(--radius-sm);background:var(--surface2);padding:8px 10px;">'
+    +'<div style="font-size:13px;font-weight:600;color:var(--text);">Ders hakları karşılaştırma</div>'
+    +'<div style="font-size:11.5px;color:var(--text3);margin:2px 0 6px;">'+(_sn?'Kayıtlı görüntü: '+new Date(_sn.zaman).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' · '+Object.keys(_sn.satirlar).length+' kayıt (bu cihazda)':'Henüz kayıt yok. Bir değişiklikten önce kaydet, sonra karşılaştır.')+'</div>'
+    +'<div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="btn btn-sm" onclick="hakSnapKaydet()">📸 Kaydet</button>'+(_sn?'<button class="btn btn-sm" onclick="hakSnapKarsilastir(true)">🔍 Karşılaştır</button><button class="btn btn-sm" onclick="hakSnapIndir()">⬇ İndir</button>':'')+'</div></div>';
   const ov=document.createElement('div');ov.id='veri-kontrol';
   ov.style.cssText='position:fixed;inset:0;z-index:9000;background:rgba(8,8,14,.72);display:flex;align-items:flex-start;justify-content:center;padding:16px 14px;';
   ov.onclick=e=>{if(e.target===ov)ov.remove();};
   ov.innerHTML='<div style="background-color:var(--surface);border:2px solid #d9ac52b0;border-radius:var(--radius);width:100%;max-width:420px;max-height:calc(100dvh - 32px);display:flex;flex-direction:column;box-shadow:0 18px 50px rgba(0,0,0,.6);">'
     +'<div style="padding:14px 16px 8px;border-bottom:1px solid #d9ac52a6;"><div style="font-family:Fraunces,serif;font-size:19px;font-weight:600;color:#d9ac52;">Veri Kontrolü</div>'
     +'<div style="font-size:12px;color:var(--text2);margin-top:2px;">'+(toplam?toplam+' şüpheli kayıt bulundu. Bu ekran yalnızca gösterir, hiçbir veriyi değiştirmez.':'Şüpheli kayıt bulunamadı.')+'</div></div>'
-    +'<div style="overflow-y:auto;padding:12px 14px;flex:1;">'+html+'</div>'
+    +'<div style="overflow-y:auto;padding:12px 14px;flex:1;">'+hakKart+html+'</div>'
     +'<div style="padding:8px 14px 12px;"><button class="btn" style="width:100%;" onclick="document.getElementById(\'veri-kontrol\').remove()">Kapat</button></div></div>';
   document.body.appendChild(ov);
 }
