@@ -11314,7 +11314,7 @@ function renderOgDetay(){
           <div style="font-size:14px;font-weight:600;">${si.ad}</div>
           <div style="font-size:12px;color:var(--text3);">${si.gun} · ${si.saat}</div>
         </div>
-        <button onclick="ogDetaySinifEkle('${si.id}')" class="btn btn-accent btn-sm" style="flex-shrink:0;">${t('btn_ekle')}</button>
+        <button onclick="ogDetaySinifEkle('${si.id}')" class="btn btn-accent btn-sm" style="flex-shrink:0;"${(og.durum||'aktif')==='aktif'?'':' disabled title="Önce öğrenciyi aktif edin"'}>${t('btn_ekle')}</button>
       </div>`).join('');
     }
 
@@ -16634,6 +16634,7 @@ function tasimaOnayKabul(eskiSiId){
 function ogDetaySinifEkle(siId){
   const og=S.ogrenciler.find(o=>o.id===CUR_OG_DETAY);
   if(!og)return;
+  if((og.durum||'aktif')!=='aktif'){showToast('Önce öğrenciyi aktif edin','error');return;}
   const si=S.siniflar.find(s=>s.id===siId);
   if(!si)return;
   const mevcutlar=S.siniflar.filter(s=>s.id!==siId&&(s.kayitlar||[]).some(k=>k.ogrenciId===og.id));
