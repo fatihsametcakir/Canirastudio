@@ -10554,7 +10554,8 @@ function renderOgrenciler(){
     const snKisa=sn?sn.split(',')[0].trim():'';
     const snSpan=goster&&snKisa?'<div style="font-size:10px;color:var(--text3);font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px;">'+snKisa+(sinifKapaliMi(snKisa)?' 🔒 '+t('kapali_sinif_etiket'):'')+'</div>':'';
     const pasifBadge=p?'<span class="badge badge-gray" style="font-size:9px;padding:1px 5px;">'+t('filter_pasif')+'</span>':'';
-    const notIcon=og.not?' 📝':'';
+    const donduIcon=(!p&&S.siniflar.some(si=>(si.durum||'aktif')!=='pasif'&&(si.kayitlar||[]).some(k=>k.ogrenciId===og.id&&k.donduruldu)))?' <span title="'+t('donduruldu')+'">🥶</span>':'';
+    const notIcon=(og.not?' 📝':'')+donduIcon;
     return `<div class="student-item${p?' pasif':''}${renk?' og-satir':''}"${renk?` style="--sr:${renk};"`:''}>
       <div class="student-info" onclick="openOgDetay('${og.id}')">
         <div class="student-name">${og.ad} ${og.soyad||''}${pasifBadge}${notIcon}</div>${snSpan}
