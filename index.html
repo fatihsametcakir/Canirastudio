@@ -7114,7 +7114,7 @@ function hesaplaKayit(ogId,siId,manuelYok){
   const bitisTarihSonuc=manuelHak>0?dateStr(genisBitis):bitisTarih;
   // Gecikme (borç): paket bitmiş, yeni ödeme girilmemiş ve ders günleri geçmişse kaç ders geçti (hak 0 kalır; ekranlarda −N gösterilir)
   let borc=0;
-  if(kalan===0&&!manuelYok){
+  if(kalan===0&&!manuelYok&&siraliOd[siraliOd.length-1].odTip!=='tekders'){ // son ödemesi tek ders olanlar (geldikçe ödeyenler) gecikmiş sayılmaz
     const og0=S.ogrenciler.find(x=>x.id===ogId);
     if(og0&&(og0.durum||'aktif')==='aktif'&&!k.donduruldu&&(si.durum||'aktif')!=='pasif'){
       const tb=new Date(genisBitis.getFullYear(),genisBitis.getMonth(),genisBitis.getDate());
