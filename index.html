@@ -9957,7 +9957,7 @@ function veriKontrolHesapla(){
       let simdi=null,tasimada=null;
       try{const h=hesaplaKayit(k.ogrenciId,si.id);simdi=h?h.hak:null;}catch(e){}
       if(gir){const asil=window.simdikiZaman;try{window.simdikiZaman=()=>new Date(gir.tarih+'T12:00:00');const h=hesaplaKayit(k.ogrenciId,si.id);tasimada=h?h.hak:null;}catch(e){}finally{window.simdikiZaman=asil;}}
-      r.tasinmisDonuk.push({ad:((o.ad||'')+' '+(o.soyad||'')).trim(),sinif:si.ad,not:(gir?'taşındı '+formatDateTamYil(gir.tarih)+' · taşındığında yaklaşık '+(tasimada==null?'?':tasimada)+' ders':'sınıfa giriş kaydı yok')+' · şimdi '+(simdi==null?'?':simdi)+' ders'});
+      r.tasinmisDonuk.push({ad:((o.ad||'')+' '+(o.soyad||'')).trim(),sinif:si.ad,islem:gir?"tasinmisDonukDuzelt('"+k.ogrenciId+"','"+si.id+"','"+gir.tarih+"')":'',islemEtiket:'Dondurmayı taşıma gününe işle',not:(gir?'taşındı '+formatDateTamYil(gir.tarih)+' · taşındığında yaklaşık '+(tasimada==null?'?':tasimada)+' ders':'sınıfa giriş kaydı yok')+' · şimdi '+(simdi==null?'?':simdi)+' ders'});
     });
   });
   // aynı öğrenci+sınıf için aynı dönem anahtarı birden fazla ödemede (ya da aynı ödemede iki kez)
@@ -10017,6 +10017,27 @@ function veriKontrolHesapla(){
 }
 // Aynı öğrencinin aynı sınıftaki tekrarlı kayıtlarını TEK kayıtta birleştirir:
 // ilk kayıt kalır, manuel haklar toplanır, kayıt yalnızca hepsi dondurulmuşsa dondurulmuş kalır.
+// Dondurulmuşken taşınmış öğrencide yeni sınıfa, taşıma gününden geçerli 'dondur' olayı yazar.
+// Yalnız o öğrencinin o sınıftaki geçmişine bir satır ekler; ödeme ve sınıf kaydı değişmez.
+function tasinmisDonukDuzelt(ogId,siId,tarih){
+  if(!yazabilir('sinif')){showToast(YAZMA_RED_MESAJ,'error');return;}
+  const si=S.siniflar.find(x=>x.id===siId);const o=S.ogrenciler.find(x=>x.id===ogId);
+  if(!si||!o||!tarih)return;
+  const ad=((o.ad||'')+' '+(o.soyad||'')).trim();
+  confirm_('Dondurmayı taşıma gününe işle',ad+' · '+si.ad+'\n'+formatDateTamYil(tarih)+' tarihinden itibaren dondurulmuş sayılacak. Bu tarihten beri geçen dersler hakkından düşmeyecek, bitiş tarihi ileri kayacak. Ödemelere ve sınıf kaydına dokunulmaz; öğrenci geçmişine tek satır eklenir.',async()=>{
+    setSyncing(true);
+    try{
+      if(S.ogrenciGecmisi.some(g=>g.ogrenciId===ogId&&g.sinifId===siId&&g.olay==='dondur')){showToast('Zaten işlenmiş','success');}
+      else{
+        await ogrenciOlayEkle(ogId,siId,si.ad,'dondur',null,null,{tarih,ozet:'Dondurulmuşken taşındı; dondurma yeni sınıfa taşıma gününden işlendi'});
+        _poll('ogrenciGecmisi');renderAll();
+        showToast('Dondurma işlendi ✓','success');
+      }
+    }catch(e){showToast('İşlenemedi: '+e.message,'error');}
+    setSyncing(false);
+    veriKontrolAc();
+  },false,'İşle');
+}
 function tekrarKayitBirlestir(siId,ogId){
   if(!yazabilir('sinif')){showToast(YAZMA_RED_MESAJ,'error');return;}
   const si=S.siniflar.find(x=>x.id===siId);if(!si)return;
@@ -10173,7 +10194,7 @@ function veriKontrolAc(){
     return '<div style="margin-bottom:10px;border:1.5px solid color-mix(in srgb,'+b[3]+' 55%,transparent);border-left:4px solid '+b[3]+';border-radius:var(--radius-sm);background:var(--surface2);padding:8px 10px;">'
       +'<div style="display:flex;align-items:center;gap:8px;"><span style="font-family:Fraunces,serif;font-size:18px;font-weight:600;color:var(--text);">'+l.length+'</span><b style="font-size:13px;color:var(--text);font-weight:600;">'+b[1]+'</b></div>'
       +'<div style="font-size:11.5px;color:var(--text3);margin:2px 0 '+(l.length?'6':'0')+'px;">'+b[2]+'</div>'
-      +l.slice(0,40).map(x=>'<div style="padding:4px 0;border-top:1px solid var(--border2);font-size:12.5px;"><b style="font-weight:600;color:var(--text);">'+waHtmlEsc(x.ad)+'</b>'+(x.sinif?' <span style="color:var(--text2);">· '+waHtmlEsc(x.sinif)+'</span>':'')+'<div style="color:var(--text3);font-size:11.5px;">'+waHtmlEsc(x.not)+'</div>'+(x.islem?'<button class="btn" style="margin-top:4px;padding:4px 12px;font-size:12px;" onclick="'+x.islem+'">Birleştir</button>':'')+'</div>').join('')
+      +l.slice(0,40).map(x=>'<div style="padding:4px 0;border-top:1px solid var(--border2);font-size:12.5px;"><b style="font-weight:600;color:var(--text);">'+waHtmlEsc(x.ad)+'</b>'+(x.sinif?' <span style="color:var(--text2);">· '+waHtmlEsc(x.sinif)+'</span>':'')+'<div style="color:var(--text3);font-size:11.5px;">'+waHtmlEsc(x.not)+'</div>'+(x.islem?'<button class="btn" style="margin-top:4px;padding:4px 12px;font-size:12px;" onclick="'+x.islem+'">'+(x.islemEtiket||'Birleştir')+'</button>':'')+'</div>').join('')
       +(l.length>40?'<div style="font-size:11.5px;color:var(--text3);padding-top:4px;">… ve '+(l.length-40)+' kayıt daha</div>':'')
       +'</div>';
   }).join('');
