@@ -16514,7 +16514,7 @@ function odSaltOkunur(on){
   if(on){
     m.querySelectorAll('input,select,textarea').forEach(e=>{e.disabled=true;});
     if(kayit)kayit.style.display='none';if(sil)sil.style.display='none';if(iptal)iptal.textContent='Kapat';
-    const bs=document.getElementById('m-odeme-title');if(bs)bs.textContent='Ödeme Detayı (salt okunur)';
+    const bs=document.getElementById('m-odeme-title');if(bs)bs.textContent='Ödeme Detayı';
   }else{
     if(kayit)kayit.style.display='';if(iptal)iptal.textContent=t('btn_iptal');
   }
@@ -16550,8 +16550,7 @@ function bildirimOzelOdemeAc(g){
     bdHero('💳','var(--green)',tl(od.tutar),waHtmlEsc(ad)+' · '+formatDateTamYil(od.tarih))+
     '<div class="bd-baslik">Ödeme</div><div class="bd-kart">'+bdBilgi('📅','Tarih',formatDateTamYil(od.tarih))+bdBilgi('💰','Yöntem',yontemAd[od.yontem]||od.yontem||'—')+'</div>'+
     '<div class="bd-baslik">Paket</div><div class="bd-kart"><div style="font-size:14px;font-weight:600;">'+fmtSaat(paket.toplamSaat)+' saatlik paket · '+tl(toplam)+'</div>'+
-    '<div class="bd-bar"><div style="width:'+yuzde+'%;"></div></div><div style="display:flex;justify-content:space-between;font-size:12.5px;"><span style="color:var(--green);font-weight:600;">Ödenen '+tl(odenen)+'</span><span style="color:'+(kalan>0?'var(--accent)':'var(--text3)')+';font-weight:600;">Kalan '+tl(kalan)+'</span></div></div>'+
-    '<div class="bd-not-salt">Salt okunur görünüm</div>');
+    '<div class="bd-bar"><div style="width:'+yuzde+'%;"></div></div><div style="display:flex;justify-content:space-between;font-size:12.5px;"><span style="color:var(--green);font-weight:600;">Ödenen '+tl(odenen)+'</span><span style="color:'+(kalan>0?'var(--accent)':'var(--text3)')+';font-weight:600;">Kalan '+tl(kalan)+'</span></div></div>');
 }
 function bildirimOgrenciAc(gid){
   const g=bildirimOlay(gid);if(!g)return;
@@ -16577,7 +16576,7 @@ function bildirimOgrenciAc(gid){
     bdHero(olay[0],olay[2],olay[1],(zaman||'')+(kim?' · '+waHtmlEsc(kim):'')) +
     '<div class="bd-kimlik"><div style="flex:1;min-width:0;"><div class="bd-ad">'+waHtmlEsc(ad)+'</div></div>'+rozet+'</div>'+
     '<div class="bd-kart">'+bdBilgi('📞','Telefon',og.tel?'<a href="tel:'+waHtmlEsc(og.tel)+'" style="color:inherit;text-decoration:none;">'+waHtmlEsc(og.tel)+'</a>':'<span style="color:var(--text3);font-weight:400;">Girilmemiş</span>')+(og.not?bdBilgi('📝','Not',waHtmlEsc(og.not)):'')+'</div>'+
-    '<div class="bd-baslik">Kayıtlı sınıflar</div>'+sinifHtml+'<div class="bd-not-salt">Salt okunur görünüm</div>');
+    '<div class="bd-baslik">Kayıtlı sınıflar</div>'+sinifHtml);
 }
 function notifBadgeGuncelle(){
   const sayi=_NOTIF_N+_NOTIF_B+_NOTIF_O+bildirimYeniSayi('odeme')+bildirimYeniSayi('ogrenci'),badge=document.getElementById('notif-badge');
