@@ -5306,12 +5306,18 @@ function ogDonemZinciri(ogId,siId,ovr){ // ovr={id,tarih}: düzenlenen ödemenin
     let bas=new Date(o.tarih+'T00:00:00');
     if(sonBitis){const g=new Date(sonBitis);g.setDate(g.getDate()+1);if(g>bas)bas=g;}
     sayac++;
+    // Taşıma/bölme ile tam dönemden az ders taşıyan ödeme (dersSayisiOzel < dönem×4): kaç ders ise o kadar haftalık TEK dönem gösterilir
+    // (takvimde boş dönem yemez). Yalnızca gösterim; ders/hak hesabı bu fonksiyonu kullanmaz.
+    const nOz=o.dersSayisiOzel!=null?parseInt(o.dersSayisiOzel,10):0;
+    const tekDonem=nOz>0&&nOz<keys.length*4;
     keys.forEach((k,j)=>{
-      const b=new Date(bas);b.setDate(b.getDate()+j*DONEM_GUN);const e=new Date(b);e.setDate(e.getDate()+DONEM_GUN-1);
-      harita[k]={no:sayac+j,bas:b,bitis:e};sonBitis=e;
+      let b,e;
+      if(tekDonem){b=new Date(bas);e=new Date(bas);e.setDate(e.getDate()+nOz*7-1);harita[k]={no:sayac,bas:b,bitis:e,ek:j>0};}
+      else{b=new Date(bas);b.setDate(b.getDate()+j*DONEM_GUN);e=new Date(b);e.setDate(e.getDate()+DONEM_GUN-1);harita[k]={no:sayac+j,bas:b,bitis:e};}
+      sonBitis=e;
       const ix=parseInt(k.slice(1),10);if(ilkIdx==null||ix<ilkIdx)ilkIdx=ix;if(sonIdx==null||ix>sonIdx)sonIdx=ix;
     });
-    sayac+=keys.length-1;
+    if(!tekDonem)sayac+=keys.length-1;
   });
   return{harita,adet:sayac,sonBitis,ilkIdx,sonIdx};
 }
@@ -8507,10 +8513,14 @@ function buildAyGrid(ogId,siId,editId,koru){ // koru: tarih değişince kartlar�
     } // ödenmemiş boşluk: listenin sonunda
     else{
       yeniSay++;label=(z.adet+yeniSay)+'. Dönem';sira=z.adet+yeniSay;
-      if(z.sonBitis){b=new Date(z.sonBitis);b.setDate(b.getDate()+1+(yeniSay-1)*DONEM_GUN);e=new Date(b);e.setDate(e.getDate()+DONEM_GUN-1);}
+      if(z.sonBitis){
+        b=new Date(z.sonBitis);b.setDate(b.getDate()+1);
+        if(!editId&&/^\d{4}-\d{2}-\d{2}$/.test(formTarih)){const ft=new Date(formTarih+'T00:00:00');if(ft>b)b=ft;} // yeni ödeme, önceki dönem bittikten sonra giriliyorsa dönem ödeme gününden başlar (kayıttan sonraki görünümle aynı)
+        b.setDate(b.getDate()+(yeniSay-1)*DONEM_GUN);e=new Date(b);e.setDate(e.getDate()+DONEM_GUN-1);}
       else if(ilkOdemeTarihli){b=new Date(formTarih+'T00:00:00');b.setDate(b.getDate()+(yeniSay-1)*DONEM_GUN);e=new Date(b);e.setDate(e.getDate()+DONEM_GUN-1);}
       else{const ar=sinifDonemAraligi(si,idx);b=ar.bas;e=ar.bitis;}
     }
+    if(zz&&zz.ek&&!editId)continue; // tek dönem gösterilen taşınmış ödemenin ikinci anahtarı ayrı kutu olarak gösterilmez
     donemler.push({key:k,label,sira,altLabel:donemFmt(b)+'–'+donemFmt(e)});
   }
   donemler.sort((x,y)=>x.sira-y.sira); // kartlar öğrencinin dönem sırasıyla (1., 2., 3. …); ödenmemiş boşluklar sona
@@ -8736,7 +8746,7 @@ function openOdemeDetay(ogId,siId){
     // ℹ yalnızca taşınma ANINDAKİ durumu gösterir: taşınmış ödemeden sonra bu sınıfta başka ödeme girilmişse hiç gösterilmez
     const _sonrasiYok=!list.some(x=>x.id!==od.id&&((x.olusturma||0)>(od.olusturma||0)||(x.tarih||'')>(od.tarih||'')));
     const tasima=_sonrasiYok&&(((od.not||'').indexOf('Sınıf değişikliği')>=0&&si&&(od.not||'').indexOf('→ '+si.ad)>=0)||(od.id===_ilkOdId&&ogTasinmisMi(ogId,siId)));
-    const donemler=(od.aylar&&od.aylar.length)?'<div class="odg-donemler">'+od.aylar.map(a=>'<span class="odg-donem">'+ogDonemNo(a,ogId,siId)+'</span>').join('')+'</div>':'';
+    const donemler=(od.aylar&&od.aylar.length)?'<div class="odg-donemler">'+[...new Set(od.aylar.map(a=>ogDonemNo(a,ogId,siId)))].map(x=>'<span class="odg-donem">'+x+'</span>').join('')+'</div>':'';
     return '<div class="odeme-gecmis-item odg-kart">'
       +'<div class="odg-ust"><div class="odg-tutar">'+odTutarMetni(od)+'</div><span class="odg-yontem">'+(yontemAd[od.yontem]||od.yontem||'—')+'</span></div>'
       +'<div class="odg-tarih">📅 '+formatDateTamYil(od.tarih)+'</div>'+donemler
@@ -11459,7 +11469,7 @@ function renderOgDetay(){
               <span class="chev-btn chev-kucuk chev-duzenle">✎</span>
             </div>
           </div>
-          <div style="font-size:12px;color:var(--text3);">${formatDate(od.tarih)}${od.aylar&&od.aylar.length?' · '+od.aylar.map(a=>ogDonemNo(a,od.ogrenciId,od.sinifId)).join(', '):''}</div>
+          <div style="font-size:12px;color:var(--text3);">${formatDate(od.tarih)}${od.aylar&&od.aylar.length?' · '+[...new Set(od.aylar.map(a=>ogDonemNo(a,od.ogrenciId,od.sinifId)))].join(', '):''}</div>
           ${od.not?`<div style="font-size:11px;color:var(--text3);margin-top:3px;">${od.not}</div>`:''}
         </div>`;
       }).join('');
@@ -16129,7 +16139,7 @@ async function renderPortalOdemeler(el,og){
           <span style="font-family:Fraunces,serif;font-size:19px;font-weight:600;color:var(--green);">${(od.tutar||0).toLocaleString(LC())} ₺</span>
           <span class="badge badge-amber" style="font-size:11px;">${od.yontem||'—'}</span>
         </div>
-        <div style="font-size:12px;color:var(--text3);">${formatDate(od.tarih)}${od.aylar&&od.aylar.length?' · '+od.aylar.map(a=>ogDonemNo(a,od.ogrenciId,od.sinifId)).join(', '):''}</div>
+        <div style="font-size:12px;color:var(--text3);">${formatDate(od.tarih)}${od.aylar&&od.aylar.length?' · '+[...new Set(od.aylar.map(a=>ogDonemNo(a,od.ogrenciId,od.sinifId)))].join(', '):''}</div>
         ${si?`<div style="font-size:11px;color:var(--purple);margin-top:4px;">${si.ad}</div>`:''}
         ${od.not?`<div style="font-size:12px;color:var(--text2);margin-top:4px;border-top:1px solid var(--border);padding-top:6px;">${od.not}</div>`:''}
       </div>`;
@@ -17099,7 +17109,7 @@ function openCakisanOdemelerModal(){
           <span style="font-weight:600;">${si?si.ad:'?'}</span>
           <span style="color:var(--green);font-weight:600;">${(od.tutar||0).toLocaleString(LC())} ₺</span>
         </div>
-        <div style="font-size:12px;color:var(--text2);">${(od.aylar||[]).map(a=>ogDonemNo(a,od.ogrenciId,od.sinifId)).join(', ')}</div>
+        <div style="font-size:12px;color:var(--text2);">${[...new Set((od.aylar||[]).map(a=>ogDonemNo(a,od.ogrenciId,od.sinifId)))].join(', ')}</div>
         <div style="font-size:11.5px;color:var(--text3);margin-top:2px;">${formatDate(od.tarih)} · ${od.yontem||'—'}</div>
         <button class="btn btn-sm" style="width:100%;margin-top:8px;background:#ef444422;color:var(--red);border:1px solid #ef444440;" onclick="cakisanOdemeSil('${od.id}',${idx})">Bu Ödemeyi Sil</button>
       </div>`;
@@ -17173,7 +17183,7 @@ function sonOdemelerFiltre(tip){
       const ayniGun=od._saatli&&new Date(od._ts).toDateString()===gun.toDateString();
       tarihFmt=ayniGun?new Date(od._ts).toLocaleDateString(LC(),{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):gun.toLocaleDateString(LC(),{day:'numeric',month:'long'});
     }else tarihFmt=new Date(od._ts).toLocaleDateString(LC(),{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
-    const ayFmt=(od.aylar||[]).map(a=>ogDonemNo(a,od.ogrenciId,od.sinifId)).join(', ');
+    const ayFmt=[...new Set((od.aylar||[]).map(a=>ogDonemNo(a,od.ogrenciId,od.sinifId)))].join(', ');
     const siIdx=si?S.siniflar.indexOf(si):-1;
     const kRenk=siIdx>=0?RENK_BAR[siIdx%RENK_BAR.length]:'var(--purple)'; // sınıf rengi; sınıfsız (özel ders vb.) mor
     const odTikla=od._ozel?`openOzelOdemeModal('${od._paket.id}')`:`openOdemeModal('${od.ogrenciId}','${od.sinifId}','${od.id}')`;
