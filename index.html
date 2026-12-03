@@ -9775,10 +9775,9 @@ function veriKontrolHesapla(){
   });
   // Bir ödemenin ilk dersi, önceki ödemenin son dersiyle AYNI güne düşüyorsa o gün iki kez sayılır (1 ders eksik). Yalnızca gösterir.
   S.siniflar.forEach(si=>{
-    if((si.durum||'aktif')==='pasif')return;
     (si.kayitlar||[]).filter((k,i,a)=>a.findIndex(x=>x.ogrenciId===k.ogrenciId)===i).forEach(k=>{
       if(k.tip!=='paket')return;
-      const o=S.ogrenciler.find(x=>x.id===k.ogrenciId);if(!o||(o.durum||'aktif')!=='aktif')return;
+      const o=S.ogrenciler.find(x=>x.id===k.ogrenciId);if(!o)return;
       let dg;try{dg=hesaplaOdemeDersTarihleri(k.ogrenciId,si.id,false);}catch(_){return;}
       if(!dg||dg.length<2)return;
       const cak=[];
@@ -9786,7 +9785,7 @@ function veriKontrolHesapla(){
         const a=dg[i-1].tarihler,b=dg[i].tarihler;
         if(a&&a.length&&b&&b.length&&a[a.length-1]===b[0])cak.push(formatDate(b[0])+(dg[i].od&&dg[i].od.tarih?' (ödeme '+formatDate(dg[i].od.tarih)+')':''));
       }
-      if(cak.length)r.cakisma.push({ad:ogAd(k.ogrenciId),sinif:si.ad,not:'çakışan gün: '+cak.join(', ')});
+      if(cak.length)r.cakisma.push({ad:ogAd(k.ogrenciId),sinif:si.ad+((si.durum||'aktif')==='pasif'?' (kapalı sınıf)':''),not:'çakışan gün: '+cak.join(', ')+((o.durum||'aktif')!=='aktif'?' · pasif öğrenci':'')});
     });
   });
   // aynı ad-soyadlı birden fazla öğrenci kaydı
@@ -9839,7 +9838,7 @@ function veriKontrolAc(){
     ['tekrarKayit','Sınıfta tekrarlı öğrenci kaydı','Aynı öğrenci aynı sınıfta birden fazla kez kayıtlı (liste ve sayılarda tek sayılıyor).','var(--accent)'],
     ['tekrarDonem','Aynı dönem birden fazla ödemede','Aynı dönem iki ödemede yazılı (hesapta tekrar ders yazılmıyor; kaydı Ödemeler\'den düzeltebilirsin).','var(--amber)'],
     ['hakSifir','Ödemesi var ama hakkı 0 görünen paket','Ödeme kaydı var, kalan ders 0 çıkıyor; yanındaki not nedenini söyler (tarih/dönem eksik ya da paket bitmiş).','var(--accent)'],
-    ['cakisma','Ödeme, önceki paketin son ders gününe denk geliyor','Yeni paketin ilk dersi öncekinin son dersiyle aynı güne düşüyor, o gün iki kez sayılıyor (1 ders eksik görünür). Henüz düzeltilmedi; bu sayı düzeltmeden etkilenecek kayıtları gösterir.','var(--amber)'],
+    ['cakisma','Ödeme, önceki paketin son ders gününe denk geliyor','Yeni paketin ilk dersi öncekinin son dersiyle aynı güne düşüyor, o gün iki kez sayılıyor (1 ders eksik görünür). Henüz düzeltilmedi; pasif öğrenciler ve kapalı sınıflar da dahil, düzeltmeden etkilenecek tüm kayıtları gösterir.','var(--amber)'],
     ['ayniAd','Aynı ad-soyadda birden fazla öğrenci','Aynı kişi iki kez açılmış olabilir.','var(--purple)'],
     ['kayitsizOdeme','Sınıfta kaydı olmayan ödeme','Öğrenci o sınıftan çıkarılmış ama ödemesi duruyor.','var(--cyan)'],
     ['odemesizKayit','Ödemesi olmayan paket kaydı','Paketli kayıt var ama hiç ödeme girilmemiş.','var(--cyan)'],
