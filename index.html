@@ -9865,7 +9865,7 @@ function ogbSigdir(ov){
 // ── VERİ KONTROLÜ: şüpheli/tekrarlı kayıtları listeler (hiçbir şeyi değiştirmez) ──
 function veriKontrolHesapla(){
   const ogAd=id=>{const o=S.ogrenciler.find(x=>x.id===id);return o?((o.ad||'')+' '+(o.soyad||'')).trim():'(silinmiş öğrenci)';};
-  const r={manuelHak:[],ozelDusmeyen:[],ozelDusumEksik:[],tekrarKayit:[],tekrarDonem:[],hakSifir:[],cakisma:[],kayitsizOdeme:[],odemesizKayit:[],ilkOdemeGun:[],ayniAd:[],yetim:[]};
+  const r={manuelHak:[],ozelDusmeyen:[],ozelDusumEksik:[],tekrarKayit:[],tekrarDonem:[],hakSifir:[],cakisma:[],kayitsizOdeme:[],odemesizKayit:[],ilkOdemeGun:[],tasinmisDonuk:[],ayniAd:[],yetim:[]};
   const simdiMs=Date.now();
   // Grup dersi manuel (+) haklar: her kayıt için manuel hakkın durumu
   S.siniflar.forEach(si=>{
@@ -9939,6 +9939,22 @@ function veriKontrolHesapla(){
       const d=new Date(ods[0].tarih+'T00:00:00');if(isNaN(d.getTime())||d.getDay()===gn)return;
       const gunAd=dt=>dt.toLocaleDateString('tr-TR',{weekday:'long'});
       r.ilkOdemeGun.push({ad:((o.ad||'')+' '+(o.soyad||'')).trim(),sinif:si.ad,not:'ilk ödeme '+formatDateTamYil(ods[0].tarih)+' '+gunAd(d)+' · sınıf günü '+(si.gun||'?')});
+    });
+  });
+  // Dondurulmuş görünen ama bu sınıfta 'dondur' olayı olmayan kayıtlar (dondurulmuşken taşınanlar):
+  // dondurma işlemediği için ders hakkı yanıyor olabilir. Bilgi amaçlı, veriye dokunulmaz.
+  S.siniflar.forEach(si=>{
+    if((si.durum||'aktif')==='pasif')return;
+    (si.kayitlar||[]).forEach(k=>{
+      if(!k.donduruldu)return;
+      const o=S.ogrenciler.find(x=>x.id===k.ogrenciId);if(!o||(o.durum||'aktif')!=='aktif')return;
+      const olaylar=S.ogrenciGecmisi.filter(g=>g.ogrenciId===k.ogrenciId&&g.sinifId===si.id);
+      if(olaylar.some(g=>g.olay==='dondur'))return;
+      const gir=olaylar.filter(g=>g.olay==='giris'&&g.tarih).sort((x,y)=>y.tarih.localeCompare(x.tarih))[0];
+      let simdi=null,tasimada=null;
+      try{const h=hesaplaKayit(k.ogrenciId,si.id);simdi=h?h.hak:null;}catch(e){}
+      if(gir){const asil=window.simdikiZaman;try{window.simdikiZaman=()=>new Date(gir.tarih+'T12:00:00');const h=hesaplaKayit(k.ogrenciId,si.id);tasimada=h?h.hak:null;}catch(e){}finally{window.simdikiZaman=asil;}}
+      r.tasinmisDonuk.push({ad:((o.ad||'')+' '+(o.soyad||'')).trim(),sinif:si.ad,not:(gir?'taşındı '+formatDateTamYil(gir.tarih)+' · taşındığında yaklaşık '+(tasimada==null?'?':tasimada)+' ders':'sınıfa giriş kaydı yok')+' · şimdi '+(simdi==null?'?':simdi)+' ders'});
     });
   });
   // aynı öğrenci+sınıf için aynı dönem anahtarı birden fazla ödemede (ya da aynı ödemede iki kez)
@@ -10143,6 +10159,7 @@ function veriKontrolAc(){
     ['hakSifir','Ödemesi var ama hakkı 0 görünen paket','Ödeme kaydı var ama tarih ya da dönem eksik olduğu için ders sayılmıyor. Paketi normal biten öğrenciler burada gösterilmez.','var(--accent)'],
     ['cakisma','Ödeme, önceki paketin son ders gününe denk geliyor','Yeni paketin ilk dersi öncekinin son dersiyle aynı güne düşüyor, o gün iki kez sayılıyor (1 ders eksik görünür). Henüz düzeltilmedi; pasif öğrenciler ve kapalı sınıflar da dahil, düzeltmeden etkilenecek tüm kayıtları gösterir.','var(--amber)'],
     ['ilkOdemeGun','İlk ödemesi sınıf gününden farklı güne girilmiş','İlk paket ödemesinin haftanın günü sınıfın ders gününden farklı. Öğrenci ilk derse ödemeden önce girdiyse o ders pakete sayılmamış olabilir (bilgi amaçlı, kayıtlara dokunulmaz).','var(--amber)'],
+    ['tasinmisDonuk','Dondurulmuş görünen ama dondurma işlemeyen kayıt','Kayıt "donduruldu" işaretli ama bu sınıfta dondurma olayı yok (dondurulmuşken başka sınıfa taşınmış). Dondurma işlemediği için dersler sayılmaya devam ediyor olabilir. Bilgi amaçlı, kayıtlara dokunulmaz.','var(--cyan)'],
     ['ayniAd','Aynı ad-soyadda birden fazla öğrenci','Aynı kişi iki kez açılmış olabilir.','var(--purple)'],
     ['kayitsizOdeme','Sınıfta kaydı olmayan ödeme','Öğrenci o sınıftan çıkarılmış ama ödemesi duruyor.','var(--cyan)'],
     ['odemesizKayit','Ödemesi olmayan paket kaydı','Paketli kayıt var ama hiç ödeme girilmemiş.','var(--cyan)'],
@@ -16851,6 +16868,12 @@ async function ogrenciSinifTasiOrtak(ogId,eskiSiId,yeniSiId,eskiKayitId,ek){
   await db.collection('siniflar').doc(yeniSiId).update({kayitlar:hedefYeni});
   await ogrenciOlayEkle(ogId,eskiSiId,eski.ad,'cikis',null,null,ek);
   await ogrenciOlayEkle(ogId,yeniSiId,yeni.ad,'giris',null,null,ek);
+  // Dondurulmuş öğrenci taşınıyorsa dondurma yeni sınıfta da sürsün: dondurma tarihçesi
+  // sınıfa bağlı tutulduğundan yeni sınıfa taşıma gününden geçerli bir 'dondur' olayı yazılır
+  // (yoksa kayıt "donduruldu" görünür ama dersler saymaya devam eder).
+  if(eskiKayit.donduruldu&&!hedefKayitlar.some(k=>k.ogrenciId===eskiKayit.ogrenciId)){
+    await ogrenciOlayEkle(ogId,yeniSiId,yeni.ad,'dondur',null,null,ek);
+  }
   const bolSonuc=await ogrenciSinifDegistirOdemeleriBol(ogId,eskiSiId,yeniSiId,bugunTarih());
   const iE=S.siniflar.findIndex(x=>x.id===eskiSiId);
   if(iE>=0)S.siniflar[iE]={...S.siniflar[iE],kayitlar:eskiKalan};
