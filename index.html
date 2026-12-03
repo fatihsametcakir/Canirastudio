@@ -9882,25 +9882,55 @@ function hakSnapHesapla(){
   });
   return o;
 }
-function hakSnapKaydet(){
+async function hakSnapFsYaz(veri){
+  await db.collection('ayarlar').doc('hakSnapshot').set({zaman:veri.zaman,veri:JSON.stringify(veri.satirlar)});
+}
+async function hakSnapYukle(){ // veritabanındaki kaydı (varsa) bu cihazın önbelleğine alır; döner: kayıt ya da null
+  try{
+    const d=await db.collection('ayarlar').doc('hakSnapshot').get();
+    if(d&&d.exists){const x=d.data();const veri={zaman:x.zaman,satirlar:JSON.parse(x.veri||'{}')};try{localStorage.setItem(HAK_SNAP_KEY,JSON.stringify(veri));}catch(_){}return veri;}
+  }catch(e){}
+  return null;
+}
+async function hakSnapKaydet(){
   try{
     const veri={zaman:simdikiZaman().getTime(),satirlar:hakSnapHesapla()};
-    localStorage.setItem(HAK_SNAP_KEY,JSON.stringify(veri));
+    try{localStorage.setItem(HAK_SNAP_KEY,JSON.stringify(veri));}catch(_){}
+    await hakSnapFsYaz(veri);
     showToast('Ders hakları kaydedildi ('+Object.keys(veri.satirlar).length+' kayıt) ✓','success');
     veriKontrolAc();
   }catch(e){showToast('Kaydedilemedi: '+e.message,'error');}
 }
+// Otomatik taban görüntüsü: veritabanında hiç kayıt yoksa, veriler yüklendikten sonra işletme sahibinin cihazı BİR KEZ oluşturur.
+let _hakSnapOto=false;
+setInterval(async()=>{
+  if(_hakSnapOto)return;
+  try{
+    if(typeof YETKI_SAHIP_MI==='undefined'||!YETKI_SAHIP_MI||typeof S==='undefined')return;
+    if(!(S.ogrenciler.length&&S.siniflar.length&&S.odemeler.length&&S.ogrenciGecmisi.length))return; // veriler tam yüklenmeden alma
+    if(Date.now()-(window._hakSnapIlkGorulme=window._hakSnapIlkGorulme||Date.now())<20000)return; // yüklemenin oturması için 20 sn bekle
+    _hakSnapOto=true;
+    const var_=await hakSnapYukle();
+    if(var_)return;
+    const veri={zaman:simdikiZaman().getTime(),satirlar:hakSnapHesapla()};
+    await hakSnapFsYaz(veri);try{localStorage.setItem(HAK_SNAP_KEY,JSON.stringify(veri));}catch(_){}
+  }catch(e){_hakSnapOto=false;}
+},5000);
 function hakSnapOku(){try{return JSON.parse(localStorage.getItem(HAK_SNAP_KEY)||'null');}catch(e){return null;}}
 function hakSnapIndir(){
   const v=hakSnapOku();if(!v){showToast('Kayıtlı bir görüntü yok','error');return;}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(v,null,1)],{type:'application/json'}));
   a.download='ders-haklari-'+new Date(v.zaman).toISOString().slice(0,16).replace(/[T:]/g,'-')+'.json';document.body.appendChild(a);a.click();document.body.removeChild(a);
 }
-function hakSnapKarsilastir(sadeceFark){
-  const eski=hakSnapOku();
-  if(!eski){showToast('Önce "Kaydet"e bas','error');return;}
+function hakSnapFarklar(eski){
   const asil=window.simdikiZaman;let yeni;
   try{window.simdikiZaman=()=>new Date(eski.zaman);yeni=hakSnapHesapla();}finally{window.simdikiZaman=asil;}
+  return yeni;
+}
+function hakSnapKarsilastir(sadeceFark){
+  const eski=hakSnapOku();
+  if(!eski){showToast('Henüz kayıtlı görüntü yok','error');return;}
+  const yeni=hakSnapFarklar(eski);
   const anahtarlar=[...new Set([...Object.keys(eski.satirlar),...Object.keys(yeni)])];
   const gosterHak=x=>x?(x.hak<=0&&x.borc>0?'−'+x.borc:String(x.hak)):'yok';
   const satirlar=anahtarlar.map(a=>{
@@ -9961,9 +9991,18 @@ function veriKontrolAc(){
       +'</div>';
   }).join('');
   const _sn=hakSnapOku();
+  let _hakOzet='';
+  if(_sn){
+    try{
+      const yn=hakSnapFarklar(_sn);const ks=[...new Set([...Object.keys(_sn.satirlar),...Object.keys(yn)])];
+      const f=ks.filter(a=>{const e=_sn.satirlar[a],y=yn[a];return !e||!y||e.hak!==y.hak||(e.bitis||'')!==(y.bitis||'');}).length;
+      _hakOzet=f?'<b style="color:#ff6b6b;">'+f+' kayıtta fark var</b> — Karşılaştır\'a bas':'<b style="color:var(--green);">Fark yok ✓</b> (kayıt anındaki tarihe göre)';
+    }catch(e){_hakOzet='';}
+  }else _hakOzet='<span style="color:var(--text3);">Kayıt henüz alınmadı; uygulama açıkken otomatik alınır.</span>';
   const hakKart='<div style="margin-bottom:10px;border:1.5px solid #d9ac5266;border-left:4px solid var(--green);border-radius:var(--radius-sm);background:var(--surface2);padding:8px 10px;">'
     +'<div style="font-size:13px;font-weight:600;color:var(--text);">Ders hakları karşılaştırma</div>'
-    +'<div style="font-size:11.5px;color:var(--text3);margin:2px 0 6px;">'+(_sn?'Kayıtlı görüntü: '+new Date(_sn.zaman).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' · '+Object.keys(_sn.satirlar).length+' kayıt (bu cihazda)':'Henüz kayıt yok. Bir değişiklikten önce kaydet, sonra karşılaştır.')+'</div>'
+    +'<div style="font-size:12px;margin:2px 0 4px;">'+_hakOzet+'</div>'
+    +'<div style="font-size:11.5px;color:var(--text3);margin:2px 0 6px;">'+(_sn?'Kayıtlı görüntü: '+new Date(_sn.zaman).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' · '+Object.keys(_sn.satirlar).length+' kayıt':'Henüz kayıt yok. Bir değişiklikten önce kaydet, sonra karşılaştır.')+'</div>'
     +'<div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="btn btn-sm" onclick="hakSnapKaydet()">📸 Kaydet</button>'+(_sn?'<button class="btn btn-sm" onclick="hakSnapKarsilastir(true)">🔍 Karşılaştır</button><button class="btn btn-sm" onclick="hakSnapIndir()">⬇ İndir</button>':'')+'</div></div>';
   const ov=document.createElement('div');ov.id='veri-kontrol';
   ov.style.cssText='position:fixed;inset:0;z-index:9000;background:rgba(8,8,14,.72);display:flex;align-items:flex-start;justify-content:center;padding:16px 14px;';
