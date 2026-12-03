@@ -11292,7 +11292,7 @@ function renderOgDetay(){
         const ogAktif=(og.durum||'aktif')==='aktif';
         const tasiSecenek=diger.map(x=>`<option value="${x.id}">${x.ad}</option>`).join('');
         const tasiBlok=!ogAktif
-          ?`<div class="ki-uyari" style="margin:8px 0 0;">⚠ Öğrenci pasif. Sınıf taşımak için önce öğrenciyi aktif edin, sonra taşıyın.</div>`
+          ?`<div class="ki-uyari" style="margin:8px 0 6px;">⚠ Öğrenci pasif. Sınıf taşımak için önce öğrenciyi aktif edin, sonra taşıyın.</div><button class="btn btn-green" style="width:100%;" onclick="toggleOgrenciDurum('${og.id}')">✓ Öğrenciyi Aktife Al</button>`
           :(diger.length?`<div class="field" style="margin:8px 0 6px;"><label>Taşınacak Sınıf</label><select id="ogt-sel-${si.id}" onchange="document.getElementById('ogt-btn-${si.id}').disabled=!this.value"><option value="" selected>Sınıf seçin…</option>${tasiSecenek}</select></div><button class="btn btn-purple" id="ogt-btn-${si.id}" disabled style="width:100%;" onclick="ogDetaySinifTasi('${si.id}')">Bu Sınıfa Taşı →</button>`:'');
         return `<div class="og-sinif-kart" style="padding:10px 12px;background:var(--surface2);border-radius:var(--radius-sm);margin-bottom:6px;border:1px solid var(--border2);">
           <div style="min-width:0;">
