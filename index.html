@@ -16497,7 +16497,7 @@ function bildirimYeniSayi(tab){try{const g=bildirimGoruldu(tab);return bildirimO
 function bildirimHareketHtml(tab){
   const g0=bildirimGoruldu(tab),liste=bildirimOlaylari(tab);
   if(!liste.length)return '<div class="empty" style="padding:24px 0;"><div class="empty-text">'+t('bld_yok')+'</div></div>';
-  const bilgi={odeme_eklendi:['💳',t('olay_odeme_eklendi'),'var(--green)'],ozel_odeme_eklendi:['💳',t('olay_ozel_odeme_eklendi'),'var(--green)'],ogrenci_eklendi:['🥳',t('olay_ogrenci_eklendi'),'var(--green)'],pasif:['✕',t('olay_genel_pasif'),'var(--accent)'],dondur:['🥶',t('olay_dondur'),'var(--amber)']};
+  const bilgi={odeme_eklendi:['💳',t('olay_odeme_eklendi'),'var(--green)'],ozel_odeme_eklendi:['💳',t('olay_ozel_odeme_eklendi'),'var(--green)'],ogrenci_eklendi:['🥳',t('olay_ogrenci_eklendi'),'var(--green)'],pasif:['⏸',t('olay_genel_pasif'),'var(--accent)'],dondur:['🥶',t('olay_dondur'),'var(--amber)']};
   return liste.map(g=>{
     const og=S.ogrenciler.find(o=>o.id===g.ogrenciId),ad=og?(og.ad+' '+(og.soyad||'')).trim():'—';
     const b=bilgi[g.olay]||['•',g.olay,'var(--text3)'],yeni=(g.olusturma||0)>g0;
@@ -16561,7 +16561,7 @@ function bildirimOgrenciAc(gid){
   const ad=(og.ad+' '+(og.soyad||'')).trim();
   const zaman=g.olusturma?new Date(g.olusturma).toLocaleString(LC(),{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}):'';
   const kim=g.kullanici?String(g.kullanici).split('@')[0]:'';
-  const olay={ogrenci_eklendi:['🥳','Yeni öğrenci eklendi','var(--green)'],pasif:['✕','Pasife alındı','var(--accent)'],dondur:['🥶','Kayıt donduruldu','var(--cyan)']}[g.olay]||['•',g.olay,'var(--text3)'];
+  const olay={ogrenci_eklendi:['🥳','Yeni öğrenci eklendi','var(--green)'],pasif:['⏸','Pasife alındı','var(--accent)'],dondur:['🥶','Kayıt donduruldu','var(--cyan)']}[g.olay]||['•',g.olay,'var(--text3)'];
   const rozet=pasif?'<span class="badge badge-red">Pasif</span>':'<span class="badge badge-green">Aktif</span>';
   let sinifHtml;
   if(!siniflar.length)sinifHtml='<div class="bd-bos">Henüz bir sınıfa eklenmemiş</div>';
