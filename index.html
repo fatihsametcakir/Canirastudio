@@ -9764,7 +9764,8 @@ function veriKontrolHesapla(){
       let neden;
       if(tarihsiz)neden=tarihsiz+' ödemede tarih yok';
       else if(donemsiz)neden=donemsiz+' ödemede dönem seçilmemiş (ders sayılmaz)';
-      else neden='ödenen dersler bitmiş'+(son?' (son ödeme '+formatDate(son)+(h.bitisTarih?', bitiş '+formatDate(h.bitisTarih):'')+')':'')+' — yeni ödeme bekleniyor olabilir';
+      else return; // paket normal şekilde bitmiş: hata değil, bekleyen ödemelerde zaten görünür
+      /* eski: */ if(0)neden='ödenen dersler bitmiş'+(son?' (son ödeme '+formatDate(son)+(h.bitisTarih?', bitiş '+formatDate(h.bitisTarih):'')+')':'')+' — yeni ödeme bekleniyor olabilir';
       r.hakSifir.push({ad:ogAd(k.ogrenciId),sinif:si.ad,not:ods.length+' ödeme var, hak 0: '+neden});
     });
   });
@@ -9832,7 +9833,7 @@ function veriKontrolAc(){
     ['ozelDusumEksik','Özel ders: düşüldü ama paket eksik işlenmiş','Ders "düşüldü" görünüyor ama paketten eksik/hiç saat düşülmemiş.','var(--amber)'],
     ['tekrarKayit','Sınıfta tekrarlı öğrenci kaydı','Aynı öğrenci aynı sınıfta birden fazla kez kayıtlı (liste ve sayılarda tek sayılıyor).','var(--accent)'],
     ['tekrarDonem','Aynı dönem birden fazla ödemede','Aynı dönem iki ödemede yazılı (hesapta tekrar ders yazılmıyor; kaydı Ödemeler\'den düzeltebilirsin).','var(--amber)'],
-    ['hakSifir','Ödemesi var ama hakkı 0 görünen paket','Ödeme kaydı var, kalan ders 0 çıkıyor; yanındaki not nedenini söyler (tarih/dönem eksik ya da paket bitmiş).','var(--accent)'],
+    ['hakSifir','Ödemesi var ama hakkı 0 görünen paket','Ödeme kaydı var ama tarih ya da dönem eksik olduğu için ders sayılmıyor. Paketi normal biten öğrenciler burada gösterilmez.','var(--accent)'],
     ['cakisma','Ödeme, önceki paketin son ders gününe denk geliyor','Yeni paketin ilk dersi öncekinin son dersiyle aynı güne düşüyor, o gün iki kez sayılıyor (1 ders eksik görünür). Henüz düzeltilmedi; pasif öğrenciler ve kapalı sınıflar da dahil, düzeltmeden etkilenecek tüm kayıtları gösterir.','var(--amber)'],
     ['ayniAd','Aynı ad-soyadda birden fazla öğrenci','Aynı kişi iki kez açılmış olabilir.','var(--purple)'],
     ['kayitsizOdeme','Sınıfta kaydı olmayan ödeme','Öğrenci o sınıftan çıkarılmış ama ödemesi duruyor.','var(--cyan)'],
