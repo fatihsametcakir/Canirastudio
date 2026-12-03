@@ -1729,6 +1729,13 @@ select#sube-sel,select#std-sube-sel{border-radius:99px!important;padding:11px 30
 :root[data-acik="1"] #m-ogrenci #seg-k.seg-btn.active{background:#db277720!important;border-color:#db2777!important;color:#be185d!important;box-shadow:0 3px 10px -3px #db277760!important;}
 :root[data-acik="1"] #m-ogrenci #seg-e.seg-btn.active{background:#2563eb20!important;border-color:#2563eb!important;color:#1d4ed8!important;box-shadow:0 3px 10px -3px #2563eb60!important;}
 /* Son Ödemeler: başlık ile butonlar altın çizgiyle ayrılır */
+#m-og-detay :is(.og-ust-kart,.odeme-gecmis-item,.og-sinif-kart,.og-cerceve){border:1.5px solid #d9ac5266!important;}
+#m-og-detay :is(.btn,.detay-tab,.chev-btn){border:1.5px solid #d9ac52a6!important;}
+#m-og-detay .detay-tab.active{border-color:#ff6b6bb0!important;}
+#m-og-detay .btn[disabled]{border-color:#d9ac5255!important;}
+:root[data-acik="1"] #m-og-detay :is(.og-ust-kart,.odeme-gecmis-item,.og-sinif-kart,.og-cerceve){border-color:#9a6f1c80!important;}
+:root[data-acik="1"] #m-og-detay :is(.btn,.detay-tab,.chev-btn){border-color:#9a6f1ca0!important;}
+:root[data-acik="1"] #m-og-detay .detay-tab.active{border-color:#c0181890!important;}
 #m-og-detay .og-sb-baslik{font-size:13px;font-weight:700;color:#d9ac52;letter-spacing:.2px;}
 :root[data-acik="1"] #m-og-detay .og-sb-baslik{color:#8a5f10;}
 #m-kayit-islem .ki-baslik,#m-kayit-islem .field label,#m-og-detay .og-sinif-kart .field label{font-size:13px;font-weight:700;color:#d9ac52;letter-spacing:.2px;text-transform:none;margin-bottom:6px;}
@@ -11240,7 +11247,7 @@ function renderOgDetay(){
   const toplamOdeme=S.odemeler.filter(o=>o.ogrenciId===og.id).reduce((s,o)=>s+(o.tutar||0)-((o.iade&&o.iade.tutar)||0),0);
 
   let html=`
-    <div style="background:var(--surface2);border-radius:var(--radius-sm);padding:12px;margin-bottom:14px;">
+    <div class="og-ust-kart" style="background:var(--surface2);border-radius:var(--radius-sm);padding:12px;margin-bottom:14px;">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
         <div style="flex:1;min-width:0;">
           <div style="font-size:15px;font-weight:600;">${og.ad} ${og.soyad||''}</div>
@@ -11345,7 +11352,7 @@ function renderOgDetay(){
           }
         }
         const gelenSayisi=tarihler.filter(x=>x.geldi).length;
-        html+=`<div style="margin-bottom:16px;">
+        html+=`<div class="og-cerceve" style="margin-bottom:8px;padding:10px;">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
             <div style="font-size:13px;font-weight:600;">${si.ad}</div>
             <span style="font-size:11px;color:var(--text3);">${gelenSayisi}/${tarihler.length} ${t('katildi_kucuk')}</span>
@@ -11370,7 +11377,7 @@ function renderOgDetay(){
         ${t('qr_kod_ozel_3')}
       </div>
       <div id="og-qr-wrap" style="background:#fff;border-radius:12px;padding:12px;display:inline-block;margin-bottom:14px;"></div>
-      <div style="font-size:11px;color:var(--text3);word-break:break-all;background:var(--surface2);border-radius:8px;padding:8px 10px;">${qrUrl}</div>
+      <div class="og-cerceve" style="font-size:11px;color:var(--text3);word-break:break-all;background:var(--surface2);border-radius:8px;padding:8px 10px;">${qrUrl}</div>
     </div>
     <div style="height:1px;background:var(--border);margin:16px 0;"></div>
     <div style="margin-bottom:6px;">
