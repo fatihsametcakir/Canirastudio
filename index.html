@@ -1511,7 +1511,6 @@ button[onclick^="iosInstallBanneriKapat"]{border:1.5px solid rgba(13,13,20,.55)!
 
 /* Sınıflar kartı: ok kartın sağında dikey ortalı */
 .sinif-karti{position:relative;}
-#sinif-list .sinif-karti{margin-left:10px;margin-right:10px;} /* kartlar her iki yandan 10'ar px daraltıldı; yazı boyutları aynı */
 .sinif-karti>.sinif-karti-ust{padding-right:54px!important;}
 .sinif-karti .chev-btn{position:absolute;right:12px;top:50%;translate:0 -50%;margin:0;}
 
@@ -10675,7 +10674,7 @@ function renderSiniflar(){
     const kartRenk=pasif?'var(--border2)':RENK_BAR[origIdx%RENK_BAR.length];
     return `<div class="sinif-karti" onclick="openSinifDetay('${si.id}')" style="${pasif?'opacity:.55;':''}--card-color:${kartRenk};">
       <div class="sinif-karti-renk-bar" style="background:${kartRenk};${pasif?'':`box-shadow:0 0 8px ${kartRenk};`}"></div>
-      <div class="sinif-karti-ust" style="padding:10px 12px;">
+      <div class="sinif-karti-ust" style="padding:5px 12px;">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <div style="min-width:0;flex:1;">
             <div style="font-family:Fraunces,serif;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${si.ad}${pasif?' <span style="font-size:11px;font-family:DM Sans,sans-serif;color:var(--text3);font-weight:400;">('+t('kapali_kisa')+')</span>':''}</div>
