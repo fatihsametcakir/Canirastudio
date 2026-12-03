@@ -9050,7 +9050,7 @@ async function ooYaz(p,liste){
   setSyncing(true);
   try{
     await ooYazCekirdek(p,liste);
-    ooCiz();renderOzel();
+    ooCiz();renderAll();
   }catch(e){alert('Hata: '+e.message);}
   setSyncing(false);
 }
