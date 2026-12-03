@@ -1728,12 +1728,12 @@ select#sube-sel,select#std-sube-sel{border-radius:99px!important;padding:11px 30
 :root[data-acik="1"] #m-ogrenci #seg-k.seg-btn.active{background:#db277720!important;border-color:#db2777!important;color:#be185d!important;box-shadow:0 3px 10px -3px #db277760!important;}
 :root[data-acik="1"] #m-ogrenci #seg-e.seg-btn.active{background:#2563eb20!important;border-color:#2563eb!important;color:#1d4ed8!important;box-shadow:0 3px 10px -3px #2563eb60!important;}
 /* Son Ödemeler: başlık ile butonlar altın çizgiyle ayrılır */
-#m-kayit-islem .ki-baslik,#m-kayit-islem .field label{font-size:13px;font-weight:700;color:#d9ac52;letter-spacing:.2px;text-transform:none;margin-bottom:6px;}
-:root[data-acik="1"] #m-kayit-islem .ki-baslik,:root[data-acik="1"] #m-kayit-islem .field label{color:#8a5f10;}
-#m-kayit-islem .ki-uyari{font-size:12.5px;font-weight:700;color:#ff4d4d;background:#ff4d4d1a;border:1px solid #ff4d4d80;border-radius:8px;padding:6px 8px;margin-bottom:8px;line-height:1.35;}
-:root[data-acik="1"] #m-kayit-islem .ki-uyari{color:#c01818;background:#c0181814;border-color:#c0181880;}
-#m-son-odemeler .sheet-title,#m-kayit-islem .sheet-title{padding-bottom:10px!important;margin-bottom:10px!important;border-bottom:1.5px solid #d9ac52a6;}
-:root[data-acik="1"] #m-son-odemeler .sheet-title,:root[data-acik="1"] #m-kayit-islem .sheet-title{border-bottom-color:#9a6f1ca0;}
+#m-kayit-islem .ki-baslik,#m-kayit-islem .field label,#m-og-detay .og-sinif-kart .field label{font-size:13px;font-weight:700;color:#d9ac52;letter-spacing:.2px;text-transform:none;margin-bottom:6px;}
+:root[data-acik="1"] #m-kayit-islem .ki-baslik,:root[data-acik="1"] #m-kayit-islem .field label,:root[data-acik="1"] #m-og-detay .og-sinif-kart .field label{color:#8a5f10;}
+#m-kayit-islem .ki-uyari,#m-og-detay .ki-uyari{font-size:12.5px;font-weight:700;color:#ff4d4d;background:#ff4d4d1a;border:1px solid #ff4d4d80;border-radius:8px;padding:6px 8px;margin-bottom:8px;line-height:1.35;}
+:root[data-acik="1"] #m-kayit-islem .ki-uyari,:root[data-acik="1"] #m-og-detay .ki-uyari{color:#c01818;background:#c0181814;border-color:#c0181880;}
+#m-son-odemeler .sheet-title,#m-kayit-islem .sheet-title,#m-og-detay .sheet-title{padding-bottom:10px!important;margin-bottom:10px!important;border-bottom:1.5px solid #d9ac52a6;}
+:root[data-acik="1"] #m-son-odemeler .sheet-title,:root[data-acik="1"] #m-kayit-islem .sheet-title,:root[data-acik="1"] #m-og-detay .sheet-title{border-bottom-color:#9a6f1ca0;}
 /* Takvimdeki "+" (aynı saate ders ekle) butonu: belirgin ve kolay basılır */
 .ot-ekle-ipucu{opacity:1!important;color:#e8c36a!important;font-size:22px!important;font-weight:800!important;line-height:1;background:#d9ac5226;border:1.5px solid #d9ac52b0;border-radius:8px!important;margin-top:2px;margin-bottom:2px;height:calc(100% - 2px)!important;margin-top:1px;margin-bottom:1px;overflow:visible;}
 .ot-ekle-ipucu::after{content:'';position:absolute;inset:-6px -4px;} /* görünmez, büyütülmüş dokunma alanı */
@@ -11289,12 +11289,17 @@ function renderOgDetay(){
         const h=hesaplaKayit(og.id,si.id);
         const gh=h?h.hak:(k?.hak||0);
         const gb=h?h.bitisTarih:(k?.bitisTarih||'');
-        return `<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--surface2);border-radius:var(--radius-sm);margin-bottom:6px;border:1px solid var(--border2);">
-          <div style="flex:1;min-width:0;">
+        const ogAktif=(og.durum||'aktif')==='aktif';
+        const tasiSecenek=diger.map(x=>`<option value="${x.id}">${x.ad}</option>`).join('');
+        const tasiBlok=!ogAktif
+          ?`<div class="ki-uyari" style="margin:8px 0 0;">⚠ Öğrenci pasif. Sınıf taşımak için önce öğrenciyi aktif edin, sonra taşıyın.</div>`
+          :(diger.length?`<div class="field" style="margin:8px 0 6px;"><label>Taşınacak Sınıf</label><select id="ogt-sel-${si.id}" onchange="document.getElementById('ogt-btn-${si.id}').disabled=!this.value"><option value="" selected>Sınıf seçin…</option>${tasiSecenek}</select></div><button class="btn btn-purple" id="ogt-btn-${si.id}" disabled style="width:100%;" onclick="ogDetaySinifTasi('${si.id}')">Bu Sınıfa Taşı →</button>`:'');
+        return `<div class="og-sinif-kart" style="padding:10px 12px;background:var(--surface2);border-radius:var(--radius-sm);margin-bottom:6px;border:1px solid var(--border2);">
+          <div style="min-width:0;">
             <div style="font-size:14px;font-weight:600;">${si.ad}</div>
             <div style="font-size:12px;color:var(--text3);">${si.gun} · ${si.saat} · ${hakGoster(h,gh)} ${t('ders_kaldi')}${manuelHakEtiketi(h)} · ${t('bitis')}: ${formatDate(gb)}</div>
           </div>
-          <button onclick="ogDetaySinifSil('${si.id}','${k?.id||''}')" class="btn btn-danger btn-sm" style="flex-shrink:0;">${t('cikar')}</button>
+          ${tasiBlok}
         </div>`;
       }).join('');
     } else {
@@ -11616,7 +11621,7 @@ function yetkiJwtEposta(tk){try{const p=JSON.parse(atob(tk.split('.')[1].replace
 // ── Yetkisi olmayan düğmeleri PASİF göster (gizleme/engelleme tek noktada) ──
 // onclick içindeki işlev adına göre düğmenin yazma kategorisi bulunur; kullanıcıda yoksa düğme soluk görünür ve tıklanınca uyarı verir.
 const YETKI_ISLEM_HARITA={
-  ogrenci:['kayitBasvuruEkle','kayitBasvuruReddet','kayitBasvuruSil','kayitLinkOlustur','kayitLinkSil','openOgrenciModal','saveOgrenci','ogrenciPasifeAlTamam','kayitOgrenciPasife','toggleOgrenciDurum','toggleDondur','hakEkle','hakDuzeltOnay','saveSinifOgrenci','openSinifOgrenci','silKayit','tasiKayit','ogDetaySinifEkle','ogDetaySinifSil','oeYeniOgrenci','portalSifreDegistirModal','portalSifreKaydet','portalNotGonder','dersKaydiSil','oeOgrenciSec'],
+  ogrenci:['kayitBasvuruEkle','kayitBasvuruReddet','kayitBasvuruSil','kayitLinkOlustur','kayitLinkSil','openOgrenciModal','saveOgrenci','ogrenciPasifeAlTamam','kayitOgrenciPasife','toggleOgrenciDurum','toggleDondur','hakEkle','hakDuzeltOnay','ogDetaySinifTasi','saveSinifOgrenci','openSinifOgrenci','silKayit','tasiKayit','ogDetaySinifEkle','ogDetaySinifSil','oeYeniOgrenci','portalSifreDegistirModal','portalSifreKaydet','portalNotGonder','dersKaydiSil','oeOgrenciSec'],
   sinif:['openSinifModal','saveSinif','sinifBirlestir','openBirlestirModal','sinifDurumToggle','tatilEkle','tatilSil','dersIptalKaydet','dersIptalKaldir','sinifLegacyKiraTemizle','dersIptalAc'],
   odeme:['openOdemeModal','saveOdeme','silOdeme','cakisanOdemeSil','odemeOnarimUygula'],
   yoklama:['yoklamaAlKaydet','yoklamaOgrenciden'],
@@ -16659,6 +16664,14 @@ async function ogDetaySinifEkleYap(siId,tasinacakSiId){
     }
   }catch(e){alert('Hata: '+e.message);}
   setSyncing(false);
+}
+function ogDetaySinifTasi(siId){
+  const og=S.ogrenciler.find(o=>o.id===CUR_OG_DETAY);if(!og)return;
+  if((og.durum||'aktif')!=='aktif'){showToast('Önce öğrenciyi aktif edin','error');return;}
+  const hId=(document.getElementById('ogt-sel-'+siId)||{}).value;
+  if(!hId){showToast('Önce taşınacak sınıfı seçin','error');return;}
+  const si=S.siniflar.find(s=>s.id===siId);if(!si)return;
+  tasimaOnayAc({kaynak:'detay',ogId:og.id,hedefId:hId},[si],false);
 }
 async function ogDetaySinifSil(siId,kayitId){
   const si=S.siniflar.find(s=>s.id===siId);
