@@ -6910,6 +6910,23 @@ async function saveSinifOgrenci(){
 }
 
 // ── KAYIT İŞLEM ────────────────────────────────────────
+// Zincirde bir ödemenin paketinin NEREDEN başlayacağı. ESKİ ödemeler (zincirDevam bayrağı yok) birebir eski kuralla hesaplanır
+// (mevcut ders haklarına dokunulmaz). YENİ girilen ödemelerde (zincirDevam:true) paket, ödeme gecikse de önceki paketin
+// bittiği yerden devam eder; yalnızca öğrenci arada pasife alınmış/sınıftan çıkmışsa ya da 28 günden fazla gecikmişse ödeme gününden başlar.
+function zincirDonemBasi(od,zincirBitis,odemeIlkDers,ogId,siId,gecersizFn,dateStrFn){
+  const sonraki=()=>{const d=new Date(zincirBitis.getFullYear(),zincirBitis.getMonth(),zincirBitis.getDate());d.setDate(d.getDate()+7);while(gecersizFn(dateStrFn(d)))d.setDate(d.getDate()+7);return d;};
+  if(!(od&&od.zincirDevam)){
+    if(odemeIlkDers.getTime()===zincirBitis.getTime())return new Date(zincirBitis);
+    if(odemeIlkDers<zincirBitis)return sonraki();
+    return odemeIlkDers;
+  }
+  const sn=sonraki();
+  if(odemeIlkDers<=sn)return sn;
+  if(Math.round((odemeIlkDers-sn)/86400000)>28)return odemeIlkDers;
+  const bas=dateStrFn(zincirBitis),son=od.tarih||'';
+  const ara=(S.ogrenciGecmisi||[]).some(e=>e.ogrenciId===ogId&&e.tarih&&e.tarih>bas&&e.tarih<=son&&(e.olay==='pasif'||((e.olay==='cikis'||e.olay==='giris')&&e.sinifId===siId)));
+  return ara?odemeIlkDers:sn;
+}
 // Bir öğrencinin bir sınıftaki ödemelerinden, GÜNCEL TARİHİ GERÇEKTEN KAPSAYAN
 // (süresi henüz dolmamış) ödemeyi bulur. Süresi geçmiş ödemeler döndürülmez.
 function guncelDonemOdemesiBul(ogId,siId){
@@ -6941,16 +6958,7 @@ function guncelDonemOdemesiBul(ogId,siId){
     if(!zincirBitis){
       donemBas=ilkDersGunu(od.tarih);
     } else {
-      const odemeIlkDers=ilkDersGunu(od.tarih);
-      if(odemeIlkDers.getTime()===zincirBitis.getTime()){
-        donemBas=new Date(zincirBitis);
-      } else if(odemeIlkDers<zincirBitis){
-        donemBas=new Date(zincirBitis.getFullYear(),zincirBitis.getMonth(),zincirBitis.getDate());
-        donemBas.setDate(donemBas.getDate()+7);
-        while(tatilSet.has(dateStr(donemBas)))donemBas.setDate(donemBas.getDate()+7);
-      } else {
-        donemBas=odemeIlkDers;
-      }
+      donemBas=zincirDonemBasi(od,zincirBitis,ilkDersGunu(od.tarih),ogId,siId,x=>tatilSet.has(x),dateStr);
     }
     const donemBitis=nDersSonra(donemBas,dersSayisi);
     if(donemBas<=bugun&&bugun<=donemBitis)return od;
@@ -7076,16 +7084,7 @@ function hesaplaKayit(ogId,siId,manuelYok){
       donemBas=ilkDersGunu(od.tarih);
       ilkDonemBas=new Date(donemBas);
     } else {
-      const odemeIlkDers=ilkDersGunu(od.tarih);
-      if(odemeIlkDers.getTime()===zincirBitis.getTime()){
-        donemBas=new Date(zincirBitis);
-      } else if(odemeIlkDers<zincirBitis){
-        donemBas=new Date(zincirBitis.getFullYear(),zincirBitis.getMonth(),zincirBitis.getDate());
-        donemBas.setDate(donemBas.getDate()+7);
-        while(gecersiz(dateStr(donemBas)))donemBas.setDate(donemBas.getDate()+7);
-      } else {
-        donemBas=odemeIlkDers;
-      }
+      donemBas=zincirDonemBasi(od,zincirBitis,ilkDersGunu(od.tarih),ogId,siId,gecersiz,dateStr);
     }
     const donemBitis=nDersSonra(donemBas,dersSayisi);
     zincirBitis=donemBitis;
@@ -7113,10 +7112,22 @@ function hesaplaKayit(ogId,siId,manuelYok){
   // Negatif manuel hak (nadir) eski davranışla düşülür
   const hakSonuc=Math.max(0,manuelHak<0?kalan+manuelHak:kalan);
   const bitisTarihSonuc=manuelHak>0?dateStr(genisBitis):bitisTarih;
-  return{hak:hakSonuc,bitisTarih:bitisTarihSonuc,manuel:manuelHak>0?kalanManuel:manuelHak};
+  // Gecikme (borç): paket bitmiş, yeni ödeme girilmemiş ve ders günleri geçmişse kaç ders geçti (hak 0 kalır; ekranlarda −N gösterilir)
+  let borc=0;
+  if(kalan===0&&!manuelYok){
+    const og0=S.ogrenciler.find(x=>x.id===ogId);
+    if(og0&&(og0.durum||'aktif')==='aktif'&&!k.donduruldu&&(si.durum||'aktif')!=='pasif'){
+      const tb=new Date(genisBitis.getFullYear(),genisBitis.getMonth(),genisBitis.getDate());
+      tb.setDate(tb.getDate()+7);
+      while(tb<bugun&&borc<60){if(!gecersiz(dateStr(tb)))borc++;tb.setDate(tb.getDate()+7);}
+    }
+  }
+  return{hak:hakSonuc,bitisTarih:bitisTarihSonuc,manuel:manuelHak>0?kalanManuel:manuelHak,borc};
 }
 // Toplam ders hakkının kaç tanesinin elle eklendiğini gösteren kısa etiket: " (+2 manuel)"
 // '3 paket + 12 manuel = toplam 15' (manuel hak yoksa boş)
+// Hak 0 ama paket bittikten sonra ders günleri geçmişse −N (gecikme) göster; aksi halde hakkı olduğu gibi yaz
+function hakGoster(h,gh){return(gh<=0&&h&&h.borc>0)?'−'+h.borc:gh;}
 function manuelHakDokum(h){
   const m=h&&h.manuel;if(!(m>0)||h.hak==null)return'';
   const w=({en:['package','manual','total'],ru:['пакет','вручную','всего']})[LANG]||['paket','manuel','toplam'];
@@ -7221,16 +7232,7 @@ function hesaplaOdemeDersTarihleri(ogId,siId,iadeUygula=true){
     if(!zincirBitis){
       donemBas=ilkDersGunu(od.tarih);
     } else {
-      const odemeIlkDers=ilkDersGunu(od.tarih);
-      if(odemeIlkDers.getTime()===zincirBitis.getTime()){
-        donemBas=new Date(zincirBitis);
-      } else if(odemeIlkDers<zincirBitis){
-        donemBas=new Date(zincirBitis.getFullYear(),zincirBitis.getMonth(),zincirBitis.getDate());
-        donemBas.setDate(donemBas.getDate()+7);
-        while(gecersiz(dateStr(donemBas)))donemBas.setDate(donemBas.getDate()+7);
-      } else {
-        donemBas=odemeIlkDers;
-      }
+      donemBas=zincirDonemBasi(od,zincirBitis,ilkDersGunu(od.tarih),ogId,siId,gecersiz,dateStr);
     }
     const{liste,sonTarih}=nDersTarihleri(donemBas,dersSayisi);
     sonuc.push({od:(iadeUygula&&od.iade)?{...od,tutar:(od.tutar||0)-(od.iade.tutar||0)}:od,tarihler:liste});
@@ -7571,7 +7573,7 @@ function openKayitIslem(siId,kayitId){
         <div style="font-size:13px;color:var(--text2);">${si.ad} · ${k.tip==='paket'?'4 Haftalık Paket':'Tek Ders'}</div>
       </div>
       <div style="font-size:20px;font-family:Fraunces,serif;font-weight:600;margin:5px 0;">
-        <span style="color:${donduruldu?'var(--amber)':'var(--cyan)'}">${gh}</span>
+        <span style="color:${donduruldu?'var(--amber)':'var(--cyan)'}">${hakGoster(h,gh)}</span>
         <span style="font-size:13px;color:var(--text2);"> ders kaldı${manuelHakEtiketi(h,true)}</span>
       </div>
       <div style="font-size:12px;color:var(--text3);">Bitiş: ${formatDate(gb)}</div>
@@ -8539,7 +8541,7 @@ async function saveOdeme(){
 function odemeFormVeri(siId,ogId,tutar){
   const kaydedilecekAylar=OD_AYLAR.length?OD_AYLAR:OD_ESKI_AYLAR;
   const _hed=!!(document.getElementById('od-hediye')||{}).checked&&OD_TIP==='aylik';
-  return {ogrenciId:ogId,sinifId:siId,tutar:_hed?0:tutar,hediye:_hed,tarih:document.getElementById('od-tarih').value,yontem:document.getElementById('od-yontem').value,odTip:OD_TIP,aylar:OD_TIP==='aylik'?kaydedilecekAylar:[],not:document.getElementById('od-not').value,olusturma:EDIT_ODEME?(S.odemeler.find(o=>o.id===EDIT_ODEME)?.olusturma||Date.now()):Date.now(),tip:'grup'};
+  return {ogrenciId:ogId,sinifId:siId,tutar:_hed?0:tutar,hediye:_hed,tarih:document.getElementById('od-tarih').value,yontem:document.getElementById('od-yontem').value,odTip:OD_TIP,aylar:OD_TIP==='aylik'?kaydedilecekAylar:[],not:document.getElementById('od-not').value,olusturma:EDIT_ODEME?(S.odemeler.find(o=>o.id===EDIT_ODEME)?.olusturma||Date.now()):Date.now(),tip:'grup',...((EDIT_ODEME?(S.odemeler.find(o=>o.id===EDIT_ODEME)||{}).zincirDevam:true)?{zincirDevam:true}:{})};
 }
 async function saveOdemeDevam(siId,ogId,tutar){
   const btn=document.getElementById('btn-save-od');btn.disabled=true;setSyncing(true);
@@ -9990,7 +9992,7 @@ function renderAnasayfa(){
           <div style="display:flex;align-items:center;gap:6px;min-width:0;flex:1;">
             <div class="glow-dot ${dc}" style="flex-shrink:0;"></div>
             <div style="min-width:0;"><div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${og.ad} ${og.soyad||''}</div>
-            <div style="font-size:11px;color:var(--text3);">${sinif.ad}</div><div style="font-size:11px;color:var(--text3);">${gh} ${t('ders_kaldi')} · ${bitisCumle(gb,true)}</div>${manuelHakEtiketi(hesap)?'<div style="font-size:10.5px;color:var(--text3);">'+manuelHakEtiketi(hesap).trim().replace(/^\(|\)$/g,'')+'</div>':''}</div>
+            <div style="font-size:11px;color:var(--text3);">${sinif.ad}</div><div style="font-size:11px;color:var(--text3);">${hakGoster(hesap,gh)} ${t('ders_kaldi')} · ${bitisCumle(gb,true)}</div>${manuelHakEtiketi(hesap)?'<div style="font-size:10.5px;color:var(--text3);">'+manuelHakEtiketi(hesap).trim().replace(/^\(|\)$/g,'')+'</div>':''}</div>
           </div>
           <span class="badge ${bc}" style="flex-shrink:0;white-space:nowrap;font-size:10px;">${dt}</span>
         </div>
@@ -10555,7 +10557,7 @@ function renderSinifDetay(siId){
     const odendi=buAyOdendi||(gh>0)||sinifKapali;
     const dc=sinifKapali?'gd-cyan':donduruldu?'gd-amber':hicOdemeYok?'gd-red':!odendi?'gd-red':dl<=0&&gh===0?'gd-red':dl<=0&&gh>0?'gd-amber':dl<=3?'gd-amber':dl<=7?'gd-cyan':'gd-green';
     const bc=sinifKapali?'badge-gray':donduruldu?'badge-amber':hicOdemeYok?'badge-red':!odendi?'badge-red':dl<=0&&gh===0?'badge-red':dl<=0&&gh>0?'badge-amber':dl<=3?'badge-amber':dl<=7?'badge-cyan':'badge-green';
-    const badgeText=donduruldu?'⏸':hicOdemeYok?t('odeme_bekleniyor'):gh+' '+t('ders');
+    const badgeText=donduruldu?'⏸':hicOdemeYok?t('odeme_bekleniyor'):hakGoster(h,gh)+' '+t('ders');
     const dokum=(!donduruldu&&!hicOdemeYok)?manuelHakDokum(h):'';
     return `<div class="cs-item" onclick="openKayitIslem('${si.id}','${k.id}')" style="cursor:pointer;${donduruldu?'opacity:.65;':''}">
       <div style="flex:1;min-width:0;">
@@ -10871,7 +10873,7 @@ function renderOdemeler(){try{setTimeout(odemeSatirSigdir,0);}catch(e){}
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
             <div style="min-width:0;flex:1;"><div style="font-size:13px;font-weight:500;">${og.ad} ${og.soyad||''}</div>
-            <div class="tek-satir-sigdir" style="font-size:11px;color:var(--text2);">${donduruldu?'🧊 '+t('donduruldu'):k.tip==='paket'?t('paket'):t('tek')} · ${gh} ${t('ders_kaldi')}${k.tip==='paket'&&h?.bitisTarih?' · '+bitisCumle(h.bitisTarih):''}</div>${manuelHakEtiketi(h)?'<div class="tek-satir-sigdir" style="font-size:10.5px;color:var(--text3);">'+manuelHakEtiketi(h).trim().replace(/^\(|\)$/g,'')+'</div>':''}</div>
+            <div class="tek-satir-sigdir" style="font-size:11px;color:var(--text2);">${donduruldu?'🧊 '+t('donduruldu'):k.tip==='paket'?t('paket'):t('tek')} · ${hakGoster(h,gh)} ${t('ders_kaldi')}${k.tip==='paket'&&h?.bitisTarih?' · '+bitisCumle(h.bitisTarih):''}</div>${manuelHakEtiketi(h)?'<div class="tek-satir-sigdir" style="font-size:10.5px;color:var(--text3);">'+manuelHakEtiketi(h).trim().replace(/^\(|\)$/g,'')+'</div>':''}</div>
           </div>
           <div style="text-align:right;flex-shrink:0;">${statusBadge}<div style="font-size:11px;color:var(--text2);margin-top:2px;font-weight:600;">${top.toLocaleString(LC())} ₺</div></div>
         </div>
@@ -11125,7 +11127,7 @@ function renderOgDetay(){
         return `<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--surface2);border-radius:var(--radius-sm);margin-bottom:6px;border:1px solid var(--border2);">
           <div style="flex:1;min-width:0;">
             <div style="font-size:14px;font-weight:600;">${si.ad}</div>
-            <div style="font-size:12px;color:var(--text3);">${si.gun} · ${si.saat} · ${gh} ${t('ders_kaldi')}${manuelHakEtiketi(h)} · ${t('bitis')}: ${formatDate(gb)}</div>
+            <div style="font-size:12px;color:var(--text3);">${si.gun} · ${si.saat} · ${hakGoster(h,gh)} ${t('ders_kaldi')}${manuelHakEtiketi(h)} · ${t('bitis')}: ${formatDate(gb)}</div>
           </div>
           <button onclick="ogDetaySinifSil('${si.id}','${k?.id||''}')" class="btn btn-danger btn-sm" style="flex-shrink:0;">${t('cikar')}</button>
         </div>`;
