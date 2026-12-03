@@ -1760,6 +1760,16 @@ select#sube-sel,select#std-sube-sel{border-radius:99px!important;padding:11px 30
 :root[data-acik="1"] #m-bld-detay :is(.bd-baslik){color:#8a5f10;}
 :root[data-acik="1"] #m-bld-detay :is(.bd-kart,.bd-bos){border-color:#9a6f1c80;}
 :root[data-acik="1"] #m-bld-detay .form-actions .btn{border-color:#9a6f1ca0;}
+#m-tasima-uyari{z-index:9998;}
+#m-tasima-uyari .tu-kutu{border:1.5px solid #d9ac5266;border-radius:var(--radius-sm);background:var(--surface2);padding:8px 12px;margin-bottom:8px;font-size:13.5px;}
+#m-tasima-uyari .tu-satir{display:flex;justify-content:space-between;gap:10px;padding:4px 0;}
+#m-tasima-uyari .tu-sayi{font-family:Fraunces,serif;font-size:20px;font-weight:600;color:var(--cyan);}
+#m-tasima-uyari .tu-fark{font-size:13px;font-weight:700;padding:7px 10px;border-radius:8px;margin-bottom:8px;}
+#m-tasima-uyari .tu-fark.kotu{color:#ff4d4d;background:#ff4d4d1a;border:1px solid #ff4d4d80;}
+#m-tasima-uyari .tu-fark.iyi{color:var(--green);background:#34d3991a;border:1px solid #34d39980;}
+#m-tasima-uyari .tu-metin{font-size:13px;color:var(--text2);line-height:1.45;}
+:root[data-acik="1"] #m-tasima-uyari .tu-fark.kotu{color:#c01818;background:#c0181814;border-color:#c0181880;}
+:root[data-acik="1"] #m-tasima-uyari .tu-kutu{border-color:#9a6f1c80;}
 #m-odeme.od-salt-okunur :is(#od-ay-grid,#od-tip-seg,#od-th-kutular,#od-hediye-satir){pointer-events:none;}
 #m-odeme.od-salt-okunur :is(input,select,textarea){opacity:.85;}
 #m-odeme.od-salt-okunur #od-ilk-uyari{display:none!important;}
@@ -3191,6 +3201,13 @@ try{
     <button class="btn btn-ghost" style="flex:1;padding:13px;" onclick="closeModal('m-confirm')" data-i18n="btn_iptal">İptal</button>
     <button class="btn btn-accent" style="flex:1;padding:13px;" id="confirm-ok">Onayla</button>
   </div>
+</div></div>
+
+<div class="overlay" id="m-tasima-uyari"><div class="confirm-sheet" style="border:2px solid #ff4d4d99;">
+  <div class="sheet-handle"></div>
+  <div style="font-size:18px;font-weight:700;color:#ff4d4d;margin-bottom:10px;" id="tu-baslik">⚠ Ders sayısını kontrol edin</div>
+  <div id="tu-icerik"></div>
+  <button class="btn btn-accent" style="width:100%;padding:13px;margin-top:14px;" onclick="closeModal('m-tasima-uyari')">Anladım</button>
 </div></div>
 
 <div class="overlay" id="m-og-ekle-sec"><div class="confirm-sheet">
@@ -8670,7 +8687,7 @@ async function saveOdemeDevam(siId,ogId,tutar){
   btn.disabled=false;setSyncing(false);
 }
 async function silOdeme(){if(!EDIT_ODEME)return;const _od=S.odemeler.find(o=>o.id===EDIT_ODEME);if(!_od)return;confirm_(onayBaslik('odeme_sil'),onayAciklama('odeme_sil','onay_sil_desc'),async()=>{setSyncing(true);const ok=await onayTalepGonder('odeme_sil',_od,null);setSyncing(false);if(ok){closeModal('m-odeme');onayGonderildiPopup();}});}
-function openOdemeDetay(ogId,siId){const og=S.ogrenciler.find(o=>o.id===ogId);const si=S.siniflar.find(s=>s.id===siId);const list=ogSiOd(ogId,siId).sort((a,b)=>b.olusturma-a.olusturma);document.getElementById('m-odeme-detay-title').textContent=(og?og.ad+' '+og.soyad:'')+(si?' · '+si.ad:'');const el=document.getElementById('m-odeme-detay-content');if(!list.length){el.innerHTML='<div class="empty"><div class="empty-icon">◎</div><div class="empty-text">Henüz ödeme kaydı yok</div></div>';openModal('m-odeme-detay');return;}el.innerHTML=list.map(od=>`<div class="odeme-gecmis-item"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;"><span style="color:var(--green);font-size:15px;font-weight:600;">${odTutarMetni(od)}</span><div style="display:flex;gap:6px;align-items:center;"><span class="badge badge-amber">${od.yontem||'—'}</span><button class="btn btn-sm" style="background:#22d3ee1c;color:var(--cyan);border:1px solid #22d3ee40;" onclick="closeModal('m-odeme-detay');openOdemeModal('${ogId}','${siId}','${od.id}')">Düzenle</button></div></div><div style="font-size:12px;color:var(--text2);">${formatDate(od.tarih)}${od.aylar&&od.aylar.length?' · '+od.aylar.map(a=>ogDonemNo(a,ogId,siId)).join(', '):''}</div>${od.iade?`<div style="font-size:12px;color:var(--amber);margin-top:3px;">↩ İade: −${(od.iade.tutar||0).toLocaleString(LC())} ₺ · ${od.iade.ders} ders · ${formatDate(od.iade.tarih)}</div>`:''}${od.not?`<div style="font-size:12px;color:var(--text2);margin-top:3px;">${od.not}</div>`:''}</div>`).join('');openModal('m-odeme-detay');}
+function openOdemeDetay(ogId,siId){const og=S.ogrenciler.find(o=>o.id===ogId);const si=S.siniflar.find(s=>s.id===siId);const list=ogSiOd(ogId,siId).sort((a,b)=>b.olusturma-a.olusturma);document.getElementById('m-odeme-detay-title').textContent=(og?og.ad+' '+og.soyad:'')+(si?' · '+si.ad:'');const el=document.getElementById('m-odeme-detay-content');if(!list.length){el.innerHTML='<div class="empty"><div class="empty-icon">◎</div><div class="empty-text">Henüz ödeme kaydı yok</div></div>';openModal('m-odeme-detay');return;}el.innerHTML=list.map(od=>`<div class="odeme-gecmis-item"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;"><span style="color:var(--green);font-size:15px;font-weight:600;">${odTutarMetni(od)}</span><div style="display:flex;gap:6px;align-items:center;"><span class="badge badge-amber">${od.yontem||'—'}</span>${(od.not||'').indexOf('Sınıf değişikliği')>=0?`<button class="btn btn-sm btn-ghost" style="padding:4px 10px;" title="Taşıma bilgisi" aria-label="Taşıma bilgisi" onclick="tasimaBilgiAc('${od.id}')">ℹ</button>`:''}<button class="btn btn-sm" style="background:#22d3ee1c;color:var(--cyan);border:1px solid #22d3ee40;" onclick="closeModal('m-odeme-detay');openOdemeModal('${ogId}','${siId}','${od.id}')">Düzenle</button></div></div><div style="font-size:12px;color:var(--text2);">${formatDate(od.tarih)}${od.aylar&&od.aylar.length?' · '+od.aylar.map(a=>ogDonemNo(a,ogId,siId)).join(', '):''}</div>${od.iade?`<div style="font-size:12px;color:var(--amber);margin-top:3px;">↩ İade: −${(od.iade.tutar||0).toLocaleString(LC())} ₺ · ${od.iade.ders} ders · ${formatDate(od.iade.tarih)}</div>`:''}${od.not?`<div style="font-size:12px;color:var(--text2);margin-top:3px;">${od.not}</div>`:''}</div>`).join('');openModal('m-odeme-detay');}
 
 // ── ÖZEL DERSE ÖĞRENCİ EKLE (birleşik model) ────────────
 function ozelEkleBaslat(){
@@ -16721,11 +16738,38 @@ let SO_MUSAIT=[],SO_SECILEN=[];
 // (eski ve yeni eğitmene) bölünür.
 let _TASI_CTX=null;
 const TASI_UYARI_METNI=' zaten başka bir sınıfta kayıtlı. Taşırsan kalan dersler ve ödemenin o kısmı yeni sınıfa (yeni eğitmene) geçer; verilmiş derslerin payı eski sınıfta kalır.';
+const TASIMA_YONERGE='Ödeme tarihi eski kaldıysa yeni sınıfta kalan ders sayısı farklı çıkabilir (örneğin yeni sınıfın ders günü, eski ödeme tarihinden sonra ama taşımadan önce geçmişse bir ders eksik sayılır). Yeni sınıftaki ders sayısını kontrol edin; gerekirse ödemeyi düzenleyip ödeme tarihini güncelleyin.';
+function tasimaUyariAc(ogAd,eskiAd,yeniAd,eskiHak,yeniHak){
+  const fark=eskiHak!==yeniHak;
+  document.getElementById('tu-baslik').textContent=fark?'⚠ Kalan ders sayısı değişti':'⚠ Ders sayısını kontrol edin';
+  document.getElementById('tu-icerik').innerHTML=
+    '<div style="font-size:14px;font-weight:600;margin-bottom:8px;">'+waHtmlEsc(ogAd)+'</div>'
+    +'<div class="tu-kutu"><div class="tu-satir"><span>'+waHtmlEsc(eskiAd)+' <span style="color:var(--text3);">(taşımadan önce)</span></span><span class="tu-sayi">'+eskiHak+'</span></div>'
+    +'<div class="tu-satir"><span>'+waHtmlEsc(yeniAd)+' <span style="color:var(--text3);">(şimdi)</span></span><span class="tu-sayi">'+yeniHak+'</span></div></div>'
+    +'<div class="tu-fark '+(fark?'kotu':'iyi')+'">'+(fark?'Fark var: '+eskiHak+' → '+yeniHak+' ders':'Kalan ders sayısı aynı ✓')+'</div>'
+    +'<div class="tu-metin">'+TASIMA_YONERGE+'</div>';
+  openModal('m-tasima-uyari');
+}
+// Ödeme geçmişindeki ℹ düğmesi: taşıma uyarısını tekrar gösterir (veriye dokunmaz)
+function tasimaBilgiAc(odId){
+  const od=S.odemeler.find(o=>o.id===odId);if(!od)return;
+  const og=S.ogrenciler.find(o=>o.id===od.ogrenciId),si=S.siniflar.find(s=>s.id===od.sinifId);
+  let h=null;try{h=hesaplaKayit(od.ogrenciId,od.sinifId);}catch(e){}
+  document.getElementById('tu-baslik').textContent='ℹ Taşınmış ödeme';
+  document.getElementById('tu-icerik').innerHTML=
+    '<div style="font-size:14px;font-weight:600;margin-bottom:8px;">'+waHtmlEsc(og?(og.ad+' '+(og.soyad||'')).trim():'')+(si?' · '+waHtmlEsc(si.ad):'')+'</div>'
+    +'<div class="tu-kutu">'+(od.not?'<div style="margin-bottom:6px;color:var(--text2);">'+waHtmlEsc(od.not)+'</div>':'')
+    +'<div class="tu-satir"><span>Taşımayla bu sınıfa geçen ders</span><span class="tu-sayi">'+(od.dersSayisiOzel!=null?od.dersSayisiOzel:'—')+'</span></div>'
+    +'<div class="tu-satir"><span>Şu an kalan ders</span><span class="tu-sayi">'+(h?hakGoster(h,h.hak):'—')+'</span></div></div>'
+    +'<div class="tu-metin">'+TASIMA_YONERGE+'</div>';
+  openModal('m-tasima-uyari');
+}
 async function ogrenciSinifTasiOrtak(ogId,eskiSiId,yeniSiId,eskiKayitId,ek){
   const eski=S.siniflar.find(s=>s.id===eskiSiId);
   const yeni=S.siniflar.find(s=>s.id===yeniSiId);
   const eskiKayit=eski&&(eski.kayitlar||[]).find(k=>eskiKayitId?k.id===eskiKayitId:k.ogrenciId===ogId);
   if(!eski||!yeni||!eskiKayit)throw new Error('Eski sınıf kaydı bulunamadı');
+  let _eskiHak=null;try{const _h0=hesaplaKayit(ogId,eskiSiId);_eskiHak=_h0?_h0.hak:null;}catch(e){}
   // Yerel S, ödeme bölme bitene kadar eski durumda kalır (bölme fonksiyonu
   // eski sınıftaki kaydı oradan okur).
   const freshHedef=await db.collection('siniflar').doc(yeniSiId).get();
@@ -16748,6 +16792,9 @@ async function ogrenciSinifTasiOrtak(ogId,eskiSiId,yeniSiId,eskiKayitId,ek){
   _poll('siniflar');_poll('odemeler');
   const tasindiMi=bolSonuc.tasinanTam+bolSonuc.bolunen>0;
   showToast(tasindiMi?'Öğrenci taşındı, kalan ders hakkı da yeni sınıfa geçti ✓':'Öğrenci taşındı ✓','success');
+  try{ // taşıma sonrası uyarı: yeni sınıftaki kalan ders sayısını kontrol ettirir (veriye dokunmaz)
+    if(tasindiMi&&_eskiHak!==null){const _h1=hesaplaKayit(ogId,yeniSiId);if(_h1){const _og=S.ogrenciler.find(o=>o.id===ogId);tasimaUyariAc(_og?(_og.ad+' '+(_og.soyad||'')).trim():'',eski.ad,yeni.ad,_eskiHak,_h1.hak);}}
+  }catch(e){}
 }
 // Taşıma onay penceresi. ekSecenegi=true ise (öğrenci detayı) "Ek sınıf olarak
 // ekle" seçeneği de gösterilir; sınıf içi taşımada gösterilmez.
