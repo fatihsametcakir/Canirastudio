@@ -1728,6 +1728,10 @@ select#sube-sel,select#std-sube-sel{border-radius:99px!important;padding:11px 30
 :root[data-acik="1"] #m-ogrenci #seg-k.seg-btn.active{background:#db277720!important;border-color:#db2777!important;color:#be185d!important;box-shadow:0 3px 10px -3px #db277760!important;}
 :root[data-acik="1"] #m-ogrenci #seg-e.seg-btn.active{background:#2563eb20!important;border-color:#2563eb!important;color:#1d4ed8!important;box-shadow:0 3px 10px -3px #2563eb60!important;}
 /* Son Ödemeler: başlık ile butonlar altın çizgiyle ayrılır */
+#m-kayit-islem .ki-baslik,#m-kayit-islem .field label{font-size:13px;font-weight:700;color:#d9ac52;letter-spacing:.2px;text-transform:none;margin-bottom:6px;}
+:root[data-acik="1"] #m-kayit-islem .ki-baslik,:root[data-acik="1"] #m-kayit-islem .field label{color:#8a5f10;}
+#m-kayit-islem .ki-uyari{font-size:12.5px;font-weight:700;color:#ff4d4d;background:#ff4d4d1a;border:1px solid #ff4d4d80;border-radius:8px;padding:6px 8px;margin-bottom:8px;line-height:1.35;}
+:root[data-acik="1"] #m-kayit-islem .ki-uyari{color:#c01818;background:#c0181814;border-color:#c0181880;}
 #m-son-odemeler .sheet-title,#m-kayit-islem .sheet-title{padding-bottom:10px!important;margin-bottom:10px!important;border-bottom:1.5px solid #d9ac52a6;}
 :root[data-acik="1"] #m-son-odemeler .sheet-title,:root[data-acik="1"] #m-kayit-islem .sheet-title{border-bottom-color:#9a6f1ca0;}
 /* Takvimdeki "+" (aynı saate ders ekle) butonu: belirgin ve kolay basılır */
@@ -7592,15 +7596,15 @@ function openKayitIslem(siId,kayitId){
     </div>
     ${dondurBtn}
     <div style="border:1.5px solid #d9ac5266;border-radius:var(--radius-sm);background:var(--surface2);padding:10px;margin-bottom:14px;">
-      <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:2px;">Hak düzeltme</div>
-      <div style="font-size:11.5px;color:var(--text3);margin-bottom:8px;">Bu butonlar yalnızca hata düzeltmek içindir. Ders eklemek için ödeme girin (paket ya da tek ders).</div>
+      <div class="ki-baslik">Hak düzeltme</div>
+      <div class="ki-uyari">⚠ Bu butonlar yalnızca hata düzeltmek içindir. Ders eklemek için ödeme girin (paket ya da tek ders).</div>
       <div style="display:flex;gap:8px;">
         <button class="btn btn-green" style="flex:1;" onclick="hakDuzeltOnay(1)">＋1 Hak</button>
         <button class="btn btn-ghost" style="flex:1;" onclick="hakDuzeltOnay(-1)">－1 Hak</button>
       </div>
     </div>
     <div style="border:1.5px solid #d9ac5266;border-radius:var(--radius-sm);background:var(--surface2);padding:10px;margin-bottom:14px;">
-      <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:6px;">Kayıt türü</div>
+      <div class="ki-baslik">Kayıt türü</div>
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;"><span style="font-size:12px;color:var(--text3);">Şu an:</span><span style="font-size:14px;font-weight:700;padding:3px 12px;border-radius:999px;border:1.5px solid ${k.tip==='paket'?'var(--cyan)':'var(--purple)'};color:${k.tip==='paket'?'var(--cyan)':'var(--purple)'};">${k.tip==='paket'?'4 Haftalık Paket':'Tek Ders'}</span></div>
       <button class="btn btn-ghost" style="width:100%;" onclick="kayitTipDegistir()">${k.tip==='paket'?'Tek Ders\'e çevir':'4 Haftalık Pakete çevir'}</button>
     </div>
