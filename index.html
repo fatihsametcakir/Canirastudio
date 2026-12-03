@@ -14453,6 +14453,8 @@ async function renderGiderRapor(){
     const d=sinifDonemPayHesapla(si,giderSinifDonemIdx(si),aktifSinifSayisi);
     if(d){d.idx=idx;sinifDetaylar.push(d);}
   });
+  // Gider Raporu'nda sınıflar gün ve saate göre dizilir (renkler d.idx ile sabit kalır)
+  {const gi=d=>{const k=SINIF_GUNLER.indexOf(d.si.gun);return k<0?99:k;};sinifDetaylar.sort((a,b)=>gi(a)-gi(b)||saatSiraDegeri(a.si.saat)-saatSiraDegeri(b.si.saat)||(a.si.ad||'').localeCompare(b.si.ad||'','tr'));}
 
   const toplamKira=sinifDetaylar.reduce((s,d)=>s+d.kira,0);
   const toplamPratikKira=sinifDetaylar.reduce((s,d)=>s+d.pratikPay,0);
