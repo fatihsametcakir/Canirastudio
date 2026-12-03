@@ -9756,7 +9756,7 @@ function veriKontrolHesapla(){
     grup[g].forEach(od=>(od.aylar||[]).forEach(a=>{(harita[a]=harita[a]||[]).push(od.tarih||'?');}));
     const cift=Object.keys(harita).filter(a=>harita[a].length>1);
     if(cift.length)r.tekrarDonem.push({ad:ogAd(ogId),sinif:si?si.ad:'(silinmiş sınıf)',not:cift.map(a=>ogDonemNo(a,ogId,siId)+' ('+harita[a].map(t=>formatDate(t)).join(' + ')+')').join(', ')});
-    if(si&&!(si.kayitlar||[]).some(k=>k.ogrenciId===ogId)&&S.ogrenciler.some(o=>o.id===ogId&&(o.durum||'aktif')==='aktif'))r.kayitsizOdeme.push({ad:ogAd(ogId),sinif:si.ad,not:grup[g].length+' ödeme var, sınıfta kaydı yok'});
+    if(si&&!(si.kayitlar||[]).some(k=>k.ogrenciId===ogId)&&!(S.ogrenciGecmisi||[]).some(e=>e.ogrenciId===ogId&&e.sinifId===siId&&e.olay==='cikis')&&S.ogrenciler.some(o=>o.id===ogId&&(o.durum||'aktif')==='aktif'))r.kayitsizOdeme.push({ad:ogAd(ogId),sinif:si.ad,not:grup[g].length+' ödeme var, sınıfta kaydı yok'});
   });
   // Ödemesi olduğu halde hakkı 0 görünen paketli grup öğrencileri (neden: tarih/dönem eksik mi, paket mi bitmiş)
   S.siniflar.forEach(si=>{
