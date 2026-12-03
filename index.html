@@ -8541,7 +8541,7 @@ async function saveOdeme(){
 function odemeFormVeri(siId,ogId,tutar){
   const kaydedilecekAylar=OD_AYLAR.length?OD_AYLAR:OD_ESKI_AYLAR;
   const _hed=!!(document.getElementById('od-hediye')||{}).checked&&OD_TIP==='aylik';
-  return {ogrenciId:ogId,sinifId:siId,tutar:_hed?0:tutar,hediye:_hed,tarih:document.getElementById('od-tarih').value,yontem:document.getElementById('od-yontem').value,odTip:OD_TIP,aylar:OD_TIP==='aylik'?kaydedilecekAylar:[],not:document.getElementById('od-not').value,olusturma:EDIT_ODEME?(S.odemeler.find(o=>o.id===EDIT_ODEME)?.olusturma||Date.now()):Date.now(),tip:'grup',...((EDIT_ODEME?(S.odemeler.find(o=>o.id===EDIT_ODEME)||{}).zincirDevam:true)?{zincirDevam:true}:{})};
+  return {ogrenciId:ogId,sinifId:siId,tutar:_hed?0:tutar,hediye:_hed,tarih:document.getElementById('od-tarih').value,yontem:document.getElementById('od-yontem').value,odTip:OD_TIP,aylar:OD_TIP==='aylik'?kaydedilecekAylar:[],not:document.getElementById('od-not').value,olusturma:EDIT_ODEME?(S.odemeler.find(o=>o.id===EDIT_ODEME)?.olusturma||Date.now()):Date.now(),tip:'grup',zincirDevam:true}; // yeni girilen VE kullanıcının elle düzenleyip kaydettiği ödemeler yeni zincir kuralına geçer (düzenlenmeyen eski ödemeler değişmez)
 }
 async function saveOdemeDevam(siId,ogId,tutar){
   const btn=document.getElementById('btn-save-od');btn.disabled=true;setSyncing(true);
