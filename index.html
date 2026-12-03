@@ -9759,7 +9759,7 @@ function veriKontrolHesapla(){
       const ods=S.odemeler.filter(x=>x.ogrenciId===k.ogrenciId&&x.sinifId===si.id);
       if(!ods.length)return;
       const h=hesaplaKayit(k.ogrenciId,si.id);if(!h||h.hak>0)return;
-      const tarihsiz=ods.filter(x=>!x.tarih).length,donemsiz=ods.filter(x=>!(x.aylar&&x.aylar.length)).length;
+      const tarihsiz=ods.filter(x=>!x.tarih).length,donemsiz=ods.filter(x=>x.odTip!=='tekders'&&!(x.aylar&&x.aylar.length)).length;
       const son=ods.map(x=>x.tarih).filter(Boolean).sort().pop();
       let neden;
       if(tarihsiz)neden=tarihsiz+' ödemede tarih yok';
