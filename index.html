@@ -10325,7 +10325,9 @@ function renderOgrenciler(){
   }
   // Kapalı (pasif) sınıfların grupları ayrılır: farklı görünür ve listenin en altına gider
   const sinifKapaliMi=(ad)=>{const ss=S.siniflar.filter(x=>x.ad===ad);return ss.length>0&&ss.every(x=>x.durum==='pasif');};
-  const siraTum=Object.keys(gruplar).sort((a,b)=>a.localeCompare(b,'tr'));
+  const gunSaatAnahtar=(ad)=>{ // aynı adlı sınıflar varsa en erken gün/saat; günü olmayanlar sona
+    let best=[99,0];S.siniflar.filter(x=>x.ad===ad).forEach(x=>{const g=SINIF_GUNLER.indexOf(x.gun),k=[g<0?99:g,saatSiraDegeri(x.saat)];if(k[0]<best[0]||(k[0]===best[0]&&k[1]<best[1])||best[0]===99&&k[0]===99)best=k;});return best;};
+  const siraTum=Object.keys(gruplar).sort((a,b)=>{const x=gunSaatAnahtar(a),y=gunSaatAnahtar(b);return x[0]-y[0]||x[1]-y[1]||a.localeCompare(b,'tr');});
   const sira=siraTum.filter(ad=>!sinifKapaliMi(ad));
   const siraKapali=siraTum.filter(ad=>sinifKapaliMi(ad));
   let html='';
