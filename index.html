@@ -8730,7 +8730,9 @@ function openOdemeDetay(ogId,siId){
   const _ilkOdId=([...list].sort((x,y)=>(x.tarih||'').localeCompare(y.tarih||''))[0]||{}).id;
   const ozet='<div class="odg-ozet"><div><div class="odg-et">Toplam ödenen</div><div class="odg-buyuk">'+tl(net)+'</div></div><div style="text-align:right;"><div class="odg-et">'+list.length+' ödeme</div><div class="odg-kucuk">Son: '+(sonTarih?formatDateTamYil(sonTarih):'—')+'</div></div></div>';
   el.innerHTML=ozet+list.map(od=>{
-    const tasima=(((od.not||'').indexOf('Sınıf değişikliği')>=0&&si&&(od.not||'').indexOf('→ '+si.ad)>=0)||(od.id===_ilkOdId&&ogTasinmisMi(ogId,siId)));
+    // ℹ yalnızca taşınma ANINDAKİ durumu gösterir: taşınmış ödemeden sonra bu sınıfta başka ödeme girilmişse hiç gösterilmez
+    const _sonrasiYok=!list.some(x=>x.id!==od.id&&((x.olusturma||0)>(od.olusturma||0)||(x.tarih||'')>(od.tarih||'')));
+    const tasima=_sonrasiYok&&(((od.not||'').indexOf('Sınıf değişikliği')>=0&&si&&(od.not||'').indexOf('→ '+si.ad)>=0)||(od.id===_ilkOdId&&ogTasinmisMi(ogId,siId)));
     const donemler=(od.aylar&&od.aylar.length)?'<div class="odg-donemler">'+od.aylar.map(a=>'<span class="odg-donem">'+ogDonemNo(a,ogId,siId)+'</span>').join('')+'</div>':'';
     return '<div class="odeme-gecmis-item odg-kart">'
       +'<div class="odg-ust"><div class="odg-tutar">'+odTutarMetni(od)+'</div><span class="odg-yontem">'+(yontemAd[od.yontem]||od.yontem||'—')+'</span></div>'
