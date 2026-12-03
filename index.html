@@ -5424,6 +5424,9 @@ function closeModal(id){
   el.classList.remove('open');
   if(id==='m-demo-sec')el.style.display='none';
   document.body.style.overflow='';
+  // Son Ödemeler arkada açıksa: kaydırma kilidini koru, listeyi yenile (arama/filtre aynen kalır)
+  const _so=document.getElementById('m-son-odemeler');
+  if(_so&&_so.classList.contains('open')&&id!=='m-son-odemeler'){if(id==='m-odeme'||id==='m-ozel-paket'){try{sonOdemelerFiltre(SO_TIP);}catch(e){}}}
   // Drawer z-index'ini geri ver
   if(id==='m-confirm'){
     const drawer=document.getElementById('drawer');
@@ -16648,7 +16651,7 @@ function sonOdemelerFiltre(tip){
     const ayFmt=(od.aylar||[]).map(a=>ogDonemNo(a,od.ogrenciId,od.sinifId)).join(', ');
     const siIdx=si?S.siniflar.indexOf(si):-1;
     const kRenk=siIdx>=0?RENK_BAR[siIdx%RENK_BAR.length]:'var(--purple)'; // sınıf rengi; sınıfsız (özel ders vb.) mor
-    const odTikla=od._ozel?`closeModal('m-son-odemeler');openOzelOdemeModal('${od._paket.id}')`:`closeModal('m-son-odemeler');openOdemeModal('${od.ogrenciId}','${od.sinifId}','${od.id}')`;
+    const odTikla=od._ozel?`openOzelOdemeModal('${od._paket.id}')`:`openOdemeModal('${od.ogrenciId}','${od.sinifId}','${od.id}')`;
     const odAlt=od._ozel?(t('ozel_dersler')+' · '+fmtSaat(Number(od._paket.toplamSaat)||0)+' '+t('saatlik_paket')):((si?si.ad:'—')+(ayFmt?' · '+ayFmt:''));
     return `<div class="odeme-gecmis-item" style="cursor:pointer;--k:${kRenk};background:linear-gradient(135deg,color-mix(in srgb,var(--k) 15%,var(--surface2)),color-mix(in srgb,var(--k) 4%,var(--surface)) 75%);border:1px solid color-mix(in srgb,var(--k) 45%,var(--border2));border-left:3px solid var(--k);border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:8px;" onclick="${odTikla}">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:3px;">
