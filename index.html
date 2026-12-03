@@ -5238,17 +5238,18 @@ function bitisCumle(d,gecmisAyir){
   if(!d)return'—';
   try{
     const dt=new Date(d+'T00:00:00');
-    const gecti=!!gecmisAyir&&d<bugunTarih(); // geçmişse "bitti", değilse "bitecek"
+    const gecti=d<bugunTarih(); // geçmişse "bitti"; geçmiş değilse "bitecek" (gecmisAyir) ya da "bitiyor"
     if(LANG==='tr'){
-      const ek=['ta','ta','ta','da','ta','da','da','ta','de','de','de','ta'][dt.getMonth()];
+      const ek=['ta','ta','ta','da','ta','da','da','ta','de','de','da','ta'][dt.getMonth()];
       const ay=dt.toLocaleDateString('tr-TR',{month:'long'});
-      return dt.getDate()+' '+ay+"'"+ek+' '+(gecmisAyir?(gecti?'bitti':'bitecek'):'bitiyor');
+      return dt.getDate()+' '+ay+"'"+ek+' '+(gecti?'bitti':gecmisAyir?'bitecek':'bitiyor');
     }
     const tam=dt.toLocaleDateString(LC(),{day:'numeric',month:'long'});
-    if(LANG==='ru')return (gecmisAyir?(gecti?'закончился ':'закончится '):'до ')+tam;
-    return (gecmisAyir?(gecti?'ended ':'ends '):'ends ')+tam;
+    if(LANG==='ru')return (gecti?'закончился ':gecmisAyir?'закончится ':'до ')+tam;
+    return (gecti?'ended ':'ends ')+tam;
   }catch(e){return d;}
 }
+function bitisEtiket(d){const gecti=!!d&&d<bugunTarih();return gecti?(LANG==='en'?'Ended':LANG==='ru'?'Закончился':'Bitti'):t('bitis');}
 function daysLeft(d){if(!d)return 999;return Math.ceil((new Date(d+'T00:00:00')-simdikiZaman())/864e5);}
 function initials(a,b){return((a||'')[0]||'').toUpperCase()+((b||'')[0]||'').toUpperCase();}
 
@@ -7603,7 +7604,7 @@ function openKayitIslem(siId,kayitId){
         <span style="color:${donduruldu?'var(--amber)':'var(--cyan)'}">${hakGoster(h,gh)}</span>
         <span style="font-size:13px;color:var(--text2);"> ders kaldı${manuelHakEtiketi(h,true)}</span>
       </div>
-      <div style="font-size:12px;color:var(--text3);">Bitiş: ${formatDateUzun(gb)}</div>
+      <div style="font-size:12px;color:var(--text3);">${bitisEtiket(gb)}: ${formatDateUzun(gb)}</div>
     </div>
     ${dondurBtn}
     <div style="border:1.5px solid #d9ac5266;border-radius:var(--radius-sm);background:var(--surface2);padding:10px;margin-bottom:14px;">
@@ -11327,7 +11328,7 @@ function renderOgDetay(){
         return `<div class="og-sinif-kart" style="padding:10px 12px;background:var(--surface2);border-radius:var(--radius-sm);margin-bottom:6px;border:1px solid var(--border2);">
           <div style="min-width:0;">
             <div style="font-size:14px;font-weight:600;">${si.ad}</div>
-            <div style="font-size:12px;color:var(--text3);">${si.gun} · ${si.saat} · ${hakGoster(h,gh)} ${t('ders_kaldi')}${manuelHakEtiketi(h)} · ${t('bitis')}: ${formatDate(gb)}</div>
+            <div style="font-size:12px;color:var(--text3);">${si.gun} · ${si.saat} · ${hakGoster(h,gh)} ${t('ders_kaldi')}${manuelHakEtiketi(h)} · ${bitisEtiket(gb)}: ${formatDate(gb)}</div>
           </div>
           ${tasiBlok}
         </div>`;
