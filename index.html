@@ -7601,9 +7601,10 @@ function openKayitIslem(siId,kayitId){
     <div style="border:1.5px solid #d9ac5266;border-radius:var(--radius-sm);background:var(--surface2);padding:10px;margin-bottom:14px;">
       <div class="ki-baslik">Hak düzeltme</div>
       <div class="ki-uyari">⚠ Bu butonlar yalnızca hata düzeltmek içindir. Ders eklemek için ödeme girin (paket ya da tek ders).</div>
-      <div style="display:flex;gap:8px;">
-        <button class="btn btn-green" style="flex:1;" onclick="hakDuzeltOnay(1)">＋1 Hak</button>
-        <button class="btn btn-ghost" style="flex:1;" onclick="hakDuzeltOnay(-1)">－1 Hak</button>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <button class="btn btn-green btn-sm" style="flex:0 0 auto;padding:6px 10px;font-size:12.5px;" onclick="hakDuzeltOnay(1)">＋1 Hak</button>
+        <button class="btn btn-ghost btn-sm" style="flex:0 0 auto;padding:6px 10px;font-size:12.5px;" onclick="hakDuzeltOnay(-1)">－1 Hak</button>
+        <button class="btn btn-accent btn-sm" style="flex:1;padding:6px 10px;font-size:12.5px;" onclick="kayitOdemeAc('${k.ogrenciId}','${si.id}')">💳 Ödeme Ekle</button>
       </div>
     </div>
     <div style="border:1.5px solid #d9ac5266;border-radius:var(--radius-sm);background:var(--surface2);padding:10px;margin-bottom:14px;">
@@ -7620,6 +7621,7 @@ function openKayitIslem(siId,kayitId){
   openModal('m-kayit-islem');
 }
 
+function kayitOdemeAc(ogId,siId){closeModal('m-kayit-islem');openOdemeModal(ogId,siId);}
 // Kayıt geçmişi günlüğü — dondurma/çözme/çıkış olaylarını tarihiyle birlikte kaydeder.
 // Mevcut "kayitlar" yapısına dokunmaz, ayrı ve ek bir alan olarak tutulur.
 // Öğrenci geçmişi günlüğü — dondurma/çözme/çıkış/giriş/pasif/aktif gibi tüm olayları tek merkezi koleksiyonda tutar
