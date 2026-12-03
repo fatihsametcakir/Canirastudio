@@ -11069,7 +11069,9 @@ function renderOdemeler(){try{setTimeout(odemeSatirSigdir,0);}catch(e){}
     const kapali=(si.durum||'aktif')==='pasif';
     const grupRenk=RENK_BAR[siIdx%RENK_BAR.length];
     // Kapalı sınıflarda pasif/ayrılmış öğrenciler de listelenir (sınıf geçmişi görünsün); açık sınıflarda sadece aktifler
-    const kayitlar=(si.kayitlar||[]).filter(k=>{const og=S.ogrenciler.find(o=>o.id===k.ogrenciId);return og&&(kapali||(og.durum||'aktif')==='aktif')&&aramaEslesir(og.ad,og.soyad);});
+    const kayitlar=(si.kayitlar||[]).filter(k=>{const og=S.ogrenciler.find(o=>o.id===k.ogrenciId);return og&&(kapali||!!aramaKucuk||(og.durum||'aktif')==='aktif')&&aramaEslesir(og.ad,og.soyad);});
+    // Arama yapılırken: öğrenci artık bu sınıfta kayıtlı değilse (taşınmış/çıkarılmış) ama burada ödemesi varsa 'eski kayıt' olarak gösterilir
+    if(aramaKucuk)S.ogrenciler.filter(og=>aramaEslesir(og.ad,og.soyad)&&!(si.kayitlar||[]).some(k=>k.ogrenciId===og.id)&&ogSiOd(og.id,si.id).length).forEach(og=>kayitlar.push({ogrenciId:og.id,tip:'paket',_eski:true,id:'eski_'+og.id}));
     if(!kayitlar.length)return;
     if(kapali&&!kapaliBaslikYazildi){
       kapaliBaslikYazildi=true;
@@ -11080,7 +11082,7 @@ function renderOdemeler(){try{setTimeout(odemeSatirSigdir,0);}catch(e){}
     if(kapali&&!ODEME_KAPALI_ACIK&&!aramaKucuk)return;
     // Bekleyen: dondurulmamış ve bu ay ödemesi olmayan (kapalı sınıfta kimse beklenmez)
     const bek=kapali?0:kayitlar.filter(k=>{
-      if(k.donduruldu)return false;
+      if(k.donduruldu||k._eski)return false;
       const og=S.ogrenciler.find(o=>o.id===k.ogrenciId);if(!og)return false;
       const buAyOd=ogSiOd(og.id,si.id).some(o=>{const tr=o.tarih;if(!tr)return false;return ayKey(new Date(tr+'T00:00:00').getFullYear(),new Date(tr+'T00:00:00').getMonth()+1)===bk;});
       if(buAyOd)return false;
@@ -11095,10 +11097,10 @@ function renderOdemeler(){try{setTimeout(odemeSatirSigdir,0);}catch(e){}
       const ods=ogSiOd(og.id,si.id);
       const top=ods.reduce((s,o)=>s+(o.tutar||0),0)-odemelerIadeToplami(ods);
       const bAy=ods.some(o=>odemeAyiKapsiyorMu(o,bk));
-      const h=hesaplaKayit(og.id,si.id);const gh=h?h.hak:k.hak;
+      const h=k._eski?null:hesaplaKayit(og.id,si.id);const gh=h?h.hak:k.hak;
       // Aktif ders hakkı varsa (paket bu ay içinde geçerliyse) "Ödendi" göster
       const odendi=bAy||(gh>0);
-      const statusBadge=donduruldu
+      const statusBadge=k._eski?'<span class="badge badge-gray">Eski kayıt</span>':donduruldu
         ?`<span class="badge badge-amber">🥶 ${t('donduruldu')}</span>`
         :(kapali&&!odendi)?`<span class="badge badge-gray">${t('kapali_kisa')}</span>`
         :`<span class="badge ${odendi?'badge-green':'badge-red'}">${odendi?t('odendi'):t('bekliyor')}</span>`;
@@ -11106,12 +11108,12 @@ function renderOdemeler(){try{setTimeout(odemeSatirSigdir,0);}catch(e){}
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
             <div style="min-width:0;flex:1;"><div style="font-size:13px;font-weight:500;">${og.ad} ${og.soyad||''}</div>
-            <div class="tek-satir-sigdir" style="font-size:11px;color:var(--text2);">${donduruldu?'🥶 '+t('donduruldu'):k.tip==='paket'?t('paket'):t('tek')} · ${hakGoster(h,gh)} ${t('ders_kaldi')}${k.tip==='paket'&&h?.bitisTarih?' · '+bitisCumle(h.bitisTarih):''}</div>${manuelHakEtiketi(h)?'<div class="tek-satir-sigdir" style="font-size:10.5px;color:var(--text3);">'+manuelHakEtiketi(h).trim().replace(/^\(|\)$/g,'')+'</div>':''}</div>
+            <div class="tek-satir-sigdir" style="font-size:11px;color:var(--text2);">${k._eski?'Bu sınıftan ayrılmış · ödeme geçmişi':donduruldu?'🥶 '+t('donduruldu'):k.tip==='paket'?t('paket'):t('tek')} ${k._eski?'':'· '+hakGoster(h,gh)+' '+t('ders_kaldi')}${!k._eski&&k.tip==='paket'&&h?.bitisTarih?' · '+bitisCumle(h.bitisTarih):''}</div>${manuelHakEtiketi(h)?'<div class="tek-satir-sigdir" style="font-size:10.5px;color:var(--text3);">'+manuelHakEtiketi(h).trim().replace(/^\(|\)$/g,'')+'</div>':''}</div>
           </div>
           <div style="text-align:right;flex-shrink:0;">${statusBadge}<div style="font-size:11px;color:var(--text2);margin-top:2px;font-weight:600;">${top.toLocaleString(LC())} ₺</div></div>
         </div>
         <div style="display:flex;gap:5px;margin-top:9px;flex-wrap:wrap;">
-          ${!donduruldu?`<button class="btn btn-accent btn-sm" style="flex:1;" onclick="openOdemeModal('${og.id}','${si.id}')">＋ ${t('odeme_al')}</button>`:''}
+          ${(!donduruldu&&!k._eski)?`<button class="btn btn-accent btn-sm" style="flex:1;" onclick="openOdemeModal('${og.id}','${si.id}')">＋ ${t('odeme_al')}</button>`:''}
           <button class="btn btn-sm" style="flex:1;background:#22d3ee1c;color:var(--cyan);border:1px solid #22d3ee40;" onclick="openOdemeDetay('${og.id}','${si.id}')">${t('gecmis')}</button>
           ${waBtnPopup(og.tel,og.ad+' '+(og.soyad||''),si.ad)}
         </div>
@@ -11119,7 +11121,7 @@ function renderOdemeler(){try{setTimeout(odemeSatirSigdir,0);}catch(e){}
     });
     html+=`</div></div>`;
   });
-  if(aramaKucuk&&!S.siniflar.some(si=>(si.kayitlar||[]).some(k=>{const og=S.ogrenciler.find(o=>o.id===k.ogrenciId);return og&&(og.durum||'aktif')==='aktif'&&aramaEslesir(og.ad,og.soyad);}))&&!ozelListe.length){
+  if(aramaKucuk&&!S.siniflar.some(si=>(si.kayitlar||[]).some(k=>{const og=S.ogrenciler.find(o=>o.id===k.ogrenciId);return og&&(og.durum||'aktif')==='aktif'&&aramaEslesir(og.ad,og.soyad);}))&&!S.odemeler.some(od=>{const og=S.ogrenciler.find(o=>o.id===od.ogrenciId);return og&&aramaEslesir(og.ad,og.soyad);})&&!ozelListe.length){
     html+=`<div class="empty"><div class="empty-icon">🔍</div><div class="empty-text">"${ODEME_ARAMA}" ile eşleşen öğrenci bulunamadı.</div></div>`;
   }
   el.innerHTML=html;
