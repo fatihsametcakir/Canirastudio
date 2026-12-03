@@ -9727,6 +9727,14 @@ function veriKontrolHesapla(){
       else if(dus!==null&&dus<(Number(x.sure)||1)-0.01)r.ozelDusumEksik.push({ad,sinif:tarihTxt,not:'ders '+(x.sure||1)+' saat, pakete yalnızca '+dus+' saat işlenmiş'});
     }
   });
+  // Başka sınıftan taşınmış mı? (geçmişte başka sınıftan 'çıkış' var ve bu sınıfa 'giriş' aynı günde / giriş kaydı yok)
+  const _tasinmisMi=(ogId,siId)=>{
+    const g=(S.ogrenciGecmisi||[]).filter(e=>e.ogrenciId===ogId);
+    const cik=g.filter(e=>e.olay==='cikis'&&e.sinifId&&e.sinifId!==siId);
+    if(!cik.length)return false;
+    const gir=g.filter(e=>e.olay==='giris'&&e.sinifId===siId);
+    return !gir.length||gir.some(e=>cik.some(c=>c.tarih===e.tarih));
+  };
   S.siniflar.forEach(si=>{
     const kay=si.kayitlar||[];
     const sayim={};kay.forEach(k=>{sayim[k.ogrenciId]=(sayim[k.ogrenciId]||0)+1;});
@@ -9736,7 +9744,7 @@ function veriKontrolHesapla(){
     kay.filter((k,i,a)=>a.findIndex(x=>x.ogrenciId===k.ogrenciId)===i).forEach(k=>{
       const o=S.ogrenciler.find(x=>x.id===k.ogrenciId);
       if(!o||(o.durum||'aktif')!=='aktif'||ogAsistanMi(o))return;
-      if(k.tip==='paket'&&!S.odemeler.some(x=>x.ogrenciId===k.ogrenciId&&x.sinifId===si.id))r.odemesizKayit.push({ad:ogAd(k.ogrenciId),sinif:si.ad,not:'paket kaydı var, hiç ödeme yok'});
+      if(k.tip==='paket'&&!S.odemeler.some(x=>x.ogrenciId===k.ogrenciId&&x.sinifId===si.id)&&!_tasinmisMi(k.ogrenciId,si.id))r.odemesizKayit.push({ad:ogAd(k.ogrenciId),sinif:si.ad,not:'paket kaydı var, hiç ödeme yok'});
     });
   });
   // aynı öğrenci+sınıf için aynı dönem anahtarı birden fazla ödemede (ya da aynı ödemede iki kez)
