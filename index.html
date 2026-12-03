@@ -5356,6 +5356,7 @@ function _uyariSiradaki(){
 }
 window.alert=function(m){
   m=String(m==null?'':m);
+  if(/^(hata|.*hatas)/i.test(m)&&window.hataKaydet)window.hataKaydet('Hata penceresi',m,'');
   uyariPencere({baslik:/^(hata|.*hatas)/i.test(m)?'⚠ Hata':'Uyarı',mesaj:m});
 };
 const onayAsync=(mesaj,baslik)=>uyariPencere({baslik:baslik||'Emin misiniz?',mesaj,iptal:true,tamam:'Evet'});
@@ -12080,9 +12081,15 @@ async function yedekal(){
   setSyncing(true);
   try{
     const veri={tarih:simdikiZaman().toISOString(),versiyon:3};
+    const okunamayan=[];
     for(const col of TUM_KOLEKSIYONLAR){
-      veri[col]=await fsTumBelgeler(col);
+      try{veri[col]=await fsTumBelgeler(col);}
+      catch(e){veri[col]=[];okunamayan.push(col);if(window.hataKaydet)window.hataKaydet('Yedek',col+': '+e.message,'yedekal');}
     }
+    // Temel veriler okunamadıysa boş/yanlış bir yedek indirme
+    const temelEksik=['ogrenciler','siniflar','odemeler'].filter(c=>okunamayan.includes(c));
+    if(temelEksik.length)throw new Error('Temel veriler okunamadı ('+temelEksik.join(', ')+'). Yedek indirilmedi.');
+    veri.okunamayanKoleksiyonlar=okunamayan;
     veri.yerelAyarlar={
       gh_token:localStorage.getItem('gh_token')||'',
       gh_repo:localStorage.getItem('gh_repo')||'',
@@ -12098,6 +12105,7 @@ async function yedekal(){
     document.body.appendChild(a);a.click();
     document.body.removeChild(a);URL.revokeObjectURL(url);
     toastGoster('✓ '+t('yedek_indirildi'));
+    if(okunamayan.length)alert('Yedek indirildi ama şu bölümler okunamadı (yetki yok), yedekte boş: '+okunamayan.join(', '));
   }catch(e){alert('Hata: '+e.message);}
   if(btn){btn.disabled=false;btn.textContent=t('json_yedek_indir');}
   setSyncing(false);
