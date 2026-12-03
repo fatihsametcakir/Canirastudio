@@ -1740,8 +1740,8 @@ select#sube-sel,select#std-sube-sel{border-radius:99px!important;padding:11px 30
 :root[data-acik="1"] #m-og-detay .og-sb-baslik{color:#8a5f10;}
 #m-kayit-islem .ki-baslik,#m-kayit-islem .field label,#m-og-detay .og-sinif-kart .field label{font-size:13px;font-weight:700;color:#d9ac52;letter-spacing:.2px;text-transform:none;margin-bottom:6px;}
 :root[data-acik="1"] #m-kayit-islem .ki-baslik,:root[data-acik="1"] #m-kayit-islem .field label,:root[data-acik="1"] #m-og-detay .og-sinif-kart .field label{color:#8a5f10;}
-#m-kayit-islem .ki-uyari,#m-og-detay .ki-uyari{font-size:12.5px;font-weight:700;color:#ff4d4d;background:#ff4d4d1a;border:1px solid #ff4d4d80;border-radius:8px;padding:6px 8px;margin-bottom:8px;line-height:1.35;}
-:root[data-acik="1"] #m-kayit-islem .ki-uyari,:root[data-acik="1"] #m-og-detay .ki-uyari{color:#c01818;background:#c0181814;border-color:#c0181880;}
+#m-kayit-islem .ki-uyari,#m-og-detay .ki-uyari,#m-odeme .ki-uyari{font-size:12.5px;font-weight:700;color:#ff4d4d;background:#ff4d4d1a;border:1px solid #ff4d4d80;border-radius:8px;padding:6px 8px;margin-bottom:8px;line-height:1.35;}
+:root[data-acik="1"] #m-kayit-islem .ki-uyari,:root[data-acik="1"] #m-og-detay .ki-uyari,:root[data-acik="1"] #m-odeme .ki-uyari{color:#c01818;background:#c0181814;border-color:#c0181880;}
 #m-son-odemeler .sheet-title,#m-kayit-islem .sheet-title,#m-og-detay .sheet-title{padding-bottom:10px!important;margin-bottom:10px!important;border-bottom:1.5px solid #d9ac52a6;}
 :root[data-acik="1"] #m-son-odemeler .sheet-title,:root[data-acik="1"] #m-kayit-islem .sheet-title,:root[data-acik="1"] #m-og-detay .sheet-title{border-bottom-color:#9a6f1ca0;}
 /* Takvimdeki "+" (aynı saate ders ekle) butonu: belirgin ve kolay basılır */
@@ -2886,6 +2886,7 @@ try{
     <label id="od-hediye-satir" style="display:flex;align-items:center;gap:8px;margin:8px 0 6px;font-size:13px;color:var(--text);cursor:pointer;"><input type="checkbox" id="od-hediye" onchange="odHediyeDegisti()" style="width:18px;height:18px;"/> 🎁 <span id="od-hediye-yazi">Hediye dönem (ücretsiz, tutar 0)</span></label>
     <div id="od-th-adet-satir" style="display:none;align-items:center;gap:8px;margin:0 0 6px;font-size:13px;"><span>Hediye ders adedi</span><input type="hidden" id="od-th-adet" value="1"><div id="od-th-kutular" style="display:flex;gap:8px;"><button type="button" class="od-th-kutu" data-n="1" onclick="odThAdetSec(1)">1</button><button type="button" class="od-th-kutu" data-n="2" onclick="odThAdetSec(2)">2</button><button type="button" class="od-th-kutu" data-n="3" onclick="odThAdetSec(3)">3</button></div></div>
     <div class="field"><label data-i18n="odeme_tarihi">Ödeme Tarihi</label><input id="od-tarih" type="date"/></div>
+    <div id="od-ilk-uyari" class="ki-uyari" style="display:none;">⚠ Öğrenci ilk dersine girdiyse, ödeme tarihi olarak derse girdiği tarihi seçiniz. Aksi halde o ders pakete sayılmaz ve bir ders fazla görünür.</div>
     <div class="field"><label data-i18n="lbl_yontem">Yöntem</label><select id="od-yontem"><option value="nakit" data-i18n="nakit">Nakit</option><option value="kart" data-i18n="kart">Kart</option><option value="havale" data-i18n="havale">Havale/EFT</option></select></div>
   </div>
   <div class="field" id="od-ay-alan"><label><span data-i18n="kapsanan_aylar">Kapsanan Aylar</span> <span style="color:var(--accent);">*</span></label><div style="font-size:12px;color:var(--text2);margin-bottom:7px;" data-i18n="bu_odeme_hangi_ay">Bu ödeme hangi ay(lar) için?</div><div style="font-size:11px;color:var(--text3);margin:-3px 0 7px;line-height:1.45;">ℹ️ Buradaki dönemler <b>öğrencinin kendi</b> ödeme dönemleridir (ilk ödemesinden itibaren, paket sırasına göre). Sınıfın açılış tarihine göre değildir.</div><div id="od-ay-eski-uyari" style="display:none;font-size:11px;color:var(--amber);background:var(--amberbg);border:1px solid #fbbf2430;border-radius:var(--radius-sm);padding:7px 9px;margin-bottom:7px;">⚠ Bu ödeme, dönem sistemi öncesinde eski "ay" formatıyla kaydedilmiş. Ders sayısı korunuyor ama aşağıda hangi dönem(ler) olduğu otomatik işaretlenemiyor — istersen doğru dönem(ler)i elle seçip eskisinin yerine geçirebilirsin.</div><div class="ay-grid" id="od-ay-grid"></div></div>
@@ -8460,7 +8461,8 @@ function odSinifChange(skipOgChange){const siId=document.getElementById('od-sini
   // Düzenlenen ödemenin öğrencisi bu sınıfta artık kayıtlı değilse (başka sınıfa taşınmış/çıkarılmış/pasif) yine de listede görünsün; yoksa ad boş görünür
   if(EDIT_ODEME&&s){const _od=S.odemeler.find(o=>o.id===EDIT_ODEME);const _og=_od&&S.ogrenciler.find(o=>o.id===_od.ogrenciId);if(_og&&_od.sinifId===siId&&!list.some(o=>o.id===_og.id))list=[...list,{..._og,ad:_og.ad,soyad:(_og.soyad||'')+' (sınıfta kayıtlı değil)'}];}
   const ogSel=document.getElementById('od-ogrenci');ogSel.innerHTML=list.length?((OD_BOS&&!EDIT_ODEME?'<option value="">'+t('secin')+'</option>':'')+list.map(o=>`<option value="${o.id}">${o.ad} ${o.soyad}</option>`).join('')):(OD_BOS&&!EDIT_ODEME&&!s?'<option value="">'+t('secin')+'</option>':'<option value="">Aktif öğrenci yok</option>');if(OD_BOS&&!EDIT_ODEME)ogSel.value='';if(EDIT_ODEME){const od=S.odemeler.find(o=>o.id===EDIT_ODEME);if(od&&list.some(o=>o.id===od.ogrenciId))ogSel.value=od.ogrenciId;}if(!EDIT_ODEME&&s)document.getElementById('od-tutar').value=s.paket||'';{const _t=document.getElementById('od-tutar');if(_t&&_t.value)_t.classList.remove('eksik-alan');}if(!skipOgChange)odOgrenciChange();}
-function odOgrenciChange(){const siId=document.getElementById('od-sinif').value,ogId=document.getElementById('od-ogrenci').value;if(ogId&&siId)buildAyGrid(ogId,siId,EDIT_ODEME);else document.getElementById('od-ay-grid').innerHTML='';}
+function odIlkUyariGuncelle(){const e=document.getElementById('od-ilk-uyari');if(!e)return;const siId=(document.getElementById('od-sinif')||{}).value,ogId=(document.getElementById('od-ogrenci')||{}).value;let goster=false;try{goster=!EDIT_ODEME&&OD_TIP==='aylik'&&!!siId&&!!ogId&&!ogSiOd(ogId,siId).length;}catch(x){}e.style.display=goster?'':'none';}
+function odOgrenciChange(){const siId=document.getElementById('od-sinif').value,ogId=document.getElementById('od-ogrenci').value;odIlkUyariGuncelle();if(ogId&&siId)buildAyGrid(ogId,siId,EDIT_ODEME);else document.getElementById('od-ay-grid').innerHTML='';}
 function toggleClear(btnId,val){const b=document.getElementById(btnId);if(b)b.classList.toggle('visible',val.length>0);}
 function clearSearch(inputId,cb){const el=document.getElementById(inputId);if(el){el.value='';const clr=document.getElementById(inputId+'-clear');if(clr)clr.classList.remove('visible');}if(cb)cb();}
 let BIRLESTIR_KAYNAK=null;
@@ -8528,6 +8530,7 @@ function showToast(msg,type='success'){const c=document.getElementById('toast-co
 let OD_TIP='aylik';
 function setOdTip(tip){
   OD_TIP=tip;
+  odIlkUyariGuncelle();
   // Seg butonları
   document.getElementById('od-tip-aylik').className='seg-btn'+(tip==='aylik'?' active':'');
   document.getElementById('od-tip-tekders').className='seg-btn'+(tip==='tekders'?' active':'');
