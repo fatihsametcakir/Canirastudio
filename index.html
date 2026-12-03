@@ -1320,6 +1320,8 @@ select.tema-sel option{background:var(--surface2);color:var(--text);font-weight:
 
 
 /* Öğrenciler: filtreler ayrı bir kutuda, liste altında ayrı durur */
+.og-dondu-btn{flex:0 0 auto;min-width:46px;border:1px solid var(--border2);background:var(--surface2);color:var(--text2);border-radius:var(--radius-sm);font-size:13px;font-weight:700;line-height:1;padding:0 8px;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:3px;}
+.og-dondu-btn.act{background:var(--cyanbg,#22d3ee22);color:var(--cyan,#22d3ee);border-color:#22d3eeaa;box-shadow:0 3px 10px -3px #22d3ee70;}
 .og-filtre-kutu{background:var(--surface);border:1.5px solid #d9ac5280;border-radius:var(--radius-sm);padding:10px 10px 2px;margin:2px 0 16px;box-shadow:0 6px 16px -10px #00000070;}
 :root[data-acik="1"] .og-filtre-kutu{border-color:#9a6f1c80;box-shadow:0 6px 16px -10px #3a2c0f55;}
 .og-filtre-kutu>div:last-child{margin-bottom:10px!important;}
@@ -2398,6 +2400,7 @@ try{
       <select id="og-sel-aktif" class="tema-sel og-durum-sel" aria-label="Aktif" onchange="setOgDurumSel('aktif',this.value)" style="flex:1 1 0;min-width:0;"></select>
       <select id="og-sel-pasif" class="tema-sel og-durum-sel" aria-label="Pasif" onchange="setOgDurumSel('pasif',this.value)" style="flex:1 1 0;min-width:0;"></select>
       <select id="og-sel-hepsi" class="tema-sel og-durum-sel" aria-label="Tümü" onchange="setOgDurumSel('hepsi',this.value)" style="flex:1 1 0;min-width:0;"></select>
+      <button id="og-btn-dondu" class="og-dondu-btn" onclick="setOgrenciFilter(OG_FILTER==='dondu'?'aktif':'dondu')" title="Dondurulmuş öğrenciler" aria-label="Dondurulmuş öğrenciler"></button>
     </div>
     <div style="display:flex;gap:8px;margin-bottom:10px;">
       <select id="og-egitmen-sel" class="tema-sel" aria-label="Eğitmen" onchange="setOgEgitmen(this.value)" style="flex:1.2 1 0;min-width:0;"></select>
@@ -2955,7 +2958,7 @@ try{
     <label id="od-hediye-satir" style="display:flex;align-items:center;gap:8px;margin:8px 0 6px;font-size:13px;color:var(--text);cursor:pointer;"><input type="checkbox" id="od-hediye" onchange="odHediyeDegisti()" style="width:18px;height:18px;"/> 🎁 <span id="od-hediye-yazi">Hediye dönem (ücretsiz, tutar 0)</span></label>
     <div id="od-th-adet-satir" style="display:none;align-items:center;gap:8px;margin:0 0 6px;font-size:13px;"><span>Hediye ders adedi</span><input type="hidden" id="od-th-adet" value="1"><div id="od-th-kutular" style="display:flex;gap:8px;"><button type="button" class="od-th-kutu" data-n="1" onclick="odThAdetSec(1)">1</button><button type="button" class="od-th-kutu" data-n="2" onclick="odThAdetSec(2)">2</button><button type="button" class="od-th-kutu" data-n="3" onclick="odThAdetSec(3)">3</button></div></div>
     <div class="field"><label data-i18n="odeme_tarihi">Ödeme Tarihi</label><input id="od-tarih" type="date"/></div>
-    <div id="od-ilk-uyari" class="ki-uyari" style="display:none;">⚠ Öğrenci ilk dersine girdiyse ödeme tarihi ilk ders tarihinden önce veya ilk ders tarihi olmalıdır. Eğer öğrenci henüz derse başlamadıysa ödeme ilk ders tarihinden sonraki bir gün seçiniz. Aksi halde ders sayısı hesabı hatalı olacaktır.</div>
+    <div id="od-ilk-uyari" class="ki-uyari" style="display:none;">⚠ Öğrenci ilk dersine girdiyse ödeme tarihi ilk ders tarihinden önce veya ilk ders tarihi olmalıdır. Öğrenci henüz derse başlamadıysa ödeme tarihi, ilk ders tarihinden sonraki bir gün olmalıdır. Aksi halde ders sayısı hesabı hatalı olacaktır.</div>
     <div class="field"><label data-i18n="lbl_yontem">Yöntem</label><select id="od-yontem"><option value="nakit" data-i18n="nakit">Nakit</option><option value="kart" data-i18n="kart">Kart</option><option value="havale" data-i18n="havale">Havale/EFT</option></select></div>
   </div>
   <div class="field" id="od-ay-alan"><label><span data-i18n="kapsanan_aylar">Kapsanan Aylar</span> <span style="color:var(--accent);">*</span></label><div style="font-size:12px;color:var(--text2);margin-bottom:7px;" data-i18n="bu_odeme_hangi_ay">Bu ödeme hangi ay(lar) için?</div><div style="font-size:11px;color:var(--text3);margin:-3px 0 7px;line-height:1.45;">ℹ️ Buradaki dönemler <b>öğrencinin kendi</b> ödeme dönemleridir (ilk ödemesinden itibaren, paket sırasına göre). Sınıfın açılış tarihine göre değildir.</div><div id="od-ay-eski-uyari" style="display:none;font-size:11px;color:var(--amber);background:var(--amberbg);border:1px solid #fbbf2430;border-radius:var(--radius-sm);padding:7px 9px;margin-bottom:7px;">⚠ Bu ödeme, dönem sistemi öncesinde eski "ay" formatıyla kaydedilmiş. Ders sayısı korunuyor ama aşağıda hangi dönem(ler) olduğu otomatik işaretlenemiyor — istersen doğru dönem(ler)i elle seçip eskisinin yerine geçirebilirsin.</div><div class="ay-grid" id="od-ay-grid"></div></div>
@@ -9919,7 +9922,7 @@ function veriKontrolHesapla(){
     const kay=si.kayitlar||[];
     const sayim={};kay.forEach(k=>{sayim[k.ogrenciId]=(sayim[k.ogrenciId]||0)+1;});
     Object.keys(sayim).filter(id=>sayim[id]>1).forEach(id=>{const kl=kay.filter(k=>k.ogrenciId===id);r.tekrarKayit.push({ad:ogAd(id),sinif:si.ad,not:sayim[id]+' kez kayıtlı · '+kl.map(k=>(k.tip==='paket'?'paket':'tek')+(k.manuelHak?' manuel '+k.manuelHak:'')+(k.donduruldu?' dondurulmuş':'')).join(' | '),islem:"tekrarKayitBirlestir('"+si.id+"','"+id+"')"});});
-    kay.forEach(k=>{if(!S.ogrenciler.some(o=>o.id===k.ogrenciId))r.yetim.push({ad:'(silinmiş öğrenci)',sinif:si.ad,not:'sınıf kaydı var, öğrenci yok'});});
+    
     if((si.durum||'aktif')==='pasif')return;
     kay.filter((k,i,a)=>a.findIndex(x=>x.ogrenciId===k.ogrenciId)===i).forEach(k=>{
       const o=S.ogrenciler.find(x=>x.id===k.ogrenciId);
@@ -10162,8 +10165,7 @@ function veriKontrolAc(){
     ['tasinmisDonuk','Dondurulmuş görünen ama dondurma işlemeyen kayıt','Kayıt "donduruldu" işaretli ama bu sınıfta dondurma olayı yok (dondurulmuşken başka sınıfa taşınmış). Dondurma işlemediği için dersler sayılmaya devam ediyor olabilir. Bilgi amaçlı, kayıtlara dokunulmaz.','var(--cyan)'],
     ['ayniAd','Aynı ad-soyadda birden fazla öğrenci','Aynı kişi iki kez açılmış olabilir.','var(--purple)'],
     ['kayitsizOdeme','Sınıfta kaydı olmayan ödeme','Öğrenci o sınıftan çıkarılmış ama ödemesi duruyor.','var(--cyan)'],
-    ['odemesizKayit','Ödemesi olmayan paket kaydı','Paketli kayıt var ama hiç ödeme girilmemiş.','var(--cyan)'],
-    ['yetim','Öğrencisi silinmiş sınıf kaydı','Sınıf kaydı var ama öğrenci kaydı bulunamıyor.','var(--accent)']
+    ['odemesizKayit','Ödemesi olmayan paket kaydı','Paketli kayıt var ama hiç ödeme girilmemiş.','var(--cyan)']
   ];
   const toplam=bolumler.reduce((n,b)=>n+r[b[0]].length,0);
   const html=bolumler.map(b=>{
@@ -10588,6 +10590,8 @@ function renderAnasayfa(){
   el.innerHTML=html||'<div class="empty"><div class="empty-icon">✓</div><div class="empty-text">'+t('her_sey_yolunda')+'</div></div>';
 }
 
+// Aktif öğrenci, açık bir sınıfta dondurulmuş kaydı varsa true (🥶 filtresi ve liste simgesi)
+function ogDonukMu(og){return (og.durum||'aktif')==='aktif'&&S.siniflar.some(si=>(si.durum||'aktif')!=='pasif'&&(si.kayitlar||[]).some(k=>k.ogrenciId===og.id&&k.donduruldu));}
 function ogFiltreKutulari(){
   const es=document.getElementById('og-egitmen-sel'),ss=document.getElementById('og-sinif-sel');if(!es||!ss)return;
   if(OG_EGITMEN!=='hepsi'&&!S.egitmenler.some(e=>e.id===OG_EGITMEN))OG_EGITMEN='hepsi';
@@ -10608,6 +10612,7 @@ function renderOgrenciler(){
    const adet={aktif:sayilan.filter(o=>(o.durum||'aktif')==='aktif').length,pasif:sayilan.filter(o=>o.durum==='pasif').length,hepsi:sayilan.length};
    const durumOk=(o,k)=>k==='hepsi'||(k==='aktif'?(o.durum||'aktif')==='aktif':o.durum==='pasif');
    const adLbl={aktif:t('filter_aktif'),pasif:t('filter_pasif'),hepsi:t('tumu')||'Tümü'};
+   {const db_=document.getElementById('og-btn-dondu');if(db_){db_.textContent='';const sp=document.createElement('span');sp.textContent='🥶';const n2=document.createElement('span');n2.textContent=sayilan.filter(ogDonukMu).length;n2.style.fontSize='11px';db_.append(sp,n2);db_.classList.toggle('act',OG_FILTER==='dondu');}}
    ['aktif','pasif','hepsi'].forEach(k=>{const sel=document.getElementById('og-sel-'+k);if(!sel)return;
      const g=sayilan.filter(o=>durumOk(o,k));
      const n={hepsi:g.length,k:g.filter(o=>o.cinsiyet==='k').length,e:g.filter(o=>o.cinsiyet==='e').length};
@@ -10620,13 +10625,14 @@ function renderOgrenciler(){
   let liste=S.ogrenciler;
   if(OG_FILTER==='aktif')liste=liste.filter(o=>(o.durum||'aktif')==='aktif');
   else if(OG_FILTER==='pasif')liste=liste.filter(o=>o.durum==='pasif');
+  else if(OG_FILTER==='dondu')liste=liste.filter(ogDonukMu);
   if(OG_CINSIYET!=='hepsi')liste=liste.filter(o=>o.cinsiyet===OG_CINSIYET);
   if(!arama)liste=liste.filter(o=>!o.asistan); // asistanlar yalnız aramada görünür (aktif/pasif/tümü listelerinde yok)
   if(arama)liste=liste.filter(o=>(o.ad+' '+(o.soyad||'')+' '+(o.tel||'')).toLowerCase().includes(arama));
   if(OG_EGITMEN!=='hepsi'||OG_SINIF!=='hepsi'){ // eğitmen / sınıf seçimi: yalnız o sınıflardaki (eğitmen seçiliyse özel dersi de olan) öğrenciler
     liste=liste.filter(o=>S.siniflar.some(si=>ogSinifUygun(si)&&(si.kayitlar||[]).some(k=>k.ogrenciId===o.id))||(OG_SINIF==='hepsi'&&OG_EGITMEN!=='hepsi'&&S.ozelPaketler.some(p=>p.ogrenciId===o.id&&(p.egitmenIds||[]).includes(OG_EGITMEN))));
   }
-  if(!liste.length){el.innerHTML='<div class="empty"><div class="empty-icon">♟</div><div class="empty-text">'+(arama?t('no_result'):OG_FILTER==='pasif'?t('empty_ogrenci_pasif'):t('empty_ogrenci'))+'</div>'+((!arama&&OG_FILTER!=='pasif'&&!S.ogrenciler.length)?bosCta('İlk öğrenciyi ekle','openOgrenciModal()'):'')+'</div>';return;}
+  if(!liste.length){el.innerHTML='<div class="empty"><div class="empty-icon">♟</div><div class="empty-text">'+(arama?t('no_result'):OG_FILTER==='pasif'?t('empty_ogrenci_pasif'):OG_FILTER==='dondu'?'Dondurulmuş öğrenci yok':t('empty_ogrenci'))+'</div>'+((!arama&&OG_FILTER!=='pasif'&&!S.ogrenciler.length)?bosCta('İlk öğrenciyi ekle','openOgrenciModal()'):'')+'</div>';return;}
   function siniflari(id){return S.siniflar.filter(s=>ogSinifUygun(s)&&(s.kayitlar||[]).some(k=>k.ogrenciId===id)).map(s=>s.ad);}
   const gruplar={};const sinifsizlar=[];const sadeceOzel=[];const asistanlar=[];
   liste.forEach(og=>{
@@ -10646,7 +10652,7 @@ function renderOgrenciler(){
     const snKisa=sn?sn.split(',')[0].trim():'';
     const snSpan=goster&&snKisa?'<div style="font-size:10px;color:var(--text3);font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px;">'+snKisa+(sinifKapaliMi(snKisa)?' 🔒 '+t('kapali_sinif_etiket'):'')+'</div>':'';
     const pasifBadge=p?'<span class="badge badge-gray" style="font-size:9px;padding:1px 5px;">'+t('filter_pasif')+'</span>':'';
-    const donduIcon=(!p&&S.siniflar.some(si=>(si.durum||'aktif')!=='pasif'&&(si.kayitlar||[]).some(k=>k.ogrenciId===og.id&&k.donduruldu)))?' <span title="'+t('donduruldu')+'">🥶</span>':'';
+    const donduIcon=(!p&&ogDonukMu(og))?' <span title="'+t('donduruldu')+'">🥶</span>':'';
     const notIcon=(og.not?' 📝':'')+donduIcon;
     return `<div class="student-item${p?' pasif':''}${renk?' og-satir':''}"${renk?` style="--sr:${renk};"`:''}>
       <div class="student-info" onclick="openOgDetay('${og.id}')">
