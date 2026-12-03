@@ -1,4 +1,4 @@
-const CACHE = 'dans-studio-v223';
+const CACHE = 'dans-studio-v224';
 const URLS = ['./index.html', './manifest.json'];
 
 self.addEventListener('install', e => {
@@ -23,6 +23,10 @@ self.addEventListener('fetch', e => {
       const clone = res.clone();
       caches.open(CACHE).then(c => c.put(e.request, clone));
       return res;
-    }).catch(() => caches.match(e.request))
+    }).catch(() =>
+      caches.match(e.request, {ignoreSearch: true})
+        .then(r => r || (e.request.mode === 'navigate' ? caches.match('./index.html') : null))
+        .then(r => r || new Response('Bağlantı yok. İnternete bağlanıp sayfayı yenileyin.', {status: 503, headers: {'Content-Type': 'text/plain; charset=utf-8'}}))
+    )
   );
 });
