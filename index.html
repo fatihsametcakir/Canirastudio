@@ -1760,6 +1760,27 @@ select#sube-sel,select#std-sube-sel{border-radius:99px!important;padding:11px 30
 :root[data-acik="1"] #m-bld-detay :is(.bd-baslik){color:#8a5f10;}
 :root[data-acik="1"] #m-bld-detay :is(.bd-kart,.bd-bos){border-color:#9a6f1c80;}
 :root[data-acik="1"] #m-bld-detay .form-actions .btn{border-color:#9a6f1ca0;}
+#m-odeme-detay .sheet-title{padding-bottom:10px!important;margin-bottom:12px!important;border-bottom:1.5px solid #d9ac52a6;}
+:root[data-acik="1"] #m-odeme-detay .sheet-title{border-bottom-color:#9a6f1ca0;}
+#m-odeme-detay .odg-ozet{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;margin-bottom:12px;border-radius:var(--radius);background:color-mix(in srgb,var(--green) 12%,var(--surface2));border:1.5px solid color-mix(in srgb,var(--green) 50%,transparent);}
+#m-odeme-detay .odg-et{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--text3);}
+#m-odeme-detay .odg-buyuk{font-family:Fraunces,serif;font-size:26px;font-weight:600;color:var(--green);line-height:1.15;}
+#m-odeme-detay .odg-kucuk{font-size:12.5px;color:var(--text2);margin-top:2px;}
+#m-odeme-detay .odg-kart{border:1.5px solid #d9ac5266!important;padding:12px 14px;margin-bottom:10px;}
+#m-odeme-detay .odg-ust{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+#m-odeme-detay .odg-tutar{font-family:Fraunces,serif;font-size:21px;font-weight:600;color:var(--green);}
+#m-odeme-detay .odg-yontem{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;color:var(--amber);background:color-mix(in srgb,var(--amber) 14%,transparent);border:1px solid color-mix(in srgb,var(--amber) 45%,transparent);white-space:nowrap;}
+#m-odeme-detay .odg-tarih{font-size:13px;color:var(--text2);margin-top:5px;}
+#m-odeme-detay .odg-donemler{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;}
+#m-odeme-detay .odg-donem{font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:999px;color:var(--cyan);border:1px solid color-mix(in srgb,var(--cyan) 50%,transparent);background:color-mix(in srgb,var(--cyan) 10%,transparent);}
+#m-odeme-detay .odg-iade{font-size:12.5px;font-weight:600;color:var(--amber);margin-top:8px;padding:6px 10px;border-radius:8px;background:color-mix(in srgb,var(--amber) 12%,transparent);}
+#m-odeme-detay .odg-not{font-size:12.5px;color:var(--text2);margin-top:8px;padding:6px 10px;border-radius:8px;background:var(--surface);border:1px solid var(--border2);line-height:1.4;}
+#m-odeme-detay .odg-aksiyon{display:flex;gap:8px;margin-top:10px;}
+#m-odeme-detay .odg-btn{flex:1;justify-content:center;padding:8px 10px;border:1.5px solid #d9ac52a6;}
+#m-odeme-detay .odg-duzenle{background:#22d3ee1c;color:var(--cyan);border-color:#22d3ee80;}
+#m-odeme-detay .odg-bos{text-align:center;padding:28px 0;color:var(--text3);font-size:14px;}
+:root[data-acik="1"] #m-odeme-detay .odg-kart{border-color:#9a6f1c80!important;}
+:root[data-acik="1"] #m-odeme-detay .odg-btn{border-color:#9a6f1ca0;}
 #m-tasima-uyari{z-index:9998;}
 #m-tasima-uyari #tu-sheet{border:1.5px solid color-mix(in srgb,var(--tu-c,#d9ac52) 70%,transparent);}
 #m-tasima-uyari .tu-hero{display:flex;align-items:center;gap:12px;margin-bottom:14px;}
@@ -8697,7 +8718,32 @@ async function saveOdemeDevam(siId,ogId,tutar){
   btn.disabled=false;setSyncing(false);
 }
 async function silOdeme(){if(!EDIT_ODEME)return;const _od=S.odemeler.find(o=>o.id===EDIT_ODEME);if(!_od)return;confirm_(onayBaslik('odeme_sil'),onayAciklama('odeme_sil','onay_sil_desc'),async()=>{setSyncing(true);const ok=await onayTalepGonder('odeme_sil',_od,null);setSyncing(false);if(ok){closeModal('m-odeme');onayGonderildiPopup();}});}
-function openOdemeDetay(ogId,siId){const og=S.ogrenciler.find(o=>o.id===ogId);const si=S.siniflar.find(s=>s.id===siId);const list=ogSiOd(ogId,siId).sort((a,b)=>b.olusturma-a.olusturma);document.getElementById('m-odeme-detay-title').textContent=(og?og.ad+' '+og.soyad:'')+(si?' · '+si.ad:'');const el=document.getElementById('m-odeme-detay-content');if(!list.length){el.innerHTML='<div class="empty"><div class="empty-icon">◎</div><div class="empty-text">Henüz ödeme kaydı yok</div></div>';openModal('m-odeme-detay');return;}const _ilkOdId=([...list].sort((x,y)=>(x.tarih||'').localeCompare(y.tarih||''))[0]||{}).id;el.innerHTML=list.map(od=>`<div class="odeme-gecmis-item"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;"><span style="color:var(--green);font-size:15px;font-weight:600;">${odTutarMetni(od)}</span><div style="display:flex;gap:6px;align-items:center;"><span class="badge badge-amber">${od.yontem||'—'}</span>${(((od.not||'').indexOf('Sınıf değişikliği')>=0&&si&&(od.not||'').indexOf('→ '+si.ad)>=0)||(od.id===_ilkOdId&&ogTasinmisMi(ogId,siId)))?`<button class="btn btn-sm btn-ghost" style="padding:4px 10px;" title="Taşıma bilgisi" aria-label="Taşıma bilgisi" onclick="tasimaBilgiAc('${od.id}')">ℹ</button>`:''}<button class="btn btn-sm" style="background:#22d3ee1c;color:var(--cyan);border:1px solid #22d3ee40;" onclick="closeModal('m-odeme-detay');openOdemeModal('${ogId}','${siId}','${od.id}')">Düzenle</button></div></div><div style="font-size:12px;color:var(--text2);">${formatDate(od.tarih)}${od.aylar&&od.aylar.length?' · '+od.aylar.map(a=>ogDonemNo(a,ogId,siId)).join(', '):''}</div>${od.iade?`<div style="font-size:12px;color:var(--amber);margin-top:3px;">↩ İade: −${(od.iade.tutar||0).toLocaleString(LC())} ₺ · ${od.iade.ders} ders · ${formatDate(od.iade.tarih)}</div>`:''}${od.not?`<div style="font-size:12px;color:var(--text2);margin-top:3px;">${od.not}</div>`:''}</div>`).join('');openModal('m-odeme-detay');}
+function openOdemeDetay(ogId,siId){
+  const og=S.ogrenciler.find(o=>o.id===ogId),si=S.siniflar.find(s=>s.id===siId);
+  const list=ogSiOd(ogId,siId).sort((a,b)=>b.olusturma-a.olusturma);
+  document.getElementById('m-odeme-detay-title').textContent=(og?(og.ad+' '+(og.soyad||'')).trim():'')+(si?' · '+si.ad:'');
+  const el=document.getElementById('m-odeme-detay-content');
+  if(!list.length){el.innerHTML='<div class="odg-bos"><div style="font-size:30px;">🧾</div><div>Henüz ödeme kaydı yok</div></div>';openModal('m-odeme-detay');return;}
+  const tl=n=>(Number(n)||0).toLocaleString(LC())+' ₺',yontemAd={nakit:'💵 Nakit',kart:'💳 Kart',havale:'🏦 Havale/EFT'};
+  const net=list.reduce((t,o)=>t+(o.tutar||0),0)-odemelerIadeToplami(list);
+  const sonTarih=list.map(o=>o.tarih||'').sort().pop();
+  const _ilkOdId=([...list].sort((x,y)=>(x.tarih||'').localeCompare(y.tarih||''))[0]||{}).id;
+  const ozet='<div class="odg-ozet"><div><div class="odg-et">Toplam ödenen</div><div class="odg-buyuk">'+tl(net)+'</div></div><div style="text-align:right;"><div class="odg-et">'+list.length+' ödeme</div><div class="odg-kucuk">Son: '+(sonTarih?formatDateTamYil(sonTarih):'—')+'</div></div></div>';
+  el.innerHTML=ozet+list.map(od=>{
+    const tasima=(((od.not||'').indexOf('Sınıf değişikliği')>=0&&si&&(od.not||'').indexOf('→ '+si.ad)>=0)||(od.id===_ilkOdId&&ogTasinmisMi(ogId,siId)));
+    const donemler=(od.aylar&&od.aylar.length)?'<div class="odg-donemler">'+od.aylar.map(a=>'<span class="odg-donem">'+ogDonemNo(a,ogId,siId)+'</span>').join('')+'</div>':'';
+    return '<div class="odeme-gecmis-item odg-kart">'
+      +'<div class="odg-ust"><div class="odg-tutar">'+odTutarMetni(od)+'</div><span class="odg-yontem">'+(yontemAd[od.yontem]||od.yontem||'—')+'</span></div>'
+      +'<div class="odg-tarih">📅 '+formatDateTamYil(od.tarih)+'</div>'+donemler
+      +(od.iade?'<div class="odg-iade">↩ İade: −'+tl(od.iade.tutar)+' · '+od.iade.ders+' ders · '+formatDate(od.iade.tarih)+'</div>':'')
+      +(od.not?'<div class="odg-not">📝 '+waHtmlEsc(od.not)+'</div>':'')
+      +'<div class="odg-aksiyon">'
+      +(tasima?'<button class="btn btn-sm btn-ghost odg-btn" title="Taşıma bilgisi" aria-label="Taşıma bilgisi" onclick="tasimaBilgiAc(\''+od.id+'\')">ℹ Taşıma bilgisi</button>':'')
+      +'<button class="btn btn-sm odg-btn odg-duzenle" onclick="closeModal(\'m-odeme-detay\');openOdemeModal(\''+ogId+'\',\''+siId+'\',\''+od.id+'\')">✎ Düzenle</button>'
+      +'</div></div>';
+  }).join('');
+  openModal('m-odeme-detay');
+}
 
 // ── ÖZEL DERSE ÖĞRENCİ EKLE (birleşik model) ────────────
 function ozelEkleBaslat(){
