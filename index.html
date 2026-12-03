@@ -7577,7 +7577,7 @@ function openKayitIslem(siId,kayitId){
   const k=si.kayitlar.find(x=>x.id===kayitId);
   const og=S.ogrenciler.find(o=>o.id===k.ogrenciId);
   document.getElementById('m-kayit-islem-title').textContent=og?og.ad+' '+(og.soyad||''):'İşlemler';
-  const diger=S.siniflar.filter(s=>s.id!==siId);
+  const diger=S.siniflar.filter(s=>s.id!==siId&&(s.durum||'aktif')!=='pasif');
   const tasHTML=diger.length?`<div class="field"><label>Taşınacak Sınıf</label><select id="ki-sinif" onchange="document.getElementById('ki-tasi-btn').disabled=!this.value"><option value="" selected>Sınıf seçin…</option>${diger.map(s=>`<option value="${s.id}">${s.ad}</option>`).join('')}</select></div><button class="btn btn-purple" id="ki-tasi-btn" disabled style="width:100%;margin-bottom:10px;" onclick="tasiKayit()">Bu Sınıfa Taşı →</button><div class="divider"></div>`:'';
   const h=hesaplaKayit(k.ogrenciId,siId);
   const gh=h?h.hak:k.hak,gb=h?h.bitisTarih:k.bitisTarih;
