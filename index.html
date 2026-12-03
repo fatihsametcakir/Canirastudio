@@ -1736,6 +1736,30 @@ select#sube-sel,select#std-sube-sel{border-radius:99px!important;padding:11px 30
 :root[data-acik="1"] #m-og-detay :is(.og-ust-kart,.odeme-gecmis-item,.og-sinif-kart,.og-cerceve){border-color:#9a6f1c80!important;}
 :root[data-acik="1"] #m-og-detay :is(.btn,.detay-tab,.chev-btn){border-color:#9a6f1ca0!important;}
 :root[data-acik="1"] #m-og-detay .detay-tab.active{border-color:#c0181890!important;}
+#m-bld-detay .bd-hero{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:12px;border-radius:var(--radius);background:color-mix(in srgb,var(--bd-c) 14%,var(--surface2));border:1.5px solid color-mix(in srgb,var(--bd-c) 55%,transparent);}
+#m-bld-detay .bd-emoji{flex:0 0 auto;width:54px;height:54px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:30px;background:color-mix(in srgb,var(--bd-c) 22%,transparent);}
+#m-bld-detay .bd-hero-baslik{font-family:Fraunces,serif;font-size:19px;font-weight:600;color:var(--bd-c);line-height:1.2;}
+#m-bld-detay .bd-hero-alt{font-size:12px;color:var(--text3);margin-top:3px;}
+#m-bld-detay .bd-kimlik{display:flex;align-items:center;gap:10px;margin:0 2px 8px;}
+#m-bld-detay .bd-ad{font-family:Fraunces,serif;font-size:22px;font-weight:600;line-height:1.2;word-break:break-word;}
+#m-bld-detay .bd-baslik{font-size:13px;font-weight:700;color:#d9ac52;letter-spacing:.2px;margin:14px 2px 6px;}
+#m-bld-detay .bd-kart{border:1.5px solid #d9ac5266;border-radius:var(--radius-sm);background:var(--surface2);padding:4px 12px;margin-bottom:8px;}
+#m-bld-detay .bd-sinif{padding:10px 12px;}
+#m-bld-detay .bd-bilgi{display:flex;align-items:flex-start;gap:10px;padding:8px 0;}
+#m-bld-detay .bd-bilgi+.bd-bilgi{border-top:1px solid var(--border2);}
+#m-bld-detay .bd-bilgi-ikon{flex:0 0 22px;font-size:16px;text-align:center;line-height:1.3;}
+#m-bld-detay .bd-bilgi-et{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;}
+#m-bld-detay .bd-bilgi-deg{font-size:14px;font-weight:600;word-break:break-word;margin-top:1px;}
+#m-bld-detay .bd-hak{margin-top:8px;padding-top:8px;border-top:1px solid var(--border2);}
+#m-bld-detay .bd-hak-sayi{font-family:Fraunces,serif;font-size:24px;font-weight:600;color:var(--cyan);}
+#m-bld-detay .bd-bar{height:6px;border-radius:3px;background:var(--accent);margin:8px 0;overflow:hidden;}
+#m-bld-detay .bd-bar>div{height:100%;background:var(--green);}
+#m-bld-detay .bd-bos{border:1.5px dashed #d9ac5266;border-radius:var(--radius-sm);padding:14px;text-align:center;font-size:13px;color:var(--text3);}
+#m-bld-detay .bd-not-salt{text-align:center;font-size:11px;color:var(--text3);margin:10px 0 2px;}
+#m-bld-detay .form-actions .btn{border:1.5px solid #d9ac52a6;}
+:root[data-acik="1"] #m-bld-detay :is(.bd-baslik){color:#8a5f10;}
+:root[data-acik="1"] #m-bld-detay :is(.bd-kart,.bd-bos){border-color:#9a6f1c80;}
+:root[data-acik="1"] #m-bld-detay .form-actions .btn{border-color:#9a6f1ca0;}
 #m-odeme.od-salt-okunur :is(#od-ay-grid,#od-tip-seg,#od-th-kutular,#od-hediye-satir){pointer-events:none;}
 #m-odeme.od-salt-okunur :is(input,select,textarea){opacity:.85;}
 #m-odeme.od-salt-okunur #od-ilk-uyari{display:none!important;}
@@ -1745,8 +1769,8 @@ select#sube-sel,select#std-sube-sel{border-radius:99px!important;padding:11px 30
 :root[data-acik="1"] #m-kayit-islem .ki-baslik,:root[data-acik="1"] #m-kayit-islem .field label,:root[data-acik="1"] #m-og-detay .og-sinif-kart .field label{color:#8a5f10;}
 #m-kayit-islem .ki-uyari,#m-og-detay .ki-uyari,#m-odeme .ki-uyari{font-size:12.5px;font-weight:700;color:#ff4d4d;background:#ff4d4d1a;border:1px solid #ff4d4d80;border-radius:8px;padding:6px 8px;margin-bottom:8px;line-height:1.35;}
 :root[data-acik="1"] #m-kayit-islem .ki-uyari,:root[data-acik="1"] #m-og-detay .ki-uyari,:root[data-acik="1"] #m-odeme .ki-uyari{color:#c01818;background:#c0181814;border-color:#c0181880;}
-#m-son-odemeler .sheet-title,#m-kayit-islem .sheet-title,#m-og-detay .sheet-title{padding-bottom:10px!important;margin-bottom:10px!important;border-bottom:1.5px solid #d9ac52a6;}
-:root[data-acik="1"] #m-son-odemeler .sheet-title,:root[data-acik="1"] #m-kayit-islem .sheet-title,:root[data-acik="1"] #m-og-detay .sheet-title{border-bottom-color:#9a6f1ca0;}
+#m-son-odemeler .sheet-title,#m-kayit-islem .sheet-title,#m-og-detay .sheet-title,#m-bld-detay .sheet-title{padding-bottom:10px!important;margin-bottom:10px!important;border-bottom:1.5px solid #d9ac52a6;}
+:root[data-acik="1"] #m-son-odemeler .sheet-title,:root[data-acik="1"] #m-kayit-islem .sheet-title,:root[data-acik="1"] #m-og-detay .sheet-title,:root[data-acik="1"] #m-bld-detay .sheet-title{border-bottom-color:#9a6f1ca0;}
 /* Takvimdeki "+" (aynı saate ders ekle) butonu: belirgin ve kolay basılır */
 .ot-ekle-ipucu{opacity:1!important;color:#e8c36a!important;font-size:22px!important;font-weight:800!important;line-height:1;background:#d9ac5226;border:1.5px solid #d9ac52b0;border-radius:8px!important;margin-top:2px;margin-bottom:2px;height:calc(100% - 2px)!important;margin-top:1px;margin-bottom:1px;overflow:visible;}
 .ot-ekle-ipucu::after{content:'';position:absolute;inset:-6px -4px;} /* görünmez, büyütülmüş dokunma alanı */
@@ -7604,11 +7628,11 @@ function openKayitIslem(siId,kayitId){
   const donduruldu=!!k.donduruldu;
   const dondurBtn=donduruldu
     ?`<button class="btn btn-green" style="width:100%;margin-bottom:10px;" onclick="toggleDondur()">▶ Devam Ettir</button>`
-    :`<button class="btn" style="width:100%;margin-bottom:10px;background:linear-gradient(135deg,#3b82f6,#1d4ed8);border-color:#60a5fa;color:#fff;font-weight:600;" onclick="toggleDondur()">🧊 Dondur (Ara Ver)</button>`;
+    :`<button class="btn" style="width:100%;margin-bottom:10px;background:linear-gradient(135deg,#3b82f6,#1d4ed8);border-color:#60a5fa;color:#fff;font-weight:600;" onclick="toggleDondur()">🥶 Dondur (Ara Ver)</button>`;
   document.getElementById('m-kayit-islem-content').innerHTML=`
     <div class="grad-card ${donduruldu?'gc-amber':'gc-cyan'}" style="margin-bottom:14px;">
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
-        ${donduruldu?'<span style="font-size:18px;">🧊</span><span style="font-size:13px;color:var(--amber);font-weight:600;">Donduruldu</span>':''}
+        ${donduruldu?'<span style="font-size:18px;">🥶</span><span style="font-size:13px;color:var(--amber);font-weight:600;">Donduruldu</span>':''}
         <div style="font-size:13px;color:var(--text2);">${si.ad} · ${k.tip==='paket'?'4 Haftalık Paket':'Tek Ders'}</div>
       </div>
       <div style="font-size:20px;font-family:Fraunces,serif;font-weight:600;margin:5px 0;">
@@ -10204,7 +10228,7 @@ function renderAnasayfa(){
           </div>
           <span class="badge ${bc}" style="flex-shrink:0;white-space:nowrap;font-size:10px;">${dt}</span>
         </div>
-        <div class="yen-btn-satir">${waBtnPopup(og.tel,og.ad+' '+(og.soyad||''),sinif.ad,dl,dl<=0?'doldu':dl<=3?'yakin':'hatirla')}<button class="btn btn-green btn-sm" onclick="openOdemeModal('${og.id}','${sinif.id}')">＋ ${LANG==='en'?'Payment':LANG==='ru'?'Оплата':'Ödeme'}</button><button class="btn btn-amber btn-sm" onclick="toggleOgrenciDurum('${og.id}')">⏸ ${LANG==='en'?'Deactivate':LANG==='ru'?'В пассив':'Pasife Al'}</button><button class="btn btn-cyan btn-sm" onclick="anaKayitDondur('${sinif.id}','${kayit.id}')">${kayit.donduruldu?'▶ '+(LANG==='en'?'Resume':LANG==='ru'?'Возобн.':'Devam'):'🧊 '+(LANG==='en'?'Freeze':LANG==='ru'?'Заморозить':'Dondur')}</button></div>
+        <div class="yen-btn-satir">${waBtnPopup(og.tel,og.ad+' '+(og.soyad||''),sinif.ad,dl,dl<=0?'doldu':dl<=3?'yakin':'hatirla')}<button class="btn btn-green btn-sm" onclick="openOdemeModal('${og.id}','${sinif.id}')">＋ ${LANG==='en'?'Payment':LANG==='ru'?'Оплата':'Ödeme'}</button><button class="btn btn-amber btn-sm" onclick="toggleOgrenciDurum('${og.id}')">⏸ ${LANG==='en'?'Deactivate':LANG==='ru'?'В пассив':'Pasife Al'}</button><button class="btn btn-cyan btn-sm" onclick="anaKayitDondur('${sinif.id}','${kayit.id}')">${kayit.donduruldu?'▶ '+(LANG==='en'?'Resume':LANG==='ru'?'Возобн.':'Devam'):'🥶 '+(LANG==='en'?'Freeze':LANG==='ru'?'Заморозить':'Dondur')}</button></div>
       </div>`;
     }).join('');
     return `<div class="odeme-sinif-grup" style="margin-bottom:8px;overflow:hidden;${renkBar?`--grup-renk:${renkBar};`:''}">
@@ -10353,7 +10377,7 @@ function renderAnasayfa(){
         ${waBtnPopup(og.tel,og.ad+' '+(og.soyad||''),siAd)}
         <button class="btn btn-accent btn-sm" onclick="openOdemeModal('${og.id}','${si.id}')">＋ ${LANG==='en'?'Payment':LANG==='ru'?'Оплата':'Ödeme'}</button>
         <button class="btn btn-amber btn-sm" onclick="toggleOgrenciDurum('${og.id}')">⏸ ${LANG==='en'?'Deactivate':LANG==='ru'?'В пассив':'Pasife Al'}</button>
-        ${kayitX?`<button class="btn btn-cyan btn-sm" onclick="anaKayitDondur('${si.id}','${kayitX.id}')">${kayitX.donduruldu?'▶ '+(LANG==='en'?'Resume':LANG==='ru'?'Возобн.':'Devam'):'🧊 '+(LANG==='en'?'Freeze':LANG==='ru'?'Заморозить':'Dondur')}</button>`:''}
+        ${kayitX?`<button class="btn btn-cyan btn-sm" onclick="anaKayitDondur('${si.id}','${kayitX.id}')">${kayitX.donduruldu?'▶ '+(LANG==='en'?'Resume':LANG==='ru'?'Возобн.':'Devam'):'🥶 '+(LANG==='en'?'Freeze':LANG==='ru'?'Заморозить':'Dondur')}</button>`:''}
       </div>
     </div>`;
   }
@@ -10769,7 +10793,7 @@ function renderSinifDetay(siId){
     const dokum=(!donduruldu&&!hicOdemeYok)?manuelHakDokum(h):'';
     return `<div class="cs-item" onclick="openKayitIslem('${si.id}','${k.id}')" style="cursor:pointer;${donduruldu?'opacity:.65;':''}">
       <div style="flex:1;min-width:0;">
-        <div style="font-size:13px;font-weight:500;">${donduruldu?'🧊 ':''}${og.ad} ${og.soyad||''}</div>
+        <div style="font-size:13px;font-weight:500;">${donduruldu?'🥶 ':''}${og.ad} ${og.soyad||''}</div>
         <div class="tek-satir-sigdir" style="font-size:11px;color:var(--text3);">${donduruldu?t('donduruldu'):k.tip==='paket'?t('paket'):t('tek')} · ${hicOdemeYok?t('henuz_odeme_yok'):k.tip==='paket'?bitisCumle(gb):formatDate(gb)}</div>
         ${dokum?'<div style="font-size:10.5px;color:var(--text2);margin-top:1px;">'+dokum+'</div>':''}
       </div>
@@ -11074,14 +11098,14 @@ function renderOdemeler(){try{setTimeout(odemeSatirSigdir,0);}catch(e){}
       // Aktif ders hakkı varsa (paket bu ay içinde geçerliyse) "Ödendi" göster
       const odendi=bAy||(gh>0);
       const statusBadge=donduruldu
-        ?`<span class="badge badge-amber">🧊 ${t('donduruldu')}</span>`
+        ?`<span class="badge badge-amber">🥶 ${t('donduruldu')}</span>`
         :(kapali&&!odendi)?`<span class="badge badge-gray">${t('kapali_kisa')}</span>`
         :`<span class="badge ${odendi?'badge-green':'badge-red'}">${odendi?t('odendi'):t('bekliyor')}</span>`;
       html+=`<div class="odeme-card" style="${donduruldu?'opacity:.7;':''}">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
             <div style="min-width:0;flex:1;"><div style="font-size:13px;font-weight:500;">${og.ad} ${og.soyad||''}</div>
-            <div class="tek-satir-sigdir" style="font-size:11px;color:var(--text2);">${donduruldu?'🧊 '+t('donduruldu'):k.tip==='paket'?t('paket'):t('tek')} · ${hakGoster(h,gh)} ${t('ders_kaldi')}${k.tip==='paket'&&h?.bitisTarih?' · '+bitisCumle(h.bitisTarih):''}</div>${manuelHakEtiketi(h)?'<div class="tek-satir-sigdir" style="font-size:10.5px;color:var(--text3);">'+manuelHakEtiketi(h).trim().replace(/^\(|\)$/g,'')+'</div>':''}</div>
+            <div class="tek-satir-sigdir" style="font-size:11px;color:var(--text2);">${donduruldu?'🥶 '+t('donduruldu'):k.tip==='paket'?t('paket'):t('tek')} · ${hakGoster(h,gh)} ${t('ders_kaldi')}${k.tip==='paket'&&h?.bitisTarih?' · '+bitisCumle(h.bitisTarih):''}</div>${manuelHakEtiketi(h)?'<div class="tek-satir-sigdir" style="font-size:10.5px;color:var(--text3);">'+manuelHakEtiketi(h).trim().replace(/^\(|\)$/g,'')+'</div>':''}</div>
           </div>
           <div style="text-align:right;flex-shrink:0;">${statusBadge}<div style="font-size:11px;color:var(--text2);margin-top:2px;font-weight:600;">${top.toLocaleString(LC())} ₺</div></div>
         </div>
@@ -13422,7 +13446,7 @@ function openOgrenciGecmisi(ogId){
     ogrenci_eklendi:{ikon:'🆕',renk:'var(--green)',metin:t('olay_ogrenci_eklendi')},
     giris:{ikon:'➕',renk:'var(--green)',metin:t('olay_giris')},
     cikis:{ikon:'➖',renk:'var(--accent)',metin:t('olay_cikis')},
-    dondur:{ikon:'⏸',renk:'var(--amber)',metin:t('olay_dondur')},
+    dondur:{ikon:'🥶',renk:'var(--amber)',metin:t('olay_dondur')},
     coz:{ikon:'▶',renk:'var(--cyan)',metin:t('olay_coz')},
     aktif:{ikon:'✓',renk:'var(--green)',metin:t('olay_genel_aktif')},
     pasif:{ikon:'✕',renk:'var(--accent)',metin:t('olay_genel_pasif')},
@@ -16510,18 +16534,24 @@ function bildirimOdemeAc(gid){
   openOdemeModal(od.ogrenciId,od.sinifId,od.id);
   odSaltOkunur(true);
 }
+function bdHero(emoji,renk,baslik,alt,sag){
+  return '<div class="bd-hero" style="--bd-c:'+renk+';"><div class="bd-emoji">'+emoji+'</div><div style="flex:1;min-width:0;"><div class="bd-hero-baslik">'+baslik+'</div><div class="bd-hero-alt">'+alt+'</div></div>'+(sag||'')+'</div>';
+}
+function bdBilgi(ikon,et,deg){return '<div class="bd-bilgi"><span class="bd-bilgi-ikon">'+ikon+'</span><div style="min-width:0;flex:1;"><div class="bd-bilgi-et">'+et+'</div><div class="bd-bilgi-deg">'+deg+'</div></div></div>';}
 function bildirimOzelOdemeAc(g){
   const og=S.ogrenciler.find(o=>o.id===g.ogrenciId),ad=og?(og.ad+' '+(og.soyad||'')).trim():'—';
   let paket=g.paketId?S.ozelPaketler.find(x=>x.id===g.paketId):null,od=null;
   if(paket)od=ozelPaketOdemeleri(paket).find(o=>o.id===g.odemeId)||null;
   if(!od)for(const pk of S.ozelPaketler.filter(x=>x.ogrenciId===g.ogrenciId)){const o=ozelPaketOdemeleri(pk).find(x=>!g.odemeTarih||x.tarih===g.odemeTarih);if(o){paket=pk;od=o;break;}}
   if(!od||!paket){showToast('Ödeme kaydı bulunamadı (silinmiş ya da değiştirilmiş olabilir).','error');return;}
-  const tl=n=>(Number(n)||0).toLocaleString(LC())+' ₺',yontemAd={nakit:'Nakit',kart:'Kart',havale:'Havale/EFT'};
-  const toplam=Number(paket.tutar)||0,odenen=ozelPaketOdenen(paket);
-  bildirimDetayAc('Özel Ders Ödemesi (salt okunur)',
-    bildirimSatir('Öğrenci',waHtmlEsc(ad))+bildirimSatir('Paket',fmtSaat(paket.toplamSaat)+' saatlik · '+tl(toplam))+
-    bildirimSatir('Ödeme tutarı',tl(od.tutar))+bildirimSatir('Ödeme tarihi',formatDateTamYil(od.tarih))+bildirimSatir('Yöntem',yontemAd[od.yontem]||od.yontem||'—')+
-    bildirimSatir('Paket ödenen',tl(odenen))+bildirimSatir('Paket kalan',tl(Math.max(0,toplam-odenen))));
+  const tl=n=>(Number(n)||0).toLocaleString(LC())+' ₺',yontemAd={nakit:'💵 Nakit',kart:'💳 Kart',havale:'🏦 Havale/EFT'};
+  const toplam=Number(paket.tutar)||0,odenen=ozelPaketOdenen(paket),kalan=Math.max(0,toplam-odenen),yuzde=toplam>0?Math.min(100,Math.round(odenen/toplam*100)):100;
+  bildirimDetayAc('Özel Ders Ödemesi',
+    bdHero('💳','var(--green)',tl(od.tutar),waHtmlEsc(ad)+' · '+formatDateTamYil(od.tarih))+
+    '<div class="bd-baslik">Ödeme</div><div class="bd-kart">'+bdBilgi('📅','Tarih',formatDateTamYil(od.tarih))+bdBilgi('💰','Yöntem',yontemAd[od.yontem]||od.yontem||'—')+'</div>'+
+    '<div class="bd-baslik">Paket</div><div class="bd-kart"><div style="font-size:14px;font-weight:600;">'+fmtSaat(paket.toplamSaat)+' saatlik paket · '+tl(toplam)+'</div>'+
+    '<div class="bd-bar"><div style="width:'+yuzde+'%;"></div></div><div style="display:flex;justify-content:space-between;font-size:12.5px;"><span style="color:var(--green);font-weight:600;">Ödenen '+tl(odenen)+'</span><span style="color:'+(kalan>0?'var(--accent)':'var(--text3)')+';font-weight:600;">Kalan '+tl(kalan)+'</span></div></div>'+
+    '<div class="bd-not-salt">Salt okunur görünüm</div>');
 }
 function bildirimOgrenciAc(gid){
   const g=bildirimOlay(gid);if(!g)return;
@@ -16529,21 +16559,25 @@ function bildirimOgrenciAc(gid){
   if(!og){showToast('Öğrenci kaydı bulunamadı (silinmiş olabilir).','error');return;}
   const pasif=(og.durum||'aktif')!=='aktif';
   const siniflar=S.siniflar.filter(s=>(s.kayitlar||[]).some(k=>k.ogrenciId===og.id));
-  const durumRozet=pasif?'<span class="badge badge-red">Pasif</span>':'<span class="badge badge-green">Aktif</span>';
+  const ad=(og.ad+' '+(og.soyad||'')).trim();
   const zaman=g.olusturma?new Date(g.olusturma).toLocaleString(LC(),{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}):'';
-  const olayAd={ogrenci_eklendi:'Yeni öğrenci eklendi',pasif:'Pasife alındı',dondur:'Kayıt donduruldu'}[g.olay]||g.olay;
+  const kim=g.kullanici?String(g.kullanici).split('@')[0]:'';
+  const olay={ogrenci_eklendi:['🥳','Yeni öğrenci eklendi','var(--green)'],pasif:['✕','Pasife alındı','var(--accent)'],dondur:['🥶','Kayıt donduruldu','var(--cyan)']}[g.olay]||['•',g.olay,'var(--text3)'];
+  const rozet=pasif?'<span class="badge badge-red">Pasif</span>':'<span class="badge badge-green">Aktif</span>';
   let sinifHtml;
-  if(!siniflar.length)sinifHtml='<div style="font-size:13px;color:var(--text3);padding:7px 0;">Henüz bir sınıfa eklenmemiş.</div>';
+  if(!siniflar.length)sinifHtml='<div class="bd-bos">Henüz bir sınıfa eklenmemiş</div>';
   else sinifHtml=siniflar.map(si=>{
     const k=(si.kayitlar||[]).find(x=>x.ogrenciId===og.id);let h=null;try{h=hesaplaKayit(og.id,si.id);}catch(e){}
-    const dnd=!!(k&&k.donduruldu);
-    const hakTxt=(k&&k.tip==='paket'&&h)?hakGoster(h,h.hak)+' ders kaldı · '+bitisCumle(h.bitisTarih):'Tek Ders';
-    return '<div style="padding:7px 0;border-bottom:1px solid var(--border2);font-size:13px;"><b>'+waHtmlEsc(si.ad)+'</b>'+(dnd?' <span class="badge badge-amber">🥶 Donduruldu</span>':'')+'<div style="font-size:12px;color:var(--text3);">'+hakTxt+'</div></div>';
+    const dnd=!!(k&&k.donduruldu),paketMi=!!(k&&k.tip==='paket'&&h);
+    return '<div class="bd-kart bd-sinif"><div style="display:flex;align-items:center;gap:8px;"><div style="flex:1;min-width:0;"><div style="font-size:14px;font-weight:700;">'+waHtmlEsc(si.ad)+'</div><div style="font-size:12px;color:var(--text3);">'+waHtmlEsc(si.gun||'')+(si.saat?' · '+waHtmlEsc(si.saat):'')+'</div></div>'
+      +(dnd?'<span class="badge badge-cyan">🥶 Donduruldu</span>':'')+'<span class="badge '+(paketMi?'badge-green':'badge-purple')+'">'+(paketMi?'Paket':'Tek ders')+'</span></div>'
+      +(paketMi?'<div class="bd-hak"><span class="bd-hak-sayi">'+hakGoster(h,h.hak)+'</span><span style="font-size:12.5px;color:var(--text2);"> ders kaldı</span><div style="font-size:12px;color:var(--text3);margin-top:2px;">'+bitisCumle(h.bitisTarih)+'</div></div>':'')+'</div>';
   }).join('');
-  bildirimDetayAc('Öğrenci Bilgisi (salt okunur)',
-    bildirimSatir('Ad Soyad',waHtmlEsc((og.ad+' '+(og.soyad||'')).trim()))+bildirimSatir('Durum',durumRozet)+bildirimSatir('Telefon',waHtmlEsc(og.tel||'—'))+
-    (og.not?bildirimSatir('Not',waHtmlEsc(og.not)):'')+bildirimSatir('Bildirim',olayAd+(zaman?' · '+zaman:''))+
-    '<div style="font-size:12px;font-weight:700;color:#d9ac52;margin:12px 0 2px;">Kayıtlı sınıflar</div>'+sinifHtml);
+  bildirimDetayAc('Öğrenci Bilgisi',
+    bdHero(olay[0],olay[2],olay[1],(zaman||'')+(kim?' · '+waHtmlEsc(kim):'')) +
+    '<div class="bd-kimlik"><div style="flex:1;min-width:0;"><div class="bd-ad">'+waHtmlEsc(ad)+'</div></div>'+rozet+'</div>'+
+    '<div class="bd-kart">'+bdBilgi('📞','Telefon',og.tel?'<a href="tel:'+waHtmlEsc(og.tel)+'" style="color:inherit;text-decoration:none;">'+waHtmlEsc(og.tel)+'</a>':'<span style="color:var(--text3);font-weight:400;">Girilmemiş</span>')+(og.not?bdBilgi('📝','Not',waHtmlEsc(og.not)):'')+'</div>'+
+    '<div class="bd-baslik">Kayıtlı sınıflar</div>'+sinifHtml+'<div class="bd-not-salt">Salt okunur görünüm</div>');
 }
 function notifBadgeGuncelle(){
   const sayi=_NOTIF_N+_NOTIF_B+_NOTIF_O+bildirimYeniSayi('odeme')+bildirimYeniSayi('ogrenci'),badge=document.getElementById('notif-badge');
