@@ -12084,7 +12084,24 @@ async function yedekal(){
     const okunamayan=[];
     for(const col of TUM_KOLEKSIYONLAR){
       try{veri[col]=await fsTumBelgeler(col);}
-      catch(e){veri[col]=[];okunamayan.push(col);if(window.hataKaydet)window.hataKaydet('Yedek',col+': '+e.message,'yedekal');}
+      catch(e){
+        // 'ayarlar' koleksiyonu kurallar gereği toplu listelenemez (belge adına göre yetki var): bilinen belgeler tek tek okunur
+        if(col==='ayarlar'){
+          try{
+            const idler=['subeler','ozelStudyolar','waSablon','giderAyarlari','onayAyarlari','kayitFormu'];
+            try{((typeof SUBE!=='undefined'&&SUBE&&SUBE.liste)||[]).forEach(x=>{if(x&&x.id)idler.push('giderAyarlari_'+x.id);});}catch(_){}
+            const acc=[];
+            for(const id of idler){
+              const rr=await fsFetch(`${FS_API}/ayarlar/${id}?key=${FS_KEY}`);
+              if(rr.status===404)continue;
+              const dj=await rr.json();
+              if(dj.error)continue; // bu belgede yetki yoksa atla
+              acc.push(docToObj(dj));
+            }
+            veri[col]=acc;continue;
+          }catch(_){}
+        }
+        veri[col]=[];okunamayan.push(col);if(window.hataKaydet)window.hataKaydet('Yedek',col+': '+e.message,'yedekal');}
     }
     // Temel veriler okunamadıysa boş/yanlış bir yedek indirme
     const temelEksik=['ogrenciler','siniflar','odemeler'].filter(c=>okunamayan.includes(c));
