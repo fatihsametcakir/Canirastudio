@@ -16612,14 +16612,14 @@ async function cakisanOdemeSil(odemeId,idx){
   });
 }
 let SO_TIP='hafta', SO_ARAMA='';
-function openSonOdemelerModal(){SO_ARAMA='';sonOdemelerFiltre('hafta');openModal('m-son-odemeler');}
+function openSonOdemelerModal(){SO_ARAMA='';{const i=document.getElementById('so-arama-input');if(i)i.value='';}sonOdemelerFiltre('hafta');openModal('m-son-odemeler');}
 function soAramaDegisti(val){
   SO_ARAMA=val;
   sonOdemelerFiltre(SO_TIP);
   const inp=document.getElementById('so-arama-input');
   if(inp){inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length);}
 }
-function soAramaTemizle(){SO_ARAMA='';sonOdemelerFiltre(SO_TIP);}
+function soAramaTemizle(){SO_ARAMA='';const i=document.getElementById('so-arama-input');if(i){i.value='';i.focus();}sonOdemelerFiltre(SO_TIP);}
 function sonOdemelerFiltre(tip){
   SO_TIP=tip;
   ['hafta','ay','tumu'].forEach(t=>{
