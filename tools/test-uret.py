@@ -48,6 +48,14 @@ m = re.search(r'<body[^>]*>', s)
 if not m: sys.exit('HATA: <body> bulunamadı')
 s = s[:m.end()] + '\n' + ROZET + s[m.end():]
 
+# TEST'e özel yamalar (canlıya henüz alınmamış değişiklikler): tools/test-yamalari/*.py -> uygula(s)
+import importlib.util
+for yp in sorted((KOK / 'tools' / 'test-yamalari').glob('*.py')):
+    spec = importlib.util.spec_from_file_location(yp.stem.replace('-', '_'), yp)
+    mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
+    s = mod.uygula(s)
+    print('yama uygulandı:', yp.name)
+
 kalan = [x for x in re.findall(r'.{0,50}canirinastudio.{0,30}', s)]
 if kalan:
     sys.exit('HATA: canlı proje adı hâlâ geçiyor:\n' + '\n'.join(kalan))
