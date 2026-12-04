@@ -259,6 +259,10 @@ r"""  const _aktifler=S.siniflar.filter(si=>(si.durum||'aktif')!=='pasif');
     degistir("Buradaki dönemler <b>sınıfın açılış tarihine</b> göre hesaplanır (kira, asistan ve eğitmen payı bu takvimle bölünür). Öğrenci ödeme kartlarındaki dönem numaraları öğrencinin kendi paket sırasına göre olduğundan farklı görünebilir.",
              "Bu raporda her şey <b>takvim ayına</b> göre hesaplanır: gelir o ay verilen derslere düşen kısımdır, kira aylıktır. Eğitmen paneli ve öğrenci kartlarındaki dönem (28 gün) hesabı ayrıdır.")
 
+    # 5b) Sınıf Detayları sayfasına da ay geçiş okları (eski dönem okları kalktığı için)
+    degistir("\n}\n\n// Gider Raporu ekrana sığacak şekilde",
+      "\n  {const el3=document.getElementById('sinif-detaylari-content');if(el3)el3.insertAdjacentHTML('afterbegin',`<div class=\"gider-ay-nav\"><button class=\"btn btn-ghost btn-sm\" onclick=\"giderAyDegis('${oncekiAy}')\">‹</button><div class=\"gider-ay-ad\">${ayLabel_}</div><button class=\"btn btn-ghost btn-sm\" onclick=\"giderAyDegis('${sonrakiAy}')\">›</button></div>`);}\n}\n\n// Gider Raporu ekrana sığacak şekilde")
+
     # 6) Gelir Trendi
     degistir("  // Son 12 aya ait geliri hesapla\n  const simdi=simdikiZaman();\n  const aylar=[];",
              "  // Son 12 aya ait geliri hesapla\n  const simdi=simdikiZaman();\n  const aylar=[];\n  const _ayB=ayBilgiHazirla();")
