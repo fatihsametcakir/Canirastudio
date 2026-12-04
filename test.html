@@ -7767,6 +7767,31 @@ function ayBilgiHazirla(){
     return{si,h,ilk:aylar[0]||null};
   });
 }
+// Asistan eğitmen ödemesi: sınıfın açılış tarihinden itibaren 4'er haftalık dönemlerle; dönem bitince (5. haftadan itibaren) ödenir.
+function egDonemBlokHtml(si,ay){
+  const eg1=S.egitmenler.find(e=>e.id===si.egitmenId),eg2=S.egitmenler.find(e=>e.id===si.egitmen2Id);
+  const asist=[eg1,eg2].filter((e,i)=>e&&!e.basEgitmen&&(i===0||(si.asistan2Pct||0)>0));
+  if(!asist.length)return '';
+  const [y,m]=ay.split('-').map(Number);
+  const ds=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
+  const i1=Math.max(0,sinifDonemIndex(si,ds(new Date(y,m-1,1)))),i2=Math.max(0,sinifDonemIndex(si,ds(new Date(y,m,0))));
+  const aktifSay=S.siniflar.filter(s=>(s.durum||'aktif')!=='pasif').length;
+  const fmt=dt=>dt.toLocaleDateString(LC(),{day:'numeric',month:'long'});
+  let h='';
+  for(let idx=i1;idx<=i2;idx++){
+    let d;try{d=sinifDonemPayHesapla(si,idx,aktifSay);}catch(e){continue;}
+    if(!d)continue;
+    const odemeGunu=new Date(d.donemAralik.bitis);odemeGunu.setDate(odemeGunu.getDate()+1);
+    [[d.egitmen,d.asistanOdeme],[d.egitmen2,d.asistan2Odeme]].forEach(([eg,tutar])=>{
+      if(!eg||eg.basEgitmen||!(tutar>0))return;
+      h+=`<div class="gider-satir${egSatirSinif(si.id,idx,eg.id,d.donemAralik.bitis,tutar)}" style="font-size:12px;">
+        <span style="color:var(--text2);">👤 ${eg.ad} · ${idx+1}. dönem ödemesi<br><span style="font-size:10.5px;color:var(--text3);">${fmt(d.donemAralik.bas)} – ${fmt(d.donemAralik.bitis)} · ödeme: ${fmt(odemeGunu)}'den itibaren</span></span>
+        <span style="display:flex;align-items:center;gap:8px;"><span style="font-weight:600;">${tutar.toLocaleString(LC())} ₺</span>${egSatirTik(si.id,idx,eg.id,d.donemAralik.bitis,tutar)}</span>
+      </div>`;
+    });
+  }
+  return h?`<div style="margin:6px 0;padding:6px 8px;border:1px dashed var(--border2);border-radius:8px;"><div style="font-size:10.5px;color:var(--text3);margin-bottom:2px;">Eğitmen ödemesi — 4 haftalık dönemlerle (sınıf açılış tarihinden)</div>${h}</div>`:'';
+}
 function sonrakiAyKey(ay){const [y,m]=ay.split('-').map(Number);return ayKey(m===12?y+1:y,m===12?1:m+1);}
 function sinifAyPayHesapla(si,ay,sinifGelir,pratikPay,gelecek){
   const egitmen=S.egitmenler.find(e=>e.id===si.egitmenId);
@@ -15004,21 +15029,24 @@ function egOdemeYapildiMi(siId,idx,egId){return !!((GIDER_AYARLARI.egOdemeler||{
 function egOdemeBekleyenler(){
   const sonuc=[];
   if(!GIDER_AYARLARI_YUKLENDI)return sonuc;
-  const simdi=simdikiZaman();
-  const curAy=ayKey(simdi.getFullYear(),simdi.getMonth()+1);
-  const bilgi=ayBilgiHazirla();
-  for(let ay=EG_ODEME_BASLANGIC.slice(0,7);ay<curAy;ay=sonrakiAyKey(ay)){
-    const h=ayHesapla(ay,bilgi);
-    h.siniflar.forEach(d=>{
+  const bugun=bugunTarih();
+  const aktifler=S.siniflar.filter(si=>(si.durum||'aktif')!=='pasif');
+  aktifler.forEach(si=>{
+    let guncel;try{guncel=sinifGuncelDonemIndex(si);}catch(e){return;}
+    for(let idx=Math.max(0,guncel-6);idx<guncel;idx++){
+      let d;try{d=sinifDonemPayHesapla(si,idx,aktifler.length);}catch(e){continue;}
+      if(!d)continue;
+      const bitisStr=d.donemAralik.bitis.getFullYear()+'-'+String(d.donemAralik.bitis.getMonth()+1).padStart(2,'0')+'-'+String(d.donemAralik.bitis.getDate()).padStart(2,'0');
+      if(bitisStr>=bugun||bitisStr<EG_ODEME_BASLANGIC)continue;
       const kisiler=[];
       if(d.egitmen&&!d.egitmen.basEgitmen&&d.asistanOdeme>0)kisiler.push({egId:d.egitmen.id,ad:d.egitmen.ad,tutar:d.asistanOdeme});
       if(d.egitmen2&&!d.egitmen2.basEgitmen&&d.asistan2Odeme>0)kisiler.push({egId:d.egitmen2.id,ad:d.egitmen2.ad,tutar:d.asistan2Odeme});
-      if(!kisiler.length)return;
-      kisiler.forEach(k=>{k.odendi=egOdemeYapildiMi(d.si.id,ay,k.egId);});
-      if(kisiler.every(k=>k.odendi))return;
-      sonuc.push({siId:d.si.id,siAd:d.si.ad,idx:ay,bas:d.donemAralik.bas,bitis:d.donemAralik.bitis,kisiler});
-    });
-  }
+      if(!kisiler.length)continue;
+      kisiler.forEach(k=>{k.odendi=egOdemeYapildiMi(si.id,idx,k.egId);});
+      if(kisiler.every(k=>k.odendi))continue;
+      sonuc.push({siId:si.id,siAd:si.ad,idx,bas:d.donemAralik.bas,bitis:d.donemAralik.bitis,kisiler});
+    }
+  });
   return sonuc;
 }
 function egBildirimGuncelle(){
@@ -15066,7 +15094,7 @@ function egSatirSinif(siId,idx,egId,bitis,tutar){if(!(tutar>0))return '';const d
 function egSatirTik(siId,idx,egId,bitis,tutar){
   if(!(tutar>0))return '';
   const d=egSatirDurum(siId,idx,egId,bitis);if(!d)return '';
-  return `<button class="eg-tik eg-tik-kucuk${d==='odendi'?' on':''}" onclick="event.stopPropagation();egOdemeIsaretle('${siId}','${idx}','${egId}',${d!=='odendi'})" aria-label="Ödendi">✓</button>`;
+  return `<button class="eg-tik eg-tik-kucuk${d==='odendi'?' on':''}" onclick="event.stopPropagation();egOdemeIsaretle('${siId}',${idx},'${egId}',${d!=='odendi'})" aria-label="Ödendi">✓</button>`;
 }
 function egBekleyenBlokHtml(siId){
   const liste=EG_BEKLEYEN.filter(b=>b.siId===siId);
@@ -15265,19 +15293,20 @@ async function renderGiderRapor(){
         <div style="text-align:center;font-size:11px;color:var(--text2);font-weight:600;margin:10px 0;">${ayLabel_}</div>
 
         ${isAsistan?`
-        <div class="gider-satir${egSatirSinif(d.si.id,d.donemIdx,d.egitmen.id,d.donemAralik.bitis,d.asistanOdeme)}" style="font-size:12px;">
+        <div class="gider-satir" style="font-size:12px;">
           <span style="color:var(--text2);">👤 ${d.asistanAd} ${t('payi')} (%${d.asistanPct})</span>
-          <span style="display:flex;align-items:center;gap:8px;"><span style="color:${srRenk(-d.asistanOdeme)};font-weight:600;">${d.asistanOdeme>0?'−'+d.asistanOdeme.toLocaleString(LC())+' ₺':'0 ₺'}</span>${egSatirTik(d.si.id,d.donemIdx,d.egitmen.id,d.donemAralik.bitis,d.asistanOdeme)}</span>
+          <span style="display:flex;align-items:center;gap:8px;"><span style="color:${srRenk(-d.asistanOdeme)};font-weight:600;">${d.asistanOdeme>0?'−'+d.asistanOdeme.toLocaleString(LC())+' ₺':'0 ₺'}</span></span>
         </div>
         ${d.asistanOdeme===0&&d.asistanPct<100?`<div style="font-size:10.5px;color:var(--amber);margin:-4px 0 4px;">${t('kira_yetmedi_uyari')}</div>`:''}`:''}
 
         ${d.asistan2Ad?`
-        <div class="gider-satir${d.egitmen2?egSatirSinif(d.si.id,d.donemIdx,d.egitmen2.id,d.donemAralik.bitis,d.asistan2Odeme):''}" style="font-size:12px;">
+        <div class="gider-satir" style="font-size:12px;">
           <span style="color:var(--text2);">👤 ${d.asistan2Ad} payı (%${d.asistan2Pct})</span>
-          <span style="display:flex;align-items:center;gap:8px;"><span style="color:${srRenk(-d.asistan2Odeme)};font-weight:600;">${d.asistan2Odeme>0?'−'+d.asistan2Odeme.toLocaleString(LC())+' ₺':'0 ₺'}</span>${d.egitmen2?egSatirTik(d.si.id,d.donemIdx,d.egitmen2.id,d.donemAralik.bitis,d.asistan2Odeme):''}</span>
+          <span style="display:flex;align-items:center;gap:8px;"><span style="color:${srRenk(-d.asistan2Odeme)};font-weight:600;">${d.asistan2Odeme>0?'−'+d.asistan2Odeme.toLocaleString(LC())+' ₺':'0 ₺'}</span></span>
         </div>
         ${d.asistan2Odeme===0&&d.asistan2Pct<100?`<div style="font-size:10.5px;color:var(--amber);margin:-4px 0 4px;">Kalan tutar bu payı karşılamadı</div>`:''}`:''}
 
+        ${egDonemBlokHtml(d.si,buAyKey)}
         ${d.iade&&d.iade.toplam>0?`
         <div class="gider-satir" style="font-size:12px;">
           <span style="color:var(--text2);">↩ İade edilen dersler</span>

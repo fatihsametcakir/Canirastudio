@@ -40,6 +40,31 @@ function ayBilgiHazirla(){
     return{si,h,ilk:aylar[0]||null};
   });
 }
+// Asistan eğitmen ödemesi: sınıfın açılış tarihinden itibaren 4'er haftalık dönemlerle; dönem bitince (5. haftadan itibaren) ödenir.
+function egDonemBlokHtml(si,ay){
+  const eg1=S.egitmenler.find(e=>e.id===si.egitmenId),eg2=S.egitmenler.find(e=>e.id===si.egitmen2Id);
+  const asist=[eg1,eg2].filter((e,i)=>e&&!e.basEgitmen&&(i===0||(si.asistan2Pct||0)>0));
+  if(!asist.length)return '';
+  const [y,m]=ay.split('-').map(Number);
+  const ds=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
+  const i1=Math.max(0,sinifDonemIndex(si,ds(new Date(y,m-1,1)))),i2=Math.max(0,sinifDonemIndex(si,ds(new Date(y,m,0))));
+  const aktifSay=S.siniflar.filter(s=>(s.durum||'aktif')!=='pasif').length;
+  const fmt=dt=>dt.toLocaleDateString(LC(),{day:'numeric',month:'long'});
+  let h='';
+  for(let idx=i1;idx<=i2;idx++){
+    let d;try{d=sinifDonemPayHesapla(si,idx,aktifSay);}catch(e){continue;}
+    if(!d)continue;
+    const odemeGunu=new Date(d.donemAralik.bitis);odemeGunu.setDate(odemeGunu.getDate()+1);
+    [[d.egitmen,d.asistanOdeme],[d.egitmen2,d.asistan2Odeme]].forEach(([eg,tutar])=>{
+      if(!eg||eg.basEgitmen||!(tutar>0))return;
+      h+=`<div class="gider-satir${egSatirSinif(si.id,idx,eg.id,d.donemAralik.bitis,tutar)}" style="font-size:12px;">
+        <span style="color:var(--text2);">👤 ${eg.ad} · ${idx+1}. dönem ödemesi<br><span style="font-size:10.5px;color:var(--text3);">${fmt(d.donemAralik.bas)} – ${fmt(d.donemAralik.bitis)} · ödeme: ${fmt(odemeGunu)}'den itibaren</span></span>
+        <span style="display:flex;align-items:center;gap:8px;"><span style="font-weight:600;">${tutar.toLocaleString(LC())} ₺</span>${egSatirTik(si.id,idx,eg.id,d.donemAralik.bitis,tutar)}</span>
+      </div>`;
+    });
+  }
+  return h?`<div style="margin:6px 0;padding:6px 8px;border:1px dashed var(--border2);border-radius:8px;"><div style="font-size:10.5px;color:var(--text3);margin-bottom:2px;">Eğitmen ödemesi — 4 haftalık dönemlerle (sınıf açılış tarihinden)</div>${h}</div>`:'';
+}
 function sonrakiAyKey(ay){const [y,m]=ay.split('-').map(Number);return ayKey(m===12?y+1:y,m===12?1:m+1);}
 function sinifAyPayHesapla(si,ay,sinifGelir,pratikPay,gelecek){
   const egitmen=S.egitmenler.find(e=>e.id===si.egitmenId);
@@ -117,7 +142,7 @@ function ayHesapla(ay,bilgi){
 
 """
 
-EG_BEKLEYEN_YENI = r"""function egOdemeBekleyenler(){
+_ESKI_KULLANILMIYOR = r"""function egOdemeBekleyenler(){
   const sonuc=[];
   if(!GIDER_AYARLARI_YUKLENDI)return sonuc;
   const simdi=simdikiZaman();
@@ -157,9 +182,13 @@ def uygula(s):
     # 1) yeni fonksiyonlar
     degistir("function openKayitIslem(siId,kayitId){",YENI_FONKSIYONLAR+"function openKayitIslem(siId,kayitId){")
 
-    # 2) Eğitmen ödeme bekleyenleri: dönem yerine ay
-    aralik("function egOdemeBekleyenler(){","function egBildirimGuncelle(){",EG_BEKLEYEN_YENI)
-    degistir("egOdemeIsaretle('${siId}',${idx},'${egId}',${d!=='odendi'})","egOdemeIsaretle('${siId}','${idx}','${egId}',${d!=='odendi'})")
+    # 2) Asistan eğitmen ödemesi 4 haftalık dönemle (açılış tarihinden) yapılır: mevcut dönem bazlı bekleyen/tik sistemi AYNEN kalır.
+    #    Aylık kartta ödeme satırları (tiksiz) kalkar; yerine o ayla kesişen DÖNEMLER ve tikleri gösterilir.
+    degistir("${egSatirSinif(d.si.id,d.donemIdx,d.egitmen.id,d.donemAralik.bitis,d.asistanOdeme)}","")
+    degistir("${egSatirTik(d.si.id,d.donemIdx,d.egitmen.id,d.donemAralik.bitis,d.asistanOdeme)}","")
+    degistir("${d.egitmen2?egSatirSinif(d.si.id,d.donemIdx,d.egitmen2.id,d.donemAralik.bitis,d.asistan2Odeme):''}","")
+    degistir("${d.egitmen2?egSatirTik(d.si.id,d.donemIdx,d.egitmen2.id,d.donemAralik.bitis,d.asistan2Odeme):''}","")
+    degistir("        ${d.iade&&d.iade.toplam>0?`","        ${egDonemBlokHtml(d.si,buAyKey)}\n        ${d.iade&&d.iade.toplam>0?`")
 
     # 3) Ana Sayfa
     aralik("  const grupToplam=S.odemeler.filter(","  const fmt=v=>v>=1000?Math.round(v/1000)+'K':(Math.round(v)||'0');",
