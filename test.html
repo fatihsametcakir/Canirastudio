@@ -421,6 +421,16 @@ body.portal-modu .overlay{z-index:9500;}
 .wa-btn:active{transform:scale(.95);}
 .wa-btn-devre-disi{background:var(--surface2);border-color:var(--border2);color:var(--text3);}
 .wa-btn:active{opacity:.7;}
+.so-kart{text-align:center;}
+.so-ikon{width:52px;height:52px;margin:0 auto 10px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:26px;background:color-mix(in srgb,var(--gold,#c9a24b) 16%,transparent);border:1px solid color-mix(in srgb,var(--gold,#c9a24b) 55%,transparent);}
+.so-kart.so-tehlike .so-ikon{background:color-mix(in srgb,var(--accent) 16%,transparent);border-color:color-mix(in srgb,var(--accent) 60%,transparent);}
+.so-baslik{font-family:Fraunces,serif;font-size:19px;font-weight:700;color:var(--gold,#c9a24b);margin-bottom:6px;}
+.so-mesaj{font-size:13.5px;line-height:1.55;color:var(--text2);margin-bottom:10px;}
+.so-liste{display:flex;flex-direction:column;gap:4px;margin-bottom:12px;text-align:left;}
+.so-liste:empty{display:none;}
+.so-satir{font-size:12.5px;line-height:1.45;padding:8px 10px;border-radius:10px;border:1px solid var(--border2);background:var(--surface2);color:var(--text2);}
+.so-satir.uyari{border-color:color-mix(in srgb,var(--accent) 55%,transparent);background:color-mix(in srgb,var(--accent) 10%,transparent);color:var(--text);font-weight:600;}
+.so-kart .field{text-align:left;}
 .confirm-sheet{background:var(--surface);border-radius:26px 26px 0 0;border-top:1px solid var(--border2);padding:26px 20px 34px;width:100%;max-width:480px;position:relative;}
 .ay-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;}
 .ay-btn{background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:9px 5px;text-align:center;cursor:pointer;font-size:12px;color:var(--text2);transition:all .2s cubic-bezier(.34,1.56,.64,1);}
@@ -3178,14 +3188,15 @@ try{
   <button class="btn btn-danger" style="width:100%;padding:13px;" id="kayit-sil-btn">Kalıcı Olarak Sil</button>
   <button class="btn btn-ghost" style="width:100%;padding:13px;margin-top:8px;" onclick="closeModal('m-kayit-sil')">Vazgeç</button>
 </div></div>
-<div class="overlay" id="m-sifre-onay"><div class="confirm-sheet">
-  <div class="sheet-handle"></div>
-  <div style="font-size:17px;font-weight:600;margin-bottom:6px;" id="so-onay-baslik">Emin misiniz?</div>
-  <div id="so-onay-mesaj" style="font-size:13px;line-height:1.55;margin-bottom:12px;color:var(--text2);"></div>
-  <div class="field"><label>Giriş şifresi</label><input id="so-onay-sifre" type="password" autocomplete="new-password" placeholder="Onay için şifreyi gir" onkeydown="if(event.key==='Enter')sifreliOnayUygula()"/></div>
-  <div id="so-onay-hata" style="display:none;color:var(--accent);font-size:12.5px;margin:-4px 0 8px;"></div>
-  <button class="btn btn-danger" style="width:100%;padding:13px;" id="so-onay-btn" onclick="sifreliOnayUygula()">Kalıcı Olarak Sil</button>
-  <button class="btn btn-ghost" style="width:100%;padding:13px;margin-top:8px;" onclick="sifreliOnayVazgec()">Vazgeç</button>
+<div class="overlay" id="m-sifre-onay"><div class="confirm-sheet so-kart">
+  <div class="so-ikon" id="so-onay-ikon">🔐</div>
+  <div class="so-baslik" id="so-onay-baslik">Emin misiniz?</div>
+  <div id="so-onay-mesaj" class="so-mesaj"></div>
+  <div id="so-onay-liste" class="so-liste"></div>
+  <div class="field"><label>Şifreniz</label><input id="so-onay-sifre" type="password" autocomplete="new-password" placeholder="Giriş şifrenizi yazın" onkeydown="if(event.key==='Enter')sifreliOnayUygula()"/></div>
+  <div id="so-onay-hata" style="display:none;color:var(--accent);font-size:12.5px;margin:-2px 0 8px;"></div>
+  <button class="btn btn-danger" style="width:100%;padding:13px;" id="so-onay-btn" onclick="sifreliOnayUygula()">Devam Et</button>
+  <button class="btn btn-ghost" style="width:100%;padding:13px;margin-top:4px;" onclick="sifreliOnayVazgec()">Vazgeç</button>
 </div></div>
 <div class="overlay" id="m-veri-sil"><div class="confirm-sheet">
   <div class="sheet-handle"></div>
@@ -12268,6 +12279,9 @@ const TX_EXCEL={
 en:{Ad:'First Name',Soyad:'Last Name',Telefon:'Phone',Durum:'Status',Cinsiyet:'Gender',Aktif:'Active',Pasif:'Inactive',Kadın:'Female',Erkek:'Male',Gün:'Day',Ay:'Month',Tarih:'Date',Not:'Note',Saat:'Hours',Sınıf:'Class',Öğrenci:'Student',Detay:'Details',Yöntem:'Method','Kapsanan Aylar':'Covered Months','Kayıtlı Sınıflar':'Enrolled Classes','Paket (₺)':'Package (₺)','Tutar (₺)':'Amount (₺)','Ödenen (₺)':'Paid (₺)',Öğrenciler:'Students',Sınıflar:'Classes',Ödemeler:'Payments','Özel Dersler':'Private Lessons','Gelir Özeti':'Income Summary'},
 ru:{Ad:'Имя',Soyad:'Фамилия',Telefon:'Телефон',Durum:'Статус',Cinsiyet:'Пол',Aktif:'Активен',Pasif:'Неактивен',Kadın:'Женский',Erkek:'Мужской',Gün:'День',Ay:'Месяц',Tarih:'Дата',Not:'Заметка',Saat:'Часы',Sınıf:'Класс',Öğrenci:'Ученик',Detay:'Детали',Yöntem:'Способ','Kapsanan Aylar':'Охваченные месяцы','Kayıtlı Sınıflar':'Классы','Paket (₺)':'Пакет (₺)','Tutar (₺)':'Сумма (₺)','Ödenen (₺)':'Оплачено (₺)',Öğrenciler:'Ученики',Sınıflar:'Классы',Ödemeler:'Платежи','Özel Dersler':'Частные уроки','Gelir Özeti':'Сводка доходов'}};
 function excelIndir(){
+  sifreliOnayAc('Excel indirme','Devam etmek için şifrenizi girmeniz gerekmektedir.',()=>excelIndirGercek(),{ikon:'📊',btn:'Excel İndir',satirlar:[{t:'Dosya öğrenci, ödeme ve gelir bilgilerini içerir. Güvenli bir yerde saklayın, kimseyle paylaşmayın.'}]});
+}
+function excelIndirGercek(){
   const btn=document.getElementById('excel-indir-btn');
   if(btn){btn.textContent='⏳ Hazırlanıyor...';btn.disabled=true;}
 
@@ -12433,14 +12447,20 @@ async function fsTumBelgeler(col){
   return acc;
 }
 
-async function yedekal(){
+function yedekal(){
+  sifreliOnayAc('Yedek indirme','Devam etmek için şifrenizi girmeniz gerekmektedir.',()=>yedekalGercek(),{ikon:'💾',btn:'Yedeği İndir',satirlar:[{t:'Yedek dosyası tüm öğrenci, ödeme ve ayar bilgilerini içerir. Güvenli bir yerde saklayın, kimseyle paylaşmayın.'}]});
+}
+async function yedekalGercek(){
+  const _ilr=geriYukleIlerleme('Yedek hazırlanıyor');
   const btn=document.getElementById('yedek-indir-btn');
   if(btn){btn.disabled=true;btn.textContent=t('yedek_hazirlaniyor');}
   setSyncing(true);
   try{
     const veri={tarih:simdikiZaman().toISOString(),versiyon:3};
     const okunamayan=[];
+    let _kI=0;
     for(const col of TUM_KOLEKSIYONLAR){
+      _ilr.guncelle(_kI++,TUM_KOLEKSIYONLAR.length,'Okunuyor: '+col);
       try{veri[col]=await fsTumBelgeler(col);}
       catch(e){
         // 'ayarlar' koleksiyonu kurallar gereği toplu listelenemez (belge adına göre yetki var): bilinen belgeler tek tek okunur
@@ -12482,6 +12502,7 @@ async function yedekal(){
     toastGoster('✓ '+t('yedek_indirildi'));
     if(okunamayan.length)alert('Yedek indirildi ama şu bölümler okunamadı (yetki yok), yedekte boş: '+okunamayan.join(', '));
   }catch(e){alert('Hata: '+e.message);}
+  _ilr.kapat();
   if(btn){btn.disabled=false;btn.textContent=t('json_yedek_indir');}
   setSyncing(false);
 }
@@ -12511,10 +12532,10 @@ async function fsTopluCommit(writes){
   }
   throw son||new Error('Toplu yazma başarısız');
 }
-function geriYukleIlerleme(){
+function geriYukleIlerleme(baslik){
   const el=document.createElement('div');
   el.style.cssText='position:fixed;left:50%;top:30px;transform:translateX(-50%);width:min(92vw,420px);z-index:2147482000;background:var(--surface2,#16161f);border:1px solid var(--gold,#c9a24b);border-radius:16px;padding:14px 16px 16px;box-shadow:0 12px 36px rgba(0,0,0,.55);font-family:inherit;color:var(--text,#fff);';
-  el.innerHTML='<div style="font-weight:800;font-size:15px;color:var(--gold,#c9a24b);">Yedek geri yükleniyor</div><div id="gy-metin" style="font-size:13px;color:var(--text2,#bbb);margin:4px 0 10px;">Hazırlanıyor…</div><div style="height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;"><div id="gy-bar" style="height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,var(--gold,#c9a24b),#e8c872);transition:width .25s;"></div></div><div style="font-size:11px;color:var(--text3,#888);margin-top:8px;">Ekranı kapatmayın, sekmeyi değiştirmeyin.</div>';
+  el.innerHTML='<div style="font-weight:800;font-size:15px;color:var(--gold,#c9a24b);">'+(baslik||'Yedek geri yükleniyor')+'</div><div id="gy-metin" style="font-size:13px;color:var(--text2,#bbb);margin:4px 0 10px;">Hazırlanıyor…</div><div style="height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;"><div id="gy-bar" style="height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,var(--gold,#c9a24b),#e8c872);transition:width .25s;"></div></div><div style="font-size:11px;color:var(--text3,#888);margin-top:8px;">Ekranı kapatmayın, sekmeyi değiştirmeyin.</div>';
   document.body.appendChild(el);
   let kilit=null;try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(k=>{kilit=k;}).catch(()=>{});}catch(e){}
   return{
@@ -12528,10 +12549,24 @@ function geriYukle(input){
   reader.onload=async(e)=>{
     try{
       const veri=JSON.parse(e.target.result);
+      if(!veri||typeof veri!=='object'||Array.isArray(veri)){alert(t('gecersiz_yedek'));input.value='';return;}
       const mevcutKoleksiyonlar=TUM_KOLEKSIYONLAR.filter(k=>Array.isArray(veri[k]));
-      if(!mevcutKoleksiyonlar.length){alert(t('gecersiz_yedek'));return;}
+      if(!mevcutKoleksiyonlar.length){alert(t('gecersiz_yedek'));input.value='';return;}
+      // Boş / bozuk dosya koruması: temel koleksiyonlar dolu olmalı, kayıtlar nesne olmalı
+      const TEMEL=[['ogrenciler','öğrenci'],['siniflar','sınıf'],['odemeler','ödeme']];
+      const eksik=TEMEL.filter(([k])=>!Array.isArray(veri[k])||!veri[k].length).map(([,ad])=>ad);
+      if(eksik.length){alert('Bu yedek dosyası boş ya da eksik görünüyor ('+eksik.join(', ')+' kaydı yok). Yanlış dosya olabilir; mevcut veriler korunması için geri yükleme durduruldu.');input.value='';return;}
+      const bozuk=mevcutKoleksiyonlar.filter(k=>veri[k].some(x=>!x||typeof x!=='object'||Array.isArray(x)));
+      if(bozuk.length){alert('Yedek dosyası bozuk görünüyor ('+bozuk.join(', ')+' içinde geçersiz kayıt var). Geri yükleme durduruldu.');input.value='';return;}
       const kayitSayisi=mevcutKoleksiyonlar.reduce((s,k)=>s+veri[k].length,0);
-      confirm_(t('yedekten_geri_yukle_baslik'),t('yedekten_geri_yukle_aciklama').replace('{n}',kayitSayisi).replace('{k}',mevcutKoleksiyonlar.length),async()=>{
+      const ozet=[{t:'Bu işlem GERİ ALINAMAZ. Şu anki tüm veriler silinip yerine yedekteki veriler yazılır.',uyari:true}];
+      if(veri.tarih){try{ozet.push({t:'Yedek tarihi: '+new Date(veri.tarih).toLocaleString(LC(),{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'})});}catch(_){}}
+      ozet.push({t:'Yedekte '+kayitSayisi+' kayıt, '+mevcutKoleksiyonlar.length+' koleksiyon var.'});
+      [['ogrenciler','Öğrenci'],['siniflar','Sınıf'],['odemeler','Ödeme']].forEach(([k,ad])=>{
+        const su=(S_RAW[k]||S[k]||[]).length,yd=veri[k].length;
+        ozet.push({t:ad+': şu an '+su+' → yedekte '+yd,uyari:yd<su});
+      });
+      sifreliOnayAc('Yedekten geri yükle','Devam etmek için şifrenizi girmeniz gerekmektedir.',async()=>{
         setSyncing(true);
         try{
           const ilr=geriYukleIlerleme();
@@ -12568,7 +12603,7 @@ function geriYukle(input){
           alert(t('yedek_geri_yuklendi'));
           location.reload();
         }catch(err){setSyncing(false);alert('Hata: '+err.message);}
-      });
+      },{ikon:'⚠️',btn:'Geri Yükle',tehlike:true,satirlar:ozet});
     }catch(err){alert('Hata: '+err.message);}
     input.value='';
   };
@@ -12576,11 +12611,17 @@ function geriYukle(input){
 }
 
 let _SIFRELI_ISLEM=null;
-function sifreliOnayAc(baslik,mesaj,islem){
+function sifreliOnayAc(baslik,mesaj,islem,opts){
+  opts=opts||{};
   if(typeof drawerKapat==='function')drawerKapat();
   _SIFRELI_ISLEM=islem;
   document.getElementById('so-onay-baslik').textContent=baslik;
   document.getElementById('so-onay-mesaj').textContent=mesaj;
+  document.getElementById('so-onay-ikon').textContent=opts.ikon||'🔐';
+  const kart=document.querySelector('#m-sifre-onay .so-kart');if(kart)kart.classList.toggle('so-tehlike',!!opts.tehlike);
+  const liste=document.getElementById('so-onay-liste');liste.innerHTML='';
+  (opts.satirlar||[]).forEach(x=>{const d=document.createElement('div');d.className='so-satir'+(x.uyari?' uyari':'');d.textContent=x.t;liste.appendChild(d);});
+  const ob=document.getElementById('so-onay-btn');ob.textContent=opts.btn||'Devam Et';ob.className='btn '+(opts.tehlike?'btn-danger':'btn-cyan');
   document.getElementById('so-onay-sifre').value='';
   document.getElementById('so-onay-hata').style.display='none';
   document.getElementById('so-onay-btn').disabled=false;
