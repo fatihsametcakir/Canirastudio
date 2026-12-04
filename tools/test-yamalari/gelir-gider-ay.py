@@ -63,7 +63,7 @@ function egDonemBlokHtml(si,ay){
       </div>`;
     });
   }
-  return h?`<div style="margin:6px 0;padding:6px 8px;border:1px dashed var(--border2);border-radius:8px;"><div style="font-size:10.5px;color:var(--text3);margin-bottom:2px;">Eğitmen ödemesi — 4 haftalık dönemlerle (sınıf açılış tarihinden)</div>${h}</div>`:'';
+  return h?`<div style="margin:6px 0;padding:6px 8px;border:1px dashed var(--border2);border-radius:8px;"><div style="font-size:10.5px;color:var(--text3);margin-bottom:2px;">Eğitmen ödemesi — 4 haftalık dönemlerle (sınıf açılış tarihinden)</div><div style="font-size:10px;color:var(--text3);margin-bottom:4px;line-height:1.4;">ℹ️ Dönem kirası = aylık kira × 12 ÷ 13 (yılda 12 kira, 13 dönem). Asistan payı: kira ve pratik payı düşülmeden önceki gelirin yüzdesidir; kalan para yetmezse kalan kadarı ödenir.</div>${h}</div>`:'';
 }
 function sonrakiAyKey(ay){const [y,m]=ay.split('-').map(Number);return ayKey(m===12?y+1:y,m===12?1:m+1);}
 function sinifAyPayHesapla(si,ay,sinifGelir,pratikPay,gelecek){
@@ -189,6 +189,9 @@ def uygula(s):
     degistir("${d.egitmen2?egSatirSinif(d.si.id,d.donemIdx,d.egitmen2.id,d.donemAralik.bitis,d.asistan2Odeme):''}","")
     degistir("${d.egitmen2?egSatirTik(d.si.id,d.donemIdx,d.egitmen2.id,d.donemAralik.bitis,d.asistan2Odeme):''}","")
     degistir("        ${d.iade&&d.iade.toplam>0?`","        ${egDonemBlokHtml(d.si,buAyKey)}\n        ${d.iade&&d.iade.toplam>0?`")
+
+    # 2b) Dönem (28 gün) hesabında kira: yıllık kiraya göre orantılı = aylık kira x 12 / 13 (yılda 13 dönem, 12 kira)
+    degistir("  const kira=sinifKiraTarihte(si,donemBasStr);","  const kira=Math.round(sinifKiraTarihte(si,donemBasStr)*12/13); // dönem kirası = aylık kira × 12 ÷ 13")
 
     # 3) Ana Sayfa
     aralik("  const grupToplam=S.odemeler.filter(","  const fmt=v=>v>=1000?Math.round(v/1000)+'K':(Math.round(v)||'0');",
