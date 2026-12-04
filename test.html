@@ -7805,7 +7805,7 @@ function sinifAsistanOdemeleriAyda(si,ay,aktifSay){
   }
   return{a1,a2};
 }
-function sinifAyPayHesapla(si,ay,sinifGelir,pratikPay,gelecek,as){
+function sinifAyPayHesapla(si,ay,sinifGelir,pratikPay,gelecek,hak){
   const egitmen=S.egitmenler.find(e=>e.id===si.egitmenId);
   const egitmen2=S.egitmenler.find(e=>e.id===si.egitmen2Id);
   const [y,m]=ay.split('-').map(Number);
@@ -7818,9 +7818,21 @@ function sinifAyPayHesapla(si,ay,sinifGelir,pratikPay,gelecek,as){
     karPaylari=[{egitmenId:egitmen.id,ad:egitmen.ad,tutar:pay1},{egitmenId:egitmen2.id,ad:egitmen2.ad,tutar:kalan-pay1}];
     basEgitmenKar=kalan;
   }else{
-    if(egitmen&&!egitmen.basEgitmen){asistanAd=egitmen.ad;asistanOdeme=as.a1;}
-    if(egitmen2&&!egitmen2.basEgitmen&&(si.asistan2Pct||0)>0){asistan2Ad=egitmen2.ad;asistan2Odeme=as.a2;}
-    else if(egitmen2&&egitmen&&egitmen.basEgitmen&&(si.asistan2Pct||0)>0){asistan2Ad=egitmen2.ad;asistan2Odeme=as.a2;}
+    // Asistan payı: O AYKİ DERSLERE göre (hak ediş) yüzde; kira + pratik düşüldükten kalan havuzu aşamaz
+    const havuz=Math.max(0,hak-(kira+pratikPay));
+    const p1=(si.asistanPct||0)/100,p2=(si.asistan2Pct||0)/100;
+    if(egitmen&&!egitmen.basEgitmen){
+      asistanAd=egitmen.ad;
+      const den1=Math.round(hak*p1);
+      if(egitmen2&&p2>0){
+        const den2=Math.round(hak*p2),top=den1+den2;
+        if(top<=havuz){asistanOdeme=den1;asistan2Odeme=den2;}
+        else if(top>0){asistanOdeme=Math.round(havuz*(den1/top));asistan2Odeme=havuz-asistanOdeme;}
+        asistan2Ad=egitmen2.ad;
+      }else{asistanOdeme=Math.min(den1,havuz);}
+    }else if(egitmen2&&p2>0){
+      asistan2Ad=egitmen2.ad;asistan2Odeme=Math.min(Math.round(hak*p2),havuz);
+    }
     basEgitmenKar=kalan-asistanOdeme-asistan2Odeme;
     karPaylari=[{egitmenId:(egitmen&&egitmen.basEgitmen)?egitmen.id:null,ad:(egitmen&&egitmen.basEgitmen)?egitmen.ad:null,tutar:basEgitmenKar}];
   }
@@ -7844,6 +7856,7 @@ function egDonemBlokHtml(si,ay){
     let d;try{d=sinifDonemPayHesapla(si,idx,aktifSay);}catch(e){continue;}
     if(!d)continue;
     const odemeGunu=new Date(d.donemAralik.bitis);odemeGunu.setDate(odemeGunu.getDate()+1);
+    if(ds(odemeGunu).slice(0,7)!==ay)continue; // yalnız ödeme günü bu ayda olan dönemler
     [[d.egitmen,d.asistanOdeme],[d.egitmen2,d.asistan2Odeme]].forEach(([eg,tutar])=>{
       if(!eg||eg.basEgitmen||!(tutar>0))return;
       h+=`<div class="gider-satir${egSatirSinif(si.id,idx,eg.id,d.donemAralik.bitis,tutar)}" style="font-size:12px;">
@@ -7874,7 +7887,6 @@ function asistanBirikenHtml(){
     const bitisStr=d.donemAralik.bitis.getFullYear()+'-'+String(d.donemAralik.bitis.getMonth()+1).padStart(2,'0')+'-'+String(d.donemAralik.bitis.getDate()).padStart(2,'0');
     if(bitisStr<bugun)return; // bitmiş dönem zaten gider yazıldı
     const odeme=new Date(d.donemAralik.bitis);odeme.setDate(odeme.getDate()+1);
-    if(odeme.getFullYear()+'-'+String(odeme.getMonth()+1).padStart(2,'0')<=bugun.slice(0,7))return; // ödeme günü bu ay: zaten bu ayın giderinde (şu ana kadarki hesapla) var
     top+=tutar;satirlar.push({ad:si.ad,tutar,odeme:fmt(odeme),no:idx+1});
   });
   if(!(top>0))return '';
@@ -7883,7 +7895,7 @@ function asistanBirikenHtml(){
       <div style="font-size:13px;font-weight:700;">🧑‍🏫 Biriken asistan payı</div>
       <div style="font-size:16px;font-weight:700;color:var(--amber);">${top.toLocaleString(LC())} ₺</div>
     </div>
-    <div style="font-size:10.5px;color:var(--text3);margin:3px 0 6px;line-height:1.4;">Dönemleri henüz bitmedi; ödeme günü sonraki aya düştüğü için bu ayın giderinde yok, o ay gider yazılır. Para şimdiden ayrılmalı (şu ana kadarki hesap, dersler verildikçe artar).</div>
+    <div style="font-size:10.5px;color:var(--text3);margin:3px 0 6px;line-height:1.4;">Ödeme günü henüz gelmedi. Giderlere derslerin verildiği ay yazılıyor; bu para eğitmenlere ödenmek üzere şimdiden ayrılmalı (dersler verildikçe artar). Para şimdiden ayrılmalı (şu ana kadarki hesap, dersler verildikçe artar).</div>
     ${satirlar.map(x=>`<div class="gider-satir" style="font-size:12px;"><span style="color:var(--text2);">${x.ad} · ${x.no}. dönem<br><span style="font-size:10.5px;color:var(--text3);">ödeme: ${x.odeme}'den itibaren</span></span><span style="font-weight:600;">${x.tutar.toLocaleString(LC())} ₺</span></div>`).join('')}
   </div>`;
 }
@@ -7895,15 +7907,15 @@ function ayHesapla(ay,bilgi){
   const ayBas=ay+'-01';
   const gelecek=ay>curAy;
   const aktifSay=S.siniflar.filter(s=>(s.durum||'aktif')!=='pasif').length;
-  const kayit=bilgi.map(b=>({b,n:Math.round((b.n[ay]&&b.n[ay].toplam)||0),as:sinifAsistanOdemeleriAyda(b.si,ay,aktifSay)}));
+  const kayit=bilgi.map(b=>({b,n:Math.round((b.n[ay]&&b.n[ay].toplam)||0),hak:Math.round((b.h[ay]&&b.h[ay].toplam)||0)}));
   const dahil=kayit.filter(x=>{
-    if(x.n!==0||(x.as.a1+x.as.a2)>0)return true;
+    if(x.n!==0||x.hak>0)return true;
     return (x.b.si.durum||'aktif')!=='pasif'&&x.b.ilk&&x.b.ilk<=ay&&ay<=curAy; // çalışan sınıfın kirası, tahsilat olmasa da işler
   });
   const pratikToplam=(dahil.length&&!gelecek)?pratikKiraAyToplami(ayBas):0;
   const taban=dahil.length?Math.floor(pratikToplam/dahil.length):0,artan=dahil.length?pratikToplam-taban*dahil.length:0;
   const siniflar=dahil.map((x,i)=>{
-    const d=sinifAyPayHesapla(x.b.si,ay,x.n,taban+(i<artan?1:0),gelecek,x.as);
+    const d=sinifAyPayHesapla(x.b.si,ay,x.n,taban+(i<artan?1:0),gelecek,x.hak);
     d.kalemler=(x.b.n[ay]&&x.b.n[ay].kalemler)||[];
     d.hakedis=Math.round((x.b.h[ay]&&x.b.h[ay].toplam)||0);
     return d;
@@ -11523,7 +11535,7 @@ function renderGelir(){
   const toplamToplam=sirali.reduce((s,[,v])=>s+v.toplam,0);
   // Net gelir hesapla: her ay kendi tarihinde GEÇERLİ OLAN kira + asistan eğitmen payı ile
   const aktifSiniflar=S.siniflar.filter(s=>s.durum!=='pasif');
-  let html='<div><div style="font-size:11px;color:var(--text3);background:var(--surface2);border-radius:8px;padding:8px 10px;margin-bottom:10px;line-height:1.5;">ℹ️ Gelir, ödemenin <b>yapıldığı ay</b> yazılır (kasaya giren para; iade, iade edildiği aydan düşer). Başlıktaki <i>hak ediş</i>, o ay <b>verilen derslere</b> düşen kısımdır (bilgi). Kira aylıktır; asistan payı, 4 haftalık dönemi bitip ödeme günü geldiği ay gider yazılır.</div>';
+  let html='<div><div style="font-size:11px;color:var(--text3);background:var(--surface2);border-radius:8px;padding:8px 10px;margin-bottom:10px;line-height:1.5;">ℹ️ Gelir, ödemenin <b>yapıldığı ay</b> yazılır (kasaya giren para; iade, iade edildiği aydan düşer). Başlıktaki <i>hak ediş</i>, o ay <b>verilen derslere</b> düşen kısımdır (bilgi). Kira aylıktır; asistan payı, o ay verilen derslere göre gider yazılır (ödeme 4 haftalık dönem bitince yapılır).</div>';
   sirali.forEach(([key,v])=>{
     const acik=GELIR_ACIK.has(key);
     const ayRenk=RENK_BAR[(parseInt(key.split('-')[1],10)-1)%RENK_BAR.length];
@@ -15280,7 +15292,7 @@ async function renderGiderRapor(){
       </div>
     </div>
 
-    ${ayDevamMi(buAyKey)?'<div style="font-size:10.5px;color:var(--text3);background:var(--surface2);border-radius:8px;padding:6px 10px;margin:-4px 0 10px;line-height:1.4;">● Ay devam ediyor: kira ve pratik ayın başında tam düşülür, gelir ay boyunca girer. Bu ay ödemesi gelecek asistan payı şu ana kadarki hesapla yazılır (dersler verildikçe artar). Net ay sonunda netleşir.</div>'+asistanBirikenHtml():''}
+    ${ayDevamMi(buAyKey)?'<div style="font-size:10.5px;color:var(--text3);background:var(--surface2);border-radius:8px;padding:6px 10px;margin:-4px 0 10px;line-height:1.4;">● Ay devam ediyor: kira ve pratik ayın başında tam düşülür, gelir ay boyunca girer. Asistan payı bu ayki derslere göre yazılır. Net ay sonunda netleşir.</div>'+asistanBirikenHtml():''}
     ${ozelKomGruplari.map(g=>`
     <div class="gider-ozet-kart" style="background:linear-gradient(135deg,var(--cyanbg),transparent);border:1px solid #22d3ee30;margin-bottom:10px;">
       <div style="font-size:11px;color:var(--text2);margin-bottom:8px;text-transform:uppercase;letter-spacing:.08em;">🎓 ${t('ozel_dersler')} · ${g.egitmen.ad}</div>
@@ -15321,7 +15333,7 @@ async function renderGiderRapor(){
    });}
   if(sinifDetaylar.length){
     html+=`<div style="font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;">${t('siniftagore')}</div>
-    <div style="font-size:11px;color:var(--text3);background:var(--surface2);border-radius:8px;padding:8px 10px;margin-bottom:10px;line-height:1.5;">ℹ Sınıf gelirleri, o ay <b>kasaya giren paradır</b> (ödeme tarihine göre). Kartta <i>hak ediş</i> olarak o ay verilen derslere düşen kısım ayrıca gösterilir. Kira aylıktır. Asistan payı, dönemi bitip ödeme günü geldiği ay gider yazılır. Gelir giderleri karşılamıyorsa fark <b>zarar</b> olarak eksi gösterilir.</div>`;
+    <div style="font-size:11px;color:var(--text3);background:var(--surface2);border-radius:8px;padding:8px 10px;margin-bottom:10px;line-height:1.5;">ℹ Sınıf gelirleri, o ay <b>kasaya giren paradır</b> (ödeme tarihine göre). Kartta <i>hak ediş</i> olarak o ay verilen derslere düşen kısım ayrıca gösterilir. Kira aylıktır. Asistan payı, o ay verilen derslere (hak ediş) göre gider yazılır; ödeme 4 haftalık dönem bitince yapılır. Gelir giderleri karşılamıyorsa fark <b>zarar</b> olarak eksi gösterilir.</div>`;
     sinifDetaylar.forEach(d=>{
       const renk=RENK_BAR[d.idx%RENK_BAR.length];
       const karRenk=srRenk(d.basEgitmenKar);
@@ -15352,14 +15364,14 @@ async function renderGiderRapor(){
 
         ${isAsistan?`
         <div class="gider-satir" style="font-size:12px;">
-          <span style="color:var(--text2);">👤 ${d.asistanAd} ${t('payi')} (%${d.asistanPct}) · bu ay ödemesi gelen</span>
+          <span style="color:var(--text2);">👤 ${d.asistanAd} ${t('payi')} (%${d.asistanPct}) · bu ayki derslere göre</span>
           <span style="display:flex;align-items:center;gap:8px;"><span style="color:${srRenk(-d.asistanOdeme)};font-weight:600;">${d.asistanOdeme>0?'−'+d.asistanOdeme.toLocaleString(LC())+' ₺':'0 ₺'}</span></span>
         </div>
         ${false?`<div style="font-size:10.5px;color:var(--amber);margin:-4px 0 4px;">${t('kira_yetmedi_uyari')}</div>`:''}`:''}
 
         ${d.asistan2Ad?`
         <div class="gider-satir" style="font-size:12px;">
-          <span style="color:var(--text2);">👤 ${d.asistan2Ad} payı (%${d.asistan2Pct}) · bu ay ödemesi gelen</span>
+          <span style="color:var(--text2);">👤 ${d.asistan2Ad} payı (%${d.asistan2Pct}) · bu ayki derslere göre</span>
           <span style="display:flex;align-items:center;gap:8px;"><span style="color:${srRenk(-d.asistan2Odeme)};font-weight:600;">${d.asistan2Odeme>0?'−'+d.asistan2Odeme.toLocaleString(LC())+' ₺':'0 ₺'}</span></span>
         </div>
         ${false?`<div style="font-size:10.5px;color:var(--amber);margin:-4px 0 4px;">Kalan tutar bu payı karşılamadı</div>`:''}`:''}
@@ -15411,7 +15423,7 @@ async function renderGiderRapor(){
     html+=`<div style="font-size:12px;color:var(--amber);background:var(--amberbg);border:1px solid #fbbf2430;border-radius:var(--radius-sm);padding:10px 12px;margin-top:8px;">${t('egitmen_eklenmemis_uyari')}</div>`;
   }
 
-  html+=`<div style="font-size:11px;color:var(--text3);text-align:center;margin-top:10px;line-height:1.5;">ℹ️ Bu raporda her şey <b>takvim ayına</b> göre hesaplanır: gelir o ay kasaya giren paradır, kira aylıktır. Asistan eğitmenler 4 haftalık dönemlerle (sınıf açılış tarihinden) ödenir; dönem ödemesi, ödeme günü geldiği ay gider yazılır.</div>`;
+  html+=`<div style="font-size:11px;color:var(--text3);text-align:center;margin-top:10px;line-height:1.5;">ℹ️ Bu raporda her şey <b>takvim ayına</b> göre hesaplanır: gelir o ay kasaya giren paradır, kira aylıktır. Asistan payı o ay verilen derslere göre gider yazılır; eğitmenlere ödeme 4 haftalık dönemlerle (sınıf açılış tarihinden) yapılır, ödeme takvimi sınıf kartındadır.</div>`;
   el.innerHTML=html;
   giderRaporSigdir();
   {const el2=document.getElementById('sinif-detaylari-content');if(el2)el2.innerHTML=sinifHtml||`<div style="font-size:13px;color:var(--text2);text-align:center;padding:16px 0;">${t('bu_ay_kayit_yok')}</div>`;}
