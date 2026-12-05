@@ -256,17 +256,15 @@ def uygula(s):
     degistir("if(bitisStr>=bugun||bitisStr<EG_ODEME_BASLANGIC)continue;","if(bitisStr>=bugun)continue;")
     degistir("for(let idx=Math.max(0,guncel-6);idx<guncel;idx++){","for(let idx=0;idx<guncel;idx++){")
 
-    # 2d) Ödenmemiş eğitmen uyarısına gecikme süresi (hangi dönem, ne kadar, kaç gün gecikmiş)
-    degistir("  return `<div class=\"eg-odenmemis\"><span class=\"eg-donem-unlem2\">!</span> (Ödenmemiş eğitmen tutarı: ${n.toLocaleString(LC())} ₺)</div>`;",
-r"""  const _bg=new Date(bugunTarih()+'T00:00:00');
-  const _satirlar=EG_BEKLEYEN.filter(b=>b.siId===siId).sort((x,y)=>x.idx-y.idx).map(b=>{
-    const tut=b.kisiler.filter(k=>!k.odendi).reduce((s,k)=>s+k.tutar,0);if(!(tut>0))return '';
-    const od=new Date(b.bitis);od.setHours(0,0,0,0);od.setDate(od.getDate()+1);
-    const gun=Math.max(0,Math.round((_bg-od)/86400000));
-    const odTxt=od.toLocaleDateString(LC(),{day:'numeric',month:'long'});
-    return `<div style="font-size:11px;font-weight:500;margin-top:2px;">${b.idx+1}. dönem · ${gun>0?gun+' gün gecikmiş':'ödeme günü bugün'} <span style="opacity:.75;">(${odTxt}'den beri)</span></div>`;
-  }).join('');
-  return `<div class="eg-odenmemis"><div><span class="eg-donem-unlem2">!</span> (Ödenmemiş eğitmen tutarı: ${n.toLocaleString(LC())} ₺)</div>${_satirlar}</div>`;""")
+    # 2d) Gelir & Gider ana ekranındaki "Sınıf Detayları" kartında gecikme süresi
+    degistir("  document.querySelectorAll('.gg-card.gg-sinif').forEach(b=>{b.classList.toggle('eg-uyari',n>0);const r=b.querySelector('.eg-rozet');if(r)r.textContent=n>0?'!':'';});",
+r"""  document.querySelectorAll('.gg-card.gg-sinif').forEach(b=>{b.classList.toggle('eg-uyari',n>0);const r=b.querySelector('.eg-rozet');if(r)r.textContent=n>0?'!':'';
+    let g=b.querySelector('.eg-gecikme');if(!g){const alt=b.querySelector('.eg-alt');if(!alt)return;g=document.createElement('div');g.className='eg-gecikme';g.style.cssText='margin-top:2px;font-size:11.5px;font-weight:600;line-height:1.3;color:#e11d2e;';alt.insertAdjacentElement('afterend',g);}
+    if(!(n>0)){g.style.display='none';g.textContent='';return;}
+    const bg=new Date(bugunTarih()+'T00:00:00');let enEski=0;
+    EG_BEKLEYEN.forEach(x=>{const od=new Date(x.bitis);od.setHours(0,0,0,0);od.setDate(od.getDate()+1);enEski=Math.max(enEski,Math.round((bg-od)/86400000));});
+    g.style.display='block';g.textContent=enEski>0?('En eski ödeme '+enEski+' gün gecikmiş'):'Ödeme günü bugün';
+  });""")
 
     # 3) Ana Sayfa
     aralik("  const grupToplam=S.odemeler.filter(","  const fmt=v=>v>=1000?Math.round(v/1000)+'K':(Math.round(v)||'0');",
