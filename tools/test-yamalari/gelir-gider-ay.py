@@ -256,6 +256,18 @@ def uygula(s):
     degistir("if(bitisStr>=bugun||bitisStr<EG_ODEME_BASLANGIC)continue;","if(bitisStr>=bugun)continue;")
     degistir("for(let idx=Math.max(0,guncel-6);idx<guncel;idx++){","for(let idx=0;idx<guncel;idx++){")
 
+    # 2d) Ödenmemiş eğitmen uyarısına gecikme süresi (hangi dönem, ne kadar, kaç gün gecikmiş)
+    degistir("  return `<div class=\"eg-odenmemis\"><span class=\"eg-donem-unlem2\">!</span> (Ödenmemiş eğitmen tutarı: ${n.toLocaleString(LC())} ₺)</div>`;",
+r"""  const _bg=new Date(bugunTarih()+'T00:00:00');
+  const _satirlar=EG_BEKLEYEN.filter(b=>b.siId===siId).sort((x,y)=>x.idx-y.idx).map(b=>{
+    const tut=b.kisiler.filter(k=>!k.odendi).reduce((s,k)=>s+k.tutar,0);if(!(tut>0))return '';
+    const od=new Date(b.bitis);od.setHours(0,0,0,0);od.setDate(od.getDate()+1);
+    const gun=Math.max(0,Math.round((_bg-od)/86400000));
+    const odTxt=od.toLocaleDateString(LC(),{day:'numeric',month:'long'});
+    return `<div style="font-size:11px;font-weight:500;margin-top:2px;">${b.idx+1}. dönem · ${tut.toLocaleString(LC())} ₺ · ${gun>0?gun+' gün gecikmiş':'ödeme günü bugün'} <span style="opacity:.75;">(${odTxt})</span></div>`;
+  }).join('');
+  return `<div class="eg-odenmemis"><div><span class="eg-donem-unlem2">!</span> (Ödenmemiş eğitmen tutarı: ${n.toLocaleString(LC())} ₺)</div>${_satirlar}</div>`;""")
+
     # 3) Ana Sayfa
     aralik("  const grupToplam=S.odemeler.filter(","  const fmt=v=>v>=1000?Math.round(v/1000)+'K':(Math.round(v)||'0');",
            "  const _ah=ayHesapla(bk,ayBilgiHazirla());\n  const total=_ah.toplamGelir;\n  const netTotal=_ah.net;\n")

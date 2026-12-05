@@ -15140,7 +15140,15 @@ function egOdenmemisToplam(siId){
 }
 function egOdenmemisEtiket(siId){
   const n=egOdenmemisToplam(siId);if(!(n>0))return '';
-  return `<div class="eg-odenmemis"><span class="eg-donem-unlem2">!</span> (Ödenmemiş eğitmen tutarı: ${n.toLocaleString(LC())} ₺)</div>`;
+  const _bg=new Date(bugunTarih()+'T00:00:00');
+  const _satirlar=EG_BEKLEYEN.filter(b=>b.siId===siId).sort((x,y)=>x.idx-y.idx).map(b=>{
+    const tut=b.kisiler.filter(k=>!k.odendi).reduce((s,k)=>s+k.tutar,0);if(!(tut>0))return '';
+    const od=new Date(b.bitis);od.setHours(0,0,0,0);od.setDate(od.getDate()+1);
+    const gun=Math.max(0,Math.round((_bg-od)/86400000));
+    const odTxt=od.toLocaleDateString(LC(),{day:'numeric',month:'long'});
+    return `<div style="font-size:11px;font-weight:500;margin-top:2px;">${b.idx+1}. dönem · ${tut.toLocaleString(LC())} ₺ · ${gun>0?gun+' gün gecikmiş':'ödeme günü bugün'} <span style="opacity:.75;">(${odTxt})</span></div>`;
+  }).join('');
+  return `<div class="eg-odenmemis"><div><span class="eg-donem-unlem2">!</span> (Ödenmemiş eğitmen tutarı: ${n.toLocaleString(LC())} ₺)</div>${_satirlar}</div>`;
 }
 function egSatirDurum(siId,idx,egId,bitis){
   if(egOdemeYapildiMi(siId,idx,egId))return 'odendi';
