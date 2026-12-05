@@ -15146,7 +15146,7 @@ function egOdenmemisEtiket(siId){
     const od=new Date(b.bitis);od.setHours(0,0,0,0);od.setDate(od.getDate()+1);
     const gun=Math.max(0,Math.round((_bg-od)/86400000));
     const odTxt=od.toLocaleDateString(LC(),{day:'numeric',month:'long'});
-    return `<div style="font-size:11px;font-weight:500;margin-top:2px;">${b.idx+1}. dönem · ${tut.toLocaleString(LC())} ₺ · ${gun>0?gun+' gün gecikmiş':'ödeme günü bugün'} <span style="opacity:.75;">(${odTxt})</span></div>`;
+    return `<div style="font-size:11px;font-weight:500;margin-top:2px;">${b.idx+1}. dönem · ${gun>0?gun+' gün gecikmiş':'ödeme günü bugün'} <span style="opacity:.75;">(${odTxt}'den beri)</span></div>`;
   }).join('');
   return `<div class="eg-odenmemis"><div><span class="eg-donem-unlem2">!</span> (Ödenmemiş eğitmen tutarı: ${n.toLocaleString(LC())} ₺)</div>${_satirlar}</div>`;
 }
