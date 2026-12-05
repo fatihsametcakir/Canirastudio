@@ -15291,7 +15291,7 @@ async function renderGiderRapor(){
       </div>
     </div>
 
-    ${ayDevamMi(buAyKey)?'<div style="font-size:10.5px;color:var(--text3);background:var(--surface2);border-radius:8px;padding:6px 10px;margin:-4px 0 10px;line-height:1.4;">● Ay devam ediyor: kira ve pratik ayın başında tam düşülür, gelir ay boyunca girer. Bu ay ödemesi gelen asistan payları şu ana kadarki hesapla yazılır. Net ay sonunda netleşir.</div>'+asistanBirikenHtml():''}
+    <div style="box-sizing:border-box;height:44px;overflow:hidden;font-size:10.5px;color:var(--text3);background:var(--surface2);border-radius:8px;padding:6px 10px;margin:-4px 0 10px;line-height:1.4;visibility:${ayDevamMi(buAyKey)?'visible':'hidden'};">● Ay devam ediyor: kira ve pratik ayın başında tam düşüldü, gelir ay boyunca girer. Net ay sonunda netleşir.</div>${ayDevamMi(buAyKey)?asistanBirikenHtml():''}
     ${ozelKomGruplari.map(g=>`
     <div class="gider-ozet-kart" style="background:linear-gradient(135deg,var(--cyanbg),transparent);border:1px solid #22d3ee30;margin-bottom:10px;">
       <div style="font-size:11px;color:var(--text2);margin-bottom:8px;text-transform:uppercase;letter-spacing:.08em;">🎓 ${t('ozel_dersler')} · ${g.egitmen.ad}</div>

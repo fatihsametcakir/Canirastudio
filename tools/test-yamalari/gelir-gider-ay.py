@@ -352,7 +352,7 @@ r"""  const _aktifler=S.siniflar.filter(si=>(si.durum||'aktif')!=='pasif');
     degistir("payı (%${d.asistan2Pct})</span>","payı (%${d.asistan2Pct}) · bu ayki derslere göre</span>")
 
     degistir("    ${ozelKomGruplari.map(g=>`",
-      "    ${ayDevamMi(buAyKey)?'<div style=\"font-size:10.5px;color:var(--text3);background:var(--surface2);border-radius:8px;padding:6px 10px;margin:-4px 0 10px;line-height:1.4;\">● Ay devam ediyor: kira ve pratik ayın başında tam düşülür, gelir ay boyunca girer. Bu ay ödemesi gelen asistan payları şu ana kadarki hesapla yazılır. Net ay sonunda netleşir.</div>'+asistanBirikenHtml():''}\n    ${ozelKomGruplari.map(g=>`")
+      "    <div style=\"box-sizing:border-box;height:44px;overflow:hidden;font-size:10.5px;color:var(--text3);background:var(--surface2);border-radius:8px;padding:6px 10px;margin:-4px 0 10px;line-height:1.4;visibility:${ayDevamMi(buAyKey)?'visible':'hidden'};\">● Ay devam ediyor: kira ve pratik ayın başında tam düşüldü, gelir ay boyunca girer. Net ay sonunda netleşir.</div>${ayDevamMi(buAyKey)?asistanBirikenHtml():''}\n    ${ozelKomGruplari.map(g=>`")
 
     # 5b) Sınıf Detayları sayfasına da ay geçiş okları (eski dönem okları kalktığı için)
     degistir("\n}\n\n// Gider Raporu ekrana sığacak şekilde",
