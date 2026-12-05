@@ -6727,8 +6727,8 @@ function openSinifModal(id){
   } else {
     ['si-ad','si-paket','si-tekders','si-asistan-pct','si-asistan2-pct'].forEach(i=>document.getElementById(i).value='');
     document.getElementById('si-saat').value='19:00';
-    document.getElementById('si-donem-baslangic').value=bugunTarih();
-    document.getElementById('si-acilis').value=bugunTarih();
+    document.getElementById('si-donem-baslangic').value=''; // yeni sınıfta açılış ve dönem başlangıcı bilinçli seçilmeli (zorunlu)
+    document.getElementById('si-acilis').value='';
     sinifAcilisIpucuGuncelle(null);
     egSel.value='';
     egSel2.value='';
@@ -6743,7 +6743,13 @@ function openSinifModal(id){
 async function saveSinif(){
   const ad=document.getElementById('si-ad').value.trim();
   {const eksik=[];if(!ad)eksik.push('si-ad');if(!document.getElementById('si-saat').value)eksik.push('si-saat');
-   if(eksik.length){eksikGoster('m-sinif',eksik);return;}eksikTemizle('m-sinif');}
+   let _msj;
+   if(!EDIT_SINIF){ // yeni sınıf: açılış tarihi ve dönem başlangıcı zorunlu (asistan ödemeleri bu tarihlerden hesaplanır)
+     if(!document.getElementById('si-acilis').value)eksik.push('si-acilis');
+     if(!document.getElementById('si-donem-baslangic').value)eksik.push('si-donem-baslangic');
+     if(eksik.some(i=>i==='si-acilis'||i==='si-donem-baslangic'))_msj='Açılış tarihi ve dönem başlangıcı zorunlu';
+   }
+   if(eksik.length){eksikGoster('m-sinif',eksik,_msj);return;}eksikTemizle('m-sinif');}
   const btn=document.getElementById('btn-save-si');btn.disabled=true;setSyncing(true);
   // Not: "kira" alanı artık bu formda yok — sınıf bazlı kira, "Eğitmenler & Giderler"
   // panelindeki ortak "Grup Dersleri Kirası" geçmişinden geliyor. Burada göndermediğimiz
