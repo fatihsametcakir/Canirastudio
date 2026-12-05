@@ -78,7 +78,7 @@ function sinifAyPayHesapla(si,ay,sinifGelir,pratikPay,gelecek,as){
   const egitmen=S.egitmenler.find(e=>e.id===si.egitmenId);
   const egitmen2=S.egitmenler.find(e=>e.id===si.egitmen2Id);
   const [y,m]=ay.split('-').map(Number);
-  const kira=gelecek?0:sinifKiraTarihte(si,ay+'-01'); // gelecek ayın kirası henüz doğmadı
+  const kira=sinifKiraTarihte(si,ay+'-01'); // gelecek ayda da güncel kira geçerli (tarihçeye göre)
   const kalan=sinifGelir-(kira+pratikPay);            // eksi olabilir (zarar)
   let asistanOdeme=0,asistan2Odeme=0,asistanAd=null,asistan2Ad=null,basEgitmenKar=0,karPaylari;
   const ikiBasEgitmen=!!(egitmen&&egitmen.basEgitmen&&egitmen2&&egitmen2.basEgitmen);
@@ -170,9 +170,9 @@ function ayHesapla(ay,bilgi){
   const kayit=bilgi.map(b=>({b,n:Math.round((b.n[ay]&&b.n[ay].toplam)||0),hak:Math.round((b.h[ay]&&b.h[ay].toplam)||0),as:sinifAsistanOdemeleriAyda(b.si,ay,aktifSay)}));
   const dahil=kayit.filter(x=>{
     if(x.n!==0||(x.as.a1+x.as.a2)>0)return true;
-    return (x.b.si.durum||'aktif')!=='pasif'&&x.b.ilk&&x.b.ilk<=ay&&ay<=curAy; // çalışan sınıfın kirası, tahsilat olmasa da işler
+    return (x.b.si.durum||'aktif')!=='pasif'&&x.b.ilk&&x.b.ilk<=curAy&&x.b.ilk<=ay; // çalışan sınıfın kirası, tahsilat olmasa da işler
   });
-  const pratikToplam=(dahil.length&&!gelecek)?pratikKiraAyToplami(ayBas):0;
+  const pratikToplam=dahil.length?pratikKiraAyToplami(ayBas):0;
   const taban=dahil.length?Math.floor(pratikToplam/dahil.length):0,artan=dahil.length?pratikToplam-taban*dahil.length:0;
   const siniflar=dahil.map((x,i)=>{
     const d=sinifAyPayHesapla(x.b.si,ay,x.n,taban+(i<artan?1:0),gelecek,x.as);
@@ -184,7 +184,7 @@ function ayHesapla(ay,bilgi){
   const ozelKalemler=ozelGelirKalemleri().filter(p=>p.tarih&&p.tarih.slice(0,7)===ay);
   const ozelGelir=ozelKalemler.reduce((s,p)=>s+(p.tutar||0),0);
   const ozelIlk=ozelGelirKalemleri().reduce((mm,p)=>(p.tarih&&(!mm||p.tarih.slice(0,7)<mm))?p.tarih.slice(0,7):mm,null);
-  const ozelStudyoKira=(!gelecek&&(ozelGelir>0||(ozelIlk&&ozelIlk<=ay&&ay<=curAy)))?ozelStudyoKiraTarihte(ayBas):0;
+  const ozelStudyoKira=(ozelGelir>0||(ozelIlk&&ozelIlk<=curAy&&ozelIlk<=ay))?ozelStudyoKiraTarihte(ayBas):0;
   const ozelKom=ozelKomisyonPayToplam(ay);
   const grupGelir=siniflar.reduce((s,d)=>s+d.sinifGelir,0);
   const kira=siniflar.reduce((s,d)=>s+d.kira,0);
