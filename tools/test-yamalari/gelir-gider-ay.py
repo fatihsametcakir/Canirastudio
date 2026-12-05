@@ -318,9 +318,8 @@ r"""            const grpAcik=GELIR_ACIK.has(key+'_ozel_'+grp.id);
             const _kiraPay=_oh.ozelGelir>0?Math.round(_oh.ozelStudyoKira*grpToplam/_oh.ozelGelir):_oh.ozelStudyoKira;
             const _komPay=grp.items.reduce((s,o)=>{const pk=ozelGelirKalemleri().find(x=>x.id===o.paketId);const k=pk?ozelKalemKomisyon(pk):null;return s+(k?k.pay:0);},0);
             const _ozNet=grpToplam-_kiraPay-_komPay;""")
-    degistir("'<span>✦ '+grp.baslik+'</span>'+","'<span style=\"min-width:0;flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;\">✦ '+grp.baslik+'</span>'+")
-    degistir("'<span style=\"color:'+srRenk(grpToplam)+';font-weight:600;\">'+grpToplam.toLocaleString(LC())+' ₺</span>'+",
-             "'<span style=\"color:'+srRenk(grpToplam)+';font-weight:600;white-space:nowrap;\">'+grpToplam.toLocaleString(LC())+' ₺</span>'+'<span style=\"font-size:11px;font-weight:600;white-space:nowrap;color:'+srRenk(_ozNet)+';opacity:.9;\">· net '+_ozNet.toLocaleString(LC())+' ₺</span>'+")
+    degistir("'<span>✦ '+grp.baslik+'</span>'+","'<div style=\"min-width:0;flex:1 1 auto;\"><div style=\"overflow:hidden;text-overflow:ellipsis;white-space:nowrap;\">✦ '+grp.baslik+'</div><div style=\"font-size:12px;margin-top:3px;white-space:nowrap;\"><span style=\"color:'+(grpToplam<0?srRenk(grpToplam):'var(--text)')+';font-weight:600;\">Brüt '+grpToplam.toLocaleString(LC())+' ₺</span><span style=\"color:'+srRenk(_ozNet)+';font-weight:600;\"> · Net '+_ozNet.toLocaleString(LC())+' ₺</span></div></div>'+")
+    degistir("'<span style=\"color:'+srRenk(grpToplam)+';font-weight:600;\">'+grpToplam.toLocaleString(LC())+' ₺</span>'+","''+")
 
     # 4c) Ay seçici şeridi daha belirgin (Gider Raporu + Sınıf Detayları)
     degistir(".gider-ay-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 16px;}",
@@ -336,10 +335,8 @@ r"""            const grpAcik=GELIR_ACIK.has(key+'_ozel_'+grp.id);
     degistir("""              '<span>'+siAd+'</span>'+
               '<div style="display:flex;align-items:center;gap:6px;">'+
                 '<span style="color:'+srRenk(siToplam)+';font-weight:600;">'+siToplam.toLocaleString(LC())+' ₺</span>'+""",
-             """              '<span style="min-width:0;flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+siAd+'</span>'+
-              '<div style="display:flex;align-items:center;gap:6px;flex:none;white-space:nowrap;">'+
-                '<span style="color:'+srRenk(siToplam)+';font-weight:600;">'+siToplam.toLocaleString(LC())+' ₺</span>'+
-                (_net===null?'':'<span style="font-size:11px;font-weight:600;color:'+srRenk(_net)+';opacity:.9;">· net '+_net.toLocaleString(LC())+' ₺</span>')+""")
+             """              '<div style="min-width:0;flex:1 1 auto;"><div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+siAd+'</div><div style="font-size:12px;margin-top:3px;white-space:nowrap;"><span style="color:'+(siToplam<0?srRenk(siToplam):'var(--text)')+';font-weight:600;">Brüt '+siToplam.toLocaleString(LC())+' ₺</span>'+(_net===null?'':'<span style="color:'+srRenk(_net)+';font-weight:600;"> · Net '+_net.toLocaleString(LC())+' ₺</span>')+'</div></div>'+
+              '<div style="display:flex;align-items:center;gap:6px;flex:none;white-space:nowrap;">'+""")
 
     degistir('''<span style="font-size:16px;color:${srRenk(ayNet)};${ayNet<0?'font-weight:700;':'font-weight:600;'}">${t('lbl_net')}: ${ayNet.toLocaleString(LC())} ₺</span>''',
              '''${v.hesap.gelecek?'<span style="font-size:13px;color:var(--text3);">Gelecek ay · önceden alınan gelir</span>':`<span style="font-size:16px;color:${srRenk(ayNet)};${ayNet<0?'font-weight:700;':'font-weight:600;'}">${t('lbl_net')}: ${ayNet.toLocaleString(LC())} ₺</span>`}''')
@@ -348,9 +345,7 @@ r"""            const grpAcik=GELIR_ACIK.has(key+'_ozel_'+grp.id);
              "  let html='<div><div style=\"font-size:11px;color:var(--text3);background:var(--surface2);border-radius:8px;padding:8px 10px;margin-bottom:10px;line-height:1.5;\">ℹ️ Gelir, ödemenin <b>yapıldığı ay</b> yazılır (kasaya giren para; iade, iade edildiği aydan düşer). Kira aylıktır; asistan payı, ödemesinin yapıldığı (4 haftalık dönem bittiği) ay gider yazılır.</div>';\n  sirali.forEach(([key,v])=>{")
 
     # 4f) Brüt rakamlar beyaz (yalnız eksi/iade kırmızı kalır); net renkli
-    degistir("'<span style=\"color:'+srRenk(siToplam)+';font-weight:600;\">'","'<span style=\"color:'+(siToplam<0?srRenk(siToplam):'var(--text)')+';font-weight:600;white-space:nowrap;\">'")
     degistir("'<span style=\"color:'+srRenk(od.tutar||0)+';font-size:13px;font-weight:600;\">'","'<span style=\"color:'+((od.tutar||0)<0?srRenk(od.tutar):'var(--text)')+';font-size:13px;font-weight:600;\">'")
-    degistir("'<span style=\"color:'+srRenk(grpToplam)+';font-weight:600;white-space:nowrap;\">'","'<span style=\"color:'+(grpToplam<0?srRenk(grpToplam):'var(--text)')+';font-weight:600;white-space:nowrap;\">'")
     degistir("'<span style=\"color:'+srRenk(o.tutar||0)+';font-size:13px;font-weight:600;\">'","'<span style=\"color:'+((o.tutar||0)<0?srRenk(o.tutar):'var(--text)')+';font-size:13px;font-weight:600;\">'")
 
     # 5) Gider Raporu

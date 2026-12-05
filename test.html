@@ -11567,10 +11567,8 @@ function renderGelir(){
           const sinifId=key+'_'+siAd.replace(/['"]/g,'');
           return '<div class="gelir-detay-item" style="cursor:pointer;user-select:none;" data-sid="'+sinifId+'" onclick="event.stopPropagation();toggleGelirSinif(this.dataset.sid)">'+
             '<div style="display:flex;justify-content:space-between;align-items:center;">'+
-              '<span style="min-width:0;flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+siAd+'</span>'+
+              '<div style="min-width:0;flex:1 1 auto;"><div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+siAd+'</div><div style="font-size:12px;margin-top:3px;white-space:nowrap;"><span style="color:'+(siToplam<0?srRenk(siToplam):'var(--text)')+';font-weight:600;">Brüt '+siToplam.toLocaleString(LC())+' ₺</span>'+(_net===null?'':'<span style="color:'+srRenk(_net)+';font-weight:600;"> · Net '+_net.toLocaleString(LC())+' ₺</span>')+'</div></div>'+
               '<div style="display:flex;align-items:center;gap:6px;flex:none;white-space:nowrap;">'+
-                '<span style="color:'+(siToplam<0?srRenk(siToplam):'var(--text)')+';font-weight:600;white-space:nowrap;">'+siToplam.toLocaleString(LC())+' ₺</span>'+
-                (_net===null?'':'<span style="font-size:11px;font-weight:600;color:'+srRenk(_net)+';opacity:.9;">· net '+_net.toLocaleString(LC())+' ₺</span>')+
                 '<span class="chev-btn chev-kucuk" style="transform:rotate('+(siAcik?90:0)+'deg);">›</span>'+
               '</div>'+
             '</div>'+
@@ -11619,9 +11617,9 @@ function renderGelir(){
             const grpId=key+'_ozel_'+grp.id;
             return '<div class="gelir-detay-item" style="cursor:pointer;user-select:none;color:var(--purple);" data-sid="'+grpId+'" onclick="event.stopPropagation();toggleGelirSinif(this.dataset.sid)">'+
               '<div style="display:flex;justify-content:space-between;align-items:center;">'+
-                '<span style="min-width:0;flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">✦ '+grp.baslik+'</span>'+
+                '<div style="min-width:0;flex:1 1 auto;"><div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">✦ '+grp.baslik+'</div><div style="font-size:12px;margin-top:3px;white-space:nowrap;"><span style="color:'+(grpToplam<0?srRenk(grpToplam):'var(--text)')+';font-weight:600;">Brüt '+grpToplam.toLocaleString(LC())+' ₺</span><span style="color:'+srRenk(_ozNet)+';font-weight:600;"> · Net '+_ozNet.toLocaleString(LC())+' ₺</span></div></div>'+
                 '<div style="display:flex;align-items:center;gap:6px;">'+
-                  '<span style="color:'+(grpToplam<0?srRenk(grpToplam):'var(--text)')+';font-weight:600;white-space:nowrap;">'+grpToplam.toLocaleString(LC())+' ₺</span>'+'<span style="font-size:11px;font-weight:600;white-space:nowrap;color:'+srRenk(_ozNet)+';opacity:.9;">· net '+_ozNet.toLocaleString(LC())+' ₺</span>'+
+                  ''+
                   '<span class="chev-btn chev-kucuk" style="transform:rotate('+(grpAcik?90:0)+'deg);">›</span>'+
                 '</div>'+
               '</div>'+
