@@ -3298,6 +3298,7 @@ try{
   <div class="sheet-handle"></div>
   <div style="font-size:17px;font-weight:600;margin-bottom:8px;" id="confirm-title">Emin misiniz?</div>
   <div style="font-size:14px;color:var(--text2);margin-bottom:20px;white-space:pre-line;" id="confirm-desc"></div>
+  <div id="confirm-tarih-alan" style="display:none;margin:-8px 0 16px;"><label id="confirm-tarih-etiket" style="display:block;font-size:12px;color:var(--text2);margin-bottom:4px;"></label><input id="confirm-tarih" type="date" style="width:100%;"/></div>
   <textarea id="confirm-not" rows="2" maxlength="300" placeholder="Açıklama (opsiyonel)" style="display:none;width:100%;margin:-8px 0 16px;padding:10px 12px;border-radius:var(--radius-sm);border:1px solid var(--border2);background:var(--surface2);color:var(--text);font:inherit;font-size:14px;resize:none;box-sizing:border-box;"></textarea>
   <div style="display:flex;gap:10px;">
     <button class="btn btn-ghost" style="flex:1;padding:13px;" onclick="closeModal('m-confirm')" data-i18n="btn_iptal">İptal</button>
@@ -5606,12 +5607,15 @@ async function odemeGeriYukle(kopya){
   if(!S.odemeler.some(o=>o.id===id))S.odemeler.push(kopya);_poll('odemeler');
   try{renderAll();}catch(e){}
 }
-function confirm_(title,desc,cb,aciklamaAlani,okMetin){
-  CONFIRM_CB=cb;{const _ok=document.getElementById('confirm-ok');if(_ok)_ok.textContent=okMetin||'Onayla';}
+function confirm_(title,desc,cb,aciklamaAlani,okMetin,tarihEtiketi){
+  CONFIRM_CB=cb;
+  {const _ta=document.getElementById('confirm-tarih-alan');if(_ta){_ta.style.display=tarihEtiketi?'block':'none';if(tarihEtiketi){document.getElementById('confirm-tarih-etiket').textContent=tarihEtiketi;document.getElementById('confirm-tarih').value=bugunTarih();}}}{const _ok=document.getElementById('confirm-ok');if(_ok)_ok.textContent=okMetin||'Onayla';}
   const _not=document.getElementById('confirm-not');if(_not){_not.value='';_not.style.display=aciklamaAlani?'block':'none';}
   document.getElementById('confirm-title').textContent=title;
   document.getElementById('confirm-desc').textContent=desc;
-  document.getElementById('confirm-ok').onclick=()=>{const _n=aciklamaAlani?((document.getElementById('confirm-not')||{}).value||'').trim():'';CONFIRM_CB&&CONFIRM_CB(_n);closeModal('m-confirm');};
+  document.getElementById('confirm-ok').onclick=()=>{const _n=aciklamaAlani?((document.getElementById('confirm-not')||{}).value||'').trim():'';
+    let _tr;if(tarihEtiketi){_tr=document.getElementById('confirm-tarih').value;if(!_tr){showToast('Lütfen bir tarih seç','error');return;}}
+    CONFIRM_CB&&CONFIRM_CB(_n,_tr);closeModal('m-confirm');};
   // Drawer açıksa geçici olarak arkaya al
   const drawer=document.getElementById('drawer');
   if(drawer.classList.contains('open'))drawer.style.zIndex='1';
@@ -7065,11 +7069,11 @@ async function sinifDurumToggle(id){
   const mesaj=yeniDurum==='pasif'
     ?si.ad+' kapatılacak. Sınıf listesinde "Kapalı Sınıflar" bölümüne taşınır; ödemeler ve geçmiş kayıtlar korunur.'
     :si.ad+' yeniden açılacak.';
-  confirm_(yeniDurum==='pasif'?'Sınıfı Kapat':'Sınıfı Yeniden Aç', onayMesaji(mesaj,'sinif_kapat'), ()=>onayIste(yeniDurum==='pasif'?'sinif_kapat':'sinif_ac',id,si.ad,[(si.gun||'')+' '+(si.saat||'')],[],{id,durum:yeniDurum}));
+  confirm_(yeniDurum==='pasif'?'Sınıfı Kapat':'Sınıfı Yeniden Aç', onayMesaji(mesaj,'sinif_kapat'), (_n,kapanis)=>onayIste(yeniDurum==='pasif'?'sinif_kapat':'sinif_ac',id,si.ad,[(si.gun||'')+' '+(si.saat||'')].concat(yeniDurum==='pasif'&&kapanis?['Kapanış tarihi: '+formatDate(kapanis)]:[]),[],{id,durum:yeniDurum,kapanisTarihi:yeniDurum==='pasif'?kapanis:null}),false,undefined,yeniDurum==='pasif'?'Sınıfın son açık olduğu gün (kapanış tarihi)':undefined);
 }
 ONAY_ISLEM.sinif_durum=async(a,ek)=>{
   const d=await db.collection('siniflar').doc(a.id).get();if(!d.exists)throw new OnayGecersiz();
-  await db.collection('siniflar').doc(a.id).update({durum:a.durum});
+  await db.collection('siniflar').doc(a.id).update({durum:a.durum,kapanisTarihi:a.durum==='pasif'?(a.kapanisTarihi||bugunTarih()):null});
   await sinifOlayEkle(a.id,a.durum==='pasif'?'sinif_pasif':'sinif_aktif',null,null,ek);
   _poll('siniflar');
 };
@@ -8931,9 +8935,9 @@ ONAY_ISLEM.sinif_birlestir=async(a,ek)=>{
   for(const k of kaynakKayitlar)await ogrenciSinifDegistirOdemeleriBol(k.ogrenciId,BIRLESTIR_KAYNAK,hedefId,bugunStr);
   const tasinanIds=new Set(kaynakKayitlar.map(k=>k.ogrenciId));
   const kalanKayitlar=(kaynak.kayitlar||[]).filter(k=>!tasinanIds.has(k.ogrenciId));
-  await db.collection('siniflar').doc(BIRLESTIR_KAYNAK).update({durum:'pasif',kayitlar:kalanKayitlar});
+  await db.collection('siniflar').doc(BIRLESTIR_KAYNAK).update({durum:'pasif',kapanisTarihi:bugunTarih(),kayitlar:kalanKayitlar});
   const kIdx=S.siniflar.findIndex(s=>s.id===BIRLESTIR_KAYNAK);
-  if(kIdx>=0)S.siniflar[kIdx]={...S.siniflar[kIdx],kayitlar:kalanKayitlar,durum:'pasif'};
+  if(kIdx>=0)S.siniflar[kIdx]={...S.siniflar[kIdx],kayitlar:kalanKayitlar,durum:'pasif',kapanisTarihi:bugunTarih()};
   const hIdx=S.siniflar.findIndex(s=>s.id===hedefId);
   if(hIdx>=0)S.siniflar[hIdx]={...S.siniflar[hIdx],kayitlar:yeniKayitlar};
   for(const k of kaynakKayitlar){
