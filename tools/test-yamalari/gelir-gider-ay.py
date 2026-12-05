@@ -302,6 +302,17 @@ r"""function renderGelir(){
 r"""          const _sd=si?v.hesap.siniflar.find(x=>x.si.id===si.id):null;
           const siOd=_sd?_sd.kalemler.map(kl=>{const po=S.odemeler.find(x=>x.id===kl.odemeId)||{};return{id:kl.odemeId,ogrenciId:kl.ogrenciId,sinifId:si.id,yontem:kl.iade?'↩ İade':po.yontem,tutar:Math.round(kl.tutar)};}):[];
 """,sonuDahil=True)
+    # 4b) Sınıf satırına net (gelir − kira − pratik payı − asistan payı), tek satırda, kart büyümeden
+    degistir("          const sinifId=key+'_'+siAd.replace(/['\"]/g,'');",
+             "          const _net=_sd?(_sd.sinifGelir-_sd.kira-_sd.pratikPay-_sd.asistanOdeme-_sd.asistan2Odeme):null;\n          const sinifId=key+'_'+siAd.replace(/['\"]/g,'');")
+    degistir("""              '<span>'+siAd+'</span>'+
+              '<div style="display:flex;align-items:center;gap:6px;">'+
+                '<span style="color:'+srRenk(siToplam)+';font-weight:600;">'+siToplam.toLocaleString(LC())+' ₺</span>'+""",
+             """              '<span style="min-width:0;flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+siAd+'</span>'+
+              '<div style="display:flex;align-items:center;gap:6px;flex:none;white-space:nowrap;">'+
+                '<span style="color:'+srRenk(siToplam)+';font-weight:600;">'+siToplam.toLocaleString(LC())+' ₺</span>'+
+                (_net===null?'':'<span style="font-size:11px;font-weight:600;color:'+srRenk(_net)+';opacity:.9;">· net '+_net.toLocaleString(LC())+' ₺</span>')+""")
+
     degistir('''<span style="font-size:16px;color:${srRenk(ayNet)};${ayNet<0?'font-weight:700;':'font-weight:600;'}">${t('lbl_net')}: ${ayNet.toLocaleString(LC())} ₺</span>''',
              '''${v.hesap.gelecek?'<span style="font-size:13px;color:var(--text3);">Gelecek ay · önceden alınan gelir</span>':`<span style="font-size:16px;color:${srRenk(ayNet)};${ayNet<0?'font-weight:700;':'font-weight:600;'}">${t('lbl_net')}: ${ayNet.toLocaleString(LC())} ₺</span>`}''')
     degistir('<span class="gelir-adet">${v.adet} ${t(\'odeme\')}</span>','<span class="gelir-adet">${v.adet} ${t(\'odeme\')}</span>${ayDevamMi(key)?\'<span style="font-size:10.5px;color:var(--amber);font-weight:600;">● ay devam ediyor</span>\':\'\'}')
