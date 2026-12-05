@@ -7836,7 +7836,7 @@ function egDonemBlokHtml(si,ay){
   if(!asist.length)return '';
   const [y,m]=ay.split('-').map(Number);
   const ds=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
-  const i1=Math.max(0,sinifDonemIndex(si,ds(new Date(y,m-1,1)))),i2=Math.max(0,sinifDonemIndex(si,ds(new Date(y,m,0))));
+  const i1=Math.max(0,sinifDonemIndex(si,ds(new Date(y,m-1,1)))-1),i2=Math.max(0,sinifDonemIndex(si,ds(new Date(y,m,0))));
   const aktifSay=S.siniflar.filter(s=>(s.durum||'aktif')!=='pasif').length;
   const fmt=dt=>dt.toLocaleDateString(LC(),{day:'numeric',month:'long'});
   let h='',kiraNot='';
