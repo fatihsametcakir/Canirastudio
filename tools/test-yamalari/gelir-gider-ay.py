@@ -311,7 +311,7 @@ r"""  const _aktifler=S.siniflar.filter(si=>(si.durum||'aktif')!=='pasif');
     degistir("  const ozelStudyoKira=ozelStudyoKiraTarihte(buAyKey+'-01');\n  const netKar=Object.values(basEgitmenKarMap).reduce((s,v)=>s+v,0)-ozelStudyoKira;",
              "  const ozelStudyoKira=_ah.ozelStudyoKira;\n  const netKar=_ah.net; // = Toplam Gelir − Toplam Gider")
     degistir("${t('toplam_gelir_kira_asistan')}","Toplam Gelir − Toplam Gider")
-    degistir("${t('x_gelir_not')}</div>`;","ℹ Sınıf gelirleri, o ay <b>kasaya giren paradır</b> (ödeme tarihine göre). Kartta <i>hak ediş</i> olarak o ay verilen derslere düşen kısım ayrıca gösterilir. Kira aylıktır. Asistan payı, ödemesinin yapıldığı (4 haftalık dönem bittiği) ay gider yazılır. Gelir giderleri karşılamıyorsa fark <b>zarar</b> olarak eksi gösterilir.</div>`;")
+    degistir("${t('x_gelir_not')}</div>`;","ℹ Sınıf gelirleri, o ay <b>kasaya giren paradır</b> (ödeme tarihine göre). Kira aylıktır. Asistan payı, ödemesinin yapıldığı (4 haftalık dönem bittiği) ay gider yazılır. Gelir giderleri karşılamıyorsa fark <b>zarar</b> olarak eksi gösterilir.</div>`;")
     aralik("        <div style=\"display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:2px;margin-top:10px;\">\n          <button class=\"${EG_BEKLEYEN","</span></div>\n\n        ${isAsistan?`",
            "        <div style=\"text-align:center;font-size:11px;color:var(--text2);font-weight:600;margin:10px 0 8px;\">${ayLabel_}</div>\n\n        ${isAsistan?`",sonuDahil=True)
     degistir("        ${(d.basEgitmenKar===0&&!d.ikiBasEgitmen)?(()=>{",
