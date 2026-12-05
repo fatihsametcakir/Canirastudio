@@ -11520,7 +11520,8 @@ function renderGelir(){
   aySet.forEach(key=>{
     const hs=ayHesapla(key,_ayB);
     const gruplar={};let adet=0;
-    hs.siniflar.forEach(d=>{if(d.sinifGelir!==0){gruplar[d.si.ad]=d.sinifGelir;adet+=d.kalemler.filter(x=>!x.iade).length;}});
+    const _devam=ayDevamMi(key);
+    hs.siniflar.forEach(d=>{if(d.sinifGelir!==0||_devam){gruplar[d.si.ad]=d.sinifGelir;adet+=d.kalemler.filter(x=>!x.iade).length;}});
     ayMap[key]={toplam:hs.toplamGelir,adet,gruplar,ozel:[],hesap:hs};
   });
   ozelGelirKalemleri().forEach(p=>{
