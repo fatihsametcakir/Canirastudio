@@ -290,9 +290,9 @@ r"""          const _sd=si?v.hesap.siniflar.find(x=>x.si.id===si.id):null;
 """,sonuDahil=True)
     degistir('''<span style="font-size:16px;color:${srRenk(ayNet)};${ayNet<0?'font-weight:700;':'font-weight:600;'}">${t('lbl_net')}: ${ayNet.toLocaleString(LC())} ₺</span>''',
              '''${v.hesap.gelecek?'<span style="font-size:13px;color:var(--text3);">Gelecek ay · önceden alınan gelir</span>':`<span style="font-size:16px;color:${srRenk(ayNet)};${ayNet<0?'font-weight:700;':'font-weight:600;'}">${t('lbl_net')}: ${ayNet.toLocaleString(LC())} ₺</span>`}''')
-    degistir('<span class="gelir-adet">${v.adet} ${t(\'odeme\')}</span>','<span class="gelir-adet">${v.adet} ${t(\'odeme\')}</span><span style="font-size:11px;color:var(--text3);">· hak ediş ${Math.round(v.hesap.hakedis).toLocaleString(LC())} ₺</span>${ayDevamMi(key)?\'<span style="font-size:10.5px;color:var(--amber);font-weight:600;">● ay devam ediyor</span>\':\'\'}')
+    degistir('<span class="gelir-adet">${v.adet} ${t(\'odeme\')}</span>','<span class="gelir-adet">${v.adet} ${t(\'odeme\')}</span>${ayDevamMi(key)?\'<span style="font-size:10.5px;color:var(--amber);font-weight:600;">● ay devam ediyor</span>\':\'\'}')
     degistir("  let html='<div>';\n  sirali.forEach(([key,v])=>{",
-             "  let html='<div><div style=\"font-size:11px;color:var(--text3);background:var(--surface2);border-radius:8px;padding:8px 10px;margin-bottom:10px;line-height:1.5;\">ℹ️ Gelir, ödemenin <b>yapıldığı ay</b> yazılır (kasaya giren para; iade, iade edildiği aydan düşer). Başlıktaki <i>hak ediş</i>, o ay <b>verilen derslere</b> düşen kısımdır (bilgi). Kira aylıktır; asistan payı, ödemesinin yapıldığı (4 haftalık dönem bittiği) ay gider yazılır.</div>';\n  sirali.forEach(([key,v])=>{")
+             "  let html='<div><div style=\"font-size:11px;color:var(--text3);background:var(--surface2);border-radius:8px;padding:8px 10px;margin-bottom:10px;line-height:1.5;\">ℹ️ Gelir, ödemenin <b>yapıldığı ay</b> yazılır (kasaya giren para; iade, iade edildiği aydan düşer). Kira aylıktır; asistan payı, ödemesinin yapıldığı (4 haftalık dönem bittiği) ay gider yazılır.</div>';\n  sirali.forEach(([key,v])=>{")
 
     # 5) Gider Raporu
     aralik("  // ── Gelir ─────────────────────────────────────────────\n","  // ── Sınıf bazlı hesaplama",

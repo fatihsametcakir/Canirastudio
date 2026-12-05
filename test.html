@@ -11526,7 +11526,7 @@ function renderGelir(){
   const toplamToplam=sirali.reduce((s,[,v])=>s+v.toplam,0);
   // Net gelir hesapla: her ay kendi tarihinde GEÇERLİ OLAN kira + asistan eğitmen payı ile
   const aktifSiniflar=S.siniflar.filter(s=>s.durum!=='pasif');
-  let html='<div><div style="font-size:11px;color:var(--text3);background:var(--surface2);border-radius:8px;padding:8px 10px;margin-bottom:10px;line-height:1.5;">ℹ️ Gelir, ödemenin <b>yapıldığı ay</b> yazılır (kasaya giren para; iade, iade edildiği aydan düşer). Başlıktaki <i>hak ediş</i>, o ay <b>verilen derslere</b> düşen kısımdır (bilgi). Kira aylıktır; asistan payı, ödemesinin yapıldığı (4 haftalık dönem bittiği) ay gider yazılır.</div>';
+  let html='<div><div style="font-size:11px;color:var(--text3);background:var(--surface2);border-radius:8px;padding:8px 10px;margin-bottom:10px;line-height:1.5;">ℹ️ Gelir, ödemenin <b>yapıldığı ay</b> yazılır (kasaya giren para; iade, iade edildiği aydan düşer). Kira aylıktır; asistan payı, ödemesinin yapıldığı (4 haftalık dönem bittiği) ay gider yazılır.</div>';
   sirali.forEach(([key,v])=>{
     const acik=GELIR_ACIK.has(key);
     const ayRenk=RENK_BAR[(parseInt(key.split('-')[1],10)-1)%RENK_BAR.length];
@@ -11537,7 +11537,7 @@ function renderGelir(){
         <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;">
           <div class="gelir-tarih-satir" style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;">
             <span class="gelir-ay">${ayLabel(key)}</span>
-            <span class="gelir-adet">${v.adet} ${t('odeme')}</span><span style="font-size:11px;color:var(--text3);">· hak ediş ${Math.round(v.hesap.hakedis).toLocaleString(LC())} ₺</span>${ayDevamMi(key)?'<span style="font-size:10.5px;color:var(--amber);font-weight:600;">● ay devam ediyor</span>':''}
+            <span class="gelir-adet">${v.adet} ${t('odeme')}</span>${ayDevamMi(key)?'<span style="font-size:10.5px;color:var(--amber);font-weight:600;">● ay devam ediyor</span>':''}
           </div>
           <div style="display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;">
             <span style="font-size:16px;font-weight:600;color:var(--text);">${t('brut')}: ${v.toplam.toLocaleString(LC())} ₺</span>
