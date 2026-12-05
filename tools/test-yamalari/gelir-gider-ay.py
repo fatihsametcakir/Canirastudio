@@ -347,6 +347,12 @@ r"""            const grpAcik=GELIR_ACIK.has(key+'_ozel_'+grp.id);
     degistir("  let html='<div>';\n  sirali.forEach(([key,v])=>{",
              "  let html='<div><div style=\"font-size:11px;color:var(--text3);background:var(--surface2);border-radius:8px;padding:8px 10px;margin-bottom:10px;line-height:1.5;\">ℹ️ Gelir, ödemenin <b>yapıldığı ay</b> yazılır (kasaya giren para; iade, iade edildiği aydan düşer). Kira aylıktır; asistan payı, ödemesinin yapıldığı (4 haftalık dönem bittiği) ay gider yazılır.</div>';\n  sirali.forEach(([key,v])=>{")
 
+    # 4f) Brüt rakamlar beyaz (yalnız eksi/iade kırmızı kalır); net renkli
+    degistir("'<span style=\"color:'+srRenk(siToplam)+';font-weight:600;\">'","'<span style=\"color:'+(siToplam<0?srRenk(siToplam):'var(--text)')+';font-weight:600;white-space:nowrap;\">'")
+    degistir("'<span style=\"color:'+srRenk(od.tutar||0)+';font-size:13px;font-weight:600;\">'","'<span style=\"color:'+((od.tutar||0)<0?srRenk(od.tutar):'var(--text)')+';font-size:13px;font-weight:600;\">'")
+    degistir("'<span style=\"color:'+srRenk(grpToplam)+';font-weight:600;white-space:nowrap;\">'","'<span style=\"color:'+(grpToplam<0?srRenk(grpToplam):'var(--text)')+';font-weight:600;white-space:nowrap;\">'")
+    degistir("'<span style=\"color:'+srRenk(o.tutar||0)+';font-size:13px;font-weight:600;\">'","'<span style=\"color:'+((o.tutar||0)<0?srRenk(o.tutar):'var(--text)')+';font-size:13px;font-weight:600;\">'")
+
     # 5) Gider Raporu
     aralik("  // ── Gelir ─────────────────────────────────────────────\n","  // ── Sınıf bazlı hesaplama",
 r"""  // ── Gelir (o ay kasaya giren) ──────

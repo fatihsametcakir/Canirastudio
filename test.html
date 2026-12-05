@@ -11569,7 +11569,7 @@ function renderGelir(){
             '<div style="display:flex;justify-content:space-between;align-items:center;">'+
               '<span style="min-width:0;flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+siAd+'</span>'+
               '<div style="display:flex;align-items:center;gap:6px;flex:none;white-space:nowrap;">'+
-                '<span style="color:'+srRenk(siToplam)+';font-weight:600;">'+siToplam.toLocaleString(LC())+' ₺</span>'+
+                '<span style="color:'+(siToplam<0?srRenk(siToplam):'var(--text)')+';font-weight:600;white-space:nowrap;">'+siToplam.toLocaleString(LC())+' ₺</span>'+
                 (_net===null?'':'<span style="font-size:11px;font-weight:600;color:'+srRenk(_net)+';opacity:.9;">· net '+_net.toLocaleString(LC())+' ₺</span>')+
                 '<span class="chev-btn chev-kucuk" style="transform:rotate('+(siAcik?90:0)+'deg);">›</span>'+
               '</div>'+
@@ -11588,7 +11588,7 @@ function renderGelir(){
                       '<div style="font-size:11px;color:var(--text2);">'+(od.yontem||'—')+'</div>'+
                     '</div>'+
                     '<div style="display:flex;align-items:center;gap:6px;">'+
-                      '<span style="color:'+srRenk(od.tutar||0)+';font-size:13px;font-weight:600;">'+((od.tutar||0).toLocaleString(LC()))+' ₺</span>'+
+                      '<span style="color:'+((od.tutar||0)<0?srRenk(od.tutar):'var(--text)')+';font-size:13px;font-weight:600;">'+((od.tutar||0).toLocaleString(LC()))+' ₺</span>'+
                       '<span class="chev-btn chev-kucuk chev-duzenle">✎</span>'+
                     '</div>';
                   return odEl.outerHTML;
@@ -11621,7 +11621,7 @@ function renderGelir(){
               '<div style="display:flex;justify-content:space-between;align-items:center;">'+
                 '<span style="min-width:0;flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">✦ '+grp.baslik+'</span>'+
                 '<div style="display:flex;align-items:center;gap:6px;">'+
-                  '<span style="color:'+srRenk(grpToplam)+';font-weight:600;white-space:nowrap;">'+grpToplam.toLocaleString(LC())+' ₺</span>'+'<span style="font-size:11px;font-weight:600;white-space:nowrap;color:'+srRenk(_ozNet)+';opacity:.9;">· net '+_ozNet.toLocaleString(LC())+' ₺</span>'+
+                  '<span style="color:'+(grpToplam<0?srRenk(grpToplam):'var(--text)')+';font-weight:600;white-space:nowrap;">'+grpToplam.toLocaleString(LC())+' ₺</span>'+'<span style="font-size:11px;font-weight:600;white-space:nowrap;color:'+srRenk(_ozNet)+';opacity:.9;">· net '+_ozNet.toLocaleString(LC())+' ₺</span>'+
                   '<span class="chev-btn chev-kucuk" style="transform:rotate('+(grpAcik?90:0)+'deg);">›</span>'+
                 '</div>'+
               '</div>'+
@@ -11635,7 +11635,7 @@ function renderGelir(){
                     odEl.innerHTML=
                       '<div><div style="font-size:13px;font-weight:500;">'+o.ad+'</div></div>'+
                       '<div style="display:flex;align-items:center;gap:6px;">'+
-                        '<span style="color:'+srRenk(o.tutar||0)+';font-size:13px;font-weight:600;">'+((o.tutar||0).toLocaleString(LC()))+' ₺</span>'+
+                        '<span style="color:'+((o.tutar||0)<0?srRenk(o.tutar):'var(--text)')+';font-size:13px;font-weight:600;">'+((o.tutar||0).toLocaleString(LC()))+' ₺</span>'+
                         '<span class="chev-btn chev-kucuk chev-duzenle">✎</span>'+
                       '</div>';
                     return odEl.outerHTML;
