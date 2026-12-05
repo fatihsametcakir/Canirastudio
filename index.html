@@ -1090,10 +1090,20 @@ body,body *:not(#splash):not(#splash *):not(.topbar-title):not(.topbar-title *):
 :root[data-acik="1"] #pg-gider-rapor .gider-satir:last-child{border-bottom:none!important;}
 :root[data-acik="1"] #pg-gider-rapor .gider-satir[style*="border-top"]{border-top-color:#9a6f1ca0!important;}
 :root[data-acik="1"] #pg-gider-rapor .egitmen-pay-kart{border-top-color:#9a6f1ca0!important;border-right-color:#9a6f1ca0!important;border-bottom-color:#9a6f1ca0!important;}
-.gider-ay-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 16px;}
-.gider-ay-nav .btn{width:76px;height:38px;padding:0;font-size:20px;line-height:1;border-radius:19px;background:linear-gradient(135deg,#d9ac5226,#d9ac520a)!important;border:1px solid #d9ac52a6!important;color:#e8c36a!important;box-shadow:inset 0 0 0 1px #d9ac5220,0 2px 8px -3px #d9ac5266;}
+.gider-ay-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 14px;padding:8px;border-radius:22px;background:linear-gradient(135deg,#d9ac5233,#d9ac5214);border:1.5px solid #d9ac52cc;box-shadow:0 4px 16px -6px #d9ac5299,inset 0 0 0 1px #d9ac5226;}
+:root[data-acik="1"] .gider-ay-nav{background:linear-gradient(135deg,#9a6f1c2e,#9a6f1c12);border-color:#9a6f1cb8;box-shadow:0 4px 14px -6px #9a6f1c80;}
+.gider-ay-nav .btn{width:64px;height:38px;padding:0;font-size:22px;font-weight:700;line-height:1;border-radius:19px;background:linear-gradient(135deg,#d9ac5226,#d9ac520a)!important;border:1px solid #d9ac52a6!important;color:#e8c36a!important;box-shadow:inset 0 0 0 1px #d9ac5220,0 2px 8px -3px #d9ac5266;}
 .gider-ay-nav .btn:active{transform:scale(.95);}
-.gider-ay-ad{flex:1;text-align:center;font-size:15px;font-weight:700;padding-top:6px;}
+.gg-baslik-seridi{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 52px 9px 14px;margin:0 0 10px;border-radius:12px;background:linear-gradient(135deg,#d9ac5226,#d9ac520d);border:1px solid #d9ac5299;box-shadow:inset 0 0 0 1px #d9ac5218;}
+.gg-baslik-seridi .gg-bs-sol{font-size:13px;font-weight:800;letter-spacing:.02em;color:#f0cd7a;}
+.gg-baslik-seridi .gg-bs-sag{text-align:right;line-height:1.25;}
+.gg-baslik-seridi .gg-bs-sag b{display:block;font-size:13px;font-weight:800;color:#f0cd7a;}
+.gg-baslik-seridi .gg-bs-sag i{display:block;font-style:normal;font-size:10.5px;font-weight:600;color:#d9ac52bb;}
+:root[data-acik="1"] .gg-baslik-seridi{background:linear-gradient(135deg,#9a6f1c26,#9a6f1c0d);border-color:#9a6f1c99;}
+:root[data-acik="1"] .gg-baslik-seridi .gg-bs-sol,:root[data-acik="1"] .gg-baslik-seridi .gg-bs-sag b{color:#6b4710;}
+:root[data-acik="1"] .gg-baslik-seridi .gg-bs-sag i{color:#9a6f1ccc;}
+.gider-ay-ad{flex:1;text-align:center;font-size:20px;font-weight:800;letter-spacing:.01em;line-height:38px;color:#f0cd7a;}
+:root[data-acik="1"] .gider-ay-ad{color:#6b4710;}
 :root[data-acik="1"] .gider-ay-nav .btn{background:linear-gradient(135deg,#9a6f1c22,#9a6f1c0a)!important;border-color:#9a6f1ca0!important;color:#7a5410!important;box-shadow:inset 0 0 0 1px #9a6f1c20;}
 #pg-gelir-trend #gelir-trend-content2>div:first-child>div,#pg-gelir-trend .gelir-chart-wrap,#pg-gelir-trend div[style*="border:1px solid var(--border2)"]{border:1.5px solid #d9ac52a6!important;box-shadow:inset 0 0 0 1px #d9ac5224;}
 #pg-gelir-trend .gelir-chart-wrap{border-radius:var(--radius-sm);padding:8px 6px 8px;background:var(--surface2);}
@@ -3293,6 +3303,19 @@ try{
   <div style="font-size:14px;color:var(--text2);margin-bottom:16px;" id="og-ekle-sec-desc"></div>
   <div style="display:flex;flex-direction:column;gap:8px;" id="og-ekle-sec-btns"></div>
   <button class="btn btn-ghost" style="width:100%;padding:13px;margin-top:10px;" onclick="closeModal('m-og-ekle-sec')">İptal</button>
+</div></div>
+
+<div class="overlay" id="m-ek-gider"><div class="confirm-sheet">
+  <div class="sheet-handle"></div>
+  <div style="font-size:17px;font-weight:600;margin-bottom:14px;" id="ekg-baslik">Yeni Ek Gider</div>
+  <div class="field" id="ekg-ad-alan"><label>Gider Adı</label><input id="ekg-ad" type="text" maxlength="60" placeholder="Ev kirası, reklam, ek maaş…"/></div>
+  <div class="field" id="ekg-tarih-alan"><label>Hangi Tarihten İtibaren Geçerli</label><input id="ekg-tarih" type="date"/></div>
+  <div class="field" id="ekg-tutar-alan"><label>Aylık Tutar (₺)</label><input id="ekg-tutar" type="number" inputmode="decimal" placeholder="15000"/></div>
+  <div id="ekg-not" style="font-size:11px;color:var(--text3);margin:-2px 0 12px;line-height:1.5;">Tutar, seçtiğin tarihin içinde bulunduğu aydan itibaren her ay gidere yazılır. Gideri bitirmek için, bitmesini istediğin aydan itibaren 0 ₺ gir.</div>
+  <div style="display:flex;gap:10px;margin-top:6px;">
+    <button class="btn btn-ghost" style="flex:1;padding:13px;" onclick="closeModal('m-ek-gider')">İptal</button>
+    <button class="btn btn-accent" style="flex:1;padding:13px;" onclick="ekGiderKaydet()">Kaydet</button>
+  </div>
 </div></div>
 
 <div class="overlay" id="m-grup-kira"><div class="confirm-sheet">
@@ -7335,6 +7358,10 @@ function iadeAyToplami(ayKeyHedef){
 function odemelerIadeToplami(liste){return liste.reduce((s,o)=>s+((o.iade&&o.iade.tutar)||0),0);}
 // iadeUygula=false: iade kayıtları yok sayılır (ödeme kaydına yazan işlemler için ham dağılım)
 function hesaplaOdemeDersTarihleri(ogId,siId,iadeUygula=true){
+  if(typeof _hodCache!=='undefined'&&_hodCache){const _k=ogId+'|'+siId+'|'+iadeUygula;return _hodCache[_k]||(_hodCache[_k]=_hodAsil(ogId,siId,iadeUygula));}
+  return _hodAsil(ogId,siId,iadeUygula);
+}
+function _hodAsil(ogId,siId,iadeUygula=true){
   const si=S.siniflar.find(s=>s.id===siId);
   if(!si)return[];
   const ods=S.odemeler.filter(o=>o.ogrenciId===ogId&&o.sinifId===siId);
@@ -7720,6 +7747,237 @@ function sinifGelirDonemProrated(si,donemIdx){
     });
   });
   return Math.round(toplam);
+}
+
+
+// ══ AYLIK GELİR/GİDER HESABI (takvim ayı) ══════════════════════════
+// GELİR = o ay KASAYA GİREN para (ödeme tarihine göre; iade, iade edildiği ayın gelirinden düşer).
+// Bilgi olarak "hak ediş" (o ay verilen derslere düşen kısım) ayrıca gösterilir.
+// Kira takvim ayı başınadır. Asistan payı, 4 haftalık dönemi bittiği (ödeme günü geldiği) ay gider yazılır.
+// Kâr eksiye düşebilir (zarar gizlenmez).
+var _hodCache=null;
+function sinifGelirAyHaritasi(si){
+  const harita={};
+  const ekle=(ay,ogId,od,tutar)=>{
+    const h=harita[ay]||(harita[ay]={toplam:0,kalemler:[]});
+    h.toplam+=tutar;
+    let kl=h.kalemler.find(x=>x.odemeId===(od&&od.id)&&x.ogrenciId===ogId);
+    if(!kl){kl={ogrenciId:ogId,odemeId:od&&od.id,tutar:0};h.kalemler.push(kl);}
+    kl.tutar+=tutar;
+  };
+  sinifIlgiliOgrenciIdleri(si).forEach(ogId=>{
+    const k=(si.kayitlar||[]).find(x=>x.ogrenciId===ogId);
+    const ods=S.odemeler.filter(o=>o.ogrenciId===ogId&&o.sinifId===si.id);
+    const paketMi=k?k.tip==='paket':ods.some(o=>o.paketTipi===true);
+    if(!paketMi){
+      ods.forEach(o=>{if(!o.tarih)return;ekle(o.tarih.slice(0,7),ogId,o,(o.tutar||0)-((o.iade&&o.iade.tutar)||0));});
+      return;
+    }
+    hesaplaOdemeDersTarihleri(ogId,si.id).forEach(({od,tarihler})=>{
+      if(!tarihler.length)return;
+      const pay=(od.tutar||0)/tarihler.length;
+      tarihler.forEach(d=>ekle(d.slice(0,7),ogId,od,pay));
+    });
+  });
+  return harita;
+}
+function sinifNakitAyHaritasi(si){
+  const harita={};
+  const ekle=(ay,ogId,od,tutar,iade)=>{
+    const h=harita[ay]||(harita[ay]={toplam:0,kalemler:[]});
+    h.toplam+=tutar;
+    const kl=h.kalemler.find(x=>x.odemeId===od.id&&!!x.iade===!!iade);
+    if(kl)kl.tutar+=tutar;else h.kalemler.push({ogrenciId:ogId,odemeId:od.id,tutar,iade:!!iade});
+  };
+  S.odemeler.forEach(o=>{
+    if(o.sinifId!==si.id)return;
+    if(o.tarih)ekle(o.tarih.slice(0,7),o.ogrenciId,o,o.tutar||0,false);
+    if(o.iade&&o.iade.tarih&&o.iade.tutar)ekle(o.iade.tarih.slice(0,7),o.ogrenciId,o,-o.iade.tutar,true);
+  });
+  return harita;
+}
+function ayBilgiHazirla(){
+  _hodCache={};setTimeout(()=>{_hodCache=null;},0); // aynı çizim içinde ders-tarihi hesapları tekrar yapılmasın
+  return S.siniflar.map(si=>{
+    const h=sinifGelirAyHaritasi(si),n=sinifNakitAyHaritasi(si);
+    const aylar=[...Object.keys(h).filter(k=>h[k].toplam>0.5),...Object.keys(n).filter(k=>Math.abs(n[k].toplam)>0.5)].sort();
+    return{si,h,n,ilk:aylar[0]||null};
+  });
+}
+// O ay ÖDEME GÜNÜ gelen (dönem bitişinin ertesi günü o ayda olan) asistan dönem ödemeleri toplamı
+function sinifAsistanOdemeleriAyda(si,ay,aktifSay){
+  const eg1=S.egitmenler.find(e=>e.id===si.egitmenId),eg2=S.egitmenler.find(e=>e.id===si.egitmen2Id);
+  if(!((eg1&&!eg1.basEgitmen)||(eg2&&!eg2.basEgitmen&&(si.asistan2Pct||0)>0)))return{a1:0,a2:0};
+  const [y,m]=ay.split('-').map(Number);
+  const ds=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
+  const i0=Math.max(0,sinifDonemIndex(si,ds(new Date(y,m-1,1)))-1),i1=sinifDonemIndex(si,ds(new Date(y,m,0)))+1;
+  let a1=0,a2=0;
+  for(let idx=i0;idx<=i1;idx++){
+    const ar=sinifDonemAraligi(si,idx);const og=new Date(ar.bitis);og.setDate(og.getDate()+1);
+    if(ds(og).slice(0,7)!==ay)continue;
+    let d;try{d=sinifDonemPayHesapla(si,idx,aktifSay);}catch(e){continue;}
+    if(!d)continue;a1+=d.asistanOdeme;a2+=d.asistan2Odeme;
+  }
+  return{a1,a2};
+}
+function sinifAyPayHesapla(si,ay,sinifGelir,pratikPay,gelecek,as){
+  const egitmen=S.egitmenler.find(e=>e.id===si.egitmenId);
+  const egitmen2=S.egitmenler.find(e=>e.id===si.egitmen2Id);
+  const [y,m]=ay.split('-').map(Number);
+  const kira=sinifKiraTarihte(si,ay+'-01'); // gelecek ayda da güncel kira geçerli (tarihçeye göre)
+  const kalan=sinifGelir-(kira+pratikPay);            // eksi olabilir (zarar)
+  let asistanOdeme=0,asistan2Odeme=0,asistanAd=null,asistan2Ad=null,basEgitmenKar=0,karPaylari;
+  const ikiBasEgitmen=!!(egitmen&&egitmen.basEgitmen&&egitmen2&&egitmen2.basEgitmen);
+  if(ikiBasEgitmen){
+    const pay1=Math.round(kalan/2);
+    karPaylari=[{egitmenId:egitmen.id,ad:egitmen.ad,tutar:pay1},{egitmenId:egitmen2.id,ad:egitmen2.ad,tutar:kalan-pay1}];
+    basEgitmenKar=kalan;
+  }else{
+    // Asistan payı: 4 haftalık dönem ödemeleri; ödeme günü bu ayda olan dönemlerin toplamı
+    if(egitmen&&!egitmen.basEgitmen){asistanAd=egitmen.ad;asistanOdeme=as.a1;}
+    if(egitmen2&&(si.asistan2Pct||0)>0&&(!egitmen.basEgitmen||egitmen.basEgitmen)){if(egitmen2){asistan2Ad=egitmen2.ad;asistan2Odeme=as.a2;}}
+    basEgitmenKar=kalan-asistanOdeme-asistan2Odeme;
+    karPaylari=[{egitmenId:(egitmen&&egitmen.basEgitmen)?egitmen.id:null,ad:(egitmen&&egitmen.basEgitmen)?egitmen.ad:null,tutar:basEgitmenKar}];
+  }
+  return{si,egitmen,egitmen2,sinifGelir,iade:{toplam:0,kalemler:[]},kira,pratikPay,
+    asistanOdeme,asistanAd,asistanPct:si.asistanPct||0,asistan2Odeme,asistan2Ad,asistan2Pct:si.asistan2Pct||0,
+    ikiBasEgitmen,karPaylari,basEgitmenKar,donemIdx:ay,
+    donemAralik:{bas:new Date(y,m-1,1),bitis:new Date(y,m,0)}};
+}
+// Asistan eğitmen ödemesi: sınıfın açılış tarihinden itibaren 4'er haftalık dönemlerle; dönem bitince (5. haftadan itibaren) ödenir.
+// Eğitmen dönem ödemesi ödendi işaretlenirken tutar da saklanır; sonradan tutar değişirse (iade, geç ödeme, taşıma) fark gösterilir
+function egDonemKisiTutar(siId,idx,egId){
+  const si=S.siniflar.find(x=>x.id===siId);if(!si)return null;
+  const aktifSay=S.siniflar.filter(s=>(s.durum||'aktif')!=='pasif').length;
+  let d;try{d=sinifDonemPayHesapla(si,idx,aktifSay);}catch(e){return null;}
+  if(!d)return null;
+  if(d.egitmen&&d.egitmen.id===egId)return d.asistanOdeme;
+  if(d.egitmen2&&d.egitmen2.id===egId)return d.asistan2Odeme;
+  return null;
+}
+function egTutarFarklari(){
+  const tut=(GIDER_AYARLARI&&GIDER_AYARLARI.egOdemeTutarlari)||{},ode=(GIDER_AYARLARI&&GIDER_AYARLARI.egOdemeler)||{};
+  const out=[];
+  Object.keys(tut).forEach(k=>{
+    if(!ode[k])return;
+    const p=k.split('|'),siId=p[0],idx=+p[1],egId=p[2];
+    const si=S.siniflar.find(x=>x.id===siId);if(!si)return;
+    const simdi=egDonemKisiTutar(siId,idx,egId);if(simdi===null)return;
+    const odenen=Math.round(tut[k]),fark=Math.round(simdi)-odenen;
+    if(Math.abs(fark)<1)return;
+    const eg=S.egitmenler.find(e=>e.id===egId);
+    out.push({k,siId,siAd:si.ad,idx,egId,ad:eg?eg.ad:'?',odenen,simdi:Math.round(simdi),fark});
+  });
+  return out;
+}
+function egFarkMetin(f){
+  const tl=n=>Math.abs(n).toLocaleString(LC())+' ₺';
+  return 'Ödendikten sonra tutar değişti: ödenen '+tl(f.odenen)+' → şimdi '+tl(f.simdi)+'. '+(f.fark<0?'Fazla ödenen '+tl(f.fark)+', bir sonraki dönem ödemesinden düşülür.':'Eksik ödenen '+tl(f.fark)+', bir sonraki dönem ödemesine eklenir.');
+}
+async function egTutarOnayla(k){
+  const f=egTutarFarklari().find(x=>x.k===k);if(!f)return;
+  const eski=GIDER_AYARLARI.egOdemeTutarlari||{},yeni=Object.assign({},eski);yeni[k]=f.simdi;
+  GIDER_AYARLARI.egOdemeTutarlari=yeni;try{renderGiderRapor();}catch(e){}
+  try{await db.collection('ayarlar').doc(giderDocId()).update({egOdemeTutarlari:yeni});}
+  catch(e){GIDER_AYARLARI.egOdemeTutarlari=eski;try{renderGiderRapor();}catch(e2){}showToast('Kaydedilemedi, tekrar deneyin');}
+}
+function egDonemBlokHtml(si,ay){
+  const eg1=S.egitmenler.find(e=>e.id===si.egitmenId),eg2=S.egitmenler.find(e=>e.id===si.egitmen2Id);
+  const asist=[eg1,eg2].filter((e,i)=>e&&!e.basEgitmen&&(i===0||(si.asistan2Pct||0)>0));
+  if(!asist.length)return '';
+  const [y,m]=ay.split('-').map(Number);
+  const ds=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
+  const i1=Math.max(0,sinifDonemIndex(si,ds(new Date(y,m-1,1)))-1),i2=Math.max(0,sinifDonemIndex(si,ds(new Date(y,m,0))));
+  const aktifSay=S.siniflar.filter(s=>(s.durum||'aktif')!=='pasif').length;
+  const fmt=dt=>dt.toLocaleDateString(LC(),{day:'numeric',month:'long'});
+  let h='',kiraNot='';
+  for(let idx=i1;idx<=i2;idx++){
+    let d;try{d=sinifDonemPayHesapla(si,idx,aktifSay);}catch(e){continue;}
+    if(!d)continue;
+    const odemeGunu=new Date(d.donemAralik.bitis);odemeGunu.setDate(odemeGunu.getDate()+1);
+    if(ds(odemeGunu).slice(0,7)!==ay)continue; // yalnız ödeme günü bu ayda olan dönemler
+    const _aylikKira=sinifKiraTarihte(si,ds(d.donemAralik.bas));
+    kiraNot+=`<div style="font-size:10.5px;color:var(--text3);margin:2px 0;">${idx+1}. dönemde düşülen: kira <b>${d.kira.toLocaleString(LC())} ₺</b> (aylık ${_aylikKira.toLocaleString(LC())} × 12 ÷ 13) + pratik payı <b>${d.pratikPay.toLocaleString(LC())} ₺</b></div>`;
+    [[d.egitmen,d.asistanOdeme],[d.egitmen2,d.asistan2Odeme]].forEach(([eg,tutar])=>{
+      if(!eg||eg.basEgitmen||!(tutar>0))return;
+      h+=`<div class="gider-satir${egSatirSinif(si.id,idx,eg.id,d.donemAralik.bitis,tutar)}" style="font-size:12px;">
+        <span style="color:var(--text2);">👤 ${eg.ad} · ${idx+1}. dönem ödemesi<br><span style="font-size:10.5px;color:var(--text3);">${fmt(d.donemAralik.bas)} – ${fmt(d.donemAralik.bitis)} · ödeme: ${fmt(odemeGunu)}'den itibaren</span></span>
+        <span style="display:flex;align-items:center;gap:8px;"><span style="font-weight:600;">${tutar.toLocaleString(LC())} ₺</span>${egSatirTik(si.id,idx,eg.id,d.donemAralik.bitis,tutar)}</span>
+      </div>`;
+      {const _f=egTutarFarklari().find(x=>x.siId===si.id&&x.idx===idx&&x.egId===eg.id);
+       if(_f)h+=`<div style="font-size:10.5px;color:var(--amber);margin:-2px 0 6px;line-height:1.4;">⚠ ${egFarkMetin(_f)} <button type="button" class="btn btn-sm btn-ghost" style="padding:1px 8px;font-size:10.5px;" onclick="egTutarOnayla('${_f.k}')">Not edildi</button></div>`;}
+    });
+  }
+  return h?`<div style="margin:6px 0;padding:6px 8px;border:1px dashed var(--border2);border-radius:8px;"><div style="font-size:10.5px;color:var(--text3);margin-bottom:2px;">Eğitmen ödemesi — 4 haftalık dönemlerle (sınıf açılış tarihinden)</div><div style="font-size:10px;color:var(--text3);margin-bottom:4px;line-height:1.4;">ℹ️ Asistan payı, kira ve pratik payı düşülmeden önceki gelirin yüzdesidir; kalan para yetmezse kalan kadarı ödenir. Dönem kirası = aylık kira × 12 ÷ 13 (yılda 12 kira, 13 dönem).</div>${kiraNot}${h}</div>`:'';
+}
+function sonrakiAyKey(ay){const [y,m]=ay.split('-').map(Number);return ayKey(m===12?y+1:y,m===12?1:m+1);}
+function ayDevamMi(ay){const s=simdikiZaman();return ay===ayKey(s.getFullYear(),s.getMonth()+1);}
+// Dönemi henüz bitmemiş (devam eden) asistan payları: giderlere dönem bitince yazılır, ama para şimdiden ayrılmalı
+function asistanBirikenHtml(){
+  const aktifler=S.siniflar.filter(si=>(si.durum||'aktif')!=='pasif');
+  const bugun=bugunTarih();
+  const fmt=dt=>dt.toLocaleDateString(LC(),{day:'numeric',month:'long'});
+  const satirlar=[];let top=0;
+  aktifler.forEach(si=>{
+    const eg1=S.egitmenler.find(e=>e.id===si.egitmenId),eg2=S.egitmenler.find(e=>e.id===si.egitmen2Id);
+    if(!((eg1&&!eg1.basEgitmen)||(eg2&&!eg2.basEgitmen&&(si.asistan2Pct||0)>0)))return;
+    let idx;try{idx=sinifGuncelDonemIndex(si);}catch(e){return;}
+    if(idx<0)return;
+    let d;try{d=sinifDonemPayHesapla(si,idx,aktifler.length);}catch(e){return;}
+    if(!d)return;
+    const tutar=d.asistanOdeme+d.asistan2Odeme;
+    if(!(tutar>0))return;
+    const bitisStr=d.donemAralik.bitis.getFullYear()+'-'+String(d.donemAralik.bitis.getMonth()+1).padStart(2,'0')+'-'+String(d.donemAralik.bitis.getDate()).padStart(2,'0');
+    if(bitisStr<bugun)return; // bitmiş dönem zaten gider yazıldı
+    const odeme=new Date(d.donemAralik.bitis);odeme.setDate(odeme.getDate()+1);
+    if(odeme.getFullYear()+'-'+String(odeme.getMonth()+1).padStart(2,'0')<=bugun.slice(0,7))return; // ödeme günü bu ay: bu ayın giderinde
+    top+=tutar;satirlar.push({ad:si.ad,tutar,odeme:fmt(odeme),no:idx+1});
+  });
+  if(!(top>0))return '';
+  return `<div class="gider-ozet-kart" style="background:linear-gradient(135deg,var(--amberbg),transparent);border:1px solid #fbbf2440;margin-bottom:10px;">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;">
+      <div style="font-size:13px;font-weight:700;">🧑‍🏫 Biriken asistan payı</div>
+      <div style="font-size:16px;font-weight:700;color:var(--amber);">${top.toLocaleString(LC())} ₺</div>
+    </div>
+    <div style="font-size:10.5px;color:var(--text3);margin:3px 0 6px;line-height:1.4;">Ödeme günü sonraki aylara düşüyor, o ayın giderine yazılır. Bu para eğitmenlere ödenmek üzere şimdiden ayrılmalı (dersler verildikçe artar). Para şimdiden ayrılmalı (şu ana kadarki hesap, dersler verildikçe artar).</div>
+    ${satirlar.map(x=>`<div class="gider-satir" style="font-size:12px;"><span style="color:var(--text2);">${x.ad} · ${x.no}. dönem<br><span style="font-size:10.5px;color:var(--text3);">ödeme: ${x.odeme}'den itibaren</span></span><span style="font-weight:600;">${x.tutar.toLocaleString(LC())} ₺</span></div>`).join('')}
+  </div>`;
+}
+// Bir takvim ayının tüm gelir/gider tablosu — Ana Sayfa, Aylık Gelir, Gider Raporu, Trend hep bunu kullanır
+function ayHesapla(ay,bilgi){
+  bilgi=bilgi||ayBilgiHazirla();
+  const simdi=simdikiZaman();
+  const curAy=ayKey(simdi.getFullYear(),simdi.getMonth()+1);
+  const ayBas=ay+'-01';
+  const gelecek=ay>curAy;
+  const aktifSay=S.siniflar.filter(s=>(s.durum||'aktif')!=='pasif').length;
+  const kayit=bilgi.map(b=>({b,n:Math.round((b.n[ay]&&b.n[ay].toplam)||0),hak:Math.round((b.h[ay]&&b.h[ay].toplam)||0),as:sinifAsistanOdemeleriAyda(b.si,ay,aktifSay)}));
+  const dahil=kayit.filter(x=>{
+    if(x.n!==0||(x.as.a1+x.as.a2)>0)return true;
+    return (x.b.si.durum||'aktif')!=='pasif'&&x.b.ilk&&x.b.ilk<=curAy&&x.b.ilk<=ay; // çalışan sınıfın kirası, tahsilat olmasa da işler
+  });
+  const pratikToplam=dahil.length?pratikKiraAyToplami(ayBas):0;
+  const taban=dahil.length?Math.floor(pratikToplam/dahil.length):0,artan=dahil.length?pratikToplam-taban*dahil.length:0;
+  const siniflar=dahil.map((x,i)=>{
+    const d=sinifAyPayHesapla(x.b.si,ay,x.n,taban+(i<artan?1:0),gelecek,x.as);
+    d.kalemler=(x.b.n[ay]&&x.b.n[ay].kalemler)||[];
+    d.hakedis=Math.round((x.b.h[ay]&&x.b.h[ay].toplam)||0);
+    return d;
+  });
+  const hakedisGrup=bilgi.reduce((s,b)=>s+Math.round((b.h[ay]&&b.h[ay].toplam)||0),0);
+  const ozelKalemler=ozelGelirKalemleri().filter(p=>p.tarih&&p.tarih.slice(0,7)===ay);
+  const ozelGelir=ozelKalemler.reduce((s,p)=>s+(p.tutar||0),0);
+  const ozelIlk=ozelGelirKalemleri().reduce((mm,p)=>(p.tarih&&(!mm||p.tarih.slice(0,7)<mm))?p.tarih.slice(0,7):mm,null);
+  const ozelStudyoKira=(ozelGelir>0||(ozelIlk&&ozelIlk<=curAy&&ozelIlk<=ay))?ozelStudyoKiraTarihte(ayBas):0;
+  const ozelKom=ozelKomisyonPayToplam(ay);
+  const grupGelir=siniflar.reduce((s,d)=>s+d.sinifGelir,0);
+  const kira=siniflar.reduce((s,d)=>s+d.kira,0);
+  const pratik=siniflar.reduce((s,d)=>s+d.pratikPay,0);
+  const asistan=siniflar.reduce((s,d)=>s+d.asistanOdeme+d.asistan2Odeme,0);
+  const toplamGelir=grupGelir+ozelGelir;
+  const _ek=ekGiderAyToplami(ay);
+  const toplamGider=kira+pratik+asistan+ozelKom+ozelStudyoKira+_ek.toplam;
+  return{ay,gelecek,siniflar,grupGelir,ozelGelir,toplamGelir,hakedis:hakedisGrup+ozelGelir,kira,pratik,asistan,ozelKom,ozelStudyoKira,ek:_ek.liste,ekToplam:_ek.toplam,toplamGider,net:toplamGelir-toplamGider};
 }
 
 function openKayitIslem(siId,kayitId){
@@ -9928,7 +10186,7 @@ function ogbSigdir(ov){
 // ── VERİ KONTROLÜ: şüpheli/tekrarlı kayıtları listeler (hiçbir şeyi değiştirmez) ──
 function veriKontrolHesapla(){
   const ogAd=id=>{const o=S.ogrenciler.find(x=>x.id===id);return o?((o.ad||'')+' '+(o.soyad||'')).trim():'(silinmiş öğrenci)';};
-  const r={manuelHak:[],ozelDusmeyen:[],ozelDusumEksik:[],tekrarKayit:[],tekrarDonem:[],hakSifir:[],cakisma:[],kayitsizOdeme:[],odemesizKayit:[],ilkOdemeGun:[],tasinmisDonuk:[],ayniAd:[],yetim:[]};
+  const r={manuelHak:[],ozelDusmeyen:[],ozelDusumEksik:[],tekrarKayit:[],tekrarDonem:[],hakSifir:[],cakisma:[],kayitsizOdeme:[],odemesizKayit:[],ilkOdemeGun:[],tasinmisDonuk:[],ayniAd:[],yetim:[],egTutar:[]};
   const simdiMs=Date.now();
   // Grup dersi manuel (+) haklar: her kayıt için manuel hakkın durumu
   S.siniflar.forEach(si=>{
@@ -10073,6 +10331,7 @@ function veriKontrolHesapla(){
   // aynı ad-soyadlı birden fazla öğrenci kaydı
   const adlar={};S.ogrenciler.forEach(o=>{const a=((o.ad||'')+' '+(o.soyad||'')).trim().toLocaleLowerCase('tr');if(a)(adlar[a]=adlar[a]||[]).push(o);});
   Object.keys(adlar).filter(a=>adlar[a].length>1).forEach(a=>r.ayniAd.push({ad:((adlar[a][0].ad||'')+' '+(adlar[a][0].soyad||'')).trim(),sinif:'',not:adlar[a].length+' ayrı kayıt'+adlar[a].map(o=>(o.durum==='pasif'?' · pasif':'')+(ogAsistanMi(o)?' · asistan':'')).join('')}));
+  try{egTutarFarklari().forEach(f=>r.egTutar.push({ad:f.ad,sinif:f.siAd+' · '+(f.idx+1)+'. dönem',not:egFarkMetin(f)}));}catch(e){}
   return r;
 }
 // Aynı öğrencinin aynı sınıftaki tekrarlı kayıtlarını TEK kayıtta birleştirir:
@@ -10244,6 +10503,7 @@ function veriKontrolAc(){
     ['cakisma','Ödeme, önceki paketin son ders gününe denk geliyor','Yeni paketin ilk dersi öncekinin son dersiyle aynı güne düşüyor, o gün iki kez sayılıyor (1 ders eksik görünür). Henüz düzeltilmedi; pasif öğrenciler ve kapalı sınıflar da dahil, düzeltmeden etkilenecek tüm kayıtları gösterir.','var(--amber)'],
     ['ilkOdemeGun','İlk ödemesi sınıf gününden farklı güne girilmiş','İlk paket ödemesinin haftanın günü sınıfın ders gününden farklı. Öğrenci ilk derse ödemeden önce girdiyse o ders pakete sayılmamış olabilir (bilgi amaçlı, kayıtlara dokunulmaz).','var(--amber)'],
     ['tasinmisDonuk','Dondurulmuş görünen ama dondurma işlemeyen kayıt','Kayıt "donduruldu" işaretli ama bu sınıfta dondurma olayı yok (dondurulmuşken başka sınıfa taşınmış). Dondurma işlemediği için dersler sayılmaya devam ediyor olabilir. Bilgi amaçlı, kayıtlara dokunulmaz.','var(--cyan)'],
+    ['egTutar','Eğitmen ödemesi: ödendikten sonra tutarı değişen dönem','Tik atıldığı andaki tutar ile şimdiki hesap farklı (iade, geç gelen ödeme, öğrenci taşıması ya da aktif sınıf sayısı değişimi). Fark bir sonraki dönem ödemesinde düşülür ya da eklenir; Gider Raporu\'ndaki dönem satırından "Not edildi" ile kapatılır.','var(--amber)'],
     ['ayniAd','Aynı ad-soyadda birden fazla öğrenci','Aynı kişi iki kez açılmış olabilir.','var(--purple)'],
     ['kayitsizOdeme','Sınıfta kaydı olmayan ödeme','Öğrenci o sınıftan çıkarılmış ama ödemesi duruyor.','var(--cyan)'],
     ['odemesizKayit','Ödemesi olmayan paket kaydı','Paketli kayıt var ama hiç ödeme girilmemiş.','var(--cyan)']
@@ -10361,20 +10621,9 @@ function renderAnasayfa(){
   }
   const yaklasanlar=getYaklasanlar();document.getElementById('st-yaklasan').textContent=yaklasanlar.length;
   const bk=ayKey(simdikiZaman().getFullYear(),simdikiZaman().getMonth()+1);
-  const grupToplam=S.odemeler.filter(o=>{const t=o.tarih;if(!t)return false;return ayKey(new Date(t+'T00:00:00').getFullYear(),new Date(t+'T00:00:00').getMonth()+1)===bk;}).reduce((s,o)=>s+(o.tutar||0),0)-iadeAyToplami(bk);
-  const ozelToplam=ozelGelirKalemleri().filter(p=>{if(!p.tarih)return false;const d=new Date(p.tarih+'T00:00:00');return ayKey(d.getFullYear(),d.getMonth()+1)===bk;}).reduce((s,p)=>s+(p.tutar||0),0);
-  const total=grupToplam+ozelToplam;
-  const aktifSiniflar=S.siniflar.filter(s=>s.durum!=='pasif');
-  const bugunStr=bugunTarih();
-  const ayBasStrBk=bk+'-01';
-  const toplamKira=aktifSiniflar.reduce((s,si)=>s+sinifKiraTarihte(si,bugunStr),0);
-  const pratikKira=pratikKiraAyToplami(ayBasStrBk);
-  const asistanGider=aktifSiniflar.reduce((s,si)=>{
-    const siGelir=S.odemeler.filter(o=>{if(o.sinifId!==si.id)return false;const t=o.tarih;if(!t)return false;return ayKey(new Date(t+'T00:00:00').getFullYear(),new Date(t+'T00:00:00').getMonth()+1)===bk;}).reduce((t,o)=>t+(o.tutar||0),0);
-    return s+sinifAsistanGideriHesapla(si,siGelir,bugunStr);
-  },0);
-  const ozelStudyoKiraBu=ozelStudyoKiraTarihte(bugunStr);
-  const netTotal=total-toplamKira-pratikKira-asistanGider-ozelStudyoKiraBu-ozelKomisyonPayToplam(bk);
+  const _ah=ayHesapla(bk,ayBilgiHazirla());
+  const total=_ah.toplamGelir;
+  const netTotal=_ah.net;
   const fmt=v=>v>=1000?Math.round(v/1000)+'K':(Math.round(v)||'0');
   document.getElementById('st-odeme').textContent=fmt(total);
   document.getElementById('st-net').textContent=fmt(netTotal);
@@ -11308,29 +11557,25 @@ function renderOdemeler(){try{setTimeout(odemeSatirSigdir,0);}catch(e){}
 
 function renderGelir(){
   const el=document.getElementById('gelir-content');
-  // Grup ödemeleri
+  // Gelir = o ay KASAYA GİREN para. Ay listesi: tahsilat olan aylar.
+  const _ayB=ayBilgiHazirla();
   const ayMap={};
-  S.odemeler.forEach(od=>{
-    const si=S.siniflar.find(s=>s.id===od.sinifId);
-    const siAd=si?si.ad:t('grup');
-    // Gelir ödemenin yapıldığı aya yazılır (çok aylık ödeme dağıtılmaz)
-    const odTarih=od.tarih||null;
-    const odKey=odTarih?ayKey(new Date(odTarih+'T00:00:00').getFullYear(),new Date(odTarih+'T00:00:00').getMonth()+1):null;
-    if(odKey){
-      if(!ayMap[odKey])ayMap[odKey]={toplam:0,adet:0,gruplar:{},ozel:[]};
-      ayMap[odKey].toplam+=od.tutar||0;ayMap[odKey].adet++;
-      if(!ayMap[odKey].gruplar[siAd])ayMap[odKey].gruplar[siAd]=0;
-      ayMap[odKey].gruplar[siAd]+=od.tutar||0;
-    }
+  const aySet=new Set();
+  _ayB.forEach(b=>Object.keys(b.n).forEach(k=>{if(Math.abs(b.n[k].toplam)>0.5)aySet.add(k);}));
+  ozelGelirKalemleri().forEach(p=>{if(p.tarih)aySet.add(p.tarih.slice(0,7));});
+  aySet.forEach(key=>{
+    const hs=ayHesapla(key,_ayB);
+    const gruplar={};let adet=0;
+    const _devam=ayDevamMi(key);
+    hs.siniflar.forEach(d=>{if(d.sinifGelir!==0||_devam){gruplar[d.si.ad]=d.sinifGelir;adet+=d.kalemler.filter(x=>!x.iade).length;}});
+    ayMap[key]={toplam:hs.toplamGelir,adet,gruplar,ozel:[],hesap:hs};
   });
-  // Özel ders paketleri (her alınan ödeme kendi ayında)
   ozelGelirKalemleri().forEach(p=>{
     if(!p.tarih)return;
-    const d=new Date(p.tarih+'T00:00:00');
-    const k=ayKey(d.getFullYear(),d.getMonth()+1);
+    const k=p.tarih.slice(0,7);
     const og=S.ogrenciler.find(o=>o.id===p.ogrenciId);
-    if(!ayMap[k])ayMap[k]={toplam:0,adet:0,gruplar:{},ozel:[]};
-    ayMap[k].toplam+=p.tutar||0;ayMap[k].adet++;
+    if(!ayMap[k])return;
+    ayMap[k].adet++;
     ayMap[k].ozel.push({ad:og?og.ad+' '+(og.soyad||''):'?',tutar:p.tutar||0,ogrenciId:p.ogrenciId,paketId:p.id,egitmenIds:p.egitmenIds||[]});
   });
   if(!Object.keys(ayMap).length){el.innerHTML='<div class="empty"><div class="empty-icon">◎</div><div class="empty-text">'+t('henuz_odeme_kaydi_yok')+'</div></div>';return;}
@@ -11338,30 +11583,18 @@ function renderGelir(){
   const toplamToplam=sirali.reduce((s,[,v])=>s+v.toplam,0);
   // Net gelir hesapla: her ay kendi tarihinde GEÇERLİ OLAN kira + asistan eğitmen payı ile
   const aktifSiniflar=S.siniflar.filter(s=>s.durum!=='pasif');
-  let html='<div>';
+  let html='<div><div style="font-size:11px;color:var(--text3);background:var(--surface2);border-radius:8px;padding:8px 10px;margin-bottom:10px;line-height:1.5;">ℹ️ Gelir, ödemenin <b>yapıldığı ay</b> yazılır (kasaya giren para; iade, iade edildiği aydan düşer). Kira aylıktır; asistan payı, ödemesinin yapıldığı (4 haftalık dönem bittiği) ay gider yazılır.</div>';
   sirali.forEach(([key,v])=>{
     const acik=GELIR_ACIK.has(key);
     const ayRenk=RENK_BAR[(parseInt(key.split('-')[1],10)-1)%RENK_BAR.length];
-    // Bu ay net: brüt - bu ayda geçerli olan kira - bu ayın asistan gideri
-    const ayBasStr=key+'-01';
-    const buAyKira=aktifSiniflar.reduce((s,si)=>s+sinifKiraTarihte(si,ayBasStr),0);
-    const buAyPratikKira=pratikKiraAyToplami(ayBasStr);
-    const buAyAsistan=aktifSiniflar.reduce((s,si)=>{
-      const siGelir=S.odemeler.filter(o=>{
-        const t=o.tarih;if(!t||o.sinifId!==si.id)return false;
-        return ayKey(new Date(t+'T00:00:00').getFullYear(),new Date(t+'T00:00:00').getMonth()+1)===key;
-      }).reduce((t,o)=>t+(o.tutar||0),0);
-      return s+sinifAsistanGideriHesapla(si,siGelir,ayBasStr);
-    },0);
-    const buAyOzelStudyoKira=ozelStudyoKiraTarihte(ayBasStr);
-    const ayNet=v.toplam-buAyKira-buAyPratikKira-buAyAsistan-buAyOzelStudyoKira-ozelKomisyonPayToplam(key);
+    const ayNet=v.hesap.net;
     const gruplar=v.gruplar||{};
     html+=`<div class="gelir-row odeme-sinif-grup" style="--grup-renk:${ayRenk};">
       <div class="gelir-row-header" onclick="toggleGelirAy('${key}')">
         <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;">
           <div class="gelir-tarih-satir" style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;">
             <span class="gelir-ay">${ayLabel(key)}</span>
-            <span class="gelir-adet">${v.adet} ${t('odeme')}</span>
+            <span class="gelir-adet">${v.adet} ${t('odeme')}</span>${ayDevamMi(key)?'<span style="font-size:10.5px;color:var(--amber);font-weight:600;">● ay devam ediyor</span>':''}${v.hesap.gelecek?'<span style="font-size:10.5px;color:var(--cyan);font-weight:600;">● gelecek ay · önceden alınan</span>':''}
           </div>
           <div style="display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;">
             <span style="font-size:16px;font-weight:600;color:var(--text);">${t('brut')}: ${v.toplam.toLocaleString(LC())} ₺</span>
@@ -11375,16 +11608,14 @@ function renderGelir(){
           const si=S.siniflar.find(s=>s.ad===siAd);
           const siAcik=GELIR_ACIK.has(key+'_'+siAd);
           // O ay o sınıfa ait ödemeler
-          const siOd=si?S.odemeler.filter(o=>{
-            const t=o.tarih;if(!t||o.sinifId!==si.id)return false;
-            return ayKey(new Date(t+'T00:00:00').getFullYear(),new Date(t+'T00:00:00').getMonth()+1)===key;
-          }):[];
+          const _sd=si?v.hesap.siniflar.find(x=>x.si.id===si.id):null;
+          const siOd=_sd?_sd.kalemler.map(kl=>{const po=S.odemeler.find(x=>x.id===kl.odemeId)||{};return{id:kl.odemeId,ogrenciId:kl.ogrenciId,sinifId:si.id,yontem:kl.iade?'↩ İade':po.yontem,tutar:Math.round(kl.tutar)};}):[];
+          const _net=_sd?(_sd.sinifGelir-_sd.kira-_sd.pratikPay-_sd.asistanOdeme-_sd.asistan2Odeme):null;
           const sinifId=key+'_'+siAd.replace(/['"]/g,'');
           return '<div class="gelir-detay-item" style="cursor:pointer;user-select:none;" data-sid="'+sinifId+'" onclick="event.stopPropagation();toggleGelirSinif(this.dataset.sid)">'+
             '<div style="display:flex;justify-content:space-between;align-items:center;">'+
-              '<span>'+siAd+'</span>'+
-              '<div style="display:flex;align-items:center;gap:6px;">'+
-                '<span style="color:'+srRenk(siToplam)+';font-weight:600;">'+siToplam.toLocaleString(LC())+' ₺</span>'+
+              '<div style="min-width:0;flex:1 1 auto;"><div style="display:flex;align-items:baseline;gap:6px;min-width:0;"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+siAd+'</span><span style="font-size:11px;color:var(--text3);flex:none;white-space:nowrap;">'+siOd.filter(x=>x.yontem!=='↩ İade').length+' '+t('odeme')+'</span></div><div style="display:grid;grid-template-columns:116px 116px;column-gap:6px;margin-top:4px;"><span style="display:flex;justify-content:space-between;align-items:baseline;gap:6px;padding:1px 9px;border-radius:999px;line-height:1.3;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;border:1px solid color-mix(in srgb,'+(siToplam<0?srRenk(siToplam):'var(--text)')+' 38%,transparent);background:color-mix(in srgb,'+(siToplam<0?srRenk(siToplam):'var(--text)')+' 12%,transparent);"><span style="color:var(--text3);">Brüt</span><span style="color:'+(siToplam<0?srRenk(siToplam):'var(--text)')+';font-weight:600;">'+siToplam.toLocaleString(LC())+' ₺</span></span><span style="display:flex;justify-content:space-between;align-items:baseline;gap:6px;padding:1px 9px;border-radius:999px;line-height:1.3;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;border:1px solid color-mix(in srgb,'+srRenk(_net===null?0:_net)+' 38%,transparent);background:color-mix(in srgb,'+srRenk(_net===null?0:_net)+' 12%,transparent);"><span style="color:var(--text3);">Net</span><span style="color:'+srRenk(_net===null?0:_net)+';font-weight:600;">'+(_net===null?0:_net).toLocaleString(LC())+' ₺</span></span></div></div>'+
+              '<div style="display:flex;align-items:center;gap:6px;flex:none;white-space:nowrap;">'+
                 '<span class="chev-btn chev-kucuk" style="transform:rotate('+(siAcik?90:0)+'deg);">›</span>'+
               '</div>'+
             '</div>'+
@@ -11402,7 +11633,7 @@ function renderGelir(){
                       '<div style="font-size:11px;color:var(--text2);">'+(od.yontem||'—')+'</div>'+
                     '</div>'+
                     '<div style="display:flex;align-items:center;gap:6px;">'+
-                      '<span style="color:'+srRenk(od.tutar||0)+';font-size:13px;font-weight:600;">'+((od.tutar||0).toLocaleString(LC()))+' ₺</span>'+
+                      '<span style="color:'+((od.tutar||0)<0?srRenk(od.tutar):'var(--text)')+';font-size:13px;font-weight:600;">'+((od.tutar||0).toLocaleString(LC()))+' ₺</span>'+
                       '<span class="chev-btn chev-kucuk chev-duzenle">✎</span>'+
                     '</div>';
                   return odEl.outerHTML;
@@ -11426,12 +11657,16 @@ function renderGelir(){
           return satirlar.map(grp=>{
             const grpToplam=grp.items.reduce((s,o)=>s+(o.tutar||0),0);
             const grpAcik=GELIR_ACIK.has(key+'_ozel_'+grp.id);
+            const _oh=v.hesap;
+            const _kiraPay=(satirlar.length===1)?_oh.ozelStudyoKira:0; // kira bölünmez: tek özel ders grubu varsa düşülür, birden fazlaysa ayrı satırda gösterilir
+            const _komPay=grp.items.reduce((s,o)=>{const pk=ozelGelirKalemleri().find(x=>x.id===o.paketId);const k=pk?ozelKalemKomisyon(pk):null;return s+(k?k.pay:0);},0);
+            const _ozNet=grpToplam-_kiraPay-_komPay;
             const grpId=key+'_ozel_'+grp.id;
             return '<div class="gelir-detay-item" style="cursor:pointer;user-select:none;color:var(--purple);" data-sid="'+grpId+'" onclick="event.stopPropagation();toggleGelirSinif(this.dataset.sid)">'+
               '<div style="display:flex;justify-content:space-between;align-items:center;">'+
-                '<span>✦ '+grp.baslik+'</span>'+
+                '<div style="min-width:0;flex:1 1 auto;"><div style="display:flex;align-items:baseline;gap:6px;min-width:0;"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">✦ '+grp.baslik+'</span><span style="font-size:11px;color:var(--text3);flex:none;white-space:nowrap;">'+grp.items.length+' '+t('odeme')+'</span></div><div style="display:grid;grid-template-columns:116px 116px;column-gap:6px;margin-top:4px;"><span style="display:flex;justify-content:space-between;align-items:baseline;gap:6px;padding:1px 9px;border-radius:999px;line-height:1.3;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;border:1px solid color-mix(in srgb,'+(grpToplam<0?srRenk(grpToplam):'var(--text)')+' 38%,transparent);background:color-mix(in srgb,'+(grpToplam<0?srRenk(grpToplam):'var(--text)')+' 12%,transparent);"><span style="color:var(--text3);">Brüt</span><span style="color:'+(grpToplam<0?srRenk(grpToplam):'var(--text)')+';font-weight:600;">'+grpToplam.toLocaleString(LC())+' ₺</span></span><span style="display:flex;justify-content:space-between;align-items:baseline;gap:6px;padding:1px 9px;border-radius:999px;line-height:1.3;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;border:1px solid color-mix(in srgb,'+srRenk(_ozNet)+' 38%,transparent);background:color-mix(in srgb,'+srRenk(_ozNet)+' 12%,transparent);"><span style="color:var(--text3);">Net</span><span style="color:'+srRenk(_ozNet)+';font-weight:600;">'+_ozNet.toLocaleString(LC())+' ₺</span></span></div></div>'+
                 '<div style="display:flex;align-items:center;gap:6px;">'+
-                  '<span style="color:'+srRenk(grpToplam)+';font-weight:600;">'+grpToplam.toLocaleString(LC())+' ₺</span>'+
+                  ''+
                   '<span class="chev-btn chev-kucuk" style="transform:rotate('+(grpAcik?90:0)+'deg);">›</span>'+
                 '</div>'+
               '</div>'+
@@ -11445,7 +11680,7 @@ function renderGelir(){
                     odEl.innerHTML=
                       '<div><div style="font-size:13px;font-weight:500;">'+o.ad+'</div></div>'+
                       '<div style="display:flex;align-items:center;gap:6px;">'+
-                        '<span style="color:'+srRenk(o.tutar||0)+';font-size:13px;font-weight:600;">'+((o.tutar||0).toLocaleString(LC()))+' ₺</span>'+
+                        '<span style="color:'+((o.tutar||0)<0?srRenk(o.tutar):'var(--text)')+';font-size:13px;font-weight:600;">'+((o.tutar||0).toLocaleString(LC()))+' ₺</span>'+
                         '<span class="chev-btn chev-kucuk chev-duzenle">✎</span>'+
                       '</div>';
                     return odEl.outerHTML;
@@ -11453,7 +11688,7 @@ function renderGelir(){
                 '</div>'
               :'')+
             '</div>';
-          }).join('');
+          }).join('')+((satirlar.length>1&&v.hesap.ozelStudyoKira>0)?'<div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--text3);padding:6px 2px 2px;"><span>🎓 Özel ders stüdyo kirası (bölünmez)</span><span style="color:var(--sr-neg);font-weight:600;">−'+v.hesap.ozelStudyoKira.toLocaleString(LC())+' ₺</span></div>':'');
         })():''}
       </div>
     </div>`;
@@ -11836,7 +12071,7 @@ const YAZMA_HARITA={ogrenciler:'ogrenci',ogrenci_hesaplar:'ogrenci',egitmen_hesa
 // Modal → gereken yazma kategorisi (yetkisiz kullanıcı formu hiç açamaz)
 const YAZMA_MODAL={'m-ogrenci':'ogrenci','m-og-ekle-sec':'ogrenci','m-sinif-ogrenci':'ogrenci','m-sinif':'sinif','m-birlestir':'sinif','m-ders-iptal':'sinif',
   'm-odeme':'odeme','m-pasif-iade':'odeme','m-ozel-ekle':'ozel','m-ozel-paket':'ozel','m-ozel-odeme':'ozel','m-ozel-saat':'ozel','m-ders-planla':'ozel',
-  'm-video-sinif':'video','m-wa-sablon':'ayar','m-grup-kira':'ayar','m-pratik-kira':'ayar','m-ozel-kira':'ayar','m-pratik-iptal':'ayar','m-tatil':'sinif','m-yoklama-ogrenci':'yoklama','m-veri-sil':'sahip','m-onarim':'sahip'};
+  'm-video-sinif':'video','m-wa-sablon':'ayar','m-grup-kira':'ayar','m-ek-gider':'ayar','m-pratik-kira':'ayar','m-ozel-kira':'ayar','m-pratik-iptal':'ayar','m-tatil':'sinif','m-yoklama-ogrenci':'yoklama','m-veri-sil':'sahip','m-onarim':'sahip'};
 let YETKI_YAZMA=null;let YETKI_HAZIR=false;
 const YAZMA_RED_MESAJ='Bu işlem için yetkiniz yok (salt okunur hesap). Yetki için hesap sahibine başvurun.';
 function yazmaIzni(col,islem,data){
@@ -14253,7 +14488,129 @@ async function giderAyarlariniYukle(){
   }
 }
 
-async function giderAyarlariniKaydet(kira,pct,grupKiraGecmisi,pratikKiraGecmisi,pratikIptalTarihleri,ozelKiraGecmisi,pratikIptalAciklamalari){
+// ── EK GİDERLER ───────────────────────────────────────────────────────────────
+function ekGiderlerListe(){return (GIDER_AYARLARI&&GIDER_AYARLARI.ekGiderler)||[];}
+// Bir ek giderin verilen ayda ('YYYY-MM') geçerli aylık tutarı: tarihi o aya (ya da öncesine) denk gelen son kayıt
+function ekGiderTutarAyda(g,ay){
+  let tutar=0;
+  (g.gecmis||[]).slice().sort((a,b)=>(a.tarih||'').localeCompare(b.tarih||'')).forEach(x=>{if((x.tarih||'').slice(0,7)<=ay)tutar=Number(x.tutar)||0;});
+  return tutar;
+}
+function ekGiderAyToplami(ay){
+  const liste=ekGiderlerListe().map(g=>({id:g.id,ad:g.ad,tutar:ekGiderTutarAyda(g,ay)}));
+  return {liste,toplam:liste.reduce((s,x)=>s+x.tutar,0)};
+}
+function ekGiderBuAy(){const s=simdikiZaman();return ayKey(s.getFullYear(),s.getMonth()+1);}
+// Düşmeye başlamış gider (bugüne kadarki herhangi bir ayda tutarı > 0 olmuş) silinemez; tutar kaydı da, başladıysa silinemez
+function ekGiderBaslamisMi(g){const buAy=ekGiderBuAy();return (g.gecmis||[]).some(x=>(Number(x.tutar)||0)>0&&(x.tarih||'').slice(0,7)<=buAy);}
+function renderEkGiderListe(){
+  const el=document.getElementById('ga-ek-gider-liste');if(!el)return;
+  const liste=ekGiderlerListe();
+  if(!liste.length){el.innerHTML='<div style="font-size:11px;color:var(--text3);">Henüz eklenmedi.</div>';return;}
+  const simdi=simdikiZaman(),buAy=ayKey(simdi.getFullYear(),simdi.getMonth()+1);
+  el.innerHTML=liste.map(g=>{
+    const simdiki=ekGiderTutarAyda(g,buAy),baslamis=ekGiderBaslamisMi(g);
+    const kayitlar=(g.gecmis||[]).map((x,i)=>({...x,_i:i})).sort((a,b)=>a.tarih.localeCompare(b.tarih));
+    return `<div style="background:var(--surface2);border:1px solid var(--border2);border-radius:10px;padding:10px 10px 8px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+        <div style="min-width:0;"><div style="font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${egEsc(g.ad)}</div>
+          <div style="font-size:11.5px;color:var(--text3);">${simdiki>0?'Bu ay: <b style="color:var(--text);">'+simdiki.toLocaleString(LC())+' ₺</b> / ay':'<b style="color:var(--text2);">Şu an düşmüyor</b> (0 ₺)'}</div></div>
+        <div style="display:flex;gap:2px;flex:none;">
+          <button type="button" onclick="ekGiderAdDuzenle('${g.id}')" style="background:none;border:none;color:var(--text2);font-size:14px;cursor:pointer;padding:0 5px;" title="Adı değiştir">✎</button>
+          ${baslamis?'':`<button type="button" onclick="ekGiderSil('${g.id}')" style="background:none;border:none;color:var(--accent);font-size:16px;cursor:pointer;padding:0 5px;" title="Gideri sil">✕</button>`}
+        </div>
+      </div>
+      ${baslamis?'<div style="font-size:10.5px;color:var(--text3);line-height:1.4;margin-bottom:4px;">Bu gider düşmeye başladığı için silinemez. Bitirmek için bitmesini istediğin tarihten itibaren 0 ₺ olan bir tutar kaydı ekle.</div>':''}
+      ${kayitlar.map(x=>`<div style="display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--border2);padding:5px 0;font-size:12.5px;">
+        <span style="cursor:pointer;" onclick="ekGiderTutarDuzenle('${g.id}',${x._i})">${formatDateTamYil(x.tarih)} itibarıyla → <b>${(Number(x.tutar)||0).toLocaleString(LC())} ₺</b></span>
+        <span style="display:flex;gap:2px;"><button type="button" onclick="ekGiderTutarDuzenle('${g.id}',${x._i})" style="background:none;border:none;color:var(--text2);font-size:14px;cursor:pointer;padding:0 4px;" title="Düzenle">✎</button>
+        ${(x.tarih||'').slice(0,7)<=buAy&&baslamis?'':`<button type="button" onclick="ekGiderTutarSil('${g.id}',${x._i})" style="background:none;border:none;color:var(--accent);font-size:16px;cursor:pointer;padding:0 4px;" title="Sil">✕</button>`}</span></div>`).join('')}
+      <button class="btn btn-sm btn-ghost" style="width:100%;margin-top:6px;" onclick="ekGiderTutarEkle('${g.id}')">+ Tutar değişikliği ekle</button>
+    </div>`;
+  }).join('');
+}
+async function ekGiderKaydetListe(liste){
+  setSyncing(true);
+  try{
+    await giderAyarlariniKaydet(GIDER_AYARLARI.kira||0,GIDER_AYARLARI.basEgitmenPayPct||0,undefined,undefined,undefined,undefined,undefined,liste);
+    await giderAyarlariniOnbellekleYukle();
+    renderEkGiderListe();
+    renderAll();
+  }catch(e){alert('Hata: '+e.message);}
+  setSyncing(false);
+}
+let EKG_MOD=null,EKG_ID=null,EKG_IDX=null;
+function ekGiderForm(mod,baslik,alanlar){
+  EKG_MOD=mod;
+  document.getElementById('ekg-baslik').textContent=baslik;
+  document.getElementById('ekg-ad-alan').style.display=alanlar.ad?'block':'none';
+  document.getElementById('ekg-tarih-alan').style.display=alanlar.tutar?'block':'none';
+  document.getElementById('ekg-tutar-alan').style.display=alanlar.tutar?'block':'none';
+  document.getElementById('ekg-not').style.display=alanlar.tutar?'block':'none';
+  openModal('m-ek-gider');
+}
+function ekGiderYeni(){
+  EKG_ID=null;EKG_IDX=null;
+  document.getElementById('ekg-ad').value='';document.getElementById('ekg-tarih').value=bugunTarih();document.getElementById('ekg-tutar').value='';
+  ekGiderForm('yeni','Yeni Ek Gider',{ad:true,tutar:true});
+}
+function ekGiderTutarEkle(id){
+  EKG_ID=id;EKG_IDX=null;
+  document.getElementById('ekg-tarih').value=bugunTarih();document.getElementById('ekg-tutar').value='';
+  ekGiderForm('tutar','Tutar Değişikliği Ekle',{ad:false,tutar:true});
+}
+function ekGiderTutarDuzenle(id,i){
+  const g=ekGiderlerListe().find(x=>x.id===id);const k=g&&(g.gecmis||[])[i];if(!k)return;
+  EKG_ID=id;EKG_IDX=i;
+  document.getElementById('ekg-tarih').value=k.tarih;document.getElementById('ekg-tutar').value=k.tutar;
+  ekGiderForm('tutar','Tutarı Düzenle',{ad:false,tutar:true});
+}
+function ekGiderAdDuzenle(id){
+  const g=ekGiderlerListe().find(x=>x.id===id);if(!g)return;
+  EKG_ID=id;EKG_IDX=null;document.getElementById('ekg-ad').value=g.ad;
+  ekGiderForm('ad','Gider Adını Değiştir',{ad:true,tutar:false});
+}
+async function ekGiderKaydet(){
+  const kopya=JSON.parse(JSON.stringify(ekGiderlerListe()));
+  if(EKG_MOD==='yeni'||EKG_MOD==='ad'){
+    const ad=document.getElementById('ekg-ad').value.trim();
+    if(!ad){alert('Lütfen gider adını yaz.');return;}
+    if(EKG_MOD==='ad'){const g=kopya.find(x=>x.id===EKG_ID);if(g)g.ad=ad;}
+  }
+  if(EKG_MOD==='yeni'||EKG_MOD==='tutar'){
+    const tarih=document.getElementById('ekg-tarih').value;
+    if(!tarih){alert('Lütfen bir tarih seç.');return;}
+    const ts=document.getElementById('ekg-tutar').value,tutar=parseFloat(ts);
+    if(ts===''||isNaN(tutar)||tutar<0){alert('Lütfen geçerli bir tutar gir (bitirmek için 0).');return;}
+    if(EKG_MOD==='yeni'){
+      kopya.push({id:'eg'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),ad:document.getElementById('ekg-ad').value.trim(),gecmis:[{tarih,tutar}]});
+    }else{
+      const g=kopya.find(x=>x.id===EKG_ID);if(!g)return;
+      g.gecmis=(g.gecmis||[]).filter((x,i)=>i!==EKG_IDX&&x.tarih!==tarih);g.gecmis.push({tarih,tutar});
+    }
+  }
+  closeModal('m-ek-gider');
+  await ekGiderKaydetListe(kopya);
+}
+async function ekGiderTutarSil(id,i){
+  const eski=JSON.parse(JSON.stringify(ekGiderlerListe())),yeni=JSON.parse(JSON.stringify(eski));
+  const g=yeni.find(x=>x.id===id);if(!g)return;
+  if((g.gecmis[i].tarih||'').slice(0,7)<=ekGiderBuAy()&&ekGiderBaslamisMi(g)){alert('Geçmiş aya işlemiş tutar kaydı silinemez. Düzeltmek için kaydı düzenle ya da yeni tarihli bir kayıt ekle.');return;}
+  g.gecmis.splice(i,1);
+  await ekGiderKaydetListe(yeni);
+  geriAlBildirimi('Tutar kaydı silindi',()=>ekGiderKaydetListe(eski));
+}
+async function ekGiderSil(id){
+  const eski=JSON.parse(JSON.stringify(ekGiderlerListe()));
+  const g=eski.find(x=>x.id===id);if(!g)return;
+  if(ekGiderBaslamisMi(g)){alert('Bu gider düşmeye başladığı için silinemez. Bitirmek için, bitmesini istediğin tarihten itibaren 0 ₺ olan bir tutar kaydı ekle.');return;}
+  confirm_('Gider silinsin mi?','"'+g.ad+'" ve tüm tutar geçmişi silinir; geçmiş aylardaki giderlerden de kalkar.',async()=>{
+    await ekGiderKaydetListe(eski.filter(x=>x.id!==id));
+    geriAlBildirimi('Gider silindi',()=>ekGiderKaydetListe(eski));
+  });
+}
+
+async function giderAyarlariniKaydet(kira,pct,grupKiraGecmisi,pratikKiraGecmisi,pratikIptalTarihleri,ozelKiraGecmisi,pratikIptalAciklamalari,ekGiderler){
   // Ayarlar henüz başarıyla okunmadıysa kaydetme: boş varsayılanlar mevcut kira geçmişinin üzerine yazılmasın
   if(!GIDER_AYARLARI_YUKLENDI){await giderAyarlariTazele(true);if(!GIDER_AYARLARI_YUKLENDI)throw new Error('Gider ayarları yüklenemedi, tekrar deneyin.');}
   const veri={kira:parseFloat(kira)||0,basEgitmenPayPct:parseFloat(pct)||0};
@@ -14268,9 +14625,12 @@ async function giderAyarlariniKaydet(kira,pct,grupKiraGecmisi,pratikKiraGecmisi,
   if(pratikIptalAciklamalari!==undefined)veri.pratikIptalAciklamalari=pratikIptalAciklamalari;
   else if(GIDER_AYARLARI.pratikIptalAciklamalari)veri.pratikIptalAciklamalari=GIDER_AYARLARI.pratikIptalAciklamalari;
   if(GIDER_AYARLARI.egOdemeler)veri.egOdemeler=GIDER_AYARLARI.egOdemeler;
+  if(ekGiderler!==undefined)veri.ekGiderler=ekGiderler;
+  else if(GIDER_AYARLARI.ekGiderler)veri.ekGiderler=GIDER_AYARLARI.ekGiderler;
+  if(GIDER_AYARLARI.egOdemeTutarlari)veri.egOdemeTutarlari=GIDER_AYARLARI.egOdemeTutarlari;
   // Kira/gider ayarları doğrudan yazılmaz: değişiklik başka bir yöneticinin onayına gider
-  const GA_ETIKET={kira:'Özel ders kirası (eski alan)',basEgitmenPayPct:'Baş eğitmen payı %',grupKiraGecmisi:'Grup dersleri kirası',pratikKiraGecmisi:'Cumartesi pratik kirası',pratikIptalTarihleri:'Pratik iptal günleri',ozelKiraGecmisi:'Özel ders kirası',pratikIptalAciklamalari:'Pratik iptal açıklamaları'};
-  const gaMetin=x=>x&&typeof x==='object'?(x.tarih?formatDate(x.tarih)+(x.tutar!=null?' → '+(Number(x.tutar)||0).toLocaleString(LC())+' ₺':''):JSON.stringify(x)):String(x);
+  const GA_ETIKET={ekGiderler:'Ek giderler',kira:'Özel ders kirası (eski alan)',basEgitmenPayPct:'Baş eğitmen payı %',grupKiraGecmisi:'Grup dersleri kirası',pratikKiraGecmisi:'Cumartesi pratik kirası',pratikIptalTarihleri:'Pratik iptal günleri',ozelKiraGecmisi:'Özel ders kirası',pratikIptalAciklamalari:'Pratik iptal açıklamaları'};
+  const gaMetin=x=>x&&x.gecmis?(x.ad+' ['+x.gecmis.map(g=>formatDate(g.tarih)+' → '+(Number(g.tutar)||0).toLocaleString(LC())+' ₺').join(', ')+']'):x&&typeof x==='object'?(x.tarih?formatDate(x.tarih)+(x.tutar!=null?' → '+(Number(x.tutar)||0).toLocaleString(LC())+' ₺':''):JSON.stringify(x)):String(x);
   const degisen=[],farklar=[];
   for(const k of Object.keys(GA_ETIKET)){
     if(!(k in veri))continue;
@@ -14379,6 +14739,13 @@ async function renderEgitmenPanel(){
       <div style="font-size:12px;color:var(--text2);margin-bottom:10px;line-height:1.5;">${t('ozel_kira_aciklama')} Tutar değişirse (zam vb.) buraya yeni bir kayıt ekle — geçmiş aylar eski tutarla hesaplanmaya devam eder.</div>
       <div id="ga-ozel-kira-liste" style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px;"></div>
       <button class="btn btn-accent" style="width:100%;" onclick="gaOzelKiraEkle()">${t('x_kira_ekle_btn')}</button>
+    </div>
+
+    <div style="margin-bottom:14px;padding:14px;background:linear-gradient(135deg,#fbbf2414,var(--surface2) 60%);border-radius:var(--radius);border:1px solid #fbbf2440;">
+      <div style="font-size:12px;font-weight:600;color:var(--amber);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;">🧾 Ek Giderler</div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:10px;line-height:1.5;">Kira ve eğitmen paylarının dışındaki aylık giderler (ev kirası, reklam, ekstra maaş vb.). Tutar değişirse yeni bir tarihli kayıt ekle; geçmiş aylar eski tutarla hesaplanmaya devam eder. Gider Raporu ve net kâra işler.</div>
+      <div id="ga-ek-gider-liste" style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px;"></div>
+      <button class="btn btn-accent" style="width:100%;" onclick="ekGiderYeni()">+ Yeni Ek Gider</button>
     </div>`;
 
   el.innerHTML=html;
@@ -14386,6 +14753,7 @@ async function renderEgitmenPanel(){
   renderGaOzelKiraListe();
   renderGaPratikKiraListe();
   renderGaPratikIptalListe();
+  renderEkGiderListe();
   kartAkordeon('egitmen-panel');
 }
 async function tumLegacyKiralariTemizle(){
@@ -14814,7 +15182,7 @@ function sinifDonemPayHesapla(si,donemIdx,aktifSinifSayisi){
   // Kira da o dönemde GEÇERLİ OLAN tutar üzerinden hesaplanır (kira geçmişi
   // varsa) — kira sonradan artmışsa eski dönemler eski tutarla hesaplanır.
   const donemBasStr=donemAralik.bas.getFullYear()+'-'+String(donemAralik.bas.getMonth()+1).padStart(2,'0')+'-'+String(donemAralik.bas.getDate()).padStart(2,'0');
-  const kira=sinifKiraTarihte(si,donemBasStr);
+  const kira=Math.round(sinifKiraTarihte(si,donemBasStr)*12/13); // dönem kirası = aylık kira × 12 ÷ 13
   // Cumartesi pratik kirası — STÜDYO KİRASIYLA TAMAMEN AYNI MANTIK: bu da
   // önceliklidir, eğitmenlere pay dağıtılmadan ÖNCE toplam gelirden düşülür.
   // 28 günlük dönem normalde tam 4 Cumartesi içerir, ama pratiğin yapılmadığı
@@ -14918,11 +15286,11 @@ function egOdemeBekleyenler(){
   const aktifler=S.siniflar.filter(si=>(si.durum||'aktif')!=='pasif');
   aktifler.forEach(si=>{
     let guncel;try{guncel=sinifGuncelDonemIndex(si);}catch(e){return;}
-    for(let idx=Math.max(0,guncel-6);idx<guncel;idx++){
+    for(let idx=0;idx<guncel;idx++){
       let d;try{d=sinifDonemPayHesapla(si,idx,aktifler.length);}catch(e){continue;}
       if(!d)continue;
       const bitisStr=d.donemAralik.bitis.getFullYear()+'-'+String(d.donemAralik.bitis.getMonth()+1).padStart(2,'0')+'-'+String(d.donemAralik.bitis.getDate()).padStart(2,'0');
-      if(bitisStr>=bugun||bitisStr<EG_ODEME_BASLANGIC)continue;
+      if(bitisStr>=bugun)continue;
       const kisiler=[];
       if(d.egitmen&&!d.egitmen.basEgitmen&&d.asistanOdeme>0)kisiler.push({egId:d.egitmen.id,ad:d.egitmen.ad,tutar:d.asistanOdeme});
       if(d.egitmen2&&!d.egitmen2.basEgitmen&&d.asistan2Odeme>0)kisiler.push({egId:d.egitmen2.id,ad:d.egitmen2.ad,tutar:d.asistan2Odeme});
@@ -14944,19 +15312,26 @@ function egBildirimGuncelle(){
   }catch(e){EG_BEKLEYEN=[];}
   const n=EG_BEKLEYEN.length;
   document.querySelectorAll('.nav-item.c-gg').forEach(b=>b.classList.toggle('eg-uyari',n>0));
-  document.querySelectorAll('.gg-card.gg-sinif').forEach(b=>{b.classList.toggle('eg-uyari',n>0);const r=b.querySelector('.eg-rozet');if(r)r.textContent=n>0?'!':'';});
+  document.querySelectorAll('.gg-card.gg-sinif').forEach(b=>{b.classList.toggle('eg-uyari',n>0);const r=b.querySelector('.eg-rozet');if(r)r.textContent=n>0?'!':'';
+    let g=b.querySelector('.eg-gecikme');if(!g){const alt=b.querySelector('.eg-alt');if(!alt)return;g=document.createElement('div');g.className='eg-gecikme';g.style.cssText='margin-top:2px;font-size:11.5px;font-weight:600;line-height:1.3;color:#e11d2e;';alt.insertAdjacentElement('afterend',g);}
+    if(!(n>0)){g.style.display='none';g.textContent='';return;}
+    const bg=new Date(bugunTarih()+'T00:00:00');let enEski=0;
+    EG_BEKLEYEN.forEach(x=>{const od=new Date(x.bitis);od.setHours(0,0,0,0);od.setDate(od.getDate()+1);enEski=Math.max(enEski,Math.round((bg-od)/86400000));});
+    g.style.display='block';g.textContent=enEski>0?('En eski ödeme '+enEski+' gün gecikmiş'):'Ödeme günü bugün';
+  });
 }
 async function egOdemeIsaretle(siId,idx,egId,yapildi){
   const eski=GIDER_AYARLARI.egOdemeler||{};
   const yeni=Object.assign({},eski);
   const k=egOdemeAnahtar(siId,idx,egId);
-  if(yapildi)yeni[k]=Date.now();else delete yeni[k];
-  GIDER_AYARLARI.egOdemeler=yeni;
+  const eskiT=GIDER_AYARLARI.egOdemeTutarlari||{},yeniT=Object.assign({},eskiT);
+  if(yapildi){yeni[k]=Date.now();const _tt=egDonemKisiTutar(siId,idx,egId);if(_tt!==null)yeniT[k]=Math.round(_tt);}else{delete yeni[k];delete yeniT[k];}
+  GIDER_AYARLARI.egOdemeler=yeni;GIDER_AYARLARI.egOdemeTutarlari=yeniT;
   egBildirimGuncelle();try{renderGiderRapor();}catch(e){}
   try{
-    await db.collection('ayarlar').doc(giderDocId()).update({egOdemeler:yeni});
+    await db.collection('ayarlar').doc(giderDocId()).update({egOdemeler:yeni,egOdemeTutarlari:yeniT});
   }catch(e){
-    GIDER_AYARLARI.egOdemeler=eski;egBildirimGuncelle();try{renderGiderRapor();}catch(e2){}
+    GIDER_AYARLARI.egOdemeler=eski;GIDER_AYARLARI.egOdemeTutarlari=eskiT;egBildirimGuncelle();try{renderGiderRapor();}catch(e2){}
     showToast('Kaydedilemedi, tekrar deneyin');
   }
 }
@@ -15010,14 +15385,12 @@ async function renderGiderRapor(){
   const basEgitmenler=S.egitmenler.filter(e=>e.basEgitmen);
   const basEgitmen=basEgitmenler[0]||null; // geriye dönük uyumluluk
 
-  // ── Gelir ─────────────────────────────────────────────
-  const grupGelir=S.odemeler.filter(o=>{const t=o.tarih;if(!t)return false;return ayKey(new Date(t+'T00:00:00').getFullYear(),new Date(t+'T00:00:00').getMonth()+1)===buAyKey;}).reduce((s,o)=>s+(o.tutar||0),0)-iadeAyToplami(buAyKey);
-  const ozelGelir=ozelGelirKalemleri().filter(p=>{
-    if(!p.tarih)return false;
-    const d=new Date(p.tarih+'T00:00:00');
-    return ayKey(d.getFullYear(),d.getMonth()+1)===buAyKey;
-  }).reduce((s,p)=>s+(p.tutar||0),0);
-  const toplamGelir=grupGelir+ozelGelir;
+  // ── Gelir (o ay kasaya giren) ──────
+  const _ayB=ayBilgiHazirla();
+  const _ah=ayHesapla(buAyKey,_ayB);
+  const grupGelir=_ah.grupGelir;
+  const ozelGelir=_ah.ozelGelir;
+  const toplamGelir=_ah.toplamGelir;
 
   // ── Sınıf bazlı hesaplama ─────────────────────────────
   // Asistan varsa:
@@ -15026,15 +15399,8 @@ async function renderGiderRapor(){
   // Baş eğitmen varsa:
   //   basEgitmenKar = sinifGelir − kira                     → GELİR (gider değil)
 
-  const sinifDetaylar=[];
-  // Cumartesi pratik kirası payının bölüneceği payda — aktif TÜM grup sınıfları
-  // (o dönem için geliri/kirası olmasa da sayılır).
-  const aktifSinifSayisi=S.siniflar.filter(si=>(si.durum||'aktif')!=='pasif').length;
-
-  S.siniflar.filter(si=>(si.durum||'aktif')!=='pasif').forEach((si,idx)=>{
-    const d=sinifDonemPayHesapla(si,giderSinifDonemIdx(si),aktifSinifSayisi);
-    if(d){d.idx=idx;sinifDetaylar.push(d);}
-  });
+  const _aktifler=S.siniflar.filter(si=>(si.durum||'aktif')!=='pasif');
+  const sinifDetaylar=_ah.siniflar.map(d=>{d.idx=Math.max(0,_aktifler.indexOf(d.si));return d;});
   // Gider Raporu'nda sınıflar gün ve saate göre dizilir (renkler d.idx ile sabit kalır)
   {const gi=d=>{const k=SINIF_GUNLER.indexOf(d.si.gun);return k<0?99:k;};sinifDetaylar.sort((a,b)=>gi(a)-gi(b)||saatSiraDegeri(a.si.saat)-saatSiraDegeri(b.si.saat)||(a.si.ad||'').localeCompare(b.si.ad||'','tr'));}
 
@@ -15085,8 +15451,8 @@ async function renderGiderRapor(){
     basEgitmenler.forEach(be=>{basEgitmenKarMap[be.id]+=payBasina2;});
   }
   // Net kâr = toplam gelir − kiralar − asistan ödemeleri − özel ders stüdyo kirası (tek sefer, paylaşımlı)
-  const ozelStudyoKira=ozelStudyoKiraTarihte(buAyKey+'-01');
-  const netKar=Object.values(basEgitmenKarMap).reduce((s,v)=>s+v,0)-ozelStudyoKira;
+  const ozelStudyoKira=_ah.ozelStudyoKira;
+  const netKar=_ah.net; // = Toplam Gelir − Toplam Gider
 
   let html=`
     <div class="gider-ay-nav">
@@ -15107,17 +15473,19 @@ async function renderGiderRapor(){
 
     <div class="gider-ozet-kart" style="background:linear-gradient(135deg,var(--accentbg),transparent);border:1px solid #ff6b6b30;margin-bottom:10px;">
       <div style="font-size:11px;color:var(--text2);margin-bottom:8px;text-transform:uppercase;letter-spacing:.08em;">${t('giderler')}</div>
-      <div class="gider-satir"><span style="font-size:13px;color:var(--text2);">🏠 ${t('toplam_kira')}</span><span style="font-weight:600;color:${srRenk(-toplamKira)};">−${toplamKira.toLocaleString(LC())} ₺</span></div>
-      ${toplamPratikKira>0?`<div class="gider-satir"><span style="font-size:13px;color:var(--text2);">🏋️ ${t('x_pratik_kirasi')}</span><span style="font-weight:600;color:${srRenk(-toplamPratikKira)};">−${toplamPratikKira.toLocaleString(LC())} ₺</span></div>`:''}
+      <div class="gider-satir"><span style="font-size:13px;color:var(--text2);">🏠 ${t('toplam_kira')}</span><span style="font-weight:600;color:${srRenk(-toplamKira)};">${toplamKira>0?'−':''}${toplamKira.toLocaleString(LC())} ₺</span></div>
+      ${true?`<div class="gider-satir"><span style="font-size:13px;color:var(--text2);">🏋️ ${t('x_pratik_kirasi')}</span><span style="font-weight:600;color:${srRenk(-toplamPratikKira)};">${toplamPratikKira>0?'−':''}${toplamPratikKira.toLocaleString(LC())} ₺</span></div>`:''}
       <div class="gider-satir"><span style="font-size:13px;color:var(--text2);">🧑‍🏫 ${t('asistan_odemeleri')}</span><span style="font-weight:600;color:${srRenk(-toplamAsistanOdeme)};">${toplamAsistanOdeme>0?'−'+toplamAsistanOdeme.toLocaleString(LC()):'0'} ₺</span></div>
-      ${toplamOzelKomisyon>0?`<div class="gider-satir"><span style="font-size:13px;color:var(--text2);">🎓 ${t('ozel_egitmen_paylari')}</span><span style="font-weight:600;color:${srRenk(-toplamOzelKomisyon)};">−${toplamOzelKomisyon.toLocaleString(LC())} ₺</span></div>`:''}
-      ${ozelStudyoKira>0?`<div class="gider-satir"><span style="font-size:13px;color:var(--text2);">🎓 ${t('ozel_ders_studyo_kirasi')}</span><span style="font-weight:600;color:${srRenk(-ozelStudyoKira)};">−${ozelStudyoKira.toLocaleString(LC())} ₺</span></div>`:''}
+      ${true?`<div class="gider-satir"><span style="font-size:13px;color:var(--text2);">🎓 ${t('ozel_egitmen_paylari')}</span><span style="font-weight:600;color:${srRenk(-toplamOzelKomisyon)};">${toplamOzelKomisyon>0?'−':''}${toplamOzelKomisyon.toLocaleString(LC())} ₺</span></div>`:''}
+      ${true?`<div class="gider-satir"><span style="font-size:13px;color:var(--text2);">🎓 ${t('ozel_ders_studyo_kirasi')}</span><span style="font-weight:600;color:${srRenk(-ozelStudyoKira)};">${ozelStudyoKira>0?'−':''}${ozelStudyoKira.toLocaleString(LC())} ₺</span></div>`:''}
+      ${(_ah.ek||[]).filter(x=>x.tutar>0).map(x=>`<div class="gider-satir"><span style="font-size:13px;color:var(--text2);">🧾 ${egEsc(x.ad)}</span><span style="font-weight:600;color:${srRenk(-x.tutar)};">${'−'}${x.tutar.toLocaleString(LC())} ₺</span></div>`).join('')}
       <div class="gider-satir" style="border-top:1px solid #ff6b6b40;margin-top:4px;padding-top:8px;">
         <span style="font-weight:700;">${t('toplam_gider')}</span>
-        <span style="font-size:16px;font-weight:700;color:${srRenk(-(toplamKira+toplamPratikKira+toplamAsistanOdeme+toplamOzelKomisyon+ozelStudyoKira))};">−${toplamKira+toplamPratikKira+toplamAsistanOdeme+toplamOzelKomisyon+ozelStudyoKira>0?(toplamKira+toplamPratikKira+toplamAsistanOdeme+toplamOzelKomisyon+ozelStudyoKira).toLocaleString(LC())+' ₺':'0 ₺'}</span>
+        <span style="font-size:16px;font-weight:700;color:${srRenk(-(toplamKira+toplamPratikKira+toplamAsistanOdeme+toplamOzelKomisyon+ozelStudyoKira+_ah.ekToplam))};">${toplamKira+toplamPratikKira+toplamAsistanOdeme+toplamOzelKomisyon+ozelStudyoKira+_ah.ekToplam>0?'−':''}${toplamKira+toplamPratikKira+toplamAsistanOdeme+toplamOzelKomisyon+ozelStudyoKira+_ah.ekToplam>0?(toplamKira+toplamPratikKira+toplamAsistanOdeme+toplamOzelKomisyon+ozelStudyoKira+_ah.ekToplam).toLocaleString(LC())+' ₺':'0 ₺'}</span>
       </div>
     </div>
 
+    <div style="box-sizing:border-box;height:44px;overflow:hidden;font-size:10.5px;color:var(--text3);background:var(--surface2);border-radius:8px;padding:6px 10px;margin:-4px 0 10px;line-height:1.4;visibility:${ayDevamMi(buAyKey)?'visible':'hidden'};">● Ay devam ediyor: kira ve pratik ayın başında tam düşüldü, gelir ay boyunca girer. Net ay sonunda netleşir.</div>${asistanBirikenHtml()}
     ${ozelKomGruplari.map(g=>`
     <div class="gider-ozet-kart" style="background:linear-gradient(135deg,var(--cyanbg),transparent);border:1px solid #22d3ee30;margin-bottom:10px;">
       <div style="font-size:11px;color:var(--text2);margin-bottom:8px;text-transform:uppercase;letter-spacing:.08em;">🎓 ${t('ozel_dersler')} · ${g.egitmen.ad}</div>
@@ -15142,7 +15510,7 @@ async function renderGiderRapor(){
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <div>
           <div style="font-size:15px;font-weight:700;">${t('net_kar')}</div>
-          <div style="font-size:11px;color:var(--text2);margin-top:2px;">${t('toplam_gelir_kira_asistan')}</div>
+          <div style="font-size:11px;color:var(--text2);margin-top:2px;">Toplam Gelir − Toplam Gider</div>
         </div>
         <div style="font-size:22px;font-weight:700;color:${srRenk(netKar)};">${netKar>=0?'+':''}${netKar.toLocaleString(LC())} ₺</div>
       </div>
@@ -15158,7 +15526,7 @@ async function renderGiderRapor(){
    });}
   if(sinifDetaylar.length){
     html+=`<div style="font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;">${t('siniftagore')}</div>
-    <div style="font-size:11px;color:var(--text3);background:var(--surface2);border-radius:8px;padding:8px 10px;margin-bottom:10px;line-height:1.5;">${t('x_gelir_not')}</div>`;
+    <div style="font-size:11px;color:var(--text3);background:var(--surface2);border-radius:8px;padding:8px 10px;margin-bottom:10px;line-height:1.5;">ℹ Sınıf gelirleri, o ay <b>kasaya giren paradır</b> (ödeme tarihine göre). Kira aylıktır. Asistan payı, ödemesinin yapıldığı (4 haftalık dönem bittiği) ay gider yazılır. Gelir giderleri karşılamıyorsa fark <b>zarar</b> olarak eksi gösterilir.</div><div class="gg-baslik-seridi"><span class="gg-bs-sol">Sınıf · Eğitmen</span><span class="gg-bs-sag"><b>Alınan ödeme</b><i>${ayLabel_}</i></span></div>`;
     sinifDetaylar.forEach(d=>{
       const renk=RENK_BAR[d.idx%RENK_BAR.length];
       const karRenk=srRenk(d.basEgitmenKar);
@@ -15184,27 +15552,23 @@ async function renderGiderRapor(){
           <span style="display:flex;align-items:center;gap:10px;flex-shrink:0;"><span style="font-size:14px;font-weight:700;color:var(--text);">${d.sinifGelir.toLocaleString(LC())} ₺</span><span class="odeme-sinif-chevron${kartAcik?' open':''}" id="gr-chev-${d.si.id}" style="flex-shrink:0;">›</span></span>
         </div>
         <div class="gr-kart-body${kartAcik?' open':''}" id="gr-body-${d.si.id}">
-        <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:2px;margin-top:10px;">
-          <button class="${EG_BEKLEYEN.some(b=>b.siId===d.si.id&&b.idx<d.donemIdx)?'eg-geri-yan':''}" onclick="sinifDonemDegistir('${d.si.id}',-1)" style="background:var(--surface2);border:1px solid var(--border2);color:var(--text);font-size:16px;font-weight:700;cursor:pointer;padding:0;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;">‹</button>
-          <span style="font-size:11px;color:var(--text2);font-weight:600;">${d.donemIdx+1}. Dönem</span>
-          <button onclick="sinifDonemDegistir('${d.si.id}',1)" style="background:var(--surface2);border:1px solid var(--border2);color:var(--text);font-size:16px;font-weight:700;cursor:pointer;padding:0;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;">›</button>
-        </div>
-        <div style="text-align:center;font-size:10.5px;color:var(--text3);margin-bottom:10px;">${donemAyEtiketi(d.donemAralik.bas,d.donemAralik.bitis)} <span style="opacity:.7;">(${donemFmt(d.donemAralik.bas)} – ${donemFmt(d.donemAralik.bitis)})</span></div>
+        <div style="text-align:center;font-size:11px;color:var(--text2);font-weight:600;margin:10px 0 8px;">${ayLabel_}</div>
 
-        ${isAsistan?`
-        <div class="gider-satir${egSatirSinif(d.si.id,d.donemIdx,d.egitmen.id,d.donemAralik.bitis,d.asistanOdeme)}" style="font-size:12px;">
-          <span style="color:var(--text2);">👤 ${d.asistanAd} ${t('payi')} (%${d.asistanPct})</span>
-          <span style="display:flex;align-items:center;gap:8px;"><span style="color:${srRenk(-d.asistanOdeme)};font-weight:600;">${d.asistanOdeme>0?'−'+d.asistanOdeme.toLocaleString(LC())+' ₺':'0 ₺'}</span>${egSatirTik(d.si.id,d.donemIdx,d.egitmen.id,d.donemAralik.bitis,d.asistanOdeme)}</span>
+        ${false?`
+        <div class="gider-satir" style="font-size:12px;">
+          <span style="color:var(--text2);">👤 ${d.asistanAd} ${t('payi')} (%${d.asistanPct}) · bu ayki derslere göre</span>
+          <span style="display:flex;align-items:center;gap:8px;"><span style="color:${srRenk(-d.asistanOdeme)};font-weight:600;">${d.asistanOdeme>0?'−'+d.asistanOdeme.toLocaleString(LC())+' ₺':'0 ₺'}</span></span>
         </div>
-        ${d.asistanOdeme===0&&d.asistanPct<100?`<div style="font-size:10.5px;color:var(--amber);margin:-4px 0 4px;">${t('kira_yetmedi_uyari')}</div>`:''}`:''}
+        ${false?`<div style="font-size:10.5px;color:var(--amber);margin:-4px 0 4px;">${t('kira_yetmedi_uyari')}</div>`:''}`:''}
 
-        ${d.asistan2Ad?`
-        <div class="gider-satir${d.egitmen2?egSatirSinif(d.si.id,d.donemIdx,d.egitmen2.id,d.donemAralik.bitis,d.asistan2Odeme):''}" style="font-size:12px;">
-          <span style="color:var(--text2);">👤 ${d.asistan2Ad} payı (%${d.asistan2Pct})</span>
-          <span style="display:flex;align-items:center;gap:8px;"><span style="color:${srRenk(-d.asistan2Odeme)};font-weight:600;">${d.asistan2Odeme>0?'−'+d.asistan2Odeme.toLocaleString(LC())+' ₺':'0 ₺'}</span>${d.egitmen2?egSatirTik(d.si.id,d.donemIdx,d.egitmen2.id,d.donemAralik.bitis,d.asistan2Odeme):''}</span>
+        ${false?`
+        <div class="gider-satir" style="font-size:12px;">
+          <span style="color:var(--text2);">👤 ${d.asistan2Ad} payı (%${d.asistan2Pct}) · bu ayki derslere göre</span>
+          <span style="display:flex;align-items:center;gap:8px;"><span style="color:${srRenk(-d.asistan2Odeme)};font-weight:600;">${d.asistan2Odeme>0?'−'+d.asistan2Odeme.toLocaleString(LC())+' ₺':'0 ₺'}</span></span>
         </div>
-        ${d.asistan2Odeme===0&&d.asistan2Pct<100?`<div style="font-size:10.5px;color:var(--amber);margin:-4px 0 4px;">Kalan tutar bu payı karşılamadı</div>`:''}`:''}
+        ${false?`<div style="font-size:10.5px;color:var(--amber);margin:-4px 0 4px;">Kalan tutar bu payı karşılamadı</div>`:''}`:''}
 
+        ${egDonemBlokHtml(d.si,buAyKey)}
         ${d.iade&&d.iade.toplam>0?`
         <div class="gider-satir" style="font-size:12px;">
           <span style="color:var(--text2);">↩ İade edilen dersler</span>
@@ -15230,6 +15594,7 @@ async function renderGiderRapor(){
           <span style="color:var(--text2);">⭐ ${isAsistan?t('stuydo_kari'):(d.egitmen?.ad||basEgitmen?.ad||t('bas_egitmen'))} ${isAsistan?'':t('kari')}</span>
           <span style="color:${karRenk};">${d.basEgitmenKar.toLocaleString(LC())} ₺</span>
         </div>`}
+        ${(d.basEgitmenKar<0&&!d.ikiBasEgitmen)?'<div style="font-size:10.5px;color:var(--sr-neg);margin:2px 0 0;line-height:1.4;">⚠ Bu ay sınıf geliri kira + pratik payını karşılamadı; fark zarar olarak yazıldı.</div>':''}
         ${(d.basEgitmenKar===0&&!d.ikiBasEgitmen)?(()=>{
           let neden;
           if(!(d.sinifGelir>0))neden='Bu dönem bu sınıftan ödeme alınmadığı için gelir 0 ₺; kâr da 0 ₺.';
@@ -15250,10 +15615,11 @@ async function renderGiderRapor(){
     html+=`<div style="font-size:12px;color:var(--amber);background:var(--amberbg);border:1px solid #fbbf2430;border-radius:var(--radius-sm);padding:10px 12px;margin-top:8px;">${t('egitmen_eklenmemis_uyari')}</div>`;
   }
 
-  html+=`<div style="font-size:11px;color:var(--text3);text-align:center;margin-top:10px;line-height:1.5;">ℹ️ Buradaki dönemler <b>sınıfın açılış tarihine</b> göre hesaplanır (kira, asistan ve eğitmen payı bu takvimle bölünür). Öğrenci ödeme kartlarındaki dönem numaraları öğrencinin kendi paket sırasına göre olduğundan farklı görünebilir.</div>`;
+  html+=`<div style="font-size:11px;color:var(--text3);text-align:center;margin-top:10px;line-height:1.5;">ℹ️ Bu raporda her şey <b>takvim ayına</b> göre hesaplanır: gelir o ay kasaya giren paradır, kira aylıktır. Asistan payı, 4 haftalık dönem ödemesinin yapıldığı ay gider yazılır (sınıf açılış tarihinden başlayan dönemler). Ödeme takvimi sınıf kartındadır.</div>`;
   el.innerHTML=html;
   giderRaporSigdir();
   {const el2=document.getElementById('sinif-detaylari-content');if(el2)el2.innerHTML=sinifHtml||`<div style="font-size:13px;color:var(--text2);text-align:center;padding:16px 0;">${t('bu_ay_kayit_yok')}</div>`;}
+  {const el3=document.getElementById('sinif-detaylari-content');if(el3)el3.insertAdjacentHTML('afterbegin',`<div class="gider-ay-nav"><button class="btn btn-ghost btn-sm" onclick="giderAyDegis('${oncekiAy}')">‹</button><div class="gider-ay-ad">${ayLabel_}</div><button class="btn btn-ghost btn-sm" onclick="giderAyDegis('${sonrakiAy}')">›</button></div>`);}
 }
 
 // Gider Raporu ekrana sığacak şekilde ölçeklenir (scroll olmasın). Satır sayısı değişirse (özel ders, asistan vb.) otomatik küçülür.
@@ -15459,6 +15825,7 @@ function renderGelirTrend(){
   // Son 12 aya ait geliri hesapla
   const simdi=simdikiZaman();
   const aylar=[];
+  const _ayB=ayBilgiHazirla();
   for(let i=11;i>=0;i--){
     const d=new Date(simdi.getFullYear(),simdi.getMonth()-i,1);
     const key=ayKey(d.getFullYear(),d.getMonth()+1);
@@ -15481,11 +15848,8 @@ function renderGelirTrend(){
       if(!kategoriler[k])kategoriler[k]={grup:0,ozel:0};
       kategoriler[k][tip]+=tutar;
     };
-    odemelerBuAy.forEach(o=>{
-      const si=S.siniflar.find(s=>s.id===o.sinifId);
-      const k=egitmenKategoriKey(si?[si.egitmenId,si.egitmen2Id]:[]);
-      kategoriyeEkle(k,'grup',o.tutar||0);
-    });
+    const hs=ayHesapla(key,_ayB);
+    hs.siniflar.forEach(d=>{if(d.sinifGelir!==0)kategoriyeEkle(egitmenKategoriKey([d.si.egitmenId,d.si.egitmen2Id]),'grup',d.sinifGelir);});
     paketlerBuAy.forEach(p=>{
       const k=egitmenKategoriKey(p.egitmenIds||[]);
       kategoriyeEkle(k,'ozel',p.tutar||0);
@@ -15493,24 +15857,10 @@ function renderGelirTrend(){
 
     // Bu ay YAPILAN iadeler gelirden düşer (ilgili eğitmen kategorisine eksi olarak yazılır)
     const iadelerBuAy=S.odemeler.filter(o=>{const t=o.iade&&o.iade.tarih;if(!t)return false;const d=new Date(t+'T00:00:00');return ayKey(d.getFullYear(),d.getMonth()+1)===key;});
-    iadelerBuAy.forEach(o=>{
-      const si=S.siniflar.find(s=>s.id===o.sinifId);
-      const k=egitmenKategoriKey(si?[si.egitmenId,si.egitmen2Id]:[]);
-      kategoriyeEkle(k,'grup',-(o.iade.tutar||0));
-    });
-    const grup=odemelerBuAy.reduce((s,o)=>s+(o.tutar||0),0)-odemelerIadeToplami(iadelerBuAy);
-    const ozel=paketlerBuAy.reduce((s,p)=>s+(p.tutar||0),0);
-
-    // Net gelir: bu ayda geçerli olan kira + asistan payı düş
-    const aktifSiniflar=S.siniflar.filter(s=>s.durum!=='pasif');
-    const kiraToplam=aktifSiniflar.reduce((s,si)=>s+sinifKiraTarihte(si,ayBasStr),0);
-    const pratikKira=pratikKiraAyToplami(ayBasStr);
-    const asistanGider=aktifSiniflar.reduce((s,si)=>{
-      const siGelir=S.odemeler.filter(o=>{if(o.sinifId!==si.id)return false;const t=o.tarih;if(!t)return false;return ayKey(new Date(t+'T00:00:00').getFullYear(),new Date(t+'T00:00:00').getMonth()+1)===key;}).reduce((t,o)=>t+(o.tutar||0),0);
-      return s+sinifAsistanGideriHesapla(si,siGelir,ayBasStr);
-    },0);
-    const ozelStudyoKira=ozelStudyoKiraTarihte(ayBasStr);
-    const net=(grup+ozel)-kiraToplam-pratikKira-asistanGider-ozelStudyoKira-ozelKomisyonPayToplam(key);
+    // (iade, iade edildiği ayın sınıf gelirinden zaten düşüldü)
+    const grup=hs.grupGelir;
+    const ozel=hs.ozelGelir;
+    const net=hs.net;
     // İade satırları (aynı öğrenci + sınıf + gün birleştirilir)
     const iadeSatirMap={};
     iadelerBuAy.forEach(o=>{
