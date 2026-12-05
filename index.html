@@ -7901,8 +7901,8 @@ function egDonemBlokHtml(si,ay){
     [[d.egitmen,d.asistanOdeme],[d.egitmen2,d.asistan2Odeme]].forEach(([eg,tutar])=>{
       if(!eg||eg.basEgitmen||!(tutar>0))return;
       h+=`<div class="gider-satir${egSatirSinif(si.id,idx,eg.id,d.donemAralik.bitis,tutar)}" style="font-size:12px;">
-        <span style="color:var(--text2);">👤 ${eg.ad} · ${idx+1}. dönem ödemesi<br><span style="font-size:10.5px;color:var(--text3);">${fmt(d.donemAralik.bas)} – ${fmt(d.donemAralik.bitis)} · ödeme: ${fmt(odemeGunu)}'den itibaren</span></span>
-        <span style="display:flex;align-items:center;gap:8px;"><span style="font-weight:600;">${tutar.toLocaleString(LC())} ₺</span>${egSatirTik(si.id,idx,eg.id,d.donemAralik.bitis,tutar)}</span>
+        <span style="color:var(--text2);min-width:0;flex:1 1 auto;">👤 ${eg.ad} · ${idx+1}. dönem ödemesi<br><span style="font-size:10.5px;color:var(--text3);">${fmt(d.donemAralik.bas)} – ${fmt(d.donemAralik.bitis)} · ödeme: ${fmt(odemeGunu)}'den itibaren</span></span>
+        <span style="display:flex;align-items:center;gap:8px;flex:none;white-space:nowrap;"><span style="font-weight:600;white-space:nowrap;">${tutar.toLocaleString(LC())} ₺</span>${egSatirTik(si.id,idx,eg.id,d.donemAralik.bitis,tutar)}</span>
       </div>`;
       {const _f=egTutarFarklari().find(x=>x.siId===si.id&&x.idx===idx&&x.egId===eg.id);
        if(_f)h+=`<div style="font-size:10.5px;color:var(--amber);margin:-2px 0 6px;line-height:1.4;">⚠ ${egFarkMetin(_f)} <button type="button" class="btn btn-sm btn-ghost" style="padding:1px 8px;font-size:10.5px;" onclick="egTutarOnayla('${_f.k}')">Not edildi</button></div>`;}
