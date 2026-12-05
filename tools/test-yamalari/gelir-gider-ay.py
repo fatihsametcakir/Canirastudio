@@ -108,12 +108,14 @@ function egDonemBlokHtml(si,ay){
   const i1=Math.max(0,sinifDonemIndex(si,ds(new Date(y,m-1,1)))),i2=Math.max(0,sinifDonemIndex(si,ds(new Date(y,m,0))));
   const aktifSay=S.siniflar.filter(s=>(s.durum||'aktif')!=='pasif').length;
   const fmt=dt=>dt.toLocaleDateString(LC(),{day:'numeric',month:'long'});
-  let h='';
+  let h='',kiraNot='';
   for(let idx=i1;idx<=i2;idx++){
     let d;try{d=sinifDonemPayHesapla(si,idx,aktifSay);}catch(e){continue;}
     if(!d)continue;
     const odemeGunu=new Date(d.donemAralik.bitis);odemeGunu.setDate(odemeGunu.getDate()+1);
     if(ds(odemeGunu).slice(0,7)!==ay)continue; // yalnız ödeme günü bu ayda olan dönemler
+    const _aylikKira=sinifKiraTarihte(si,ds(d.donemAralik.bas));
+    kiraNot+=`<div style="font-size:10.5px;color:var(--text3);margin:2px 0;">${idx+1}. dönemde düşülen: kira <b>${d.kira.toLocaleString(LC())} ₺</b> (aylık ${_aylikKira.toLocaleString(LC())} × 12 ÷ 13) + pratik payı <b>${d.pratikPay.toLocaleString(LC())} ₺</b></div>`;
     [[d.egitmen,d.asistanOdeme],[d.egitmen2,d.asistan2Odeme]].forEach(([eg,tutar])=>{
       if(!eg||eg.basEgitmen||!(tutar>0))return;
       h+=`<div class="gider-satir${egSatirSinif(si.id,idx,eg.id,d.donemAralik.bitis,tutar)}" style="font-size:12px;">
@@ -122,7 +124,7 @@ function egDonemBlokHtml(si,ay){
       </div>`;
     });
   }
-  return h?`<div style="margin:6px 0;padding:6px 8px;border:1px dashed var(--border2);border-radius:8px;"><div style="font-size:10.5px;color:var(--text3);margin-bottom:2px;">Eğitmen ödemesi — 4 haftalık dönemlerle (sınıf açılış tarihinden)</div><div style="font-size:10px;color:var(--text3);margin-bottom:4px;line-height:1.4;">ℹ️ Dönem kirası = aylık kira × 12 ÷ 13 (yılda 12 kira, 13 dönem). Asistan payı: kira ve pratik payı düşülmeden önceki gelirin yüzdesidir; kalan para yetmezse kalan kadarı ödenir.</div>${h}</div>`:'';
+  return h?`<div style="margin:6px 0;padding:6px 8px;border:1px dashed var(--border2);border-radius:8px;"><div style="font-size:10.5px;color:var(--text3);margin-bottom:2px;">Eğitmen ödemesi — 4 haftalık dönemlerle (sınıf açılış tarihinden)</div><div style="font-size:10px;color:var(--text3);margin-bottom:4px;line-height:1.4;">ℹ️ Asistan payı, kira ve pratik payı düşülmeden önceki gelirin yüzdesidir; kalan para yetmezse kalan kadarı ödenir. Dönem kirası = aylık kira × 12 ÷ 13 (yılda 12 kira, 13 dönem).</div>${kiraNot}${h}</div>`:'';
 }
 function sonrakiAyKey(ay){const [y,m]=ay.split('-').map(Number);return ayKey(m===12?y+1:y,m===12?1:m+1);}
 function ayDevamMi(ay){const s=simdikiZaman();return ay===ayKey(s.getFullYear(),s.getMonth()+1);}
