@@ -302,6 +302,13 @@ r"""function renderGelir(){
 r"""          const _sd=si?v.hesap.siniflar.find(x=>x.si.id===si.id):null;
           const siOd=_sd?_sd.kalemler.map(kl=>{const po=S.odemeler.find(x=>x.id===kl.odemeId)||{};return{id:kl.odemeId,ogrenciId:kl.ogrenciId,sinifId:si.id,yontem:kl.iade?'↩ İade':po.yontem,tutar:Math.round(kl.tutar)};}):[];
 """,sonuDahil=True)
+    # 4d) Gider satırları 0 olsa da kalsın (ay değişince sayfa kaymasın)
+    degistir("${toplamPratikKira>0?`<div class=\"gider-satir\">","${true?`<div class=\"gider-satir\">")
+    degistir("${toplamOzelKomisyon>0?`<div class=\"gider-satir\">","${true?`<div class=\"gider-satir\">")
+    degistir("${ozelStudyoKira>0?`<div class=\"gider-satir\">","${true?`<div class=\"gider-satir\">")
+
+    for _v in ('toplamPratikKira','toplamOzelKomisyon','ozelStudyoKira'):
+        degistir(">−${%s.toLocaleString(LC())} ₺</span></div>`:''}"%_v, ">${%s>0?'−':''}${%s.toLocaleString(LC())} ₺</span></div>`:''}"%(_v,_v))
     # 4c) Ay seçici şeridi daha belirgin (Gider Raporu + Sınıf Detayları)
     degistir(".gider-ay-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 16px;}",
              ".gider-ay-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 14px;padding:8px;border-radius:22px;background:linear-gradient(135deg,#d9ac5233,#d9ac5214);border:1.5px solid #d9ac52cc;box-shadow:0 4px 16px -6px #d9ac5299,inset 0 0 0 1px #d9ac5226;}\\n:root[data-acik=\"1\"] .gider-ay-nav{background:linear-gradient(135deg,#9a6f1c2e,#9a6f1c12);border-color:#9a6f1cb8;box-shadow:0 4px 14px -6px #9a6f1c80;}")
