@@ -8095,7 +8095,7 @@ function openKayitIslem(siId,kayitId){
         <span style="color:${donduruldu?'var(--amber)':'var(--cyan)'}">${hakGoster(h,gh)}</span>
         <span style="font-size:13px;color:var(--text2);"> ders kaldı${manuelHakEtiketi(h,true)}</span>
       </div>
-      <div style="font-size:12px;color:var(--text3);">${bitisEtiket(gb)}: ${formatDateUzun(gb)}</div>
+      ${donduruldu?'':`<div style="font-size:12px;color:var(--text3);">${bitisEtiket(gb)}: ${formatDateUzun(gb)}</div>`}
     </div>
     ${dondurBtn}
     <div style="border:1.5px solid #d9ac5266;border-radius:var(--radius-sm);background:var(--surface2);padding:10px;margin-bottom:14px;">
@@ -11314,7 +11314,7 @@ function renderSinifDetay(siId){
     return `<div class="cs-item" onclick="openKayitIslem('${si.id}','${k.id}')" style="cursor:pointer;${donduruldu?'opacity:.65;':''}">
       <div style="flex:1;min-width:0;">
         <div style="font-size:13px;font-weight:500;">${donduruldu?'🥶 ':''}${og.ad} ${og.soyad||''}</div>
-        <div class="tek-satir-sigdir" style="font-size:11px;color:var(--text3);">${donduruldu?t('donduruldu'):k.tip==='paket'?t('paket'):t('tek')} · ${hicOdemeYok?t('henuz_odeme_yok'):k.tip==='paket'?bitisCumle(gb):formatDate(gb)}</div>
+        <div class="tek-satir-sigdir" style="font-size:11px;color:var(--text3);">${donduruldu?t('donduruldu')+' · '+hakGoster(h,gh)+' '+t('ders_kaldi'):k.tip==='paket'?t('paket'):t('tek')}${donduruldu?'':' · '+(hicOdemeYok?t('henuz_odeme_yok'):k.tip==='paket'?bitisCumle(gb):formatDate(gb))}</div>
         ${dokum?'<div style="font-size:10.5px;color:var(--text2);margin-top:1px;">'+dokum+'</div>':''}
       </div>
       <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
@@ -11627,7 +11627,7 @@ function renderOdemeler(){try{setTimeout(odemeSatirSigdir,0);}catch(e){}
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
             <div style="min-width:0;flex:1;"><div style="font-size:13px;font-weight:500;">${og.ad} ${og.soyad||''}</div>
-            <div class="tek-satir-sigdir" style="font-size:11px;color:var(--text2);">${k._eski?'Bu sınıftan ayrılmış · ödeme geçmişi':donduruldu?'🥶 '+t('donduruldu'):k.tip==='paket'?t('paket'):t('tek')} ${k._eski?'':'· '+hakGoster(h,gh)+' '+t('ders_kaldi')}${!k._eski&&k.tip==='paket'&&h?.bitisTarih?' · '+bitisCumle(h.bitisTarih):''}</div>${manuelHakEtiketi(h)?'<div class="tek-satir-sigdir" style="font-size:10.5px;color:var(--text3);">'+manuelHakEtiketi(h).trim().replace(/^\(|\)$/g,'')+'</div>':''}</div>
+            <div class="tek-satir-sigdir" style="font-size:11px;color:var(--text2);">${k._eski?'Bu sınıftan ayrılmış · ödeme geçmişi':donduruldu?'🥶 '+t('donduruldu'):k.tip==='paket'?t('paket'):t('tek')} ${k._eski?'':'· '+hakGoster(h,gh)+' '+t('ders_kaldi')}${!k._eski&&!donduruldu&&k.tip==='paket'&&h?.bitisTarih?' · '+bitisCumle(h.bitisTarih):''}</div>${manuelHakEtiketi(h)?'<div class="tek-satir-sigdir" style="font-size:10.5px;color:var(--text3);">'+manuelHakEtiketi(h).trim().replace(/^\(|\)$/g,'')+'</div>':''}</div>
           </div>
           <div style="text-align:right;flex-shrink:0;">${statusBadge}<div style="font-size:11px;color:var(--text2);margin-top:2px;font-weight:600;">${top.toLocaleString(LC())} ₺</div></div>
         </div>
@@ -11871,7 +11871,7 @@ function renderOgDetay(){
         return `<div class="og-sinif-kart" style="padding:10px 12px;background:var(--surface2);border-radius:var(--radius-sm);margin-bottom:6px;border:1px solid var(--border2);">
           <div style="min-width:0;">
             <div style="font-size:14px;font-weight:600;">${si.ad}</div>
-            <div style="font-size:12px;color:var(--text3);">${si.gun} · ${si.saat} · ${hakGoster(h,gh)} ${t('ders_kaldi')}${manuelHakEtiketi(h)} · ${bitisEtiket(gb)}: ${formatDate(gb)}</div>
+            <div style="font-size:12px;color:var(--text3);">${si.gun} · ${si.saat} · ${hakGoster(h,gh)} ${t('ders_kaldi')}${manuelHakEtiketi(h)}${(k&&k.donduruldu)?' · 🥶 '+t('donduruldu'):' · '+bitisEtiket(gb)+': '+formatDate(gb)}</div>
           </div>
           ${tasiBlok}
         </div>`;
@@ -17341,7 +17341,7 @@ function bildirimOgrenciAc(gid){
     const dnd=!!(k&&k.donduruldu),paketMi=!!(k&&k.tip==='paket'&&h);
     return '<div class="bd-kart bd-sinif"><div style="display:flex;align-items:center;gap:8px;"><div style="flex:1;min-width:0;"><div style="font-size:14px;font-weight:700;">'+waHtmlEsc(si.ad)+'</div><div style="font-size:12px;color:var(--text3);">'+waHtmlEsc(si.gun||'')+(si.saat?' · '+waHtmlEsc(si.saat):'')+'</div></div>'
       +(dnd?'<span class="badge badge-cyan">🥶 Donduruldu</span>':'')+'<span class="badge '+(paketMi?'badge-green':'badge-purple')+'">'+(paketMi?'Paket':'Tek ders')+'</span></div>'
-      +(paketMi?'<div class="bd-hak"><span class="bd-hak-sayi">'+hakGoster(h,h.hak)+'</span><span style="font-size:12.5px;color:var(--text2);"> ders kaldı</span><div style="font-size:12px;color:var(--text3);margin-top:2px;">'+bitisCumle(h.bitisTarih)+'</div></div>':'')+'</div>';
+      +(paketMi?'<div class="bd-hak"><span class="bd-hak-sayi">'+hakGoster(h,h.hak)+'</span><span style="font-size:12.5px;color:var(--text2);"> ders kaldı</span>'+(dnd?'':'<div style="font-size:12px;color:var(--text3);margin-top:2px;">'+bitisCumle(h.bitisTarih)+'</div>')+'</div>':'')+'</div>';
   }).join('');
   bildirimDetayAc('Öğrenci Bilgisi',
     bdHero(olay[0],olay[2],olay[1],(zaman||'')+(kim?' · '+waHtmlEsc(kim):'')) +
