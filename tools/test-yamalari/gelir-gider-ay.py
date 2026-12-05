@@ -252,6 +252,10 @@ def uygula(s):
     # 2b) Dönem (28 gün) hesabında kira: yıllık kiraya göre orantılı = aylık kira x 12 / 13 (yılda 13 dönem, 12 kira)
     degistir("  const kira=sinifKiraTarihte(si,donemBasStr);","  const kira=Math.round(sinifKiraTarihte(si,donemBasStr)*12/13); // dönem kirası = aylık kira × 12 ÷ 13")
 
+    # 2c) Eğitmen ödeme uyarısı: TÜM geçmiş dönemler (başlangıç sınırı ve son 6 dönem sınırı kalktı)
+    degistir("if(bitisStr>=bugun||bitisStr<EG_ODEME_BASLANGIC)continue;","if(bitisStr>=bugun)continue;")
+    degistir("for(let idx=Math.max(0,guncel-6);idx<guncel;idx++){","for(let idx=0;idx<guncel;idx++){")
+
     # 3) Ana Sayfa
     aralik("  const grupToplam=S.odemeler.filter(","  const fmt=v=>v>=1000?Math.round(v/1000)+'K':(Math.round(v)||'0');",
            "  const _ah=ayHesapla(bk,ayBilgiHazirla());\n  const total=_ah.toplamGelir;\n  const netTotal=_ah.net;\n")

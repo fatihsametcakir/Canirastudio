@@ -15092,11 +15092,11 @@ function egOdemeBekleyenler(){
   const aktifler=S.siniflar.filter(si=>(si.durum||'aktif')!=='pasif');
   aktifler.forEach(si=>{
     let guncel;try{guncel=sinifGuncelDonemIndex(si);}catch(e){return;}
-    for(let idx=Math.max(0,guncel-6);idx<guncel;idx++){
+    for(let idx=0;idx<guncel;idx++){
       let d;try{d=sinifDonemPayHesapla(si,idx,aktifler.length);}catch(e){continue;}
       if(!d)continue;
       const bitisStr=d.donemAralik.bitis.getFullYear()+'-'+String(d.donemAralik.bitis.getMonth()+1).padStart(2,'0')+'-'+String(d.donemAralik.bitis.getDate()).padStart(2,'0');
-      if(bitisStr>=bugun||bitisStr<EG_ODEME_BASLANGIC)continue;
+      if(bitisStr>=bugun)continue;
       const kisiler=[];
       if(d.egitmen&&!d.egitmen.basEgitmen&&d.asistanOdeme>0)kisiler.push({egId:d.egitmen.id,ad:d.egitmen.ad,tutar:d.asistanOdeme});
       if(d.egitmen2&&!d.egitmen2.basEgitmen&&d.asistan2Odeme>0)kisiler.push({egId:d.egitmen2.id,ad:d.egitmen2.ad,tutar:d.asistan2Odeme});
