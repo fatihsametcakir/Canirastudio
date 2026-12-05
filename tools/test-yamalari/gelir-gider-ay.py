@@ -311,6 +311,17 @@ r"""          const _sd=si?v.hesap.siniflar.find(x=>x.si.id===si.id):null;
         degistir(">−${%s.toLocaleString(LC())} ₺</span></div>`:''}"%_v, ">${%s>0?'−':''}${%s.toLocaleString(LC())} ₺</span></div>`:''}"%(_v,_v))
     degistir(".gider-ay-ad{flex:1;",
       ".gg-baslik-seridi{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 52px 9px 14px;margin:0 0 10px;border-radius:12px;background:linear-gradient(135deg,#d9ac5226,#d9ac520d);border:1px solid #d9ac5299;box-shadow:inset 0 0 0 1px #d9ac5218;}\n.gg-baslik-seridi .gg-bs-sol{font-size:13px;font-weight:800;letter-spacing:.02em;color:#f0cd7a;}\n.gg-baslik-seridi .gg-bs-sag{text-align:right;line-height:1.25;}\n.gg-baslik-seridi .gg-bs-sag b{display:block;font-size:13px;font-weight:800;color:#f0cd7a;}\n.gg-baslik-seridi .gg-bs-sag i{display:block;font-style:normal;font-size:10.5px;font-weight:600;color:#d9ac52bb;}\n:root[data-acik=\"1\"] .gg-baslik-seridi{background:linear-gradient(135deg,#9a6f1c26,#9a6f1c0d);border-color:#9a6f1c99;}\n:root[data-acik=\"1\"] .gg-baslik-seridi .gg-bs-sol,:root[data-acik=\"1\"] .gg-baslik-seridi .gg-bs-sag b{color:#6b4710;}\n:root[data-acik=\"1\"] .gg-baslik-seridi .gg-bs-sag i{color:#9a6f1ccc;}\n.gider-ay-ad{flex:1;")
+    # 4e) Özel ders gruplarına net (gelir − stüdyo kirası payı − eğitmen payı)
+    degistir("            const grpAcik=GELIR_ACIK.has(key+'_ozel_'+grp.id);",
+r"""            const grpAcik=GELIR_ACIK.has(key+'_ozel_'+grp.id);
+            const _oh=v.hesap;
+            const _kiraPay=_oh.ozelGelir>0?Math.round(_oh.ozelStudyoKira*grpToplam/_oh.ozelGelir):_oh.ozelStudyoKira;
+            const _komPay=grp.items.reduce((s,o)=>{const pk=ozelGelirKalemleri().find(x=>x.id===o.paketId);const k=pk?ozelKalemKomisyon(pk):null;return s+(k?k.pay:0);},0);
+            const _ozNet=grpToplam-_kiraPay-_komPay;""")
+    degistir("'<span>✦ '+grp.baslik+'</span>'+","'<span style=\"min-width:0;flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;\">✦ '+grp.baslik+'</span>'+")
+    degistir("'<span style=\"color:'+srRenk(grpToplam)+';font-weight:600;\">'+grpToplam.toLocaleString(LC())+' ₺</span>'+",
+             "'<span style=\"color:'+srRenk(grpToplam)+';font-weight:600;white-space:nowrap;\">'+grpToplam.toLocaleString(LC())+' ₺</span>'+'<span style=\"font-size:11px;font-weight:600;white-space:nowrap;color:'+srRenk(_ozNet)+';opacity:.9;\">· net '+_ozNet.toLocaleString(LC())+' ₺</span>'+")
+
     # 4c) Ay seçici şeridi daha belirgin (Gider Raporu + Sınıf Detayları)
     degistir(".gider-ay-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 16px;}",
              ".gider-ay-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 14px;padding:8px;border-radius:22px;background:linear-gradient(135deg,#d9ac5233,#d9ac5214);border:1.5px solid #d9ac52cc;box-shadow:0 4px 16px -6px #d9ac5299,inset 0 0 0 1px #d9ac5226;}\n:root[data-acik=\"1\"] .gider-ay-nav{background:linear-gradient(135deg,#9a6f1c2e,#9a6f1c12);border-color:#9a6f1cb8;box-shadow:0 4px 14px -6px #9a6f1c80;}")

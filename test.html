@@ -11612,12 +11612,16 @@ function renderGelir(){
           return satirlar.map(grp=>{
             const grpToplam=grp.items.reduce((s,o)=>s+(o.tutar||0),0);
             const grpAcik=GELIR_ACIK.has(key+'_ozel_'+grp.id);
+            const _oh=v.hesap;
+            const _kiraPay=_oh.ozelGelir>0?Math.round(_oh.ozelStudyoKira*grpToplam/_oh.ozelGelir):_oh.ozelStudyoKira;
+            const _komPay=grp.items.reduce((s,o)=>{const pk=ozelGelirKalemleri().find(x=>x.id===o.paketId);const k=pk?ozelKalemKomisyon(pk):null;return s+(k?k.pay:0);},0);
+            const _ozNet=grpToplam-_kiraPay-_komPay;
             const grpId=key+'_ozel_'+grp.id;
             return '<div class="gelir-detay-item" style="cursor:pointer;user-select:none;color:var(--purple);" data-sid="'+grpId+'" onclick="event.stopPropagation();toggleGelirSinif(this.dataset.sid)">'+
               '<div style="display:flex;justify-content:space-between;align-items:center;">'+
-                '<span>✦ '+grp.baslik+'</span>'+
+                '<span style="min-width:0;flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">✦ '+grp.baslik+'</span>'+
                 '<div style="display:flex;align-items:center;gap:6px;">'+
-                  '<span style="color:'+srRenk(grpToplam)+';font-weight:600;">'+grpToplam.toLocaleString(LC())+' ₺</span>'+
+                  '<span style="color:'+srRenk(grpToplam)+';font-weight:600;white-space:nowrap;">'+grpToplam.toLocaleString(LC())+' ₺</span>'+'<span style="font-size:11px;font-weight:600;white-space:nowrap;color:'+srRenk(_ozNet)+';opacity:.9;">· net '+_ozNet.toLocaleString(LC())+' ₺</span>'+
                   '<span class="chev-btn chev-kucuk" style="transform:rotate('+(grpAcik?90:0)+'deg);">›</span>'+
                 '</div>'+
               '</div>'+
