@@ -2106,6 +2106,11 @@ select#sube-sel,select#std-sube-sel{border-radius:99px!important;padding:11px 30
 .odeme-card .oc-aksiyon .btn{min-height:34px;border-radius:var(--radius-sm)!important}
 :root:root:root .odeme-card.oc-odendi .oc-aksiyon .btn.b-ok,:root:root:root .odeme-card.oc-dondu .oc-aksiyon .btn.b-ok,:root:root:root .odeme-card.oc-eski .oc-aksiyon .btn.b-ok{background:color-mix(in srgb,var(--b-ok) 14%,transparent)!important;border-color:color-mix(in srgb,var(--b-ok-k) 70%,transparent)!important;color:color-mix(in srgb,var(--b-ok-k) 100%,var(--text) 30%)!important}
 .odeme-card .oc-aksiyon .wa-btn{flex:0 0 auto}
+/* Bekleyen / diğer grup etiketleri */
+.oy-etiket{display:flex;align-items:center;gap:8px;margin:8px 2px 4px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text3)}
+.oy-etiket:first-child{margin-top:2px}
+.oy-etiket::after{content:'';flex:1;height:1px;background:var(--border2)}
+.oy-etiket b{color:var(--text)}
 </style>
 <script>
 /* iPhone çentik/Dynamic Island algılama: güvenli alan varsa html'ye ios-notch sınıfı eklenir */
@@ -11938,6 +11943,19 @@ function renderOdemeler(){try{setTimeout(odemeSatirSigdir,0);}catch(e){}
     html+=`<div class="empty"><div class="empty-icon">🔍</div><div class="empty-text">"${ODEME_ARAMA}" ile eşleşen öğrenci bulunamadı.</div></div>`;
   }
   el.innerHTML=html;
+  try{odemeGrupla();}catch(e){}
+}
+
+// Sınıf içinde ödemesi bekleyenler üstte, diğerleri altta (yalnız iki grup da varsa etiketlenir); grup içi sıra korunur
+function odemeGrupla(){
+  document.querySelectorAll('.odeme-sinif-body').forEach(function(b){
+    var k=[].slice.call(b.children).filter(function(e){return e.classList&&e.classList.contains('odeme-card')&&/(^|\s)oc-/.test(e.className);});
+    var bek=k.filter(function(e){return e.classList.contains('oc-bekliyor');}),dig=k.filter(function(e){return !e.classList.contains('oc-bekliyor');});
+    if(!bek.length||!dig.length)return;
+    function et(t,n){var d=document.createElement('div');d.className='oy-etiket';d.innerHTML=t+' <b>'+n+'</b>';return d;}
+    var tb=LANG==='en'?'Awaiting payment':LANG==='ru'?'Ожидают оплаты':'Ödeme bekleyen',td=LANG==='en'?'Paid & other':LANG==='ru'?'Оплатили и прочие':'Ödeyen / diğer';
+    [et(tb,bek.length)].concat(bek,[et(td,dig.length)],dig).forEach(function(e){b.appendChild(e);});
+  });
 }
 
 function renderGelir(){
