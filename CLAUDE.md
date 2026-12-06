@@ -114,12 +114,10 @@ Bu bölüm, Claude sohbeti ile Claude Code arasındaki ortak not defteridir. Bir
 
 ### Test'te, canlıya geçmedi (Fatih'in onayı bekleniyor)
 - Şubeler arası öğrenci taşıma (yalnızca test.html'de): 2+ şube varsa taşıma listesinde diğer şubelerin aktif sınıfları da çıkar. Taşınan ödemenin `subeId`'si hedef şubeye güncellenir (`digerSubeSinifleri`, `sinifBulTum`, `sinifSubeIdsi`)
-- Tek toast standardı (`09-toast-standardi.py`) ve yazı boyutu ayarı (`10-yazi-boyutu.py`, Hamburger → Tema; yalnızca sayfa/pencere/menü içeriğini ölçekler, üst-alt çubuğa dokunmaz): yalnızca test.html
-- Yoklama ekranı iyileştirmesi (`11-yoklama.py`) ve bağlantı durumu çubuğu (`12-baglanti-durumu.py`): yalnızca test.html
-- Form standardı (`13-formlar.py`: Ödeme Ekle, Yeni Öğrenci, Yeni Sınıf, özel ders formları) ve öğrenci portalı + eğitmen paneli sade kart tasarımı (`14-portal-egitmen.py`): yalnızca test.html. Portal girişi testte kapalı olduğundan portal görünümü ekran görüntüsüyle onaylandı. Dokunma alanı (`15-dokunma-alani.py`): `.btn-sm` en az 40px; 44px altı butonlara görünmez dokunma alanı (komşu butonla çakışmayacak şekilde kısılır; `dokunmaRapor()` kısıtlananları listeler)
 - Örnek (sahte) bildirimler: `tools/test-yamalari/07-ornek-bildirimler.py`, yalnızca test.html'de görünür, veritabanına yazılmaz; canlıya ASLA alınmaz
 
 ### Canlıya alındı (son)
+- Tek toast standardı, yazı boyutu ayarı (Hamburger → Tema), yoklama ekranı iyileştirmesi, bağlantı durumu çubuğu, form standardı (Ödeme Ekle/Yeni Öğrenci/Yeni Sınıf/özel ders), öğrenci portalı + eğitmen paneli sade kart tasarımı, dokunma alanı iyileştirmesi (`.btn-sm` 40px, görünmez 44px alan). Portal tasarımı gerçek öğrenci girişiyle henüz görülmedi; Sınıflar sekmesindeki olası pırpır telefonda doğrulanacak
 - Yeni sınıf formunda gün ve saat boş gelir; eğitmen, gün ve saat zorunlu (sınıf kaydında en az bir eğitmen şart)
 - Çan kullanım iyileştirmeleri: bekleyen iş özeti, Reddet için 5 sn geri al (süre dolunca ya da uygulama arka plana gidince işlenir; gerçek talepte telefonda doğrulanacak), boş ekran simgesi, bildirim ayrıntı pencereleri sade kart standardı
 - Çan / Bildirimler ekranı sade kart tasarımı (sekmeler, kartlar, onay butonları)
