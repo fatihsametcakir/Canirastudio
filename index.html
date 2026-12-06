@@ -821,6 +821,15 @@ textarea{border:1.5px solid #d9ac5280;box-shadow:inset 0 0 0 1px #d9ac5214;}
 .bol-metin b{font-size:13px;font-weight:600;color:var(--text);}
 .bol-metin small{font-size:10.5px;color:var(--text3);line-height:1.45;}
 .bol-etiket{display:inline-block;font-size:9.5px;font-weight:600;color:var(--text3);border:1px solid var(--border2);border-radius:20px;padding:0 6px;margin-left:5px;vertical-align:1px;white-space:nowrap;}
+.og-seg{display:flex;border:1.5px solid #d9ac52a6;border-radius:var(--radius-sm);overflow:hidden;background:var(--surface2);margin-bottom:10px;}
+.og-seg button{flex:1 1 0;min-width:0;border:none;border-right:1px solid var(--border2);background:transparent;color:var(--text2);font-family:inherit;font-size:clamp(11px,3.2vw,13px);font-weight:600;padding:10px 2px;cursor:pointer;white-space:nowrap;}
+.og-seg button:last-child{border-right:none;}
+.og-seg button .n{font-weight:500;opacity:.8;font-size:.92em;margin-left:2px;}
+.og-seg button.act{background:var(--green);color:var(--bg);font-weight:700;}
+.og-cins{display:flex;gap:6px;margin-bottom:10px;}
+.og-cins button{flex:1 1 0;min-width:0;border:1px solid var(--border2);background:var(--surface2);color:var(--text2);border-radius:99px;padding:8px 4px;font-family:inherit;font-size:clamp(11px,3.2vw,13px);font-weight:600;cursor:pointer;}
+.og-cins button.act{background:var(--green);color:var(--bg);border-color:var(--green);font-weight:700;}
+:root[data-acik="1"] .og-seg{border-color:#9a6f1ca0;}
 /* Arayüz düzenlemeleri (Aralık 2026) */
 .btn-accent{box-shadow:0 4px 14px -4px #8c1c2480;}
 .sheet .btn-accent,.confirm-sheet .btn-accent,.form-actions .btn-accent{box-shadow:inset 0 0 0 1px #d9ac5240,0 4px 14px -4px #8c1c2480;}
@@ -2461,17 +2470,23 @@ try{
     <button class="btn btn-accent btn-sm ust-ekle-btn" onclick="openOgrenciModal()" data-i18n="btn_yeni_ogrenci">＋ Yeni Öğrenci</button>
     </div>
     <div class="og-filtre-kutu">
-    <div style="display:flex;gap:8px;margin-bottom:10px;">
-      <select id="og-sel-aktif" class="tema-sel og-durum-sel" aria-label="Aktif" onchange="setOgDurumSel('aktif',this.value)" style="flex:1 1 0;min-width:0;"></select>
-      <select id="og-sel-pasif" class="tema-sel og-durum-sel" aria-label="Pasif" onchange="setOgDurumSel('pasif',this.value)" style="flex:1 1 0;min-width:0;"></select>
-      <select id="og-sel-hepsi" class="tema-sel og-durum-sel" aria-label="Tümü" onchange="setOgDurumSel('hepsi',this.value)" style="flex:1 1 0;min-width:0;"></select>
-      <button id="og-btn-dondu" class="og-dondu-btn" onclick="setOgrenciFilter(OG_FILTER==='dondu'?'aktif':'dondu')" title="Dondurulmuş öğrenciler" aria-label="Dondurulmuş öğrenciler"></button>
+    <div class="og-seg" id="og-seg-durum" role="group" aria-label="Durum">
+      <button type="button" data-k="aktif" onclick="setOgDurum('aktif')"></button>
+      <button type="button" data-k="pasif" onclick="setOgDurum('pasif')"></button>
+      <button type="button" data-k="dondu" onclick="setOgDurum('dondu')"></button>
+      <button type="button" data-k="hepsi" onclick="setOgDurum('hepsi')"></button>
+    </div>
+    <div class="og-cins" id="og-cins-row" role="group" aria-label="Cinsiyet">
+      <button type="button" data-c="hepsi" onclick="setOgCinsiyet('hepsi')"></button>
+      <button type="button" data-c="k" onclick="setOgCinsiyet('k')"></button>
+      <button type="button" data-c="e" onclick="setOgCinsiyet('e')"></button>
     </div>
     <div style="display:flex;gap:8px;margin-bottom:10px;">
       <select id="og-egitmen-sel" class="tema-sel" aria-label="Eğitmen" onchange="setOgEgitmen(this.value)" style="flex:1.2 1 0;min-width:0;"></select>
       <select id="og-sinif-sel" class="tema-sel" aria-label="Sınıf" onchange="setOgSinif(this.value)" style="flex:.95 1 0;min-width:0;"></select>
       <button id="btn-tumunu" class="btn btn-sm btn-ghost" style="flex:1.15 1 0;min-width:0;white-space:nowrap;padding-left:3px;padding-right:3px;font-size:clamp(10px,2.9vw,12px);letter-spacing:-.02em;" onclick="setOgGruplu(!OG_GRUPLU)"><span id="lbl-tumunugoster">Tümünü Göster</span></button>
     </div>
+    <div id="og-ozet" style="display:none;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;font-size:12px;color:var(--text2);"><span id="og-ozet-metin" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span><button type="button" class="btn btn-ghost btn-sm" style="flex-shrink:0;padding:3px 10px;font-size:11.5px;border-radius:99px;" onclick="ogFiltreTemizle()" id="og-ozet-temizle"></button></div>
     <div id="og-siralama-row" style="display:none;gap:5px;margin-bottom:10px;flex-wrap:nowrap;">
       <button class="btn btn-sm" id="sir-ad" onclick="setOgSiralama('ad')" style="font-size:11px;flex:1 1 0;min-width:0;padding:6px 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--greenbg);color:var(--green);border:1px solid #34d39966;box-shadow:0 3px 10px -3px #34d39970;">A-Z</button>
       <button class="btn btn-sm btn-ghost" id="sir-son" onclick="setOgSiralama('son')" style="font-size:11px;flex:1 1 0;min-width:0;padding:6px 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><span id="lbl-sonEklenen">Son Eklenen</span></button>
@@ -3835,7 +3850,7 @@ const TRANSLATIONS={
     lbl_bu_ay_gelir:'Bu ay gelir', lbl_net:'Net', lbl_paket_yenileme:'Paket yenileme',
     drawer_ozel:'✦ Özel Dersler', drawer_videolar:'🎬 Ders Videoları', drawer_yoklama:'✓ Yoklama', nav_ozel:'Özel Dersler',
     filter_aktif:'Aktif', filter_pasif:'Pasif', filter_hepsi:'Hepsi',
-    siniftagore:'Sınıfa Göre', tumunugoster:'Tümünü Göster',
+    siniftagore:'Sınıfa Göre', tumunugoster:'Tümünü Göster', donuk_kisa:'Donuk', duzliste:'Düz Liste', temizle_btn:'Temizle', og_adet_sfx:'öğrenci',
     sonEklenen:'Son Eklenen', ilkEklenen:'İlk Eklenen', sonPasif:'Son Pasif',
     ph_og_arama:'İsim / telefon ara', ph_si_arama:'Sınıf ara...',
     btn_duzenle:'✎ Düzenle', btn_sil:'Sil', btn_kaydet:'Kaydet', btn_iptal:'İptal',
@@ -4024,7 +4039,7 @@ const TRANSLATIONS={
     lbl_bu_ay_gelir:'Income this month', lbl_net:'Net', lbl_paket_yenileme:'Package renewals',
     drawer_ozel:'✦ Private Lessons', drawer_videolar:'🎬 Lesson Videos', drawer_yoklama:'✓ Attendance', nav_ozel:'Private Lessons',
     filter_aktif:'Active', filter_pasif:'Inactive', filter_hepsi:'All',
-    siniftagore:'By Class', tumunugoster:'Show All',
+    siniftagore:'By Class', tumunugoster:'Show All', donuk_kisa:'Frozen', duzliste:'Flat List', temizle_btn:'Clear', og_adet_sfx:'students',
     sonEklenen:'Recently Added', ilkEklenen:'First Added', sonPasif:'Last Inactive',
     ph_og_arama:'Name / phone', ph_si_arama:'Search class...',
     btn_duzenle:'✎ Edit', btn_sil:'Delete', btn_kaydet:'Save', btn_iptal:'Cancel',
@@ -4213,7 +4228,7 @@ const TRANSLATIONS={
     lbl_bu_ay_gelir:'Доход за месяц', lbl_net:'Чистыми', lbl_paket_yenileme:'Обновление пакетов',
     drawer_ozel:'✦ Частные уроки', drawer_videolar:'🎬 Видео уроков', drawer_yoklama:'✓ Посещаемость', nav_ozel:'Частные уроки',
     filter_aktif:'Активные', filter_pasif:'Неактивные', filter_hepsi:'Все',
-    siniftagore:'По группам', tumunugoster:'Показать всех',
+    siniftagore:'По группам', tumunugoster:'Показать всех', donuk_kisa:'Заморож.', duzliste:'Списком', temizle_btn:'Сбросить', og_adet_sfx:'уч.',
     sonEklenen:'Недавно добавленные', ilkEklenen:'Первые добавленные', sonPasif:'Посл. пассивные',
     ph_og_arama:'Имя / телефон', ph_si_arama:'Поиск группы...',
     btn_duzenle:'✎ Изменить', btn_sil:'Удалить', btn_kaydet:'Сохранить', btn_iptal:'Отмена',
@@ -6007,6 +6022,20 @@ function toggleOgGrup(ad){
 }
 function setOgrenciFilter(f){OG_FILTER=f;OG_CINSIYET='hepsi';renderOgrenciler();}
 function setOgDurumSel(d,c){OG_FILTER=d;OG_CINSIYET=c;renderOgrenciler();}
+function setOgDurum(d){OG_FILTER=d;renderOgrenciler();}
+function setOgCinsiyet(c){OG_CINSIYET=c;renderOgrenciler();}
+function ogFiltreTemizle(){OG_FILTER='aktif';OG_CINSIYET='hepsi';OG_EGITMEN='hepsi';OG_SINIF='hepsi';renderOgrenciler();}
+function ogOzetYaz(adet){
+  const kutu=document.getElementById('og-ozet'),mt=document.getElementById('og-ozet-metin');if(!kutu||!mt)return;
+  const varsayilan=OG_FILTER==='aktif'&&OG_CINSIYET==='hepsi'&&OG_EGITMEN==='hepsi'&&OG_SINIF==='hepsi';
+  if(varsayilan){kutu.style.display='none';return;}
+  const p=[{aktif:t('filter_aktif'),pasif:t('filter_pasif'),dondu:t('donuk_kisa'),hepsi:t('tumu')||'Tümü'}[OG_FILTER]];
+  if(OG_CINSIYET!=='hepsi')p.push(OG_CINSIYET==='k'?t('ot_kadin'):t('ot_erkek'));
+  if(OG_EGITMEN!=='hepsi'){const e=S.egitmenler.find(x=>x.id===OG_EGITMEN);if(e)p.push(e.ad);}
+  if(OG_SINIF!=='hepsi')p.push(OG_SINIF);
+  mt.innerHTML=p.join(' · ')+' → <b style="color:var(--green);">'+adet+' '+t('og_adet_sfx')+'</b>';
+  kutu.style.display='flex';
+}
 // Ders satırı (örn. '4 ders (0 paket + 4 manuel = toplam 4) · Bitiş: 23 Ara') sığmazsa puntosu küçülür; alt satıra geçmez
 function odemeSatirSigdir(){
   // Eşzamanlı çalışır: içerik yeniden çizildiğinde ilk boyamadan ÖNCE sığdırılır (büyüyüp küçülme titremesi olmasın)
@@ -11071,17 +11100,13 @@ function renderOgrenciler(){
   ogFiltreKutulari();
   // Filtre düğmelerindeki adetler (asistanlar listede görünmediği için sayılmaz)
   {const sayilan=S.ogrenciler.filter(o=>!o.asistan);
-   const adet={aktif:sayilan.filter(o=>(o.durum||'aktif')==='aktif').length,pasif:sayilan.filter(o=>o.durum==='pasif').length,hepsi:sayilan.length};
-   const durumOk=(o,k)=>k==='hepsi'||(k==='aktif'?(o.durum||'aktif')==='aktif':o.durum==='pasif');
-   const adLbl={aktif:t('filter_aktif'),pasif:t('filter_pasif'),hepsi:t('tumu')||'Tümü'};
-   {const db_=document.getElementById('og-btn-dondu');if(db_){db_.textContent='';const sp=document.createElement('span');sp.textContent='🥶';const n2=document.createElement('span');n2.textContent=sayilan.filter(ogDonukMu).length;n2.style.fontSize='11px';db_.append(sp,n2);db_.classList.toggle('act',OG_FILTER==='dondu');}}
-   ['aktif','pasif','hepsi'].forEach(k=>{const sel=document.getElementById('og-sel-'+k);if(!sel)return;
-     const g=sayilan.filter(o=>durumOk(o,k));
-     const n={hepsi:g.length,k:g.filter(o=>o.cinsiyet==='k').length,e:g.filter(o=>o.cinsiyet==='e').length};
-     const tx={hepsi:adLbl[k]+' ('+n.hepsi+')',k:adLbl[k]+' · '+t('ot_kadin')+' ('+n.k+')',e:adLbl[k]+' · '+t('ot_erkek')+' ('+n.e+')'};
-     sel.innerHTML=['hepsi','k','e'].map(v=>'<option value="'+v+'">'+tx[v]+'</option>').join('');
-     sel.value=(OG_FILTER===k)?OG_CINSIYET:'hepsi';
-     sel.classList.toggle('og-durum-act',OG_FILTER===k);});}
+   const adet={aktif:sayilan.filter(o=>(o.durum||'aktif')==='aktif').length,pasif:sayilan.filter(o=>o.durum==='pasif').length,dondu:sayilan.filter(ogDonukMu).length,hepsi:sayilan.length};
+   const ad={aktif:t('filter_aktif'),pasif:t('filter_pasif'),dondu:t('donuk_kisa'),hepsi:t('tumu')||'Tümü'};
+   document.querySelectorAll('#og-seg-durum button').forEach(b=>{const k=b.dataset.k;b.innerHTML=ad[k]+' <span class="n">'+adet[k]+'</span>';b.classList.toggle('act',OG_FILTER===k);b.setAttribute('aria-pressed',OG_FILTER===k?'true':'false');});
+   const cad={hepsi:t('filter_hepsi'),k:t('ot_kadin'),e:t('ot_erkek')};
+   document.querySelectorAll('#og-cins-row button').forEach(b=>{const c=b.dataset.c;b.textContent=cad[c];b.classList.toggle('act',OG_CINSIYET===c);b.setAttribute('aria-pressed',OG_CINSIYET===c?'true':'false');});
+   const gl=document.getElementById('lbl-tumunugoster');if(gl)gl.textContent=OG_GRUPLU?t('siniftagore'):t('duzliste');
+   const tl=document.getElementById('og-ozet-temizle');if(tl)tl.textContent=t('temizle_btn');}
   const aramaEl=document.getElementById('og-arama');
   const arama=(aramaEl?aramaEl.value:'').toLowerCase().trim();
   let liste=S.ogrenciler;
@@ -11094,6 +11119,7 @@ function renderOgrenciler(){
   if(OG_EGITMEN!=='hepsi'||OG_SINIF!=='hepsi'){ // eğitmen / sınıf seçimi: yalnız o sınıflardaki (eğitmen seçiliyse özel dersi de olan) öğrenciler
     liste=liste.filter(o=>S.siniflar.some(si=>ogSinifUygun(si)&&(si.kayitlar||[]).some(k=>k.ogrenciId===o.id))||(OG_SINIF==='hepsi'&&OG_EGITMEN!=='hepsi'&&S.ozelPaketler.some(p=>p.ogrenciId===o.id&&(p.egitmenIds||[]).includes(OG_EGITMEN))));
   }
+  ogOzetYaz(liste.length);
   if(!liste.length){el.innerHTML='<div class="empty"><div class="empty-icon">♟</div><div class="empty-text">'+(arama?t('no_result'):OG_FILTER==='pasif'?t('empty_ogrenci_pasif'):OG_FILTER==='dondu'?'Dondurulmuş öğrenci yok':t('empty_ogrenci'))+'</div>'+((!arama&&OG_FILTER!=='pasif'&&!S.ogrenciler.length)?bosCta('İlk öğrenciyi ekle','openOgrenciModal()'):'')+'</div>';return;}
   function siniflari(id){return S.siniflar.filter(s=>ogSinifUygun(s)&&(s.kayitlar||[]).some(k=>k.ogrenciId===id)).map(s=>s.ad);}
   const gruplar={};const sinifsizlar=[];const sadeceOzel=[];const asistanlar=[];
