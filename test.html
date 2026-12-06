@@ -10304,7 +10304,7 @@ function ogbSigdir(ov){
 // ── VERİ KONTROLÜ: şüpheli/tekrarlı kayıtları listeler (hiçbir şeyi değiştirmez) ──
 function veriKontrolHesapla(){
   const ogAd=id=>{const o=S.ogrenciler.find(x=>x.id===id);return o?((o.ad||'')+' '+(o.soyad||'')).trim():'(silinmiş öğrenci)';};
-  const r={manuelHak:[],ozelDusmeyen:[],ozelDusumEksik:[],tekrarKayit:[],tekrarDonem:[],hakSifir:[],cakisma:[],kayitsizOdeme:[],odemesizKayit:[],ilkOdemeGun:[],tasinmisDonuk:[],ayniAd:[],yetim:[],egTutar:[]};
+  const r={manuelHak:[],ozelDusmeyen:[],ozelDusumEksik:[],tekrarKayit:[],tekrarDonem:[],hakSifir:[],cakisma:[],zincirFark:[],kayitsizOdeme:[],odemesizKayit:[],ilkOdemeGun:[],tasinmisDonuk:[],ayniAd:[],yetim:[],egTutar:[]};
   const simdiMs=Date.now();
   // Grup dersi manuel (+) haklar: her kayıt için manuel hakkın durumu
   S.siniflar.forEach(si=>{
@@ -10366,6 +10366,29 @@ function veriKontrolHesapla(){
       if(k.tip==='paket'&&!S.odemeler.some(x=>x.ogrenciId===k.ogrenciId&&x.sinifId===si.id)&&!_tasinmisMi(k.ogrenciId,si.id))r.odemesizKayit.push({ad:ogAd(k.ogrenciId),sinif:si.ad,not:'paket kaydı var, hiç ödeme yok'});
     });
   });
+  // Eski kural (3 Aralık 2026 öncesi girilip düzenlenmemiş ödemeler, zincirDevam bayrağı yok) ile geç ödemede paket önceki paketin bitişinden
+  // başlayan YENİ kuralın hak sonucu farklıysa gösterir. Yalnızca gösterir; hiçbir kayda dokunmaz.
+  const _zincirMap={};
+  {const _orijOd=S.odemeler;
+  S.siniflar.forEach(si=>{
+    if((si.durum||'aktif')==='pasif')return;
+    (si.kayitlar||[]).filter((k,i,a)=>a.findIndex(x=>x.ogrenciId===k.ogrenciId)===i).forEach(k=>{
+      if(k.tip!=='paket')return;
+      const o=S.ogrenciler.find(x=>x.id===k.ogrenciId);if(!o||(o.durum||'aktif')!=='aktif'||ogAsistanMi(o))return;
+      const eski=_orijOd.filter(x=>x.ogrenciId===k.ogrenciId&&x.sinifId===si.id&&x.tarih&&!x.zincirDevam&&!(x.odTip==='tekders'&&!x.hediye));
+      if(!eski.length||_orijOd.filter(x=>x.ogrenciId===k.ogrenciId&&x.sinifId===si.id&&x.tarih).length<2)return;
+      let a=null,b=null;
+      try{a=hesaplaKayit(k.ogrenciId,si.id);
+        S.odemeler=_orijOd.map(x=>(x.ogrenciId===k.ogrenciId&&x.sinifId===si.id&&!x.zincirDevam)?{...x,zincirDevam:true}:x);
+        b=hesaplaKayit(k.ogrenciId,si.id);}catch(_){}finally{S.odemeler=_orijOd;}
+      if(!a||!b)return;
+      const gA=(a.hak>0?a.hak:-(a.borc||0)),gB=(b.hak>0?b.hak:-(b.borc||0)); // hak yoksa gecikme (−N) olarak kıyasla
+      if(gA===gB)return;
+      const fark=gB-gA,goster=v=>v>=0?String(v):'−'+Math.abs(v);
+      _zincirMap[k.ogrenciId+'|'+si.id]={gA,gB};
+      r.zincirFark.push({ad:ogAd(k.ogrenciId),sinif:si.ad,not:'şu an '+goster(gA)+' ders görünüyor, yeni kurala göre '+goster(gB)+' olmalı → hak '+(fark>0?'EKSİK görünüyor (+'+fark+')':'FAZLA görünüyor ('+fark+')')+' · eski kuralla hesaplanan ödeme: '+eski.length+(k.donduruldu?' · dondurulmuş':'')});
+    });
+  });}
   // İlk (en eski) paket ödemesinin haftanın günü sınıf gününden farklı olanlar
   S.siniflar.forEach(si=>{
     if((si.durum||'aktif')==='pasif')return;
@@ -10386,6 +10409,8 @@ function veriKontrolHesapla(){
       // Ödeme ders gününden sonraysa o haftaki ders sayılmaz; öğrenci o derse ödemeden girdiyse ders hakkı fazla görünür.
       if(_odG<_snG)_ek=' · ✓ Ödeme ders gününden önce: ilk ders yaklaşan ders günü sayılır, hak doğru görünür.';
       else _ek=_devam?' · ℹ Ödeme ders gününden SONRA: o haftanın ders günü geçmiş olduğu için o ders sayılmaz; öğrenci o derse ödemeden girdiyse ders hakkı fazla olabilir.':' · Ödeme ders gününden sonra; paketi bitmiş, etkisi kalmamış.';
+      const _zf=_zincirMap[k.ogrenciId+'|'+si.id];
+      _ek+=_zf?' · ⚠ Sonraki ödemelerde de fark var (bkz. aşağıdaki "Eski kuralla hesaplanan ödeme" maddesi).':' · Sonraki ödemelerde fark yok.';
       r.ilkOdemeGun.push({ad:((o.ad||'')+' '+(o.soyad||'')).trim(),sinif:si.ad,not:'ilk ödeme '+formatDateTamYil(ods[0].tarih)+' '+gunAd(d)+' · sınıf günü '+(si.gun||'?')+_ek});
     });
   });
@@ -10628,6 +10653,7 @@ function veriKontrolAc(){
     ['tekrarDonem','Aynı dönem birden fazla ödemede','Aynı dönem iki ödemede yazılı (hesapta tekrar ders yazılmıyor; kaydı Ödemeler\'den düzeltebilirsin).','var(--amber)'],
     ['hakSifir','Ödemesi var ama hakkı 0 görünen paket','Ödeme kaydı var ama tarih ya da dönem eksik olduğu için ders sayılmıyor. Paketi normal biten öğrenciler burada gösterilmez.','var(--accent)'],
     ['cakisma','Ödeme, önceki paketin son ders gününe denk geliyor','Yeni paketin ilk dersi öncekinin son dersiyle aynı güne düşüyor, o gün iki kez sayılıyor (1 ders eksik görünür). Henüz düzeltilmedi; pasif öğrenciler ve kapalı sınıflar da dahil, düzeltmeden etkilenecek tüm kayıtları gösterir.','var(--amber)'],
+    ['zincirFark','Eski kuralla hesaplanan ödeme: hak yeni kuraldan farklı','3 Aralık 2026 öncesi girilip sonradan düzenlenmemiş ödemeler eski kuralla hesaplanır (geç ödemede paket önceki paketin bitişinden başlamaz, ders günü çakışırsa o gün bir kez sayılır). Yeni kurala göre hesaplansaydı ders hakkı farklı çıkan öğrenciler burada. Karar sende: fark kadar manuel hak ekleyip çıkarabilir ya da ödeme tarihini düzenleyebilirsin. Henüz hiçbir kayıt değiştirilmedi.','var(--amber)'],
     ['ilkOdemeGun','İlk ödemesi sınıf gününden farklı güne girilmiş','İlk paket ödemesinin haftanın günü sınıfın ders gününden farklı. Öğrenci ilk derse ödemeden önce girdiyse o ders pakete sayılmamış olabilir (bilgi amaçlı, kayıtlara dokunulmaz).','var(--amber)'],
     ['tasinmisDonuk','Dondurulmuş görünen ama dondurma işlemeyen kayıt','Kayıt "donduruldu" işaretli ama bu sınıfta dondurma olayı yok (dondurulmuşken başka sınıfa taşınmış). Dondurma işlemediği için dersler sayılmaya devam ediyor olabilir. Bilgi amaçlı, kayıtlara dokunulmaz.','var(--cyan)'],
     ['egTutar','Eğitmen ödemesi: ödendikten sonra tutarı değişen dönem','Tik atıldığı andaki tutar ile şimdiki hesap farklı (iade, geç gelen ödeme, öğrenci taşıması ya da aktif sınıf sayısı değişimi). Fark bir sonraki dönem ödemesinde düşülür ya da eklenir; Gider Raporu\'ndaki dönem satırından "Not edildi" ile kapatılır.','var(--amber)'],
