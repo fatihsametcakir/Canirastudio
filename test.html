@@ -2494,11 +2494,11 @@ try{
       <button type="button" data-c="hepsi" onclick="setOgCinsiyet('hepsi')"></button>
       <button type="button" data-c="k" onclick="setOgCinsiyet('k')"></button>
       <button type="button" data-c="e" onclick="setOgCinsiyet('e')"></button>
+      <button id="btn-tumunu" class="btn btn-sm btn-ghost" style="flex:1.25 1 0;min-width:0;white-space:nowrap;padding:8px 4px;font-size:clamp(11px,3.2vw,13px);font-weight:600;border-radius:99px;" onclick="setOgGruplu(!OG_GRUPLU)"><span id="lbl-tumunugoster">Sınıfa Göre</span></button>
     </div>
     <div style="display:flex;gap:8px;margin-bottom:10px;">
-      <select id="og-egitmen-sel" class="tema-sel" aria-label="Eğitmen" onchange="setOgEgitmen(this.value)" style="flex:1.2 1 0;min-width:0;"></select>
-      <select id="og-sinif-sel" class="tema-sel" aria-label="Sınıf" onchange="setOgSinif(this.value)" style="flex:.95 1 0;min-width:0;"></select>
-      <button id="btn-tumunu" class="btn btn-sm btn-ghost" style="flex:1.15 1 0;min-width:0;white-space:nowrap;padding-left:3px;padding-right:3px;font-size:clamp(10px,2.9vw,12px);letter-spacing:-.02em;" onclick="setOgGruplu(!OG_GRUPLU)"><span id="lbl-tumunugoster">Tümünü Göster</span></button>
+      <select id="og-egitmen-sel" class="tema-sel" aria-label="Eğitmen" onchange="setOgEgitmen(this.value)" style="flex:1 1 0;min-width:0;"></select>
+      <select id="og-sinif-sel" class="tema-sel" aria-label="Sınıf" onchange="setOgSinif(this.value)" style="flex:1 1 0;min-width:0;"></select>
     </div>
     <div id="og-ozet" style="display:none;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;font-size:12px;color:var(--text2);"><span id="og-ozet-metin" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span><button type="button" class="btn btn-ghost btn-sm" style="flex-shrink:0;padding:3px 10px;font-size:11.5px;border-radius:99px;" onclick="ogFiltreTemizle()" id="og-ozet-temizle"></button></div>
     <div id="og-siralama-row" style="display:none;gap:5px;margin-bottom:10px;flex-wrap:nowrap;">
@@ -11144,7 +11144,7 @@ function renderOgrenciler(){
    const ad={aktif:t('filter_aktif'),pasif:t('filter_pasif'),dondu:t('donuk_kisa'),hepsi:t('tumu')||'Tümü'};
    document.querySelectorAll('#og-seg-durum button').forEach(b=>{const k=b.dataset.k;b.innerHTML=ad[k]+' <span class="n">'+adet[k]+'</span>';b.classList.toggle('act',OG_FILTER===k);b.setAttribute('aria-pressed',OG_FILTER===k?'true':'false');});
    const cad={hepsi:t('filter_hepsi'),k:t('ot_kadin'),e:t('ot_erkek')};
-   document.querySelectorAll('#og-cins-row button').forEach(b=>{const c=b.dataset.c;b.textContent=cad[c];b.classList.toggle('act',OG_CINSIYET===c);b.setAttribute('aria-pressed',OG_CINSIYET===c?'true':'false');});
+   document.querySelectorAll('#og-cins-row button[data-c]').forEach(b=>{const c=b.dataset.c;b.textContent=cad[c];b.classList.toggle('act',OG_CINSIYET===c);b.setAttribute('aria-pressed',OG_CINSIYET===c?'true':'false');});
    const gl=document.getElementById('lbl-tumunugoster');if(gl)gl.textContent=OG_GRUPLU?t('siniftagore'):t('duzliste');
    const tl=document.getElementById('og-ozet-temizle');if(tl)tl.textContent=t('temizle_btn');}
   const aramaEl=document.getElementById('og-arama');
