@@ -1,3 +1,4 @@
+CSS = r'''
 /* Öğrenci portalı + eğitmen paneli: sade kart standardı (taslak) */
 #portal-screen,#egitmen-screen{--sade-g:var(--text)}
 #portal-screen .portal-body{padding:12px 16px 40px}
@@ -13,3 +14,7 @@
 #egitmen-screen .eg-chip.active{background:color-mix(in srgb,var(--green) 18%,var(--surface2));color:var(--text);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--green) 40%,transparent);border-color:transparent}
 #egitmen-screen .eg-ogsatir{margin-bottom:var(--bosluk,4px);min-height:52px}
 #egitmen-screen .odeme-sinif-baslik{min-height:56px}
+'''
+def uygula(s):
+    assert s.count('</style>\n<script>')==1
+    return s.replace('</style>\n<script>',CSS+'</style>\n<script>')

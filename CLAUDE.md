@@ -116,6 +116,7 @@ Bu bölüm, Claude sohbeti ile Claude Code arasındaki ortak not defteridir. Bir
 - Şubeler arası öğrenci taşıma (yalnızca test.html'de): 2+ şube varsa taşıma listesinde diğer şubelerin aktif sınıfları da çıkar. Taşınan ödemenin `subeId`'si hedef şubeye güncellenir (`digerSubeSinifleri`, `sinifBulTum`, `sinifSubeIdsi`)
 - Tek toast standardı (`09-toast-standardi.py`) ve yazı boyutu ayarı (`10-yazi-boyutu.py`, Hamburger → Tema; yalnızca sayfa/pencere/menü içeriğini ölçekler, üst-alt çubuğa dokunmaz): yalnızca test.html
 - Yoklama ekranı iyileştirmesi (`11-yoklama.py`) ve bağlantı durumu çubuğu (`12-baglanti-durumu.py`): yalnızca test.html
+- Form standardı (`13-formlar.py`: Ödeme Ekle, Yeni Öğrenci, Yeni Sınıf, özel ders formları) ve öğrenci portalı + eğitmen paneli sade kart tasarımı (`14-portal-egitmen.py`): yalnızca test.html. Portal girişi testte kapalı olduğundan portal görünümü ekran görüntüsüyle onaylandı. Dokunma alanı büyütme henüz yapılmadı (öneri: görünmez dokunma alanı genişletme)
 - Örnek (sahte) bildirimler: `tools/test-yamalari/07-ornek-bildirimler.py`, yalnızca test.html'de görünür, veritabanına yazılmaz; canlıya ASLA alınmaz
 
 ### Canlıya alındı (son)
