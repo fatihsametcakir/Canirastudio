@@ -11,7 +11,7 @@ PROJE = os.environ.get('PROJECT_ID', 'canirinastudio')
 TABAN = os.environ.get('FIRESTORE_TABAN', f'https://firestore.googleapis.com/v1/projects/{PROJE}/databases/(default)/documents')
 KOLEKSIYONLAR = ['ogrenciler', 'siniflar', 'odemeler', 'ozelOgrenciler', 'ozelPaketler', 'ozelSeanslar', 'egitmenler',
                  'tatiller', 'videoSiniflar', 'yoklamalar', 'gider_ayarlari', 'ayarlar', 'ogrenciGecmisi',
-                 'sinifGecmisi', 'onay_talepleri', 'ogrenci_notlar']
+                 'sinifGecmisi', 'onay_talepleri', 'ogrenci_notlar', 'hata_log']
 # Zorunlu koleksiyonlar: bunlardan biri boşsa yedek geçersiz sayılır
 ZORUNLU = ['ogrenciler', 'siniflar', 'odemeler']
 DUSUS_ORAN = 0.8   # yeni sayı, öncekinin %80'inin altına inerse uyarı
@@ -22,7 +22,7 @@ UYARI_YOLU = os.environ.get('YEDEK_UYARI', '')
 def dusus_uyarilari(onceki, yeni):
     u = []
     for kol, n in yeni.items():
-        if kol not in onceki: continue
+        if kol not in onceki or kol == 'hata_log': continue  # hata günlüğü sahibi tarafından temizlenebilir
         o = onceki[kol]
         if o >= DUSUS_ASGARI and n < o * DUSUS_ORAN:
             u.append(f"{kol}: {o} → {n} kayıt (düşüş %{round((1 - n / o) * 100)})")

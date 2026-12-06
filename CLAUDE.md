@@ -114,6 +114,10 @@ Bu bölüm, Claude sohbeti ile Claude Code arasındaki ortak not defteridir. Bir
 ### Test'te, canlıya geçmedi (Fatih'in onayı bekleniyor)
 - Şubeler arası öğrenci taşıma (yalnızca test.html'de): 2+ şube varsa taşıma listesinde diğer şubelerin aktif sınıfları da çıkar. Taşınan ödemenin `subeId`'si hedef şubeye güncellenir (`digerSubeSinifleri`, `sinifBulTum`, `sinifSubeIdsi`)
 
+### Canlıya alındı (son)
+- Hamburger menü yeniden tasarımı, ortak Hata Günlüğü (`hata_log`, yedeğe dahil, günlük olduğu için kayıt düşüşü uyarısından muaf), Ödemeler sınıf kartları
+- Ekran sadeleştirme: Ana Sayfa, Gelir/Gider, Aylık Gelir, Gider Raporu, Sınıf Detayları, Gelir Trendi (yıl gezintisi, sabit kaydırma çubuğu, ortak dönem seçici), Tutma Oranı; Ödeme Ekle/Yeni Öğrenci formlarında "Diğer ayarlar"
+
 ### Ertelenenler
 - Veritabanı düzeyinde kullanıcı bazlı gerçek yetki (Firestore rules). Şu an menü gizleme yalnızca arayüzde
 - Uygulama içi tarih/saat seçici (S26 Ultra'da native seçici geri tuşuyla kapanmıyor)
