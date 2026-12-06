@@ -2236,12 +2236,12 @@ select#sube-sel,select#std-sube-sel{border-radius:99px!important;padding:11px 30
 :root:root #pg-gelir-trend [style*="min-width:90px"]{background:color-mix(in srgb,var(--sade-g) 9%,var(--surface))!important;border:1px solid color-mix(in srgb,var(--sade-g) 26%,var(--border2))!important;border-left:4px solid var(--sade-g)!important;border-radius:var(--kart-r)!important;box-shadow:none!important;padding:10px 14px!important}
 :root:root #pg-gelir-trend .gelir-chart-wrap{background:#2b2b36!important;border:1px solid #ffffff2e!important;border-radius:var(--radius-sm)!important;box-shadow:none!important;padding:10px 8px!important}
 :root:root[data-acik="1"] #pg-gelir-trend .gelir-chart-wrap{background:#d4d4db!important;border:1px solid #3d3a4f40!important}
-#pg-gelir-trend .gelir-chart-wrap{overflow-x:scroll!important;padding-bottom:6px!important;scrollbar-width:auto;scrollbar-color:#8d8d99 #ffffff1a}
-#pg-gelir-trend .gelir-chart-wrap::-webkit-scrollbar{height:10px;-webkit-appearance:none}
-#pg-gelir-trend .gelir-chart-wrap::-webkit-scrollbar-track{background:#ffffff1a;border-radius:6px}
-#pg-gelir-trend .gelir-chart-wrap::-webkit-scrollbar-thumb{background:#8d8d99;border-radius:6px;border:2px solid transparent;background-clip:padding-box}
-:root[data-acik="1"] #pg-gelir-trend .gelir-chart-wrap::-webkit-scrollbar-track{background:#3d3a4f26}
-:root[data-acik="1"] #pg-gelir-trend .gelir-chart-wrap::-webkit-scrollbar-thumb{background:#6a6a75;background-clip:padding-box}
+#pg-gelir-trend .gelir-chart-wrap{scrollbar-width:none}
+#pg-gelir-trend .gelir-chart-wrap::-webkit-scrollbar{display:none}
+.gt-sb{position:relative;height:12px;margin:6px 2px 0;border-radius:6px;background:#ffffff26;touch-action:none}
+.gt-sb i{position:absolute;top:0;bottom:0;left:0;width:40%;border-radius:6px;background:#8d8d99}
+:root[data-acik="1"] .gt-sb{background:#3d3a4f2e}
+:root[data-acik="1"] .gt-sb i{background:#6a6a75}
 :root:root #pg-gelir-trend div[style*="border:1px solid var(--border2)"]{background:color-mix(in srgb,var(--sade-g) 9%,var(--surface))!important;border:1px solid color-mix(in srgb,var(--sade-g) 26%,var(--border2))!important;border-left:4px solid var(--sade-g)!important;border-radius:var(--kart-r)!important;box-shadow:none!important;padding:10px 14px!important}
 #pg-gelir-trend>div:first-child>div>span[style*="display:flex"]{padding:2px 0}
 .gt-nav{display:flex;align-items:center;gap:8px;margin-bottom:var(--bosluk)}
@@ -18969,6 +18969,25 @@ if(_gt)window.renderGelirTrend=function(){var r=_gt.apply(this,arguments);
         if(x===cp)d.textContent=ar+' · '+cp.split('·').slice(1).join('·').trim();
         else if(x===ib)d.textContent=ib.replace(/\(.*\)/,'('+ar+')');});
     }
+  }catch(x){}
+  return r;};
+var _gt2=window.renderGelirTrend;
+if(_gt2)window.renderGelirTrend=function(){var r=_gt2.apply(this,arguments);
+  try{var k=document.querySelector('#gelir-trend-content2 .gelir-chart-wrap');if(k){
+    var sb=document.createElement('div');sb.className='gt-sb';sb.innerHTML='<i></i>';var th=sb.firstChild;
+    k.parentNode.insertBefore(sb,k.nextSibling);
+    var g=function(){var sw=k.scrollWidth,cw=k.clientWidth,tw=sb.clientWidth;if(!sw||!tw)return;
+      var oran=Math.min(1,cw/sw);var w=Math.max(36,tw*oran);if(oran>=1)w=tw;
+      var maks=sw-cw;var x=maks>0?(k.scrollLeft/maks)*(tw-w):0;th.style.width=w+'px';th.style.left=x+'px';};
+    k.addEventListener('scroll',g,{passive:true});
+    var git=function(cx){var rc=sb.getBoundingClientRect(),tw=rc.width,w=th.offsetWidth,maks=k.scrollWidth-k.clientWidth;
+      var o=Math.max(0,Math.min(1,(cx-rc.left-w/2)/Math.max(1,tw-w)));k.scrollLeft=o*maks;};
+    var s=false;
+    sb.addEventListener('pointerdown',function(e){s=true;try{sb.setPointerCapture(e.pointerId);}catch(x){}git(e.clientX);e.preventDefault();});
+    sb.addEventListener('pointermove',function(e){if(s)git(e.clientX);});
+    ['pointerup','pointercancel'].forEach(function(n){sb.addEventListener(n,function(){s=false;});});
+    ['touchstart','touchmove','touchend'].forEach(function(n){sb.addEventListener(n,function(e){e.stopPropagation();},{passive:true});});
+    [0,60,200,500,1200].forEach(function(m){setTimeout(g,m);});window.addEventListener('resize',g);}
   }catch(x){}
   return r;};
 var _gr=window.renderGiderRapor;
