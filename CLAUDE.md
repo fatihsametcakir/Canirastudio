@@ -113,6 +113,7 @@ Bu bölüm, Claude sohbeti ile Claude Code arasındaki ortak not defteridir. Bir
 
 ### Test'te, canlıya geçmedi (Fatih'in onayı bekleniyor)
 - Şubeler arası öğrenci taşıma (yalnızca test.html'de): 2+ şube varsa taşıma listesinde diğer şubelerin aktif sınıfları da çıkar. Taşınan ödemenin `subeId`'si hedef şubeye güncellenir (`digerSubeSinifleri`, `sinifBulTum`, `sinifSubeIdsi`)
+- Çan / Bildirimler ekranı sade kart tasarımı (yalnızca test.html, `tools/test-yamalari/06-bildirimler-sade.py`); canlıya alınırken yama index.html'e işlenip dosya silinir
 
 ### Canlıya alındı (son)
 - Hamburger menü yeniden tasarımı, ortak Hata Günlüğü (`hata_log`, yedeğe dahil, günlük olduğu için kayıt düşüşü uyarısından muaf), Ödemeler sınıf kartları
