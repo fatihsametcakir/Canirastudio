@@ -66,7 +66,7 @@ CSS = r'''
 :root:root #pg-gelir-trend div[style*="border:1px solid var(--border2)"]{background:color-mix(in srgb,var(--sade-g) 9%,var(--surface))!important;border:1px solid color-mix(in srgb,var(--sade-g) 26%,var(--border2))!important;border-left:4px solid var(--sade-g)!important;border-radius:var(--kart-r)!important;box-shadow:none!important;padding:10px 14px!important}
 #pg-gelir-trend>div:first-child>div>span[style*="display:flex"]{padding:2px 0}
 :is(#pg-gider-rapor,#pg-sinif-detaylari,#pg-gelir-trend) .gider-ay-nav{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.gider-ay-nav .btn[disabled]{opacity:.35;pointer-events:none}
+.gider-ay-nav .btn[disabled]{opacity:1!important;pointer-events:none}
 .gider-ay-ad{flex:1;text-align:center}
 #pg-gelir-trend .gider-ay-ad{font-size:16px!important}
 /* Gider Raporu: etiket ve rakam ayrı sütun, aralarında dikey çizgi (tüm satırlarda aynı hizada) */
