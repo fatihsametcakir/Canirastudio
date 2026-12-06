@@ -2256,6 +2256,27 @@ select#sube-sel,select#std-sube-sel{border-radius:99px!important;padding:11px 30
 .dy-grup.acik .dy-govde{display:block}
 .dy-govde>label{background:color-mix(in srgb,var(--sade-g) 8%,transparent)!important;border:1px solid var(--border2)!important;border-radius:var(--radius-sm)!important;margin:var(--bosluk) 0!important}
 .dy-govde>label span,.dy-govde>label span span{color:var(--text)!important}
+
+/* ── Çan / Bildirimler: sade kart standardı ── */
+#bildirimler-sayfa-content>div:first-child{display:flex;flex-direction:column;gap:var(--bosluk);margin-bottom:10px!important}
+#bildirimler-sayfa-content>div:first-child>div{gap:var(--bosluk)!important;flex:none!important}
+#bildirimler-sayfa-content>div:first-child .btn{height:46px;border-radius:var(--kart-r)!important;font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;background:color-mix(in srgb,var(--sade-g) 9%,var(--surface))!important;border:1px solid color-mix(in srgb,var(--sade-g) 26%,var(--border2))!important;color:var(--text2)!important;box-shadow:none!important;padding:0 10px}
+#bildirimler-sayfa-content>div:first-child .btn[style*="background:var(--accent)"]{background:color-mix(in srgb,var(--b-dk) 30%,var(--surface))!important;border-color:var(--b-dk-k)!important;color:var(--text)!important}
+#bildirimler-sayfa-content .bld-n{min-width:22px;height:22px;padding:0 6px;border-radius:99px;background:var(--b-no);color:#fff;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;line-height:1}
+#bildirimler-sayfa-content .portal-not-item{--km:color-mix(in srgb,var(--k,var(--sade-g)) 56%,var(--sade-g));background:color-mix(in srgb,var(--km) 9%,var(--surface))!important;border:1px solid color-mix(in srgb,var(--km) 26%,var(--border2))!important;border-left:4px solid var(--km)!important;border-radius:var(--kart-r)!important;padding:12px 14px!important;margin-bottom:var(--bosluk)!important;box-shadow:none!important}
+#bildirimler-sayfa-content .portal-not-item.bld-yeni{border-color:color-mix(in srgb,var(--km) 55%,var(--border2))!important;border-left-color:var(--km)!important}
+#bildirimler-sayfa-content .portal-not-item [style*="font-size:13px"]{font-size:15px!important}
+#bildirimler-sayfa-content .portal-not-item [style*="font-size:13.5px"]{font-size:15.5px!important}
+#bildirimler-sayfa-content .portal-not-item [style*="font-size:12.5px"]{font-size:14px!important;line-height:1.45}
+#bildirimler-sayfa-content .portal-not-item [style*="font-size:12px"]{font-size:13.5px!important}
+#bildirimler-sayfa-content .portal-not-item [style*="font-size:11.5px"],#bildirimler-sayfa-content .portal-not-item [style*="font-size:11px"]{font-size:13px!important}
+#bildirimler-sayfa-content .portal-not-item .badge{font-size:11.5px!important;padding:3px 9px;border-radius:99px;background:color-mix(in srgb,var(--b-no) 22%,var(--surface))!important;color:var(--text)!important;border:1px solid var(--b-no-k)!important}
+#bildirimler-sayfa-content .portal-not-item .btn{height:44px;border-radius:var(--radius-sm)!important;font-size:14.5px;font-weight:600}
+#bildirimler-sayfa-content .portal-not-item [style*="display:flex;gap:8px;margin-top:10px"]{gap:var(--bosluk)!important;margin-top:10px!important}
+#bildirimler-sayfa-content #bildirim-okundu-btn{height:46px;border-radius:var(--kart-r)!important;font-size:14.5px}
+#bildirimler-sayfa-content>div:not(:first-child)[style*="margin:14px 0 6px"]{font-size:12.5px!important;letter-spacing:.06em;text-transform:uppercase;margin:16px 4px 6px!important}
+#bildirimler-sayfa-content .empty{padding:36px 0!important}
+#bildirimler-sayfa-content .empty-text{font-size:15px;color:var(--text3)}
 </style>
 <script>
 /* iPhone çentik/Dynamic Island algılama: güvenli alan varsa html'ye ios-notch sınıfı eklenir */
@@ -17659,10 +17680,10 @@ function onayKartHtml(x,bekliyor){
   }
   const alt=bekliyor
     ?(benim
-      ?`<div style="font-size:12px;color:var(--text3);margin-top:8px;">${t('onay_kendi')}</div><button class="btn btn-sm btn-ghost" style="width:100%;margin-top:6px;" onclick="onayKarar('${x.id}','geri')">${t('onay_geri_cek')}</button>`
-      :`<div style="display:flex;gap:8px;margin-top:10px;"><button class="btn btn-sm" style="flex:1;background:#34d3991f;color:var(--green);border:1px solid #34d39950;" onclick="onayKarar('${x.id}','onayla')">✓ ${t('onay_onayla')}</button><button class="btn btn-sm btn-danger" style="flex:1;" onclick="onayKarar('${x.id}','reddet')">✕ ${t('onay_reddet')}</button></div>`)
+      ?`<div style="font-size:12px;color:var(--text3);margin-top:8px;">${t('onay_kendi')}</div><button class="btn btn-sm b-nt" style="width:100%;margin-top:6px;" onclick="onayKarar('${x.id}','geri')">${t('onay_geri_cek')}</button>`
+      :`<div style="display:flex;gap:8px;margin-top:10px;"><button class="btn btn-sm b-ok" style="flex:1;" onclick="onayKarar('${x.id}','onayla')">✓ ${t('onay_onayla')}</button><button class="btn btn-sm b-no" style="flex:1;" onclick="onayKarar('${x.id}','reddet')">✕ ${t('onay_reddet')}</button></div>`)
     :`<div style="font-size:11.5px;color:var(--text3);margin-top:6px;">${onayDurumEtiket(x.durum)}${x.karar&&x.karar.kisi?' · '+waHtmlEsc(x.karar.kisi):''}</div>`;
-  return `<div class="portal-not-item" style="border-left:3px solid ${renk};cursor:default;">
+  return `<div class="portal-not-item" style="--k:${renk};cursor:default;">
     <div style="display:flex;align-items:center;gap:8px;"><div style="font-size:13px;font-weight:600;flex:1;color:${renk};">${baslik}</div><span style="font-size:11px;color:var(--text3);">${new Date(x.talepZaman||0).toLocaleDateString(LC(),{day:'numeric',month:'long'})}</span></div>
     <div style="font-size:13.5px;font-weight:600;margin-top:4px;">${genel?(x.islem==='kayit_silindi'?'':waHtmlEsc(x.hedefAd||'')):waHtmlEsc(x.ogrenciAd||'?')+' · '+waHtmlEsc(x.sinifAd||'?')}</div>
     ${detay}
@@ -17798,7 +17819,7 @@ function bildirimHareketHtml(tab){
     const kim=g.kullanici?String(g.kullanici).split('@')[0]:'';
     const zaman=g.olusturma?new Date(g.olusturma).toLocaleString(LC(),{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):'';
     const tik=(g.olay.indexOf('odeme')>=0?'bildirimOdemeAc':'bildirimOgrenciAc')+"('"+g.id+"')";
-    return `<div class="portal-not-item" style="cursor:pointer;${yeni?'border-color:'+b[2]+';':''}" onclick="${tik}"><div style="display:flex;align-items:center;gap:8px;"><span style="font-size:16px;">${b[0]}</span><div style="flex:1;min-width:0;"><div style="font-size:13px;font-weight:600;">${waHtmlEsc(ad)}</div><div style="font-size:12px;color:${b[2]};">${b[1]}${g.sinifAdi?' · '+waHtmlEsc(g.sinifAdi):''}${g.ozet&&g.olay.indexOf('odeme')>=0?' · '+waHtmlEsc(g.ozet):''}${g.odemeTarih&&g.odemeTarih>bugunTarih()?' <span class="badge badge-amber" style="font-size:10px;">⏳ İleri tarihli</span>':''}</div></div>${yeni?'<span class="badge badge-purple" style="font-size:10px;">'+t('yeni')+'</span>':''}</div><div style="font-size:11px;color:var(--text3);margin-top:4px;">${zaman}${kim?' · '+waHtmlEsc(kim):''}</div></div>`;
+    return `<div class="portal-not-item${yeni?' bld-yeni':''}" style="cursor:pointer;--k:${b[2]};" onclick="${tik}"><div style="display:flex;align-items:center;gap:8px;"><span style="font-size:16px;">${b[0]}</span><div style="flex:1;min-width:0;"><div style="font-size:13px;font-weight:600;">${waHtmlEsc(ad)}</div><div style="font-size:12px;color:${b[2]};">${b[1]}${g.sinifAdi?' · '+waHtmlEsc(g.sinifAdi):''}${g.ozet&&g.olay.indexOf('odeme')>=0?' · '+waHtmlEsc(g.ozet):''}${g.odemeTarih&&g.odemeTarih>bugunTarih()?' <span class="badge badge-amber" style="font-size:10px;">⏳ İleri tarihli</span>':''}</div></div>${yeni?'<span class="badge badge-purple" style="font-size:10px;">'+t('yeni')+'</span>':''}</div><div style="font-size:11px;color:var(--text3);margin-top:4px;">${zaman}${kim?' · '+waHtmlEsc(kim):''}</div></div>`;
   }).join('');
 }
 function odSaltOkunur(on){
@@ -17894,13 +17915,13 @@ async function bildirimlerAc(tab){
     .sort((a,b)=>b.olusturma-a.olusturma).slice(0,50);
   let bekleyenBasvuru=0;
   try{bekleyenBasvuru=(await fsTumBelgeler('kayit_basvurulari')).filter(b=>(b.durum||'beklemede')==='beklemede').length;}catch(e){}
-  const basvuruKart=bekleyenBasvuru?`<div class="portal-not-item" style="border:1.5px solid #d9ac52a6;cursor:pointer;" onclick="closeModal('m-bildirimler');drawerSayfaAc('kayit-taslak',{textContent:'📝 Kayıt Formu'})"><div style="display:flex;align-items:center;gap:8px;"><div style="font-size:13px;font-weight:600;flex:1;">📥 ${bekleyenBasvuru} yeni kayıt başvurusu bekliyor</div><span class="badge badge-purple" style="font-size:10px;">${t('yeni')}</span><span style="color:var(--text3);">›</span></div><div style="font-size:12px;color:var(--text2);margin-top:4px;">Kayıt Formu sayfasında incelemek için dokunun.</div></div>`:'';
+  const basvuruKart=bekleyenBasvuru?`<div class="portal-not-item" style="--k:var(--amber);cursor:pointer;" onclick="closeModal('m-bildirimler');drawerSayfaAc('kayit-taslak',{textContent:'📝 Kayıt Formu'})"><div style="display:flex;align-items:center;gap:8px;"><div style="font-size:13px;font-weight:600;flex:1;">📥 ${bekleyenBasvuru} yeni kayıt başvurusu bekliyor</div><span class="badge badge-purple" style="font-size:10px;">${t('yeni')}</span><span style="color:var(--text3);">›</span></div><div style="font-size:12px;color:var(--text2);margin-top:4px;">Kayıt Formu sayfasında incelemek için dokunun.</div></div>`:'';
 
   let html=basvuruKart;
   if(!notlar.length&&!bekleyenBasvuru){
     html='<div class="empty" style="padding:24px 0;"><div class="empty-text">'+t('henuz_not_gonderilmedi')+'</div></div>';
   } else {
-    html+=notlar.map(n=>`<div class="portal-not-item" style="${!n.okundu?'border-color:var(--purple);':''}" onclick="notiOkundu('${n.id}',this)">
+    html+=notlar.map(n=>`<div class="portal-not-item${!n.okundu?' bld-yeni':''}" style="${!n.okundu?'--k:var(--purple);':''}" onclick="notiOkundu('${n.id}',this)">
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
         <div style="font-size:13px;font-weight:600;flex:1;">${waHtmlEsc(n.ad)}</div>
         ${!n.okundu?`<span class="badge badge-purple" style="font-size:10px;">${t('yeni')}</span>`:''}
@@ -17911,8 +17932,8 @@ async function bildirimlerAc(tab){
   }
 
   const okunmamis=notlar.filter(n=>!n.okundu).length;
-  const ust=okunmamis?`<button class="btn btn-accent" style="width:100%;margin-bottom:12px;" id="bildirim-okundu-btn" onclick="bildirimlerOkunduYap()">✓ ${t('okundu_yap')} (${okunmamis})</button>`:'';
-  const sekme=(k,ad,n)=>`<button class="btn btn-sm" style="flex:1;${BILDIRIM_TAB===k?'background:var(--accent);color:#fff;':'background:var(--surface2);color:var(--text2);'}" onclick="bildirimlerAc('${k}')">${ad}${n>0?' ('+n+')':''}</button>`;
+  const ust=okunmamis?`<button class="btn b-dk" style="width:100%;margin-bottom:var(--bosluk);" id="bildirim-okundu-btn" onclick="bildirimlerOkunduYap()">✓ ${t('okundu_yap')} (${okunmamis})</button>`:'';
+  const sekme=(k,ad,n)=>`<button class="btn btn-sm" style="flex:1;${BILDIRIM_TAB===k?'background:var(--accent);color:#fff;':'background:var(--surface2);color:var(--text2);'}" onclick="bildirimlerAc('${k}')">${ad}${n>0?'<span class="bld-n">'+n+'</span>':''}</button>`;
   const sekmeler=`<div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:12px;"><div style="display:flex;gap:4px;flex:1 1 100%;">${sekme('notlar',t('ogrenci_notlari'),_NOTIF_N+_NOTIF_B)}${sekme('onay',t('onay_bildirimleri'),_NOTIF_O)}</div><div style="display:flex;gap:4px;flex:1 1 100%;">${sekme('odeme',t('bld_odemeler'),bildirimYeniSayi('odeme'))}${sekme('ogrenci',t('bld_ogrenciler'),bildirimYeniSayi('ogrenci'))}</div><div style="display:flex;gap:4px;flex:1 1 100%;">${sekme('bekleyenlerim',t('onay_bekleyenler'),ONAY_LISTE.filter(x=>x.durum==='bekliyor'&&x.talepEden===onayKendiEposta()).length)}${sekme('onaygecmis',t('onay_gecmisi'),0)}</div></div>`;
   let icerik=ust+html;
   if(BILDIRIM_TAB==='onay')icerik=await onayPanelHtml();
@@ -17944,7 +17965,7 @@ async function bildirimlerOkunduYap(){
   }catch(e){alert(t('hata')+': '+e.message);if(btn)btn.disabled=false;}
 }
 function notiOkundu(id,el){
-  el.style.borderColor='var(--border)';const yeni=el.querySelector('.badge-purple');if(yeni)yeni.remove();
+  el.style.setProperty('--k','var(--sade-g)');el.classList.remove('bld-yeni');const yeni=el.querySelector('.badge-purple');if(yeni)yeni.remove();
   db.collection('ogrenci_notlar').doc(id).update({okundu:true}).catch(()=>{});
 }
 
