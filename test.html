@@ -832,6 +832,16 @@ textarea{border:1.5px solid #d9ac5280;box-shadow:inset 0 0 0 1px #d9ac5214;}
 .bol-metin b{font-size:13px;font-weight:600;color:var(--text);}
 .bol-metin small{font-size:10.5px;color:var(--text3);line-height:1.45;}
 .bol-etiket{display:inline-block;font-size:9.5px;font-weight:600;color:var(--text3);border:1px solid var(--border2);border-radius:20px;padding:0 6px;margin-left:5px;vertical-align:1px;white-space:nowrap;}
+/* Arayüz düzenlemeleri (Aralık 2026) */
+.btn-accent{box-shadow:0 4px 14px -4px #8c1c2480;}
+.sheet .btn-accent,.confirm-sheet .btn-accent,.form-actions .btn-accent{box-shadow:inset 0 0 0 1px #d9ac5240,0 4px 14px -4px #8c1c2480;}
+select.tema-sel.og-durum-sel{padding:10px 17px 10px 7px!important;font-size:clamp(10.5px,3vw,12.5px)!important;background-position:right 4px center!important;background-size:9px 6px!important;letter-spacing:-.02em;}
+#m-og-detay .detay-tab-row{gap:4px;}
+#m-og-detay .detay-tab{white-space:nowrap;padding:8px 2px;font-size:clamp(10.5px,3.1vw,12px);min-width:0;overflow:hidden;text-overflow:ellipsis;}
+#m-og-detay .detay-tab.active{background:var(--green);color:var(--bg);border-color:var(--green)!important;font-weight:700;box-shadow:none;}
+.nav-item:not(.active) .nav-label{display:block;}
+.nav-label{font-size:10px;opacity:.9;margin-top:1px;}
+.nav-item.active .nav-label{font-size:10.5px;}
 </style>
 <style>
 #splash{position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at 50% 38%,#ff6b6b1c,transparent 60%),radial-gradient(ellipse at 50% 100%,#a78bfa1a,transparent 55%),var(--bg);transition:opacity .6s ease;}
@@ -2609,7 +2619,8 @@ try{
 </div>
 
 <div class="page" id="pg-subeler">
-  <div style="font-size:12.5px;color:var(--text3);margin:4px 0 14px;line-height:1.5;">İkinci şubeyi eklediğinde üst çubukta şube seçici belirir. Mevcut tüm kayıtlar listedeki ilk şubeye ait kalır. Eğitmenler ve öğrenci kartları ortaktır.</div>
+  <div style="font-size:17px;font-weight:700;color:var(--text);margin:2px 0 6px;letter-spacing:.02em;">Şubeler</div>
+  <div style="font-size:12.5px;color:var(--text3);margin:4px 0 14px;line-height:1.5;">İkinci şubeyi eklediğinde menüde, stüdyo adının altında şube seçici belirir. Mevcut tüm kayıtlar listedeki ilk şubeye ait kalır. Eğitmenler ve öğrenci kartları ortaktır.</div>
   <div id="sube-liste"></div>
   <button class="btn btn-ghost btn-sm" style="width:100%;margin-bottom:14px;" onclick="subeEkleSatir()">＋ Şube ekle</button>
   <button class="btn btn-accent" style="width:100%;padding:13px;" onclick="subeKaydet()">Kaydet</button>
@@ -5042,7 +5053,7 @@ const TX_EKSTRA=[
 [`— özel dersleri verdiğiniz, kiraladığınız dış stüdyolar. Hiçbir şubeye bağlı değildir; özel ders planlarken buradan seçilir. Dersi olan stüdyo silinemez, adı değiştirilebilir.`,`— the outside studios you rent to give private lessons. They are not tied to any branch; you choose from here when scheduling private lessons. A studio with lessons cannot be deleted, but it can be renamed.`,`— сторонние студии, которые вы арендуете для частных уроков. Они не привязаны ни к одному филиалу; при планировании частных уроков выбор делается отсюда. Студию с занятиями удалить нельзя, но её можно переименовать.`],
 [`＋ Özel ders stüdyosu ekle`,`＋ Add private lesson studio`,`＋ Добавить студию для частных уроков`],
 [`Özel ders stüdyolarını kaydet`,`Save private lesson studios`,`Сохранить студии для частных уроков`],
-[`İkinci şubeyi eklediğinde üst çubukta şube seçici belirir. Mevcut tüm kayıtlar listedeki ilk şubeye ait kalır. Eğitmenler ve öğrenci kartları ortaktır.`,`When you add a second branch, a branch selector appears in the top bar. All existing records stay with the first branch in the list. Instructors and student cards are shared.`,`Когда вы добавите второй филиал, в верхней панели появится селектор филиала. Все существующие записи остаются за первым филиалом в списке. Преподаватели и карточки учеников общие.`],
+[`İkinci şubeyi eklediğinde menüde, stüdyo adının altında şube seçici belirir. Mevcut tüm kayıtlar listedeki ilk şubeye ait kalır. Eğitmenler ve öğrenci kartları ortaktır.`,`When you add a second branch, a branch selector appears in the menu, under the studio name. All existing records stay with the first branch in the list. Instructors and student cards are shared.`,`Когда вы добавите второй филиал, в меню под названием студии появится селектор филиала. Все существующие записи остаются за первым филиалом в списке. Преподаватели и карточки учеников общие.`],
 [`＋ Şube ekle`,`＋ Add branch`,`＋ Добавить филиал`],
 [`Hatalar sadece bu cihazda tutulur (en son 100 kayıt). Aynı hata arka arkaya olursa tek satırda sayılır.`,`Errors are kept only on this device (last 100 records). If the same error repeats consecutively, it is counted on a single line.`,`Ошибки хранятся только на этом устройстве (последние 100 записей). Если одна и та же ошибка повторяется подряд, она считается в одной строке.`],
 [`Ders Videoları`,`Lesson Videos`,`Видео уроков`],
@@ -7081,6 +7092,7 @@ async function sinifOlayEkle(sinifId,olay,eskiDeger,yeniDeger,ek){
     S.sinifGecmisi.push({...yeniKayit,id:result.id});
   }catch(e){/* günlük tutulamazsa sessizce geç, ana işlemi engellemez */}
 }
+function sinifDigerToggle(){const d=document.getElementById('sd-diger'),b=document.getElementById('sd-diger-btn');if(!d||!b)return;const ac=d.style.display==='none';d.style.display=ac?'block':'none';b.setAttribute('aria-expanded',ac?'true':'false');b.textContent=b.textContent.replace(/[▾▴]/,ac?'▴':'▾');}
 async function sinifDurumToggle(id){
   const si=S.siniflar.find(s=>s.id===id);
   if(!si)return;
@@ -9805,6 +9817,14 @@ function ozelSekme(k,haftaSifirla){
 }
 // Takvim yatay kaydırılabilir: açılınca bugünün sütunu görünür olsun (Pazartesi başta, Pazar sonda kalır)
 let OT_BUGUN_BEKLE=false;
+function otKaydirIpucu(kap){
+  let ip=document.getElementById('ot-kaydir-ipucu');
+  if(!ip){ip=document.createElement('div');ip.id='ot-kaydir-ipucu';ip.style.cssText='display:none;font-size:11px;color:var(--text3);text-align:center;margin:4px 0;';
+    ip.textContent=(LANG==='en'?'‹ Swipe right to see earlier days':LANG==='ru'?'‹ Проведите вправо, чтобы увидеть предыдущие дни':'‹ Önceki günler için sağa kaydır');
+    const lb=document.getElementById('ot-hafta-label');const sat=lb&&lb.parentNode;if(sat&&sat.parentNode)sat.parentNode.insertBefore(ip,sat.nextSibling);}
+  if(!kap._ipucuDinle){kap._ipucuDinle=true;kap.addEventListener('scroll',()=>otKaydirIpucu(kap),{passive:true});}
+  ip.style.display=kap.scrollLeft>20?'block':'none';
+}
 function otBugunuGoster(){
   const kap=document.querySelector('#ozel-takvim-blok .yatay-kaydirma-alani');
   if(!kap)return;
@@ -9814,7 +9834,7 @@ function otBugunuGoster(){
     if(!basliklar.length)return;
     const idx=(simdikiZaman().getDay()+6)%7; // Pzt=0 ... Paz=6
     const h=basliklar[idx];if(!h)return;
-    kap.scrollLeft=Math.max(0,h.offsetLeft-44);
+    kap.scrollLeft=Math.max(0,h.offsetLeft-44);otKaydirIpucu(kap);
   };
   dene();requestAnimationFrame(dene);
   [250,600,1200].forEach(t=>setTimeout(dene,t)); // sayfa geçişi / veri yüklemesi sonrası da bugün solda kalsın
@@ -11370,7 +11390,7 @@ function renderSinifDetay(siId){
     const odendi=buAyOdendi||(gh>0)||sinifKapali;
     const dc=sinifKapali?'gd-cyan':donduruldu?'gd-amber':hicOdemeYok?'gd-red':!odendi?'gd-red':dl<=0&&gh===0?'gd-red':dl<=0&&gh>0?'gd-amber':dl<=3?'gd-amber':dl<=7?'gd-cyan':'gd-green';
     const bc=sinifKapali?'badge-gray':donduruldu?'badge-amber':hicOdemeYok?'badge-red':!odendi?'badge-red':dl<=0&&gh===0?'badge-red':dl<=0&&gh>0?'badge-amber':dl<=3?'badge-amber':dl<=7?'badge-cyan':'badge-green';
-    const badgeText=donduruldu?'⏸':hicOdemeYok?t('odeme_bekleniyor'):hakGoster(h,gh)+' '+t('ders');
+    const badgeText=donduruldu?hakGoster(h,gh)+' '+t('ders'):hicOdemeYok?t('odeme_bekleniyor'):hakGoster(h,gh)+' '+t('ders');
     const dokum=(!donduruldu&&!hicOdemeYok)?manuelHakDokum(h):'';
     return `<div class="cs-item" onclick="openKayitIslem('${si.id}','${k.id}')" style="cursor:pointer;${donduruldu?'opacity:.65;':''}">
       <div style="flex:1;min-width:0;">
@@ -11389,11 +11409,19 @@ function renderSinifDetay(siId){
   <button class="btn btn-accent btn-sm" style="flex:1;" onclick="openSinifOgrenci('${si.id}')">${t('btn_ogrenci_ekle')}</button>
   <button class="btn btn-ghost btn-sm" onclick="openSinifModal('${si.id}')">${t('btn_duzenle')}</button>
 </div>
-<div style="display:flex;gap:8px;margin-bottom:10px;">
-  <button class="btn ${si.durum==='pasif'?'btn-green':'btn-amber'} btn-sm" style="flex:1;" onclick="sinifDurumToggle('${si.id}')">${si.durum==='pasif'?'✓ '+t('sinifi_ac'):'🔒 '+t('sinifi_kapat')}</button>
-  <button class="btn btn-ghost btn-sm" style="flex:1;" onclick="openBirlestirModal('${si.id}')">⇄ ${t('birlestir')}</button>
-  <button class="btn btn-ghost btn-sm" style="flex:1;" onclick="dersIptalAc('${si.id}')">🚫 Ders İptal</button>
-</div><div style="display:flex;gap:8px;margin-bottom:14px;"><button class="btn btn-cyan btn-sm" style="flex:1;" onclick="qrGoster('${si.id}')">📱 ${t('qr_yoklama')}</button><button class="btn btn-ghost btn-sm" style="flex:1;" onclick="yoklamaGecmis('${si.id}')">${t('yoklama_gecmisi')}</button><button class="btn btn-ghost btn-sm" style="flex:1;" onclick="openSinifGecmisi('${si.id}')">📜 ${t('gecmis')}</button></div><div class="card" style="padding:0 16px;">${kHTML}</div>`;
+<div style="display:flex;gap:8px;margin-bottom:var(--bosluk,4px);">
+  <button class="btn btn-cyan btn-sm" style="flex:2;" onclick="qrGoster('${si.id}')">📱 ${t('qr_yoklama')}</button>
+  <button class="btn btn-ghost btn-sm" style="flex:2;" onclick="yoklamaGecmis('${si.id}')">${t('yoklama_gecmisi')}</button>
+  <button class="btn btn-ghost btn-sm" id="sd-diger-btn" style="flex:1;" onclick="sinifDigerToggle()" aria-expanded="${si.durum==='pasif'?'true':'false'}">${LANG==='en'?'More':LANG==='ru'?'Ещё':'Diğer'} ${si.durum==='pasif'?'▴':'▾'}</button>
+</div>
+<div id="sd-diger" style="display:${si.durum==='pasif'?'block':'none'};margin-bottom:10px;"><div style="display:flex;flex-direction:column;gap:var(--bosluk,4px);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:6px;background:var(--surface2);">
+  <button class="btn ${si.durum==='pasif'?'btn-green':'btn-amber'} btn-sm" onclick="sinifDurumToggle('${si.id}')">${si.durum==='pasif'?'✓ '+t('sinifi_ac'):'🔒 '+t('sinifi_kapat')}</button>
+  <button class="btn btn-ghost btn-sm" onclick="openBirlestirModal('${si.id}')">⇄ ${t('birlestir')}</button>
+  <button class="btn btn-ghost btn-sm" onclick="dersIptalAc('${si.id}')">🚫 Ders İptal</button>
+  <button class="btn btn-ghost btn-sm" onclick="openSinifGecmisi('${si.id}')">📜 ${t('gecmis')}</button>
+</div></div>
+<div style="height:4px;"></div>
+<div class="card" style="padding:0 16px;">${kHTML}</div>`;
   try{odemeSatirSigdir();}catch(e){}
 }
 
@@ -11854,7 +11882,7 @@ function openOgDetay(ogId,tab){
   CUR_OG_DETAY=ogId;
   OG_DETAY_TAB=tab||'odemeler';
   const og=S.ogrenciler.find(o=>o.id===ogId);
-  document.getElementById('m-og-detay-title').textContent=og?og.ad+' '+(og.soyad||''):'Detay';
+  document.getElementById('m-og-detay-title').textContent=(LANG==='en'?'Student details':LANG==='ru'?'Данные ученика':'Öğrenci Detayı');
   renderOgDetay();
   openModal('m-og-detay');
 }
@@ -11888,7 +11916,7 @@ function renderOgDetay(){
       <div class="detay-tab${OG_DETAY_TAB==='odemeler'?' active':''}" onclick="ogDetayTab('odemeler')">${t('nav_odemeler')}</div>
       <div class="detay-tab${OG_DETAY_TAB==='siniflar'?' active':''}" onclick="ogDetayTab('siniflar')">${t('nav_siniflar')}</div>
       <div class="detay-tab${OG_DETAY_TAB==='yoklama'?' active':''}" onclick="ogDetayTab('yoklama')">✓ ${t('nav_yoklama')}</div>
-      <div class="detay-tab${OG_DETAY_TAB==='qr'?' active':''}" onclick="ogDetayTab('qr')">📱 ${t('qr_sifre')}</div>
+      <div class="detay-tab${OG_DETAY_TAB==='qr'?' active':''}" onclick="ogDetayTab('qr')">${t('qr_sifre').replace(/\s*&\s*/,'/')}</div>
     </div>`;
 
   if(OG_DETAY_TAB==='odemeler'){
@@ -12576,7 +12604,7 @@ function temaKontrastUygula(t){
   });
   // Dolu (kırmızı) buton: beyaz yazı ≥4.6 kontrastlı olacak şekilde koyulaşır
   const beyaz=[255,255,255];
-  const b1=kontrastliRenk('#ff6b6b',[beyaz],4.6,true),b2=kontrastliRenk('#ff4757',[beyaz],4.6,true);
+  const b1=kontrastliRenk('#b3303a',[beyaz],4.6,true),b2=kontrastliRenk('#8c1c24',[beyaz],4.6,true);
   r.setProperty('--btn1',b1);r.setProperty('--btn2',b2);
   // Vurgu rengi zeminli öğelerin (seçili etiket vb.) üstündeki yazı: beyaz mı siyah mı daha okunaklı
   const ac=_hex2rgb(getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||t.accent);
