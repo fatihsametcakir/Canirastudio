@@ -2079,6 +2079,27 @@ select#sube-sel,select#std-sube-sel{border-radius:99px!important;padding:11px 30
 :root[data-acik="1"] #splash .sp-imza small{color:#6e4c0c}
 #splash .sp-taclar{transform:translateY(26px) scale(1.12)}
 #splash .sp-mark{translate:-1.9% 0} /* çizilen logo (nokta dahil) tam ortada dursun */
+
+/* Ödemeler sınıf içi öğrenci kartları (Aralık 2026) */
+.odeme-sinif-body .odeme-card.oc-odendi{--k:color-mix(in srgb,var(--green) 56%,var(--sade-g))}
+.odeme-sinif-body .odeme-card.oc-bekliyor{--k:color-mix(in srgb,var(--accent) 56%,var(--sade-g))}
+.odeme-sinif-body .odeme-card.oc-dondu{--k:color-mix(in srgb,var(--amber) 56%,var(--sade-g))}
+.odeme-sinif-body .odeme-card.oc-kapali,.odeme-sinif-body .odeme-card.oc-eski{--k:var(--sade-g)}
+:root:root:root .page .odeme-sinif-body .odeme-card[class*="oc-"]{padding:10px 12px!important;margin-bottom:var(--bosluk)!important;border-radius:var(--kart-r)!important;background:color-mix(in srgb,var(--k) 9%,var(--surface))!important;border:1px solid color-mix(in srgb,var(--k) 26%,var(--border2))!important;border-left:4px solid var(--k)!important;box-shadow:none!important}
+.odeme-card .oc-ad{font-size:14.5px!important;font-weight:600!important;color:var(--text)}
+.odeme-card .oc-alt{font-size:11.5px!important;color:var(--text2)!important;margin-top:1px}
+.odeme-card .oc-top{font-family:Fraunces,serif;font-size:14px!important;font-weight:600!important;color:var(--text)!important;margin-top:3px!important}
+.odeme-sinif-body .odeme-card .badge{font-size:10.5px!important;font-weight:600;padding:2px 9px;border-radius:99px;background:transparent!important;border:1px solid color-mix(in srgb,var(--k) 75%,transparent)!important;color:color-mix(in srgb,var(--k) 100%,var(--text) 35%)!important}
+.odeme-card .oc-aksiyon{gap:4px!important;margin-top:8px!important;flex-wrap:nowrap!important}
+.odeme-card .oc-aksiyon .btn:not(.wa-btn){padding:7px 10px!important;font-size:12.5px!important}
+.odeme-card .oc-aksiyon .btn{min-height:34px;border-radius:var(--radius-sm)!important}
+:root:root:root .odeme-card.oc-odendi .oc-aksiyon .btn.b-ok,:root:root:root .odeme-card.oc-dondu .oc-aksiyon .btn.b-ok,:root:root:root .odeme-card.oc-eski .oc-aksiyon .btn.b-ok{background:color-mix(in srgb,var(--b-ok) 14%,transparent)!important;border-color:color-mix(in srgb,var(--b-ok-k) 70%,transparent)!important;color:color-mix(in srgb,var(--b-ok-k) 100%,var(--text) 30%)!important}
+.odeme-card .oc-aksiyon .wa-btn{flex:0 0 auto}
+/* Bekleyen / diğer grup etiketleri */
+.oy-etiket{display:flex;align-items:center;gap:8px;margin:8px 2px 4px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text3)}
+.oy-etiket:first-child{margin-top:2px}
+.oy-etiket::after{content:'';flex:1;height:1px;background:var(--border2)}
+.oy-etiket b{color:var(--text)}
 </style>
 <script>
 /* iPhone çentik/Dynamic Island algılama: güvenli alan varsa html'ye ios-notch sınıfı eklenir */
@@ -11861,15 +11882,15 @@ function renderOdemeler(){try{setTimeout(odemeSatirSigdir,0);}catch(e){}
         ?`<span class="badge badge-amber">🥶 ${t('donduruldu')}</span>`
         :(kapali&&!odendi)?`<span class="badge badge-gray">${t('kapali_kisa')}</span>`
         :`<span class="badge ${odendi?'badge-green':'badge-red'}">${odendi?t('odendi'):t('bekliyor')}</span>`;
-      html+=`<div class="odeme-card" style="${donduruldu?'opacity:.7;':''}">
+      html+=`<div class="odeme-card oc-${k._eski?'eski':donduruldu?'dondu':(kapali&&!odendi)?'kapali':odendi?'odendi':'bekliyor'}" style="${donduruldu?'opacity:.7;':''}">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
-            <div style="min-width:0;flex:1;"><div style="font-size:13px;font-weight:500;">${og.ad} ${og.soyad||''}</div>
-            <div class="tek-satir-sigdir" style="font-size:11px;color:var(--text2);">${k._eski?'Bu sınıftan ayrılmış · ödeme geçmişi':donduruldu?'🥶 '+t('donduruldu'):k.tip==='paket'?t('paket'):t('tek')} ${k._eski?'':'· '+hakGoster(h,gh)+' '+t('ders_kaldi')}${!k._eski&&!donduruldu&&k.tip==='paket'&&h?.bitisTarih?' · '+bitisCumle(h.bitisTarih):''}</div>${manuelHakEtiketi(h)?'<div class="tek-satir-sigdir" style="font-size:10.5px;color:var(--text3);">'+manuelHakEtiketi(h).trim().replace(/^\(|\)$/g,'')+'</div>':''}</div>
+            <div style="min-width:0;flex:1;"><div class="oc-ad" style="font-size:13px;font-weight:500;">${og.ad} ${og.soyad||''}</div>
+            <div class="tek-satir-sigdir oc-alt" style="font-size:11px;color:var(--text2);">${k._eski?'Bu sınıftan ayrılmış · ödeme geçmişi':donduruldu?'🥶 '+t('donduruldu'):k.tip==='paket'?t('paket'):t('tek')} ${k._eski?'':'· '+hakGoster(h,gh)+' '+t('ders_kaldi')}${!k._eski&&!donduruldu&&k.tip==='paket'&&h?.bitisTarih?' · '+bitisCumle(h.bitisTarih):''}</div>${manuelHakEtiketi(h)?'<div class="tek-satir-sigdir" style="font-size:10.5px;color:var(--text3);">'+manuelHakEtiketi(h).trim().replace(/^\(|\)$/g,'')+'</div>':''}</div>
           </div>
-          <div style="text-align:right;flex-shrink:0;">${statusBadge}<div style="font-size:11px;color:var(--text2);margin-top:2px;font-weight:600;">${top.toLocaleString(LC())} ₺</div></div>
+          <div style="text-align:right;flex-shrink:0;">${statusBadge}<div class="oc-top" style="font-size:11px;color:var(--text2);margin-top:2px;font-weight:600;">${top.toLocaleString(LC())} ₺</div></div>
         </div>
-        <div style="display:flex;gap:5px;margin-top:9px;flex-wrap:wrap;">
+        <div class="oc-aksiyon" style="display:flex;gap:5px;margin-top:9px;flex-wrap:wrap;">
           ${(!donduruldu&&!k._eski)?`<button class="btn btn-accent btn-sm" style="flex:1;" onclick="openOdemeModal('${og.id}','${si.id}')">＋ ${t('odeme_al')}</button>`:''}
           <button class="btn btn-sm" style="flex:1;background:#22d3ee1c;color:var(--cyan);border:1px solid #22d3ee40;" onclick="openOdemeDetay('${og.id}','${si.id}')">${t('gecmis')}</button>
           ${waBtnPopup(og.tel,og.ad+' '+(og.soyad||''),si.ad)}
@@ -11882,6 +11903,19 @@ function renderOdemeler(){try{setTimeout(odemeSatirSigdir,0);}catch(e){}
     html+=`<div class="empty"><div class="empty-icon">🔍</div><div class="empty-text">"${ODEME_ARAMA}" ile eşleşen öğrenci bulunamadı.</div></div>`;
   }
   el.innerHTML=html;
+  try{odemeGrupla();}catch(e){}
+}
+
+// Sınıf içinde ödemesi bekleyenler üstte, diğerleri altta (yalnız iki grup da varsa etiketlenir); grup içi sıra korunur
+function odemeGrupla(){
+  document.querySelectorAll('.odeme-sinif-body').forEach(function(b){
+    var k=[].slice.call(b.children).filter(function(e){return e.classList&&e.classList.contains('odeme-card')&&/(^|\s)oc-/.test(e.className);});
+    var bek=k.filter(function(e){return e.classList.contains('oc-bekliyor');}),dig=k.filter(function(e){return !e.classList.contains('oc-bekliyor');});
+    if(!bek.length||!dig.length)return;
+    function et(t,n){var d=document.createElement('div');d.className='oy-etiket';d.innerHTML=t+' <b>'+n+'</b>';return d;}
+    var tb=LANG==='en'?'Awaiting payment':LANG==='ru'?'Ожидают оплаты':'Ödeme bekleyen',td=LANG==='en'?'Paid & other':LANG==='ru'?'Оплатили и прочие':'Ödeyen / diğer';
+    [et(tb,bek.length)].concat(bek,[et(td,dig.length)],dig).forEach(function(e){b.appendChild(e);});
+  });
 }
 
 function renderGelir(){
