@@ -1343,6 +1343,9 @@ select.tema-sel option{background:var(--surface2);color:var(--text);font-weight:
 .tema-dd-item:hover,.tema-dd-item:active{background:var(--surface2);}
 .tema-dd-item.sec{background:var(--greenbg);color:var(--green);font-weight:700;}
 .tema-dd-item.sec::after{content:" \2713";}
+.tema-dd-grup{position:sticky;top:0;z-index:1;margin:6px 0 2px;padding:7px 12px 6px;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--gold);background:var(--surface);border-bottom:1px solid var(--border2);}
+.tema-dd-grup:first-child{margin-top:0;}
+.tema-dd-grup~.tema-dd-item{padding-left:20px;}
 :root[data-acik="1"] .tema-dd{border-color:#9a6f1ca0;box-shadow:0 14px 30px -10px #3a2c0f66;}
 
 /* Açılıştan ana ekrana geçiş: tüm ekranı 5x büyütmek takılıyordu (ağır katman). Artık yalnız logo/yazı hafifçe yaklaşıp solar, perde ucuz bir solma ile açılır */
@@ -17995,11 +17998,17 @@ function sonOdemelerFiltre(tip){
     if(aktif===sel){kapat();return;}
     kapat();aktif=sel;
     dd=document.createElement('div');dd.className='tema-dd';dd.setAttribute('role','listbox');
-    Array.prototype.forEach.call(sel.options,function(o){
+    function oge(o){
       var b=document.createElement('div');b.className='tema-dd-item'+(o.value===sel.value?' sec':'');b.setAttribute('role','option');
       b.textContent=o.textContent;b.dataset.v=o.value;
       b.addEventListener('click',function(ev){ev.stopPropagation();sel.value=o.value;kapat();sel.dispatchEvent(new Event('change',{bubbles:true}));});
       dd.appendChild(b);
+    }
+    Array.prototype.forEach.call(sel.children,function(c){
+      if(c.tagName==='OPTGROUP'){ // grup başlığı (ör. şube adı): tıklanmaz, altındaki seçenekler girintili
+        var h=document.createElement('div');h.className='tema-dd-grup';h.textContent=c.label;h.setAttribute('role','presentation');dd.appendChild(h);
+        Array.prototype.forEach.call(c.children,oge);
+      }else oge(c);
     });
     document.body.appendChild(dd);
     var r=sel.getBoundingClientRect(),vh=window.innerHeight,vw=window.innerWidth;
