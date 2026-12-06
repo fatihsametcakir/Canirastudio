@@ -2203,9 +2203,9 @@ select#sube-sel,select#std-sube-sel{border-radius:99px!important;padding:11px 30
 
 /* Gider Raporu: büyük yazı, Net Kâr üstte (bilgiler aynı) */
 :root:root #pg-gider-rapor>div{zoom:1!important}
-:root:root #pg-gider-rapor .gider-ay-nav{zoom:1!important;background:none!important;border:1px solid var(--border2)!important;box-shadow:none!important;border-radius:var(--kart-r)!important;padding:6px;margin:4px 0 8px}
-:root:root #pg-gider-rapor .gider-ay-nav .btn{width:56px;height:40px;background:color-mix(in srgb,var(--sade-g) 12%,transparent)!important;border:1px solid var(--border2)!important;color:var(--text)!important;box-shadow:none!important;border-radius:var(--radius-sm)!important}
-:root:root #pg-gider-rapor .gider-ay-ad{font-size:19px;font-weight:700;color:var(--text)}
+:root:root :is(#pg-gider-rapor,#pg-sinif-detaylari,#pg-gelir-trend) .gider-ay-nav{zoom:1!important;background:none!important;border:1px solid var(--border2)!important;box-shadow:none!important;border-radius:var(--kart-r)!important;padding:6px;margin:4px 0 8px}
+:root:root :is(#pg-gider-rapor,#pg-sinif-detaylari,#pg-gelir-trend) .gider-ay-nav .btn{width:56px;height:40px;background:color-mix(in srgb,var(--sade-g) 12%,transparent)!important;border:1px solid var(--border2)!important;color:var(--text)!important;box-shadow:none!important;border-radius:var(--radius-sm)!important}
+:root:root :is(#pg-gider-rapor,#pg-sinif-detaylari,#pg-gelir-trend) .gider-ay-ad{font-size:19px;font-weight:700;color:var(--text)}
 #gider-rapor-content{display:flex;flex-direction:column}
 #gider-rapor-content>*{order:5}
 #gider-rapor-content>.gider-ay-nav{order:0}
@@ -2232,7 +2232,7 @@ select#sube-sel,select#std-sube-sel{border-radius:99px!important;padding:11px 30
 #pg-tutma-orani [style*="font-size:13px"],#pg-gelir-trend [style*="font-size:13px"]{font-size:15px!important}
 #pg-tutma-orani [style*="font-size:14px"]{font-size:16px!important}
 /* Gelir Trendi: yalnız sayaç kutuları, grafik ve iade kutusu kart; satırlar çıplak; çubuk ile yazı arasında boşluk */
-:root:root #pg-gelir-trend>div:first-child>div:not(.gelir-chart-wrap){background:none!important;border:none!important;box-shadow:none!important;border-radius:0!important;padding:2px 4px!important}
+:root:root #pg-gelir-trend>div:first-child>div:not(.gelir-chart-wrap):not(.gider-ay-nav):not(.gt-sb){background:none!important;border:none!important;box-shadow:none!important;border-radius:0!important;padding:2px 4px!important}
 :root:root #pg-gelir-trend [style*="min-width:90px"]{background:color-mix(in srgb,var(--sade-g) 9%,var(--surface))!important;border:1px solid color-mix(in srgb,var(--sade-g) 26%,var(--border2))!important;border-left:4px solid var(--sade-g)!important;border-radius:var(--kart-r)!important;box-shadow:none!important;padding:10px 14px!important}
 :root:root #pg-gelir-trend .gelir-chart-wrap{background:#2b2b36!important;border:1px solid #ffffff2e!important;border-radius:var(--radius-sm)!important;box-shadow:none!important;padding:10px 8px!important}
 :root:root[data-acik="1"] #pg-gelir-trend .gelir-chart-wrap{background:#d4d4db!important;border:1px solid #3d3a4f40!important}
@@ -2244,10 +2244,10 @@ select#sube-sel,select#std-sube-sel{border-radius:99px!important;padding:11px 30
 :root[data-acik="1"] .gt-sb i{background:#6a6a75}
 :root:root #pg-gelir-trend div[style*="border:1px solid var(--border2)"]{background:color-mix(in srgb,var(--sade-g) 9%,var(--surface))!important;border:1px solid color-mix(in srgb,var(--sade-g) 26%,var(--border2))!important;border-left:4px solid var(--sade-g)!important;border-radius:var(--kart-r)!important;box-shadow:none!important;padding:10px 14px!important}
 #pg-gelir-trend>div:first-child>div>span[style*="display:flex"]{padding:2px 0}
-.gt-nav{display:flex;align-items:center;gap:8px;margin-bottom:var(--bosluk)}
-.gt-nav button{flex:0 0 48px;height:44px;border-radius:var(--kart-r);border:1px solid var(--border2);background:var(--surface2);color:var(--text);font-size:20px;font-weight:700;cursor:pointer}
-.gt-nav button[disabled]{opacity:.35;pointer-events:none}
-.gt-nav span{flex:1;text-align:center;font-size:15px;font-weight:700;color:var(--text)}
+:is(#pg-gider-rapor,#pg-sinif-detaylari,#pg-gelir-trend) .gider-ay-nav{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.gider-ay-nav .btn[disabled]{opacity:.35;pointer-events:none}
+.gider-ay-ad{flex:1;text-align:center}
+#pg-gelir-trend .gider-ay-ad{font-size:16px!important}
 /* Gider Raporu: etiket ve rakam ayrı sütun, aralarında dikey çizgi (tüm satırlarda aynı hizada) */
 #gider-rapor-content .gider-satir{gap:12px}
 #gider-rapor-content .gider-satir>span:first-child{flex:1;min-width:0}
@@ -18959,8 +18959,8 @@ if(_gt)window.renderGelirTrend=function(){var r=_gt.apply(this,arguments);
     var bas=new Date(y,m-11-12*o,1),son=new Date(y,m-12*o,1);var ar=f(bas)+' – '+f(son);
     var enEski=null;try{(S.odemeler||[]).concat(ozelGelirKalemleri()).forEach(function(x){if(x.tarih&&(!enEski||x.tarih<enEski))enEski=x.tarih;});}catch(e){}
     var eskiVar=enEski&&enEski<(bas.getFullYear()+'-'+('0'+(bas.getMonth()+1)).slice(-2)+'-01');
-    var nv=document.createElement('div');nv.className='gt-nav';
-    nv.innerHTML='<button type="button" onclick="gtGit(1)"'+(eskiVar?'':' disabled')+'>‹</button><span>'+ar+'</span><button type="button" onclick="gtGit(-1)"'+(o>0?'':' disabled')+'>›</button>';
+    var nv=document.createElement('div');nv.className='gider-ay-nav';
+    nv.innerHTML='<button type="button" class="btn btn-ghost btn-sm" onclick="gtGit(1)"'+(eskiVar?'':' disabled')+'>‹</button><span class="gider-ay-ad">'+ar+'</span><button type="button" class="btn btn-ghost btn-sm" onclick="gtGit(-1)"'+(o>0?'':' disabled')+'>›</button>';
     el.insertBefore(nv,el.firstChild);
     if(o>0){
       var kt=el.querySelectorAll('[style*="min-width:90px"]');if(kt[0])kt[0].style.display='none';if(kt[1])kt[1].style.display='none';
