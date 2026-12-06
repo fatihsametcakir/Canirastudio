@@ -2290,10 +2290,10 @@ select#sube-sel,select#std-sube-sel{border-radius:99px!important;padding:11px 30
 #bildirimler-sayfa-content .empty-text{font-size:15px;color:var(--text3)}
 
 /* ── Bildirimler: bekleyen iş özeti, boş ekran, geri al çubuğu; bildirim ayrıntı pencereleri sade kart standardında ── */
-#bildirimler-sayfa-content .bld-ozet{display:flex;flex-wrap:wrap;gap:var(--bosluk);margin-bottom:10px}
-#bildirimler-sayfa-content .bld-chip{flex:1 1 auto;min-height:44px;padding:0 14px;border-radius:var(--kart-r);background:color-mix(in srgb,var(--b-dk) 18%,var(--surface));border:1px solid var(--b-dk-k);color:var(--text);font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+#bildirimler-sayfa-content .bld-ozet{display:grid;grid-template-columns:1fr 1fr;gap:var(--bosluk);margin-bottom:10px}
+#bildirimler-sayfa-content .bld-chip{min-width:0;min-height:46px;padding:0 14px;border-radius:var(--kart-r);background:color-mix(in srgb,var(--b-dk) 18%,var(--surface));border:1px solid var(--b-dk-k);color:var(--text);font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
 #bildirimler-sayfa-content .bld-chip b{font-size:16px;color:var(--text)}
-#bildirimler-sayfa-content .bld-tamam{flex:1 1 100%;min-height:44px;border-radius:var(--kart-r);background:color-mix(in srgb,var(--b-ok) 14%,var(--surface));border:1px solid color-mix(in srgb,var(--b-ok-k) 55%,var(--border2));color:var(--text2);font-size:14px;display:flex;align-items:center;justify-content:center}
+#bildirimler-sayfa-content .bld-tamam{grid-column:1/-1;min-height:44px;border-radius:var(--kart-r);background:color-mix(in srgb,var(--b-ok) 14%,var(--surface));border:1px solid color-mix(in srgb,var(--b-ok-k) 55%,var(--border2));color:var(--text2);font-size:14px;display:flex;align-items:center;justify-content:center}
 #bildirimler-sayfa-content .empty::before{content:"✓";display:flex;align-items:center;justify-content:center;width:52px;height:52px;margin:0 auto 12px;border-radius:50%;border:1px solid var(--border2);background:color-mix(in srgb,var(--sade-g) 12%,var(--surface));color:var(--text3);font-size:24px}
 .bld-geri{position:fixed;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:2147482000;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:var(--kart-r);background:var(--surface);border:1px solid var(--border2);border-left:4px solid var(--b-no-k);box-shadow:0 6px 18px #0006;color:var(--text);font-size:14.5px}
 .bld-geri span{flex:1}
