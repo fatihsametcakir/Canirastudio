@@ -34,7 +34,7 @@ function tara(){
 }
 var t=null;function planla(){clearTimeout(t);t=setTimeout(tara,350);}
 window.dokunmaRapor=function(){tara();return RAPOR;};
-document.addEventListener('DOMContentLoaded',function(){tara();new MutationObserver(planla).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style']});});
+document.addEventListener('DOMContentLoaded',function(){tara();new MutationObserver(function(ml){for(var i=0;i<ml.length;i++){if(ml[i].addedNodes.length){planla();return;}}}).observe(document.body,{childList:true,subtree:true});document.addEventListener('click',planla,true);});
 })();
 </script>
 '''
