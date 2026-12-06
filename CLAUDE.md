@@ -1,0 +1,115 @@
+# Can & Irina Studio – Proje Kuralları
+
+Bu depo, Can & Irina Studio (bachata dans okulu) yönetim uygulamasıdır. Proje sahibi Fatih ile Türkçe konuş.
+
+## Mimari
+- Tek dosyalık HTML/JS/CSS uygulama, GitHub Pages: fatihsametcakir.github.io/Canirastudio/
+- `index.html` = CANLI uygulama (Firebase projesi `canirinastudio`)
+- `test.html` = TEST uygulaması (Firebase projesi `caniratest`)
+- `kayit.html` = öğrenci kayıt/onay formu, `yarisma.html` = Jack & Jill yarışma
+- Firestore REST API kullanılır, Firebase SDK yok (iOS Safari'de SDK sorun çıkardığı için)
+- Admin girişi Firebase Auth (e-posta/şifre). Öğrenci portalı ve eğitmen paneli, Cloud Function `portal` (europe-west1, `functions/`) üzerinden telefon + şifre ile girer
+- Sahip hesabı: fatihsametcakir@gmail.com (kullanıcıları ve yetkileri yönetir)
+
+## Yayına alma
+- Değişiklikleri doğrudan commit/push et; Fatih'ten dosya yüklemesini isteme
+- `functions/**` veya `firestore.rules` değişince `.github/workflows/firebase-deploy.yml` otomatik deploy eder. Fatih'ten asla deploy etmesini isteme
+- `backup.yml`: günlük Firestore yedeği, AES-256 şifreli (secret `BACKUP_PASSPHRASE`). Eski şifresiz yedekler (`backups/`, 3–21 Kasım) bilerek tutuluyor, silme
+- Yeni Firestore koleksiyonu eklenirse yedeklemeye dahil et
+
+## Sıralama: önce test, sonra canlı
+- Ödeme/hak ediş kuralı değişiklikleri önce SADECE `test.html`'e yapılır. Fatih test edip onaylamadan `index.html`'e taşınmaz
+- Görsel/tasarım değişikliklerinde: önce ekran görüntüsü göster → sonra test.html → Fatih kontrol ettikten sonra canlı
+
+## Arayüz standartları
+- Her yeni ekran ve pop-up gerçek UI/UX özeniyle tasarlanır: net hiyerarşi, cilalı görünüm
+- Renkler mat ve sakin olur. Pastel, neon, "cıvıl cıvıl" renk kullanılmaz
+- Kart, buton ve pop-up'lar tüm sekmelerde tek ve tutarlı bir standarttadır
+- Dikey boşluk (kartlar arası, buton/satır arası) her yerde 4px: `var(--bosluk)`. Hamburger menü bölümleri ve alt ekranlar dahil. Yatay boşluklar olduğu gibi kalır
+- Onay pencereleri ("Emin misiniz?") ekranın ORTASINDA açılır. Diğer tüm pop-up/sheet ekranları ÜSTTE açılır
+- Her renk değişikliği hem koyu hem açık temada yapılır ve kontrol edilir. `:root[data-acik="1"]` override'ları renkli sol kenarlıkları altın rengine çevirebilir
+- Kart arka planı ve kenarlığı, kartın solundaki renge uyar
+- Ay adları asla kısaltılmaz (Aralık, Ocak; Ara, Oca değil)
+- "Kart yüksekliği" = yukarıdan aşağı yükseklik
+- Açılış (splash) ekranının süresi ve animasyonu kısaltılmaz. Yalnızca takılma/akıcılık iyileştirilebilir. Görsel yenilemede mevcut tüm öğeler korunur
+- Fatih Samsung Galaxy S26 Ultra'da test eder; önce mobil düşün
+- Menü: yönetim öğeleri hamburger → "Yönetim" altında. Veri kontrolü/rapor istekleri hamburger → "Veri Yönetimi" → Veri Kontrolü ekranına yeni bölüm olarak eklenir. Şube seçici hamburger menüde stüdyo adının altında, tam genişlikte
+- Öğrenci portalı ve eğitmen paneli TR/EN/RU destekler; yeni metinlerin üç dili de eklenir
+
+## Ödeme ve hak ediş kuralları
+### Kırmızı çizgi
+Hesaplama kuralı değişiklikleri mevcut öğrencilerin şu anki ders haklarını ASLA değiştirmez. Yeni kurallar yalnızca yeni girilen ödemelere uygulanır.
+
+### Grup dersleri
+- Paket = 4 ders = 1 dönem (4 hafta). Dönemler öğrenci bazlıdır ve ödeme sırasına göre zincirlenir; boşluk numaralamayı kaydırmaz
+- Ders hakkı sınıf takvim günlerine göre düşer, yoklamaya göre değil. Haber vermeden/dondurmadan kaçırılan ders yanar
+- Geç ödeme (1–2 hafta) paketi kaydırmaz: önceki paketin bitişinden devam eder, kalan = 4 − geçen ders. Ödeme bekleyen öğrenci −1/−2/−3 olarak gösterilir
+- Yaklaşık bir ay gelmeyen öğrenci pasif yapılır; dönüşte yeni ödeme zinciri yeniden başlatır
+- Tatil sistemi paket sürelerini uzatır
+- Hafta iptalinde eklenen "+1 hak" gerçek (ücretli) haktır
+- Asistan bayraklı kişiler ücret ödemez, hiçbir sınıfta olmaz, aktif sayılara girmez, yalnızca özel ders alır
+
+### Hediye dersler
+- Referans: yeni öğrenci getiren 4 ücretsiz ders (bir dönem) alır; 2 referans = 8
+- Tam dönem hediye: ödeme ekranında "Hediye dönem" (tutar 0). 1–3 ders hediyeler manuel hak
+- Tüketim sırası: ücretli paket → hediye dönem → 1–3 hediye ders → yeniden ödeme. Dönem kartı tarihleri bu kaymayı yansıtır
+
+### Sınıf değişikliği ve iade
+- Sınıf değişikliğinde ödeme derse göre bölünür (4 derslik paket, 2 kaldı → 2 ders eski eğitmene, 2 yeni sınıfa)
+- İade = ödeme ÷ o dönemdeki ders sayısı × kalan ders. İade eğitmen hak edişinden de düşülür
+- Sonradan değişen eğitmen tutarları (iade, geç ödeme, sınıf değişikliği) bir sonraki dönem ödemesinde eklenir/düşülür
+
+### Özel dersler
+- Taksitli ödenebilir; paket ilk taksitle başlar, kalan görünür kalır
+- Başlamış veya bitmiş paket silinemez; yalnızca hiç başlamamış paket silinir
+- Vaktinden önce iptal edilmeyen ders paketten hemen düşer
+- Öğrenci kartında sıra: başlamış-bitmemiş → hiç başlamamış → bitmiş
+- Dışarıda kiralanan stüdyolarda verilir (şubeden bağımsız "Stüdyolar" listesi). Bu kirayı baş eğitmen öder, eğitmenler arasında bölünmez
+- Her eğitmenin özel ders pay yüzdesi var; baş eğitmenler her zaman %100
+
+### Eğitmen hak edişi, kira ve gider
+- Baş eğitmen/sahip: aylık gelir = o ay fiilen alınan nakit. Ders bazlı hak ediş yalnızca ikincil bilgi
+- Asistan eğitmen: sınıf açılış tarihinden itibaren 4 haftalık dönem bazında, 5. haftadan itibaren ödenir. Pay % brüt dönem gelirinden alınır, stüdyo ve pratik kirası düşüldükten sonra kalanla sınırlıdır
+- Dönem kirası = aylık kira × 12 ÷ 13
+- Pratik: haftalık, cumartesi; kira aylık ödenir ama seans başına sayılır (dönem başına 4)
+- Ödenmemiş asistan ödemeleri için TÜM geçmiş dönemlerde uyarı; gecikme gün olarak gösterilir
+- Kiralar takvim ayı bazında; gelir-gider raporları takvim ayına göre. Gelecek aylarda kiralar negatif gösterilir
+- "Ek Giderler" (Parametreler) baş eğitmenin netinden düşer, sınıflara bölünmez
+- Yeni sınıfta açılış tarihi ve dönem başlangıcı zorunlu
+
+### Her ödeme değişikliğinde rakamlarla doğrula
+Zamanında ödeme, geç ödeme, yanan ders, hediye dönem + 1–3 hediye ders, dönem ortası sınıf değişikliği, dönem ortası iade, özel ders taksiti, asistan payı (kira tavanı ve 12/13), mevcut öğrencilerin haklarının değişmediği.
+
+## Kritik işlemler: onay, geçmiş, bildirim
+- Onay gerekenler: ödeme düzenleme/silme; sınıf düzenleme/birleştirme/kapatma; öğrenci taşıma/pasifleştirme/sınıftan çıkarma; eğitmen komisyon %, adı, telefonu; kira/gider ayarları; özel ders paket/ödeme düzenlemeleri; şube/stüdyo ekleme-düzenleme
+- Onayı başka bir yönetici verir; kimse kendi isteğini onaylayamaz. Onaylar zilin içindeki sekmede
+- "Onay Ayarları" (Yönetim, yalnızca sahip) her işlem türü için onayı açar/kapatır. Kapalıysa onayla ilgili hiçbir şey gösterilmez
+- Eğitmen/öğrenci/sınıf silme yalnızca sahibe açık, onaysız. Özel ders takviminden ders silme onaysız, sadece geçmişe yazılır
+- Her şey geçmişe yazılır. Ödeme ekle/düzenle/sil/iade öğrenci geçmişinde görünür
+- Zil bildirimleri (yeni ödeme, yeni öğrenci, pasifleştirme, dondurma) işlemi yapan dışındaki tüm yöneticilere gider; okundu durumu kullanıcı bazlı
+- Güvenlik notu: Firestore kuralları şu an her admin'e tam erişim veriyor; menü gizleme yalnızca arayüz düzeyinde. Bir özelliği "güvenli" diye sunma
+
+## Yeni özellik kontrol listesi
+1. Şube kapsamı: video, kira, gelir-gider ayarları şube bazlı. Eğitmenler ortak. Öğrenciler ortak veritabanında ama başka şubede görünmez. WhatsApp şablonları ortak. Jack & Jill birden fazla şubeyi kapsayabilir
+2. Eğitmen paneli: yalnızca kendi sınıf/öğrencileri ve kendi payı; ödemeler/gelir-gider yok; özel derste sadece mevcut pakete ders planlar
+3. Öğrenci portalı etkileniyor mu?
+4. Kullanıcı yetkileri, onay, geçmiş, bildirim
+5. TR/EN/RU metinleri
+6. Yeni öğrencide telefon zorunlu; bir numara yalnızca bir öğrenciye ait
+
+## Hata ayıklama: önce bunları kontrol et
+- Firestore REST sorguları 100 belgede kesilir (pageToken sayfalaması)
+- UTC yüzünden tarih kayması; yerel tarih kullan
+- `GUN_MAP` büyük/küçük harf duyarlılığı (cuma–pazar sınıfları sessizce çalışmamıştı)
+- Ödeme modalındaki `onchange` daha önce geriledi
+- `hesaplaKayit`: aynı aya düşen mükerrer ödemeler
+
+## Çeviri
+- Türkçe esastır. EN/RU çeviriler içe aktarılabilir JSON olarak verilir. Ücretli çeviri API'si yok
+- kayit.html'deki kurallar ve foto/video onay metni avukattan geldi; anlamı değiştirilmez
+
+## Kapsam dışı (kendiliğinden önerme)
+- Otomatik WhatsApp mesajları, telafi ders hakkı özelliği, rakip analizi yol haritası maddeleri ertelendi
+- Öğrencilere reklam/tanıtım mesajı gönderilmez
+- TC kimlik numarası toplanmaz; kimlik, tek kullanımlık kodla doğrulanan telefon/e-posta ile teyit edilir
+- Android APK (PWABuilder) var; ikon/splash değişirse APK yeniden derlenmeli, bunu Fatih'e hatırlat
