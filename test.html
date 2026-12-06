@@ -2232,9 +2232,11 @@ select#sube-sel,select#std-sube-sel{border-radius:99px!important;padding:11px 30
 #pg-tutma-orani [style*="font-size:13px"],#pg-gelir-trend [style*="font-size:13px"]{font-size:15px!important}
 #pg-tutma-orani [style*="font-size:14px"]{font-size:16px!important}
 /* Gelir Trendi: yalnız sayaç kutuları, grafik ve iade kutusu kart; satırlar çıplak; çubuk ile yazı arasında boşluk */
-:root:root #pg-gelir-trend>div:first-child>div{background:none!important;border:none!important;box-shadow:none!important;border-radius:0!important;padding:2px 4px!important}
+:root:root #pg-gelir-trend>div:first-child>div:not(.gelir-chart-wrap){background:none!important;border:none!important;box-shadow:none!important;border-radius:0!important;padding:2px 4px!important}
 :root:root #pg-gelir-trend [style*="min-width:90px"]{background:color-mix(in srgb,var(--sade-g) 9%,var(--surface))!important;border:1px solid color-mix(in srgb,var(--sade-g) 26%,var(--border2))!important;border-left:4px solid var(--sade-g)!important;border-radius:var(--kart-r)!important;box-shadow:none!important;padding:10px 14px!important}
-:root:root #pg-gelir-trend .gelir-chart-wrap{background:color-mix(in srgb,var(--sade-g) 6%,var(--surface))!important;border:1px solid color-mix(in srgb,var(--sade-g) 26%,var(--border2))!important;border-radius:var(--kart-r)!important;box-shadow:none!important;padding:10px 8px!important}
+:root:root #pg-gelir-trend .gelir-chart-wrap{background:#2b2b36!important;border:1px solid #ffffff2e!important;border-radius:var(--radius-sm)!important;box-shadow:none!important;padding:10px 8px!important}
+:root:root[data-acik="1"] #pg-gelir-trend .gelir-chart-wrap{background:#d4d4db!important;border:1px solid #3d3a4f40!important}
+#gt-kaydir-ipucu{display:none;font-size:12px;color:var(--text2);text-align:center;margin:6px 0 0;padding:2px 0}
 :root:root #pg-gelir-trend div[style*="border:1px solid var(--border2)"]{background:color-mix(in srgb,var(--sade-g) 9%,var(--surface))!important;border:1px solid color-mix(in srgb,var(--sade-g) 26%,var(--border2))!important;border-left:4px solid var(--sade-g)!important;border-radius:var(--kart-r)!important;box-shadow:none!important;padding:10px 14px!important}
 #pg-gelir-trend>div:first-child>div>span[style*="display:flex"]{padding:2px 0}
 /* Gider Raporu: etiket ve rakam ayrı sütun, aralarında dikey çizgi (tüm satırlarda aynı hizada) */
@@ -18936,6 +18938,17 @@ var _og=window.openOgrenciModal;
 if(_og)window.openOgrenciModal=function(){var r=_og.apply(this,arguments);try{ogrenciKur();ogrenciDurum();}catch(x){}return r;};
 var _hd=window.odHediyeDegisti;
 if(_hd)window.odHediyeDegisti=function(){var r=_hd.apply(this,arguments);try{odemeDurum();}catch(x){}return r;};
+var _gt=window.renderGelirTrend;
+if(_gt)window.renderGelirTrend=function(){var r=_gt.apply(this,arguments);
+  try{var k=document.querySelector('#gelir-trend-content2 .gelir-chart-wrap');if(k){
+    var ip=document.getElementById('gt-kaydir-ipucu');if(ip)ip.remove();
+    ip=document.createElement('div');ip.id='gt-kaydir-ipucu';
+    ip.textContent=(LANG==='en'?'‹ Swipe right to see earlier months':LANG==='ru'?'‹ Проведите вправо, чтобы увидеть предыдущие месяцы':'‹ Önceki aylar için sağa kaydır');
+    k.parentNode.insertBefore(ip,k.nextSibling);
+    var g=function(){ip.style.display=(k.scrollWidth>k.clientWidth+8&&k.scrollLeft>20)?'block':'none';};
+    k.addEventListener('scroll',g,{passive:true});[0,150,400].forEach(function(m){setTimeout(g,m);});}
+  }catch(x){}
+  return r;};
 var _gr=window.renderGiderRapor;
 if(_gr)window.renderGiderRapor=async function(){var r=await _gr.apply(this,arguments);
   try{var c=document.getElementById('gider-rapor-content');var k=[].slice.call(c.children).filter(function(e){return e.classList.contains('gider-ozet-kart');});
