@@ -1991,6 +1991,17 @@ select#sube-sel,select#std-sube-sel{border-radius:99px!important;padding:11px 30
 :root .stat-card.s1,:root .stat-card.s2,:root .stat-card.s3,:root .stat-card.s4{background:var(--surface)!important;border:1px solid var(--border2)!important;box-shadow:none!important}
 :root .gg-card-ikon,:root[data-acik="1"] .gg-card-ikon{background:color-mix(in srgb,var(--k) 12%,transparent)!important;box-shadow:none!important}
 :root #pg-gelirgider .stat-card,:root[data-acik="1"] #pg-gelirgider .stat-card.s2,:root[data-acik="1"] #pg-gelirgider .stat-card.s3{background:var(--surface)!important;background-color:var(--surface)!important;background-image:none!important}
+/* Kart standardı eki: Sınıf Detayları ve Öğrenci Tutma Oranı */
+.egitmen-pay-kart[style*="--grup-renk"]{--k:color-mix(in srgb,var(--grup-renk) 56%,var(--sade-g))}
+.reten-kart[style*="--kart-renk"]{--k:color-mix(in srgb,var(--kart-renk) 56%,var(--sade-g))}
+:root:root:root .page :is(.egitmen-pay-kart[style*="--grup-renk"],.reten-kart[style*="--kart-renk"]){
+  background:color-mix(in srgb,var(--k) 9%,var(--surface))!important;
+  border:1px solid color-mix(in srgb,var(--k) 26%,var(--border2))!important;
+  border-left:4px solid var(--k)!important;
+  border-radius:var(--kart-r)!important;
+  box-shadow:none!important;filter:none;
+}
+:root:root:root .page .reten-kart.reten-kapali[style*="--kart-renk"]{filter:grayscale(1)}
 </style>
 <script>
 /* iPhone çentik/Dynamic Island algılama: güvenli alan varsa html'ye ios-notch sınıfı eklenir */
