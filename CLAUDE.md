@@ -117,6 +117,7 @@ Bu bölüm, Claude sohbeti ile Claude Code arasındaki ortak not defteridir. Bir
 - Tek toast standardı (`09-toast-standardi.py`) ve yazı boyutu ayarı (`10-yazi-boyutu.py`, Hamburger → Tema; yalnızca sayfa/pencere/menü içeriğini ölçekler, üst-alt çubuğa dokunmaz): yalnızca test.html
 - Yoklama ekranı iyileştirmesi (`11-yoklama.py`) ve bağlantı durumu çubuğu (`12-baglanti-durumu.py`): yalnızca test.html
 - Form standardı (`13-formlar.py`: Ödeme Ekle, Yeni Öğrenci, Yeni Sınıf, özel ders formları) ve öğrenci portalı + eğitmen paneli sade kart tasarımı (`14-portal-egitmen.py`): yalnızca test.html. Portal girişi testte kapalı olduğundan portal görünümü ekran görüntüsüyle onaylandı. Dokunma alanı (`15-dokunma-alani.py`): `.btn-sm` en az 40px; 44px altı butonlara görünmez dokunma alanı (komşu butonla çakışmayacak şekilde kısılır; `dokunmaRapor()` kısıtlananları listeler)
+- Yeni sınıf formunda gün, saat, ücretler ve tarihler boş gelir; gün ve saat zorunlu (`16-yeni-sinif-bos.py`): yalnızca test.html
 - Örnek (sahte) bildirimler: `tools/test-yamalari/07-ornek-bildirimler.py`, yalnızca test.html'de görünür, veritabanına yazılmaz; canlıya ASLA alınmaz
 
 ### Canlıya alındı (son)
