@@ -1,0 +1,68 @@
+name: Günlük Firestore Yedek
+
+on:
+  schedule:
+    - cron: '0 1 * * *'   # Her gece 01:00 UTC (Türkiye 04:00)
+  workflow_dispatch:        # Manuel tetikleme butonu
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Repoyu çek
+        uses: actions/checkout@v4
+
+      - name: Gerekli kontrol
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          PAROLA: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          if [ -z "$SA" ]; then echo "FIREBASE_SERVICE_ACCOUNT secret'i yok"; exit 1; fi
+          if [ -z "$PAROLA" ]; then echo "BACKUP_PASSPHRASE secret'i yok (yedek şifrelenemez, düz yedek ASLA depoya yazılmaz)"; exit 1; fi
+
+      - name: Firestore verilerini çek (yetkili hesap, sayfalamalı)
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+        run: |
+          pip install --quiet google-auth requests
+          echo "$SA" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          export YEDEK_CIKTI="$RUNNER_TEMP/yedek.json"
+          export YEDEK_UYARI="$RUNNER_TEMP/uyari.txt"
+          python3 tools/yedek.py
+
+      - name: Şifrele (AES-256) ve depoya şifreli dosyayı yaz
+        env:
+          PAROLA: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          mkdir -p backups
+          openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -salt -pass env:PAROLA \
+            -in "$RUNNER_TEMP/yedek.json" -out "backups/$(date +%Y-%m-%d).json.enc"
+          # Yalnızca şifreli yedekler 30 günden sonra silinir; eski düz .json dosyalarına dokunulmaz
+          ls -1 backups/*.json.enc | head -n -30 | xargs -r rm -f
+          ls -la backups | tail -3
+
+      - name: Geçici dosyaları sil
+        if: always()
+        run: rm -f "$RUNNER_TEMP/sa.json" "$RUNNER_TEMP/yedek.json"
+
+      - name: Yedekleri commit et
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add backups/*.json.enc backups/ozet.json
+          git diff --staged --quiet || git commit -m "Otomatik şifreli yedek: $(date +'%Y-%m-%d')"
+          git pull --rebase
+          git push
+
+      - name: Eksik yedek kontrolü (uyarı varsa işi kırmızı bitir)
+        run: |
+          if [ -s "$RUNNER_TEMP/uyari.txt" ]; then
+            echo "::error::Yedek alındı ama EKSİK olabilir:"
+            cat "$RUNNER_TEMP/uyari.txt"
+            exit 1
+          fi
