@@ -2192,8 +2192,6 @@ select#sube-sel,select#std-sube-sel{border-radius:99px!important;padding:11px 30
 :root:root .grp-seg{border:1px solid var(--border2)!important;box-shadow:none!important}
 :root:root .pay-alert{border-radius:var(--radius-sm)!important;box-shadow:none!important}
 :root:root .gider-ozet-kart{background:color-mix(in srgb,var(--sade-g) 9%,var(--surface))!important;border:1px solid color-mix(in srgb,var(--sade-g) 26%,var(--border2))!important;border-left:4px solid var(--sade-g)!important;border-radius:var(--kart-r)!important;box-shadow:none!important;margin-bottom:var(--bosluk)!important}
-:root:root #pg-gelir-trend>div:first-child>div{background:color-mix(in srgb,var(--sade-g) 9%,var(--surface))!important;border:1px solid color-mix(in srgb,var(--sade-g) 26%,var(--border2))!important;border-left:4px solid var(--sade-g)!important;border-radius:var(--kart-r)!important;box-shadow:none!important}
-:root:root #pg-gelir-trend .gelir-chart-wrap{border:1px solid var(--border2)!important;border-radius:var(--kart-r)!important;box-shadow:none!important}
 :root:root .reten-kart{--k:color-mix(in srgb,var(--kart-renk,var(--sade-g)) 56%,var(--sade-g));background:color-mix(in srgb,var(--k) 9%,var(--surface))!important;border:1px solid color-mix(in srgb,var(--k) 26%,var(--border2))!important;border-left:4px solid var(--k)!important;border-radius:var(--kart-r)!important;box-shadow:none!important;margin-bottom:var(--bosluk)!important}
 :root:root .reten-kart .chev-btn:not(.chev-kucuk){width:24px;height:24px;border:none!important;background:transparent!important;color:var(--text3)!important;box-shadow:none!important}
 :root:root .gg-card::after{width:24px!important;height:24px!important;border:none!important;background:transparent!important;color:var(--text3)!important;box-shadow:none!important}
@@ -2202,8 +2200,6 @@ select#sube-sel,select#std-sube-sel{border-radius:99px!important;padding:11px 30
 :root:root #pg-gider-rapor .gider-satir{border-bottom:1px solid var(--border2)!important}
 :root:root #pg-gider-rapor .gider-satir:last-child{border-bottom:none!important}
 :root:root #pg-gider-rapor .gider-satir[style*="border-top"]{border-top:1px solid var(--border2)!important}
-:root:root #pg-gelir-trend #gelir-trend-content2>div:first-child>div,:root:root #pg-gelir-trend .gelir-chart-wrap,:root:root #pg-gelir-trend div[style*="border:1px solid var(--border2)"]{background:color-mix(in srgb,var(--sade-g) 9%,var(--surface))!important;border:1px solid color-mix(in srgb,var(--sade-g) 26%,var(--border2))!important;border-radius:var(--kart-r)!important;box-shadow:none!important}
-:root:root #pg-gelir-trend #gelir-trend-content2>div:first-child>div{border-left:4px solid var(--sade-g)!important}
 
 /* Gider Raporu: büyük yazı, Net Kâr üstte (bilgiler aynı) */
 :root:root #pg-gider-rapor>div{zoom:1!important}
@@ -2226,8 +2222,6 @@ select#sube-sel,select#std-sube-sel{border-radius:99px!important;padding:11px 30
 #gider-rapor-content [style*="font-size:14px"]{font-size:16.5px!important}
 #gider-rapor-content [style*="font-size:15px"]{font-size:17.5px!important}
 #gider-rapor-content [style*="font-size:16px"]{font-size:19px!important}
-#gider-rapor-content [style*="font-size:18px"]{font-size:21px!important}
-#gider-rapor-content [style*="font-size:22px"]{font-size:28px!important}
 #gider-rapor-content [style*="height:44px"]{height:auto!important}
 #gider-rapor-content .gider-satir>span:first-child{color:var(--text)!important}
 #gider-rapor-content .gider-satir>span:last-child:not([style*="font-size"]){font-size:17px}
@@ -2237,7 +2231,21 @@ select#sube-sel,select#std-sube-sel{border-radius:99px!important;padding:11px 30
 #pg-tutma-orani [style*="font-size:12px"],#pg-gelir-trend [style*="font-size:12px"]{font-size:13.5px!important}
 #pg-tutma-orani [style*="font-size:13px"],#pg-gelir-trend [style*="font-size:13px"]{font-size:15px!important}
 #pg-tutma-orani [style*="font-size:14px"]{font-size:16px!important}
-#pg-gelir-trend #gelir-trend-content2>div:nth-child(2){gap:6px 12px!important}
+/* Gelir Trendi: yalnız sayaç kutuları, grafik ve iade kutusu kart; satırlar çıplak; çubuk ile yazı arasında boşluk */
+:root:root #pg-gelir-trend>div:first-child>div{background:none!important;border:none!important;box-shadow:none!important;border-radius:0!important;padding:2px 4px!important}
+:root:root #pg-gelir-trend [style*="min-width:90px"]{background:color-mix(in srgb,var(--sade-g) 9%,var(--surface))!important;border:1px solid color-mix(in srgb,var(--sade-g) 26%,var(--border2))!important;border-left:4px solid var(--sade-g)!important;border-radius:var(--kart-r)!important;box-shadow:none!important;padding:10px 14px!important}
+:root:root #pg-gelir-trend .gelir-chart-wrap{background:color-mix(in srgb,var(--sade-g) 6%,var(--surface))!important;border:1px solid color-mix(in srgb,var(--sade-g) 26%,var(--border2))!important;border-radius:var(--kart-r)!important;box-shadow:none!important;padding:10px 8px!important}
+:root:root #pg-gelir-trend div[style*="border:1px solid var(--border2)"]{background:color-mix(in srgb,var(--sade-g) 9%,var(--surface))!important;border:1px solid color-mix(in srgb,var(--sade-g) 26%,var(--border2))!important;border-left:4px solid var(--sade-g)!important;border-radius:var(--kart-r)!important;box-shadow:none!important;padding:10px 14px!important}
+#pg-gelir-trend>div:first-child>div>span[style*="display:flex"]{padding:2px 0}
+/* Gider Raporu: etiket ve rakam ayrı sütun, aralarında dikey çizgi (tüm satırlarda aynı hizada) */
+#gider-rapor-content .gider-satir{gap:12px}
+#gider-rapor-content .gider-satir>span:first-child{flex:1;min-width:0}
+#gider-rapor-content .gider-satir>span:last-child{flex:0 0 42%;text-align:right;display:flex;align-items:center;justify-content:flex-end;align-self:stretch;border-left:1px solid var(--border2);padding-left:12px;white-space:nowrap}
+#gider-rapor-content .gider-ozet-kart>div[style*="justify-content:space-between"]{gap:12px}
+#gider-rapor-content .gider-ozet-kart>div[style*="justify-content:space-between"]>div:first-child{flex:1;min-width:0}
+#gider-rapor-content .gider-ozet-kart>div[style*="justify-content:space-between"]>div:last-child{flex:0 0 42%;text-align:right;align-self:stretch;display:flex;align-items:center;justify-content:flex-end;border-left:1px solid var(--border2);padding-left:12px;white-space:nowrap}
+#gider-rapor-content [style*="font-size:22px"]{font-size:24px!important}
+#gider-rapor-content [style*="font-size:18px"]{font-size:19px!important}
 /* Formlarda "Diğer ayarlar" */
 .dy-grup{margin:8px 0 12px;border:1px solid var(--border2);border-radius:var(--kart-r);overflow:hidden;background:color-mix(in srgb,var(--sade-g) 6%,var(--surface))}
 .dy-bas{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;padding:8px 12px;background:none;border:none;color:var(--text);font-family:inherit;font-size:13px;font-weight:600;letter-spacing:.04em;cursor:pointer;text-align:left}
