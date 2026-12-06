@@ -2204,6 +2204,40 @@ select#sube-sel,select#std-sube-sel{border-radius:99px!important;padding:11px 30
 :root:root #pg-gider-rapor .gider-satir[style*="border-top"]{border-top:1px solid var(--border2)!important}
 :root:root #pg-gelir-trend #gelir-trend-content2>div:first-child>div,:root:root #pg-gelir-trend .gelir-chart-wrap,:root:root #pg-gelir-trend div[style*="border:1px solid var(--border2)"]{background:color-mix(in srgb,var(--sade-g) 9%,var(--surface))!important;border:1px solid color-mix(in srgb,var(--sade-g) 26%,var(--border2))!important;border-radius:var(--kart-r)!important;box-shadow:none!important}
 :root:root #pg-gelir-trend #gelir-trend-content2>div:first-child>div{border-left:4px solid var(--sade-g)!important}
+
+/* Gider Raporu: büyük yazı, Net Kâr üstte (bilgiler aynı) */
+:root:root #pg-gider-rapor>div{zoom:1!important}
+:root:root #pg-gider-rapor .gider-ay-nav{zoom:1!important;background:none!important;border:1px solid var(--border2)!important;box-shadow:none!important;border-radius:var(--kart-r)!important;padding:6px;margin:4px 0 8px}
+:root:root #pg-gider-rapor .gider-ay-nav .btn{width:56px;height:40px;background:color-mix(in srgb,var(--sade-g) 12%,transparent)!important;border:1px solid var(--border2)!important;color:var(--text)!important;box-shadow:none!important;border-radius:var(--radius-sm)!important}
+:root:root #pg-gider-rapor .gider-ay-ad{font-size:19px;font-weight:700;color:var(--text)}
+#gider-rapor-content{display:flex;flex-direction:column}
+#gider-rapor-content>*{order:5}
+#gider-rapor-content>.gider-ay-nav{order:0}
+#gider-rapor-content>.gr-net{order:1}
+:root:root #pg-gider-rapor .gr-net{--k:var(--b-ok-k);background:color-mix(in srgb,var(--k) 10%,var(--surface))!important;border-color:color-mix(in srgb,var(--k) 30%,var(--border2))!important;border-left:4px solid var(--k)!important;padding:14px 16px}
+:root:root #pg-gider-rapor .gr-net.neg{--k:var(--b-no-k)}
+:root:root #pg-gider-rapor .gr-gelir{border-left-color:var(--b-ok-k)!important}
+:root:root #pg-gider-rapor .gr-gider{border-left-color:var(--b-no-k)!important}
+#pg-gider-rapor .gider-satir{padding:9px 0}
+#gider-rapor-content [style*="font-size:10.5px"]{font-size:12.5px!important}
+#gider-rapor-content [style*="font-size:11px"]{font-size:12.5px!important}
+#gider-rapor-content [style*="font-size:12px"]{font-size:14px!important}
+#gider-rapor-content [style*="font-size:13px"]{font-size:15.5px!important}
+#gider-rapor-content [style*="font-size:14px"]{font-size:16.5px!important}
+#gider-rapor-content [style*="font-size:15px"]{font-size:17.5px!important}
+#gider-rapor-content [style*="font-size:16px"]{font-size:19px!important}
+#gider-rapor-content [style*="font-size:18px"]{font-size:21px!important}
+#gider-rapor-content [style*="font-size:22px"]{font-size:28px!important}
+#gider-rapor-content [style*="height:44px"]{height:auto!important}
+#gider-rapor-content .gider-satir>span:first-child{color:var(--text)!important}
+#gider-rapor-content .gider-satir>span:last-child:not([style*="font-size"]){font-size:17px}
+/* Tutma Oranı ve Gelir Trendi: okunur yazı boyutu */
+#pg-tutma-orani [style*="font-size:11px"],#pg-gelir-trend [style*="font-size:11px"]{font-size:12.5px!important}
+#pg-tutma-orani [style*="font-size:10.5px"],#pg-gelir-trend [style*="font-size:10.5px"]{font-size:12px!important}
+#pg-tutma-orani [style*="font-size:12px"],#pg-gelir-trend [style*="font-size:12px"]{font-size:13.5px!important}
+#pg-tutma-orani [style*="font-size:13px"],#pg-gelir-trend [style*="font-size:13px"]{font-size:15px!important}
+#pg-tutma-orani [style*="font-size:14px"]{font-size:16px!important}
+#pg-gelir-trend #gelir-trend-content2>div:nth-child(2){gap:6px 12px!important}
 /* Formlarda "Diğer ayarlar" */
 .dy-grup{margin:8px 0 12px;border:1px solid var(--border2);border-radius:var(--kart-r);overflow:hidden;background:color-mix(in srgb,var(--sade-g) 6%,var(--surface))}
 .dy-bas{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;padding:8px 12px;background:none;border:none;color:var(--text);font-family:inherit;font-size:13px;font-weight:600;letter-spacing:.04em;cursor:pointer;text-align:left}
@@ -18879,21 +18913,29 @@ function grup(modalId,oge,sonraki,ozet){
   return g;
 }
 function odemeKur(){
-  var s=document.getElementById('od-edit-sil-row');
-  return grup('m-odeme',['od-hediye-satir','od-th-adet-satir'],s,function(){return mt('Hediye dönem','Gift period','Подарочный период');});
+  var s=document.getElementById('od-tarih');s=s&&s.closest('.field');
+  return grup('m-odeme',['od-hediye-satir','od-th-adet-satir'],s,function(){return mt('Hediye ders / dönem','Gift lesson / period','Подарочный урок / период');});
 }
 function ogrenciKur(){
   var m=document.getElementById('m-ogrenci');var fa=m&&m.querySelector('.form-actions');
   return grup('m-ogrenci',['og-sadece-ozel','og-asistan'].map(function(i){var e=document.getElementById(i);return e&&e.closest('label')?e.closest('label').id||(e.closest('label').id='dy-'+i):'';}),fa,function(){return mt('Sadece özel ders, asistan','Private-lesson only, assistant','Только индивидуальные, ассистент');});
 }
 function odemeDurum(){var g=document.querySelector('#m-odeme .dy-grup');if(!g)return;var h=document.getElementById('od-hediye');g.classList.toggle('acik',!!(h&&h.checked));}
-function ogrenciDurum(){var g=document.querySelector('#m-ogrenci .dy-grup');if(!g)return;var a=document.getElementById('og-sadece-ozel'),b=document.getElementById('og-asistan');g.classList.toggle('acik',!!((a&&a.checked)||(b&&b.checked)));}
+function ogrenciDurum(){var g=document.querySelector('#m-ogrenci .dy-grup');if(!g)return;g.classList.add('acik');}
 var _oo=window.openOdemeModal;
 if(_oo)window.openOdemeModal=function(){var r=_oo.apply(this,arguments);try{odemeKur();odemeDurum();}catch(x){}return r;};
 var _og=window.openOgrenciModal;
 if(_og)window.openOgrenciModal=function(){var r=_og.apply(this,arguments);try{ogrenciKur();ogrenciDurum();}catch(x){}return r;};
 var _hd=window.odHediyeDegisti;
 if(_hd)window.odHediyeDegisti=function(){var r=_hd.apply(this,arguments);try{odemeDurum();}catch(x){}return r;};
+var _gr=window.renderGiderRapor;
+if(_gr)window.renderGiderRapor=async function(){var r=await _gr.apply(this,arguments);
+  try{var c=document.getElementById('gider-rapor-content');var k=[].slice.call(c.children).filter(function(e){return e.classList.contains('gider-ozet-kart');});
+    if(k[0])k[0].classList.add('gr-gelir');if(k[1])k[1].classList.add('gr-gider');
+    var nk=t('net_kar');var net=k.filter(function(e){return (e.textContent||'').trim().indexOf(nk)===0;}).pop();
+    if(net){net.classList.add('gr-net');if(/^\s*[^+\d]*−|-\d/.test((net.querySelector('div[style*="font-size:22px"]')||{}).textContent||''))net.classList.add('neg');}
+  }catch(x){}
+  return r;};
 })();
 </script>
 </body>
