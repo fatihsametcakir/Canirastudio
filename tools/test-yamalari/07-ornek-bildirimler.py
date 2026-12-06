@@ -19,7 +19,7 @@ function ornekler(c){
 }
 var _f=window.fsTumBelgeler;
 if(_f)window.fsTumBelgeler=async function(c){var r=await _f.apply(this,arguments);var o=ornekler(c);return o.length?(r||[]).concat(o):r;};
-function ogId(i){var o=(window.S&&S.ogrenciler||[])[i];return o?o.id:'ornek-og'+i;}
+function ogId(i){var o=((typeof S!=='undefined'&&S.ogrenciler)||[])[i];return o?o.id:'ornek-og'+i;}
 function olaylar(){var n=Date.now();return [
   {id:'ornek-g1',ogrenciId:ogId(0),olay:'odeme_eklendi',sinifAdi:'Salı 19:00',ozet:'3.000 ₺',kullanici:'ornek.yonetici@ornek.com',olusturma:n-2*H},
   {id:'ornek-g2',ogrenciId:ogId(1),olay:'ozel_odeme_eklendi',ozet:'1.500 ₺',kullanici:'ornek.yonetici@ornek.com',olusturma:n-4*H},

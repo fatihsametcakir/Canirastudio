@@ -113,6 +113,7 @@ Bu bölüm, Claude sohbeti ile Claude Code arasındaki ortak not defteridir. Bir
 
 ### Test'te, canlıya geçmedi (Fatih'in onayı bekleniyor)
 - Şubeler arası öğrenci taşıma (yalnızca test.html'de): 2+ şube varsa taşıma listesinde diğer şubelerin aktif sınıfları da çıkar. Taşınan ödemenin `subeId`'si hedef şubeye güncellenir (`digerSubeSinifleri`, `sinifBulTum`, `sinifSubeIdsi`)
+- Çan kullanım iyileştirmeleri (yalnızca test.html, `tools/test-yamalari/08-kullanim-iyilestirmeleri.py`): bekleyen iş özeti, Reddet için 5 sn geri al, boş ekran simgesi, bildirim ayrıntı pencereleri sade kart standardı. Reddet gecikmeli çalışır: süre dolunca ya da uygulama arka plana gidince işlem yapılır; canlıya alırken bunu telefonda doğrula
 - Örnek (sahte) bildirimler: `tools/test-yamalari/07-ornek-bildirimler.py`, yalnızca test.html'de görünür, veritabanına yazılmaz; canlıya ASLA alınmaz
 
 ### Canlıya alındı (son)
