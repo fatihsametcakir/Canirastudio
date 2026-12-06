@@ -5,7 +5,7 @@ def uygula(s):
     b="    document.getElementById('si-saat').value='19:00';\n"
     assert s.count(b)==1
     s=s.replace(b,"    document.getElementById('si-saat').value='';\n    document.getElementById('si-gun').value=''; // yeni sınıfta gün ve saat bilinçli seçilir\n")
-    c="if(!document.getElementById('si-saat').value)eksik.push('si-saat');\n   let _msj;"
+    c="if(!document.getElementById('si-saat').value)eksik.push('si-saat');if(!document.getElementById('si-egitmen').value)eksik.push('si-egitmen');"
     assert s.count(c)==1
-    s=s.replace(c,"if(!document.getElementById('si-saat').value)eksik.push('si-saat');if(!document.getElementById('si-gun').value)eksik.push('si-gun');\n   let _msj;")
+    s=s.replace(c,"if(!document.getElementById('si-saat').value)eksik.push('si-saat');if(!document.getElementById('si-gun').value)eksik.push('si-gun');if(!document.getElementById('si-egitmen').value)eksik.push('si-egitmen');")
     return s
