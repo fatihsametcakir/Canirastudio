@@ -108,6 +108,21 @@ Zamanında ödeme, geç ödeme, yanan ders, hediye dönem + 1–3 hediye ders, d
 - Türkçe esastır. EN/RU çeviriler içe aktarılabilir JSON olarak verilir. Ücretli çeviri API'si yok
 - kayit.html'deki kurallar ve foto/video onay metni avukattan geldi; anlamı değiştirilmez
 
+## Devam eden işler
+Bu bölüm, Claude sohbeti ile Claude Code arasındaki ortak not defteridir. Bir iş başlayınca, test aşamasına geçince, canlıya alınınca ya da ertelenince bu bölümü güncelle ve aynı commit'e dahil et. Commit mesajlarını Türkçe ve ne yapıldığını anlatacak şekilde yaz.
+
+### Test'te, canlıya geçmedi (Fatih'in onayı bekleniyor)
+- Şubeler arası öğrenci taşıma (yalnızca test.html'de): 2+ şube varsa taşıma listesinde diğer şubelerin aktif sınıfları da çıkar. Taşınan ödemenin `subeId`'si hedef şubeye güncellenir (`digerSubeSinifleri`, `sinifBulTum`, `sinifSubeIdsi`)
+
+### Ertelenenler
+- Veritabanı düzeyinde kullanıcı bazlı gerçek yetki (Firestore rules). Şu an menü gizleme yalnızca arayüzde
+- Uygulama içi tarih/saat seçici (S26 Ultra'da native seçici geri tuşuyla kapanmıyor)
+- Olası ikinci şube (örn. Ataşehir). Çoklu şube altyapısı var
+
+### Açık / doğrulanacak
+- Öğrenci portalının gerçek bir öğrenci girişiyle testi (son bilinen durum: beklemede)
+- Açılış ekranının görsel yenilemesi yapılabilir (tüm öğeler korunur, süre kısaltılmaz)
+
 ## Kapsam dışı (kendiliğinden önerme)
 - Otomatik WhatsApp mesajları, telafi ders hakkı özelliği, rakip analizi yol haritası maddeleri ertelendi
 - Öğrencilere reklam/tanıtım mesajı gönderilmez
