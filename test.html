@@ -1967,6 +1967,41 @@ select#sube-sel,select#std-sube-sel{border-radius:99px!important;padding:11px 30
 #ptr-gosterge.don span{display:inline-block;animation:ptrDon .8s linear infinite;}
 @keyframes ptrDon{to{transform:rotate(360deg);}}
 
+/* Kart standardı (test) */
+:root{--sade-g:#8d8d99;--kart-r:12px}
+:root[data-acik="1"]{--sade-g:#6a6a75}
+.student-item.og-satir{--k:color-mix(in srgb,var(--sr) 56%,var(--sade-g))}
+.og-grup-bas{--k:color-mix(in srgb,var(--sr) 56%,var(--sade-g))}
+.og-grup-liste{--k:color-mix(in srgb,var(--sr) 56%,var(--sade-g))}
+.sinif-karti{--k:color-mix(in srgb,var(--card-color,#999) 56%,var(--sade-g))}
+.odeme-sinif-grup{--k:color-mix(in srgb,var(--grup-renk,#999) 56%,var(--sade-g))}
+.ozel-og-kart{--k:color-mix(in srgb,var(--og-renk,#999) 56%,var(--sade-g))}
+.gg-card{--k:color-mix(in srgb,var(--gg-c,#999) 56%,var(--sade-g))}
+.pay-alert{--k:color-mix(in srgb,#ff6b6b 56%,var(--sade-g))}
+.pay-alert.soon{--k:color-mix(in srgb,#fbbf24 56%,var(--sade-g))}
+.pay-alert.ok{--k:color-mix(in srgb,#22d3ee 56%,var(--sade-g))}
+.page :is(.og-grup-bas,.student-item.og-satir,.og-grup-liste,.sinif-karti,.odeme-sinif-grup,.gelir-row.odeme-sinif-grup,.ozel-og-kart,.gg-card,.pay-alert){
+  background:color-mix(in srgb,var(--k) 9%,var(--surface))!important;
+  border:1px solid color-mix(in srgb,var(--k) 26%,var(--border2))!important;
+  border-left:4px solid var(--k)!important;
+  border-radius:var(--kart-r)!important;
+  box-shadow:none!important;
+}
+.page :is(.student-item.og-satir,.og-grup-liste):last-child{border-bottom:1px solid color-mix(in srgb,var(--k) 26%,var(--border2))!important;}
+.sinif-karti-renk-bar{display:none!important}
+.odeme-sinif-baslik{border-left:0!important}
+.gg-card-ikon{background:color-mix(in srgb,var(--k) 18%,transparent)!important;box-shadow:none!important}
+.odeme-sinif-chevron,.eg-chev,.gg-card::after,.chev-btn:not(.chev-kucuk){
+  width:30px!important;height:30px!important;border:1px solid color-mix(in srgb,var(--k,var(--sade-g)) 70%,transparent)!important;
+  background:transparent!important;color:var(--k,var(--sade-g))!important}
+.odeme-sinif-chevron{--k:inherit}
+.stat-card{background:var(--surface)!important;border:1px solid var(--border2)!important;box-shadow:none!important}
+.page :is(.student-item.og-satir,.og-grup-liste,.sinif-karti,.odeme-sinif-grup,.ozel-og-kart,.gg-card,.pay-alert) .glow-dot{box-shadow:none!important}
+.ozel-og-kart .ozel-og-header .btn-cyan{background:transparent!important;color:var(--text)!important;border:1px solid color-mix(in srgb,var(--k) 60%,var(--border2))!important;box-shadow:none!important}
+.ozel-og-kart div[style*="linear-gradient(90deg,var(--green)"],.ozel-og-kart .saat-bar-fill{filter:saturate(.5) brightness(.92)}
+:root .stat-card.s1,:root .stat-card.s2,:root .stat-card.s3,:root .stat-card.s4{background:var(--surface)!important;border:1px solid var(--border2)!important;box-shadow:none!important}
+:root .gg-card-ikon,:root[data-acik="1"] .gg-card-ikon{background:color-mix(in srgb,var(--k) 12%,transparent)!important;box-shadow:none!important}
+:root #pg-gelirgider .stat-card,:root[data-acik="1"] #pg-gelirgider .stat-card.s2,:root[data-acik="1"] #pg-gelirgider .stat-card.s3{background:var(--surface)!important;background-color:var(--surface)!important;background-image:none!important}
 </style>
 <script>
 /* iPhone çentik/Dynamic Island algılama: güvenli alan varsa html'ye ios-notch sınıfı eklenir */
@@ -11245,7 +11280,7 @@ function renderOgrenciler(){
       const grupSi=S.siniflar.find(s=>s.ad===ad);
       const grupRenk=grupSi?RENK_BAR[S.siniflar.indexOf(grupSi)%RENK_BAR.length]:'var(--border2)';
       html+='<div style="margin-bottom:6px;">'
-        +'<div onclick="toggleOgGrupByIdx('+gi+')" style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:linear-gradient(90deg,color-mix(in srgb,'+grupRenk+' 17%,var(--surface2)),color-mix(in srgb,'+grupRenk+' 5%,var(--surface2)) 85%);border-radius:var(--radius-sm);cursor:pointer;border:1px solid color-mix(in srgb,'+grupRenk+' 22%,var(--border2));border-left:3px solid '+grupRenk+';">'
+        +'<div class="og-grup-bas" onclick="toggleOgGrupByIdx('+gi+')" style="--sr:'+grupRenk+';display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:linear-gradient(90deg,color-mix(in srgb,'+grupRenk+' 17%,var(--surface2)),color-mix(in srgb,'+grupRenk+' 5%,var(--surface2)) 85%);border-radius:var(--radius-sm);cursor:pointer;border:1px solid color-mix(in srgb,'+grupRenk+' 22%,var(--border2));border-left:3px solid '+grupRenk+';">'
         +'<div style="font-size:13px;font-weight:600;">'+ad+'</div>'
         +'<div style="display:flex;align-items:center;gap:8px;flex-shrink:0;"><span style="font-size:12px;color:var(--text2);font-weight:400;">'+sayi+' '+t('lbl_ogrenci_kucuk')+'</span><span class="chev-btn" style="--kart-renk:'+grupRenk+';transform:'+(acik?'rotate(90deg)':'rotate(0deg)')+';">›</span></div>'
         +'</div>'
@@ -11256,7 +11291,7 @@ function renderOgrenciler(){
       const soIdx=sira.length;
       const soAcik=window._ogGrupAcik.has('__sadeceozel__');
       html+='<div style="margin-bottom:6px;">'
-        +'<div onclick="toggleOgGrupByIdx('+soIdx+')" style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--purplebg);border-radius:var(--radius-sm);cursor:pointer;border:1px solid #a78bfa30;border-left:3px solid var(--purple);">'
+        +'<div class="og-grup-bas" onclick="toggleOgGrupByIdx('+soIdx+')" style="--sr:var(--purple);display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--purplebg);border-radius:var(--radius-sm);cursor:pointer;border:1px solid #a78bfa30;border-left:3px solid var(--purple);">'
         +'<div style="font-size:13px;font-weight:600;color:var(--purple);">✦ '+t('sadece_ozel_ders')+'</div>'
         +'<div style="display:flex;align-items:center;gap:8px;flex-shrink:0;"><span style="font-size:12px;color:var(--text2);font-weight:400;">'+sadeceOzel.length+' '+t('lbl_ogrenci_kucuk')+'</span><span class="chev-btn" style="--kart-renk:var(--purple);transform:'+(soAcik?'rotate(90deg)':'rotate(0deg)')+';">›</span></div>'
         +'</div>'
