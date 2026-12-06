@@ -57,7 +57,12 @@ CSS = r'''
 :root:root #pg-gelir-trend [style*="min-width:90px"]{background:color-mix(in srgb,var(--sade-g) 9%,var(--surface))!important;border:1px solid color-mix(in srgb,var(--sade-g) 26%,var(--border2))!important;border-left:4px solid var(--sade-g)!important;border-radius:var(--kart-r)!important;box-shadow:none!important;padding:10px 14px!important}
 :root:root #pg-gelir-trend .gelir-chart-wrap{background:#2b2b36!important;border:1px solid #ffffff2e!important;border-radius:var(--radius-sm)!important;box-shadow:none!important;padding:10px 8px!important}
 :root:root[data-acik="1"] #pg-gelir-trend .gelir-chart-wrap{background:#d4d4db!important;border:1px solid #3d3a4f40!important}
-#gt-kaydir-ipucu{display:none;font-size:12px;color:var(--text2);text-align:center;margin:6px 0 0;padding:2px 0}
+#pg-gelir-trend .gelir-chart-wrap{overflow-x:scroll!important;padding-bottom:6px!important;scrollbar-width:auto;scrollbar-color:#8d8d99 #ffffff1a}
+#pg-gelir-trend .gelir-chart-wrap::-webkit-scrollbar{height:10px;-webkit-appearance:none}
+#pg-gelir-trend .gelir-chart-wrap::-webkit-scrollbar-track{background:#ffffff1a;border-radius:6px}
+#pg-gelir-trend .gelir-chart-wrap::-webkit-scrollbar-thumb{background:#8d8d99;border-radius:6px;border:2px solid transparent;background-clip:padding-box}
+:root[data-acik="1"] #pg-gelir-trend .gelir-chart-wrap::-webkit-scrollbar-track{background:#3d3a4f26}
+:root[data-acik="1"] #pg-gelir-trend .gelir-chart-wrap::-webkit-scrollbar-thumb{background:#6a6a75;background-clip:padding-box}
 :root:root #pg-gelir-trend div[style*="border:1px solid var(--border2)"]{background:color-mix(in srgb,var(--sade-g) 9%,var(--surface))!important;border:1px solid color-mix(in srgb,var(--sade-g) 26%,var(--border2))!important;border-left:4px solid var(--sade-g)!important;border-radius:var(--kart-r)!important;box-shadow:none!important;padding:10px 14px!important}
 #pg-gelir-trend>div:first-child>div>span[style*="display:flex"]{padding:2px 0}
 /* Gider Raporu: etiket ve rakam ayrı sütun, aralarında dikey çizgi (tüm satırlarda aynı hizada) */
@@ -117,17 +122,6 @@ var _og=window.openOgrenciModal;
 if(_og)window.openOgrenciModal=function(){var r=_og.apply(this,arguments);try{ogrenciKur();ogrenciDurum();}catch(x){}return r;};
 var _hd=window.odHediyeDegisti;
 if(_hd)window.odHediyeDegisti=function(){var r=_hd.apply(this,arguments);try{odemeDurum();}catch(x){}return r;};
-var _gt=window.renderGelirTrend;
-if(_gt)window.renderGelirTrend=function(){var r=_gt.apply(this,arguments);
-  try{var k=document.querySelector('#gelir-trend-content2 .gelir-chart-wrap');if(k){
-    var ip=document.getElementById('gt-kaydir-ipucu');if(ip)ip.remove();
-    ip=document.createElement('div');ip.id='gt-kaydir-ipucu';
-    ip.textContent=(LANG==='en'?'‹ Swipe right to see earlier months':LANG==='ru'?'‹ Проведите вправо, чтобы увидеть предыдущие месяцы':'‹ Önceki aylar için sağa kaydır');
-    k.parentNode.insertBefore(ip,k.nextSibling);
-    var g=function(){ip.style.display=(k.scrollWidth>k.clientWidth+8&&k.scrollLeft>20)?'block':'none';};
-    k.addEventListener('scroll',g,{passive:true});[0,150,400].forEach(function(m){setTimeout(g,m);});}
-  }catch(x){}
-  return r;};
 var _gr=window.renderGiderRapor;
 if(_gr)window.renderGiderRapor=async function(){var r=await _gr.apply(this,arguments);
   try{var c=document.getElementById('gider-rapor-content');var k=[].slice.call(c.children).filter(function(e){return e.classList.contains('gider-ozet-kart');});
