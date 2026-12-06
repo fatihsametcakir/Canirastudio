@@ -2140,7 +2140,8 @@ select#sube-sel,select#std-sube-sel{border-radius:99px!important;padding:11px 30
 :root:root:root .drawer .acc-body>.btn:not(.btn-accent):not(.btn-purple):not(.b-ok):not(.btn-danger),:root:root:root .drawer .acc-body>.drawer-btn{background:color-mix(in srgb,var(--sade-g) 8%,transparent)!important;color:var(--text)!important;border:1px solid var(--border2)!important;border-radius:var(--radius-sm)!important;box-shadow:none!important;justify-content:flex-start;text-align:left;font-weight:500;font-size:13.5px;padding:8px 12px;min-height:48px;margin-bottom:var(--bosluk)!important;background-image:none!important}
 :root:root:root .drawer .acc-body>.btn.btn-danger,:root:root:root .drawer .acc-body>.btn.b-no{background:color-mix(in srgb,var(--b-no) 14%,transparent)!important;border:1px solid var(--b-no-k)!important;color:var(--b-no-k)!important;justify-content:flex-start;text-align:left;min-height:48px;font-weight:500;font-size:13.5px;padding:8px 12px}
 :root:root:root #acc-yonetim>.btn.mn-satir{border:1px solid var(--border2)!important;box-shadow:none!important}
-.btn.mn-satir{display:flex;align-items:center;gap:10px;width:100%}
+.btn.mn-satir{align-items:center;gap:10px;width:100%}
+.btn.mn-satir:not([style*="display:none"]):not([style*="display: none"]){display:flex!important}
 .mn-ik{width:24px;text-align:center;flex:none;font-size:16px}
 .mn-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;line-height:1.2}
 .mn-l{font-size:13.5px;font-weight:600}
@@ -18744,6 +18745,18 @@ window.accToggle=function(id){
 };
 var _da=window.drawerAc;
 window.drawerAc=function(){_da.apply(this,arguments);try{duzenle();menuAltYazi();setTimeout(window.menuRozetle,80);}catch(e){}};
+// Onay Ayarları ve Veri Kontrolü ekranları kapanınca hamburger menüye dönülür (şimdiye dek ana ekrana dönüyordu)
+var _ys=window.yonetimSayfaAc;
+window.yonetimSayfaAc=function(fn){
+  _ys.apply(this,arguments);
+  try{
+    var ov=document.getElementById('veri-kontrol');
+    if(ov&&(fn===window.onayAyarAc||fn===window.veriKontrolAc)){
+      var mo=new MutationObserver(function(){if(!document.body.contains(ov)){mo.disconnect();if(!document.querySelector('.overlay.open'))window.drawerAc();}});
+      mo.observe(document.body,{childList:true});
+    }
+  }catch(e){}
+};
 // Parametreler: kart başlığında güncel değer önizlemesi
 function onizle(){
   var pg=document.getElementById('pg-egitmen-panel');if(!pg)return;
