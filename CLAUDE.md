@@ -125,7 +125,7 @@ Bu bölüm, Claude sohbeti ile Claude Code arasındaki ortak not defteridir. Bir
 ### Ertelenenler
 - Veritabanı düzeyinde kullanıcı bazlı gerçek yetki (Firestore rules). Şu an menü gizleme yalnızca arayüzde
 - Uygulama içi tarih/saat seçici (S26 Ultra'da native seçici geri tuşuyla kapanmıyor)
-- Olası ikinci şube (örn. Ataşehir). Çoklu şube altyapısı var
+- Olası ikinci şube (örn. Ataşehir). Çoklu şube altyapısı var. Eğitmen paneli (sunucu) de şube bazlı: 2+ şube olunca her şube kendi sınıf/ödeme/özel paketleri ve kendi gider ayarlarıyla (`ayarlar/giderAyarlari_<şubeId>`, ilk şube `giderAyarlari`) hesaplanır (`functions/sube-gelir.js`, kontrol: `node tools/sube-gelir-test.js`). Tek şubede hesap değişmez
 
 ### Açık / doğrulanacak
 - Öğrenci portalının gerçek bir öğrenci girişiyle testi (son bilinen durum: beklemede)

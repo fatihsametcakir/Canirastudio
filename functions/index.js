@@ -12,7 +12,7 @@
  */
 const { onRequest } = require('firebase-functions/v2/https');
 const admin = require('firebase-admin');
-const { gelirHesapla } = require('./hesap'); // yönetici uygulamasındaki hesaptan otomatik üretilir (tools/hesap-uret.js)
+const { subeliGelirHesapla } = require('./sube-gelir'); // hesap.js (yönetici uygulamasından otomatik üretilir) + şube ayrımı
 const crypto = require('crypto');
 
 admin.initializeApp();
@@ -282,12 +282,22 @@ async function gelirBul(E) {
     return { siniflar: onbellek.data().siniflar || [], guncelleme: onbellek.data().guncelleme };
   }
   const liste = async (k) => (await db.collection(k).get()).docs.map((d) => ({ id: d.id, ...d.data() }));
-  const [siniflar, ogrenciler, odemeler, egitmenler, tatiller, ogrenciGecmisi, ozelPaketler, gSnap, eskiSnap] = await Promise.all([
+  const [siniflar, ogrenciler, odemeler, egitmenler, tatiller, ogrenciGecmisi, ozelPaketler, gSnap, eskiSnap, subeSnap] = await Promise.all([
     liste('siniflar'), liste('ogrenciler'), liste('odemeler'), liste('egitmenler'), liste('tatiller'), liste('ogrenciGecmisi'), liste('ozelPaketler'),
     db.collection('ayarlar').doc('giderAyarlari').get(), db.collection('gider_ayarlari').doc('ayarlar').get(),
+    db.collection('ayarlar').doc('subeler').get(),
   ]);
   const giderAyarlari = gSnap.exists ? gSnap.data() : (eskiSnap.exists ? eskiSnap.data() : {});
-  const harita = gelirHesapla({ siniflar, ogrenciler, odemeler, egitmenler, tatiller, ogrenciGecmisi, ozelPaketler, giderAyarlari });
+  // Şubeler: 2+ şube varsa her şube kendi gider ayarlarıyla hesaplanır (ilk şube = ayarlar/giderAyarlari)
+  const subeListe = ((subeSnap.exists && subeSnap.data().liste) || []).filter((s) => s && s.id);
+  const subeGiderleri = {};
+  if (subeListe.length >= 2) {
+    await Promise.all(subeListe.slice(1).map(async ({ id }) => {
+      const d = await db.collection('ayarlar').doc('giderAyarlari_' + id).get();
+      if (d.exists) subeGiderleri[id] = d.data();
+    }));
+  }
+  const harita = subeliGelirHesapla({ siniflar, ogrenciler, odemeler, egitmenler, tatiller, ogrenciGecmisi, ozelPaketler }, subeListe, giderAyarlari, subeGiderleri);
   const simdi = Date.now();
   const batch = db.batch();
   egitmenler.forEach((e) => batch.set(db.collection('egitmen_gelir').doc(e.id), { siniflar: harita[e.id] || [], guncelleme: simdi }));
