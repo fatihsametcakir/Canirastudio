@@ -15906,7 +15906,7 @@ function renderRetention(){
     </div>
     <div style="font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;">${t('sinif_bazinda')}</div>`;
 
-  // Başka sınıftan TAŞINARAK gelen öğrenciler sınıf bazlı orana katılmaz (eski sınıftan çıkarken zaten sayılmıyor;
+  // Başka sınıftan TAŞINARAK gelen ve hâlâ aktif/dondurulmuş öğrenciler sınıf bazlı orana katılmaz (eski sınıftan çıkarken zaten sayılmıyor;
   // yeni sınıfta da "yeni tutulmuş öğrenci" gibi oranı değiştirmesin). Taşıma = aynı anda yazılan 'cikis'(başka sınıf) + 'giris'(bu sınıf).
   const _gec=S.ogrenciGecmisi||[];
   const tasinarakGeldi=(ogId,siId)=>{
@@ -15916,7 +15916,12 @@ function renderRetention(){
   };
   const sinifRetention=S.siniflar.map((si,idx)=>{
     if(!(si.kayitlar||[]).length)return null;
-    const kayitlar=(si.kayitlar||[]).filter(k=>!tasinarakGeldi(k.ogrenciId,si.id));
+    // Taşınarak gelen öğrenci, gerçekten pasife alınana kadar orana katılmaz; pasife alınınca bu sınıfta "ayrılmış" sayılır
+    const kayitlar=(si.kayitlar||[]).filter(k=>{
+      if(!tasinarakGeldi(k.ogrenciId,si.id))return true;
+      const og=S.ogrenciler.find(o=>o.id===k.ogrenciId);
+      return !og||og.durum==='pasif';
+    });
     if(!kayitlar.length)return null;
     const renk=RENK_BAR[idx%RENK_BAR.length];
 
