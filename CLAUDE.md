@@ -16,6 +16,7 @@ Bu depo, Can & Irina Studio (bachata dans okulu) yönetim uygulamasıdır. Proje
 - `functions/**` veya `firestore.rules` değişince `.github/workflows/firebase-deploy.yml` otomatik deploy eder. Fatih'ten asla deploy etmesini isteme
 - `backup.yml`: günlük Firestore yedeği, AES-256 şifreli (secret `BACKUP_PASSPHRASE`). Eski şifresiz yedekler (`backups/`, 3–21 Kasım) bilerek tutuluyor, silme
 - Yeni Firestore koleksiyonu eklenirse yedeklemeye dahil et
+- `index.html`'de kira/gelir/dönem/eğitmen payı hesabına dokunan her değişiklikten sonra `functions/hesap.js` yeniden üretilir (`cd tools && npm i --no-save acorn acorn-walk && node hesap-uret.js`). Eğitmen paneli bu dosyayla hesaplar; üretilmezse panel yöneticiden farklı pay gösterir. Hesap yeni bir `S.*` koleksiyonu okuyorsa `hesap-uret.js` ve `functions/index.js` (`gelirBul`) de o veriyi geçirmeli
 
 ## Sıralama: önce test, sonra canlı
 - Ödeme/hak ediş kuralı değişiklikleri önce SADECE `test.html`'e yapılır. Fatih test edip onaylamadan `index.html`'e taşınmaz

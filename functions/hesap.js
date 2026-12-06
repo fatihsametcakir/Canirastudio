@@ -1,12 +1,29 @@
 // OTOMATİK ÜRETİLDİ — elle düzenlemeyin. Kaynak: index.html (tools/hesap-uret.js ile yeniden üretilir)
 'use strict';
 process.env.TZ = 'Europe/Istanbul'; // uygulama stüdyonun yerel saatine göre hesaplar
-let S = { odemeler: [], egitmenler: [], ogrenciler: [], siniflar: [], tatiller: [], ogrenciGecmisi: [] };
+let S = { odemeler: [], egitmenler: [], ogrenciler: [], siniflar: [], tatiller: [], ogrenciGecmisi: [], ozelPaketler: [] };
 let GIDER_AYARLARI = {};
 const LANG = 'tr';
 function t(k) { return k; }
 
 function simdikiZaman(){return new Date();}
+
+function zincirDonemBasi(od,zincirBitis,odemeIlkDers,ogId,siId,gecersizFn,dateStrFn){
+  const _si=S.siniflar.find(x=>x.id===siId);
+  const sonraki=()=>{let d=sinifSonrakiDers(_si,zincirBitis);while(gecersizFn(dateStrFn(d)))d=sinifSonrakiDers(_si,d);return d;};
+  // Normal TEK DERS ödemeleri (hediye olmayanlar) geldikçe ödenir: ödeme gününe sabit kalır, zincire geriye doğru yedirilmez
+  if(!(od&&od.zincirDevam)||(od.odTip==='tekders'&&!od.hediye)){
+    if(odemeIlkDers.getTime()===zincirBitis.getTime())return new Date(zincirBitis);
+    if(odemeIlkDers<zincirBitis)return sonraki();
+    return odemeIlkDers;
+  }
+  const sn=sonraki();
+  if(odemeIlkDers<=sn)return sn;
+  if(Math.round((odemeIlkDers-sn)/86400000)>28)return odemeIlkDers;
+  const bas=dateStrFn(zincirBitis),son=od.tarih||'';
+  const ara=(S.ogrenciGecmisi||[]).some(e=>e.ogrenciId===ogId&&e.tarih&&e.tarih>bas&&e.tarih<=son&&(e.olay==='pasif'||((e.olay==='cikis'||e.olay==='giris')&&e.sinifId===siId)));
+  return ara?odemeIlkDers:sn;
+}
 
 function ogrenciDonukAraliklariniHesapla(ogId,siId){
   const olaylar=S.ogrenciGecmisi
@@ -38,13 +55,21 @@ function tarihDondurulmusMu(araliklar,tarihStr){
   return araliklar.some(([b,s])=>tarihStr>=b&&tarihStr<s);
 }
 
-function odemeDersSayisi(od){
+function odemeDersSayisiTekil(od,gorulen){
   if(od&&od.odTip==='tekders')return 1;
-  const aySayisi=(od&&od.aylar||[]).length>0?od.aylar.length:1;
-  return aySayisi*4;
+  const ay=(od&&od.aylar)||[];
+  if(!ay.length)return 4;
+  let yeni=0;
+  ay.forEach((a,i)=>{if(ay.indexOf(a)===i&&!gorulen.has(a)){gorulen.add(a);yeni++;}});
+  return yeni*4;
 }
 
 function hesaplaOdemeDersTarihleri(ogId,siId,iadeUygula=true){
+  if(typeof _hodCache!=='undefined'&&_hodCache){const _k=ogId+'|'+siId+'|'+iadeUygula;return _hodCache[_k]||(_hodCache[_k]=_hodAsil(ogId,siId,iadeUygula));}
+  return _hodAsil(ogId,siId,iadeUygula);
+}
+
+function _hodAsil(ogId,siId,iadeUygula=true){
   const si=S.siniflar.find(s=>s.id===siId);
   if(!si)return[];
   const ods=S.odemeler.filter(o=>o.ogrenciId===ogId&&o.sinifId===siId);
@@ -70,37 +95,32 @@ function hesaplaOdemeDersTarihleri(ogId,siId,iadeUygula=true){
     return y+'-'+m+'-'+d;
   }
   function gecersiz(tarihStr){return tatilSet.has(tarihStr)||tarihDondurulmusMu(donukAraliklari,tarihStr);}
-  function ilkDersGunu(tarihStr){
-    const parts=tarihStr.split('-');
-    const t=new Date(+parts[0],+parts[1]-1,+parts[2]);
-    const fark=(dersGunu-t.getDay()+7)%7;
-    t.setDate(t.getDate()+fark);
-    return t;
-  }
+  function ilkDersGunu(tarihStr){return sinifIlkDers(si,tarihStr,dersGunu);}
   // nDersSonra ile birebir aynı ilerleme mantığı, ama sadece son tarihi değil
   // yol boyunca geçtiği TÜM geçerli (tatil olmayan VE dondurulmamış) ders
   // tarihlerini toplar.
   function nDersTarihleri(bas,n){
     const liste=[];
-    const t=new Date(bas.getFullYear(),bas.getMonth(),bas.getDate());
-    while(gecersiz(dateStr(t))){t.setDate(t.getDate()+7);}
+    let t=new Date(bas.getFullYear(),bas.getMonth(),bas.getDate());
+    while(gecersiz(dateStr(t))){t=sinifSonrakiDers(si,t);}
     liste.push(dateStr(t));
     let sayac=1;
     while(sayac<n){
-      t.setDate(t.getDate()+7);
+      t=sinifSonrakiDers(si,t);
       if(!gecersiz(dateStr(t))){sayac++;liste.push(dateStr(t));}
     }
     return{liste,sonTarih:new Date(t.getFullYear(),t.getMonth(),t.getDate())};
   }
 
   const sonuc=[];
-  let zincirBitis=null;
+  let zincirBitis=null;const gorulenDonem3=new Set();
   for(const od of siraliOd){
     const aySayisi=(od.aylar||[]).length>0?od.aylar.length:1;
     // bkz. hesaplaKayit'teki aynı isimli yorum — bölünmüş ödemelerde dönem
     // sayısı × 4 gerçek ders sayısını yansıtmayabilir, dersSayisiOzel varsa
     // onu kullan.
-    const dersSayisiHam=od.dersSayisiOzel!=null?od.dersSayisiOzel:odemeDersSayisi(od);
+    const dersSayisiTekil3=odemeDersSayisiTekil(od,gorulenDonem3);
+    const dersSayisiHam=od.dersSayisiOzel!=null?od.dersSayisiOzel:dersSayisiTekil3;
     // İade edilmiş kalan dersler (bkz. ogrenciIadeHesapla): ödemenin kapsadığı
     // ders sayısından düşülür, tutardan da iade tutarı düşülür — böylece ders
     // başı ücret aynı kalır, ama iade edilen dersler hakedişe hiç yansımaz.
@@ -111,16 +131,7 @@ function hesaplaOdemeDersTarihleri(ogId,siId,iadeUygula=true){
     if(!zincirBitis){
       donemBas=ilkDersGunu(od.tarih);
     } else {
-      const odemeIlkDers=ilkDersGunu(od.tarih);
-      if(odemeIlkDers.getTime()===zincirBitis.getTime()){
-        donemBas=new Date(zincirBitis);
-      } else if(odemeIlkDers<zincirBitis){
-        donemBas=new Date(zincirBitis.getFullYear(),zincirBitis.getMonth(),zincirBitis.getDate());
-        donemBas.setDate(donemBas.getDate()+7);
-        while(gecersiz(dateStr(donemBas)))donemBas.setDate(donemBas.getDate()+7);
-      } else {
-        donemBas=odemeIlkDers;
-      }
+      donemBas=zincirDonemBasi(od,zincirBitis,ilkDersGunu(od.tarih),ogId,siId,gecersiz,dateStr);
     }
     const{liste,sonTarih}=nDersTarihleri(donemBas,dersSayisi);
     sonuc.push({od:(iadeUygula&&od.iade)?{...od,tutar:(od.tutar||0)-(od.iade.tutar||0)}:od,tarihler:liste});
@@ -139,6 +150,15 @@ function sinifKiraTarihte(si,tarihStr){
   if(si.kira)return si.kira;
   const gecmis=(GIDER_AYARLARI&&GIDER_AYARLARI.grupKiraGecmisi)||[];
   if(!gecmis.length)return 0;
+  const siralı=gecmis.slice().sort((a,b)=>a.tarih.localeCompare(b.tarih));
+  let uygun=null;
+  for(const g of siralı){ if(g.tarih<=tarihStr)uygun=g; else break; }
+  return uygun?(uygun.tutar||0):(siralı[0].tutar||0);
+}
+
+function ozelStudyoKiraTarihte(tarihStr){
+  const gecmis=(GIDER_AYARLARI&&GIDER_AYARLARI.ozelKiraGecmisi)||[];
+  if(!gecmis.length)return (GIDER_AYARLARI&&GIDER_AYARLARI.kira)||0;
   const siralı=gecmis.slice().sort((a,b)=>a.tarih.localeCompare(b.tarih));
   let uygun=null;
   for(const g of siralı){ if(g.tarih<=tarihStr)uygun=g; else break; }
@@ -252,12 +272,116 @@ function sinifGelirDonemProrated(si,donemIdx){
   return Math.round(toplam);
 }
 
+var _hodCache=null;
+
+const BOL_YENI_BASLANGIC='2026-12-01';
+
+function bolKayitDeger(tip,k){return (k&&k.bol!==undefined&&k.bol!==null)?!!k.bol:(tip==='pratik');}
+
+function gecerliKayit(liste,tarihStr){
+  const s=(liste||[]).slice().sort((a,b)=>(a.tarih||'').localeCompare(b.tarih||''));
+  let u=null;for(const k of s){if((k.tarih||'')<=tarihStr)u=k;else break;}
+  return u||s[0]||null;
+}
+
+function pratikBolunurMu(tarihStr){const l=(GIDER_AYARLARI&&GIDER_AYARLARI.pratikKiraGecmisi)||[];if(!l.length)return true;return bolKayitDeger('pratik',gecerliKayit(l,tarihStr));}
+
+function ozelKiraBolunurMu(tarihStr){const l=(GIDER_AYARLARI&&GIDER_AYARLARI.ozelKiraGecmisi)||[];if(!l.length)return false;return bolKayitDeger('ozel',gecerliKayit(l,tarihStr));}
+
+function ekGiderBolunurAyda(id,ay){
+  const g=ekGiderlerListe().find(x=>x.id===id);if(!g)return false;
+  let u=null;(g.gecmis||[]).slice().sort((a,b)=>(a.tarih||'').localeCompare(b.tarih||'')).forEach(x=>{if((x.tarih||'').slice(0,7)<=ay)u=x;});
+  return u?bolKayitDeger('ek',u):false;
+}
+
+function sinifAcikGun(si,bas,bit){
+  if((si.durum||'aktif')==='pasif'&&!si.kapanisTarihi)return 0;
+  const a=si.acilisTarihi?new Date(si.acilisTarihi+'T00:00:00'):new Date(1900,0,1);
+  const k=si.kapanisTarihi?new Date(si.kapanisTarihi+'T00:00:00'):null;
+  const bs=a>bas?a:bas,bt=(k&&k<bit)?k:bit;
+  const gun=Math.round((bt-bs)/86400000)+1;
+  return gun>0?gun:0;
+}
+
+function bolunmusPay(si,bas,bit,tutar){
+  tutar=Math.round(tutar||0);
+  const ws=S.siniflar.map(c=>({id:c.id,w:sinifAcikGun(c,bas,bit)})).filter(x=>x.w>0);
+  const sg=ws.reduce((s,x)=>s+x.w,0);if(!(sg>0))return null;
+  let dagit=0;const pay=ws.map(x=>{const p=Math.floor(tutar*x.w/sg);dagit+=p;return{id:x.id,p,fr:tutar*x.w/sg-p};});
+  pay.slice().sort((a,b)=>b.fr-a.fr).slice(0,Math.max(0,tutar-dagit)).forEach(x=>x.p++);
+  const m=pay.find(x=>x.id===si.id);return m?m.p:0;
+}
+
+function bolunenDonemKalemleri(donemBasStr){
+  const ay=donemBasStr.slice(0,7),out=[];
+  const ozelIlk=ozelGelirKalemleri().reduce((mm,p)=>(p.tarih&&(!mm||p.tarih.slice(0,7)<mm))?p.tarih.slice(0,7):mm,null);
+  if(ozelIlk&&ozelIlk<=ay&&ozelKiraBolunurMu(ay+'-01')){const a=ozelStudyoKiraTarihte(ay+'-01');if(a>0)out.push({ad:'Özel ders stüdyo kirası',tutar:Math.round(a*12/13)});}
+  ekGiderlerListe().forEach(g=>{const a=ekGiderTutarAyda(g,ay);if(a>0&&ekGiderBolunurAyda(g.id,ay))out.push({ad:g.ad,tutar:Math.round(a*12/13)});});
+  return out;
+}
+
+function ozelPaketOdemeleri(p){
+  if(Array.isArray(p.odemeler))return p.odemeler;
+  return (Number(p.tutar)||0)>0?[{id:'legacy',tarih:p.tarih,tutar:Number(p.tutar)||0,yontem:p.yontem||'nakit'}]:[];
+}
+
+function ozelGelirKalemleri(){
+  const r=[];
+  S.ozelPaketler.forEach(p=>ozelPaketOdemeleri(p).forEach(o=>{
+    const tutar=Number(o.tutar)||0;
+    if(o.tarih&&tutar)r.push({...p,tarih:o.tarih,tutar,_odemeId:o.id});
+  }));
+  return r;
+}
+
 function bugunTarih(){const d=simdikiZaman();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 
 const GUN_MAP={
   'pazartesi':1,'salı':2,'çarşamba':3,'perşembe':4,
   'cuma':5,'cumartesi':6,'pazar':0
 };
+
+function _gunStr(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+
+function sinifGunSegmentleri(si){
+  const gec=(si.gunGecmisi||[]).filter(x=>x&&x.gun&&x.bitis).slice().sort((a,b)=>a.bitis.localeCompare(b.bitis));
+  if(!gec.length)return null;
+  const gn=g=>{const n=sinifGunNo({gun:g});return n>=0?n:1;};
+  const segs=gec.map(x=>({gunNo:gn(x.gun),bitis:x.bitis,bas:null}));
+  const gsn=sinifGunNo(si);segs.push({gunNo:gsn>=0?gsn:1,bitis:null,bas:null});
+  const pzt=d=>{const x=new Date(d);x.setDate(x.getDate()-((x.getDay()+6)%7));return _gunStr(x);};
+  for(let k=1;k<segs.length;k++){
+    const pv=segs[k-1];
+    const son=new Date(pv.bitis+'T00:00:00');while(son.getDay()!==pv.gunNo)son.setDate(son.getDate()-1);
+    const c=new Date(pv.bitis+'T00:00:00');c.setDate(c.getDate()+1);while(c.getDay()!==segs[k].gunNo)c.setDate(c.getDate()+1);
+    if(pzt(c)===pzt(son))c.setDate(c.getDate()+7); // aynı hafta ikinci ders yapılmaz
+    segs[k].bas=c;
+  }
+  return segs;
+}
+
+function sinifIlkDers(si,tarihStr,dersGunu){
+  const p=tarihStr.split('-');const d=new Date(+p[0],+p[1]-1,+p[2]);
+  const segs=sinifGunSegmentleri(si);
+  if(!segs){const fark=(dersGunu-d.getDay()+7)%7;d.setDate(d.getDate()+fark);return d;}
+  for(const sg of segs){
+    if(sg.bitis&&tarihStr>sg.bitis)continue;
+    let c=new Date(d);if(sg.bas&&c<sg.bas)c=new Date(sg.bas);
+    while(c.getDay()!==sg.gunNo)c.setDate(c.getDate()+1);
+    if(!sg.bitis||_gunStr(c)<=sg.bitis)return c;
+  }
+  return d;
+}
+
+function sinifSonrakiDers(si,t){
+  const n=new Date(t.getFullYear(),t.getMonth(),t.getDate());n.setDate(n.getDate()+7);
+  const segs=sinifGunSegmentleri(si);if(!segs)return n;
+  const ts=_gunStr(t);
+  const k=segs.findIndex(sg=>(!sg.bitis||ts<=sg.bitis)&&(!sg.bas||t>=sg.bas));
+  if(k<0)return n;
+  const sg=segs[k];if(!sg.bitis||_gunStr(n)<=sg.bitis)return n;
+  return segs[k+1]?new Date(segs[k+1].bas):n;
+}
 
 function sinifGunNo(si){
   let g=(si.gun||'').trim();
@@ -276,6 +400,14 @@ function sinifGunNo(si){
   return GUN_MAP[g]??-1;
 }
 
+function ekGiderlerListe(){return (GIDER_AYARLARI&&GIDER_AYARLARI.ekGiderler)||[];}
+
+function ekGiderTutarAyda(g,ay){
+  let tutar=0;
+  (g.gecmis||[]).slice().sort((a,b)=>(a.tarih||'').localeCompare(b.tarih||'')).forEach(x=>{if((x.tarih||'').slice(0,7)<=ay)tutar=Number(x.tutar)||0;});
+  return tutar;
+}
+
 function sinifDonemPayHesapla(si,donemIdx,aktifSinifSayisi){
   const egitmen=S.egitmenler.find(e=>e.id===si.egitmenId);
   const egitmen2=S.egitmenler.find(e=>e.id===si.egitmen2Id);
@@ -290,7 +422,7 @@ function sinifDonemPayHesapla(si,donemIdx,aktifSinifSayisi){
   // Kira da o dönemde GEÇERLİ OLAN tutar üzerinden hesaplanır (kira geçmişi
   // varsa) — kira sonradan artmışsa eski dönemler eski tutarla hesaplanır.
   const donemBasStr=donemAralik.bas.getFullYear()+'-'+String(donemAralik.bas.getMonth()+1).padStart(2,'0')+'-'+String(donemAralik.bas.getDate()).padStart(2,'0');
-  const kira=sinifKiraTarihte(si,donemBasStr);
+  const kira=Math.round(sinifKiraTarihte(si,donemBasStr)*12/13); // dönem kirası = aylık kira × 12 ÷ 13
   // Cumartesi pratik kirası — STÜDYO KİRASIYLA TAMAMEN AYNI MANTIK: bu da
   // önceliklidir, eğitmenlere pay dağıtılmadan ÖNCE toplam gelirden düşülür.
   // 28 günlük dönem normalde tam 4 Cumartesi içerir, ama pratiğin yapılmadığı
@@ -302,8 +434,16 @@ function sinifDonemPayHesapla(si,donemIdx,aktifSinifSayisi){
   const pratikBilgi=pratikKiraTarihte(donemBasStr);
   const pratikCumartesiSay=pratikCumartesiSayisi(donemAralik.bas,donemAralik.bitis);
   const pratikDonemTutari=(pratikBilgi.saat||0)*(pratikBilgi.saatlikUcret||0)*pratikCumartesiSay;
-  const pratikPay=aktifSinifSayisi>0?Math.round(pratikDonemTutari/aktifSinifSayisi):0;
-  const kiraToplam=kira+pratikPay;
+  // BOL_YENI_BASLANGIC'ten itibaren başlayan dönemlerde pratik, sınıfların açık kaldığı gün oranında (ve "bölünür" ise) paylaşılır;
+  // öncesi eski mantık: aktif sınıf sayısına eşit bölünür.
+  let pratikPay;
+  if(donemBasStr>=BOL_YENI_BASLANGIC)pratikPay=pratikBolunurMu(donemBasStr)?(bolunmusPay(si,donemAralik.bas,donemAralik.bitis,pratikDonemTutari)||0):0;
+  else pratikPay=aktifSinifSayisi>0?Math.round(pratikDonemTutari/aktifSinifSayisi):0;
+  // Özel ders stüdyo kirası ve ek giderlerden "bölünür" işaretli olanların dönem payı (aylık × 12 ÷ 13, gün oranlı)
+  const bolunenKalemler=[];
+  if(donemBasStr>=BOL_YENI_BASLANGIC)bolunenDonemKalemleri(donemBasStr).forEach(k=>{const v=bolunmusPay(si,donemAralik.bas,donemAralik.bitis,k.tutar);if(v)bolunenKalemler.push({ad:k.ad,tutar:v});});
+  const bolunenPay=bolunenKalemler.reduce((s,k)=>s+k.tutar,0);
+  const kiraToplam=kira+pratikPay+bolunenPay;
 
   if(!sinifGelir&&!kiraToplam)return null;
 
@@ -370,7 +510,7 @@ function sinifDonemPayHesapla(si,donemIdx,aktifSinifSayisi){
   }
 
   return {
-    si, egitmen, egitmen2, sinifGelir, iade:sinifIadeEtkisiDonem(si,donemIdx), kira, pratikPay,
+    si, egitmen, egitmen2, sinifGelir, iade:sinifIadeEtkisiDonem(si,donemIdx), kira, pratikPay, bolunenPay, bolunenKalemler,
     asistanOdeme, asistanAd, asistanPct: si.asistanPct||0,
     asistan2Odeme, asistan2Ad, asistan2Pct: si.asistan2Pct||0,
     ikiBasEgitmen, karPaylari,
@@ -389,6 +529,7 @@ function gelirHesapla(veri) {
   S = {
     odemeler: veri.odemeler || [], egitmenler: veri.egitmenler || [], ogrenciler: veri.ogrenciler || [],
     siniflar: veri.siniflar || [], tatiller: veri.tatiller || [], ogrenciGecmisi: veri.ogrenciGecmisi || [],
+    ozelPaketler: veri.ozelPaketler || [],
   };
   GIDER_AYARLARI = Object.assign({ kira: 0, basEgitmenPayPct: 30, grupKiraGecmisi: [], pratikKiraGecmisi: [], pratikIptalTarihleri: [], ozelKiraGecmisi: [] }, veri.giderAyarlari || {});
   const aktifler = S.siniflar.filter((si) => (si.durum || 'aktif') !== 'pasif');

@@ -282,12 +282,12 @@ async function gelirBul(E) {
     return { siniflar: onbellek.data().siniflar || [], guncelleme: onbellek.data().guncelleme };
   }
   const liste = async (k) => (await db.collection(k).get()).docs.map((d) => ({ id: d.id, ...d.data() }));
-  const [siniflar, ogrenciler, odemeler, egitmenler, tatiller, ogrenciGecmisi, gSnap, eskiSnap] = await Promise.all([
-    liste('siniflar'), liste('ogrenciler'), liste('odemeler'), liste('egitmenler'), liste('tatiller'), liste('ogrenciGecmisi'),
+  const [siniflar, ogrenciler, odemeler, egitmenler, tatiller, ogrenciGecmisi, ozelPaketler, gSnap, eskiSnap] = await Promise.all([
+    liste('siniflar'), liste('ogrenciler'), liste('odemeler'), liste('egitmenler'), liste('tatiller'), liste('ogrenciGecmisi'), liste('ozelPaketler'),
     db.collection('ayarlar').doc('giderAyarlari').get(), db.collection('gider_ayarlari').doc('ayarlar').get(),
   ]);
   const giderAyarlari = gSnap.exists ? gSnap.data() : (eskiSnap.exists ? eskiSnap.data() : {});
-  const harita = gelirHesapla({ siniflar, ogrenciler, odemeler, egitmenler, tatiller, ogrenciGecmisi, giderAyarlari });
+  const harita = gelirHesapla({ siniflar, ogrenciler, odemeler, egitmenler, tatiller, ogrenciGecmisi, ozelPaketler, giderAyarlari });
   const simdi = Date.now();
   const batch = db.batch();
   egitmenler.forEach((e) => batch.set(db.collection('egitmen_gelir').doc(e.id), { siniflar: harita[e.id] || [], guncelleme: simdi }));

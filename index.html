@@ -29,7 +29,7 @@
       if(!e||!window.db||typeof AUTH==='undefined'||!AUTH.idToken||!AUTH.email)return;
       if(typeof PORTAL_OG_ID!=='undefined'&&PORTAL_OG_ID)return;
       var uid=yetkiJwtUid(AUTH.idToken);if(!uid)return;
-      var gun=new Date(e.z).toISOString().slice(0,10);
+      var _g=new Date(e.z),gun=_g.getFullYear()+'-'+String(_g.getMonth()+1).padStart(2,'0')+'-'+String(_g.getDate()).padStart(2,'0'); // yerel gün (UTC kayması olmasın)
       var id=uid.slice(0,8)+'_'+gun+'_'+ozet(e.tur+'|'+e.m+'|'+e.k);
       var now=Date.now(),son=BS[id];
       if(!son){
@@ -3908,19 +3908,18 @@ function objToFields(obj){
 const _listeners={};
 function _poll(col){
   // Tüm dokümanları say sayfalı çek (Firestore REST max 300/sayfa)
+  const taban=`${FS_API}/${col}?pageSize=300&key=${FS_KEY}`;
   function fetchAll(url,acc){
     return fsFetch(url).then(r=>r.json()).then(data=>{
       if(data.error)throw new Error(data.error.message||'Firestore hatası');
       const docs=(data.documents||[]).map(docToObj);
       const all=[...acc,...docs];
-      if(data.nextPageToken){
-        const next=url.includes('?')?url+'&pageToken='+data.nextPageToken:url+'?pageToken='+data.nextPageToken;
-        return fetchAll(next,all);
-      }
+      // sonraki sayfa adresi her zaman tabandan kurulur (önceki sayfanın pageToken'ı adrese birikmesin)
+      if(data.nextPageToken)return fetchAll(taban+'&pageToken='+encodeURIComponent(data.nextPageToken),all);
       return all;
     });
   }
-  fetchAll(`${FS_API}/${col}?pageSize=300&key=${FS_KEY}`,[])
+  fetchAll(taban,[])
     .then(docs=>{if(_listeners[col])_listeners[col](docs);})
     .catch(()=>{});
 }
@@ -3945,7 +3944,16 @@ window.db={
       return ()=>{clearInterval(_intervals[col]);delete _listeners[col];};
     },
     add:(data)=>yazmaReddi(col,'add',data)||fsFetch(`${FS_API}/${col}?key=${FS_KEY}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:objToFields(data)})}).then(r=>r.json()).then(d=>{if(d.error)throw new Error(d.error.message||'Firestore hatası');return{id:d.name.split('/').pop()};}),
-    get:()=>fsFetch(`${FS_API}/${col}?pageSize=300&key=${FS_KEY}`).then(r=>r.json()).then(data=>({docs:(data.documents||[]).map(d=>({id:d.name.split('/').pop(),data:()=>docToObj(d),ref:{_col:col,_id:d.name.split('/').pop()}})),empty:!data.documents})),
+    get:async()=>{ // tüm sayfalar okunur (Firestore REST tek seferde en fazla 300 belge döndürür)
+      const taban=`${FS_API}/${col}?pageSize=300&key=${FS_KEY}`;let url=taban,belgeler=[];
+      for(let sayfa=0;sayfa<1000;sayfa++){
+        const data=await fsFetch(url).then(r=>r.json());
+        belgeler=belgeler.concat(data.documents||[]);
+        if(data.error||!data.nextPageToken)break;
+        url=taban+'&pageToken='+encodeURIComponent(data.nextPageToken);
+      }
+      return {docs:belgeler.map(d=>({id:d.name.split('/').pop(),data:()=>docToObj(d),ref:{_col:col,_id:d.name.split('/').pop()}})),empty:!belgeler.length};
+    },
     doc:(id)=>({
       update:(data)=>{
         { const red=yazmaReddi(col,'update',data);if(red)return red; }
@@ -10958,7 +10966,7 @@ function hakSnapOku(){try{return JSON.parse(localStorage.getItem(HAK_SNAP_KEY)||
 function hakSnapIndir(){
   const v=hakSnapOku();if(!v){showToast('Kayıtlı bir görüntü yok','error');return;}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(v,null,1)],{type:'application/json'}));
-  a.download='ders-haklari-'+new Date(v.zaman).toISOString().slice(0,16).replace(/[T:]/g,'-')+'.json';document.body.appendChild(a);a.click();document.body.removeChild(a);
+  a.download='ders-haklari-'+(()=>{const z=new Date(v.zaman),p=n=>String(n).padStart(2,'0');return z.getFullYear()+'-'+p(z.getMonth()+1)+'-'+p(z.getDate())+'-'+p(z.getHours())+'-'+p(z.getMinutes());})()+'.json';document.body.appendChild(a);a.click();document.body.removeChild(a);
 }
 function hakSnapFarklar(eski){
   const asil=window.simdikiZaman;let yeni;
@@ -13267,7 +13275,7 @@ async function fsTumBelgeler(col){
     if(data.error)throw new Error(data.error.message||'Firestore hatası');
     acc=acc.concat((data.documents||[]).map(docToObj));
     if(!data.nextPageToken)break;
-    url=`${FS_API}/${col}?pageSize=300&pageToken=${data.nextPageToken}&key=${FS_KEY}`;
+    url=`${FS_API}/${col}?pageSize=300&pageToken=${encodeURIComponent(data.nextPageToken)}&key=${FS_KEY}`;
   }
   return acc;
 }

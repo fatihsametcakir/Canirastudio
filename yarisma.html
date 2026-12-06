@@ -925,7 +925,7 @@ function renderCompetitionForm(comp){
       ${isEdit ? `<button class="btn btn-ghost" style="margin-top:10px;" onclick="screenAdminCompetition('${formEditId}')">Vazgeç</button>` : ""}
     </div>
   `);
-  document.getElementById("f-tarih").value = comp?.tarih || new Date().toISOString().slice(0,10);
+  document.getElementById("f-tarih").value = comp?.tarih || (()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');})(); // yerel gün
   document.getElementById("f-oylama").value = comp?.oylamaTuru || "puan";
   togglePuanAyar();
   if(comp){
@@ -1508,7 +1508,7 @@ function createFollowupCompetition(){
   formEditId = null;
   const draft = {
     isim: `${rs.isim} - Final`,
-    tarih: new Date().toISOString().slice(0,10),
+    tarih: (()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');})(), // yerel gün
     ogrenciler: secilenler,
     juriler: (rs.juriler||[]).map(j=>({ id: uid(), isim: j.isim, bitirdi:false })),
     kriterler: rs.kriterler||[],

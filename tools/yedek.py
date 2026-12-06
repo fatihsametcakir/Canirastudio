@@ -11,7 +11,8 @@ PROJE = os.environ.get('PROJECT_ID', 'canirinastudio')
 TABAN = os.environ.get('FIRESTORE_TABAN', f'https://firestore.googleapis.com/v1/projects/{PROJE}/databases/(default)/documents')
 KOLEKSIYONLAR = ['ogrenciler', 'siniflar', 'odemeler', 'ozelOgrenciler', 'ozelPaketler', 'ozelSeanslar', 'egitmenler',
                  'tatiller', 'videoSiniflar', 'yoklamalar', 'gider_ayarlari', 'ayarlar', 'ogrenciGecmisi',
-                 'sinifGecmisi', 'onay_talepleri', 'ogrenci_notlar', 'hata_log']
+                 'sinifGecmisi', 'onay_talepleri', 'ogrenci_notlar', 'hata_log',
+                 'kayit_basvurulari', 'kayit_linkleri', 'yoneticiler']
 # Zorunlu koleksiyonlar: bunlardan biri boşsa yedek geçersiz sayılır
 ZORUNLU = ['ogrenciler', 'siniflar', 'odemeler']
 DUSUS_ORAN = 0.8   # yeni sayı, öncekinin %80'inin altına inerse uyarı

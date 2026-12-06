@@ -30,7 +30,7 @@ const govde = nodes.map((n) => src.slice(n.start, n.end)).join('\n\n');
 const cikti = `// OTOMATİK ÜRETİLDİ — elle düzenlemeyin. Kaynak: index.html (tools/hesap-uret.js ile yeniden üretilir)
 'use strict';
 process.env.TZ = 'Europe/Istanbul'; // uygulama stüdyonun yerel saatine göre hesaplar
-let S = { odemeler: [], egitmenler: [], ogrenciler: [], siniflar: [], tatiller: [], ogrenciGecmisi: [] };
+let S = { odemeler: [], egitmenler: [], ogrenciler: [], siniflar: [], tatiller: [], ogrenciGecmisi: [], ozelPaketler: [] };
 let GIDER_AYARLARI = {};
 const LANG = 'tr';
 function t(k) { return k; }
@@ -47,6 +47,7 @@ function gelirHesapla(veri) {
   S = {
     odemeler: veri.odemeler || [], egitmenler: veri.egitmenler || [], ogrenciler: veri.ogrenciler || [],
     siniflar: veri.siniflar || [], tatiller: veri.tatiller || [], ogrenciGecmisi: veri.ogrenciGecmisi || [],
+    ozelPaketler: veri.ozelPaketler || [],
   };
   GIDER_AYARLARI = Object.assign({ kira: 0, basEgitmenPayPct: 30, grupKiraGecmisi: [], pratikKiraGecmisi: [], pratikIptalTarihleri: [], ozelKiraGecmisi: [] }, veri.giderAyarlari || {});
   const aktifler = S.siniflar.filter((si) => (si.durum || 'aktif') !== 'pasif');
