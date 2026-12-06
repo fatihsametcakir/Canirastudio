@@ -2323,6 +2323,27 @@ select#sube-sel,select#std-sube-sel{border-radius:99px!important;padding:11px 30
 .yz-seg button{height:46px;border-radius:var(--radius-sm);background:color-mix(in srgb,var(--sade-g) 9%,var(--surface));border:1px solid color-mix(in srgb,var(--sade-g) 26%,var(--border2));color:var(--text2);font-weight:600;cursor:pointer;padding:0 2px;line-height:1.1}
 .yz-seg button[data-v="0.92"]{font-size:12px}.yz-seg button[data-v="1"]{font-size:14px}.yz-seg button[data-v="1.12"]{font-size:16px}.yz-seg button[data-v="1.25"]{font-size:18px}
 .yz-seg button.aktif{background:color-mix(in srgb,var(--b-dk) 30%,var(--surface));border-color:var(--b-dk-k);color:var(--text)}
+
+/* ── Yoklama: büyük dokunma alanları, tek dokunuşla işaretleme, sade renkler ── */
+#yoklama-content .btn[onclick^="yokTarihDegistir"]{width:56px!important;height:44px;font-size:22px;padding:0}
+#yoklama-content .grad-card .btn-sm{min-height:44px;font-size:14px}
+#yoklama-content .card .btn-sm{min-height:40px;font-size:13px;padding:0 12px}
+#yoklama-content .card{--k:var(--sade-g)}
+#yal-liste{display:flex;flex-direction:column;gap:var(--bosluk)}
+#yal-liste .eg-check-row{min-height:56px;padding:0 14px!important;border:1px solid color-mix(in srgb,var(--sade-g) 26%,var(--border2))!important;border-left:4px solid color-mix(in srgb,var(--sade-g) 56%,var(--sade-g))!important;border-radius:var(--kart-r);background:color-mix(in srgb,var(--sade-g) 9%,var(--surface));font-size:16px;font-weight:600;gap:14px;cursor:pointer}
+#yal-liste .eg-check-row input[type=checkbox]{width:28px;height:28px;accent-color:var(--b-ok)}
+#yal-liste .eg-check-row:has(input:checked){border-color:color-mix(in srgb,var(--b-ok-k) 55%,var(--border2))!important;border-left-color:var(--b-ok-k)!important;background:color-mix(in srgb,var(--b-ok) 16%,var(--surface))}
+.yal-ust{display:flex;align-items:center;gap:var(--bosluk);margin-bottom:var(--bosluk)}
+.yal-ust .yal-say{flex:1;min-height:46px;display:flex;align-items:center;padding:0 14px;border-radius:var(--kart-r);border:1px solid var(--border2);background:color-mix(in srgb,var(--sade-g) 9%,var(--surface));font-size:15px;font-weight:700}
+.yal-ust button{flex:0 0 auto;min-height:46px;padding:0 16px;border-radius:var(--kart-r);background:var(--b-nt);border:1px solid var(--b-nt-k);color:var(--text);font-size:14px;font-weight:700;cursor:pointer}
+#m-kayit-islem-content .yg-satir{min-height:56px;padding:0 14px!important;margin-bottom:var(--bosluk)!important;border-radius:var(--kart-r)!important;border:1px solid color-mix(in srgb,var(--sade-g) 26%,var(--border2))!important;border-left:4px solid var(--sade-g)!important;background:color-mix(in srgb,var(--sade-g) 9%,var(--surface))!important}
+#m-kayit-islem-content .yg-satir.geldi{border-color:color-mix(in srgb,var(--b-ok-k) 45%,var(--border2))!important;border-left-color:var(--b-ok-k)!important;background:color-mix(in srgb,var(--b-ok) 14%,var(--surface))!important}
+#m-kayit-islem-content .yg-satir.gelmedi{border-color:color-mix(in srgb,var(--b-no-k) 45%,var(--border2))!important;border-left-color:var(--b-no-k)!important;background:color-mix(in srgb,var(--b-no) 14%,var(--surface))!important}
+#m-kayit-islem-content .yg-satir>span:first-child{color:var(--text)!important;font-size:16px!important}
+#m-kayit-islem-content .yg-satir>span:last-child{width:30px!important;height:30px!important;color:#fff!important}
+#m-kayit-islem-content .yg-satir.geldi>span:last-child{background:var(--b-ok)!important}
+#m-kayit-islem-content .yg-satir.gelmedi>span:last-child{background:var(--b-no)!important}
+#yal-kaydet-btn{min-height:50px}
 </style>
 <script>
 /* iPhone çentik/Dynamic Island algılama: güvenli alan varsa html'ye ios-notch sınıfı eklenir */
@@ -13821,7 +13842,7 @@ function yoklamaGoster(sinifId,tarih){
     <div>
       ${aktifOgList.map(og=>{
         const geldi=gelenler.has(og.id);
-        return `<div onclick="closeModal('m-kayit-islem');openOgDetay('${og.id}','yoklama')" style="display:flex;align-items:center;gap:10px;padding:12px 10px;margin-bottom:7px;border-radius:var(--radius-sm);cursor:pointer;background:${geldi?'#34d39922':'#ff6b6b22'};border:1.5px solid ${geldi?'#34d399':'#ff6b6b'};">
+        return `<div class="yg-satir ${geldi?'geldi':'gelmedi'}" onclick="closeModal('m-kayit-islem');openOgDetay('${og.id}','yoklama')" style="display:flex;align-items:center;gap:10px;padding:12px 10px;margin-bottom:7px;border-radius:var(--radius-sm);cursor:pointer;background:${geldi?'#34d39922':'#ff6b6b22'};border:1.5px solid ${geldi?'#34d399':'#ff6b6b'};">
           <span style="flex:1;font-size:14px;font-weight:600;color:${geldi?'#34d399':'#ff6b6b'};">${og.ad} ${og.soyad||''}</span>
           <span style="width:26px;height:26px;border-radius:50%;background:${geldi?'#34d399':'#ff6b6b'};color:#0d0d14;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;flex-shrink:0;">${geldi?'✓':'✕'}</span>
         </div>`;
@@ -19169,6 +19190,29 @@ function kur(){var g=document.getElementById('acc-tema');if(!g||document.getElem
   d.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var n=b.getAttribute('data-v');try{localStorage.setItem(KEY,n);}catch(x){}uygula(n);});
   uygula(v);}
 kur();
+})();
+</script>
+
+<script>
+(function(){
+var L=function(tr,en,ru){return (typeof LANG!=='undefined'&&LANG==='en')?en:(LANG==='ru'?ru:tr);};
+var _y=window.yoklamaAlBaslat;
+if(_y)window.yoklamaAlBaslat=function(){
+  var r=_y.apply(this,arguments);
+  try{var l=document.getElementById('yal-liste');if(l&&!document.getElementById('yal-ust')){
+    var cb=function(){return [].slice.call(l.querySelectorAll('.yal-cb'));};
+    if(!cb().length)return r;
+    var u=document.createElement('div');u.className='yal-ust';u.id='yal-ust';
+    u.innerHTML='<div class="yal-say"></div><button type="button"></button>';
+    l.parentNode.insertBefore(u,l);
+    var say=u.firstChild,btn=u.lastChild;
+    var guncelle=function(){var a=cb(),n=a.filter(function(x){return x.checked;}).length;
+      say.textContent=n+' / '+a.length+' '+L('geldi','present','пришли');
+      btn.textContent=(n===a.length)?L('Hiçbiri','None','Никто'):L('Hepsi geldi','All present','Все пришли');};
+    btn.onclick=function(){var a=cb(),hepsi=a.every(function(x){return x.checked;});a.forEach(function(x){x.checked=!hepsi;});guncelle();};
+    l.addEventListener('change',guncelle);guncelle();
+  }}catch(e){}
+  return r;};
 })();
 </script>
 </body>
