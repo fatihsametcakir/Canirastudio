@@ -1,0 +1,83 @@
+"""TEST-only: Ana Sayfa, Gelir/Gider, Aylık Gelir, Gider Raporu, Gelir Trendi, Tutma Oranı sade kart standardı;
+menüden açılan sayfa başlıklarında yapışık simge kaldırıldı; Ödeme Ekle ve Yeni Öğrenci formlarında seçenekler
+"Diğer ayarlar" altında toplandı (alanlar, kimlikler ve işlevler aynı; yalnız yer ve görünüm).
+GERİ ALMAK: bu dosyayı sil, python3 tools/test-uret.py çalıştır."""
+CSS = r'''
+/* Ekran sadeleştirme (Aralık 2026) */
+:root:root .stat-card{background:color-mix(in srgb,var(--sade-g) 9%,var(--surface))!important;border:1px solid color-mix(in srgb,var(--sade-g) 26%,var(--border2))!important;border-left:4px solid var(--sade-g)!important;border-radius:var(--kart-r)!important;box-shadow:none!important}
+:root:root .gg-card{--k:color-mix(in srgb,var(--gg-c) 56%,var(--sade-g));background:color-mix(in srgb,var(--k) 9%,var(--surface))!important;border:1px solid color-mix(in srgb,var(--k) 26%,var(--border2))!important;border-left:4px solid var(--k)!important;border-radius:var(--kart-r)!important;box-shadow:none!important;padding:12px 14px;margin-bottom:var(--bosluk)}
+:root:root .gg-card .gg-card-ikon{filter:saturate(.7)}
+:root:root .odeme-sinif-grup{--k:color-mix(in srgb,var(--grup-renk,var(--sade-g)) 56%,var(--sade-g));background:color-mix(in srgb,var(--k) 9%,var(--surface))!important;border:1px solid color-mix(in srgb,var(--k) 26%,var(--border2))!important;border-left:4px solid var(--k)!important;border-radius:var(--kart-r)!important;box-shadow:none!important;margin-bottom:var(--bosluk)!important}
+:root:root .odeme-sinif-chevron{width:24px!important;height:24px!important;border:none!important;background:transparent!important;color:var(--text3)!important;box-shadow:none!important}
+:root:root .yen-bolum{border:1px solid color-mix(in srgb,var(--sade-g) 26%,var(--border2))!important;border-radius:var(--kart-r)!important;box-shadow:none!important;background:transparent!important}
+:root:root .grp-seg{border:1px solid var(--border2)!important;box-shadow:none!important}
+:root:root .pay-alert{border-radius:var(--radius-sm)!important;box-shadow:none!important}
+:root:root .gider-ozet-kart{background:color-mix(in srgb,var(--sade-g) 9%,var(--surface))!important;border:1px solid color-mix(in srgb,var(--sade-g) 26%,var(--border2))!important;border-left:4px solid var(--sade-g)!important;border-radius:var(--kart-r)!important;box-shadow:none!important;margin-bottom:var(--bosluk)!important}
+:root:root #pg-gelir-trend>div:first-child>div{background:color-mix(in srgb,var(--sade-g) 9%,var(--surface))!important;border:1px solid color-mix(in srgb,var(--sade-g) 26%,var(--border2))!important;border-left:4px solid var(--sade-g)!important;border-radius:var(--kart-r)!important;box-shadow:none!important}
+:root:root #pg-gelir-trend .gelir-chart-wrap{border:1px solid var(--border2)!important;border-radius:var(--kart-r)!important;box-shadow:none!important}
+:root:root .reten-kart{--k:color-mix(in srgb,var(--kart-renk,var(--sade-g)) 56%,var(--sade-g));background:color-mix(in srgb,var(--k) 9%,var(--surface))!important;border:1px solid color-mix(in srgb,var(--k) 26%,var(--border2))!important;border-left:4px solid var(--k)!important;border-radius:var(--kart-r)!important;box-shadow:none!important;margin-bottom:var(--bosluk)!important}
+:root:root .reten-kart .chev-btn:not(.chev-kucuk){width:24px;height:24px;border:none!important;background:transparent!important;color:var(--text3)!important;box-shadow:none!important}
+:root:root .gg-card::after{width:24px!important;height:24px!important;border:none!important;background:transparent!important;color:var(--text3)!important;box-shadow:none!important}
+:root:root .gelir-row .chev-btn{width:24px!important;height:24px!important;border:none!important;background:transparent!important;color:var(--text3)!important;box-shadow:none!important}
+:root:root #pg-gider-rapor .gider-ozet-kart,:root:root #pg-gider-rapor .egitmen-pay-kart{background:color-mix(in srgb,var(--sade-g) 9%,var(--surface))!important;border:1px solid color-mix(in srgb,var(--sade-g) 26%,var(--border2))!important;border-left:4px solid var(--sade-g)!important;border-radius:var(--kart-r)!important;box-shadow:none!important}
+:root:root #pg-gider-rapor .gider-satir{border-bottom:1px solid var(--border2)!important}
+:root:root #pg-gider-rapor .gider-satir:last-child{border-bottom:none!important}
+:root:root #pg-gider-rapor .gider-satir[style*="border-top"]{border-top:1px solid var(--border2)!important}
+:root:root #pg-gelir-trend #gelir-trend-content2>div:first-child>div,:root:root #pg-gelir-trend .gelir-chart-wrap,:root:root #pg-gelir-trend div[style*="border:1px solid var(--border2)"]{background:color-mix(in srgb,var(--sade-g) 9%,var(--surface))!important;border:1px solid color-mix(in srgb,var(--sade-g) 26%,var(--border2))!important;border-radius:var(--kart-r)!important;box-shadow:none!important}
+:root:root #pg-gelir-trend #gelir-trend-content2>div:first-child>div{border-left:4px solid var(--sade-g)!important}
+/* Formlarda "Diğer ayarlar" */
+.dy-grup{margin:8px 0 12px;border:1px solid var(--border2);border-radius:var(--kart-r);overflow:hidden;background:color-mix(in srgb,var(--sade-g) 6%,var(--surface))}
+.dy-bas{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;padding:8px 12px;background:none;border:none;color:var(--text);font-family:inherit;font-size:13px;font-weight:600;letter-spacing:.04em;cursor:pointer;text-align:left}
+.dy-bas small{font-weight:400;font-size:11px;color:var(--text3);margin-left:8px;letter-spacing:0}
+.dy-bas .dy-ok{color:var(--text3);font-size:18px;transition:transform .2s}
+.dy-grup.acik .dy-ok{transform:rotate(90deg)}
+.dy-govde{display:none;padding:2px 12px 10px;border-top:1px solid var(--border2)}
+.dy-grup.acik .dy-govde{display:block}
+.dy-govde>label{background:color-mix(in srgb,var(--sade-g) 8%,transparent)!important;border:1px solid var(--border2)!important;border-radius:var(--radius-sm)!important;margin:var(--bosluk) 0!important}
+.dy-govde>label span,.dy-govde>label span span{color:var(--text)!important}
+'''
+JS = r'''
+<script>
+/* Sadeleştirme (test): sayfa başlığında simge yok, formlarda "Diğer ayarlar" */
+(function(){
+function mt(a,b,c){return LANG==='en'?b:LANG==='ru'?c:a;}
+var _dsa=window.drawerSayfaAc;
+if(_dsa)window.drawerSayfaAc=function(){var r=_dsa.apply(this,arguments);
+  try{var e=document.getElementById('topbarPageTitle');if(e){e.textContent=e.textContent.replace(/^[^\p{L}\p{N}]+(?=[\p{L}\p{N}])/u,'').trim();if(window.topbarBaslikSigdir)topbarBaslikSigdir();}}catch(x){}
+  return r;};
+function grup(modalId,oge,sonraki,ozet){
+  var m=document.getElementById(modalId);if(!m||m.querySelector('.dy-grup'))return null;
+  var g=document.createElement('div');g.className='dy-grup';
+  g.innerHTML='<button type="button" class="dy-bas"><span><span class="dy-ad"></span><small class="dy-oz"></small></span><span class="dy-ok">›</span></button><div class="dy-govde"></div>';
+  g.querySelector('.dy-ad').textContent=mt('Diğer ayarlar','More options','Дополнительно');
+  g.querySelector('.dy-oz').textContent=ozet();
+  var gv=g.querySelector('.dy-govde');
+  oge.forEach(function(id){var e=document.getElementById(id);if(e)gv.appendChild(e);});
+  sonraki.parentNode.insertBefore(g,sonraki);
+  g.querySelector('.dy-bas').onclick=function(){g.classList.toggle('acik');};
+  return g;
+}
+function odemeKur(){
+  var s=document.getElementById('od-edit-sil-row');
+  return grup('m-odeme',['od-hediye-satir','od-th-adet-satir'],s,function(){return mt('Hediye dönem','Gift period','Подарочный период');});
+}
+function ogrenciKur(){
+  var m=document.getElementById('m-ogrenci');var fa=m&&m.querySelector('.form-actions');
+  return grup('m-ogrenci',['og-sadece-ozel','og-asistan'].map(function(i){var e=document.getElementById(i);return e&&e.closest('label')?e.closest('label').id||(e.closest('label').id='dy-'+i):'';}),fa,function(){return mt('Sadece özel ders, asistan','Private-lesson only, assistant','Только индивидуальные, ассистент');});
+}
+function odemeDurum(){var g=document.querySelector('#m-odeme .dy-grup');if(!g)return;var h=document.getElementById('od-hediye');g.classList.toggle('acik',!!(h&&h.checked));}
+function ogrenciDurum(){var g=document.querySelector('#m-ogrenci .dy-grup');if(!g)return;var a=document.getElementById('og-sadece-ozel'),b=document.getElementById('og-asistan');g.classList.toggle('acik',!!((a&&a.checked)||(b&&b.checked)));}
+var _oo=window.openOdemeModal;
+if(_oo)window.openOdemeModal=function(){var r=_oo.apply(this,arguments);try{odemeKur();odemeDurum();}catch(x){}return r;};
+var _og=window.openOgrenciModal;
+if(_og)window.openOgrenciModal=function(){var r=_og.apply(this,arguments);try{ogrenciKur();ogrenciDurum();}catch(x){}return r;};
+var _hd=window.odHediyeDegisti;
+if(_hd)window.odHediyeDegisti=function(){var r=_hd.apply(this,arguments);try{odemeDurum();}catch(x){}return r;};
+})();
+</script>
+'''
+def uygula(s):
+    assert s.count('</style>\n<script>')==1
+    s=s.replace('</style>\n<script>',CSS+'</style>\n<script>')
+    i=s.rindex('</body>')
+    return s[:i]+JS+s[i:]
