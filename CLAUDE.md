@@ -113,10 +113,10 @@ Bu bölüm, Claude sohbeti ile Claude Code arasındaki ortak not defteridir. Bir
 
 ### Test'te, canlıya geçmedi (Fatih'in onayı bekleniyor)
 - Şubeler arası öğrenci taşıma (yalnızca test.html'de): 2+ şube varsa taşıma listesinde diğer şubelerin aktif sınıfları da çıkar. Taşınan ödemenin `subeId`'si hedef şubeye güncellenir (`digerSubeSinifleri`, `sinifBulTum`, `sinifSubeIdsi`)
-- Çan kullanım iyileştirmeleri (yalnızca test.html, `tools/test-yamalari/08-kullanim-iyilestirmeleri.py`): bekleyen iş özeti, Reddet için 5 sn geri al, boş ekran simgesi, bildirim ayrıntı pencereleri sade kart standardı. Reddet gecikmeli çalışır: süre dolunca ya da uygulama arka plana gidince işlem yapılır; canlıya alırken bunu telefonda doğrula
 - Örnek (sahte) bildirimler: `tools/test-yamalari/07-ornek-bildirimler.py`, yalnızca test.html'de görünür, veritabanına yazılmaz; canlıya ASLA alınmaz
 
 ### Canlıya alındı (son)
+- Çan kullanım iyileştirmeleri: bekleyen iş özeti, Reddet için 5 sn geri al (süre dolunca ya da uygulama arka plana gidince işlenir; gerçek talepte telefonda doğrulanacak), boş ekran simgesi, bildirim ayrıntı pencereleri sade kart standardı
 - Çan / Bildirimler ekranı sade kart tasarımı (sekmeler, kartlar, onay butonları)
 - Hamburger menü yeniden tasarımı, ortak Hata Günlüğü (`hata_log`, yedeğe dahil, günlük olduğu için kayıt düşüşü uyarısından muaf), Ödemeler sınıf kartları
 - Ekran sadeleştirme: Ana Sayfa, Gelir/Gider, Aylık Gelir, Gider Raporu, Sınıf Detayları, Gelir Trendi (yıl gezintisi, sabit kaydırma çubuğu, ortak dönem seçici), Tutma Oranı; Ödeme Ekle/Yeni Öğrenci formlarında "Diğer ayarlar"
