@@ -10382,8 +10382,10 @@ function veriKontrolHesapla(){
       let _hak=null;try{const _h=hesaplaKayit(k.ogrenciId,si.id);_hak=_h?_h.hak:null;}catch(e){}
       const _devam=_hak==null||_hak>0; // paketi henüz bitmemiş mi
       let _ek='';
-      if(_odG<_snG)_ek=_devam?' · ⚠ Ödeme ders gününden ÖNCE: ders günü gelince iki ders düşüyor olabilir, ders hakkı eksik olabilir.':' · Ödeme ders gününden önce; paketi bitmiş, etkisi kalmamış.';
-      else _ek=_devam?' · ℹ Ödeme ders gününden SONRA: o hafta ders günü geçmiş olduğu için o ders sayılmaz, ders hakkı fazla olabilir.':' · Ödeme ders gününden sonra; paketi bitmiş, etkisi kalmamış.';
+      // Bu liste İLK ödemeleri kapsar (öncesinde paket yok): ödeme ders gününden önceyse ilk ders yaklaşan ders günüdür, hak doğrudur.
+      // Ödeme ders gününden sonraysa o haftaki ders sayılmaz; öğrenci o derse ödemeden girdiyse ders hakkı fazla görünür.
+      if(_odG<_snG)_ek=' · ✓ Ödeme ders gününden önce: ilk ders yaklaşan ders günü sayılır, hak doğru görünür.';
+      else _ek=_devam?' · ℹ Ödeme ders gününden SONRA: o haftanın ders günü geçmiş olduğu için o ders sayılmaz; öğrenci o derse ödemeden girdiyse ders hakkı fazla olabilir.':' · Ödeme ders gününden sonra; paketi bitmiş, etkisi kalmamış.';
       r.ilkOdemeGun.push({ad:((o.ad||'')+' '+(o.soyad||'')).trim(),sinif:si.ad,not:'ilk ödeme '+formatDateTamYil(ods[0].tarih)+' '+gunAd(d)+' · sınıf günü '+(si.gun||'?')+_ek});
     });
   });
