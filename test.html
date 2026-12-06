@@ -7271,7 +7271,7 @@ function openSinifModal(id){
 }
 async function saveSinif(){
   const ad=document.getElementById('si-ad').value.trim();
-  {const eksik=[];if(!ad)eksik.push('si-ad');if(!document.getElementById('si-saat').value)eksik.push('si-saat');if(!document.getElementById('si-gun').value)eksik.push('si-gun');if(!document.getElementById('si-egitmen').value)eksik.push('si-egitmen');
+  {const eksik=[];if(!ad)eksik.push('si-ad');if(!document.getElementById('si-saat').value)eksik.push('si-saat');if(!document.getElementById('si-egitmen').value)eksik.push('si-egitmen');if(!document.getElementById('si-gun').value)eksik.push('si-gun');
    let _msj;
    if(!EDIT_SINIF){ // yeni sınıf: açılış tarihi ve dönem başlangıcı zorunlu (asistan ödemeleri bu tarihlerden hesaplanır)
      if(!document.getElementById('si-acilis').value)eksik.push('si-acilis');

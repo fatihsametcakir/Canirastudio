@@ -117,10 +117,10 @@ Bu bölüm, Claude sohbeti ile Claude Code arasındaki ortak not defteridir. Bir
 - Tek toast standardı (`09-toast-standardi.py`) ve yazı boyutu ayarı (`10-yazi-boyutu.py`, Hamburger → Tema; yalnızca sayfa/pencere/menü içeriğini ölçekler, üst-alt çubuğa dokunmaz): yalnızca test.html
 - Yoklama ekranı iyileştirmesi (`11-yoklama.py`) ve bağlantı durumu çubuğu (`12-baglanti-durumu.py`): yalnızca test.html
 - Form standardı (`13-formlar.py`: Ödeme Ekle, Yeni Öğrenci, Yeni Sınıf, özel ders formları) ve öğrenci portalı + eğitmen paneli sade kart tasarımı (`14-portal-egitmen.py`): yalnızca test.html. Portal girişi testte kapalı olduğundan portal görünümü ekran görüntüsüyle onaylandı. Dokunma alanı (`15-dokunma-alani.py`): `.btn-sm` en az 40px; 44px altı butonlara görünmez dokunma alanı (komşu butonla çakışmayacak şekilde kısılır; `dokunmaRapor()` kısıtlananları listeler)
-- Yeni sınıf formunda gün, saat, ücretler ve tarihler boş gelir; gün ve saat zorunlu (`16-yeni-sinif-bos.py`): yalnızca test.html. Eğitmen seçimi sınıf kaydında zorunlu (canlıda da)
 - Örnek (sahte) bildirimler: `tools/test-yamalari/07-ornek-bildirimler.py`, yalnızca test.html'de görünür, veritabanına yazılmaz; canlıya ASLA alınmaz
 
 ### Canlıya alındı (son)
+- Yeni sınıf formunda gün ve saat boş gelir; eğitmen, gün ve saat zorunlu (sınıf kaydında en az bir eğitmen şart)
 - Çan kullanım iyileştirmeleri: bekleyen iş özeti, Reddet için 5 sn geri al (süre dolunca ya da uygulama arka plana gidince işlenir; gerçek talepte telefonda doğrulanacak), boş ekran simgesi, bildirim ayrıntı pencereleri sade kart standardı
 - Çan / Bildirimler ekranı sade kart tasarımı (sekmeler, kartlar, onay butonları)
 - Hamburger menü yeniden tasarımı, ortak Hata Günlüğü (`hata_log`, yedeğe dahil, günlük olduğu için kayıt düşüşü uyarısından muaf), Ödemeler sınıf kartları
