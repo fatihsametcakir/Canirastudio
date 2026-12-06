@@ -65,6 +65,10 @@ CSS = r'''
 :root[data-acik="1"] #pg-gelir-trend .gelir-chart-wrap::-webkit-scrollbar-thumb{background:#6a6a75;background-clip:padding-box}
 :root:root #pg-gelir-trend div[style*="border:1px solid var(--border2)"]{background:color-mix(in srgb,var(--sade-g) 9%,var(--surface))!important;border:1px solid color-mix(in srgb,var(--sade-g) 26%,var(--border2))!important;border-left:4px solid var(--sade-g)!important;border-radius:var(--kart-r)!important;box-shadow:none!important;padding:10px 14px!important}
 #pg-gelir-trend>div:first-child>div>span[style*="display:flex"]{padding:2px 0}
+.gt-nav{display:flex;align-items:center;gap:8px;margin-bottom:var(--bosluk)}
+.gt-nav button{flex:0 0 48px;height:44px;border-radius:var(--kart-r);border:1px solid var(--border2);background:var(--surface2);color:var(--text);font-size:20px;font-weight:700;cursor:pointer}
+.gt-nav button[disabled]{opacity:.35;pointer-events:none}
+.gt-nav span{flex:1;text-align:center;font-size:15px;font-weight:700;color:var(--text)}
 /* Gider Raporu: etiket ve rakam ayrı sütun, aralarında dikey çizgi (tüm satırlarda aynı hizada) */
 #gider-rapor-content .gider-satir{gap:12px}
 #gider-rapor-content .gider-satir>span:first-child{flex:1;min-width:0}
@@ -122,6 +126,30 @@ var _og=window.openOgrenciModal;
 if(_og)window.openOgrenciModal=function(){var r=_og.apply(this,arguments);try{ogrenciKur();ogrenciDurum();}catch(x){}return r;};
 var _hd=window.odHediyeDegisti;
 if(_hd)window.odHediyeDegisti=function(){var r=_hd.apply(this,arguments);try{odemeDurum();}catch(x){}return r;};
+window.GT_OFS=0;
+window.gtGit=function(d){window.GT_OFS=Math.max(0,(window.GT_OFS||0)+d);renderGelirTrend();};
+var _ag=window.openAylikGelirTrend;
+if(_ag)window.openAylikGelirTrend=function(){window.GT_OFS=0;return _ag.apply(this,arguments);};
+var _gt=window.renderGelirTrend;
+if(_gt)window.renderGelirTrend=function(){var r=_gt.apply(this,arguments);
+  try{var el=document.getElementById('gelir-trend-content2');if(!el)return r;var o=window.GT_OFS||0;
+    var n=simdikiZaman(),y=n.getFullYear(),m=n.getMonth();
+    var f=function(d){return d.toLocaleDateString(LC(),{month:'long',year:'numeric'});};
+    var bas=new Date(y,m-11-12*o,1),son=new Date(y,m-12*o,1);var ar=f(bas)+' – '+f(son);
+    var enEski=null;try{(S.odemeler||[]).concat(ozelGelirKalemleri()).forEach(function(x){if(x.tarih&&(!enEski||x.tarih<enEski))enEski=x.tarih;});}catch(e){}
+    var eskiVar=enEski&&enEski<(bas.getFullYear()+'-'+('0'+(bas.getMonth()+1)).slice(-2)+'-01');
+    var nv=document.createElement('div');nv.className='gt-nav';
+    nv.innerHTML='<button type="button" onclick="gtGit(1)"'+(eskiVar?'':' disabled')+'>‹</button><span>'+ar+'</span><button type="button" onclick="gtGit(-1)"'+(o>0?'':' disabled')+'>›</button>';
+    el.insertBefore(nv,el.firstChild);
+    if(o>0){
+      var kt=el.querySelectorAll('[style*="min-width:90px"]');if(kt[0])kt[0].style.display='none';if(kt[1])kt[1].style.display='none';
+      var cp=t('son_12_ay_grup_ozel'),ib=t('x_iade_baslik');
+      el.querySelectorAll('div').forEach(function(d){if(d.children.length)return;var x=(d.textContent||'').trim();
+        if(x===cp)d.textContent=ar+' · '+cp.split('·').slice(1).join('·').trim();
+        else if(x===ib)d.textContent=ib.replace(/\(.*\)/,'('+ar+')');});
+    }
+  }catch(x){}
+  return r;};
 var _gr=window.renderGiderRapor;
 if(_gr)window.renderGiderRapor=async function(){var r=await _gr.apply(this,arguments);
   try{var c=document.getElementById('gider-rapor-content');var k=[].slice.call(c.children).filter(function(e){return e.classList.contains('gider-ozet-kart');});
@@ -136,5 +164,8 @@ if(_gr)window.renderGiderRapor=async function(){var r=await _gr.apply(this,argum
 def uygula(s):
     assert s.count('</style>\n<script>')==1
     s=s.replace('</style>\n<script>',CSS+'</style>\n<script>')
+    a="const d=new Date(simdi.getFullYear(),simdi.getMonth()-i,1);\n    const key=ayKey(d.getFullYear(),d.getMonth()+1);\n    const label=d.toLocaleDateString(LC(),{month:'long',year:'2-digit'});\n    const ayBasStr"
+    assert s.count(a)==1
+    s=s.replace(a,a.replace('getMonth()-i,1','getMonth()-i-12*(window.GT_OFS||0),1'))
     i=s.rindex('</body>')
     return s[:i]+JS+s[i:]
