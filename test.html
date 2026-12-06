@@ -2072,6 +2072,9 @@ select#sube-sel,select#std-sube-sel{border-radius:99px!important;padding:11px 30
 #m-odeme-detay .gk-not{margin-top:5px;padding-left:8px;border-left:2px solid var(--border2);font-size:12px;line-height:1.4;color:var(--text2)}
 #m-odeme-detay .gk-tas{margin-top:5px;padding:2px 10px!important;font-size:11.5px!important;border-radius:99px!important}
 #m-odeme-detay .gk-duz{width:36px;height:36px;padding:0!important;border-radius:50%!important;font-size:15px}
+#m-odeme-detay .sheet-title{padding-right:44px;display:flex;flex-direction:column;gap:2px;line-height:1.2}
+#m-odeme-detay .odt-ad{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;font-size:20px}
+#m-odeme-detay .odt-sinif{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;color:var(--text2);letter-spacing:0}
 </style>
 <script>
 /* iPhone çentik/Dynamic Island algılama: güvenli alan varsa html'ye ios-notch sınıfı eklenir */
@@ -9297,31 +9300,40 @@ async function saveOdemeDevam(siId,ogId,tutar){
   btn.disabled=false;setSyncing(false);
 }
 async function silOdeme(){if(!EDIT_ODEME)return;const _od=S.odemeler.find(o=>o.id===EDIT_ODEME);if(!_od)return;confirm_(onayBaslik('odeme_sil'),onayAciklama('odeme_sil','onay_sil_desc'),async()=>{setSyncing(true);const ok=await onayTalepGonder('odeme_sil',_od,null);setSyncing(false);if(ok){closeModal('m-odeme');onayGonderildiPopup();}});}
+// Geçmiş/paket ekranı başlık standardı: öğrenci adı (en çok 2 satır) + altında sınıf/konu adı (en çok 2 satır)
+function odemeDetayBaslik(ad,alt){
+  const tt=document.getElementById('m-odeme-detay-title');if(!tt)return;
+  tt.style.whiteSpace='';tt.style.overflow='';tt.style.fontSize='';
+  tt.innerHTML='<span class="odt-ad"></span>'+(alt?'<span class="odt-sinif"></span>':'');
+  const a=tt.querySelector('.odt-ad');a.textContent=ad;a.title=ad;
+  if(alt){const e=tt.querySelector('.odt-sinif');e.textContent=alt;e.title=alt;}
+}
 function openOdemeDetay(ogId,siId){
   const og=S.ogrenciler.find(o=>o.id===ogId),si=S.siniflar.find(s=>s.id===siId);
   const list=ogSiOd(ogId,siId).sort((a,b)=>b.olusturma-a.olusturma);
-  document.getElementById('m-odeme-detay-title').textContent=(og?(og.ad+' '+(og.soyad||'')).trim():'')+(si?' · '+si.ad:'');
+  odemeDetayBaslik(og?(og.ad+' '+(og.soyad||'')).trim():'',si?si.ad:'');
   const el=document.getElementById('m-odeme-detay-content');
-  if(!list.length){el.innerHTML='<div class="odg-bos"><div style="font-size:30px;">🧾</div><div>Henüz ödeme kaydı yok</div></div>';openModal('m-odeme-detay');return;}
   const tl=n=>(Number(n)||0).toLocaleString(LC())+' ₺',yontemAd={nakit:'💵 Nakit',kart:'💳 Kart',havale:'🏦 Havale/EFT'};
+  const AY=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
   const net=list.reduce((t,o)=>t+(o.tutar||0),0)-odemelerIadeToplami(list);
   const sonTarih=list.map(o=>o.tarih||'').sort().pop();
   const _ilkOdId=([...list].sort((x,y)=>(x.tarih||'').localeCompare(y.tarih||''))[0]||{}).id;
   const ozet='<div class="odg-ozet"><div><div class="odg-et">Toplam ödenen</div><div class="odg-buyuk">'+tl(net)+'</div></div><div style="text-align:right;"><div class="odg-et">'+list.length+' ödeme</div><div class="odg-kucuk">Son: '+(sonTarih?formatDateTamYil(sonTarih):'—')+'</div></div></div>';
   el.innerHTML=ozet+list.map(od=>{
-    // ℹ yalnızca taşınma ANINDAKİ durumu gösterir: taşınmış ödemeden sonra bu sınıfta başka ödeme girilmişse hiç gösterilmez
     const _sonrasiYok=!list.some(x=>x.id!==od.id&&((x.olusturma||0)>(od.olusturma||0)||(x.tarih||'')>(od.tarih||'')));
     const tasima=_sonrasiYok&&(((od.not||'').indexOf('Sınıf değişikliği')>=0&&si&&(od.not||'').indexOf('→ '+si.ad)>=0)||(od.id===_ilkOdId&&ogTasinmisMi(ogId,siId)));
-    const donemler=(od.aylar&&od.aylar.length)?'<div class="odg-donemler">'+[...new Set(od.aylar.map(a=>ogDonemNo(a,ogId,siId)))].map(x=>'<span class="odg-donem">'+x+'</span>').join('')+'</div>':'';
-    return '<div class="odeme-gecmis-item odg-kart">'
-      +'<div class="odg-ust"><div class="odg-tutar">'+odTutarMetni(od)+'</div><span class="odg-yontem">'+(yontemAd[od.yontem]||od.yontem||'—')+'</span></div>'
-      +'<div class="odg-tarih">📅 '+formatDateTamYil(od.tarih)+'</div>'+donemler
-      +(od.iade?'<div class="odg-iade">↩ İade: −'+tl(od.iade.tutar)+' · '+od.iade.ders+' ders · '+formatDate(od.iade.tarih)+'</div>':'')
-      +(od.not?'<div class="odg-not">📝 '+waHtmlEsc(od.not)+'</div>':'')
-      +'<div class="odg-aksiyon">'
-      +(tasima?'<button class="btn btn-sm btn-ghost odg-btn" title="Taşıma bilgisi" aria-label="Taşıma bilgisi" onclick="tasimaBilgiAc(\''+od.id+'\')">ℹ Taşıma bilgisi</button>':'')
-      +'<button class="btn btn-sm odg-btn odg-duzenle" onclick="closeModal(\'m-odeme-detay\');openOdemeModal(\''+ogId+'\',\''+siId+'\',\''+od.id+'\')">✎ Düzenle</button>'
-      +'</div></div>';
+    const dn=(od.aylar&&od.aylar.length)?[...new Set(od.aylar.map(a=>ogDonemNo(a,ogId,siId)))].map(x=>'<span class="gk-donem">'+x+'</span>').join(''):'';
+    const d=(od.tarih||'').split('-');const gun=d[2]?+d[2]:'',ay=d[1]?AY[+d[1]-1]:'',yil=d[0]||'';
+    return '<div class="odeme-gecmis-item gk'+(od.iade?' iade':'')+'">'
+     +'<div class="gk-tarih"><div class="gk-gun">'+gun+'</div><div class="gk-ay">'+ay+'</div><div class="gk-yil">'+yil+'</div></div>'
+     +'<div class="gk-orta"><div class="gk-tutar">'+odTutarMetni(od)+'</div>'
+     +'<div class="gk-meta"><span>'+(yontemAd[od.yontem]||od.yontem||'—')+'</span>'+dn+'</div>'
+     +(od.iade?'<div class="gk-iade">↩ İade: −'+tl(od.iade.tutar)+' · '+od.iade.ders+' ders · '+formatDate(od.iade.tarih)+'</div>':'')
+     +(od.not?'<div class="gk-not">'+waHtmlEsc(od.not)+'</div>':'')
+     +(tasima?'<button class="btn btn-sm btn-ghost gk-tas" onclick="tasimaBilgiAc(\''+od.id+'\')">ℹ Taşıma bilgisi</button>':'')
+     +'</div>'
+     +'<button class="btn btn-ghost gk-duz" aria-label="Düzenle" title="Düzenle" onclick="closeModal(\'m-odeme-detay\');openOdemeModal(\''+ogId+'\',\''+siId+'\',\''+od.id+'\')">✎</button>'
+     +'</div>';
   }).join('');
   openModal('m-odeme-detay');
 }
@@ -11621,8 +11633,7 @@ function baslikSigdir(el){
 }
 function ozelPaketleriAc(ogId){
   const og=S.ogrenciler.find(o=>o.id===ogId);
-  document.getElementById('m-odeme-detay-title').textContent=(og?(og.ad+' '+(og.soyad||'')).trim():'')+' · '+t('ozel_dersler');
-  baslikSigdir(document.getElementById('m-odeme-detay-title'));
+  odemeDetayBaslik(og?(og.ad+' '+(og.soyad||'')).trim():'',t('ozel_dersler'));
   const el=document.getElementById('m-odeme-detay-content');
   const sira=p=>ozelPaketKalan(p)<=0.0001?2:((Number(p.yapilanSaat)||0)>0?0:1);
   const liste=S.ozelPaketler.filter(p=>p.ogrenciId===ogId).sort((a,b)=>sira(a)-sira(b)||(b.olusturma||0)-(a.olusturma||0));
@@ -18511,37 +18522,6 @@ document.addEventListener('change',e=>{
  new MutationObserver(()=>{if(_bekle)return;_bekle=true;requestAnimationFrame(()=>{_bekle=false;sinifla();});}).observe(document.body,{childList:true,subtree:true});
  sinifla();
 })();
-
-
-window.openOdemeDetay=function(ogId,siId){
-  const og=S.ogrenciler.find(o=>o.id===ogId),si=S.siniflar.find(s=>s.id===siId);
-  const list=ogSiOd(ogId,siId).sort((a,b)=>b.olusturma-a.olusturma);
-  document.getElementById('m-odeme-detay-title').textContent=(og?(og.ad+' '+(og.soyad||'')).trim():'')+(si?' · '+si.ad:'');
-  const el=document.getElementById('m-odeme-detay-content');
-  const tl=n=>(Number(n)||0).toLocaleString(LC())+' ₺',yontemAd={nakit:'💵 Nakit',kart:'💳 Kart',havale:'🏦 Havale/EFT'};
-  const AY=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
-  const net=list.reduce((t,o)=>t+(o.tutar||0),0)-odemelerIadeToplami(list);
-  const sonTarih=list.map(o=>o.tarih||'').sort().pop();
-  const _ilkOdId=([...list].sort((x,y)=>(x.tarih||'').localeCompare(y.tarih||''))[0]||{}).id;
-  const ozet='<div class="odg-ozet"><div><div class="odg-et">Toplam ödenen</div><div class="odg-buyuk">'+tl(net)+'</div></div><div style="text-align:right;"><div class="odg-et">'+list.length+' ödeme</div><div class="odg-kucuk">Son: '+(sonTarih?formatDateTamYil(sonTarih):'—')+'</div></div></div>';
-  el.innerHTML=ozet+list.map(od=>{
-    const _sonrasiYok=!list.some(x=>x.id!==od.id&&((x.olusturma||0)>(od.olusturma||0)||(x.tarih||'')>(od.tarih||'')));
-    const tasima=_sonrasiYok&&(((od.not||'').indexOf('Sınıf değişikliği')>=0&&si&&(od.not||'').indexOf('→ '+si.ad)>=0)||(od.id===_ilkOdId&&ogTasinmisMi(ogId,siId)));
-    const dn=(od.aylar&&od.aylar.length)?[...new Set(od.aylar.map(a=>ogDonemNo(a,ogId,siId)))].map(x=>'<span class="gk-donem">'+x+'</span>').join(''):'';
-    const d=(od.tarih||'').split('-');const gun=d[2]?+d[2]:'',ay=d[1]?AY[+d[1]-1]:'',yil=d[0]||'';
-    return '<div class="odeme-gecmis-item gk'+(od.iade?' iade':'')+'">'
-     +'<div class="gk-tarih"><div class="gk-gun">'+gun+'</div><div class="gk-ay">'+ay+'</div><div class="gk-yil">'+yil+'</div></div>'
-     +'<div class="gk-orta"><div class="gk-tutar">'+odTutarMetni(od)+'</div>'
-     +'<div class="gk-meta"><span>'+(yontemAd[od.yontem]||od.yontem||'—')+'</span>'+dn+'</div>'
-     +(od.iade?'<div class="gk-iade">↩ İade: −'+tl(od.iade.tutar)+' · '+od.iade.ders+' ders · '+formatDate(od.iade.tarih)+'</div>':'')
-     +(od.not?'<div class="gk-not">'+waHtmlEsc(od.not)+'</div>':'')
-     +(tasima?'<button class="btn btn-sm btn-ghost gk-tas" onclick="tasimaBilgiAc(\''+od.id+'\')">ℹ Taşıma bilgisi</button>':'')
-     +'</div>'
-     +'<button class="btn btn-ghost gk-duz" aria-label="Düzenle" title="Düzenle" onclick="closeModal(\'m-odeme-detay\');openOdemeModal(\''+ogId+'\',\''+siId+'\',\''+od.id+'\')">✎</button>'
-     +'</div>';
-  }).join('');
-  openModal('m-odeme-detay');
-};
 
 </script>
 </body>
