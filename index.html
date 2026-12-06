@@ -10365,10 +10365,16 @@ function veriKontrolHesapla(){
       let _hak=null;try{const _h=hesaplaKayit(k.ogrenciId,si.id);_hak=_h?_h.hak:null;}catch(e){}
       const _devam=_hak==null||_hak>0; // paketi henüz bitmemiş mi
       let _ek='';
-      // Bu liste İLK ödemeleri kapsar (öncesinde paket yok): ödeme ders gününden önceyse ilk ders yaklaşan ders günüdür, hak doğrudur.
-      // Ödeme ders gününden sonraysa o haftaki ders sayılmaz; öğrenci o derse ödemeden girdiyse ders hakkı fazla görünür.
-      if(_odG<_snG)_ek=' · ✓ Ödeme ders gününden önce: ilk ders yaklaşan ders günü sayılır, hak doğru görünür.';
-      else _ek=_devam?' · ℹ Ödeme ders gününden SONRA: o haftanın ders günü geçmiş olduğu için o ders sayılmaz; öğrenci o derse ödemeden girdiyse ders hakkı fazla olabilir.':' · Ödeme ders gününden sonra; paketi bitmiş, etkisi kalmamış.';
+      // Bu liste İLK ödemeleri kapsar (öncesinde paket yok). Ödemeden önceki son ders günü paketten düşülmez; öğrenci o derse girdiyse hak FAZLA görünür.
+      const _pg=new Date(d);do{_pg.setDate(_pg.getDate()-1);}while(_pg.getDay()!==gn);
+      const _pgS=_pg.getFullYear()+'-'+String(_pg.getMonth()+1).padStart(2,'0')+'-'+String(_pg.getDate()).padStart(2,'0');
+      const _yon=_odG<_snG?'Ödeme ders gününden ÖNCE':'Ödeme ders gününden SONRA';
+      const _tatil=(S.tatiller||[]).some(x=>x.tarih===_pgS)||(si.iptalTarihleri||[]).includes(_pgS);
+      if(!_devam)_ek=' · '+_yon+'; paketi bitmiş, etkisi kalmamış.';
+      else if(si.acilisTarihi&&_pgS<si.acilisTarihi)_ek=' · '+_yon+'; önceki ders günü ('+formatDate(_pgS)+') sınıf açılmadan önce, fark yok.';
+      else if(_tatil)_ek=' · '+_yon+'; önceki ders günü ('+formatDate(_pgS)+') tatil/iptal, fark yok.';
+      else if((S.yoklamalar||[]).some(y=>y.sinifId===si.id&&y.ogrenciId===k.ogrenciId&&y.tarih===_pgS&&y.durum!=='yok'))_ek=' · '+_yon+'. ⚠ Önceki ders günü ('+formatDate(_pgS)+') yoklamada GELDİ görünüyor ama paketten düşülmedi → ders hakkı 1 FAZLA görünüyor.';
+      else _ek=' · '+_yon+'. ℹ Önceki ders günü ('+formatDate(_pgS)+') için geldi kaydı yok; o derse ödemeden girdiyse ders hakkı 1 FAZLA görünür.';
       const _zf=_zincirMap[k.ogrenciId+'|'+si.id];
       _ek+=_zf?' · ⚠ Sonraki ödemelerde de fark var (bkz. aşağıdaki "Eski kuralla hesaplanan ödeme" maddesi).':' · Sonraki ödemelerde fark yok.';
       r.ilkOdemeGun.push({ad:((o.ad||'')+' '+(o.soyad||'')).trim(),sinif:si.ad,not:'ilk ödeme '+formatDateTamYil(ods[0].tarih)+' '+gunAd(d)+' · sınıf günü '+(si.gun||'?')+_ek});
