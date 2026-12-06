@@ -2002,6 +2002,24 @@ select#sube-sel,select#std-sube-sel{border-radius:99px!important;padding:11px 30
   box-shadow:none!important;filter:none;
 }
 :root:root:root .page .reten-kart.reten-kapali[style*="--kart-renk"]{filter:grayscale(1)}
+
+/* Sınıflar & Özel takvim üst alan (Aralık 2026) */
+.sg-kutu{display:flex;flex-direction:column;gap:var(--bosluk)}
+.sg-r1{display:flex;gap:8px;align-items:stretch}
+.sg-sayac{flex:0 0 auto;display:flex;align-items:center;padding:0 12px;border:1px solid var(--border2);border-radius:var(--radius-sm);background:var(--surface2);color:var(--text2);font-size:13px;white-space:nowrap}
+.sg-sayac b{color:var(--text);margin-right:4px}
+.sg-r2{display:flex;gap:4px}
+.sg-chip{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 0 6px;border:1px solid var(--border2);border-radius:var(--radius-sm);background:var(--surface2);color:var(--text2);font-family:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+.sg-chip b{font-size:10.5px;font-weight:500;opacity:.75}
+.sg-chip.bos{opacity:.45}
+.sg-chip.act{background:var(--green);color:var(--bg);border-color:var(--green)}
+.sg-chip.act b{opacity:.85}
+.sg-r3{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--text2)}
+.sg-r3 b{color:var(--green)}
+.sg-r3 .btn{padding:3px 12px;font-size:11.5px;border-radius:99px;flex:0 0 auto}
+.ot-bugun-btn{flex:0 0 auto;padding:0 14px!important;border-radius:var(--radius-sm)!important}
+#ot-legend.ot-leg-alt{display:flex!important;justify-content:center!important;flex-wrap:wrap!important;gap:4px 10px!important;margin:8px 0 0!important;padding:0!important;background:transparent!important;border:none!important;overflow:visible!important}
+#ot-legend.ot-leg-alt .ot-legend-item{background:transparent!important;border:none!important;padding:0!important;font-size:11px!important;color:var(--text3)}
 </style>
 <script>
 /* iPhone çentik/Dynamic Island algılama: güvenli alan varsa html'ye ios-notch sınıfı eklenir */
@@ -2606,19 +2624,20 @@ try{
     </div>
     <div id="ozel-list" style="display:none;"></div>
     <div id="ozel-takvim-blok">
-    <div style="display:flex;gap:8px;align-items:stretch;margin:4px 0 12px;">
-    <select id="ot-egitmen-sel" class="tema-sel" aria-label="Eğitmen" onchange="otEgitmenSec(this.value)" style="flex:1 1 0;min-width:0;"></select>
-    <select id="ot-studyo-sel" class="tema-sel" aria-label="Stüdyo" onchange="otStudyoSec(this.value)" style="flex:1 1 0;min-width:0;"></select>
-    </div>
-<div style="display:flex;align-items:center;justify-content:space-between;margin:0 0 14px;gap:8px;">
+<div style="display:flex;align-items:center;justify-content:space-between;margin:4px 0 4px;gap:8px;">
       <button class="btn btn-ghost ot-hafta-ok" style="width:clamp(44px,13vw,64px);height:44px;padding:0;font-size:24px;line-height:1;flex-shrink:0;" onclick="otHaftaDegistir(-1)" aria-label="‹">‹</button>
       <div id="ot-hafta-label" class="ot-hafta-kutu"></div>
       <button class="btn btn-ghost ot-hafta-ok" style="width:clamp(44px,13vw,64px);height:44px;padding:0;font-size:24px;line-height:1;flex-shrink:0;" onclick="otHaftaDegistir(1)" aria-label="›">›</button>
     </div>
-        <div id="ot-legend" style="display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;margin:0 0 12px;-webkit-overflow-scrolling:touch;padding:9px;background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius-sm);min-width:0;"></div>
-    <div class="yatay-kaydirma-alani" style="overflow-x:auto;">
+    <div style="display:flex;gap:8px;align-items:stretch;margin:0 0 4px;">
+    <select id="ot-egitmen-sel" class="tema-sel" aria-label="Eğitmen" onchange="otEgitmenSec(this.value)" style="flex:1 1 0;min-width:0;"></select>
+    <select id="ot-studyo-sel" class="tema-sel" aria-label="Stüdyo" onchange="otStudyoSec(this.value)" style="flex:1 1 0;min-width:0;"></select>
+    <button type="button" class="btn btn-ghost btn-sm ot-bugun-btn" onclick="ozelSekme('takvim',true)">Bugün</button>
+    </div>
+<div class="yatay-kaydirma-alani" style="overflow-x:auto;">
       <div id="ot-grid" style="min-width:600px;"></div>
     </div>
+        <div id="ot-legend" class="ot-leg-alt" style="display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;margin:0 0 12px;-webkit-overflow-scrolling:touch;padding:9px;background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius-sm);min-width:0;"></div>
     </div>
   </div>
 
@@ -11404,6 +11423,37 @@ function renderSiniflar(){
   if(!html) html='<div class="empty"><div class="empty-icon">◈</div><div class="empty-text">Sonuç bulunamadı</div></div>';
   else html='<div class="og-gruplar-kutu">'+html+'</div>'; // sınıf listesi tek altın çerçevede (Öğrenciler ile aynı)
   el.innerHTML=html;
+  try{sinifUstDuzenle();}catch(e){}
+}
+
+function sinifUstDuzenle(){
+  const el=document.getElementById('sinif-gun-chips');if(!el)return;
+  const sels=el.querySelectorAll('select');if(sels.length<2)return;
+  const eg=sels[0];
+  const KIS={Pazartesi:'Pzt',Salı:'Sal',Çarşamba:'Çar',Perşembe:'Per',Cuma:'Cum'};
+  let liste=S.siniflar.filter(x=>(x.durum||'aktif')!=='pasif');
+  if(SINIF_EGITMEN_FILTRE!=='hepsi')liste=liste.filter(x=>x.egitmenId===SINIF_EGITMEN_FILTRE||x.egitmen2Id===SINIF_EGITMEN_FILTRE);
+  const say=g=>liste.filter(x=>x.gun===g).length;
+  const sonuc=document.querySelectorAll('#sinif-list .sinif-karti').length;
+  const filtreli=SINIF_GUN_FILTRE!=='hepsi'||SINIF_EGITMEN_FILTRE!=='hepsi';
+  const chip=(g,et,n)=>'<button type="button" class="sg-chip'+(SINIF_GUN_FILTRE===g?' act':'')+(n===0&&g!=='hepsi'?' bos':'')+'" onclick="setSinifGunFiltre(\''+g+'\')"><span>'+et+'</span><b>'+n+'</b></button>';
+  const wrap=document.createElement('div');wrap.className='sg-kutu';
+  const r1=document.createElement('div');r1.className='sg-r1';
+  eg.removeAttribute('style');eg.style.flex='1 1 0';eg.style.minWidth='0';
+  if(SINIF_EGITMEN_FILTRE!=='hepsi')eg.classList.add('og-durum-act');
+  r1.appendChild(eg);
+  const pill=document.createElement('div');pill.className='sg-sayac';pill.innerHTML='<b>'+sonuc+'</b> '+(LANG==='en'?'classes':LANG==='ru'?'классов':'sınıf');r1.appendChild(pill);
+  const r2=document.createElement('div');r2.className='sg-r2';
+  r2.innerHTML=chip('hepsi',LANG==='en'?'All':LANG==='ru'?'Все':'Tümü',liste.length)+SINIF_GUNLER.map(g=>chip(g,KIS[g],say(g))).join('');
+  wrap.appendChild(r1);wrap.appendChild(r2);
+  if(filtreli){
+    const p=[];if(SINIF_GUN_FILTRE!=='hepsi')p.push(SINIF_GUN_FILTRE);
+    if(SINIF_EGITMEN_FILTRE!=='hepsi'){const e=S.egitmenler.find(x=>x.id===SINIF_EGITMEN_FILTRE);if(e)p.push(e.ad);}
+    const r3=document.createElement('div');r3.className='sg-r3';
+    r3.innerHTML='<span>'+p.join(' · ')+' → <b>'+sonuc+' '+(LANG==='en'?'classes':LANG==='ru'?'классов':'sınıf')+'</b></span><button type="button" class="btn btn-ghost btn-sm" onclick="SINIF_GUN_FILTRE=\'hepsi\';SINIF_EGITMEN_FILTRE=\'hepsi\';renderSiniflar()">'+t('temizle_btn')+'</button>';
+    wrap.appendChild(r3);
+  }
+  el.innerHTML='';el.style.display='block';el.appendChild(wrap);
 }
 
 function renderSinifDetay(siId){
