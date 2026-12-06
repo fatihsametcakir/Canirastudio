@@ -29,7 +29,30 @@ Object.defineProperty(S,'removeItem',{value:function(k){return r(P+k);}});
       else l.unshift({z:Date.now(),tur:tur,m:mesaj,k:kaynak,y:String(yigin||'').slice(0,700),s:(typeof PAGE!=='undefined'?PAGE:''),n:1});
       yaz(l);
       if(window.hataRozetGuncelle)window.hataRozetGuncelle();
+      if(window.hataBulutaYaz)window.hataBulutaYaz(l[0]);
     }catch(e){}
+  };
+  // Giriş yapmış yöneticilerin cihazlarındaki hatalar ortak 'hata_log' koleksiyonuna da yazılır (oturum başına en çok 40 yazma, aynı hata en fazla dakikada bir güncellenir)
+  var BS={},BSN=0;
+  function ozet(x){var h=5381;for(var i=0;i<x.length;i++)h=((h<<5)+h+x.charCodeAt(i))|0;return (h>>>0).toString(36);}
+  window.hataBulutaYaz=function(e){
+    try{
+      if(!e||!window.db||typeof AUTH==='undefined'||!AUTH.idToken||!AUTH.email)return;
+      if(typeof PORTAL_OG_ID!=='undefined'&&PORTAL_OG_ID)return;
+      var uid=yetkiJwtUid(AUTH.idToken);if(!uid)return;
+      var gun=new Date(e.z).toISOString().slice(0,10);
+      var id=uid.slice(0,8)+'_'+gun+'_'+ozet(e.tur+'|'+e.m+'|'+e.k);
+      var now=Date.now(),son=BS[id];
+      if(!son){
+        if(BSN>=40)return;BSN++;BS[id]={t:now};
+        var ad='';try{ad=localStorage.getItem('kullanici_ad')||'';}catch(x){}
+        if(!ad)ad=String(AUTH.email).split('@')[0];
+        var ua=navigator.userAgent||'',cihaz=/iPhone|iPad|iPod/.test(ua)?'iPhone':/Android/.test(ua)?'Android':'Bilgisayar';
+        db.collection('hata_log').doc(id).set({z:e.z,tur:e.tur,m:e.m,k:e.k||'',y:e.y||'',s:e.s||'',n:e.n||1,uid:uid,kullanici:ad.slice(0,40),cihaz:cihaz}).catch(function(){});
+      }else if(now-son.t>60000){
+        son.t=now;db.collection('hata_log').doc(id).update({n:e.n||1,z:e.z}).catch(function(){});
+      }
+    }catch(x){}
   };
   window.addEventListener('error',function(e){
     if(e.target&&e.target!==window)return; // resim/font yükleme hataları gürültü
@@ -2898,7 +2921,7 @@ try{
     <button class="btn btn-cyan" style="flex:1;" onclick="hataLogKopyala()">📋 Kopyala</button>
     <button class="btn btn-danger" style="flex:1;" onclick="hataLogTemizle()">🗑 Temizle</button>
   </div>
-  <div style="font-size:12px;color:var(--text3);margin-bottom:12px;line-height:1.5;">Hatalar sadece bu cihazda tutulur (en son 100 kayıt). Aynı hata arka arkaya olursa tek satırda sayılır.</div>
+  <div style="font-size:12px;color:var(--text3);margin-bottom:12px;line-height:1.5;">Bu cihazın ve diğer yöneticilerin cihazlarından gelen hatalar listelenir (en son 200 kayıt). Aynı hata arka arkaya olursa tek satırda sayılır.</div>
   <div id="hata-log-content"></div>
 </div></div>
   <div class="page" id="pg-wa-sablon"><div style="max-width:560px;margin:0 auto;padding-top:8px;padding-bottom:90px;">
@@ -5262,7 +5285,7 @@ const TX_EKSTRA=[
 [`Özel ders stüdyolarını kaydet`,`Save private lesson studios`,`Сохранить студии для частных уроков`],
 [`İkinci şubeyi eklediğinde menüde, stüdyo adının altında şube seçici belirir. Mevcut tüm kayıtlar listedeki ilk şubeye ait kalır. Eğitmenler ve öğrenci kartları ortaktır.`,`When you add a second branch, a branch selector appears in the menu, under the studio name. All existing records stay with the first branch in the list. Instructors and student cards are shared.`,`Когда вы добавите второй филиал, в меню под названием студии появится селектор филиала. Все существующие записи остаются за первым филиалом в списке. Преподаватели и карточки учеников общие.`],
 [`＋ Şube ekle`,`＋ Add branch`,`＋ Добавить филиал`],
-[`Hatalar sadece bu cihazda tutulur (en son 100 kayıt). Aynı hata arka arkaya olursa tek satırda sayılır.`,`Errors are kept only on this device (last 100 records). If the same error repeats consecutively, it is counted on a single line.`,`Ошибки хранятся только на этом устройстве (последние 100 записей). Если одна и та же ошибка повторяется подряд, она считается в одной строке.`],
+[`Bu cihazın ve diğer yöneticilerin cihazlarından gelen hatalar listelenir (en son 200 kayıt). Aynı hata arka arkaya olursa tek satırda sayılır.`,`Errors from this device and from other admins' devices are listed (last 200 records). If the same error repeats consecutively, it is counted on a single line.`,`Показаны ошибки этого устройства и устройств других администраторов (последние 200 записей). Если одна и та же ошибка повторяется подряд, она считается в одной строке.`],
 [`Ders Videoları`,`Lesson Videos`,`Видео уроков`],
 [`Kayıt Formu`,`Registration Form`,`Регистрационная форма`],
 [`Yarışma (Jack & Jill)`,`Competition (Jack & Jill)`,`Соревнование (Jack & Jill)`],
@@ -12517,7 +12540,7 @@ const YAZMA_KATEGORILER=[
 const YAZMA_HARITA={ogrenciler:'ogrenci',ogrenci_hesaplar:'ogrenci',egitmen_hesaplar:'ayar',portal_oturum:'ogrenci',portal_kilit:'ogrenci',
   ogrenciGecmisi:'*',sinifGecmisi:'*',siniflar:'sinif',tatiller:'sinif',odemeler:'odeme',yoklamalar:'yoklama',
   ozelPaketler:'ozel',ozelSeanslar:'ozel',ozelOgrenciler:'ozel',videoSiniflar:'video',
-  egitmenler:'ayar',ayarlar:'ayar',gider_ayarlari:'ayar',ogrenci_notlar:'serbest',kayit_linkleri:'ogrenci',kayit_basvurulari:'ogrenci',onay_talepleri:'serbest'};
+  egitmenler:'ayar',ayarlar:'ayar',gider_ayarlari:'ayar',ogrenci_notlar:'serbest',kayit_linkleri:'ogrenci',kayit_basvurulari:'ogrenci',onay_talepleri:'serbest',hata_log:'serbest'};
 // Modal → gereken yazma kategorisi (yetkisiz kullanıcı formu hiç açamaz)
 const YAZMA_MODAL={'m-ogrenci':'ogrenci','m-og-ekle-sec':'ogrenci','m-sinif-ogrenci':'ogrenci','m-sinif':'sinif','m-birlestir':'sinif','m-ders-iptal':'sinif',
   'm-odeme':'odeme','m-pasif-iade':'odeme','m-ozel-ekle':'ozel','m-ozel-paket':'ozel','m-ozel-odeme':'ozel','m-ozel-saat':'ozel','m-ders-planla':'ozel',
@@ -13710,21 +13733,40 @@ function hataRozetGuncelle(){
 }
 setInterval(hataRozetGuncelle,3000);
 document.addEventListener('DOMContentLoaded',hataRozetGuncelle);
+let HATA_BULUT=null; // ortak koleksiyondan gelen kayıtlar (null = henüz yüklenmedi / okunamadı)
+async function hataBulutYukle(){
+  try{
+    const snap=await db.collection('hata_log').get();
+    HATA_BULUT=snap.docs.map(d=>({...(d.data?d.data():{}),_id:d.id})).filter(x=>x&&x.m).sort((a,b)=>(b.z||0)-(a.z||0)).slice(0,200);
+  }catch(e){HATA_BULUT=null;}
+  hataLogCiz();
+}
+// Bu cihazın kayıtları + diğer yöneticilerin cihazlarından gelenler (aynı hata iki kez gösterilmez)
+function hataListeBirlesik(){
+  const yerel=hataListeOku();
+  if(!HATA_BULUT)return yerel;
+  let uid='';try{uid=yetkiJwtUid(AUTH.idToken);}catch(e){}
+  const bulut=HATA_BULUT.map(x=>({...x,n:x.n||1}));
+  const var_=new Set(HATA_BULUT.filter(x=>x.uid===uid).map(x=>x.m+'|'+(x.k||'')));
+  const yerelEk=yerel.filter(h=>!var_.has(h.m+'|'+(h.k||''))).map(h=>({...h,kullanici:'',cihaz:''}));
+  return bulut.concat(yerelEk).sort((a,b)=>(b.z||0)-(a.z||0));
+}
 function hataLogAc(){
   openModal('m-hata-log');
-  hataLogCiz();
+  hataLogCiz();hataBulutYukle();
   try{localStorage.setItem('hataOkunduZaman',String(Date.now()));}catch(e){}
   hataRozetGuncelle();
 }
 function hataLogCiz(){
   const el=document.getElementById('hata-log-content');if(!el)return;
-  const l=hataListeOku();
+  const l=hataListeBirlesik();
+  try{const tb=document.querySelector('#pg-hata-log .btn-danger');if(tb)tb.style.display=YETKI_SAHIP_MI?'':'none';}catch(e){}
   if(!l.length){el.innerHTML='<div class="empty" style="padding:30px 0;"><div class="empty-text">Hata kaydı yok. 🎉</div></div>';return;}
   const esc=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   el.innerHTML=l.map(h=>{
     let zaman='';try{zaman=new Date(h.z).toLocaleString(LC(),{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',second:'2-digit'});}catch(e){}
-    return `<div style="padding:11px 12px;margin-bottom:8px;border-radius:var(--radius-sm);background:var(--surface2);border-left:3px solid var(--accent);">
-      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><span class="badge badge-red">${esc(h.tur)}</span>${h.n>1?`<span class="badge badge-purple">×${h.n}</span>`:''}<span style="font-size:12px;color:var(--text3);margin-left:auto;">${esc(zaman)}</span></div>
+    return `<div style="padding:11px 12px;margin-bottom:8px;border-radius:var(--radius-sm);background:color-mix(in srgb,var(--b-no-k) 8%,var(--surface));border:1px solid color-mix(in srgb,var(--b-no-k) 24%,var(--border2));border-left:4px solid var(--b-no-k);">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><span class="badge badge-red">${esc(h.tur)}</span>${h.kullanici?`<span class="badge badge-purple">${esc(h.kullanici)}${h.cihaz?' · '+esc(h.cihaz):''}</span>`:''}${h.n>1?`<span class="badge badge-purple">×${h.n}</span>`:''}<span style="font-size:12px;color:var(--text3);margin-left:auto;">${esc(zaman)}</span></div>
       <div style="font-size:13px;font-weight:600;margin-top:6px;word-break:break-word;">${esc(h.m)}</div>
       <div style="font-size:11px;color:var(--text3);margin-top:3px;">${h.k?esc(h.k)+' · ':''}sayfa: ${esc(h.s||'—')}</div>
       ${h.y?`<details style="margin-top:6px;"><summary style="font-size:12px;color:var(--text2);cursor:pointer;">Ayrıntı</summary><pre style="font-size:10.5px;white-space:pre-wrap;word-break:break-all;color:var(--text3);margin:6px 0 0;">${esc(h.y)}</pre></details>`:''}
@@ -13732,11 +13774,15 @@ function hataLogCiz(){
   }).join('');
 }
 function hataLogTemizle(){
-  confirm_('Hata Günlüğü','Tüm hata kayıtları silinsin mi?',()=>{hataListeYaz([]);hataLogCiz();hataRozetGuncelle();});
+  confirm_('Hata Günlüğü','Tüm hata kayıtları silinsin mi? Diğer yöneticilerin cihazlarından gelen kayıtlar da silinir.',async()=>{
+    hataListeYaz([]);
+    try{if(YETKI_SAHIP_MI&&HATA_BULUT){for(const x of HATA_BULUT){await db.collection('hata_log').doc(x._id).delete();}HATA_BULUT=[];}}catch(e){toastGoster('Bazı kayıtlar silinemedi');}
+    hataLogCiz();hataRozetGuncelle();
+  });
 }
 function hataLogKopyala(){
-  const l=hataListeOku();
-  const metin=l.map(h=>{let z='';try{z=new Date(h.z).toLocaleString(LC());}catch(e){}return `[${z}] ${h.tur}${h.n>1?' ×'+h.n:''} — ${h.m}${h.k?' ('+h.k+')':''} · sayfa: ${h.s||'—'}${h.y?'\n'+h.y:''}`;}).join('\n\n')||'Hata kaydı yok';
+  const l=hataListeBirlesik();
+  const metin=l.map(h=>{let z='';try{z=new Date(h.z).toLocaleString(LC());}catch(e){}return `[${z}] ${h.tur}${h.n>1?' ×'+h.n:''} — ${h.m}${h.k?' ('+h.k+')':''}${h.kullanici?' · '+h.kullanici+(h.cihaz?' / '+h.cihaz:''):''} · sayfa: ${h.s||'—'}${h.y?'\n'+h.y:''}`;}).join('\n\n')||'Hata kaydı yok';
   const ok=()=>toastGoster('📋 Kopyalandı');
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(metin).then(ok,()=>toastGoster('Kopyalanamadı'));
   else toastGoster('Kopyalanamadı');

@@ -94,6 +94,18 @@ service cloud.firestore {
       allow write: if yaz('yoklama');
     }
     // Yoklama günlüğü: kim kaydetti (yönetici/eğitmen). Eğitmen kayıtlarını sunucu yazar; kayıt silinemez/değiştirilemez
+    // ───────── Hata günlüğü: her yönetici kendi cihazındaki hatayı yazar; okuma listedekilere, silme (Temizle) yalnızca sahibe ─────────
+    match /hata_log/{id} {
+      allow read: if oku();
+      allow create: if (sahip() || yonetici())
+        && request.resource.data.keys().hasOnly(['z','tur','m','k','y','s','n','uid','kullanici','cihaz'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.m is string && request.resource.data.m.size() <= 400
+        && request.resource.data.y.size() <= 800;
+      allow update: if girisYapmis() && resource.data.uid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['n','z']);
+      allow delete: if sahip();
+    }
     match /yoklama_log/{id} {
       allow read: if oku();
       allow create: if yaz('yoklama');
