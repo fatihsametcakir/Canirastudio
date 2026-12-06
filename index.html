@@ -18436,8 +18436,7 @@ document.addEventListener('change',e=>{
  const NO=/^(Çıkış|Sil\b|Kalıcı|Reddet|Kaldır|Delete|Remove|Удалить)/i;
  const VZ=/^(İptal|Vazgeç|Kapat|Cancel|Close|Отмена|Закрыть)/i;
  const OK=/^(Kaydet|Onayla|Evet|Tamam|Ekle|Save|Confirm|Yes|Сохранить|Да)/i;
- function sinifla(kok){
-  (kok&&kok.querySelectorAll?kok:document).querySelectorAll('button.btn,a.btn').forEach(b=>{
+ function butonSinifla(b){
    if(b.dataset.fix)return;
    const t=TEMIZ(b.textContent);let k;
    if(VZ.test(t))k='vz';
@@ -18446,9 +18445,12 @@ document.addEventListener('change',e=>{
    else if(b.classList.contains('btn-amber'))k='dk';
    else if(b.classList.contains('btn-cyan')||b.classList.contains('btn-purple'))k='in';
    else k='nt';
-   ['ok','no','dk','in','nt','vz'].forEach(x=>b.classList.remove('b-'+x));b.classList.add('b-'+k);
-  });
+   const hedef='b-'+k;
+   // zaten doğruysa dokunma (gereksiz stil yeniden hesabı ve titreme olmasın)
+   if(b.classList.contains(hedef)&&!['ok','no','dk','in','nt','vz'].some(x=>x!==k&&b.classList.contains('b-'+x)))return;
+   ['ok','no','dk','in','nt','vz'].forEach(x=>{if(x!==k)b.classList.remove('b-'+x);});b.classList.add(hedef);
  }
+ function sinifla(kok){(kok&&kok.querySelectorAll?kok:document).querySelectorAll('button.btn,a.btn').forEach(butonSinifla);}
  function cerceve(sheet,tip,baslikEl){
   sheet.classList.remove('t-onay','t-uyari','t-bilgi','t-hata','t-sil');sheet.classList.add('tip','t-'+tip);
   if(!sheet.querySelector('.tip-satir')){const s=document.createElement('div');s.className='tip-satir';const ik=document.createElement('div');ik.className='tip-ikon';s.appendChild(ik);baslikEl.parentNode.insertBefore(s,baslikEl);s.appendChild(baslikEl);}
@@ -18469,7 +18471,7 @@ document.addEventListener('change',e=>{
  const _u=window.uyariPencere;
  window.uyariPencere=function(o){
   const p=_u(o);
-  setTimeout(()=>{
+  const uygula=()=>{
    const sh=document.querySelector('#m-uyari .confirm-sheet');if(!sh)return;
    const bel=document.getElementById('uyari-baslik'),ta=document.getElementById('uyari-tamam'),ip=document.getElementById('uyari-iptal');
    const bs=o.baslik||'';
@@ -18482,11 +18484,16 @@ document.addEventListener('change',e=>{
    ip.className='btn b-vz';
    ta.className='btn '+({onay:'b-ok',sil:'b-no',hata:'b-no',uyari:'b-dk',bilgi:'b-in'}[tip]);
    ip.style.flex=ta.style.flex='1';ip.style.padding=ta.style.padding='13px';
-  },20);
+  };
+  uygula();setTimeout(uygula,20);
   return p;
  };
- let _bekle=false;
- new MutationObserver(()=>{if(_bekle)return;_bekle=true;requestAnimationFrame(()=>{_bekle=false;sinifla();});}).observe(document.body,{childList:true,subtree:true});
+ // Yeni eklenen butonlar, çizimden ÖNCE (mikro görev) sınıflanır: eski renkle bir kare bile görünmez (pırpır etmez)
+ new MutationObserver(l=>{l.forEach(r=>r.addedNodes.forEach(n=>{
+   if(n.nodeType!==1)return;
+   if(n.matches&&n.matches('button.btn,a.btn'))butonSinifla(n);
+   if(n.querySelectorAll)n.querySelectorAll('button.btn,a.btn').forEach(butonSinifla);
+ }));}).observe(document.body,{childList:true,subtree:true});
  sinifla();
 })();
 
