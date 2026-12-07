@@ -116,11 +116,12 @@ Zamanında ödeme, geç ödeme, yanan ders, hediye dönem + 1–3 hediye ders, d
 Bu bölüm, Claude sohbeti ile Claude Code arasındaki ortak not defteridir. Bir iş başlayınca, test aşamasına geçince, canlıya alınınca ya da ertelenince bu bölümü güncelle ve aynı commit'e dahil et. Commit mesajlarını Türkçe ve ne yapıldığını anlatacak şekilde yaz.
 
 ### Test'te, canlıya geçmedi (Fatih'in onayı bekleniyor)
-- Tarih gezgini standardı (`tools/test-yamalari/19-tarih-gezgini.py`, yalnızca CSS): Gider Raporu, Sınıf Detayları ve Gelir Trendi'ndeki siyah boş çerçeveli ay gezgini kaldırıldı; Özel Dersler hafta gezgininin görünümü (altın tonlu iki ok + ortada altın çerçeveli tarih kutusu, 44px, koyu/açık tema) bu üç ekranda da aynı. Kapalı ok %45 soluk, eksik eğitmen ödemesi yönündeki ok kırmızı çerçeveli kalır. Onaylanınca canlıya
 - Test önizleme düğmeleri (`tools/test-yamalari/09-test-onizleme.py`): hamburger menüde "🧪 Öğrenci portalı" / "🧪 Eğitmen paneli"; test'te sunucu olmadığından portal ve eğitmen paneli test verisiyle açılır (eğitmen: ilk aktif eğitmen; Gelir sekmesi boş). Canlıya ASLA alınmaz
 - Örnek (sahte) bildirimler (`tools/test-yamalari/07-ornek-bildirimler.py`): yalnızca test.html'de kalır, rafa kaldırıldı; Fatih'e bu konuyu bir daha hatırlatma/sorma, canlıya ASLA alınmaz
 
 ### Canlıya alındı (son)
+- Tarih gezgini standardı: Gider Raporu, Sınıf Detayları ve Gelir Trendi'ndeki ay gezgini Özel Dersler hafta gezgininin görünümünde (altın tonlu iki ok + ortada altın çerçeveli tarih kutusu, 44px); kapalı ok soluk, eksik eğitmen ödemesi yönündeki ok kırmızı çerçeveli
+- Gelir/Gider → Sınıf Detayları kartı: ünlem + "Ödenmemiş eğitmen ücreti var / En eski ödeme N gün gecikmiş" metni tek dokunma alanı (`.eg-uyari-alan`); basınca `m-eg-bekleyen` penceresi açılır (`egBekleyenPopupAc`): ödenmemiş eğitmen ücretleri sınıf gruplu, her dönem için tarih aralığı, gecikme günü, eğitmen ve tutar; ödenmiş olanlar listelenmez. Yalnızca gösterim, hesap değişmedi
 - Şubeler arası öğrenci taşıma (canlıya alındı): 2+ şube varsa taşıma listesinde diğer şubelerin aktif sınıfları da çıkar. Taşınan ödemenin `subeId`'si hedef şubeye güncellenir (`digerSubeSinifleri`, `sinifBulTum`, `sinifSubeIdsi`)
 - Sınıf birleştirme kaldırıldı (sınıf kartındaki "Birleştir" düğmesi ve penceresi): öğrenciler taşınıp sınıf pasife alınır. Onay Ayarları satırı da kaldırıldı; eski bekleyen onay/geçmiş kayıtları için `ONAY_ISLEM.sinif_birlestir` ve geçmiş etiketi kaldı
 - Ödemeler: sınıf başlığındaki "N Bekliyor" rozeti ile listedeki öğrenci durumu aynı kurala bağlandı (ders hakkı ≤0 ve bu aya tarihli ödeme yok = Bekliyor); eskiden liste "paketin kapsadığı aylar bu ayı içeriyor" diye Ödendi gösteriyordu. Yalnızca gösterim, hesap değişmedi

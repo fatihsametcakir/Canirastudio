@@ -2628,6 +2628,24 @@ body:has(.tema-dd)::before{content:'';position:fixed;inset:0;z-index:199999;back
 /* eksik eğitmen ödemesi yönündeki ok: kırmızı çerçeve korunur */
 :root:root:root :is(#pg-gider-rapor,#pg-sinif-detaylari,#pg-gelir-trend) .gider-ay-nav .btn.eg-yol{border-color:#c0392b!important}
 :root[data-acik="1"]:root:root :is(#pg-gider-rapor,#pg-sinif-detaylari,#pg-gelir-trend) .gider-ay-nav .btn.eg-yol{border-color:#a8281c!important}
+
+/* Sınıf Detayları kartı: ünlem + uyarı metni tek dokunma alanı (ödenmemiş eğitmen ücretleri penceresini açar) */
+:root:root .gg-card .eg-uyari-alan{display:none}
+:root:root .gg-card.eg-uyari .eg-uyari-alan{display:flex;align-items:center;gap:10px;margin-top:6px;padding:4px 0;min-height:44px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:root:root .gg-card.eg-uyari .eg-uyari-alan .eg-rozet{margin:0!important;flex-shrink:0}
+:root:root .gg-card.eg-uyari .eg-uyari-alan .eg-metin{min-width:0;text-align:left}
+:root:root .gg-card.eg-uyari .eg-uyari-alan .eg-alt{margin-top:0}
+.eg-pp-genel{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;margin-bottom:var(--bosluk);border-radius:var(--radius-sm);background:var(--surface2);border:1px solid var(--border2);font-size:14px}
+.eg-pp-genel b{color:var(--accent);font-family:'Fraunces',serif;font-size:17px}
+.eg-pp-grup{margin-bottom:var(--bosluk);border-radius:var(--radius-sm);background:var(--surface2);border:1px solid var(--border2);border-left:3px solid var(--accent);padding:10px 12px}
+.eg-pp-bas{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.eg-pp-ad{font-family:'Fraunces',serif;font-size:16px;font-weight:600;min-width:0;overflow-wrap:anywhere}
+.eg-pp-top{font-size:13px;font-weight:700;color:var(--accent);white-space:nowrap}
+.eg-pp-donem{padding:8px 0;border-top:1px solid var(--border2)}
+.eg-pp-dbas{display:flex;flex-direction:column;gap:2px;font-size:12.5px;color:var(--text2);margin-bottom:4px}
+.eg-pp-gec{font-size:11.5px;font-weight:600;color:var(--accent)}
+.eg-pp-kisi{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;padding:2px 0}
+.eg-pp-kisi b{color:var(--text);font-weight:700;white-space:nowrap}
 </style>
 <script>
 /* iPhone çentik/Dynamic Island algılama: güvenli alan varsa html'ye ios-notch sınıfı eklenir */
@@ -3244,7 +3262,7 @@ try{
       </button>
       <button class="gg-card gg-sinif" style="--gg-c:var(--purple);position:relative;" onclick="openSinifDetaylari()">
         <div class="gg-card-ikon">🎓</div>
-        <div class="gg-card-baslik"><span data-i18n="sinif_detaylari">Sınıf Detayları</span><span class="eg-rozet"></span><div class="eg-alt" data-i18n="eg_ucret_var">Ödenmemiş eğitmen ücreti var</div></div>
+        <div class="gg-card-baslik"><span data-i18n="sinif_detaylari">Sınıf Detayları</span><div class="eg-uyari-alan" role="button" tabindex="0" onclick="egBekleyenPopupAc(event)"><span class="eg-rozet"></span><div class="eg-metin"><div class="eg-alt" data-i18n="eg_ucret_var">Ödenmemiş eğitmen ücreti var</div></div></div></div>
       </button>
       <button class="gg-card" style="--gg-c:var(--cyan);" onclick="openAylikGelirTrend()">
         <div class="gg-card-ikon">📈</div>
@@ -3942,6 +3960,13 @@ try{
     <button class="btn btn-ghost" style="width:100%;padding:13px;margin-top:8px;" onclick="veriSilGeri()">Geri</button>
   </div>
   <button class="btn btn-ghost" style="width:100%;padding:13px;margin-top:10px;" onclick="veriSilVazgec()">Vazgeç</button>
+</div></div>
+<!-- ÖDENMEMİŞ EĞİTMEN ÜCRETLERİ -->
+<div class="overlay" id="m-eg-bekleyen"><div class="sheet">
+  <div class="sheet-handle"></div>
+  <button class="sheet-close" onclick="closeModal('m-eg-bekleyen')">✕</button>
+  <div class="sheet-title" id="eg-pp-baslik">Ödenmemiş eğitmen ücretleri</div>
+  <div id="eg-pp-icerik"></div>
 </div></div>
 <div class="overlay" id="m-ders-iptal"><div class="confirm-sheet">
   <div class="sheet-handle"></div>
@@ -16278,6 +16303,37 @@ function egOdemeBekleyenler(){
   });
   return sonuc;
 }
+// Sınıf Detayları kartındaki uyarıya basınca: ödenmemiş eğitmen ücretleri, sınıf gruplu
+function egBekleyenPopupAc(ev){
+  if(ev){ev.stopPropagation();ev.preventDefault();}
+  try{EG_BEKLEYEN=egOdemeBekleyenler();}catch(e){}
+  const L=LANG==='en'?{b:'Unpaid instructor fees',d:'Period',gun:'days overdue',bugun:'Payment day is today',top:'Total',yok:'No unpaid instructor fees'}
+        :LANG==='ru'?{b:'Неоплаченные выплаты преподавателям',d:'Период',gun:'дн. просрочки',bugun:'День оплаты сегодня',top:'Итого',yok:'Нет неоплаченных выплат'}
+        :{b:'Ödenmemiş eğitmen ücretleri',d:'Dönem',gun:'gün gecikmiş',bugun:'Ödeme günü bugün',top:'Toplam',yok:'Ödenmemiş eğitmen ücreti yok'};
+  document.getElementById('eg-pp-baslik').textContent=L.b;
+  const fm=d=>new Date(d).toLocaleDateString(LC(),{day:'numeric',month:'long'});
+  const bg=new Date(bugunTarih()+'T00:00:00');
+  const gruplar={};let toplam=0;
+  EG_BEKLEYEN.forEach(x=>{const k=x.kisiler.filter(q=>!q.odendi);if(!k.length)return;(gruplar[x.siId]=gruplar[x.siId]||{ad:x.siAd,satirlar:[]}).satirlar.push({x,k});});
+  const ids=Object.keys(gruplar).sort((a,b)=>gruplar[a].ad.localeCompare(gruplar[b].ad,'tr'));
+  let h='';
+  ids.forEach(id=>{
+    const g=gruplar[id];g.satirlar.sort((a,b)=>a.x.idx-b.x.idx);
+    let gt=0;g.satirlar.forEach(r=>r.k.forEach(q=>{gt+=Number(q.tutar)||0;}));toplam+=gt;
+    h+='<div class="eg-pp-grup"><div class="eg-pp-bas"><span class="eg-pp-ad">'+waHtmlEsc(g.ad)+'</span><span class="eg-pp-top">'+Math.round(gt).toLocaleString(LC())+' ₺</span></div>';
+    g.satirlar.forEach(r=>{
+      const od=new Date(r.x.bitis);od.setHours(0,0,0,0);od.setDate(od.getDate()+1);
+      const gec=Math.round((bg-od)/86400000);
+      h+='<div class="eg-pp-donem"><div class="eg-pp-dbas"><span>'+L.d+' '+(r.x.idx+1)+' · '+fm(r.x.bas)+' – '+fm(r.x.bitis)+'</span><span class="eg-pp-gec">'+(gec>0?gec+' '+L.gun:L.bugun)+'</span></div>';
+      r.k.forEach(q=>{h+='<div class="eg-pp-kisi"><span>'+waHtmlEsc(q.ad)+'</span><b>'+Math.round(Number(q.tutar)||0).toLocaleString(LC())+' ₺</b></div>';});
+      h+='</div>';
+    });
+    h+='</div>';
+  });
+  document.getElementById('eg-pp-icerik').innerHTML=ids.length?('<div class="eg-pp-genel"><span>'+L.top+'</span><b>'+Math.round(toplam).toLocaleString(LC())+' ₺</b></div>'+h):'<div class="empty"><div class="empty-text">'+L.yok+'</div></div>';
+  openModal('m-eg-bekleyen');
+}
+document.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.classList&&e.target.classList.contains('eg-uyari-alan'))egBekleyenPopupAc(e);});
 function egBildirimGuncelle(){
   try{
     if(!GIDER_AYARLARI_YUKLENDI){
