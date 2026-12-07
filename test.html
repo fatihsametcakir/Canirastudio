@@ -454,7 +454,7 @@ body.portal-modu .overlay{z-index:9500;}
 .eg-in{width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:11px 13px;color:var(--text);font-family:inherit;font-size:14px;outline:none;box-sizing:border-box;}
 .sheet{background:var(--surface);border-radius:26px 26px 0 0;border-top:1px solid var(--border2);padding:22px 20px max(26px,env(safe-area-inset-bottom));width:100%;max-width:480px;max-height:calc(var(--vh,1vh)*90);overflow-y:auto;position:relative;}
 .sheet-handle{width:36px;height:4px;background:var(--border2);border-radius:2px;margin:0 auto 20px;}
-.sheet-title{font-family:'Fraunces',serif;font-size:21px;font-weight:600;margin-bottom:18px;padding-right:40px;}
+.sheet-title{font-family:'Fraunces',serif;font-size:21px;font-weight:600;margin-bottom:18px;padding-right:46px;}
 #m-kayit-islem-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:18px;}
 .sheet-close{position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:50%;background:var(--surface2);border:1px solid var(--border2);color:var(--text2);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
 .field{margin-bottom:13px;}
@@ -3109,7 +3109,7 @@ try{
         <div class="topbar-title"><b class="tb-gold">Can &amp; Irina</b><span>Dance Studio</span></div>
         <div class="topbar-sub" id="topbarSub"></div>
       </div></div></div>
-      <div id="topbar-page-name" style="display:none;min-width:0;overflow:hidden;">
+      <div id="topbar-page-name" style="display:none;min-width:0;overflow:hidden;flex:1 1 0;">
         <div class="topbar-page-title" id="topbarPageTitle"></div>
       </div>
     </div>
@@ -4594,6 +4594,7 @@ const TRANSLATIONS={
     qr_kod_ozel_1:'Bu QR kod', qr_kod_ozel_2:'\'e özel.', qr_kod_ozel_3:'Öğrenci okutunca kendi yoklamasını işaretleyebilir.',
     portal_sifresi:'Portal Şifresi', sifre_sifirla_aciklama:'Öğrenci şifresini sıfırladığınızda telefon numarasının son 4 hanesi tekrar şifre olur. Öğrenci bir sonraki girişte yeni şifre belirlemek zorunda kalır.',
     sifreyi_sifirla:'Şifreyi Sıfırla (Telefon No\'ya Döndür)', qr_olusturulamadi:'QR oluşturulamadı',
+    gg_not_sinif:'ℹ Sınıf gelirleri, o ay <b>kasaya giren paradır</b> (ödeme tarihine göre). Kira aylıktır. Asistan payı, ödemesinin yapıldığı (4 haftalık dönem bittiği) ay gider yazılır. Gelir giderleri karşılamıyorsa fark <b>zarar</b> olarak eksi gösterilir.', gg_not_aylik:'ℹ️ Gelir, ödemenin <b>yapıldığı ay</b> yazılır (kasaya giren para; iade, iade edildiği aydan düşer). Kira aylıktır; asistan payı, ödemesinin yapıldığı (4 haftalık dönem bittiği) ay gider yazılır.', gg_ay_devam_not:'● Ay devam ediyor: kira ve pratik ayın başında tam düşüldü, gelir ay boyunca girer. Net ay sonunda netleşir.', gg_ay_devam_kisa:'● ay devam ediyor', gg_not_rapor:'ℹ️ Bu raporda her şey <b>takvim ayına</b> göre hesaplanır: gelir o ay kasaya giren paradır, kira aylıktır. Asistan payı, 4 haftalık dönem ödemesinin yapıldığı ay gider yazılır (sınıf açılış tarihinden başlayan dönemler). Ödeme takvimi sınıf kartındadır.', gg_alinan_odeme:'Alınan ödeme', gg_zarar_not:'⚠ Bu ay sınıf geliri kira + pratik payını karşılamadı; fark zarar olarak yazıldı.', kalan_tl:'Kalan {n} ₺', reten_birakan_yok:'bırakan yok', reten_kisi_birakti:'{n} kişi bıraktı', reten_hafta_n:'{n}. hafta',
     gelir_gider:'Gelir & Gider', aylik_gelir:'Aylık Gelir', gider_raporu:'Gider Raporu', sinif_detaylari:'Sınıf Detayları', eg_ucret_var:'Ödenmemiş eğitmen ücreti var', eg_en_eski:'En eski ödeme {n} gün gecikmiş', odeme_eksik_kisa:'eksik', eg_odeme_bugun:'Ödeme günü bugün',
     aylik_gelir_trendi:'Aylık Gelir Trendi', egitmenler_giderler:'Eğitmenler & Giderler', parametreler:'Parametreler',
     odeme_bilgileri:'Ödeme Bilgileri', ogrenci_tutma_orani:'Öğrenci Tutma Oranı',
@@ -4783,6 +4784,7 @@ const TRANSLATIONS={
     qr_kod_ozel_1:'This QR code is specific to', qr_kod_ozel_2:'.', qr_kod_ozel_3:'The student can scan it to mark their own attendance.',
     portal_sifresi:'Portal Password', sifre_sifirla_aciklama:'When you reset the student\'s password, the last 4 digits of their phone number become the password again. They must set a new password on next login.',
     sifreyi_sifirla:'Reset Password (Revert to Phone Number)', qr_olusturulamadi:'Could not generate QR',
+    gg_not_sinif:'ℹ Class income is the money <b>received in that month</b> (by payment date). Rent is monthly. The assistant\'s share is booked as an expense in the month it is paid (when the 4-week period ends). If income does not cover expenses, the gap is shown as a negative <b>loss</b>.', gg_not_aylik:'ℹ️ Income is booked in the <b>month the payment is made</b> (cash received; a refund is deducted in the month it is refunded). Rent is monthly; the assistant\'s share is booked as an expense in the month it is paid (when the 4-week period ends).', gg_ay_devam_not:'● Month in progress: rent and practice are deducted in full at the start of the month, income arrives through the month. The net is final at month end.', gg_ay_devam_kisa:'● month in progress', gg_not_rapor:'ℹ️ Everything in this report is calculated by <b>calendar month</b>: income is the cash received that month, rent is monthly. The assistant\'s share is booked as an expense in the month the 4-week period is paid (periods start from the class opening date). The payment schedule is on the class card.', gg_alinan_odeme:'Payment received', gg_zarar_not:'⚠ This month\'s class income did not cover rent + practice share; the gap is booked as a loss.', kalan_tl:'{n} ₺ left', reten_birakan_yok:'no one left', reten_kisi_birakti:'{n} left', reten_hafta_n:'Week {n}',
     gelir_gider:'Income & Expense', aylik_gelir:'Monthly Income', gider_raporu:'Expense Report', sinif_detaylari:'Class Details', eg_ucret_var:'Unpaid instructor fee', eg_en_eski:'Oldest payment {n} days overdue', odeme_eksik_kisa:'left', eg_odeme_bugun:'Payment day is today',
     aylik_gelir_trendi:'Monthly Income Trend', egitmenler_giderler:'Instructors & Expenses', parametreler:'Parameters',
     odeme_bilgileri:'Payment Details', ogrenci_tutma_orani:'Student Retention Rate',
@@ -4972,6 +4974,7 @@ const TRANSLATIONS={
     qr_kod_ozel_1:'Этот QR-код предназначен для', qr_kod_ozel_2:'.', qr_kod_ozel_3:'Ученик может отсканировать его, чтобы отметить свою посещаемость.',
     portal_sifresi:'Пароль портала', sifre_sifirla_aciklama:'При сбросе пароля последние 4 цифры номера телефона снова станут паролем. Ученику нужно будет задать новый пароль при следующем входе.',
     sifreyi_sifirla:'Сбросить пароль (вернуть к номеру телефона)', qr_olusturulamadi:'Не удалось создать QR',
+    gg_not_sinif:'ℹ Доход группы — это деньги, <b>поступившие в кассу за месяц</b> (по дате платежа). Аренда ежемесячная. Доля ассистента записывается в расход в месяц выплаты (когда заканчивается 4-недельный период). Если доход не покрывает расходы, разница показывается как <b>убыток</b> со знаком минус.', gg_not_aylik:'ℹ️ Доход записывается в <b>месяц платежа</b> (деньги, поступившие в кассу; возврат вычитается в месяц возврата). Аренда ежемесячная; доля ассистента записывается в расход в месяц выплаты (когда заканчивается 4-недельный период).', gg_ay_devam_not:'● Месяц продолжается: аренда и практика списаны полностью в начале месяца, доход поступает в течение месяца. Итог станет ясен в конце месяца.', gg_ay_devam_kisa:'● месяц идёт', gg_not_rapor:'ℹ️ Все в этом отчёте считается по <b>календарному месяцу</b>: доход — деньги, поступившие за месяц, аренда ежемесячная. Доля ассистента записывается в расход в месяц оплаты 4-недельного периода (периоды отсчитываются от даты открытия группы). График оплат — в карточке группы.', gg_alinan_odeme:'Полученные платежи', gg_zarar_not:'⚠ Доход группы за месяц не покрыл аренду и долю практики; разница записана как убыток.', kalan_tl:'Осталось {n} ₺', reten_birakan_yok:'никто не ушёл', reten_kisi_birakti:'ушли: {n}', reten_hafta_n:'{n}-я неделя',
     gelir_gider:'Доходы и расходы', aylik_gelir:'Доход за месяц', gider_raporu:'Отчёт о расходах', sinif_detaylari:'Детали классов', eg_ucret_var:'Не оплачено преподавателю', eg_en_eski:'Самая старая оплата просрочена на {n} дн.', odeme_eksik_kisa:'осталось', eg_odeme_bugun:'День оплаты сегодня',
     aylik_gelir_trendi:'Динамика дохода по месяцам', egitmenler_giderler:'Преподаватели и расходы', parametreler:'Параметры',
     odeme_bilgileri:'Платёжные реквизиты', ogrenci_tutma_orani:'Удержание учеников',
@@ -6683,9 +6686,15 @@ function goBack(){
 // Sayfa başlığı üst çubuğa sığmıyorsa yazı puntosunu küçültür
 function topbarBaslikSigdir(){
   const e=document.getElementById('topbarPageTitle');if(!e)return;
-  e.style.fontSize='';
+  const p=e.parentElement;
+  e.style.fontSize='';e.style.textOverflow='clip';
+  const av=p.clientWidth;
+  if(!(av>40)){clearTimeout(topbarBaslikSigdir.__t);topbarBaslikSigdir.__t=setTimeout(topbarBaslikSigdir,120);return;}
   let px=parseFloat(getComputedStyle(e).fontSize)||17;
-  let n=0;while(e.scrollWidth>e.clientWidth+0.5&&px>9&&n++<40){px-=0.5;e.style.fontSize=px+'px';}
+  const px0=px;
+  let n=0;const gen=()=>{const r=document.createRange();r.selectNodeContents(e);return r.getBoundingClientRect().width;};
+  while(gen()>av-2&&px>9&&n++<60){px-=0.5;e.style.fontSize=px+'px';}
+  if(!topbarBaslikSigdir.__r){topbarBaslikSigdir.__r=1;requestAnimationFrame(()=>{topbarBaslikSigdir.__r=0;if(document.getElementById('topbarPageTitle').parentElement.clientWidth!==av)topbarBaslikSigdir();});}
 }
 window.addEventListener('resize',()=>{try{const p=document.getElementById('topbar-page-name');if(p&&p.style.display!=='none')topbarBaslikSigdir();}catch(x){}});
 function setTopbar(d,t=''){
@@ -12221,7 +12230,7 @@ function ozelPaketleriAc(ogId){
       <span class="badge ${bitti?'badge-gray':kalan<=1?'badge-amber':'badge-cyan'}">${bitti?t('tamamlandi'):fmtSaat(kalan)+' '+t('saat_kaldi')}</span></div>
       <div style="font-size:12px;color:var(--text2);">${formatDate(p.tarih)} · ${fmtSaat(Number(p.yapilanSaat)||0)}/${fmtSaat(Number(p.toplamSaat)||0)} ${t('saat_yapildi')}</div>
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;">
-        <div><span style="color:var(--green);font-size:14px;font-weight:600;">${od.toLocaleString(LC())} / ${tp.toLocaleString(LC())} ₺</span>${ek>0?`<div style="font-size:11px;color:var(--accent);font-weight:600;">Kalan ${ek.toLocaleString(LC())} ₺</div>`:`<div style="font-size:11px;color:var(--green);">${t('odendi')}</div>`}</div>
+        <div><span style="color:var(--green);font-size:14px;font-weight:600;">${od.toLocaleString(LC())} / ${tp.toLocaleString(LC())} ₺</span>${ek>0?`<div style="font-size:11px;color:var(--accent);font-weight:600;">${t('kalan_tl').replace('{n}',ek.toLocaleString(LC()))}</div>`:`<div style="font-size:11px;color:var(--green);">${t('odendi')}</div>`}</div>
         <button class="btn btn-sm" style="background:var(--greenbg);color:var(--green);border:1px solid #34d39950;" onclick="closeModal('m-odeme-detay');openOzelOdemeModal('${p.id}')">💰 Ödemeler</button>
       </div></div>`;}).join('');
   openModal('m-odeme-detay');
@@ -12286,7 +12295,7 @@ function renderOzel(){
         <div class="ozel-paket-header">
           <div><span class="ozel-paket-toplam">${(p.tutar||0).toLocaleString(LC())} ₺</span><span style="font-size:11px;color:var(--text2);margin-left:8px;">${fmtSaat(p.toplamSaat)} ${t('saatlik_paket')}</span></div>
           <div style="display:flex;align-items:center;gap:6px;">
-            ${pEksik>0?`<span class="badge badge-red" style="cursor:pointer;" onclick="event.stopPropagation();openOzelOdemeModal('${p.id}')">Kalan ${pEksik.toLocaleString(LC())} ₺</span>`:''}
+            ${pEksik>0?`<span class="badge badge-red" style="cursor:pointer;" onclick="event.stopPropagation();openOzelOdemeModal('${p.id}')">${t('kalan_tl').replace('{n}',pEksik.toLocaleString(LC()))}</span>`:''}
             <span class="badge ${bitti?'badge-gray':kalan<=1?'badge-amber':'badge-cyan'}">${bitti?t('tamamlandi'):fmtSaat(kalan)+' '+t('saat_kaldi')}</span>
             <span class="chev-btn" style="transition:transform .15s;transform:rotate(${acik?90:0}deg);">›</span>
           </div>
@@ -12415,7 +12424,7 @@ function renderOdemeler(){try{setTimeout(odemeSatirSigdir,0);}catch(e){}
         const od=ozelPaketOdenen(p),ek=ozelPaketEksikTutar(p),tp=Number(p.tutar)||0;
         return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:var(--radius-sm);background:var(--surface2);border:1px solid var(--border);border-left:3px solid ${ek>0?'var(--accent)':'var(--green)'};">
           <div style="min-width:0;"><div style="font-size:12px;font-weight:600;">${fmtSaat(Number(p.toplamSaat)||0)} ${t('saatlik_paket')}</div><div style="font-size:11px;color:var(--text3);">${formatDate(p.tarih)}</div></div>
-          <div style="text-align:right;flex-shrink:0;"><div style="font-size:12px;font-weight:600;">${od.toLocaleString(LC())} / ${tp.toLocaleString(LC())} ₺</div>${ek>0?`<div style="font-size:11px;color:var(--accent);font-weight:600;">Kalan ${ek.toLocaleString(LC())} ₺</div>`:`<div style="font-size:11px;color:var(--green);">${t('odendi')}</div>`}</div>
+          <div style="text-align:right;flex-shrink:0;"><div style="font-size:12px;font-weight:600;">${od.toLocaleString(LC())} / ${tp.toLocaleString(LC())} ₺</div>${ek>0?`<div style="font-size:11px;color:var(--accent);font-weight:600;">${t('kalan_tl').replace('{n}',ek.toLocaleString(LC()))}</div>`:`<div style="font-size:11px;color:var(--green);">${t('odendi')}</div>`}</div>
         </div>`;}).join(''):`<div style="font-size:12px;color:var(--text3);">${t('henuz_paket_yok')}</div>`}</div>`:'';
       html+=`<div class="odeme-card" style="cursor:pointer;" onclick="toggleOzelOdemeOg('${og.id}')"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;"><div style="display:flex;align-items:center;gap:8px;min-width:0;"><div><div style="font-size:13px;font-weight:500;">${og.ad} ${og.soyad||''}</div><div style="font-size:11px;color:var(--text2);">${ozelKalanSaatMetni(paketler)||t('aktif_paket_yok')}</div>${eksikO>0?`<div style="font-size:11px;color:var(--accent);font-weight:600;white-space:nowrap;">${LANG==='en'?'Payment due':LANG==='ru'?'Не оплачено':'Ödeme eksik'}</div>`:''}</div></div><div style="text-align:right;flex-shrink:0;"><span class="badge ${aktif?'badge-cyan':'badge-gray'}">${aktif?t('filter_aktif'):t('bitti')}</span><div style="font-size:11px;color:var(--text2);margin-top:2px;font-weight:600;">${topOzel.toLocaleString(LC())} ₺</div>${eksikO>0?`<div style="font-size:11px;color:var(--accent);font-weight:600;">Kalan ${eksikO.toLocaleString(LC())} ₺</div>`:''}</div></div>${paketSatirlari}<div style="display:flex;gap:5px;margin-top:9px;flex-wrap:wrap;" onclick="event.stopPropagation()"><button class="btn btn-accent btn-sm" style="flex:1;" onclick="ozelOdemeAl('${og.id}')">＋ ${t('odeme_al')}</button><button class="btn btn-sm" style="flex:1;background:#a78bfa22;color:var(--purple);border:1px solid #a78bfa50;" onclick="ozelPaketleriAc('${og.id}')">📦 Paketler</button>${waBtnPopup(og.tel,og.ad+' '+(og.soyad||''),t('ozel_dersler'))}</div></div>`;
     });
@@ -12528,7 +12537,7 @@ function renderGelir(){
   const toplamToplam=sirali.reduce((s,[,v])=>s+v.toplam,0);
   // Net gelir hesapla: her ay kendi tarihinde GEÇERLİ OLAN kira + asistan eğitmen payı ile
   const aktifSiniflar=S.siniflar.filter(s=>s.durum!=='pasif');
-  let html='<div><div style="font-size:11px;color:var(--text3);background:var(--surface2);border-radius:8px;padding:8px 10px;margin-bottom:10px;line-height:1.5;">ℹ️ Gelir, ödemenin <b>yapıldığı ay</b> yazılır (kasaya giren para; iade, iade edildiği aydan düşer). Kira aylıktır; asistan payı, ödemesinin yapıldığı (4 haftalık dönem bittiği) ay gider yazılır.</div>';
+  let html='<div><div style="font-size:11px;color:var(--text3);background:var(--surface2);border-radius:8px;padding:8px 10px;margin-bottom:10px;line-height:1.5;">'+t('gg_not_aylik')+'</div>';
   sirali.forEach(([key,v])=>{
     const acik=GELIR_ACIK.has(key);
     const ayRenk=RENK_BAR[(parseInt(key.split('-')[1],10)-1)%RENK_BAR.length];
@@ -12539,7 +12548,7 @@ function renderGelir(){
         <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;">
           <div class="gelir-tarih-satir" style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;">
             <span class="gelir-ay">${ayLabel(key)}</span>
-            <span class="gelir-adet">${v.adet} ${t('odeme')}</span>${ayDevamMi(key)?'<span style="font-size:10.5px;color:var(--amber);font-weight:600;">● ay devam ediyor</span>':''}${v.hesap.gelecek?'<span style="font-size:10.5px;color:var(--cyan);font-weight:600;">● gelecek ay · önceden alınan</span>':''}
+            <span class="gelir-adet">${v.adet} ${t('odeme')}</span>${ayDevamMi(key)?'<span style="font-size:10.5px;color:var(--amber);font-weight:600;">'+t('gg_ay_devam_kisa')+'</span>':''}${v.hesap.gelecek?'<span style="font-size:10.5px;color:var(--cyan);font-weight:600;">● gelecek ay · önceden alınan</span>':''}
           </div>
           <div style="display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;">
             <span style="font-size:16px;font-weight:600;color:var(--text);">${t('brut')}: ${v.toplam.toLocaleString(LC())} ₺</span>
@@ -13180,7 +13189,7 @@ async function yetkiKaydet(id){
 function topbarKullaniciAdi(){
   const e=document.getElementById('topbarSub');if(!e)return;
   let ad='';try{ad=localStorage.getItem('kullanici_ad')||'';}catch(x){}
-  if(!ad){let em=YETKI_EPOSTA||(AUTH&&AUTH.email)||'';try{if(!em)em=localStorage.getItem('giris_email')||'';}catch(x){}ad=(em||'').split('@')[0];}
+  if(!ad){let em=YETKI_EPOSTA||(AUTH&&AUTH.email)||'';try{if(!em)em=localStorage.getItem('giris_email')||'';}catch(x){}ad=(em||'').toLowerCase()==='fatihsametcakir@gmail.com'?'Fatih Samet Çakır':(em||'').split('@')[0];}
   e.textContent=ad;e.style.display=ad?'block':'none';
 }
 function benimAdimiDoldur(){
@@ -16566,7 +16575,7 @@ async function renderGiderRapor(){
       </div>
     </div>
 
-    <div style="box-sizing:border-box;height:44px;overflow:hidden;font-size:10.5px;color:var(--text3);background:var(--surface2);border-radius:8px;padding:6px 10px;margin:-4px 0 10px;line-height:1.4;visibility:${ayDevamMi(buAyKey)?'visible':'hidden'};">● Ay devam ediyor: kira ve pratik ayın başında tam düşüldü, gelir ay boyunca girer. Net ay sonunda netleşir.</div>${asistanBirikenHtml()}
+    <div style="box-sizing:border-box;height:44px;overflow:hidden;font-size:10.5px;color:var(--text3);background:var(--surface2);border-radius:8px;padding:6px 10px;margin:-4px 0 10px;line-height:1.4;visibility:${ayDevamMi(buAyKey)?'visible':'hidden'};">${t('gg_ay_devam_not')}</div>${asistanBirikenHtml()}
     ${ozelKomGruplari.map(g=>`
     <div class="gider-ozet-kart" style="background:linear-gradient(135deg,var(--cyanbg),transparent);border:1px solid #22d3ee30;margin-bottom:10px;">
       <div style="font-size:11px;color:var(--text2);margin-bottom:8px;text-transform:uppercase;letter-spacing:.08em;">🎓 ${t('ozel_dersler')} · ${g.egitmen.ad}</div>
@@ -16607,7 +16616,7 @@ async function renderGiderRapor(){
    });}
   if(sinifDetaylar.length){
     html+=`<div style="font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;">${t('siniftagore')}</div>
-    <div style="font-size:11px;color:var(--text3);background:var(--surface2);border-radius:8px;padding:8px 10px;margin-bottom:10px;line-height:1.5;">ℹ Sınıf gelirleri, o ay <b>kasaya giren paradır</b> (ödeme tarihine göre). Kira aylıktır. Asistan payı, ödemesinin yapıldığı (4 haftalık dönem bittiği) ay gider yazılır. Gelir giderleri karşılamıyorsa fark <b>zarar</b> olarak eksi gösterilir.</div><div class="gg-baslik-seridi"><span class="gg-bs-sol">Sınıf · Eğitmen</span><span class="gg-bs-sag"><b>Alınan ödeme</b><i>${ayLabel_}</i></span></div>`;
+    <div style="font-size:11px;color:var(--text3);background:var(--surface2);border-radius:8px;padding:8px 10px;margin-bottom:10px;line-height:1.5;">${t('gg_not_sinif')}</div><div class="gg-baslik-seridi"><span class="gg-bs-sol">Sınıf · Eğitmen</span><span class="gg-bs-sag"><b>${t('gg_alinan_odeme')}</b><i>${ayLabel_}</i></span></div>`;
     sinifDetaylar.forEach(d=>{
       const renk=RENK_BAR[d.idx%RENK_BAR.length];
       const karRenk=srRenk(d.basEgitmenKar);
@@ -16680,7 +16689,7 @@ async function renderGiderRapor(){
           <span style="color:var(--text2);">⭐ ${isAsistan?t('stuydo_kari'):(d.egitmen?.ad||basEgitmen?.ad||t('bas_egitmen'))} ${isAsistan?'':t('kari')}</span>
           <span style="color:${karRenk};">${d.basEgitmenKar.toLocaleString(LC())} ₺</span>
         </div>`}
-        ${(d.basEgitmenKar<0&&!d.ikiBasEgitmen)?'<div style="font-size:10.5px;color:var(--sr-neg);margin:2px 0 0;line-height:1.4;">⚠ Bu ay sınıf geliri kira + pratik payını karşılamadı; fark zarar olarak yazıldı.</div>':''}
+        ${(d.basEgitmenKar<0&&!d.ikiBasEgitmen)?'<div style="font-size:10.5px;color:var(--sr-neg);margin:2px 0 0;line-height:1.4;">'+t('gg_zarar_not')+'</div>':''}
         ${(d.basEgitmenKar===0&&!d.ikiBasEgitmen)?(()=>{
           let neden;
           if(!(d.sinifGelir>0))neden='Bu dönem bu sınıftan ödeme alınmadığı için gelir 0 ₺; kâr da 0 ₺.';
@@ -16701,7 +16710,7 @@ async function renderGiderRapor(){
     html+=`<div style="font-size:12px;color:var(--amber);background:var(--amberbg);border:1px solid #fbbf2430;border-radius:var(--radius-sm);padding:10px 12px;margin-top:8px;">${t('egitmen_eklenmemis_uyari')}</div>`;
   }
 
-  html+=`<div style="font-size:11px;color:var(--text3);text-align:center;margin-top:10px;line-height:1.5;">ℹ️ Bu raporda her şey <b>takvim ayına</b> göre hesaplanır: gelir o ay kasaya giren paradır, kira aylıktır. Asistan payı, 4 haftalık dönem ödemesinin yapıldığı ay gider yazılır (sınıf açılış tarihinden başlayan dönemler). Ödeme takvimi sınıf kartındadır.</div>`;
+  html+=`<div style="font-size:11px;color:var(--text3);text-align:center;margin-top:10px;line-height:1.5;">${t('gg_not_rapor')}</div>`;
   el.innerHTML=html;
   giderRaporSigdir();
   {const el2=document.getElementById('sinif-detaylari-content');if(el2)el2.innerHTML=sinifHtml||`<div style="font-size:13px;color:var(--text2);text-align:center;padding:16px 0;">${t('bu_ay_kayit_yok')}</div>`;}
@@ -16771,10 +16780,10 @@ function retHaftaDetayi(si,ayrilanlar){
   });
   const satir=(baslik,liste)=>`<div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:5px 0;border-top:1px dashed var(--border2);">
       <span style="color:var(--text2);white-space:nowrap;">${baslik}</span>
-      <span style="text-align:right;color:${liste.length?'var(--accent)':'var(--text3)'};font-weight:${liste.length?600:400};">${liste.length?liste.length+' kişi bıraktı':'bırakan yok'}${liste.length?'<div style="font-size:10px;font-weight:400;color:var(--text3);">'+liste.join(', ')+'</div>':''}</span>
+      <span style="flex:1 1 0;min-width:0;text-align:right;overflow-wrap:anywhere;color:${liste.length?'var(--accent)':'var(--text3)'};font-weight:${liste.length?600:400};">${liste.length?t('reten_kisi_birakti').replace('{n}',liste.length):t('reten_birakan_yok')}${liste.length?'<div style="font-size:10px;font-weight:400;color:var(--text3);">'+liste.join(', ')+'</div>':''}</span>
     </div>`;
   let h='<div onclick="event.stopPropagation()" style="margin-top:8px;"><div style="font-size:11px;font-weight:600;color:var(--text2);margin-bottom:2px;text-transform:uppercase;letter-spacing:.06em;">Kaçıncı haftada bıraktı</div>';
-  for(let n=1;n<=enSon;n++)h+=satir(n+'. hafta',kovalar[n]||[]);
+  for(let n=1;n<=enSon;n++)h+=satir(t('reten_hafta_n').replace('{n}',n),kovalar[n]||[]);
   h+='<div style="font-size:10px;color:var(--text3);margin-top:6px;line-height:1.4;">Başlangıç: ilk ödeme/kayıt tarihi. Ayrılış: pasife alınma kaydı yoksa son yoklama, o da yoksa son ödenen dönemin bitişi, o da yoksa kaydın bitiş tarihi esas alınır (tahmini).</div>';
   if(bilinmeyen.length)h+=satir('Tarihi bilinmeyen',bilinmeyen);
   return h+'</div>';
