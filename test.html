@@ -901,6 +901,8 @@ textarea{border:1.5px solid #d9ac5280;box-shadow:inset 0 0 0 1px #d9ac5214;}
 .og-seg button{flex:1 1 0;min-width:0;border:none;border-right:1px solid var(--border2);background:transparent;color:var(--text2);font-family:inherit;font-size:clamp(11px,3.2vw,13px);font-weight:600;padding:10px 2px;cursor:pointer;white-space:nowrap;}
 .og-seg button:last-child{border-right:none;}
 .og-seg button .n{font-weight:500;opacity:.8;font-size:.92em;margin-left:2px;}
+.og-seg button{padding-left:7px;padding-right:7px;}
+.og-seg button .n{margin-left:4px;}
 .og-seg button.act{background:var(--green);color:var(--bg);font-weight:700;}
 .og-cins{display:flex;gap:6px;margin-bottom:10px;}
 .og-cins button{flex:1 1 0;min-width:0;border:1px solid var(--border2);background:var(--surface2);color:var(--text2);border-radius:99px;padding:8px 4px;font-family:inherit;font-size:clamp(11px,3.2vw,13px);font-weight:600;cursor:pointer;}
@@ -4592,7 +4594,7 @@ const TRANSLATIONS={
     qr_kod_ozel_1:'Bu QR kod', qr_kod_ozel_2:'\'e özel.', qr_kod_ozel_3:'Öğrenci okutunca kendi yoklamasını işaretleyebilir.',
     portal_sifresi:'Portal Şifresi', sifre_sifirla_aciklama:'Öğrenci şifresini sıfırladığınızda telefon numarasının son 4 hanesi tekrar şifre olur. Öğrenci bir sonraki girişte yeni şifre belirlemek zorunda kalır.',
     sifreyi_sifirla:'Şifreyi Sıfırla (Telefon No\'ya Döndür)', qr_olusturulamadi:'QR oluşturulamadı',
-    gelir_gider:'Gelir & Gider', aylik_gelir:'Aylık Gelir', gider_raporu:'Gider Raporu', sinif_detaylari:'Sınıf Detayları', eg_ucret_var:'Ödenmemiş eğitmen ücreti var',
+    gelir_gider:'Gelir & Gider', aylik_gelir:'Aylık Gelir', gider_raporu:'Gider Raporu', sinif_detaylari:'Sınıf Detayları', eg_ucret_var:'Ödenmemiş eğitmen ücreti var', eg_en_eski:'En eski ödeme {n} gün gecikmiş', eg_odeme_bugun:'Ödeme günü bugün',
     aylik_gelir_trendi:'Aylık Gelir Trendi', egitmenler_giderler:'Eğitmenler & Giderler', parametreler:'Parametreler',
     odeme_bilgileri:'Ödeme Bilgileri', ogrenci_tutma_orani:'Öğrenci Tutma Oranı',
     acc_tema:'Tema', acc_guvenlik:'Güvenlik', acc_wa:'WhatsApp Şablonları', acc_yedek:'Yedekleme',
@@ -4781,7 +4783,7 @@ const TRANSLATIONS={
     qr_kod_ozel_1:'This QR code is specific to', qr_kod_ozel_2:'.', qr_kod_ozel_3:'The student can scan it to mark their own attendance.',
     portal_sifresi:'Portal Password', sifre_sifirla_aciklama:'When you reset the student\'s password, the last 4 digits of their phone number become the password again. They must set a new password on next login.',
     sifreyi_sifirla:'Reset Password (Revert to Phone Number)', qr_olusturulamadi:'Could not generate QR',
-    gelir_gider:'Income & Expense', aylik_gelir:'Monthly Income', gider_raporu:'Expense Report', sinif_detaylari:'Class Details', eg_ucret_var:'Unpaid instructor fee',
+    gelir_gider:'Income & Expense', aylik_gelir:'Monthly Income', gider_raporu:'Expense Report', sinif_detaylari:'Class Details', eg_ucret_var:'Unpaid instructor fee', eg_en_eski:'Oldest payment {n} days overdue', eg_odeme_bugun:'Payment day is today',
     aylik_gelir_trendi:'Monthly Income Trend', egitmenler_giderler:'Instructors & Expenses', parametreler:'Parameters',
     odeme_bilgileri:'Payment Details', ogrenci_tutma_orani:'Student Retention Rate',
     acc_tema:'Theme', acc_guvenlik:'Security', acc_wa:'WhatsApp Templates', acc_yedek:'Backup',
@@ -4970,7 +4972,7 @@ const TRANSLATIONS={
     qr_kod_ozel_1:'Этот QR-код предназначен для', qr_kod_ozel_2:'.', qr_kod_ozel_3:'Ученик может отсканировать его, чтобы отметить свою посещаемость.',
     portal_sifresi:'Пароль портала', sifre_sifirla_aciklama:'При сбросе пароля последние 4 цифры номера телефона снова станут паролем. Ученику нужно будет задать новый пароль при следующем входе.',
     sifreyi_sifirla:'Сбросить пароль (вернуть к номеру телефона)', qr_olusturulamadi:'Не удалось создать QR',
-    gelir_gider:'Доходы и расходы', aylik_gelir:'Доход за месяц', gider_raporu:'Отчёт о расходах', sinif_detaylari:'Детали классов', eg_ucret_var:'Есть неоплаченное вознаграждение преподавателя',
+    gelir_gider:'Доходы и расходы', aylik_gelir:'Доход за месяц', gider_raporu:'Отчёт о расходах', sinif_detaylari:'Детали классов', eg_ucret_var:'Не оплачено преподавателю', eg_en_eski:'Самая старая оплата просрочена на {n} дн.', eg_odeme_bugun:'День оплаты сегодня',
     aylik_gelir_trendi:'Динамика дохода по месяцам', egitmenler_giderler:'Преподаватели и расходы', parametreler:'Параметры',
     odeme_bilgileri:'Платёжные реквизиты', ogrenci_tutma_orani:'Удержание учеников',
     acc_tema:'Тема', acc_guvenlik:'Безопасность', acc_wa:'Шаблоны WhatsApp', acc_yedek:'Резервная копия',
@@ -6002,6 +6004,7 @@ function applyLang(){
     'lbl-sonEklenen':'sonEklenen','lbl-ilkEklenen':'ilkEklenen','lbl-sonPasif':'sonPasif',
   };
   Object.keys(map).forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=t(map[id]);});
+  try{if(typeof egBildirimGuncelle==='function')egBildirimGuncelle();}catch(e){} // dinamik uyarı metinleri yeni dilde yeniden yazılsın
   [['drawerBtnYoklama','drawer_yoklama'],['drawerBtnVideolar','drawer_videolar']].forEach(([id,k])=>{const el=document.querySelector('#'+id+' .dh-tx');if(el)el.textContent=t(k).replace(/^\S+\s+/,'');});
   document.querySelectorAll('[data-i18n]').forEach(el=>{el.innerHTML=t(el.getAttribute('data-i18n'));});
   document.querySelectorAll('[data-i18n-ph]').forEach(el=>{el.placeholder=t(el.getAttribute('data-i18n-ph'));});
@@ -16379,7 +16382,7 @@ function egBildirimGuncelle(){
     if(!(n>0)){g.style.display='none';g.textContent='';return;}
     const bg=new Date(bugunTarih()+'T00:00:00');let enEski=0;
     EG_BEKLEYEN.forEach(x=>{const od=new Date(x.bitis);od.setHours(0,0,0,0);od.setDate(od.getDate()+1);enEski=Math.max(enEski,Math.round((bg-od)/86400000));});
-    g.style.display='block';g.textContent=enEski>0?('En eski ödeme '+enEski+' gün gecikmiş'):'Ödeme günü bugün';
+    g.style.display='block';g.textContent=enEski>0?t('eg_en_eski').replace('{n}',enEski):t('eg_odeme_bugun');
   });
 }
 async function egOdemeIsaretle(siId,idx,egId,yapildi){
@@ -20134,55 +20137,95 @@ function renderVideolar(){
 })();
 </script>
 <script>
-/* Dil değişince kutuya sığdırma: Türkçe tasarım referanstır (her şey kutusuna sığar). EN/RU'da metin uzayıp kutudan taştığında
-   ya da ikinci satıra düştüğünde yazının puntosu (ve içindeki simge/alt yazı puntoları) kutuya sığana kadar orantılı küçülür (en çok %60'a kadar).
-   Türkçe'de hiçbir şeye dokunmaz; Türkçe'ye dönünce eski punto geri gelir. Kısa etiket/düğme/hap/sekme gibi tek satırlık öğeler hedeflenir. */
+/* Dil değişince kutuya sığdırma: Türkçe tasarım referanstır (her satır, etiket, düğme, hap Türkçe'de tek satıra ve kutusuna sığar; kart yükseklikleri buna göre).
+   EN/RU'da çevrilmiş metin ikinci satıra düşüyor ya da kutudan taşıyorsa, yazının puntosu (içindeki alt yazılarla orantılı) tek satıra sığana kadar küçülür (en çok %62'ye kadar).
+   Bu hâlde bile sığmazsa normal (çok satırlı) görünüme döner. Türkçe'de hiçbir şeye dokunmaz; Türkçe'ye dönünce eski punto geri gelir.
+   Hedef: içinde blok öğe olmayan, en çok 100 karakterlik metin öğeleri (satır, etiket, düğme, hap, sekme, başlık). Uzun paragraflara dokunulmaz. */
 (function(){
-  var SEC='.field>label,button,.btn,.badge,.tab-btn,.seg-btn,.chip,.nav-label,.sec-title,.od-th-kutu,.drawer-hizli .dh-tx';
-  var kayit=new Set(),bekle=false;
+  var kayit=new Set(),bekle=false,YOK=/^(SCRIPT|STYLE|SVG|PATH|OPTION|SELECT|TEXTAREA|INPUT|CANVAS|HEAD|META|LINK|BR)$/i;
+  var BLOK=/^(DIV|P|UL|OL|LI|TABLE|SECTION|HEADER|FOOTER|NAV|FORM|H1|H2|H3|H4|H5|H6)$/i;
+  function oz(el){ // kendi metni var mı, blok çocuğu yok mu
+    var kendi=false;
+    for(var n=el.firstChild;n;n=n.nextSibling){
+      if(n.nodeType===3){if(n.nodeValue.trim())kendi=true;}
+      else if(n.nodeType===1){if(BLOK.test(n.tagName)||n.tagName==='BUTTON')return false;}
+    }
+    return kendi;
+  }
+  function satirSay(el){
+    var r=document.createRange();r.selectNodeContents(el);
+    var t={};[].forEach.call(r.getClientRects(),function(q){if(q.width>1)t[Math.round(q.top/3)]=1;});
+    return Object.keys(t).length;
+  }
   function sifirla(el){
-    if(!el.__ds)return;
-    el.__ds.forEach(function(x){x.e.style.removeProperty('font-size');});
-    if(el.__ds.nw)el.style.removeProperty('white-space');
+    var d=el.__ds;if(!d)return;
+    d.l.forEach(function(x){x.e.style.removeProperty('font-size');});
+    if(d.nw)el.style.removeProperty('white-space');
+    if(d.mw)el.style.removeProperty('min-width');
     el.__ds=null;el.__dk=null;kayit.delete(el);
   }
-  function sigdir(el){
-    try{
-      if(!el.offsetWidth)return;
-      var metin=(el.textContent||'').replace(/\s+/g,' ').trim();
-      if(!metin||metin.length>46)return;
-      if(el.classList&&(el.classList.contains('sheet-close')||el.classList.contains('nav-item')||el.classList.contains('gg-card')))return;
-      var key=metin+'|'+innerWidth+'|'+LANG+'|'+el.clientWidth;
-      if(el.__dk===key)return;
-      sifirla(el);
-      var r0=el.getBoundingClientRect();if(r0.height>76)return; // çok satırlı kart/blok: dokunma
-      var nw=getComputedStyle(el).whiteSpace!=='nowrap';
-      if(nw)el.style.setProperty('white-space','nowrap');
-      var sigmiyor=function(){return el.scrollWidth>el.clientWidth+1;};
-      if(!sigmiyor()){ // tek satıra sığıyor: nowrap kalır (iki satıra düşmesin)
-        el.__ds=[];el.__ds.nw=nw;kayit.add(el);el.__dk=key;return;}
-      var liste=[{e:el,f:parseFloat(getComputedStyle(el).fontSize)}];
-      el.querySelectorAll('*').forEach(function(c){var f=parseFloat(getComputedStyle(c).fontSize);if(f&&c.children.length===0&&c.tagName!=='svg'&&!c.closest('svg'))liste.push({e:c,f:f});});
-      el.__ds=liste;el.__ds.nw=nw;kayit.add(el);
-      for(var k=1;k<=12;k++){
-        var oran=1-k*.035;
-        liste.forEach(function(x){x.e.style.setProperty('font-size',(Math.round(x.f*oran*2)/2)+'px','important');});
-        if(!sigmiyor())break;
-      }
-      el.__dk=key;
-    }catch(e){}
+  function sorunlu(el){return satirSay(el)>1||el.scrollWidth>el.clientWidth+1;}
+  function uygula(el,key){
+    var cs=getComputedStyle(el),d={l:[],nw:cs.whiteSpace!=='nowrap',mw:!parseFloat(cs.minWidth)};
+    if(d.nw)el.style.setProperty('white-space','nowrap');
+    if(d.mw&&/flex/.test(getComputedStyle(el.parentElement||el).display))el.style.setProperty('min-width','0');else d.mw=false;
+    d.l.push({e:el,f:parseFloat(cs.fontSize)});
+    el.querySelectorAll('*').forEach(function(c){if(c.closest('svg'))return;var f=parseFloat(getComputedStyle(c).fontSize);if(f&&!c.children.length)d.l.push({e:c,f:f});});
+    el.__ds=d;kayit.add(el);
+    var ok=false;
+    for(var k=0;k<=11;k++){
+      var oran=1-k*.035;
+      if(k)d.l.forEach(function(x){x.e.style.setProperty('font-size',(Math.round(x.f*oran*2)/2)+'px','important');});
+      if(!sorunlu(el)){ok=true;break;}
+    }
+    if(!ok){ // en küçük puntoda da sığmadı: normal görünüme dön
+      d.l.forEach(function(x){x.e.style.removeProperty('font-size');});
+      if(d.nw)el.style.removeProperty('white-space');
+      if(d.mw)el.style.removeProperty('min-width');
+      d.l=[];d.nw=false;d.mw=false;
+    }
+    el.__dk=key;
   }
   function hepsi(){
     bekle=false;
     if(LANG==='tr'){kayit.forEach(sifirla);return;}
-    document.querySelectorAll(SEC).forEach(sigdir);
+    var adaylar=[],tum=document.body.querySelectorAll('*');
+    for(var i=0;i<tum.length;i++){
+      var el=tum[i];
+      if(YOK.test(el.tagName)||el.closest('svg'))continue;
+      if(el.__ds&&el.__dk&&el.__dk.split('|')[0]===(el.textContent||'').replace(/\s+/g,' ').trim()&&el.__dk.indexOf('|'+innerWidth+'|'+LANG+'|')>0)continue; // zaten sığdırıldı
+      if(!oz(el))continue;
+      var m=(el.textContent||'').replace(/\s+/g,' ').trim();
+      if(!m||m.length>100)continue;
+      adaylar.push([el,m]);
+    }
+    var isle=[];
+    adaylar.forEach(function(a){
+      var el=a[0];if(!el.offsetWidth&&!el.offsetHeight)return;
+      var cs=getComputedStyle(el);if(cs.display==='inline'&&!el.closest('button,.btn,.badge')&&satirSay(el)<2)return;
+      var key=a[1]+'|'+innerWidth+'|'+LANG+'|'+el.clientWidth;
+      if(el.__dk===key)return;
+      if(el.__ds)sifirla(el);
+      if(sorunlu(el))isle.push([el,key]);else el.__dk=key;
+    });
+    isle.forEach(function(x){uygula(x[0],x[1]);});
+    // Yan yana eşit sekme/hap gruplarında hepsi aynı puntoda olsun (biri küçüldüyse kardeşleri de aynı puntoya iner)
+    document.querySelectorAll('.og-seg,.tab-row,.seg-row').forEach(function(g){
+      var k=[].slice.call(g.children);if(k.length<2)return;
+      var en=1e9;k.forEach(function(c){var f=parseFloat(getComputedStyle(c).fontSize);if(f<en)en=f;});
+      k.forEach(function(c){
+        var f=parseFloat(getComputedStyle(c).fontSize);if(Math.abs(f-en)<.1)return;
+        if(!c.__ds){c.__ds={l:[{e:c,f:f}],nw:false,mw:false};kayit.add(c);}
+        c.style.setProperty('font-size',en+'px','important');
+      });
+    });
   }
   function planla(){if(!bekle){bekle=true;requestAnimationFrame(hepsi);}}
   window.__dilSigdir=hepsi;
   new MutationObserver(planla).observe(document.body,{subtree:true,childList:true,characterData:true});
   window.addEventListener('resize',planla);window.addEventListener('load',planla);
-  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){document.querySelectorAll(SEC).forEach(function(e){e.__dk=null;});planla();});
-  setInterval(function(){if(LANG!=='tr'||kayit.size)planla();},1200);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(planla);
+  setInterval(function(){if(LANG!=='tr'||kayit.size)planla();},1500);
 })();
 </script>
 
