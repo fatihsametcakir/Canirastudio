@@ -45,8 +45,11 @@ function vsKartHtml(vs,i){
    (VS_MENU_OPEN===vs.id?'<div class="vk-menu" onclick="event.stopPropagation();"><button onclick="toggleVideoMenu(null);openVideoSinifModal(\''+vs.id+'\')">'+t('btn_duzenle')+'</button><div class="vk-menu-divider"></div><button class="danger" onclick="toggleVideoMenu(null);silVideoSinif(\''+vs.id+'\')">🗑 '+t('btn_sil')+'</button></div>':'')+
    (acik?'<div id="vs-videos-'+vs.id+'"></div>':'')+'</div>';
 }
+function vsSelectBlur(){var a=document.activeElement;if(a&&a.tagName==='SELECT'&&a.closest&&a.closest('#videolar-list'))a.blur();}
 function renderVideolar(){
   var el=document.getElementById('videolar-list');if(!el)return;
+  /* Filtre listesi açıkken (arka plan yenilemesi) öğeyi yeniden çizme: aksi halde açılır liste ekranda asılı kalır. Seçim yapılınca zaten çizilir. */
+  var ae=document.activeElement;if(ae&&ae.tagName==='SELECT'&&el.contains(ae))return;
   var tum=[].concat(S.videoSiniflar).sort(function(a,b){return a.ad.localeCompare(b.ad,'tr');});
   if(!tum.length){el.className='';el.innerHTML='<div class="empty"><div class="empty-icon">🎬</div><div class="empty-text">'+t('empty_sinif')+'</div>'+bosCta('İlk sınıfı ekle','openVideoSinifModal()')+'</div>';return;}
   var idx={};tum.forEach(function(v,i){idx[v.id]=i;});
@@ -71,13 +74,17 @@ function renderVideolar(){
 }
 (function(){
   var sp=window.showPage;
-  function sifirla(){VS_FILTRE='';VS_FILTRE_KAPALI='';VS_KAPALI_ACIK=false;}
+  function sifirla(){vsSelectBlur();VS_FILTRE='';VS_FILTRE_KAPALI='';VS_KAPALI_ACIK=false;}
   if(typeof sp==='function')window.showPage=function(p){
     sifirla(); /* sayfaya girerken de, sayfadan çıkarken de filtreler sıfırlanır */
     var r=sp.apply(this,arguments);
     if(p==='videolar'){try{renderVideolar();}catch(e){}}
     return r;
   };
+})();
+(function(){
+  var da=window.drawerAc;
+  if(typeof da==='function')window.drawerAc=function(){vsSelectBlur();return da.apply(this,arguments);};
 })();
 (function(){
   var orj=openVideoSinifModal;
