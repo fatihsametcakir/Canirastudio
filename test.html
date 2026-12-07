@@ -6799,7 +6799,7 @@ function yarismayaAc(){
     localStorage.setItem('canira_sube_aktif',cok?SUBE.aktif:'');
   }catch(e){/* köprü veri yazılamazsa sessizce geç, yarışma uygulaması yine de manuel girişle çalışır */}
   drawerKapat();
-  window.open('./yarisma.html','_blank');
+  window.open('./yarisma-test.html','_blank');
 }
 function drawerAc(){
   try{const b=document.getElementById('drawerBtnOnayAyar');if(b)b.style.display=onayAyarYetkili()?'block':'none';}catch(e){}
