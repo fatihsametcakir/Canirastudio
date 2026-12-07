@@ -365,6 +365,9 @@ body,body *:not(.topbar-title):not(.topbar-title *){font-family:'Fraunces',Georg
 
 /* onay penceresi: ortada, sade */
 :root:root .modal-card{border-radius:var(--kart-r);border:1px solid var(--border2)}
+/* Açılır liste açıkken arka plan hafif bulanık */
+.tema-pk-ov{background:rgba(0,0,0,.36)!important;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+body:has(.tema-dd)::before{content:'';position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.28);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);pointer-events:none}
 </style>
 </head>
 <body>

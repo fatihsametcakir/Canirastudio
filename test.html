@@ -2613,6 +2613,11 @@ select:not([data-native]){pointer-events:none!important}
 #egitmen-screen .odeme-sinif-baslik .btn,#egitmen-screen .odeme-sinif-baslik .badge{flex:none;margin:0;white-space:nowrap}
 #egitmen-screen .odeme-sinif-baslik .btn{min-width:84px;padding:0 12px}
 #egitmen-screen .odeme-sinif-baslik .eg-chev{margin:0 0 0 2px}
+
+/* ===== Açılır liste açıkken arka planı hafif bulanıklaştır ===== */
+#cb-ov,.tema-pk-ov{background:rgba(0,0,0,.36)!important;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+body:has(.tema-dd)::before{content:'';position:fixed;inset:0;z-index:199999;background:rgba(0,0,0,.28);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);pointer-events:none}
+.vs-filtre-kap select{width:100%;min-height:44px;border-radius:var(--radius-sm,10px);border:1px solid var(--border2);background:var(--surface2);color:var(--text);font-size:15px;padding:0 12px}
 </style>
 <script>
 /* iPhone çentik/Dynamic Island algılama: güvenli alan varsa html'ye ios-notch sınıfı eklenir */
@@ -19822,14 +19827,8 @@ function renderVideolar(){
   var kapali=VS_FILTRE_KAPALI?tumKapali.filter(function(v){return v.id===VS_FILTRE_KAPALI;}):tumKapali;
   var liste=aktif.concat(kapali);
   function sel(l,sec,fn,ad,key){
-    var cur=l.find(function(v){return v.id===sec;});
-    var acik=VS_LISTE===key;
-    var s='<div class="vs-filtre-kap"><button type="button" class="vs-sec'+(acik?' acik':'')+'" onclick="vsListeAc(\''+key+'\')"><span class="vs-sec-ad">'+(cur?vsEsc(cur.ad):ad+' ('+l.length+')')+'</span><span class="vs-ok" style="transform:rotate('+(acik?180:0)+'deg)">⌄</span></button>';
-    if(acik){
-      s+='<div class="vs-liste"><button type="button" class="vs-sec-op'+(sec?'':' sec')+'" onclick="'+fn+'(\'\')">'+ad+' ('+l.length+')</button>'+
-        l.map(function(v){return '<button type="button" class="vs-sec-op'+(v.id===sec?' sec':'')+'" onclick="'+fn+'(\''+v.id+'\')">'+vsEsc(v.ad)+'</button>';}).join('')+'</div>';
-    }
-    return s+'</div>';
+    return '<div class="vs-filtre-kap"><select aria-label="'+ad+'" onchange="'+fn+'(this.value)"><option value="">'+ad+' ('+l.length+')</option>'+
+      l.map(function(v){return '<option value="'+v.id+'"'+(v.id===sec?' selected':'')+'>'+vsEsc(v.ad)+'</option>';}).join('')+'</select></div>';
   }
   var h='';
   if(tumAktif.length)h+=sel(tumAktif,VS_FILTRE,'vsFiltreSec','Tüm aktif sınıflar','akt');
