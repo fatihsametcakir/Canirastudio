@@ -65,6 +65,15 @@ function renderVideolar(){
   liste.forEach(function(vs){if(vs.playlistId)ensureVideoCount(vs.id,vs.playlistId);});
 }
 (function(){
+  var sp=window.showPage;
+  if(typeof sp==='function')window.showPage=function(p){
+    if(p==='videolar'){VS_FILTRE='';VS_FILTRE_KAPALI='';VS_KAPALI_ACIK=false;}
+    var r=sp.apply(this,arguments);
+    if(p==='videolar'){try{renderVideolar();}catch(e){}}
+    return r;
+  };
+})();
+(function(){
   var orj=openVideoSinifModal;
   openVideoSinifModal=function(id){
     orj(id);
