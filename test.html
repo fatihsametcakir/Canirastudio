@@ -2542,6 +2542,7 @@ input[type=checkbox],input[type=radio]{width:24px;height:24px;accent-color:var(-
 .vs-baslik{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 2px 6px;font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.08em}
 .vs-baslik.tik{cursor:pointer;user-select:none}
 .vs-baslik .vs-ok{display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;width:var(--ok-boy,28px);height:var(--ok-boy,28px);border-radius:50%;border:1.5px solid var(--sade-g);background:color-mix(in srgb,var(--sade-g) 14%,transparent);color:var(--sade-g);font-size:20px;font-weight:700;line-height:1;padding:0 0 2px;text-transform:none;letter-spacing:0;transition:transform .2s}
+.vk-bagsiz{font-size:11px;color:var(--text3);text-decoration:underline;text-underline-offset:2px}
 .vs-bos{padding:14px 2px;font-size:13px;color:var(--text3)}
 
 :root:root #egitmen-screen .odeme-sinif-baslik{gap:10px;padding:10px 12px 10px 12px}
@@ -19732,7 +19733,11 @@ function vsNorm(x){return (x||'').toString().trim().toLocaleLowerCase('tr');}
 function vsBagliSinif(vs){
   var l=S.siniflar||[];
   if(vs.sinifId){var b=l.find(function(s){return s.id===vs.sinifId;});if(b)return b;}
-  var n=vsNorm(vs.ad);return l.find(function(s){return vsNorm(s.ad)===n;})||null;
+  var n=vsNorm(vs.ad);
+  var tam=l.filter(function(s){return vsNorm(s.ad)===n;});if(tam.length)return tam.sort(function(a,b){return (a.durum==='pasif'?1:0)-(b.durum==='pasif'?1:0);})[0];
+  if(n.length<4)return null;
+  var kismi=l.filter(function(s){var a=vsNorm(s.ad);return a.length>=4&&(a.indexOf(n)>=0||n.indexOf(a)>=0);});
+  return kismi.length===1?kismi[0]:null;
 }
 function vsKapaliMi(vs){var s=vsBagliSinif(vs);return !!(s&&s.durum==='pasif');}
 var VS_FILTRE_KAPALI='';
@@ -19743,7 +19748,7 @@ function vsKartHtml(vs,i){
   var acik=VS_ACIK.has(vs.id),renk=RENK_BAR[i%RENK_BAR.length],cached=VIDEO_CACHE[vs.playlistId];
   var badgeMetin=cached?(cached.items.length?cached.items.length+' '+t('video'):t('henuz_video_yok')):t('yukleniyor');
   return '<div class="video-kart'+(acik?' expanded':'')+'" id="vs-card-'+vs.id+'" style="--vk-c:'+renk+';" onclick="toggleVideoSinif(\''+vs.id+'\')">'+
-   '<div class="vk-satir"><div class="vk-ikon">🎬</div><div class="vk-metin"><div class="vk-ad">'+vs.ad+'</div><span class="vk-badge" id="vs-badge-'+vs.id+'">'+badgeMetin+'</span></div>'+
+   '<div class="vk-satir"><div class="vk-ikon">🎬</div><div class="vk-metin"><div class="vk-ad">'+vs.ad+'</div><span class="vk-badge" id="vs-badge-'+vs.id+'">'+badgeMetin+'</span>'+(vsBagliSinif(vs)?'':'<span class="vk-bagsiz" onclick="event.stopPropagation();openVideoSinifModal(\''+vs.id+'\')">Sınıf bağlı değil · bağla ›</span>')+'</div>'+
    '<span class="vk-dots" onclick="event.stopPropagation();toggleVideoMenu(\''+vs.id+'\')">⋯</span><span class="vk-chevron">⌄</span></div>'+
    (VS_MENU_OPEN===vs.id?'<div class="vk-menu" onclick="event.stopPropagation();"><button onclick="toggleVideoMenu(null);openVideoSinifModal(\''+vs.id+'\')">'+t('btn_duzenle')+'</button><div class="vk-menu-divider"></div><button class="danger" onclick="toggleVideoMenu(null);silVideoSinif(\''+vs.id+'\')">🗑 '+t('btn_sil')+'</button></div>':'')+
    (acik?'<div id="vs-videos-'+vs.id+'"></div>':'')+'</div>';
