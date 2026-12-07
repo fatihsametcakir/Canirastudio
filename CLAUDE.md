@@ -118,7 +118,7 @@ Bu bölüm, Claude sohbeti ile Claude Code arasındaki ortak not defteridir. Bir
 ### Test'te, canlıya geçmedi (Fatih'in onayı bekleniyor)
 - Şubeler arası öğrenci taşıma (yalnızca test.html'de): 2+ şube varsa taşıma listesinde diğer şubelerin aktif sınıfları da çıkar. Taşınan ödemenin `subeId`'si hedef şubeye güncellenir (`digerSubeSinifleri`, `sinifBulTum`, `sinifSubeIdsi`)
 - Test önizleme düğmeleri (`tools/test-yamalari/09-test-onizleme.py`): hamburger menüde "🧪 Öğrenci portalı" / "🧪 Eğitmen paneli"; test'te sunucu olmadığından portal ve eğitmen paneli test verisiyle açılır (eğitmen: ilk aktif eğitmen; Gelir sekmesi boş). Canlıya ASLA alınmaz
-- Örnek (sahte) bildirimler: `tools/test-yamalari/07-ornek-bildirimler.py`, yalnızca test.html'de görünür, veritabanına yazılmaz; canlıya ASLA alınmaz
+- Örnek (sahte) bildirimler (`tools/test-yamalari/07-ornek-bildirimler.py`): yalnızca test.html'de kalır, rafa kaldırıldı; Fatih'e bu konuyu bir daha hatırlatma/sorma, canlıya ASLA alınmaz
 
 ### Canlıya alındı (son)
 - Açılır liste açıkken arka plan hafif bulanık (blur 3px, hafif kararma): select listesi, tarih/saat seçici, `.tema-dd`, Jack & Jill; Ders Videoları filtreleri gerçek `<select>` olup ortak uygulama içi listeyi kullanır
