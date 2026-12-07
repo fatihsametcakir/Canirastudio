@@ -20,7 +20,7 @@ Bu depo, Can & Irina Studio (bachata dans okulu) yönetim uygulamasıdır. Proje
 
 ## Sıralama: önce test, sonra canlı
 - Ödeme/hak ediş kuralı değişiklikleri önce SADECE `test.html`'e yapılır. Fatih test edip onaylamadan `index.html`'e taşınmaz
-- Görsel/tasarım değişikliklerinde: önce ekran görüntüsü göster → sonra test.html → Fatih kontrol ettikten sonra canlı
+- Görsel/tasarım değişikliklerinde: doğrudan test.html'e yap, Fatih'e ekran görüntüsü GÖNDERME (Fatih testte kendisi bakar; boşuna zaman/token harcanmaz). Ekran görüntüsü kontrolünü kendin yap, sorunları kendin düzelt → Fatih test'te kontrol eder → onaylayınca canlı
 
 ## Arayüz standartları
 - Her yeni ekran ve pop-up gerçek UI/UX özeniyle tasarlanır: net hiyerarşi, cilalı görünüm
@@ -116,6 +116,7 @@ Zamanında ödeme, geç ödeme, yanan ders, hediye dönem + 1–3 hediye ders, d
 Bu bölüm, Claude sohbeti ile Claude Code arasındaki ortak not defteridir. Bir iş başlayınca, test aşamasına geçince, canlıya alınınca ya da ertelenince bu bölümü güncelle ve aynı commit'e dahil et. Commit mesajlarını Türkçe ve ne yapıldığını anlatacak şekilde yaz.
 
 ### Test'te, canlıya geçmedi (Fatih'in onayı bekleniyor)
+- Sınıf Detayları eğitmen seçici (`tools/test-yamalari/25-sinif-detay-egitmen-filtre.py`, yalnızca test.html): ay okunun altında "Tüm eğitmenler" seçici (2+ eğitmen varsa); ana ya da ikinci eğitmene göre süzer, "Ödeme bekliyor" grubuna da uygulanır; gizlenen sınıflarda eksik ödeme varsa "Başka eğitmenlerde n sınıf ödeme bekliyor ›" notu. Ekrandan çıkınca sıfırlanır. Hesap değişmez
 - Şubeler arası öğrenci taşıma (yalnızca test.html'de): 2+ şube varsa taşıma listesinde diğer şubelerin aktif sınıfları da çıkar. Taşınan ödemenin `subeId`'si hedef şubeye güncellenir (`digerSubeSinifleri`, `sinifBulTum`, `sinifSubeIdsi`)
 - Örnek (sahte) bildirimler: `tools/test-yamalari/07-ornek-bildirimler.py`, yalnızca test.html'de görünür, veritabanına yazılmaz; canlıya ASLA alınmaz
 
