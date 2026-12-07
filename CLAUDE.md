@@ -116,12 +116,12 @@ Zamanında ödeme, geç ödeme, yanan ders, hediye dönem + 1–3 hediye ders, d
 Bu bölüm, Claude sohbeti ile Claude Code arasındaki ortak not defteridir. Bir iş başlayınca, test aşamasına geçince, canlıya alınınca ya da ertelenince bu bölümü güncelle ve aynı commit'e dahil et. Commit mesajlarını Türkçe ve ne yapıldığını anlatacak şekilde yaz.
 
 ### Test'te, canlıya geçmedi (Fatih'in onayı bekleniyor)
-- Ödemeler: sınıf kartı açılınca "Ödeme bekliyor" öğrencileri listenin en üstünde, kalan sıra aynı (yalnızca gösterim sırası, hesap değişmez; yalnızca test.html, `tools/test-yamalari/16-odeme-bekleyen-ustte.py`)
 - Şubeler arası öğrenci taşıma (yalnızca test.html'de): 2+ şube varsa taşıma listesinde diğer şubelerin aktif sınıfları da çıkar. Taşınan ödemenin `subeId`'si hedef şubeye güncellenir (`digerSubeSinifleri`, `sinifBulTum`, `sinifSubeIdsi`)
 - Test önizleme düğmeleri (`tools/test-yamalari/09-test-onizleme.py`): hamburger menüde "🧪 Öğrenci portalı" / "🧪 Eğitmen paneli"; test'te sunucu olmadığından portal ve eğitmen paneli test verisiyle açılır (eğitmen: ilk aktif eğitmen; Gelir sekmesi boş). Canlıya ASLA alınmaz
 - Örnek (sahte) bildirimler (`tools/test-yamalari/07-ornek-bildirimler.py`): yalnızca test.html'de kalır, rafa kaldırıldı; Fatih'e bu konuyu bir daha hatırlatma/sorma, canlıya ASLA alınmaz
 
 ### Canlıya alındı (son)
+- Ödemeler: sınıf kartı açılınca "Ödeme bekliyor" öğrencileri listenin en üstünde, kalan sıra aynı (yalnızca gösterim sırası, hesap değişmedi)
 - Açılır liste açıkken arka plan hafif bulanık (blur 3px, hafif kararma): select listesi, tarih/saat seçici, `.tema-dd`, Jack & Jill; Ders Videoları filtreleri gerçek `<select>` olup ortak uygulama içi listeyi kullanır
 - Ders Videoları: kare kartlar yerine alt alta dikdörtgen satır kartları (simge, ad, video sayısı, ⋯ menü, 28px yuvarlak ok; açılınca videolar altında); Aktif sınıflar / Kapalı sınıflar ayrımı (video sınıfı `sinifId` ile stüdyo sınıfına bağlanır — düzenleme penceresinde "Bağlı sınıf"; bağlı değilse ada göre, tek kısmi eşleşmeyle eşleşir; eşleşme yoksa aktif; "Sınıf bağlı değil · bağla" bağlantısı); üstte yalnız aktif sınıfları süzen filtre, kapalı bölümün kendi filtresi (uygulama içi liste, geri tuşuyla kapanır); sayfaya girerken/çıkarken filtreler sıfırlanır. Mevcut kayıtlara dokunulmadı
 - Eğitmen paneli Sınıflar başlık satırı: bilgi/Yoklama düğmesi/ok arası boşluk, standart ⌄ ok
