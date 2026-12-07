@@ -13,6 +13,7 @@
 const { onRequest } = require('firebase-functions/v2/https');
 const admin = require('firebase-admin');
 const { subeliGelirHesapla } = require('./sube-gelir'); // hesap.js (yönetici uygulamasından otomatik üretilir) + şube ayrımı
+const { odemeDurumEkle, ozelPayAlirMi } = require('./eg-odeme'); // ödeme durumu / özel ders komisyonu (yöneticiyle aynı kural)
 const crypto = require('crypto');
 
 admin.initializeApp();
@@ -317,6 +318,7 @@ async function egitmenVeri(req, res, ot) {
     gelirBul(E),
   ]);
   const egAd = {}; egSnap.docs.forEach((d) => { egAd[d.id] = d.data().ad || ''; });
+  const egMap = {}; egSnap.docs.forEach((d) => { egMap[d.id] = { id: d.id, ...d.data() }; });
   const ogMap = {}; ogSnap.docs.forEach((d) => { ogMap[d.id] = { id: d.id, ...d.data() }; });
   const ogGoster = (o) => ({ id: o.id, ad: o.ad || '', soyad: o.soyad || '', cinsiyet: o.cinsiyet || '', tel: String(o.tel || '').replace(/\D/g, ''), durum: o.durum || 'aktif', asistan: !!o.asistan });
 
@@ -348,7 +350,6 @@ async function egitmenVeri(req, res, ot) {
   const ozelOgrenciler = [...ozelOgIdler].map((id) => ogGoster(ogMap[id]));
     // Özel ders payı (komisyon): yalnızca bu eğitmenin KENDİ paketleri, ödeme tarihine göre aylık. Başka eğitmenin verisi yok.
   const egBilgi = egDoc.data() || {};
-  const egBasMap = {}; egSnap.docs.forEach((d) => { egBasMap[d.id] = !!d.data().basEgitmen; });
   const ozelPct = egBilgi.basEgitmen ? 100
     : (egBilgi.ozelPayPct === undefined || egBilgi.ozelPayPct === null || egBilgi.ozelPayPct === '' ? null
       : Math.max(0, Math.min(100, Number(egBilgi.ozelPayPct))));
@@ -357,7 +358,7 @@ async function egitmenVeri(req, res, ot) {
     const ayHarita = {};
     paketSnap.docs.map((d) => ({ id: d.id, ...d.data() }))
       .filter((p) => (p.egitmenIds || []).includes(E) && ogMap[p.ogrenciId])
-      .filter((p) => egBilgi.basEgitmen || !(p.egitmenIds || []).some((i) => egBasMap[i])) // baş eğitmen de atanmışsa kazanç onundur
+      .filter((p) => ozelPayAlirMi(p, E, egMap)) // yöneticiyle aynı: baş eğitmen varsa onun; yoksa yüzdesi tanımlı ilk eğitmenin
       .forEach((p) => {
         const odemeler = Array.isArray(p.odemeler) ? p.odemeler
           : ((Number(p.tutar) || 0) > 0 ? [{ tarih: p.tarih, tutar: Number(p.tutar) || 0 }] : []);
@@ -374,7 +375,18 @@ async function egitmenVeri(req, res, ot) {
       });
     ozelGelir = { pct: ozelPct, aylar: Object.values(ayHarita).sort((a, b) => b.ay.localeCompare(a.ay)) };
   }
-  res.json({ egitmen: { id: E, ad: egBilgi.ad || '' }, siniflar, ogrenciler, paketler, seanslar, ozelOgrenciler, gelir, ozelGelir });
+  // Dönem ödeme durumu (ödendi / bekliyor / ödendikten sonra değişen tutar): önbellekten bağımsız, her seferinde güncel
+  let gelirDurumlu = gelir;
+  try {
+    const subeD = await db.collection('ayarlar').doc('subeler').get();
+    const sl = ((subeD.exists && subeD.data().liste) || []).filter((x) => x && x.id);
+    const docIdler = ['giderAyarlari', ...sl.slice(1).map((x) => 'giderAyarlari_' + x.id)];
+    const gd = (await Promise.all(docIdler.map((id) => db.collection('ayarlar').doc(id).get()))).filter((d) => d.exists).map((d) => d.data());
+    const n = new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Istanbul' }));
+    const bugun = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0');
+    gelirDurumlu = { ...gelir, siniflar: odemeDurumEkle(gelir.siniflar, E, !!egBilgi.basEgitmen, gd, bugun) };
+  } catch (e) { console.error('odemeDurumEkle', e); }
+  res.json({ egitmen: { id: E, ad: egBilgi.ad || '', basEgitmen: !!egBilgi.basEgitmen }, siniflar, ogrenciler, paketler, seanslar, ozelOgrenciler, gelir: gelirDurumlu, ozelGelir });
 }
 
 async function egitmenSifre(req, res, ot) {

@@ -5,7 +5,7 @@ JS = r"""
 <script>
 /* TEST: portal / eğitmen paneli önizleme düğmeleri */
 function testEgOnizle(){
-  var eg=(S.egitmenler||[]).find(function(e){return !e.pasif;})||(S.egitmenler||[])[0];
+  var eg=(S.egitmenler||[]).find(function(e){return !e.pasif&&!e.basEgitmen;})||(S.egitmenler||[])[0];
   if(!eg){showToast('Eğitmen yok');return;}
   var sin=(S.siniflar||[]).filter(function(s){return s.egitmenId===eg.id||s.egitmen2Id===eg.id;});
   var ogS={};
@@ -14,11 +14,48 @@ function testEgOnizle(){
     return {id:s.id,ad:s.ad,gun:s.gun,saat:s.saat,durum:s.durum||'aktif',paket:s.paket,tekders:s.tekders,egitmenId:s.egitmenId||null,egitmen2Id:s.egitmen2Id||null,
       egitmenAdlari:[s.egitmenId,s.egitmen2Id].filter(Boolean).map(function(i){return egAd[i];}).filter(Boolean),ogrenciIdler:ks.map(function(k){return k.ogrenciId;})};});
   var ogr=(S.ogrenciler||[]).filter(function(o){return ogS[o.id];}).map(function(o){return Object.assign({},o,{siniflar:ogS[o.id]});});
-  egVeriYerlestir({egitmen:eg,siniflar:siniflar,ogrenciler:ogr,paketler:[],seanslar:[],ozelOgrenciler:[]});
+  egVeriYerlestir({egitmen:{id:eg.id,ad:eg.ad,basEgitmen:!!eg.basEgitmen},siniflar:siniflar,ogrenciler:ogr,paketler:[],seanslar:[],ozelOgrenciler:[],gelir:testEgGelir(eg),ozelGelir:testEgOzelGelir(eg)});
   try{drawerKapat(true);}catch(e){}
   document.body.classList.add('portal-modu');
   document.getElementById('egitmen-screen').style.display='flex';
   egTab('ogrenciler');
+}
+// Sunucudaki gelirHesapla + odemeDurumEkle'nin yerel karşılığı (yalnızca test önizlemesi)
+function testEgGelir(eg){
+  var aktif=S.siniflar.filter(function(s){return (s.durum||'aktif')!=='pasif';});
+  var ode=(GIDER_AYARLARI&&GIDER_AYARLARI.egOdemeler)||{},tut=(GIDER_AYARLARI&&GIDER_AYARLARI.egOdemeTutarlari)||{};
+  var ds=function(x){return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');};
+  var bugun=bugunTarih();
+  var sin=aktif.filter(function(si){return si.egitmenId===eg.id||si.egitmen2Id===eg.id;}).map(function(si){
+    var g=sinifGuncelDonemIndex(si),donemler=[];
+    for(var i=Math.max(0,g-12);i<=g+3;i++){
+      var d=null;try{d=sinifDonemPayHesapla(si,i,aktif.length);}catch(e){}
+      var al=sinifDonemAraligi(si,i),pay=0;
+      if(d){(d.karPaylari||[]).forEach(function(k){if(k.egitmenId===eg.id)pay+=k.tutar||0;});
+        if(d.egitmen&&!d.egitmen.basEgitmen&&d.egitmen.id===eg.id)pay+=d.asistanOdeme||0;
+        if(d.egitmen2&&!d.ikiBasEgitmen&&d.egitmen2.id===eg.id)pay+=d.asistan2Odeme||0;}
+      var r={i:i,bas:ds(al.bas),bitis:ds(al.bitis),pay:Math.round(pay)};
+      if(!eg.basEgitmen&&r.pay>0){var k=si.id+'|'+i+'|'+eg.id;
+        if(ode[k]){r.durum='odendi';if(tut[k]!==undefined&&tut[k]!==null){var od=Math.round(+tut[k]),f=r.pay-od;if(Math.abs(f)>=1){r.odenen=od;r.fark=f;}}}
+        else if(r.bitis<bugun)r.durum='bekliyor';}
+      donemler.push(r);
+    }
+    return {id:si.id,ad:si.ad,gun:si.gun||'',saat:si.saat||'',guncelIdx:g,donemler:donemler};
+  });
+  return {siniflar:sin,guncelleme:Date.now()};
+}
+function testEgOzelGelir(eg){
+  var pct=egOzelPayPct(eg);if(pct===null)return null;
+  var m={};
+  ozelGelirKalemleri().forEach(function(p){
+    var egs=(p.egitmenIds||[]).map(function(id){return S.egitmenler.find(function(e){return e.id===id;});}).filter(Boolean);
+    var al=eg.basEgitmen?egs.some(function(e){return e.id===eg.id;}):(!egs.some(function(e){return e.basEgitmen;})&&(egs.find(function(e){return egOzelPayPct(e)!==null;})||{}).id===eg.id);
+    if(!al)return;
+    var og=S.ogrenciler.find(function(o){return o.id===p.ogrenciId;})||{};
+    var ay=String(p.tarih).slice(0,7),pay=Math.round(p.tutar*pct/100),g=m[ay]||(m[ay]={ay:ay,tutar:0,pay:0,satirlar:[]});
+    g.tutar+=p.tutar;g.pay+=pay;g.satirlar.push({ogrenci:((og.ad||'')+' '+(og.soyad||'')).trim(),tarih:p.tarih,tutar:p.tutar,pay:pay});
+  });
+  return {pct:pct,aylar:Object.values(m).sort(function(a,b){return b.ay.localeCompare(a.ay);})};
 }
 function testPortalOnizle(){try{drawerKapat(true);}catch(e){}demoGiris();}
 (function(){
