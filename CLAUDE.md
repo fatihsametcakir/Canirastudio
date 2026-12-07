@@ -117,6 +117,7 @@ Zamanında ödeme, geç ödeme, yanan ders, hediye dönem + 1–3 hediye ders, d
 Bu bölüm, Claude sohbeti ile Claude Code arasındaki ortak not defteridir. Bir iş başlayınca, test aşamasına geçince, canlıya alınınca ya da ertelenince bu bölümü güncelle ve aynı commit'e dahil et. Commit mesajlarını Türkçe ve ne yapıldığını anlatacak şekilde yaz.
 
 ### Test'te, canlıya geçmedi (Fatih'in onayı bekleniyor)
+- Türkçe ölçü kilidi (`tools/test-yamalari/10-tr-olcu-kilidi.py`): EN/RU'da buton/hap/sekme/satır, önce görünmez biçimde Türkçe metinle ölçülür, genişlik ve yükseklik Türkçe ölçüsüne kilitlenir, yazı o kutuya sığana kadar küçülür. Kapsam sınırı: Türkçe karşılığı bilinmeyen metinler (`LANG==='en'?...` ile koda gömülü yaklaşık 40 metin, sayılı dinamik cümleler) kilitlenmez, genel sığdırıcıya kalır; bunlar `t()` anahtarına çevrilirse kilit onları da kapsar. Fatih test'te onaylarsa canlıya alınır (yama dosyası index.html'e uygulanıp silinir)
 - Test önizleme düğmeleri (`tools/test-yamalari/09-test-onizleme.py`): hamburger menüde "🧪 Öğrenci portalı" / "🧪 Eğitmen paneli"; test'te sunucu olmadığından portal ve eğitmen paneli test verisiyle açılır (eğitmen: ilk aktif eğitmen; Gelir sekmesi boş). Canlıya ASLA alınmaz
 - Örnek (sahte) bildirimler (`tools/test-yamalari/07-ornek-bildirimler.py`): yalnızca test.html'de kalır, rafa kaldırıldı; Fatih'e bu konuyu bir daha hatırlatma/sorma, canlıya ASLA alınmaz
 
