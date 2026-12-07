@@ -116,6 +116,7 @@ Zamanında ödeme, geç ödeme, yanan ders, hediye dönem + 1–3 hediye ders, d
 Bu bölüm, Claude sohbeti ile Claude Code arasındaki ortak not defteridir. Bir iş başlayınca, test aşamasına geçince, canlıya alınınca ya da ertelenince bu bölümü güncelle ve aynı commit'e dahil et. Commit mesajlarını Türkçe ve ne yapıldığını anlatacak şekilde yaz.
 
 ### Test'te, canlıya geçmedi (Fatih'in onayı bekleniyor)
+- Jack & Jill (`yarisma.html`) yeni tasarım standardı: cam üst çubuk, Fraunces yazı tipi, sade kart/düğme/form, 28px yuvarlak çerçeveli oklar, tek toast, sonsuz animasyon yok, 4px dikey boşluk. Yalnızca `yarisma-test.html`'de (`python3 tools/yarisma-test-uret.py`, yamalar `tools/yarisma-yamalari/`). DİKKAT: ayrı test veritabanı yok, test kopyası canlı `bachata-jj` verisini kullanır; test sırasında yarışma/puan kaydedilmez. Onaydan sonra yama yarisma.html'e uygulanır, yama dosyası silinir
 - Şubeler arası öğrenci taşıma (yalnızca test.html'de): 2+ şube varsa taşıma listesinde diğer şubelerin aktif sınıfları da çıkar. Taşınan ödemenin `subeId`'si hedef şubeye güncellenir (`digerSubeSinifleri`, `sinifBulTum`, `sinifSubeIdsi`)
 - Örnek (sahte) bildirimler: `tools/test-yamalari/07-ornek-bildirimler.py`, yalnızca test.html'de görünür, veritabanına yazılmaz; canlıya ASLA alınmaz
 
