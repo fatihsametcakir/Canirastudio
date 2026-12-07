@@ -2496,7 +2496,7 @@ input[type=checkbox],input[type=radio]{width:24px;height:24px;accent-color:var(-
 :root:root .fab{bottom:calc(max(12px,calc(env(safe-area-inset-bottom) - 6px)) + 66px + 16px)}
 :root:root .app:not(:has(#mainFab:not([style*="none"]))){padding-bottom:calc(max(12px,calc(env(safe-area-inset-bottom) - 6px)) + 90px + 16px)!important}
 
-/* ===== TEST: portal + eğitmen paneli cam üst çubuk / alt menü ===== */
+/* ===== Portal + eğitmen paneli cam üst çubuk / alt menü ===== */
 :root:root .portal-header{border:1px solid var(--cam-kenar)!important;border-radius:30px!important;background:var(--cam-bg)!important;backdrop-filter:blur(26px) saturate(180%)!important;-webkit-backdrop-filter:blur(26px) saturate(180%)!important;box-shadow:var(--cam-golge),inset 0 1px 0 var(--cam-ic)!important;min-height:58px;padding:0 9px 0 13px!important}
 .portal-header .portal-marka{min-width:0;flex:1 1 auto;overflow:hidden}
 .portal-header .portal-marka .topbar-title{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2509,6 +2509,16 @@ input[type=checkbox],input[type=radio]{width:24px;height:24px;accent-color:var(-
 :root:root .portal-header .ph-dil{height:32px;padding:0 11px!important;border-radius:16px!important;border:1px solid var(--cam-kenar)!important;background:var(--cam-dugme)!important;box-shadow:inset 0 1px 0 var(--cam-ic)!important;color:var(--text)!important;letter-spacing:.06em;font-size:11px;font-weight:700;cursor:pointer;flex:none}
 @media(max-width:380px){:root:root #egitmen-screen .portal-header .portal-marka .topbar-title{flex-direction:column;align-items:flex-start;gap:0;line-height:1.05;overflow:visible}:root:root #egitmen-screen .portal-header .portal-marka .topbar-title span{font-size:13px}}
 :root:root :is(#portal-screen,#egitmen-screen) .portal-body{padding-bottom:calc(max(12px,calc(env(safe-area-inset-bottom) - 6px)) + 66px + 28px)!important}
+
+/* ===== Eğitmen Gelir dönem ödeme durumu ===== */
+.eg-dd-satir{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:8px}
+.eg-dd{display:inline-flex;align-items:center;min-height:22px;padding:0 9px;border-radius:11px;font-size:11px;font-weight:700;letter-spacing:.02em}
+.eg-dd-ok{background:color-mix(in srgb,var(--green) 16%,transparent);color:var(--green);border:1px solid color-mix(in srgb,var(--green) 40%,transparent)}
+.eg-dd-bek{background:color-mix(in srgb,var(--amber) 16%,transparent);color:var(--amber);border:1px solid color-mix(in srgb,var(--amber) 40%,transparent)}
+:root[data-acik="1"] .eg-dd-ok{color:#15803d}:root[data-acik="1"] .eg-dd-bek{color:#92600a}
+.eg-dd-gun{font-size:11px;color:var(--text3)}
+.eg-dd-fark{margin-top:6px;font-size:11px;line-height:1.45;color:var(--amber)}
+:root[data-acik="1"] .eg-dd-fark{color:#92600a}
 
 /* ===== Ders Videoları: dikdörtgen satır kartları ===== */
 :root:root:root #videolar-list.video-grid{display:flex!important;flex-direction:column;gap:var(--bosluk)!important}
@@ -2526,16 +2536,6 @@ input[type=checkbox],input[type=radio]{width:24px;height:24px;accent-color:var(-
 :root:root:root .video-kart>div[id^=vs-videos-]{margin:0!important;padding:0 10px 10px 10px}
 :root:root:root .video-kart>div[id^=vs-videos-]>div{gap:var(--bosluk)!important}
 :root:root:root .video-kart>div[id^=vs-videos-] a{background:var(--surface2)!important;border:1px solid var(--border2)!important;border-radius:var(--radius-sm,10px)!important}
-
-/* ===== TEST: eğitmen Gelir dönem ödeme durumu ===== */
-.eg-dd-satir{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:8px}
-.eg-dd{display:inline-flex;align-items:center;min-height:22px;padding:0 9px;border-radius:11px;font-size:11px;font-weight:700;letter-spacing:.02em}
-.eg-dd-ok{background:color-mix(in srgb,var(--green) 16%,transparent);color:var(--green);border:1px solid color-mix(in srgb,var(--green) 40%,transparent)}
-.eg-dd-bek{background:color-mix(in srgb,var(--amber) 16%,transparent);color:var(--amber);border:1px solid color-mix(in srgb,var(--amber) 40%,transparent)}
-:root[data-acik="1"] .eg-dd-ok{color:#15803d}:root[data-acik="1"] .eg-dd-bek{color:#92600a}
-.eg-dd-gun{font-size:11px;color:var(--text3)}
-.eg-dd-fark{margin-top:6px;font-size:11px;line-height:1.45;color:var(--amber)}
-:root[data-acik="1"] .eg-dd-fark{color:#92600a}
 
 .vs-filtre{display:flex;gap:var(--bosluk);margin:0 0 var(--bosluk)}
 .vs-filtre select{flex:1;min-height:44px;border-radius:var(--radius-sm,10px);border:1px solid var(--border2);background:var(--surface2);color:var(--text);font-size:15px;padding:0 12px}
