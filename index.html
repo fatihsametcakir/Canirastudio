@@ -5232,6 +5232,12 @@ function LC(){return LANG==='en'?'en-US':LANG==='ru'?'ru-RU':'tr-TR';}
    çeviride sıra değişirse {1},{2} yazılır.  3) Tam eşleşme yoksa metin parçaları (kısa ifadeler) tek tek çevrilir. */
 const TX_EKSTRA=[
 /*TX_BEGIN*/
+[`{} ₺ toplam`,`{} ₺ total`,`{} ₺ всего`],
+[`QR/Şifre`,`QR/Password`,`QR/Пароль`],
+[`nakit`,`cash`,`наличные`],
+[`kart`,`card`,`карта`],
+[`havale`,`transfer`,`перевод`],
+[`havale/eft`,`bank transfer`,`банковский перевод`],
 [`Bağlı Sınıf`,`Linked class`,`Привязанная группа`],
 [`Sınıf kapatılınca bu videolar "Kapalı sınıflar" bölümüne geçer. Seçmezsen sınıf adı eşleşmesine bakılır.`,`When the class is closed, these videos move to the "Closed classes" section. If you don't choose one, the class name is matched.`,`Когда группа закрывается, эти видео переходят в раздел «Закрытые группы». Если не выбрать, ищется совпадение по названию группы.`],
 [`Hediye dönem (ücretsiz, tutar 0)`,`Gift period (free, amount 0)`,`Подарочный период (бесплатно, сумма 0)`],
@@ -5904,8 +5910,8 @@ function txCevir(s,lang){
   if(!core||!/[A-Za-zÇĞİÖŞÜçğıöşü]/.test(core))return s;
   let r=TX[lang].get(core);
   if(r===undefined){for(const p of TX.pat[lang]){const mm=p[0].exec(core);if(mm){r=p[1](mm);break;}}}
-  if(r===undefined&&/ · | — /.test(core)){ // " · " ve " — " ile ayrılmış parçaları tek tek çevir
-    const sep=core.includes(' · ')?' · ':' — ';const ps=core.split(sep);const ts=ps.map(x=>txCevir(x,lang));
+  if(r===undefined&&/ · | — |, /.test(core)){ // " · ", " — " ve ", " ile ayrılmış parçaları tek tek çevir
+    const sep=core.includes(' · ')?' · ':core.includes(' — ')?' — ':', ';const ps=core.split(sep);const ts=ps.map(x=>txCevir(x,lang));
     if(ts.some((x,i)=>x!==ps[i]))r=ts.join(sep);
   }
   if(r===undefined){ // baştaki/sondaki simgeleri (＋ ✓ ⚠ …) ayırıp dene
