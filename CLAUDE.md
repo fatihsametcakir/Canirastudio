@@ -116,7 +116,7 @@ Zamanında ödeme, geç ödeme, yanan ders, hediye dönem + 1–3 hediye ders, d
 Bu bölüm, Claude sohbeti ile Claude Code arasındaki ortak not defteridir. Bir iş başlayınca, test aşamasına geçince, canlıya alınınca ya da ertelenince bu bölümü güncelle ve aynı commit'e dahil et. Commit mesajlarını Türkçe ve ne yapıldığını anlatacak şekilde yaz.
 
 ### Test'te, canlıya geçmedi (Fatih'in onayı bekleniyor)
-- Üst çubuk + alt menü yeni tasarım önerisi (`tools/test-yamalari/20-ust-alt-bar.py`, yalnızca test.html): yüzen kapsül yerine ekrana yaslı çubuklar, sade 40px düğmeler, seçili sekme yükselen daire yerine renkli hap. Tüm öğeler korunur. Onaylanmazsa yama dosyası silinir
+- Üst çubuk + alt menü yeni tasarım önerisi (`tools/test-yamalari/20-ust-alt-bar.py`, yalnızca test.html): yüzen, yarı saydam cam tarzı çubuklar (arkadaki içerik bulanık görünür), cam daire düğmeler, seçili sekme kendi renginde cam kapsül. Tüm öğeler korunur. Onaylanmazsa yama dosyası silinir
 - Şubeler arası öğrenci taşıma (yalnızca test.html'de): 2+ şube varsa taşıma listesinde diğer şubelerin aktif sınıfları da çıkar. Taşınan ödemenin `subeId`'si hedef şubeye güncellenir (`digerSubeSinifleri`, `sinifBulTum`, `sinifSubeIdsi`)
 - Örnek (sahte) bildirimler: `tools/test-yamalari/07-ornek-bildirimler.py`, yalnızca test.html'de görünür, veritabanına yazılmaz; canlıya ASLA alınmaz
 
