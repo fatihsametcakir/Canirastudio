@@ -833,7 +833,7 @@ function screenConfigWarning(){
 
 function goAdmin(){ state.role="admin"; screenAdminHome(); }
 function goJurySelect(){ state.role="jury"; screenJuryPickCompetition(); }
-function goHome(){ state.role=null; state.compId=null; history.replaceState(null,"",location.pathname); screenHome(); }
+function goHome(){ state.role=null; state.compId=null; history.replaceState(history.state,"",location.pathname); screenHome(); }
 
 /* ================= ADMIN ================= */
 async function screenAdminHome(){
@@ -2060,6 +2060,57 @@ screenHome();
     var a=document.activeElement;
     if(a&&a.matches&&a.matches(SEL)&&!a.hasAttribute('data-native')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();ac(a);}
   },true);
+})();
+</script>
+<script>
+/* ── ANDROID GERİ TUŞU (ana uygulamadaki düzenin aynısı) ──
+   Geri tuşu sırayla: açık açılır liste / tarih-saat seçici → onay penceresi → öğrenci seçme paneli → ekrandaki "‹ Geri" düğmesi.
+   Ana ekranda hiçbir şey açık değilken doğal davranış: çıkar.
+   Geçmiş girdisi YALNIZCA dokunuştan sonra eklenir (Android Chrome dokunuşsuz eklenen girdileri geri tuşunda atlıyor). */
+(function(){
+  var DERINLIK=5,PROG=0;
+  function derinlik(){var st=history.state;return (st&&st.jj&&typeof st.d==='number')?st.d:0;}
+  function gorunur(el){return !!(el&&el.offsetParent!==null);}
+  function katman(){
+    if(document.querySelector('.tema-dd'))return 'dd';
+    if(document.querySelector('.tema-pk-ov'))return 'pk';
+    if(document.querySelector('.modal-overlay'))return 'onay';
+    var sp=document.getElementById('stu-pick-panel');if(sp&&sp.classList.contains('open'))return 'panel';
+    var bb=[].slice.call(document.querySelectorAll('.backbar .back-btn')).filter(gorunur)[0];if(bb)return 'ekran';
+    return '';
+  }
+  function kapat(k){
+    if(k==='dd'){window.dispatchEvent(new Event('resize'));var d=document.querySelector('.tema-dd');if(d)d.remove();}
+    else if(k==='pk'){document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));var o=document.querySelector('.tema-pk-ov');if(o)o.remove();}
+    else if(k==='onay'){var c=document.querySelector('.modal-overlay #modal-cancel');if(c)c.click();else{var m=document.querySelector('.modal-overlay');if(m)m.remove();}}
+    else if(k==='panel'){try{toggleStuPickPanel(false);}catch(e){}}
+    else if(k==='ekran'){var bb=[].slice.call(document.querySelectorAll('.backbar .back-btn')).filter(gorunur)[0];if(bb)bb.click();}
+  }
+  function bosalt(){var d=derinlik();if(d>0){PROG=Date.now();try{history.go(-d);}catch(e){}}}
+  function sonra(){setTimeout(function(){if(!katman())bosalt();},300);}
+  var kullanildi=false;
+  function dokunusSonrasi(){
+    if(kullanildi)return;
+    if(!katman()){bosalt();return;}
+    var d=derinlik();
+    if(d<DERINLIK){try{history.pushState({jj:1,d:d+1},'',location.href);kullanildi=true;}catch(e){}}
+  }
+  try{if(!(history.state&&history.state.jj))history.replaceState({jj:1,d:0},'',location.href);}catch(e){}
+  var sonDokunus=0;
+  function dokunus(e){if(e&&e.isTrusted===false)return;var n=Date.now();if(n-sonDokunus<600)return;sonDokunus=n;kullanildi=false;[0,400,1200].forEach(function(ms){setTimeout(dokunusSonrasi,ms);});}
+  window.addEventListener('click',dokunus,true);
+  window.addEventListener('touchend',dokunus,{capture:true,passive:true}); // bazı öğeler (açılır liste) click'i engelliyor
+  function geri(){var k=katman();if(!k)return false;kapat(k);sonra();return true;}
+  if('navigation' in window){
+    navigation.addEventListener('navigate',function(e){
+      if(e.navigationType!=='traverse')return;
+      if(!e.userInitiated&&Date.now()-PROG<1500)return;
+      if(!katman())return; // ana ekran, açık bir şey yok: doğal davranış
+      e.intercept({handler:function(){geri();return Promise.resolve();}});
+    });
+  }else{
+    window.addEventListener('popstate',function(){if(Date.now()-PROG<1500)return;geri();});
+  }
 })();
 </script>
 </body>

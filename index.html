@@ -104,10 +104,14 @@ function geriDokunusSonrasi(){
 // Ana Sayfa'ya dönüldüyse tamponu boşaltır ki bir sonraki geri uygulamadan çıksın.
 function geriTusuTamponDoldur(){setTimeout(function(){if(geriBosta())geriTamponBosalt();},0);}
 try{if(!(history.state&&history.state.app))history.replaceState({app:true,d:0},'',location.href);}catch(e){}
-window.addEventListener('click',function(){
+let _geriSonDokunus=0;
+function geriDokunus(e){if(e&&e.isTrusted===false)return; // kodla tetiklenen tıklama dokunuş değildir
+  const n=Date.now();if(n-_geriSonDokunus<600)return;_geriSonDokunus=n;
   geriDokunusSonrasi.kullanildi=false;
   [0,400,1200].forEach(function(ms){setTimeout(geriDokunusSonrasi,ms);});
-},true);
+}
+window.addEventListener('click',geriDokunus,true);
+window.addEventListener('touchend',geriDokunus,{capture:true,passive:true}); // click'i engelleyen öğeler için
 
 if('navigation' in window){
   navigation.addEventListener('navigate',function(e){
