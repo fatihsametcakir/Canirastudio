@@ -8,6 +8,15 @@ CSS = r'''
 .vs-baslik.tik{cursor:pointer;user-select:none}
 .vs-baslik .vs-ok{display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;width:var(--ok-boy,28px);height:var(--ok-boy,28px);border-radius:50%;border:1.5px solid var(--sade-g);background:color-mix(in srgb,var(--sade-g) 14%,transparent);color:var(--sade-g);font-size:20px;font-weight:700;line-height:1;padding:0 0 2px;text-transform:none;letter-spacing:0;transition:transform .2s}
 .vk-bagsiz{font-size:11px;color:var(--text3);text-decoration:underline;text-underline-offset:2px}
+.vs-filtre-kap{margin:0 0 var(--bosluk)}
+.vs-sec{width:100%;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 8px 0 14px;border-radius:var(--radius-sm,10px);border:1px solid var(--border2);background:var(--surface2);color:var(--text);font-size:15px;text-align:left;cursor:pointer}
+.vs-sec.acik{border-color:var(--b-dk-k,#c58d2f)}
+.vs-sec-ad{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vs-sec .vs-ok{display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;width:var(--ok-boy,28px);height:var(--ok-boy,28px);border-radius:50%;border:1.5px solid var(--sade-g);background:color-mix(in srgb,var(--sade-g) 14%,transparent);color:var(--sade-g);font-size:20px;font-weight:700;line-height:1;padding:0 0 2px;transition:transform .2s}
+.vs-liste{margin-top:var(--bosluk);border:1px solid var(--border2);border-radius:var(--radius-sm,10px);background:var(--surface2);max-height:260px;overflow-y:auto;overscroll-behavior:contain}
+.vs-sec-op{display:block;width:100%;min-height:44px;padding:0 14px;text-align:left;background:transparent;border:0;border-top:1px solid var(--border2);color:var(--text);font-size:15px;cursor:pointer}
+.vs-sec-op:first-child{border-top:0}
+.vs-sec-op.sec{background:color-mix(in srgb,var(--b-ok,#2c7a5b) 18%,transparent);font-weight:700}
 .vs-bos{padding:14px 2px;font-size:13px;color:var(--text3)}
 '''
 HTML_ESKI = '''  <div class="field">
@@ -33,8 +42,10 @@ function vsBagliSinif(vs){
 }
 function vsKapaliMi(vs){var s=vsBagliSinif(vs);return !!(s&&s.durum==='pasif');}
 var VS_FILTRE_KAPALI='';
-function vsFiltreSec(v){VS_FILTRE=v;renderVideolar();}
-function vsFiltreKapaliSec(v){VS_FILTRE_KAPALI=v;VS_KAPALI_ACIK=true;renderVideolar();}
+var VS_LISTE='';
+function vsListeAc(k){VS_LISTE=(VS_LISTE===k?'':k);renderVideolar();}
+function vsFiltreSec(v){VS_FILTRE=v;VS_LISTE='';renderVideolar();}
+function vsFiltreKapaliSec(v){VS_FILTRE_KAPALI=v;VS_LISTE='';VS_KAPALI_ACIK=true;renderVideolar();}
 function vsKapaliToggle(){VS_KAPALI_ACIK=!VS_KAPALI_ACIK;renderVideolar();}
 function vsKartHtml(vs,i){
   var acik=VS_ACIK.has(vs.id),renk=RENK_BAR[i%RENK_BAR.length],cached=VIDEO_CACHE[vs.playlistId];
@@ -49,7 +60,6 @@ function vsSelectBlur(){var a=document.activeElement;if(a&&a.tagName==='SELECT'&
 function renderVideolar(){
   var el=document.getElementById('videolar-list');if(!el)return;
   /* Filtre listesi açıkken (arka plan yenilemesi) öğeyi yeniden çizme: aksi halde açılır liste ekranda asılı kalır. Seçim yapılınca zaten çizilir. */
-  var ae=document.activeElement;if(ae&&ae.tagName==='SELECT'&&el.contains(ae))return;
   var tum=[].concat(S.videoSiniflar).sort(function(a,b){return a.ad.localeCompare(b.ad,'tr');});
   if(!tum.length){el.className='';el.innerHTML='<div class="empty"><div class="empty-icon">🎬</div><div class="empty-text">'+t('empty_sinif')+'</div>'+bosCta('İlk sınıfı ekle','openVideoSinifModal()')+'</div>';return;}
   var idx={};tum.forEach(function(v,i){idx[v.id]=i;});
@@ -59,14 +69,23 @@ function renderVideolar(){
   var aktif=VS_FILTRE?tumAktif.filter(function(v){return v.id===VS_FILTRE;}):tumAktif;
   var kapali=VS_FILTRE_KAPALI?tumKapali.filter(function(v){return v.id===VS_FILTRE_KAPALI;}):tumKapali;
   var liste=aktif.concat(kapali);
-  function sel(l,sec,fn,ad){return '<div class="vs-filtre"><select onchange="'+fn+'(this.value)" aria-label="'+ad+'"><option value="">'+ad+' ('+l.length+')</option>'+l.map(function(v){return '<option value="'+v.id+'"'+(v.id===sec?' selected':'')+'>'+vsEsc(v.ad)+'</option>';}).join('')+'</select></div>';}
+  function sel(l,sec,fn,ad,key){
+    var cur=l.find(function(v){return v.id===sec;});
+    var acik=VS_LISTE===key;
+    var s='<div class="vs-filtre-kap"><button type="button" class="vs-sec'+(acik?' acik':'')+'" onclick="vsListeAc(\''+key+'\')"><span class="vs-sec-ad">'+(cur?vsEsc(cur.ad):ad+' ('+l.length+')')+'</span><span class="vs-ok" style="transform:rotate('+(acik?180:0)+'deg)">⌄</span></button>';
+    if(acik){
+      s+='<div class="vs-liste"><button type="button" class="vs-sec-op'+(sec?'':' sec')+'" onclick="'+fn+'(\'\')">'+ad+' ('+l.length+')</button>'+
+        l.map(function(v){return '<button type="button" class="vs-sec-op'+(v.id===sec?' sec':'')+'" onclick="'+fn+'(\''+v.id+'\')">'+vsEsc(v.ad)+'</button>';}).join('')+'</div>';
+    }
+    return s+'</div>';
+  }
   var h='';
-  if(tumAktif.length)h+=sel(tumAktif,VS_FILTRE,'vsFiltreSec','Tüm aktif sınıflar');
+  if(tumAktif.length)h+=sel(tumAktif,VS_FILTRE,'vsFiltreSec','Tüm aktif sınıflar','akt');
   h+='<div class="vs-baslik"><span>Aktif sınıflar ('+aktif.length+')</span></div>';
   h+=aktif.length?aktif.map(function(v){return vsKartHtml(v,idx[v.id]);}).join(''):'<div class="vs-bos">Aktif sınıf yok</div>';
   if(tumKapali.length){
     h+='<div class="vs-baslik tik" onclick="vsKapaliToggle()"><span>🔒 Kapalı sınıflar ('+tumKapali.length+')</span><span class="vs-ok" style="transform:rotate('+(VS_KAPALI_ACIK?180:0)+'deg)">⌄</span></div>';
-    if(VS_KAPALI_ACIK){h+=sel(tumKapali,VS_FILTRE_KAPALI,'vsFiltreKapaliSec','Tüm kapalı sınıflar')+kapali.map(function(v){return vsKartHtml(v,idx[v.id]);}).join('');}
+    if(VS_KAPALI_ACIK){h+=sel(tumKapali,VS_FILTRE_KAPALI,'vsFiltreKapaliSec','Tüm kapalı sınıflar','kap')+kapali.map(function(v){return vsKartHtml(v,idx[v.id]);}).join('');}
   }
   el.className='';el.innerHTML=h;
   VS_ACIK.forEach(function(id){var vs=liste.find(function(v){return v.id===id;});if(vs&&document.getElementById('vs-videos-'+id))loadPlaylistInto(vs.playlistId,id);});
@@ -74,7 +93,7 @@ function renderVideolar(){
 }
 (function(){
   var sp=window.showPage;
-  function sifirla(){vsSelectBlur();VS_FILTRE='';VS_FILTRE_KAPALI='';VS_KAPALI_ACIK=false;}
+  function sifirla(){VS_LISTE='';VS_FILTRE='';VS_FILTRE_KAPALI='';VS_KAPALI_ACIK=false;}
   if(typeof sp==='function')window.showPage=function(p){
     sifirla(); /* sayfaya girerken de, sayfadan çıkarken de filtreler sıfırlanır */
     var r=sp.apply(this,arguments);
@@ -84,7 +103,7 @@ function renderVideolar(){
 })();
 (function(){
   var da=window.drawerAc;
-  if(typeof da==='function')window.drawerAc=function(){vsSelectBlur();return da.apply(this,arguments);};
+  if(typeof da==='function')window.drawerAc=function(){VS_LISTE='';return da.apply(this,arguments);};
 })();
 (function(){
   var orj=openVideoSinifModal;
