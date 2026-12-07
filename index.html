@@ -2400,6 +2400,8 @@ input[type=checkbox],input[type=radio]{width:24px;height:24px;accent-color:var(-
 .om-bar .btn{flex:1;min-height:50px}
 .bld-ok{display:flex;margin-top:10px}
 .bld-ok .btn{flex:1;min-height:42px}
+/* Eksik alan: açılır listelerde (select.tema-sel) de kırmızı görünsün */
+:root:root .eksik-alan,:root:root select.tema-sel.eksik-alan,:root:root select.eksik-alan{border-color:#ff4d4d!important;background-color:#ff4d4d1f!important}
 </style>
 <script>
 /* iPhone çentik/Dynamic Island algılama: güvenli alan varsa html'ye ios-notch sınıfı eklenir */
@@ -10277,7 +10279,7 @@ function otKaydirIpucu(kap){
     ip.textContent=(LANG==='en'?'‹ Swipe right to see earlier days':LANG==='ru'?'‹ Проведите вправо, чтобы увидеть предыдущие дни':'‹ Önceki günler için sağa kaydır');
     const lb=document.getElementById('ot-hafta-label');const sat=lb&&lb.parentNode;if(sat&&sat.parentNode)sat.parentNode.insertBefore(ip,sat.nextSibling);}
   if(!kap._ipucuDinle){kap._ipucuDinle=true;kap.addEventListener('scroll',()=>otKaydirIpucu(kap),{passive:true});}
-  ip.style.display=kap.scrollLeft>20?'block':'none';
+  ip.style.display='none'; // ipucu yazısı kaldırıldı (altındaki tablolar yer değiştiriyordu)
 }
 function otBugunuGoster(){
   const kap=document.querySelector('#ozel-takvim-blok .yatay-kaydirma-alani');
