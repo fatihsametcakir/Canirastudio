@@ -2,10 +2,10 @@
 1) Çift basma kilidi: Kaydet/Ekle düğmesine basılınca işlem bitene kadar ikinci basış yok sayılır, düğme soluklaşır.
 2) Kaydetmeden hemen önce veritabanından TAZE kontrol (ekrandaki veri birkaç saniye eski olabilir; başka cihaz/yönetici
    az önce aynı kaydı girmiş olabilir):
-   - Ödeme: aynı dönem başka ödemede yazılıysa engellenir; aynı öğrenci+sınıf+gün+tutar varsa "yine de?" sorulur
+   - Ödeme: aynı dönem başka ödemede yazılıysa ya da aynı öğrenci+sınıf+gün+tutar varsa engellenir
    - Yeni öğrenci: aynı telefon → engel; aynı ad soyad → engel
-   - Yeni sınıf: aynı adda aktif sınıf → "yine de?"
-   - Özel ders paketi: aynı öğrenciye aynı gün aynı saatlik paket → "yine de?"; taksit: aynı gün aynı tutar → "yine de?"
+   - Yeni sınıf: aynı adda aktif sınıf → engel
+   - Özel ders taksiti: aynı pakete aynı gün aynı tutar → engel (paket oluşturmada çift basma kilidi yeterli)
    - Özel ders planı: aynı öğrenciye aynı gün aynı saatte ders → engel
    - Eğitmen: aynı telefon → engel; tatil: aynı tarih → engel
    - Kira/gider ayarları: başka cihazda değiştiyse üzerine yazılmaz, ekran güncellenir, tekrar kaydetmesi istenir
@@ -29,12 +29,7 @@ JS = r"""
   window.fsSorgu=fsSorgu;window.kayitKilidiSar=(ad,k)=>sar(ad,k);
   const tl=n=>(Number(n)||0).toLocaleString(LC())+' ₺';
   const tarihY=s=>{try{return new Date(s+'T00:00:00').toLocaleDateString(LC(),{day:'numeric',month:'long',year:'numeric'});}catch(e){return s;}};
-  const KILIT={},ONAYLI={};
-  // Sorulu devam: kullanıcı "Evet" derse aynı işlev kontrol atlanarak yeniden çağrılır
-  function sor(ad,args,baslik,mesaj){
-    confirm_(baslik,mesaj,()=>{ONAYLI[ad]=true;window[ad].apply(null,args);});
-    return false;
-  }
+  const KILIT={};
   function engel(mesaj){showToast(mesaj,'error');return false;}
   function sar(ad,kontrol){
     const f=window[ad];if(typeof f!=='function')return;
@@ -45,12 +40,11 @@ JS = r"""
       if(kullanici){KILIT[ad]=true;if(btn)btn.classList.add('kaydediliyor');}
       const args=arguments;
       try{
-        if(kontrol&&!ONAYLI[ad]){
+        if(kontrol){
           let sonuc=true;
           try{sonuc=await kontrol.apply(this,args);}catch(e){console.warn('taze kontrol yapılamadı',ad,e);sonuc=true;}
           if(sonuc===false)return;
         }
-        ONAYLI[ad]=false;
         return await f.apply(this,args);
       }finally{
         if(kullanici)setTimeout(()=>{KILIT[ad]=false;if(btn)btn.classList.remove('kaydediliyor');},700);
@@ -68,7 +62,7 @@ JS = r"""
       if(cak.length){try{_poll('odemeler');}catch(e){}return engel(cak.map(a=>ogDonemNo(a,ogId,siId)).join(', ')+' başka bir ödemede zaten yazılı (az önce başka bir cihazdan girilmiş olabilir). Liste yenilendi, kontrol edin.');}
     }
     const ayni=taze.find(o=>o.tarih===data.tarih&&Number(o.tutar)===Number(data.tutar));
-    if(ayni)return sor('saveOdemeDevam',arguments,'Aynı ödeme zaten var',`Bu öğrenciye bu sınıf için ${tarihY(data.tarih)} tarihinde ${tl(data.tutar)} ödeme zaten girilmiş${S.odemeler.some(o=>o.id===ayni.id)?'':' (başka bir cihazdan, az önce)'}. Yine de yeni ödeme eklensin mi?`);
+    if(ayni){try{_poll('odemeler');}catch(e){}return engel(`Bu öğrencinin bu sınıf için ${tarihY(data.tarih)} tarihinde ${tl(data.tutar)} ödemesi zaten var${S.odemeler.some(o=>o.id===ayni.id)?'':' (az önce başka bir cihazdan girilmiş)'}. Aynı ödeme ikinci kez girilemez; farklı tutar alındıysa mevcut ödemeyi düzenleyin.`);}
     return true;
   });
   // ── Öğrenci (yeni) ──
@@ -90,16 +84,7 @@ JS = r"""
     if(EDIT_SINIF)return true;
     const ad=document.getElementById('si-ad').value.trim();if(!ad)return true;
     const v=(await fsSorgu('siniflar','ad',ad)).find(x=>(x.durum||'aktif')!=='pasif');
-    if(v)return sor('saveSinif',arguments,'Aynı adda sınıf var','"'+ad+'" adında aktif bir sınıf zaten var. Yine de yeni sınıf eklensin mi?');
-    return true;
-  });
-  // ── Özel ders paketi (yeni) ──
-  sar('saveOzelPaket',async function(){
-    if(EDIT_OZEL_PAKET||!CUR_OZEL_OG)return true;
-    const toplam=parseFloat(document.getElementById('op-toplam').value);
-    const tarih=document.getElementById('op-tarih').value;
-    const v=(await fsSorgu('ozelPaketler','ogrenciId',CUR_OZEL_OG)).find(p=>Number(p.toplamSaat)===toplam&&(p.tarih===tarih||(p.olusturma&&Date.now()-p.olusturma<10*60*1000)));
-    if(v)return sor('saveOzelPaket',arguments,'Benzer paket zaten var','Bu öğrenciye aynı gün '+toplam+' saatlik bir özel ders paketi zaten eklenmiş. Yine de yeni paket eklensin mi?');
+    if(v)return engel('"'+ad+'" adında aktif bir sınıf zaten var (az önce eklenmiş olabilir). Aynı sınıf ikinci kez açılamaz.');
     return true;
   });
   // ── Özel ders taksiti (yeni) ──
@@ -108,7 +93,7 @@ JS = r"""
     const tutar=parseFloat(document.getElementById('oo-tutar').value),tarih=document.getElementById('oo-tarih').value;
     const d=await db.collection('ozelPaketler').doc(OO_PAKET).get();if(!d.exists)return true;
     const p=d.data(),liste=Array.isArray(p.odemeler)?p.odemeler:[];
-    if(liste.some(o=>o.tarih===tarih&&Number(o.tutar)===tutar))return sor('ooKaydet',arguments,'Aynı ödeme zaten var','Bu pakete '+tarihY(tarih)+' tarihinde '+tl(tutar)+' ödeme zaten girilmiş. Yine de eklensin mi?');
+    if(liste.some(o=>o.tarih===tarih&&Number(o.tutar)===tutar)){try{_poll('ozelPaketler');}catch(e){}return engel('Bu pakete '+tarihY(tarih)+' tarihinde '+tl(tutar)+' ödeme zaten girilmiş. Aynı ödeme ikinci kez girilemez; farklı tutar alındıysa mevcut ödemeyi düzenleyin.');}
     return true;
   });
   // ── Özel ders planı: aynı gün aynı stüdyoda saat çakışması (taze) ──
