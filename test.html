@@ -2463,6 +2463,11 @@ input[type=checkbox],input[type=radio]{width:24px;height:24px;accent-color:var(-
 
 /* ===== TEST: form butonları formun sonunda (sabit değil) ===== */
 :root:root :is(#m-odeme,#m-ogrenci,#m-sinif,#m-ozel-ekle,#m-ozel-paket,#m-ozel-odeme,#m-ders-planla)>.sheet .form-actions{position:static!important;margin:18px 0 0!important;padding:0!important;background:none!important;border:0!important}
+
+/* ===== TEST: eksik eğitmen ödemesi ay yolu ===== */
+:root:root .gider-ay-nav .btn.eg-yol{position:relative;overflow:visible!important;border-color:#c0392b!important;color:#e5766a!important}
+:root:root .gider-ay-nav .btn.eg-yol::after{content:"!";position:absolute;top:-7px;right:-7px;left:auto;bottom:auto;width:16px;min-width:16px;height:16px;padding:0;margin:0;border:0;border-radius:50%;background:#c0392b;color:#fff;font-size:11px;font-weight:900;line-height:16px;text-align:center;box-sizing:border-box;transform:none;opacity:1}
+:root[data-acik="1"]:root .gider-ay-nav .btn.eg-yol{border-color:#a8281c!important;color:#a8281c!important}
 </style>
 <script>
 /* iPhone çentik/Dynamic Island algılama: güvenli alan varsa html'ye ios-notch sınıfı eklenir */
@@ -16197,8 +16202,18 @@ async function egOdemeIsaretle(siId,idx,egId,yapildi){
   }
 }
 // Dönem satırındaki (eğitmen payı) yanıp sönme + tik: yalnızca ödemesi bekleyen dönem için
+function egBekleyenAyKey(b){const d=new Date(b.bitis);d.setHours(0,0,0,0);d.setDate(d.getDate()+1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');}
+function egYolDugme(yon,adimAy){
+  const anahtarlar=[...new Set(EG_BEKLEYEN.filter(b=>b.kisiler.some(k=>!k.odendi)).map(egBekleyenAyKey))].sort();
+  const hedef=yon==='geri'?anahtarlar.filter(k=>k<GIDER_AY).pop():anahtarlar.find(k=>k>GIDER_AY);
+  const sembol=yon==='geri'?'‹':'›';
+  if(!hedef)return `<button class="btn btn-ghost btn-sm" onclick="giderAyDegis('${adimAy}')">${sembol}</button>`;
+  const [y,m]=hedef.split('-').map(Number);
+  const ad=new Date(y,m-1,1).toLocaleDateString(LC(),{month:'long',year:'numeric'});
+  return `<button class="btn btn-ghost btn-sm eg-yol" title="${ad}: ödenmemiş eğitmen tutarı var" aria-label="${ad}: ödenmemiş eğitmen tutarı var" onclick="giderAyDegis('${hedef}')">${sembol}</button>`;
+}
 function egOdenmemisToplam(siId){
-  return EG_BEKLEYEN.filter(b=>b.siId===siId).reduce((t,b)=>t+b.kisiler.filter(k=>!k.odendi).reduce((x,k)=>x+k.tutar,0),0);
+  return EG_BEKLEYEN.filter(b=>b.siId===siId&&egBekleyenAyKey(b)===GIDER_AY).reduce((t,b)=>t+b.kisiler.filter(k=>!k.odendi).reduce((x,k)=>x+k.tutar,0),0);
 }
 function egOdenmemisEtiket(siId){
   const n=egOdenmemisToplam(siId);if(!(n>0))return '';
@@ -16317,9 +16332,9 @@ async function renderGiderRapor(){
 
   let html=`
     <div class="gider-ay-nav">
-      <button class="btn btn-ghost btn-sm" onclick="giderAyDegis('${oncekiAy}')">‹</button>
+      ${egYolDugme('geri',oncekiAy)}
       <div class="gider-ay-ad">${ayLabel_}</div>
-      <button class="btn btn-ghost btn-sm" onclick="giderAyDegis('${sonrakiAy}')">›</button>
+      ${egYolDugme('ileri',sonrakiAy)}
     </div>
 
     <div class="gider-ozet-kart" style="background:linear-gradient(135deg,var(--greenbg),transparent);border:1px solid #34d39930;margin-bottom:10px;">
@@ -16381,7 +16396,7 @@ async function renderGiderRapor(){
   const _sinifBas=html.length;
   // Bu dönemde geliri olmayan ama ödemesi bekleyen sınıflar için ayrı uyarı kartı
   {const gorunen=new Set(sinifDetaylar.map(d=>d.si.id));
-   [...new Set(EG_BEKLEYEN.map(b=>b.siId))].filter(id=>!gorunen.has(id)).forEach(id=>{
+   [...new Set(EG_BEKLEYEN.filter(b=>egBekleyenAyKey(b)===GIDER_AY).map(b=>b.siId))].filter(id=>!gorunen.has(id)).forEach(id=>{
      const si=S.siniflar.find(x=>x.id===id);if(!si)return;
      html+=`<div class="egitmen-pay-kart eg-kart-uyari" style="margin-bottom:8px;"><div style="font-size:14px;font-weight:600;">${si.ad}</div>${egOdenmemisEtiket(id)}</div>`;
    });}
@@ -16400,7 +16415,7 @@ async function renderGiderRapor(){
       };
 
       const kartAcik=GIDER_RAPOR_ACIK.has(d.si.id);
-      const egBek=EG_BEKLEYEN.some(b=>b.siId===d.si.id);
+      const egBek=EG_BEKLEYEN.some(b=>b.siId===d.si.id&&egBekleyenAyKey(b)===GIDER_AY);
       html+=`<div class="egitmen-pay-kart${egBek?' eg-kart-uyari':''}" style="border-left:3px solid ${renk};margin-bottom:8px;--grup-renk:${renk};">
         <div class="gr-kart-baslik" onclick="toggleGiderKart('${d.si.id}')" style="display:flex;justify-content:space-between;align-items:center;">
           <div style="display:flex;align-items:center;gap:8px;min-width:0;">
@@ -16485,7 +16500,7 @@ async function renderGiderRapor(){
   el.innerHTML=html;
   giderRaporSigdir();
   {const el2=document.getElementById('sinif-detaylari-content');if(el2)el2.innerHTML=sinifHtml||`<div style="font-size:13px;color:var(--text2);text-align:center;padding:16px 0;">${t('bu_ay_kayit_yok')}</div>`;}
-  {const el3=document.getElementById('sinif-detaylari-content');if(el3)el3.insertAdjacentHTML('afterbegin',`<div class="gider-ay-nav"><button class="btn btn-ghost btn-sm" onclick="giderAyDegis('${oncekiAy}')">‹</button><div class="gider-ay-ad">${ayLabel_}</div><button class="btn btn-ghost btn-sm" onclick="giderAyDegis('${sonrakiAy}')">›</button></div>`);}
+  {const el3=document.getElementById('sinif-detaylari-content');if(el3)el3.insertAdjacentHTML('afterbegin',`<div class="gider-ay-nav">${egYolDugme('geri',oncekiAy)}<div class="gider-ay-ad">${ayLabel_}</div>${egYolDugme('ileri',sonrakiAy)}</div>`);}
 }
 
 // Gider Raporu ekrana sığacak şekilde ölçeklenir (scroll olmasın). Satır sayısı değişirse (özel ders, asistan vb.) otomatik küçülür.
