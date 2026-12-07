@@ -126,6 +126,7 @@ Bu bölüm, Claude sohbeti ile Claude Code arasındaki ortak not defteridir. Bir
 - Örnek (sahte) bildirimler: `tools/test-yamalari/07-ornek-bildirimler.py`, yalnızca test.html'de görünür, veritabanına yazılmaz; canlıya ASLA alınmaz
 
 ### Canlıya alındı (son)
+- Servis çalışanı (`sw.js`) artık sayfaları tarayıcı önbelleğini atlayarak (`cache:'no-store'`) çeker: GitHub Pages önbelleği (10 dk) yüzünden yeni sürüm geç görünüyordu
 - Öğrenci portalı + eğitmen paneli cam üst çubuk/alt menü: yönetici panelindeki cam kapsül üst çubuk; dil cam hap, şifre ve çıkış cam daire simge düğmeler (başlıkları TR/EN/RU, `data-i18n-title`); öğrenci portalında üstteki sekme satırı yerine yöneticiyle aynı alt menü (Bilgilerim/Takvim/Ödemeler/Katılım/Not, `#portal-nav`, şifre belirlenmeden gizli); 360px'te eğitmen marka yazısı iki satır
 - Eğitmen paneli Gelir: dönem ödeme durumu (✓ Ödendi / Ödeme bekliyor / ödeme günü; ödendikten sonra tutar değiştiyse fazla/eksik notu, yöneticideki `egTutarFarklari` ile aynı; baş eğitmende görünmez). Sunucu `functions/eg-odeme.js` (`durum/odenen/fark`), istemci `egDonemDurumHtml`
 - Eğitmen paneli özel ders payı yöneticiyle eşitlendi (sunucu, `ozelPayAlirMi`): pakette baş eğitmen varsa pay onun; yoksa yalnızca yüzdesi tanımlı İLK eğitmen alır (önceden birden çok eğitmen aynı paketten pay görebiliyordu). Grup dersi dönem payları yöneticiyle birebir (karşılaştırma: 24 dönem, fark 0). Kontrol: `node tools/eg-odeme-test.js`
