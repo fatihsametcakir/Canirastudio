@@ -28,7 +28,7 @@ Bu depo, Can & Irina Studio (bachata dans okulu) yönetim uygulamasıdır. Proje
 - Kart, buton ve pop-up'lar tüm sekmelerde tek ve tutarlı bir standarttadır
 - Tüm bildirimler (toast) tek standarttadır: ekranın alt ortasında, alt menünün üstünde, mümkünse tek satır. Yeni bildirim `showToast`/`geriAlBildirimi` ile çıkar; kendi konumlu bildirim kutusu yazılmaz
 - Kusursuza yakın, kullanıcı dostu arayüz: hiçbir öğe başka bir öğenin üstüne binmez, hiçbir şey kutusundan/ekrandan taşmaz, hiçbir yazı ekranın dışında ya da alt menünün arkasında kalmaz. Her ekran bitirilmeden önce 390px genişlikte, koyu ve açık temada, sayfanın EN ALTINA kaydırılmış halde ekran görüntüsüyle kontrol edilir (alt menü ve + / ekle düğmesiyle çakışma dahil). Yeni ekranlarda bu kontrol Fatih'e bırakılmaz
-- Genişletme okları (›, ⌄) her yerde aynıdır: 28px yuvarlak çerçeve, rengi kartın sol rengine uyar (`19-ok-standardi` / `--ok-boy`). Çerçevesiz ya da farklı boyutta ok yapılmaz
+- Genişletme okları (›, ⌄) her yerde aynıdır: 28px yuvarlak çerçeve, rengi kartın sol rengine uyar (`--ok-boy`). Çerçevesiz ya da farklı boyutta ok yapılmaz
 - Dikey boşluk (kartlar arası, buton/satır arası) her yerde 4px: `var(--bosluk)`. Hamburger menü bölümleri ve alt ekranlar dahil. Yatay boşluklar olduğu gibi kalır
 - Onay pencereleri ("Emin misiniz?") ekranın ORTASINDA açılır. Diğer tüm pop-up/sheet ekranları ÜSTTE açılır
 - Her renk değişikliği hem koyu hem açık temada yapılır ve kontrol edilir. `:root[data-acik="1"]` override'ları renkli sol kenarlıkları altın rengine çevirebilir
@@ -117,10 +117,10 @@ Bu bölüm, Claude sohbeti ile Claude Code arasındaki ortak not defteridir. Bir
 
 ### Test'te, canlıya geçmedi (Fatih'in onayı bekleniyor)
 - Şubeler arası öğrenci taşıma (yalnızca test.html'de): 2+ şube varsa taşıma listesinde diğer şubelerin aktif sınıfları da çıkar. Taşınan ödemenin `subeId`'si hedef şubeye güncellenir (`digerSubeSinifleri`, `sinifBulTum`, `sinifSubeIdsi`)
-- Genişletme okları standardı (`19-ok-standardi.py`): hamburger, Ödemeler, Eğitmenler, Tutma Oranı, Gelir satırları, pasif sınıflar, yoklama satırları, özel ders paketleri; hepsi 28px yuvarlak çerçeveli: yalnızca test.html
 - Örnek (sahte) bildirimler: `tools/test-yamalari/07-ornek-bildirimler.py`, yalnızca test.html'de görünür, veritabanına yazılmaz; canlıya ASLA alınmaz
 
 ### Canlıya alındı (son)
+- Genişletme okları standardı: hamburger, Ödemeler, Eğitmenler, Tutma Oranı, Gelir satırları, pasif sınıflar, yoklama satırları, özel ders paketleri; hepsi 28px yuvarlak çerçeveli (`--ok-boy`). Özel ders takvimi sütunları genişletildi; alt menü boşluğu büyütüldü
 - Öğrenci mesajları yönetimi: Çan → Öğrenci Notları yalnızca okunmamışları gösterir, kartta "Okundu"; Hamburger → Yönetim → Öğrenci Mesajları (filtre, arama, çoklu seçim, okundu/arşivle/kalıcı sil, silme her sekmede). `ogrenci_notlar` belgesinde `arsiv` alanı. Kalıcı silme öğrenci geçmişine yazılmaz
 - Bildirim (toast) konumu ve görünümü: alt orta, tek satır, "Geri al" düğmesi düzgün (ortak `#toast-container` CSS'i)
 - Tek toast standardı, yazı boyutu ayarı (Hamburger → Tema), yoklama ekranı iyileştirmesi, bağlantı durumu çubuğu, form standardı (Ödeme Ekle/Yeni Öğrenci/Yeni Sınıf/özel ders), öğrenci portalı + eğitmen paneli sade kart tasarımı, dokunma alanı iyileştirmesi (`.btn-sm` 40px, görünmez 44px alan). Portal tasarımı gerçek öğrenci girişiyle henüz görülmedi; Sınıflar sekmesindeki olası pırpır telefonda doğrulanacak

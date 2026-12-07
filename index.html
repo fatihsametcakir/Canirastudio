@@ -2402,6 +2402,20 @@ input[type=checkbox],input[type=radio]{width:24px;height:24px;accent-color:var(-
 .bld-ok .btn{flex:1;min-height:42px}
 /* Eksik alan: açılır listelerde (select.tema-sel) de kırmızı görünsün */
 :root:root .eksik-alan,:root:root select.tema-sel.eksik-alan,:root:root select.eksik-alan{border-color:#ff4d4d!important;background-color:#ff4d4d1f!important}
+
+/* ── Genişletme okları: her yerde aynı yuvarlak çerçeve (28px, kartın sol rengiyle) ── */
+:root:root{--ok-boy:28px}
+:root:root :is(.acc-arrow,.odeme-sinif-chevron,.eg-chev,.chev-btn:not(.chev-kucuk),.video-kart .vk-chevron),
+:root:root :is(.gg-card,.kart-acc-baslik)::after{
+  --oc:color-mix(in srgb,var(--grup-renk,var(--kart-renk,var(--gg-c,var(--ic,var(--accent))))) 60%,var(--sade-g,var(--text)));
+  display:inline-flex!important;align-items:center;justify-content:center;flex:none;box-sizing:border-box;
+  width:var(--ok-boy)!important;height:var(--ok-boy)!important;border-radius:50%!important;
+  border:1.5px solid var(--oc)!important;background:color-mix(in srgb,var(--oc) 14%,transparent)!important;
+  color:var(--oc)!important;box-shadow:none!important;font-size:20px!important;font-weight:700;line-height:1;padding:0 0 2px!important;
+}
+:root:root .acc-arrow.open{color:var(--oc)!important}
+:root:root :is(#pg-egitmenler,#pg-egitmen-panel,#pg-kayit-taslak) .kart-acc-baslik::after{--oc:color-mix(in srgb,var(--text) 50%,transparent);display:inline-flex!important;align-items:center;justify-content:center;flex:none;box-sizing:border-box;width:var(--ok-boy)!important;height:var(--ok-boy)!important;border-radius:50%!important;border:1.5px solid var(--oc)!important;background:color-mix(in srgb,var(--oc) 14%,transparent)!important;color:var(--text2)!important;box-shadow:none!important;font-size:20px!important;font-weight:700;line-height:1;padding:0 0 2px!important}
+:root:root :is(.gelir-row,.reten-kart) .chev-btn:not(.chev-kucuk){width:var(--ok-boy)!important;height:var(--ok-boy)!important;border:1.5px solid var(--oc)!important;background:color-mix(in srgb,var(--oc) 14%,transparent)!important;color:var(--oc)!important}
 </style>
 <script>
 /* iPhone çentik/Dynamic Island algılama: güvenli alan varsa html'ye ios-notch sınıfı eklenir */
@@ -11817,7 +11831,7 @@ function renderSiniflar(){
     const kapaliAcik=SINIF_KAPALI_ACIK||!!arama;
     html+=`<div onclick="toggleSinifKapali()" style="margin-top:${aktifler.length?'20':'0'}px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;user-select:none;">
       <div style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;padding:0 2px;">${t('pasif_siniflar')} (${pasifler.length})</div>
-      <span style="font-size:18px;color:var(--text3);line-height:1;transition:transform .2s;transform:rotate(${kapaliAcik?'90':'0'}deg);">›</span>
+      <span class="chev-btn" style="transition:transform .2s;transform:rotate(${kapaliAcik?'90':'0'}deg);">›</span>
     </div>`;
     if(kapaliAcik)html+=pasifler.map(sinifKart).join('');
   }
@@ -12022,7 +12036,7 @@ function renderOzel(){
           <div style="display:flex;align-items:center;gap:6px;">
             ${pEksik>0?`<span class="badge badge-red" style="cursor:pointer;" onclick="event.stopPropagation();openOzelOdemeModal('${p.id}')">Kalan ${pEksik.toLocaleString(LC())} ₺</span>`:''}
             <span class="badge ${bitti?'badge-gray':kalan<=1?'badge-amber':'badge-cyan'}">${bitti?t('tamamlandi'):fmtSaat(kalan)+' '+t('saat_kaldi')}</span>
-            <span style="font-size:14px;color:var(--text3);transition:transform .15s;display:inline-block;transform:rotate(${acik?90:0}deg);">›</span>
+            <span class="chev-btn" style="transition:transform .15s;transform:rotate(${acik?90:0}deg);">›</span>
           </div>
         </div>
         ${pEksik>0?`<div style="height:4px;border-radius:2px;margin-top:8px;background:linear-gradient(90deg,var(--green) ${pYuzde}%,var(--accent) ${pYuzde}%);"></div>`:''}
@@ -13767,7 +13781,7 @@ function renderYoklama(){
           <span class="badge ${alindiMi?(gelenSayisi===aktifOgList.length&&aktifOgList.length>0?'badge-green':'badge-amber'):'badge-gray'}">${alindiMi?gelenSayisi+'/'+aktifOgList.length:t('yoklama_henuz_alinmadi')}</span>
           ${alindiMi?`<button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();yoklamaAlBaslat('${si.id}','${tarih}',true)">✎ ${t('duzenle')}</button>`:''}
           <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();yoklamaGecmis('${si.id}')">${t('gecmis')}</button>
-          <span style="font-size:18px;color:var(--text3);">›</span>
+          <span class="chev-btn">›</span>
         </div>
       </div>
     </div>`;
@@ -17080,7 +17094,7 @@ function egYoklamaListeCiz(){
     return `<div class="card" style="padding:0;margin-bottom:8px;overflow:hidden;cursor:pointer;" onclick="egYoklamaGun(${i})"><div style="height:3px;background:${egSinifRenk(EG_YOK.sinifId)};"></div>
       <div style="display:flex;align-items:center;gap:8px;padding:12px 14px;"><div style="flex:1;min-width:0;"><div style="font-weight:600;font-size:14px;">${egYokTarihFmt(x.tarih)}${x.tarih===bugun?' <span style="font-size:11px;color:var(--cyan);">· '+t('bugun')+'</span>':''}</div>
       ${x.kaydeden?`<div style="font-size:11px;color:var(--text3);margin-top:2px;">📝 ${egEsc(x.kaydeden)}</div>`:''}</div>
-      <span class="badge ${x.alindi?(g===n?'badge-green':'badge-amber'):'badge-gray'}">${x.alindi?g+'/'+n:t('yoklama_henuz_alinmadi')}</span><span style="font-size:18px;color:var(--text3);">›</span></div></div>`;
+      <span class="badge ${x.alindi?(g===n?'badge-green':'badge-amber'):'badge-gray'}">${x.alindi?g+'/'+n:t('yoklama_henuz_alinmadi')}</span><span class="chev-btn">›</span></div></div>`;
   }).join('');
   document.getElementById('m-kayit-islem-content').innerHTML=`<div style="font-size:12px;color:var(--text3);margin-bottom:12px;">${t('eg_yoklama_not')}</div>`+(h||`<div style="text-align:center;color:var(--text3);padding:20px 0;">${t('eg_yoklama_yok')}</div>`);
 }
