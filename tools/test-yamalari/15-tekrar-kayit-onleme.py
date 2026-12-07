@@ -9,7 +9,10 @@
    - Özel ders planı: aynı öğrenciye aynı gün aynı saatte ders → engel
    - Eğitmen: aynı telefon → engel; tatil: aynı tarih → engel
    - Kira/gider ayarları: başka cihazda değiştiyse üzerine yazılmaz, ekran güncellenir, tekrar kaydetmesi istenir
-Taze okuma başarısız olursa (ağ) kayıt eskisi gibi devam eder (kaydetmeyi engellemez)."""
+Taze okuma başarısız olursa (ağ) kayıt eskisi gibi devam eder (kaydetmeyi engellemez).
+3) İşlem numarası (idempotensi): ödeme, öğrenci, sınıf, özel paket, özel ders planı, tatil, eğitmen ve başvurudan öğrenci
+   eklemede yeni belge form açılırken üretilen numarayla yazılır (documentId). Aynı işlem ikinci kez gönderilirse
+   veritabanı ALREADY_EXISTS ile reddeder. Mevcut kayıtlar, düzenleme ve silme değişmez."""
 CSS = r"""
 /* ===== TEST: kaydediliyor (çift basma kilidi) ===== */
 button.kaydediliyor{opacity:.55!important;pointer-events:none!important}
@@ -31,6 +34,46 @@ JS = r"""
   const tarihY=s=>{try{return new Date(s+'T00:00:00').toLocaleDateString(LC(),{day:'numeric',month:'long',year:'numeric'});}catch(e){return s;}};
   const KILIT={};
   function engel(mesaj){showToast(mesaj,'error');return false;}
+  // ── İşlem numarası (idempotensi): form açılınca bir numara üretilir, yeni kayıt bu numarayla yazılır.
+  //    Aynı işlem (ör. bağlantı koptu, cevap gelmedi, tekrar basıldı) ikinci kez gönderilirse veritabanı reddeder.
+  //    Yalnızca YENİ kayıt eklemeyi etkiler; mevcut kayıtlar, düzenleme ve silme aynen kalır.
+  const yeniIslemNo=()=>{const h='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789',r=new Uint8Array(20);crypto.getRandomValues(r);return Array.from(r,b=>h[b%62]).join('');};
+  const ISLEM_NO={},AKTIF_ISLEM={};
+  // kayıt işlevi → [koleksiyon, form anahtarı, (isteğe bağlı) sabit numara üreten işlev]
+  const ISLEM_SAR={
+    saveOdemeDevam:['odemeler','m-odeme'],
+    saveOgrenci:['ogrenciler','m-ogrenci'],
+    saveSinif:['siniflar','m-sinif'],
+    saveOzelPaket:['ozelPaketler','m-ozel-paket'],
+    saveDersPlan:['ozelSeanslar','m-ders-planla'],
+    tatilEkle:['tatiller','m-tatil'],
+    egitmenKaydet:['egitmenler','egitmen'],
+    kayitBasvuruEkle:['ogrenciler','basvuru',id=>id?('basvuru-'+String(id).replace(/[^A-Za-z0-9_-]/g,'')):null] // bir başvurudan tek öğrenci
+  };
+  const formAcildi=form=>{ISLEM_NO[form]=yeniIslemNo();};
+  {const om=window.openModal;window.openModal=function(id){
+    const el=document.getElementById(id),acikti=el&&el.classList.contains('open');
+    const r=om.apply(this,arguments);
+    if(!acikti&&Object.values(ISLEM_SAR).some(x=>x[1]===id))formAcildi(id);
+    return r;};}
+  {const em=window.egitmenEkleModal;if(em)window.egitmenEkleModal=function(){formAcildi('egitmen');return em.apply(this,arguments);};}
+  {const c1=db.collection;db.collection=function(col){const o=c1(col),a=o.add;
+    o.add=function(x){
+      const ak=AKTIF_ISLEM[col];if(!ak)return a(x);
+      delete AKTIF_ISLEM[col]; // bir kayıt işlemi = bir yeni belge
+      const veri=subeEtiketle(col,x,true);
+      return yazmaReddi(col,'add',veri)||fsFetch(`${FS_API}/${col}?documentId=${encodeURIComponent(ak.k)}&key=${FS_KEY}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:objToFields(veri)})})
+        .then(r=>r.json()).then(d=>{
+          if(d.error){
+            if(d.error.status==='ALREADY_EXISTS'||d.error.code===409){try{_poll(col);}catch(e){}throw new Error('Bu kayıt zaten kaydedilmiş (aynı işlem ikinci kez gönderildi). Liste yenilendi.');}
+            throw new Error(d.error.message||'Firestore hatası');
+          }
+          if(ISLEM_NO[ak.form]===ak.k)ISLEM_NO[ak.form]=yeniIslemNo(); // başarılı: aynı formdan sonraki ayrı kayıt yeni numara alır
+          return {id:ak.k};
+        });
+    };
+    return o;};}
+  window._islemNoDurum=()=>({ISLEM_NO:{...ISLEM_NO},AKTIF_ISLEM:{...AKTIF_ISLEM}}); // test için
   function sar(ad,kontrol){
     const f=window[ad];if(typeof f!=='function')return;
     window[ad]=async function(){
@@ -45,7 +88,9 @@ JS = r"""
           try{sonuc=await kontrol.apply(this,args);}catch(e){console.warn('taze kontrol yapılamadı',ad,e);sonuc=true;}
           if(sonuc===false)return;
         }
-        return await f.apply(this,args);
+        const ib=ISLEM_SAR[ad];let col=null;
+        if(ib){col=ib[0];const k=ib[2]?ib[2].apply(this,args):ISLEM_NO[ib[1]];if(k)AKTIF_ISLEM[col]={k,form:ib[1]};}
+        try{return await f.apply(this,args);}finally{if(col)delete AKTIF_ISLEM[col];}
       }finally{
         if(kullanici)setTimeout(()=>{KILIT[ad]=false;if(btn)btn.classList.remove('kaydediliyor');},700);
       }
