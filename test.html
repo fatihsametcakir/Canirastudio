@@ -3005,26 +3005,7 @@ try{
 </div>
 
 
-<!-- BİRLEŞTİR MODAL -->
-<div class="overlay" id="m-birlestir"><div class="sheet">
-  <div class="sheet-handle"></div>
-  <button class="sheet-close" onclick="closeModal('m-birlestir')">✕</button>
-  <div class="sheet-title" data-i18n="sinif_birlestir">⇄ Sınıf Birleştir</div>
-  <div style="font-size:13px;color:var(--text3);margin-bottom:14px;" id="birlestir-aciklama"></div>
-  <div class="field">
-    <label data-i18n="hedef_sinif">Hedef Sınıf (öğrenciler buraya taşınır)</label>
-    <select id="birlestir-hedef" style="width:100%;"></select>
-  </div>
-  <div style="background:var(--surface2);border-radius:var(--radius-sm);padding:12px;margin-bottom:16px;font-size:12px;color:var(--text3);line-height:1.6;" data-i18n="birlestir_uyari">
-    ⚠️ Kaynak sınıftaki tüm aktif öğrenciler hedef sınıfa eklenir.<br>
-    Zaten hedef sınıfta olanlar atlanır.<br>
-    Kaynak sınıf otomatik kapatılır.
-  </div>
-  <div class="form-actions">
-    <button class="btn btn-ghost" onclick="closeModal('m-birlestir')" data-i18n="btn_iptal">İptal</button>
-    <button class="btn btn-accent" id="btn-birlestir" onclick="sinifBirlestir()" data-i18n="birlestir">Birleştir</button>
-  </div>
-</div></div>
+
 
 <!-- ÖĞRENCİ PORTALI -->
 <div id="portal-screen">
@@ -9681,32 +9662,6 @@ function odOgrenciChange(){const siId=document.getElementById('od-sinif').value,
 function toggleClear(btnId,val){const b=document.getElementById(btnId);if(b)b.classList.toggle('visible',val.length>0);}
 function clearSearch(inputId,cb){const el=document.getElementById(inputId);if(el){el.value='';const clr=document.getElementById(inputId+'-clear');if(clr)clr.classList.remove('visible');}if(cb)cb();}
 let BIRLESTIR_KAYNAK=null;
-function openBirlestirModal(siId){
-  BIRLESTIR_KAYNAK=siId;
-  const si=S.siniflar.find(s=>s.id===siId);
-  if(!si)return;
-  document.getElementById('birlestir-aciklama').textContent='"'+si.ad+'" sınıfındaki öğrenciler seçilen sınıfa taşınacak.';
-  const sel=document.getElementById('birlestir-hedef');
-  sel.innerHTML=S.siniflar
-    .filter(s=>s.id!==siId&&s.durum!=='pasif')
-    .sort((a,b)=>a.ad.localeCompare(b.ad,'tr'))
-    .map(s=>'<option value="'+s.id+'">'+s.ad+'</option>')
-    .join('');
-  openModal('m-birlestir');
-}
-async function sinifBirlestir(){
-  const hedefId=document.getElementById('birlestir-hedef').value;
-  if(!hedefId||!BIRLESTIR_KAYNAK)return;
-  const kaynak=S.siniflar.find(s=>s.id===BIRLESTIR_KAYNAK);
-  const hedef=S.siniflar.find(s=>s.id===hedefId);
-  if(!kaynak||!hedef)return;
-  const kid=BIRLESTIR_KAYNAK;
-  const n=(kaynak.kayitlar||[]).filter(k=>{const og=S.ogrenciler.find(o=>o.id===k.ogrenciId);return og&&(og.durum||'aktif')==='aktif';}).length;
-  confirm_('Birleştir',onayMesaji(kaynak.ad+' → '+hedef.ad+'. Emin misiniz?','sinif_birlestir'),async()=>{
-    const ok=await onayIste('sinif_birlestir',kid+'>'+hedefId,kaynak.ad+' → '+hedef.ad,[n+' aktif öğrenci taşınacak, ödemeler bölünecek, '+kaynak.ad+' kapatılacak'],[],{kaynakId:kid,hedefId});
-    if(ok)closeModal('m-birlestir');
-  });
-}
 ONAY_ISLEM.sinif_birlestir=async(a,ek)=>{
   const BIRLESTIR_KAYNAK=a.kaynakId,hedefId=a.hedefId;
   const kaynak=S.siniflar.find(s=>s.id===BIRLESTIR_KAYNAK);
@@ -12140,7 +12095,6 @@ function renderSinifDetay(siId){
 </div>
 <div id="sd-diger" style="display:${si.durum==='pasif'?'block':'none'};margin-bottom:10px;"><div style="display:flex;flex-direction:column;gap:var(--bosluk,4px);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:6px;background:var(--surface2);">
   <button class="btn ${si.durum==='pasif'?'btn-green':'btn-amber'} btn-sm" onclick="sinifDurumToggle('${si.id}')">${si.durum==='pasif'?'✓ '+t('sinifi_ac'):'🔒 '+t('sinifi_kapat')}</button>
-  <button class="btn btn-ghost btn-sm" onclick="openBirlestirModal('${si.id}')">⇄ ${t('birlestir')}</button>
   <button class="btn btn-ghost btn-sm" onclick="dersIptalAc('${si.id}')">🚫 Ders İptal</button>
   <button class="btn btn-ghost btn-sm" onclick="openSinifGecmisi('${si.id}')">📜 ${t('gecmis')}</button>
 </div></div>
@@ -12986,7 +12940,7 @@ const YAZMA_HARITA={ogrenciler:'ogrenci',ogrenci_hesaplar:'ogrenci',egitmen_hesa
   ozelPaketler:'ozel',ozelSeanslar:'ozel',ozelOgrenciler:'ozel',videoSiniflar:'video',
   egitmenler:'ayar',ayarlar:'ayar',gider_ayarlari:'ayar',ogrenci_notlar:'serbest',kayit_linkleri:'ogrenci',kayit_basvurulari:'ogrenci',onay_talepleri:'serbest',hata_log:'serbest'};
 // Modal → gereken yazma kategorisi (yetkisiz kullanıcı formu hiç açamaz)
-const YAZMA_MODAL={'m-ogrenci':'ogrenci','m-og-ekle-sec':'ogrenci','m-sinif-ogrenci':'ogrenci','m-sinif':'sinif','m-birlestir':'sinif','m-ders-iptal':'sinif',
+const YAZMA_MODAL={'m-ogrenci':'ogrenci','m-og-ekle-sec':'ogrenci','m-sinif-ogrenci':'ogrenci','m-sinif':'sinif','m-ders-iptal':'sinif',
   'm-odeme':'odeme','m-pasif-iade':'odeme','m-ozel-ekle':'ozel','m-ozel-paket':'ozel','m-ozel-odeme':'ozel','m-ozel-saat':'ozel','m-ders-planla':'ozel',
   'm-video-sinif':'video','m-wa-sablon':'ayar','m-grup-kira':'ayar','m-ek-gider':'ayar','m-pratik-kira':'ayar','m-ozel-kira':'ayar','m-pratik-iptal':'ayar','m-tatil':'sinif','m-yoklama-ogrenci':'yoklama','m-veri-sil':'sahip','m-onarim':'sahip'};
 let YETKI_YAZMA=null;let YETKI_HAZIR=false;

@@ -121,6 +121,7 @@ Bu bölüm, Claude sohbeti ile Claude Code arasındaki ortak not defteridir. Bir
 - Örnek (sahte) bildirimler (`tools/test-yamalari/07-ornek-bildirimler.py`): yalnızca test.html'de kalır, rafa kaldırıldı; Fatih'e bu konuyu bir daha hatırlatma/sorma, canlıya ASLA alınmaz
 
 ### Canlıya alındı (son)
+- Sınıf birleştirme kaldırıldı (sınıf kartındaki "Birleştir" düğmesi ve penceresi): öğrenciler taşınıp sınıf pasife alınır. Eski bekleyen onay/geçmiş kayıtları için `ONAY_ISLEM.sinif_birlestir` ve geçmiş etiketi kaldı
 - Ödemeler: sınıf başlığındaki "N Bekliyor" rozeti ile listedeki öğrenci durumu aynı kurala bağlandı (ders hakkı ≤0 ve bu aya tarihli ödeme yok = Bekliyor); eskiden liste "paketin kapsadığı aylar bu ayı içeriyor" diye Ödendi gösteriyordu. Yalnızca gösterim, hesap değişmedi
 - Düğme pırpırı: veri yenilemesi (her koleksiyon 30 sn'de bir) ekranı veri değişmese de baştan çiziyordu; ardından yazı sığdırma betikleri düğmeleri yeniden ayarlıyor, yanıp sönme gibi görünüyordu (Ana Sayfa "Özel Ders · Eksik Ödemeler" dahil). `.page` içindeki, form alanı içermeyen kapsayıcılarda yeni içerik öncekiyle aynıysa ve kapsayıcının çocukları değişmediyse `innerHTML` çizimi atlanır (genel `innerHTML` sarmalayıcısı, `index.html` sonunda); içerik farklıysa normal çizilir. Sonsuz animasyonlar zaten kapalı (no-blink CSS). Telefonda doğrulanacak
 - Ödemeler: sınıf kartı açılınca "Ödeme bekliyor" öğrencileri listenin en üstünde, kalan sıra aynı (yalnızca gösterim sırası, hesap değişmedi)
