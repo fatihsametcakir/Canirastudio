@@ -2416,6 +2416,53 @@ input[type=checkbox],input[type=radio]{width:24px;height:24px;accent-color:var(-
 :root:root .acc-arrow.open{color:var(--oc)!important}
 :root:root :is(#pg-egitmenler,#pg-egitmen-panel,#pg-kayit-taslak) .kart-acc-baslik::after{--oc:color-mix(in srgb,var(--text) 50%,transparent);display:inline-flex!important;align-items:center;justify-content:center;flex:none;box-sizing:border-box;width:var(--ok-boy)!important;height:var(--ok-boy)!important;border-radius:50%!important;border:1.5px solid var(--oc)!important;background:color-mix(in srgb,var(--oc) 14%,transparent)!important;color:var(--text2)!important;box-shadow:none!important;font-size:20px!important;font-weight:700;line-height:1;padding:0 0 2px!important}
 :root:root :is(.gelir-row,.reten-kart) .chev-btn:not(.chev-kucuk){width:var(--ok-boy)!important;height:var(--ok-boy)!important;border:1.5px solid var(--oc)!important;background:color-mix(in srgb,var(--oc) 14%,transparent)!important;color:var(--oc)!important}
+
+/* ===== TEST: cam tarzı üst + alt çubuk ===== */
+:root{--cam-bg:color-mix(in srgb,var(--surface) 46%,transparent);--cam-kenar:rgba(255,255,255,.14);--cam-ic:rgba(255,255,255,.10);--cam-dugme:rgba(255,255,255,.08);--cam-golge:0 18px 40px -14px rgba(0,0,0,.8),0 2px 8px -2px rgba(0,0,0,.45)}
+:root[data-acik="1"]{--cam-bg:color-mix(in srgb,var(--surface) 58%,transparent);--cam-kenar:rgba(60,45,20,.16);--cam-ic:rgba(255,255,255,.55);--cam-dugme:rgba(60,45,20,.07);--cam-golge:0 16px 34px -14px rgba(60,45,20,.38),0 2px 8px -2px rgba(60,45,20,.18)}
+
+/* ---- ÜST ÇUBUK ---- */
+:root:root .topbar{border:1px solid var(--cam-kenar)!important;border-radius:30px!important;background:var(--cam-bg)!important;backdrop-filter:blur(26px) saturate(180%)!important;-webkit-backdrop-filter:blur(26px) saturate(180%)!important;box-shadow:var(--cam-golge),inset 0 1px 0 var(--cam-ic)!important;min-height:58px;padding:0 10px 0 9px!important}
+:root:root html.ios-notch .topbar{border-radius:30px!important}
+/* hamburger, zil, geri: aynı cam daire */
+:root:root .hamburger,:root:root .notif-btn,:root:root .back-btn{width:40px!important;min-width:40px!important;height:40px!important;border-radius:50%!important;padding:0!important;border:1px solid var(--cam-kenar)!important;background:var(--cam-dugme)!important;box-shadow:inset 0 1px 0 var(--cam-ic)!important;transition:transform .15s}
+:root:root .back-btn{color:#e8c36a!important}
+:root[data-acik="1"]:root .back-btn{color:#7a5410!important}
+/* dil: cam hap */
+:root:root #langBtn{height:32px;padding:0 11px!important;border-radius:16px!important;border:1px solid var(--cam-kenar)!important;background:var(--cam-dugme)!important;box-shadow:inset 0 1px 0 var(--cam-ic)!important;color:var(--text)!important;letter-spacing:.06em}
+:root:root #topbar-sag{gap:9px!important}
+/* kullanıcı adı satırı marka altında okunur kalır */
+:root:root .topbar-sub{color:var(--text2);font-size:10.5px;letter-spacing:.06em;opacity:.9}
+
+/* ---- ALT MENÜ ---- */
+:root:root .bottom-nav{border:1px solid var(--cam-kenar)!important;border-radius:32px!important;background:var(--cam-bg)!important;backdrop-filter:blur(26px) saturate(180%)!important;-webkit-backdrop-filter:blur(26px) saturate(180%)!important;box-shadow:var(--cam-golge),inset 0 1px 0 var(--cam-ic)!important;padding:5px 3px!important;min-height:62px;gap:0}
+:root:root .bottom-nav::before{display:none!important}
+:root:root .bottom-nav .nav-item{padding:6px 0 5px;gap:2px;flex:1 1 auto;padding-left:2px;padding-right:2px;border-radius:24px;color:var(--text3);min-width:0;transition:background .25s,box-shadow .25s,color .25s}
+:root:root .bottom-nav .nav-item .nav-icon-wrap,:root:root .bottom-nav .nav-item:not(.active) .nav-icon-wrap,:root:root .bottom-nav .nav-item.active .nav-icon-wrap{width:28px;height:26px;margin-top:0;border:0;border-radius:0;background:transparent;box-shadow:none;animation:none;color:var(--text2)}
+:root:root .bottom-nav .nav-item .nav-icon-wrap svg{width:22px;height:22px}
+:root:root .bottom-nav .nav-item:not(.active) .nav-label{display:block;font-size:9.5px;letter-spacing:-.01em;font-weight:600;color:var(--text3);opacity:1;margin-top:0;white-space:nowrap;overflow:visible;text-overflow:clip;max-width:none}
+:root:root .bottom-nav .nav-item.active{background:color-mix(in srgb,var(--item-color,var(--accent)) 26%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--item-color,var(--accent)) 45%,transparent),inset 0 1px 0 var(--cam-ic)}
+:root:root .bottom-nav .nav-item.active .nav-icon-wrap{color:var(--item-color,var(--accent))}
+:root:root .bottom-nav .nav-item.active .nav-label{font-size:9.5px;letter-spacing:-.01em;white-space:nowrap;overflow:visible;text-overflow:clip;max-width:none;font-weight:800;color:var(--item-color,var(--accent));margin-top:0}
+:root[data-acik="1"]:root .bottom-nav .nav-item.active .nav-label,:root[data-acik="1"]:root .bottom-nav .nav-item.active .nav-icon-wrap{color:color-mix(in srgb,var(--item-color,var(--accent)) 78%,#000)}
+:root:root .bottom-nav .eg-rozet-nav,:root:root .bottom-nav .nav-item.active.eg-uyari .eg-rozet-nav{top:-3px;right:-5px}
+
+/* ===== TEST: yanıp sönme yok ===== */
+:root:root :is(.sync-dot:not(.syncing),.gd-red,.hafta-gun-nokta,.nav-item.active .nav-icon-wrap,.gg-card.eg-uyari,.egitmen-pay-kart.eg-kart-uyari,.eg-bekleyen-ad,.eg-bekleyen-tutar,.gider-satir.eg-satir-yan>span:first-child,.gider-satir.eg-satir-yan>span:last-child>span,button.eg-geri-yan,.eg-donem-unlem2,.eg-rozet-nav,.eg-rozet,.og-bilgi-pil,.notif-btn,.notif-btn.notif-yanip,.eksik-alan,.yen-bolum .badge-red,.badge-red,.badge-amber){animation:none!important}
+
+/* ===== TEST: form butonları formun sonunda (sabit değil) ===== */
+:root:root :is(#m-odeme,#m-ogrenci,#m-sinif,#m-ozel-ekle,#m-ozel-paket,#m-ozel-odeme,#m-ders-planla)>.sheet .form-actions{position:static!important;margin:18px 0 0!important;padding:0!important;background:none!important;border:0!important}
+
+/* ===== TEST: eksik eğitmen ödemesi ay yolu ===== */
+:root:root .gider-ay-nav .btn.eg-yol{position:relative;overflow:visible!important;border-color:#c0392b!important;color:#e5766a!important}
+:root:root .gider-ay-nav .btn.eg-yol::after{content:"!";position:absolute;top:-7px;right:-7px;left:auto;bottom:auto;width:16px;min-width:16px;height:16px;padding:0;margin:0;border:0;border-radius:50%;background:#c0392b;color:#fff;font-size:11px;font-weight:900;line-height:16px;text-align:center;box-sizing:border-box;transform:none;opacity:1}
+:root[data-acik="1"]:root .gider-ay-nav .btn.eg-yol{border-color:#a8281c!important;color:#a8281c!important}
+
+/* ===== TEST: ödeme bekleyen sınıflar üstte ===== */
+.eg-bek-grup{margin:0 0 14px}
+.eg-bek-baslik{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text2);margin:2px 0 8px}
+.eg-bek-baslik .eg-bek-unlem{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:#c0392b;color:#fff;font-size:11px;font-weight:900;letter-spacing:0;line-height:1}
+.eg-bek-grup>.egitmen-pay-kart{margin-bottom:var(--bosluk)!important}.eg-bek-grup>.egitmen-pay-kart:last-child{margin-bottom:0!important}
 </style>
 <script>
 /* iPhone çentik/Dynamic Island algılama: güvenli alan varsa html'ye ios-notch sınıfı eklenir */
@@ -16121,8 +16168,18 @@ async function egOdemeIsaretle(siId,idx,egId,yapildi){
   }
 }
 // Dönem satırındaki (eğitmen payı) yanıp sönme + tik: yalnızca ödemesi bekleyen dönem için
+function egBekleyenAyKey(b){const d=new Date(b.bitis);d.setHours(0,0,0,0);d.setDate(d.getDate()+1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');}
+function egYolDugme(yon,adimAy){
+  const anahtarlar=[...new Set(EG_BEKLEYEN.filter(b=>b.kisiler.some(k=>!k.odendi)).map(egBekleyenAyKey))].sort();
+  const hedef=yon==='geri'?anahtarlar.filter(k=>k<GIDER_AY).pop():anahtarlar.find(k=>k>GIDER_AY);
+  const sembol=yon==='geri'?'‹':'›';
+  if(!hedef)return `<button class="btn btn-ghost btn-sm" onclick="giderAyDegis('${adimAy}')">${sembol}</button>`;
+  const [y,m]=hedef.split('-').map(Number);
+  const ad=new Date(y,m-1,1).toLocaleDateString(LC(),{month:'long',year:'numeric'});
+  return `<button class="btn btn-ghost btn-sm eg-yol" title="${ad}: ödenmemiş eğitmen tutarı var" aria-label="${ad}: ödenmemiş eğitmen tutarı var" onclick="giderAyDegis('${hedef}')">${sembol}</button>`;
+}
 function egOdenmemisToplam(siId){
-  return EG_BEKLEYEN.filter(b=>b.siId===siId).reduce((t,b)=>t+b.kisiler.filter(k=>!k.odendi).reduce((x,k)=>x+k.tutar,0),0);
+  return EG_BEKLEYEN.filter(b=>b.siId===siId&&egBekleyenAyKey(b)===GIDER_AY).reduce((t,b)=>t+b.kisiler.filter(k=>!k.odendi).reduce((x,k)=>x+k.tutar,0),0);
 }
 function egOdenmemisEtiket(siId){
   const n=egOdenmemisToplam(siId);if(!(n>0))return '';
@@ -16241,9 +16298,9 @@ async function renderGiderRapor(){
 
   let html=`
     <div class="gider-ay-nav">
-      <button class="btn btn-ghost btn-sm" onclick="giderAyDegis('${oncekiAy}')">‹</button>
+      ${egYolDugme('geri',oncekiAy)}
       <div class="gider-ay-ad">${ayLabel_}</div>
-      <button class="btn btn-ghost btn-sm" onclick="giderAyDegis('${sonrakiAy}')">›</button>
+      ${egYolDugme('ileri',sonrakiAy)}
     </div>
 
     <div class="gider-ozet-kart" style="background:linear-gradient(135deg,var(--greenbg),transparent);border:1px solid #34d39930;margin-bottom:10px;">
@@ -16305,7 +16362,7 @@ async function renderGiderRapor(){
   const _sinifBas=html.length;
   // Bu dönemde geliri olmayan ama ödemesi bekleyen sınıflar için ayrı uyarı kartı
   {const gorunen=new Set(sinifDetaylar.map(d=>d.si.id));
-   [...new Set(EG_BEKLEYEN.map(b=>b.siId))].filter(id=>!gorunen.has(id)).forEach(id=>{
+   [...new Set(EG_BEKLEYEN.filter(b=>egBekleyenAyKey(b)===GIDER_AY).map(b=>b.siId))].filter(id=>!gorunen.has(id)).forEach(id=>{
      const si=S.siniflar.find(x=>x.id===id);if(!si)return;
      html+=`<div class="egitmen-pay-kart eg-kart-uyari" style="margin-bottom:8px;"><div style="font-size:14px;font-weight:600;">${si.ad}</div>${egOdenmemisEtiket(id)}</div>`;
    });}
@@ -16324,7 +16381,7 @@ async function renderGiderRapor(){
       };
 
       const kartAcik=GIDER_RAPOR_ACIK.has(d.si.id);
-      const egBek=EG_BEKLEYEN.some(b=>b.siId===d.si.id);
+      const egBek=EG_BEKLEYEN.some(b=>b.siId===d.si.id&&egBekleyenAyKey(b)===GIDER_AY);
       html+=`<div class="egitmen-pay-kart${egBek?' eg-kart-uyari':''}" style="border-left:3px solid ${renk};margin-bottom:8px;--grup-renk:${renk};">
         <div class="gr-kart-baslik" onclick="toggleGiderKart('${d.si.id}')" style="display:flex;justify-content:space-between;align-items:center;">
           <div style="display:flex;align-items:center;gap:8px;min-width:0;">
@@ -16409,7 +16466,7 @@ async function renderGiderRapor(){
   el.innerHTML=html;
   giderRaporSigdir();
   {const el2=document.getElementById('sinif-detaylari-content');if(el2)el2.innerHTML=sinifHtml||`<div style="font-size:13px;color:var(--text2);text-align:center;padding:16px 0;">${t('bu_ay_kayit_yok')}</div>`;}
-  {const el3=document.getElementById('sinif-detaylari-content');if(el3)el3.insertAdjacentHTML('afterbegin',`<div class="gider-ay-nav"><button class="btn btn-ghost btn-sm" onclick="giderAyDegis('${oncekiAy}')">‹</button><div class="gider-ay-ad">${ayLabel_}</div><button class="btn btn-ghost btn-sm" onclick="giderAyDegis('${sonrakiAy}')">›</button></div>`);}
+  {const el3=document.getElementById('sinif-detaylari-content');if(el3)el3.insertAdjacentHTML('afterbegin',`<div class="gider-ay-nav">${egYolDugme('geri',oncekiAy)}<div class="gider-ay-ad">${ayLabel_}</div>${egYolDugme('ileri',sonrakiAy)}</div>`);}
 }
 
 // Gider Raporu ekrana sığacak şekilde ölçeklenir (scroll olmasın). Satır sayısı değişirse (özel ders, asistan vb.) otomatik küçülür.
@@ -19337,6 +19394,40 @@ document.addEventListener('DOMContentLoaded',function(){
   var y=b.cloneNode(true);y.removeAttribute('id');y.setAttribute('onclick','yonetimSayfaAc(ogrMesajSayfaAc)');y.innerHTML='✉️ <span>Öğrenci Mesajları</span>';
   b.parentNode.insertBefore(y,b.nextSibling);
 });
+})();
+</script>
+
+<script>
+/* TEST: Sınıf Detayları — ödemesi eksik sınıflar üstte, ayrı grupta */
+(function(){
+var _r=window.renderGiderRapor;
+if(typeof _r!=='function')return;
+window.renderGiderRapor=async function(){
+  var sonuc=await _r.apply(this,arguments);
+  try{egBekleyenGrupla();}catch(e){}
+  return sonuc;
+};
+function egBekleyenGrupla(){
+  var kap=document.getElementById('sinif-detaylari-content');if(!kap)return;
+  var eski=kap.querySelector('.eg-bek-grup');if(eski){while(eski.firstChild)kap.insertBefore(eski.firstChild,eski);eski.remove();}
+  var kartlar=[].slice.call(kap.children).filter(function(k){return k.classList&&k.classList.contains('egitmen-pay-kart')&&k.classList.contains('eg-kart-uyari');});
+  if(!kartlar.length)return;
+  function siId(k){
+    var b=k.querySelector('[onclick^="toggleGiderKart("]');
+    if(b){var m=/toggleGiderKart\('([^']+)'\)/.exec(b.getAttribute('onclick'));if(m)return m[1];}
+    var ad=((k.firstElementChild&&k.firstElementChild.textContent)||'').trim();
+    var si=(S.siniflar||[]).filter(function(x){return x.ad===ad;})[0];return si?si.id:null;
+  }
+  function enEski(id){
+    var t=Infinity;(EG_BEKLEYEN||[]).forEach(function(b){if(b.siId===id&&egBekleyenAyKey(b)===GIDER_AY){var x=new Date(b.bitis).getTime();if(x<t)t=x;}});return t;
+  }
+  kartlar.sort(function(a,b){return enEski(siId(a))-enEski(siId(b));});
+  var g=document.createElement('div');g.className='eg-bek-grup';
+  g.innerHTML='<div class="eg-bek-baslik"><span class="eg-bek-unlem">!</span>Ödeme bekliyor ('+kartlar.length+')</div>';
+  var nav=kap.querySelector('.gider-ay-nav');
+  if(nav&&nav.nextSibling)kap.insertBefore(g,nav.nextSibling);else kap.insertBefore(g,kap.firstChild);
+  kartlar.forEach(function(k){g.appendChild(k);});
+}
 })();
 </script>
 </body>

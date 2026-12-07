@@ -19446,6 +19446,40 @@ document.addEventListener('DOMContentLoaded',function(){
 </script>
 
 <script>
+/* TEST: Sınıf Detayları — ödemesi eksik sınıflar üstte, ayrı grupta */
+(function(){
+var _r=window.renderGiderRapor;
+if(typeof _r!=='function')return;
+window.renderGiderRapor=async function(){
+  var sonuc=await _r.apply(this,arguments);
+  try{egBekleyenGrupla();}catch(e){}
+  return sonuc;
+};
+function egBekleyenGrupla(){
+  var kap=document.getElementById('sinif-detaylari-content');if(!kap)return;
+  var eski=kap.querySelector('.eg-bek-grup');if(eski){while(eski.firstChild)kap.insertBefore(eski.firstChild,eski);eski.remove();}
+  var kartlar=[].slice.call(kap.children).filter(function(k){return k.classList&&k.classList.contains('egitmen-pay-kart')&&k.classList.contains('eg-kart-uyari');});
+  if(!kartlar.length)return;
+  function siId(k){
+    var b=k.querySelector('[onclick^="toggleGiderKart("]');
+    if(b){var m=/toggleGiderKart\('([^']+)'\)/.exec(b.getAttribute('onclick'));if(m)return m[1];}
+    var ad=((k.firstElementChild&&k.firstElementChild.textContent)||'').trim();
+    var si=(S.siniflar||[]).filter(function(x){return x.ad===ad;})[0];return si?si.id:null;
+  }
+  function enEski(id){
+    var t=Infinity;(EG_BEKLEYEN||[]).forEach(function(b){if(b.siId===id&&egBekleyenAyKey(b)===GIDER_AY){var x=new Date(b.bitis).getTime();if(x<t)t=x;}});return t;
+  }
+  kartlar.sort(function(a,b){return enEski(siId(a))-enEski(siId(b));});
+  var g=document.createElement('div');g.className='eg-bek-grup';
+  g.innerHTML='<div class="eg-bek-baslik"><span class="eg-bek-unlem">!</span>Ödeme bekliyor ('+kartlar.length+')</div>';
+  var nav=kap.querySelector('.gider-ay-nav');
+  if(nav&&nav.nextSibling)kap.insertBefore(g,nav.nextSibling);else kap.insertBefore(g,kap.firstChild);
+  kartlar.forEach(function(k){g.appendChild(k);});
+}
+})();
+</script>
+
+<script>
 /* TEST: örnek (sahte) bildirimler — yalnızca ekranda görünür, veritabanına yazılmaz. Bu dosya silinince kalkar. */
 (function(){
 var H=3600e3;
@@ -19479,40 +19513,6 @@ var _bl=window.bildirimOlay;
 if(_bl)window.bildirimOlay=function(id){return _bl.apply(this,arguments)||olaylar().filter(function(x){return x.id===id;})[0];};
 var _ba=window.bildirimlerAc;
 if(_ba)window.bildirimlerAc=function(){try{_NOTIF_N=Math.max(_NOTIF_N,1);_NOTIF_B=Math.max(_NOTIF_B,1);_NOTIF_O=Math.max(_NOTIF_O,2);}catch(e){}return _ba.apply(this,arguments);};
-})();
-</script>
-
-<script>
-/* TEST: Sınıf Detayları — ödemesi eksik sınıflar üstte, ayrı grupta */
-(function(){
-var _r=window.renderGiderRapor;
-if(typeof _r!=='function')return;
-window.renderGiderRapor=async function(){
-  var sonuc=await _r.apply(this,arguments);
-  try{egBekleyenGrupla();}catch(e){}
-  return sonuc;
-};
-function egBekleyenGrupla(){
-  var kap=document.getElementById('sinif-detaylari-content');if(!kap)return;
-  var eski=kap.querySelector('.eg-bek-grup');if(eski){while(eski.firstChild)kap.insertBefore(eski.firstChild,eski);eski.remove();}
-  var kartlar=[].slice.call(kap.children).filter(function(k){return k.classList&&k.classList.contains('egitmen-pay-kart')&&k.classList.contains('eg-kart-uyari');});
-  if(!kartlar.length)return;
-  function siId(k){
-    var b=k.querySelector('[onclick^="toggleGiderKart("]');
-    if(b){var m=/toggleGiderKart\('([^']+)'\)/.exec(b.getAttribute('onclick'));if(m)return m[1];}
-    var ad=((k.firstElementChild&&k.firstElementChild.textContent)||'').trim();
-    var si=(S.siniflar||[]).filter(function(x){return x.ad===ad;})[0];return si?si.id:null;
-  }
-  function enEski(id){
-    var t=Infinity;(EG_BEKLEYEN||[]).forEach(function(b){if(b.siId===id&&egBekleyenAyKey(b)===GIDER_AY){var x=new Date(b.bitis).getTime();if(x<t)t=x;}});return t;
-  }
-  kartlar.sort(function(a,b){return enEski(siId(a))-enEski(siId(b));});
-  var g=document.createElement('div');g.className='eg-bek-grup';
-  g.innerHTML='<div class="eg-bek-baslik"><span class="eg-bek-unlem">!</span>Ödeme bekliyor ('+kartlar.length+')</div>';
-  var nav=kap.querySelector('.gider-ay-nav');
-  if(nav&&nav.nextSibling)kap.insertBefore(g,nav.nextSibling);else kap.insertBefore(g,kap.firstChild);
-  kartlar.forEach(function(k){g.appendChild(k);});
-}
 })();
 </script>
 </body>
