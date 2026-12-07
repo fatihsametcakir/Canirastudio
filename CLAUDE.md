@@ -120,6 +120,7 @@ Bu bölüm, Claude sohbeti ile Claude Code arasındaki ortak not defteridir. Bir
 - Örnek (sahte) bildirimler (`tools/test-yamalari/07-ornek-bildirimler.py`): yalnızca test.html'de kalır, rafa kaldırıldı; Fatih'e bu konuyu bir daha hatırlatma/sorma, canlıya ASLA alınmaz
 
 ### Canlıya alındı (son)
+- Öğrenciler sekmesi sınıf filtresi: "Açık sınıflar" / "Kapalı sınıflar" gruplarına ayrıldı (ad, açık sınıflardan birinde geçiyorsa açık sayılır; yalnızca bir grup varsa başlık çıkmaz). Yalnızca gösterim
 - Pop-up başlık standardı: detay pencerelerinde (`#m-son-odemeler`, `#m-kayit-islem`, `#m-og-detay`, `#m-bld-detay`, `#m-eg-bekleyen`) başlığın altında 10px iç boşluk + ayırıcı çizgi + 10px aralık; yeni detay penceresi açılırsa o satıra (index.html'de `.sheet-title` kuralı) eklenir. Başlık ile içerik iç içe girmez
 - Tarih gezgini standardı: Gider Raporu, Sınıf Detayları ve Gelir Trendi'ndeki ay gezgini Özel Dersler hafta gezgininin görünümünde (altın tonlu iki ok + ortada altın çerçeveli tarih kutusu, 44px); kapalı ok soluk, eksik eğitmen ödemesi yönündeki ok kırmızı çerçeveli
 - Gelir/Gider → Sınıf Detayları kartı: ünlem + "Ödenmemiş eğitmen ücreti var / En eski ödeme N gün gecikmiş" metni tek dokunma alanı (`.eg-uyari-alan`); basınca `m-eg-bekleyen` penceresi açılır (`egBekleyenPopupAc`): ödenmemiş eğitmen ücretleri sınıf gruplu, her dönem için tarih aralığı, gecikme günü, eğitmen ve tutar; ödenmiş olanlar listelenmez. Yalnızca gösterim, hesap değişmedi

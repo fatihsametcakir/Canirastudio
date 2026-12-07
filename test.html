@@ -11788,7 +11788,11 @@ function ogFiltreKutulari(){
   es.value=OG_EGITMEN;
   const adlar=[...new Set(S.siniflar.filter(x=>OG_EGITMEN==='hepsi'||x.egitmenId===OG_EGITMEN||x.egitmen2Id===OG_EGITMEN).map(x=>x.ad))].sort((a,b)=>a.localeCompare(b,'tr'));
   if(OG_SINIF!=='hepsi'&&!adlar.includes(OG_SINIF))OG_SINIF='hepsi';
-  ss.innerHTML='<option value="hepsi">'+(LANG==='en'?(innerWidth<350?'Classes':'All classes'):LANG==='ru'?(innerWidth<350?'Классы':'Все классы'):(innerWidth<350?'Sınıflar':'Tüm sınıflar'))+'</option>'+adlar.map(a=>`<option value="${a.replace(/"/g,'&quot;')}">${a}</option>`).join('');
+  ss.innerHTML='<option value="hepsi">'+(LANG==='en'?(innerWidth<350?'Classes':'All classes'):LANG==='ru'?(innerWidth<350?'Классы':'Все классы'):(innerWidth<350?'Sınıflar':'Tüm sınıflar'))+'</option>'+(()=>{const acikAd=new Set(S.siniflar.filter(x=>(x.durum||'aktif')!=='pasif').map(x=>x.ad));
+    const opt=a=>`<option value="${a.replace(/"/g,'&quot;')}">${a}</option>`;
+    const ac=adlar.filter(a=>acikAd.has(a)),kp=adlar.filter(a=>!acikAd.has(a));
+    if(!kp.length||!ac.length)return adlar.map(opt).join('');
+    return '<optgroup label="'+(LANG==='en'?'Active classes':LANG==='ru'?'Активные группы':'Açık sınıflar')+'">'+ac.map(opt).join('')+'</optgroup><optgroup label="'+(LANG==='en'?'Closed classes':LANG==='ru'?'Закрытые группы':'Kapalı sınıflar')+'">'+kp.map(opt).join('')+'</optgroup>';})();
   ss.value=OG_SINIF;
   ss.style.setProperty('background-color',OG_GRUPLU?'var(--greenbg)':'var(--surface2)','important');ss.style.setProperty('color',OG_GRUPLU?'var(--green)':'var(--text)','important');
 }
