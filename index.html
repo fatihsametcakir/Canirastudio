@@ -2469,6 +2469,21 @@ input[type=checkbox],input[type=radio]{width:24px;height:24px;accent-color:var(-
 .sd-egfiltre select{width:100%;background:var(--surface2);color:var(--text);border:1.5px solid #d9ac52a6;border-radius:var(--radius-sm);padding:10px 10px;font-size:13px;font-family:inherit}
 .sd-gizli-not{margin:4px 0 10px;padding:9px 12px;border-radius:var(--radius-sm);border:1px solid var(--border2);background:var(--surface2);color:var(--text2);font-size:12.5px;line-height:1.4;display:flex;align-items:center;gap:8px;cursor:pointer}
 .sd-gizli-not .sd-unlem{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;width:16px;height:16px;border-radius:50%;background:#c0392b;color:#fff;font-size:11px;font-weight:900}
+
+/* ===== TEST: alt menü eşit kapsül ===== */
+:root:root .bottom-nav{padding:6px 4px!important;min-height:66px}
+:root:root .bottom-nav .nav-item{flex:1 1 0!important;min-width:0;padding:4px 0 4px!important;gap:3px;background:none!important;box-shadow:none!important;border-radius:0}
+:root:root .bottom-nav .nav-item.active{background:none!important;box-shadow:none!important}
+:root:root .bottom-nav .nav-item .nav-icon-wrap,:root:root .bottom-nav .nav-item:not(.active) .nav-icon-wrap,:root:root .bottom-nav .nav-item.active .nav-icon-wrap{width:52px;height:32px;margin:0;border:0;border-radius:16px;background:transparent;box-shadow:none;animation:none;color:var(--text2)}
+:root:root .bottom-nav .nav-item.active .nav-icon-wrap{background:color-mix(in srgb,var(--item-color,var(--accent)) 26%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--item-color,var(--accent)) 45%,transparent);color:var(--item-color,var(--accent))}
+:root[data-acik="1"]:root .bottom-nav .nav-item.active .nav-icon-wrap{color:color-mix(in srgb,var(--item-color,var(--accent)) 78%,#000)}
+:root:root .bottom-nav .nav-item .nav-label{font-size:9.5px;line-height:1.15;letter-spacing:-.02em;white-space:nowrap;overflow:visible;text-overflow:clip;max-width:none;margin:0;text-align:center}
+:root:root .bottom-nav .nav-item.active .nav-label{font-weight:800;color:var(--item-color,var(--accent))}
+:root[data-acik="1"]:root .bottom-nav .nav-item.active .nav-label{color:color-mix(in srgb,var(--item-color,var(--accent)) 78%,#000)}
+@media(max-width:380px){:root:root .bottom-nav .nav-item .nav-icon-wrap{width:46px}:root:root .bottom-nav .nav-item .nav-label{font-size:9px;letter-spacing:-.03em}}
+:root:root .bottom-nav .eg-rozet-nav,:root:root .bottom-nav .nav-item.active.eg-uyari .eg-rozet-nav{top:-2px;right:4px}
+:root:root .fab{bottom:calc(max(12px,calc(env(safe-area-inset-bottom) - 6px)) + 66px + 16px)}
+:root:root .app:not(:has(#mainFab:not([style*="none"]))){padding-bottom:calc(max(12px,calc(env(safe-area-inset-bottom) - 6px)) + 90px + 16px)!important}
 </style>
 <script>
 /* iPhone çentik/Dynamic Island algılama: güvenli alan varsa html'ye ios-notch sınıfı eklenir */

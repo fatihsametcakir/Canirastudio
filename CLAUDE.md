@@ -116,11 +116,11 @@ Zamanında ödeme, geç ödeme, yanan ders, hediye dönem + 1–3 hediye ders, d
 Bu bölüm, Claude sohbeti ile Claude Code arasındaki ortak not defteridir. Bir iş başlayınca, test aşamasına geçince, canlıya alınınca ya da ertelenince bu bölümü güncelle ve aynı commit'e dahil et. Commit mesajlarını Türkçe ve ne yapıldığını anlatacak şekilde yaz.
 
 ### Test'te, canlıya geçmedi (Fatih'in onayı bekleniyor)
-- Alt menü eşit kapsül (`tools/test-yamalari/26-alt-menu-nefes.py`, yalnızca test.html): seçili sekmenin kapsülü yalnızca simgenin arkasında, altı sekmede de aynı boyutta (52x32); etiket kapsülün dışında altta; sekmeler eşit genişlikte (360/390/412px ölçüldü); menü 68px
 - Şubeler arası öğrenci taşıma (yalnızca test.html'de): 2+ şube varsa taşıma listesinde diğer şubelerin aktif sınıfları da çıkar. Taşınan ödemenin `subeId`'si hedef şubeye güncellenir (`digerSubeSinifleri`, `sinifBulTum`, `sinifSubeIdsi`)
 - Örnek (sahte) bildirimler: `tools/test-yamalari/07-ornek-bildirimler.py`, yalnızca test.html'de görünür, veritabanına yazılmaz; canlıya ASLA alınmaz
 
 ### Canlıya alındı (son)
+- Alt menü eşit kapsül: seçili sekmenin kapsülü yalnızca simgenin arkasında, altı sekmede de aynı boyutta (52x32); etiket kapsülün dışında altta; sekmeler eşit genişlikte (360/390/412px ölçüldü); menü 68px, + düğmesi ve sayfa sonu boşluğu buna göre
 - Sınıf Detayları eğitmen seçici: ay okunun altında "Tüm eğitmenler" (2+ eğitmen varsa); ana ya da ikinci eğitmene göre süzer, "Ödeme bekliyor" grubuna da uygulanır; gizlenen sınıflarda eksik ödeme varsa "Başka eğitmenlerde n sınıf ödeme bekliyor ›" notu; ekrandan çıkınca sıfırlanır. Hesap değişmedi
 - Üst çubuk + alt menü cam tarzı (yüzen, yarı saydam, bulanık; cam daire düğmeler; seçili sekme renkli cam kapsül; etiketler tek satır). Hiçbir yerde yanıp sönme yok (yalnızca açılış ekranı, yükleniyor çarkı, senkron noktası, yenile göstergesi hareketli). Form butonları (Öğrenci Ekle, Ödeme Ekle, Yeni Sınıf, özel ders) formun sonunda, ekranda sabit değil
 - Eksik eğitmen ödemesi: "Ödenmemiş eğitmen tutarı" yalnızca ödeme günü (dönem bitişinin ertesi günü) o aya düşen eksikte görünür; eksik ayın yönündeki ay okunda (‹ ya da ›) "!" rozeti basınca o aya götürür; Sınıf Detayları'nda eksikli sınıflar "Ödeme bekliyor (n)" grubunda üstte (`egBekleyenAyKey`, `egYolDugme`, `egBekleyenGrupla`). Hesap değişmedi, yalnızca gösterim
