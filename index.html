@@ -72,14 +72,47 @@
 //      doğal davranışa bırakılır — yani direkt kapanır. Bu bilerek böyle:
 //      uzun uğraşlar sonucunda "çıkmadan önce sor" kısmı güvenilir şekilde
 //      çalıştırılamadı, kullanıcı isteğiyle bu davranış kaldırıldı.
-function geriTusuTamponDoldur(adet){
-  try{for(let i=0;i<(adet||2);i++)history.pushState({app:true},'',location.href);}catch(e){}
+//
+// GEÇMİŞ TAMPONU (Android Chrome "geçmiş müdahalesi" yüzünden): kullanıcı dokunuşu olmadan eklenen geçmiş
+// girdilerini Chrome geri tuşunda ATLAR. Eskiden geri tuşundan sonra (dokunuş yokken) yeni girdi eklendiği için
+// ard arda ikinci geri (ör. açılır liste kapandıktan sonra) uygulamayı kapatıyordu. Artık:
+//   - Girdi YALNIZCA dokunuştan hemen sonra eklenir (her dokunuşta en çok 1, en fazla GERI_DERINLIK kadar).
+//   - Geri tuşu girdi eklemez; bir katman kapatır, tampondaki bir girdiyi tüketir.
+//   - Ana Sayfa'da hiçbir şey açık değilken tampon boşaltılır (geri tuşu doğrudan çıkar).
+const GERI_DERINLIK=5;
+let GERI_PROG_ZAMAN=0;
+function geriDerinlik(){const st=history.state;return (st&&st.app&&typeof st.d==='number')?st.d:0;}
+function geriBosta(){ // Ana Sayfa'da ve hiçbir şey açık değil mi?
+  if(typeof PAGE==='undefined')return true;
+  if(document.getElementById('og-kart-bilgi')||document.getElementById('veri-kontrol'))return false;
+  if(document.querySelector('.overlay.open'))return false;
+  const dr=document.getElementById('drawer');if(dr&&dr.classList.contains('open'))return false;
+  if(typeof VS_LISTE!=='undefined'&&VS_LISTE)return false;
+  if(window.CB_ACIK)return false;
+  return PAGE==='anasayfa';
 }
-geriTusuTamponDoldur(2);
+function geriTamponBosalt(){ // programla geri git (dokunuş gerekmez); bu geçiş geri tuşu sayılmaz
+  const d=geriDerinlik();if(d>0){GERI_PROG_ZAMAN=Date.now();try{history.go(-d);}catch(e){}}
+}
+function geriDokunusSonrasi(){
+  if(geriDokunusSonrasi.kullanildi)return;
+  if(geriBosta()){geriTamponBosalt();return;}
+  const d=geriDerinlik();
+  if(d<GERI_DERINLIK){try{history.pushState({app:true,d:d+1},'',location.href);geriDokunusSonrasi.kullanildi=true;}catch(e){}}
+}
+// Eski adı korunur: geri tuşu işlendikten sonra çağrılır, artık girdi EKLEMEZ (dokunuşsuz ekleme atlanır);
+// Ana Sayfa'ya dönüldüyse tamponu boşaltır ki bir sonraki geri uygulamadan çıksın.
+function geriTusuTamponDoldur(){setTimeout(function(){if(geriBosta())geriTamponBosalt();},0);}
+try{if(!(history.state&&history.state.app))history.replaceState({app:true,d:0},'',location.href);}catch(e){}
+window.addEventListener('click',function(){
+  geriDokunusSonrasi.kullanildi=false;
+  [0,400,1200].forEach(function(ms){setTimeout(geriDokunusSonrasi,ms);});
+},true);
 
 if('navigation' in window){
   navigation.addEventListener('navigate',function(e){
     if(e.navigationType!=='traverse')return;
+    if(!e.userInitiated&&Date.now()-GERI_PROG_ZAMAN<1500)return; // programla boşaltma, geri tuşu değil
     if(typeof closeModal!=='function'||typeof PAGE==='undefined')return;
     const acikModal=document.querySelector('.overlay.open');
     const drawer=document.getElementById('drawer');
@@ -107,6 +140,7 @@ if('navigation' in window){
     const simdi=Date.now();
     if(simdi-_sonPopstateZamani<80)return;
     _sonPopstateZamani=simdi;
+    if(simdi-GERI_PROG_ZAMAN<1500)return; // programla boşaltma, geri tuşu değil
     if(typeof closeModal!=='function'||typeof PAGE==='undefined')return;
     const ogPop=document.getElementById('og-kart-bilgi')||document.getElementById('veri-kontrol');
     if(ogPop){ogPop.remove();geriTusuTamponDoldur(1);return;}
@@ -14402,7 +14436,7 @@ function urlYoklamaKontrol(){
   const sinifId=params.get('yoklama');
   const ogrenciId=params.get('ogQR');  // öğrenci QR'ı: ?ogQR=ogrenciId
   if(sinifId||ogrenciId){
-    history.replaceState({},'',location.pathname);
+    history.replaceState(history.state,'',location.pathname);
     const bekle=setInterval(()=>{
       if(S.siniflar.length>0&&S.ogrenciler.length>0){
         clearInterval(bekle);
