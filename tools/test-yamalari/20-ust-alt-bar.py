@@ -21,15 +21,15 @@ CSS = r'''
 :root:root .topbar-sub{color:var(--text2);font-size:10.5px;letter-spacing:.06em;opacity:.9}
 
 /* ---- ALT MENÜ ---- */
-:root:root .bottom-nav{border:1px solid var(--cam-kenar)!important;border-radius:32px!important;background:var(--cam-bg)!important;backdrop-filter:blur(26px) saturate(180%)!important;-webkit-backdrop-filter:blur(26px) saturate(180%)!important;box-shadow:var(--cam-golge),inset 0 1px 0 var(--cam-ic)!important;padding:5px!important;min-height:62px;gap:2px}
+:root:root .bottom-nav{border:1px solid var(--cam-kenar)!important;border-radius:32px!important;background:var(--cam-bg)!important;backdrop-filter:blur(26px) saturate(180%)!important;-webkit-backdrop-filter:blur(26px) saturate(180%)!important;box-shadow:var(--cam-golge),inset 0 1px 0 var(--cam-ic)!important;padding:5px 3px!important;min-height:62px;gap:0}
 :root:root .bottom-nav::before{display:none!important}
-:root:root .bottom-nav .nav-item{padding:6px 0 5px;gap:2px;border-radius:24px;color:var(--text3);min-width:0;transition:background .25s,box-shadow .25s,color .25s}
+:root:root .bottom-nav .nav-item{padding:6px 0 5px;gap:2px;flex:1 1 auto;padding-left:2px;padding-right:2px;border-radius:24px;color:var(--text3);min-width:0;transition:background .25s,box-shadow .25s,color .25s}
 :root:root .bottom-nav .nav-item .nav-icon-wrap,:root:root .bottom-nav .nav-item:not(.active) .nav-icon-wrap,:root:root .bottom-nav .nav-item.active .nav-icon-wrap{width:28px;height:26px;margin-top:0;border:0;border-radius:0;background:transparent;box-shadow:none;animation:none;color:var(--text2)}
 :root:root .bottom-nav .nav-item .nav-icon-wrap svg{width:22px;height:22px}
-:root:root .bottom-nav .nav-item:not(.active) .nav-label{display:block;font-size:10px;font-weight:600;color:var(--text3);opacity:1;margin-top:0}
+:root:root .bottom-nav .nav-item:not(.active) .nav-label{display:block;font-size:9.5px;letter-spacing:-.01em;font-weight:600;color:var(--text3);opacity:1;margin-top:0;white-space:nowrap;overflow:visible;text-overflow:clip;max-width:none}
 :root:root .bottom-nav .nav-item.active{background:color-mix(in srgb,var(--item-color,var(--accent)) 26%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--item-color,var(--accent)) 45%,transparent),inset 0 1px 0 var(--cam-ic)}
 :root:root .bottom-nav .nav-item.active .nav-icon-wrap{color:var(--item-color,var(--accent))}
-:root:root .bottom-nav .nav-item.active .nav-label{font-size:10px;font-weight:800;color:var(--item-color,var(--accent));margin-top:0}
+:root:root .bottom-nav .nav-item.active .nav-label{font-size:9.5px;letter-spacing:-.01em;white-space:nowrap;overflow:visible;text-overflow:clip;max-width:none;font-weight:800;color:var(--item-color,var(--accent));margin-top:0}
 :root[data-acik="1"]:root .bottom-nav .nav-item.active .nav-label,:root[data-acik="1"]:root .bottom-nav .nav-item.active .nav-icon-wrap{color:color-mix(in srgb,var(--item-color,var(--accent)) 78%,#000)}
 :root:root .bottom-nav .eg-rozet-nav,:root:root .bottom-nav .nav-item.active.eg-uyari .eg-rozet-nav{top:-3px;right:-5px}
 '''
