@@ -26,6 +26,7 @@ Bu depo, Can & Irina Studio (bachata dans okulu) yönetim uygulamasıdır. Proje
 - Her yeni ekran ve pop-up gerçek UI/UX özeniyle tasarlanır: net hiyerarşi, cilalı görünüm
 - Renkler mat ve sakin olur. Pastel, neon, "cıvıl cıvıl" renk kullanılmaz
 - Kart, buton ve pop-up'lar tüm sekmelerde tek ve tutarlı bir standarttadır
+- Tüm bildirimler (toast) tek standarttadır: ekranın alt ortasında, alt menünün üstünde, mümkünse tek satır. Yeni bildirim `showToast`/`geriAlBildirimi` ile çıkar; kendi konumlu bildirim kutusu yazılmaz
 - Dikey boşluk (kartlar arası, buton/satır arası) her yerde 4px: `var(--bosluk)`. Hamburger menü bölümleri ve alt ekranlar dahil. Yatay boşluklar olduğu gibi kalır
 - Onay pencereleri ("Emin misiniz?") ekranın ORTASINDA açılır. Diğer tüm pop-up/sheet ekranları ÜSTTE açılır
 - Her renk değişikliği hem koyu hem açık temada yapılır ve kontrol edilir. `:root[data-acik="1"]` override'ları renkli sol kenarlıkları altın rengine çevirebilir
@@ -115,10 +116,10 @@ Bu bölüm, Claude sohbeti ile Claude Code arasındaki ortak not defteridir. Bir
 ### Test'te, canlıya geçmedi (Fatih'in onayı bekleniyor)
 - Şubeler arası öğrenci taşıma (yalnızca test.html'de): 2+ şube varsa taşıma listesinde diğer şubelerin aktif sınıfları da çıkar. Taşınan ödemenin `subeId`'si hedef şubeye güncellenir (`digerSubeSinifleri`, `sinifBulTum`, `sinifSubeIdsi`)
 - Öğrenci mesajları yönetimi (`17-ogrenci-mesajlari.py`): Çan → Öğrenci Notları yalnızca okunmamışları gösterir, kartta "Okundu"; Hamburger → Yönetim → Öğrenci Mesajları (filtre, arama, çoklu seçim, okundu/arşivle/kalıcı sil). `ogrenci_notlar` belgesine `arsiv` alanı eklenir: yalnızca test.html
-- Bildirim (toast) konumu ve görünümü (`18-toast-konum.py`): alt orta, mümkünse tek satır, "Geri al" düğmesi düzgün; eski `.toast{position:fixed;left:50%}` kuralı kaymaya yol açıyordu: yalnızca test.html
 - Örnek (sahte) bildirimler: `tools/test-yamalari/07-ornek-bildirimler.py`, yalnızca test.html'de görünür, veritabanına yazılmaz; canlıya ASLA alınmaz
 
 ### Canlıya alındı (son)
+- Bildirim (toast) konumu ve görünümü: alt orta, tek satır, "Geri al" düğmesi düzgün (ortak `#toast-container` CSS'i)
 - Tek toast standardı, yazı boyutu ayarı (Hamburger → Tema), yoklama ekranı iyileştirmesi, bağlantı durumu çubuğu, form standardı (Ödeme Ekle/Yeni Öğrenci/Yeni Sınıf/özel ders), öğrenci portalı + eğitmen paneli sade kart tasarımı, dokunma alanı iyileştirmesi (`.btn-sm` 40px, görünmez 44px alan). Portal tasarımı gerçek öğrenci girişiyle henüz görülmedi; Sınıflar sekmesindeki olası pırpır telefonda doğrulanacak
 - Yeni sınıf formunda gün ve saat boş gelir; eğitmen, gün ve saat zorunlu (sınıf kaydında en az bir eğitmen şart)
 - Çan kullanım iyileştirmeleri: bekleyen iş özeti, Reddet için 5 sn geri al (süre dolunca ya da uygulama arka plana gidince işlenir; gerçek talepte telefonda doğrulanacak), boş ekran simgesi, bildirim ayrıntı pencereleri sade kart standardı
