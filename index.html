@@ -20128,7 +20128,7 @@ function renderVideolar(){
    Bu hâlde bile sığmazsa normal (çok satırlı) görünüme döner. Türkçe'de hiçbir şeye dokunmaz; Türkçe'ye dönünce eski punto geri gelir.
    Hedef: içinde blok öğe olmayan, en çok 100 karakterlik metin öğeleri (satır, etiket, düğme, hap, sekme, başlık). Uzun paragraflara dokunulmaz. */
 (function(){
-  var kayit=new Set(),bekle=false,YOK=/^(SCRIPT|STYLE|SVG|PATH|OPTION|SELECT|TEXTAREA|INPUT|CANVAS|HEAD|META|LINK|BR)$/i;
+  var FG=0,kayit=new Set(),bekle=false,YOK=/^(SCRIPT|STYLE|SVG|PATH|OPTION|SELECT|TEXTAREA|INPUT|CANVAS|HEAD|META|LINK|BR)$/i;
   var BLOK=/^(DIV|P|UL|OL|LI|TABLE|SECTION|HEADER|FOOTER|NAV|FORM|H1|H2|H3|H4|H5|H6)$/i;
   function oz(el){ // kendi metni var mı, blok çocuğu yok mu
     var kendi=false;
@@ -20174,7 +20174,7 @@ function renderVideolar(){
       d.l.forEach(function(x){geri(x.e);});geri(el);
       d.l=[];d.nw=false;d.mw=false;
     }
-    el.__dk=key;
+    el.__dk=key;el.__fg=FG;
   }
   function hepsi(){
     bekle=false;
@@ -20183,7 +20183,7 @@ function renderVideolar(){
     for(var i=0;i<tum.length;i++){
       var el=tum[i];
       if(YOK.test(el.tagName)||el.closest('svg'))continue;
-      if(el.__ds&&el.__dk&&el.__dk.split('|')[0]===(el.textContent||'').replace(/\s+/g,' ').trim()&&el.__dk.indexOf('|'+innerWidth+'|'+LANG+'|')>0)continue; // zaten sığdırıldı
+      if(el.__ds&&el.__dk&&el.__dk.split('|')[0]===(el.textContent||'').replace(/\s+/g,' ').trim()&&el.__dk.indexOf('|'+innerWidth+'|'+LANG+'|')>0&&el.__fg===FG)continue; // zaten sığdırıldı
       if(!oz(el))continue;
       var m=(el.textContent||'').replace(/\s+/g,' ').trim();
       if(!m||m.length>100)continue;
@@ -20194,9 +20194,9 @@ function renderVideolar(){
       var el=a[0];if(!el.offsetWidth&&!el.offsetHeight)return;
       var cs=getComputedStyle(el);if(cs.display==='inline'&&!el.closest('button,.btn,.badge')&&satirSay(el)<2)return;
       var key=a[1]+'|'+innerWidth+'|'+LANG+'|'+el.clientWidth;
-      if(el.__dk===key)return;
+      if(el.__dk===key&&el.__fg===FG)return;
       if(el.__ds)sifirla(el);
-      if(sorunlu(el))isle.push([el,key]);else el.__dk=key;
+      if(sorunlu(el))isle.push([el,key]);else{el.__dk=key;el.__fg=FG;}
     });
     isle.forEach(function(x){uygula(x[0],x[1]);});
     // Yan yana eşit sekme/hap gruplarında hepsi aynı puntoda olsun (biri küçüldüyse kardeşleri de aynı puntoya iner)
@@ -20214,7 +20214,7 @@ function renderVideolar(){
   window.__dilSigdir=hepsi;
   new MutationObserver(planla).observe(document.body,{subtree:true,childList:true,characterData:true});
   window.addEventListener('resize',planla);window.addEventListener('load',planla);
-  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(planla);
+  if(document.fonts){if(document.fonts.ready)document.fonts.ready.then(function(){FG++;planla();});if(document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',function(){FG++;window.__trkSifirla&&window.__trkSifirla();planla();});}
   setInterval(function(){if(LANG!=='tr'||kayit.size)planla();},1500);
 })();
 </script>

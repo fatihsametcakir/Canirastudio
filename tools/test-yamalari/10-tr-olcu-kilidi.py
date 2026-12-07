@@ -21,6 +21,7 @@ FN = r"""
     return null;
   }
   function trkGorunen(){var n=0,a=document.body.getElementsByTagName('*');for(var i=0;i<a.length;i++)if(a[i].offsetParent!==null)n++;return n+'|'+document.body.textContent.length+'|'+document.body.scrollHeight;}
+  window.__trkSifirla=function(){TRK_IMZA='';};
   function trKilit(){
     var imza=LANG+'|'+innerWidth+'|'+trkGorunen();
     if(imza===TRK_IMZA)return;
@@ -42,9 +43,13 @@ FN = r"""
       var w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),n;
       while((n=w.nextNode())){if(gor.has(n))continue;gor.add(n);var tr=trkMetin(n);if(tr!==null&&tr!==n.nodeValue)sw.push([n,n.nodeValue,tr]);}
     });
-    sw.forEach(function(x){x[0].nodeValue=x[2];});
-    var ol=C.map(function(el){var r=el.getBoundingClientRect();return {w:r.width,h:r.height,l:satirSay(el)};});
-    sw.forEach(function(x){x[0].nodeValue=x[1];});
+    var ol;
+    try{
+      sw.forEach(function(x){x[0].nodeValue=x[2];});
+      ol=C.map(function(el){var r=el.getBoundingClientRect();return {w:r.width,h:r.height,l:satirSay(el)};});
+    }finally{
+      sw.forEach(function(x){x[0].nodeValue=x[1];}); // hata olsa bile metinler eski haline döner
+    }
     C.forEach(function(el,i){
       var T=ol[i];if(!T.w||!T.h)return;
       var r=el.getBoundingClientRect(),ln=satirSay(el);

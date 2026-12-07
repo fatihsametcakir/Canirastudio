@@ -20142,7 +20142,7 @@ function renderVideolar(){
    Bu hâlde bile sığmazsa normal (çok satırlı) görünüme döner. Türkçe'de hiçbir şeye dokunmaz; Türkçe'ye dönünce eski punto geri gelir.
    Hedef: içinde blok öğe olmayan, en çok 100 karakterlik metin öğeleri (satır, etiket, düğme, hap, sekme, başlık). Uzun paragraflara dokunulmaz. */
 (function(){
-  var kayit=new Set(),bekle=false,YOK=/^(SCRIPT|STYLE|SVG|PATH|OPTION|SELECT|TEXTAREA|INPUT|CANVAS|HEAD|META|LINK|BR)$/i;
+  var FG=0,kayit=new Set(),bekle=false,YOK=/^(SCRIPT|STYLE|SVG|PATH|OPTION|SELECT|TEXTAREA|INPUT|CANVAS|HEAD|META|LINK|BR)$/i;
   var BLOK=/^(DIV|P|UL|OL|LI|TABLE|SECTION|HEADER|FOOTER|NAV|FORM|H1|H2|H3|H4|H5|H6)$/i;
   function oz(el){ // kendi metni var mı, blok çocuğu yok mu
     var kendi=false;
@@ -20189,7 +20189,7 @@ function renderVideolar(){
       d.l.forEach(function(x){geri(x.e);});geri(el);
       d.l=[];d.nw=false;d.mw=false;
     }
-    el.__dk=key;
+    el.__dk=key;el.__fg=FG;
   }
 
   var TRK_BEL={},TRK_IMZA='',TRK_REV=null,TRK_REVL=null;
@@ -20210,6 +20210,7 @@ function renderVideolar(){
     return null;
   }
   function trkGorunen(){var n=0,a=document.body.getElementsByTagName('*');for(var i=0;i<a.length;i++)if(a[i].offsetParent!==null)n++;return n+'|'+document.body.textContent.length+'|'+document.body.scrollHeight;}
+  window.__trkSifirla=function(){TRK_IMZA='';};
   function trKilit(){
     var imza=LANG+'|'+innerWidth+'|'+trkGorunen();
     if(imza===TRK_IMZA)return;
@@ -20231,9 +20232,13 @@ function renderVideolar(){
       var w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),n;
       while((n=w.nextNode())){if(gor.has(n))continue;gor.add(n);var tr=trkMetin(n);if(tr!==null&&tr!==n.nodeValue)sw.push([n,n.nodeValue,tr]);}
     });
-    sw.forEach(function(x){x[0].nodeValue=x[2];});
-    var ol=C.map(function(el){var r=el.getBoundingClientRect();return {w:r.width,h:r.height,l:satirSay(el)};});
-    sw.forEach(function(x){x[0].nodeValue=x[1];});
+    var ol;
+    try{
+      sw.forEach(function(x){x[0].nodeValue=x[2];});
+      ol=C.map(function(el){var r=el.getBoundingClientRect();return {w:r.width,h:r.height,l:satirSay(el)};});
+    }finally{
+      sw.forEach(function(x){x[0].nodeValue=x[1];}); // hata olsa bile metinler eski haline döner
+    }
     C.forEach(function(el,i){
       var T=ol[i];if(!T.w||!T.h)return;
       var r=el.getBoundingClientRect(),ln=satirSay(el);
@@ -20264,7 +20269,7 @@ function renderVideolar(){
       var el=tum[i];
       if(YOK.test(el.tagName)||el.closest('svg'))continue;
       if(el.__trk||el.closest('[data-trk]'))continue;
-      if(el.__ds&&el.__dk&&el.__dk.split('|')[0]===(el.textContent||'').replace(/\s+/g,' ').trim()&&el.__dk.indexOf('|'+innerWidth+'|'+LANG+'|')>0)continue; // zaten sığdırıldı
+      if(el.__ds&&el.__dk&&el.__dk.split('|')[0]===(el.textContent||'').replace(/\s+/g,' ').trim()&&el.__dk.indexOf('|'+innerWidth+'|'+LANG+'|')>0&&el.__fg===FG)continue; // zaten sığdırıldı
       if(!oz(el))continue;
       var m=(el.textContent||'').replace(/\s+/g,' ').trim();
       if(!m||m.length>100)continue;
@@ -20275,9 +20280,9 @@ function renderVideolar(){
       var el=a[0];if(!el.offsetWidth&&!el.offsetHeight)return;
       var cs=getComputedStyle(el);if(cs.display==='inline'&&!el.closest('button,.btn,.badge')&&satirSay(el)<2)return;
       var key=a[1]+'|'+innerWidth+'|'+LANG+'|'+el.clientWidth;
-      if(el.__dk===key)return;
+      if(el.__dk===key&&el.__fg===FG)return;
       if(el.__ds)sifirla(el);
-      if(sorunlu(el))isle.push([el,key]);else el.__dk=key;
+      if(sorunlu(el))isle.push([el,key]);else{el.__dk=key;el.__fg=FG;}
     });
     isle.forEach(function(x){uygula(x[0],x[1]);});
     // Yan yana eşit sekme/hap gruplarında hepsi aynı puntoda olsun (biri küçüldüyse kardeşleri de aynı puntoya iner)
@@ -20295,7 +20300,7 @@ function renderVideolar(){
   window.__dilSigdir=hepsi;
   var __mo=new MutationObserver(planla);__mo.observe(document.body,{subtree:true,childList:true,characterData:true});
   window.addEventListener('resize',planla);window.addEventListener('load',planla);
-  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(planla);
+  if(document.fonts){if(document.fonts.ready)document.fonts.ready.then(function(){FG++;planla();});if(document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',function(){FG++;window.__trkSifirla&&window.__trkSifirla();planla();});}
   setInterval(function(){if(LANG!=='tr'||kayit.size)planla();},1500);
 })();
 </script>
