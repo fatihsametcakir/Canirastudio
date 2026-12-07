@@ -19537,6 +19537,8 @@ function tara(){
     if(isl.has(e))return;var r=rects[i];if(r.width<2||r.height<2)return;
     var cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden')return;
     isl.add(e);
+    /* içinde başka dokunulabilir öğe barındıran sarmalayıcıya (ör. onclick="event.stopPropagation()" satırı) görünmez alan EKLENMEZ: altındaki düğmelerin üstüne binip basılmasını engelliyordu */
+    for(var q=0;q<liste.length;q++){if(q!==i&&e.contains(liste[q]))return;}
     var gx=Math.max(0,(HEDEF-r.width)/2),gy=Math.max(0,(HEDEF-r.height)/2);
     if(!gx&&!gy)return;
     var kx=gx,ky=gy,kisit=false;
