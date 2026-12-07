@@ -2468,6 +2468,12 @@ input[type=checkbox],input[type=radio]{width:24px;height:24px;accent-color:var(-
 :root:root .gider-ay-nav .btn.eg-yol{position:relative;overflow:visible!important;border-color:#c0392b!important;color:#e5766a!important}
 :root:root .gider-ay-nav .btn.eg-yol::after{content:"!";position:absolute;top:-7px;right:-7px;left:auto;bottom:auto;width:16px;min-width:16px;height:16px;padding:0;margin:0;border:0;border-radius:50%;background:#c0392b;color:#fff;font-size:11px;font-weight:900;line-height:16px;text-align:center;box-sizing:border-box;transform:none;opacity:1}
 :root[data-acik="1"]:root .gider-ay-nav .btn.eg-yol{border-color:#a8281c!important;color:#a8281c!important}
+
+/* ===== TEST: ödeme bekleyen sınıflar üstte ===== */
+.eg-bek-grup{margin:0 0 14px}
+.eg-bek-baslik{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text2);margin:2px 0 8px}
+.eg-bek-baslik .eg-bek-unlem{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:#c0392b;color:#fff;font-size:11px;font-weight:900;letter-spacing:0;line-height:1}
+.eg-bek-grup>.egitmen-pay-kart{margin-bottom:var(--bosluk)!important}.eg-bek-grup>.egitmen-pay-kart:last-child{margin-bottom:0!important}
 </style>
 <script>
 /* iPhone çentik/Dynamic Island algılama: güvenli alan varsa html'ye ios-notch sınıfı eklenir */
@@ -19473,6 +19479,40 @@ var _bl=window.bildirimOlay;
 if(_bl)window.bildirimOlay=function(id){return _bl.apply(this,arguments)||olaylar().filter(function(x){return x.id===id;})[0];};
 var _ba=window.bildirimlerAc;
 if(_ba)window.bildirimlerAc=function(){try{_NOTIF_N=Math.max(_NOTIF_N,1);_NOTIF_B=Math.max(_NOTIF_B,1);_NOTIF_O=Math.max(_NOTIF_O,2);}catch(e){}return _ba.apply(this,arguments);};
+})();
+</script>
+
+<script>
+/* TEST: Sınıf Detayları — ödemesi eksik sınıflar üstte, ayrı grupta */
+(function(){
+var _r=window.renderGiderRapor;
+if(typeof _r!=='function')return;
+window.renderGiderRapor=async function(){
+  var sonuc=await _r.apply(this,arguments);
+  try{egBekleyenGrupla();}catch(e){}
+  return sonuc;
+};
+function egBekleyenGrupla(){
+  var kap=document.getElementById('sinif-detaylari-content');if(!kap)return;
+  var eski=kap.querySelector('.eg-bek-grup');if(eski){while(eski.firstChild)kap.insertBefore(eski.firstChild,eski);eski.remove();}
+  var kartlar=[].slice.call(kap.children).filter(function(k){return k.classList&&k.classList.contains('egitmen-pay-kart')&&k.classList.contains('eg-kart-uyari');});
+  if(!kartlar.length)return;
+  function siId(k){
+    var b=k.querySelector('[onclick^="toggleGiderKart("]');
+    if(b){var m=/toggleGiderKart\('([^']+)'\)/.exec(b.getAttribute('onclick'));if(m)return m[1];}
+    var ad=((k.firstElementChild&&k.firstElementChild.textContent)||'').trim();
+    var si=(S.siniflar||[]).filter(function(x){return x.ad===ad;})[0];return si?si.id:null;
+  }
+  function enEski(id){
+    var t=Infinity;(EG_BEKLEYEN||[]).forEach(function(b){if(b.siId===id&&egBekleyenAyKey(b)===GIDER_AY){var x=new Date(b.bitis).getTime();if(x<t)t=x;}});return t;
+  }
+  kartlar.sort(function(a,b){return enEski(siId(a))-enEski(siId(b));});
+  var g=document.createElement('div');g.className='eg-bek-grup';
+  g.innerHTML='<div class="eg-bek-baslik"><span class="eg-bek-unlem">!</span>Ödeme bekliyor ('+kartlar.length+')</div>';
+  var nav=kap.querySelector('.gider-ay-nav');
+  if(nav&&nav.nextSibling)kap.insertBefore(g,nav.nextSibling);else kap.insertBefore(g,kap.firstChild);
+  kartlar.forEach(function(k){g.appendChild(k);});
+}
 })();
 </script>
 </body>
