@@ -2480,6 +2480,14 @@ input[type=checkbox],input[type=radio]{width:24px;height:24px;accent-color:var(-
 .sd-egfiltre select{width:100%;background:var(--surface2);color:var(--text);border:1.5px solid #d9ac52a6;border-radius:var(--radius-sm);padding:10px 10px;font-size:13px;font-family:inherit}
 .sd-gizli-not{margin:4px 0 10px;padding:9px 12px;border-radius:var(--radius-sm);border:1px solid var(--border2);background:var(--surface2);color:var(--text2);font-size:12.5px;line-height:1.4;display:flex;align-items:center;gap:8px;cursor:pointer}
 .sd-gizli-not .sd-unlem{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;width:16px;height:16px;border-radius:50%;background:#c0392b;color:#fff;font-size:11px;font-weight:900}
+
+/* ===== TEST: alt menü iç boşluk ===== */
+:root:root .bottom-nav{padding:6px 4px!important;min-height:68px}
+:root:root .bottom-nav .nav-item{padding:8px 4px 10px;gap:3px}
+:root:root .bottom-nav .nav-item .nav-label{line-height:1.15}
+@media(max-width:380px){:root:root .bottom-nav .nav-item .nav-label{font-size:9px!important;letter-spacing:-.02em}:root:root .bottom-nav .nav-item{padding-left:2px;padding-right:2px}}
+:root:root .fab{bottom:calc(max(12px,calc(env(safe-area-inset-bottom) - 6px)) + 68px + 16px)}
+:root:root .app:not(:has(#mainFab:not([style*="none"]))){padding-bottom:calc(max(12px,calc(env(safe-area-inset-bottom) - 6px)) + 92px + 16px)!important}
 </style>
 <script>
 /* iPhone çentik/Dynamic Island algılama: güvenli alan varsa html'ye ios-notch sınıfı eklenir */
