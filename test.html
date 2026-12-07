@@ -96,10 +96,11 @@ if('navigation' in window){
     const drawer=document.getElementById('drawer');
     const drawerAcik=drawer&&drawer.classList.contains('open');
     const ogPop=document.getElementById('og-kart-bilgi')||document.getElementById('veri-kontrol');
-    const mudahaleGerekli=ogPop||acikModal||drawerAcik||PAGE!=='anasayfa';
+    const vsAcik=(typeof VS_LISTE!=='undefined'&&VS_LISTE);const mudahaleGerekli=vsAcik||ogPop||acikModal||drawerAcik||PAGE!=='anasayfa';
     if(!mudahaleGerekli)return; // Ana Sayfa'da, hiçbir şey açık değil — doğal davranış: kapanır
     e.intercept({handler:function(){
-      if(ogPop)ogPop.remove();
+      if(vsAcik){VS_LISTE='';renderVideolar();}
+      else if(ogPop)ogPop.remove();
       else if(acikModal)closeModal(acikModal.id);
       else if(drawerAcik)drawerKapat(true);
       else if(_SAYFA_DRAWER)goBack(); // menüden açılan sayfa → menüye dön
@@ -120,6 +121,7 @@ if('navigation' in window){
     _sonPopstateZamani=simdi;
     if(typeof closeModal!=='function'||typeof PAGE==='undefined')return;
     const ogPop=document.getElementById('og-kart-bilgi')||document.getElementById('veri-kontrol');
+    if(typeof VS_LISTE!=='undefined'&&VS_LISTE){VS_LISTE='';renderVideolar();geriTusuTamponDoldur(1);return;}
     if(ogPop){ogPop.remove();geriTusuTamponDoldur(1);return;}
     const acikModal=document.querySelector('.overlay.open');
     if(acikModal){closeModal(acikModal.id);geriTusuTamponDoldur(1);return;}

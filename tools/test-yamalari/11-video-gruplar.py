@@ -127,5 +127,15 @@ def uygula(s):
     e = "const data={ad,playlistId};"
     assert s.count(e) == 1
     s = s.replace(e, "const data={ad,playlistId,sinifId:(document.getElementById('vs-sinif')||{}).value||null};")
+    # Geri tuşu: açık filtre listesi varsa önce onu kapatır (sayfadan çıkmaz)
+    e1 = "const mudahaleGerekli=ogPop||acikModal||drawerAcik||PAGE!=='anasayfa';"
+    assert s.count(e1) == 1
+    s = s.replace(e1, "const vsAcik=(typeof VS_LISTE!=='undefined'&&VS_LISTE);const mudahaleGerekli=vsAcik||ogPop||acikModal||drawerAcik||PAGE!=='anasayfa';")
+    e2 = "      if(ogPop)ogPop.remove();\n      else if(acikModal)closeModal(acikModal.id);"
+    assert s.count(e2) == 1
+    s = s.replace(e2, "      if(vsAcik){VS_LISTE='';renderVideolar();}\n      else if(ogPop)ogPop.remove();\n      else if(acikModal)closeModal(acikModal.id);")
+    e3 = "    if(ogPop){ogPop.remove();geriTusuTamponDoldur(1);return;}"
+    assert s.count(e3) == 1
+    s = s.replace(e3, "    if(typeof VS_LISTE!=='undefined'&&VS_LISTE){VS_LISTE='';renderVideolar();geriTusuTamponDoldur(1);return;}\n"+e3)
     i = s.rfind('</body>')
     return s[:i] + JS + s[i:]
