@@ -3,8 +3,8 @@
 2) Kaydetmeden hemen önce veritabanından TAZE kontrol (ekrandaki veri birkaç saniye eski olabilir; başka cihaz/yönetici
    az önce aynı kaydı girmiş olabilir):
    - Ödeme: aynı dönem başka ödemede yazılıysa ya da aynı öğrenci+sınıf+gün+tutar varsa engellenir
-   - Yeni öğrenci: aynı telefon → engel; aynı ad soyad → engel
-   - Yeni sınıf: aynı adda aktif sınıf → engel
+   - Öğrenci (yeni ve düzenleme, tüm şubeler): aynı telefon → engel; aynı ad soyad → engel
+   - Sınıf (yeni, düzenleme, onay anı, yeniden açma): aynı şubede aynı adda aktif sınıf → engel
    - Özel ders taksiti: aynı pakete aynı gün aynı tutar → engel (paket oluşturmada çift basma kilidi yeterli)
    - Özel ders planı: aynı öğrenciye aynı gün aynı saatte ders → engel
    - Eğitmen: aynı telefon → engel; tatil: aynı tarih → engel
@@ -65,28 +65,47 @@ JS = r"""
     if(ayni){try{_poll('odemeler');}catch(e){}return engel(`Bu öğrencinin bu sınıf için ${tarihY(data.tarih)} tarihinde ${tl(data.tutar)} ödemesi zaten var${S.odemeler.some(o=>o.id===ayni.id)?'':' (az önce başka bir cihazdan girilmiş)'}. Aynı ödeme ikinci kez girilemez; farklı tutar alındıysa mevcut ödemeyi düzenleyin.`);}
     return true;
   });
-  // ── Öğrenci (yeni) ──
+  const adNorm=x=>String(x||'').trim().replace(/\s+/g,' ').toLocaleLowerCase('tr');
+  // ── Öğrenci (yeni ve düzenleme): aynı telefon / aynı ad soyad başka öğrencide olamaz (tüm şubeler) ──
   sar('saveOgrenci',async function(){
-    if(EDIT_OG)return true;
     const ad=document.getElementById('og-ad').value.trim(),so=document.getElementById('og-soyad').value.trim(),tel=telFormuBirlestir();
     if(!ad)return true;
+    const baska=o=>o&&o.id!==EDIT_OG;
     if(tel){
       const nt=telNormalizeEt(tel),adaylar=[...new Set([tel,nt,'0'+nt.slice(-10),'90'+nt.slice(-10),nt.slice(-10),'+90'+nt.slice(-10)])];
-      let t=null;for(const v of adaylar){t=(await fsSorgu('ogrenciler','tel',v))[0];if(t)break;}
-      if(t)return engel('Bu numara "'+t.ad+' '+(t.soyad||'')+'" adına kayıtlı (az önce eklenmiş olabilir). Aynı numarayla ikinci öğrenci eklenemez.');
+      let t=null;for(const v of adaylar){t=(await fsSorgu('ogrenciler','tel',v)).find(baska);if(t)break;}
+      if(!t)t=(S_RAW.ogrenciler||[]).find(o=>baska(o)&&o.tel&&telNormalizeEt(o.tel)===nt);
+      if(t)return engel('Bu numara "'+t.ad+' '+(t.soyad||'')+'" adına kayıtlı. Aynı numarayla ikinci öğrenci olamaz.');
     }
-    const a=(await fsSorgu('ogrenciler','ad',ad)).find(o=>(o.soyad||'').toLowerCase()===so.toLowerCase());
-    if(a)return engel('"'+ad+' '+so+'" adında öğrenci zaten var (az önce eklenmiş olabilir).');
+    const ayni=o=>baska(o)&&adNorm(o.ad)===adNorm(ad)&&adNorm(o.soyad)===adNorm(so);
+    const bas=x=>x.split(' ').map(k=>k?k[0].toLocaleUpperCase('tr')+k.slice(1).toLocaleLowerCase('tr'):k).join(' ');
+    let a=(S_RAW.ogrenciler||[]).find(ayni);
+    for(const v of [...new Set([ad,bas(ad),ad.toLocaleLowerCase('tr'),ad.toLocaleUpperCase('tr')])]){if(a)break;a=(await fsSorgu('ogrenciler','ad',v)).find(ayni);}
+    if(a)return engel('"'+ad+' '+so+'" adında öğrenci zaten var'+((a.subeIds&&SUBE.aktif&&!a.subeIds.includes(SUBE.aktif))?' (başka şubede)':'')+'. Aynı ad soyadla ikinci öğrenci olamaz.');
     return true;
   });
-  // ── Sınıf (yeni) ──
+  // ── Sınıf (yeni ve düzenleme): aynı şubede aynı adda ikinci aktif sınıf olamaz ──
+  async function sinifAdCakisan(ad,haric,sube){
+    const n=adNorm(ad);
+    return (await db.collection('siniflar').get()).docs.map(d=>({...d.data(),id:d.id}))
+      .find(x=>x.id!==haric&&x.durum!=='pasif'&&(x.subeId||subeVarsayilanId())===(sube||SUBE.aktif||subeVarsayilanId())&&adNorm(x.ad)===n);
+  }
+  const sinifMesaj=ad=>'"'+ad+'" adında aktif bir sınıf zaten var. Aynı adda ikinci aktif sınıf olamaz.';
   sar('saveSinif',async function(){
-    if(EDIT_SINIF)return true;
     const ad=document.getElementById('si-ad').value.trim();if(!ad)return true;
-    const v=(await fsSorgu('siniflar','ad',ad)).find(x=>(x.durum||'aktif')!=='pasif');
-    if(v)return engel('"'+ad+'" adında aktif bir sınıf zaten var (az önce eklenmiş olabilir). Aynı sınıf ikinci kez açılamaz.');
+    if(EDIT_SINIF){const eski=S.siniflar.find(x=>x.id===EDIT_SINIF);if(eski&&adNorm(eski.ad)===adNorm(ad))return true;} // ad değişmediyse kontrol yok
+    if(await sinifAdCakisan(ad,EDIT_SINIF))return engel(sinifMesaj(ad));
     return true;
   });
+  // Onay anında da (talepten sonra aynı adda sınıf açılmış olabilir): sınıf düzenleme ve kapalı sınıfı yeniden açma
+  if(ONAY_ISLEM.sinif_duzenle){const h=ONAY_ISLEM.sinif_duzenle;ONAY_ISLEM.sinif_duzenle=async(a,ek)=>{
+    const d=await db.collection('siniflar').doc(a.id).get();
+    if(d.exists&&a.data&&a.data.ad&&adNorm(d.data().ad)!==adNorm(a.data.ad)&&d.data().durum!=='pasif'&&await sinifAdCakisan(a.data.ad,a.id,d.data().subeId))throw new Error(sinifMesaj(a.data.ad));
+    return h(a,ek);};}
+  if(ONAY_ISLEM.sinif_ac){const h=ONAY_ISLEM.sinif_ac;ONAY_ISLEM.sinif_ac=async(a,ek)=>{
+    const d=await db.collection('siniflar').doc(a.id).get();
+    if(d.exists&&await sinifAdCakisan(d.data().ad,a.id,d.data().subeId))throw new Error(sinifMesaj(d.data().ad)+' Önce diğerini kapatın ya da bu sınıfın adını değiştirin.');
+    return h(a,ek);};}
   // ── Özel ders taksiti (yeni) ──
   sar('ooKaydet',async function(){
     if(OO_EDIT||!OO_PAKET)return true;
