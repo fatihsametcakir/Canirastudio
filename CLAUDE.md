@@ -115,10 +115,10 @@ Bu bölüm, Claude sohbeti ile Claude Code arasındaki ortak not defteridir. Bir
 
 ### Test'te, canlıya geçmedi (Fatih'in onayı bekleniyor)
 - Şubeler arası öğrenci taşıma (yalnızca test.html'de): 2+ şube varsa taşıma listesinde diğer şubelerin aktif sınıfları da çıkar. Taşınan ödemenin `subeId`'si hedef şubeye güncellenir (`digerSubeSinifleri`, `sinifBulTum`, `sinifSubeIdsi`)
-- Öğrenci mesajları yönetimi (`17-ogrenci-mesajlari.py`): Çan → Öğrenci Notları yalnızca okunmamışları gösterir, kartta "Okundu"; Hamburger → Yönetim → Öğrenci Mesajları (filtre, arama, çoklu seçim, okundu/arşivle/kalıcı sil). `ogrenci_notlar` belgesine `arsiv` alanı eklenir: yalnızca test.html
 - Örnek (sahte) bildirimler: `tools/test-yamalari/07-ornek-bildirimler.py`, yalnızca test.html'de görünür, veritabanına yazılmaz; canlıya ASLA alınmaz
 
 ### Canlıya alındı (son)
+- Öğrenci mesajları yönetimi: Çan → Öğrenci Notları yalnızca okunmamışları gösterir, kartta "Okundu"; Hamburger → Yönetim → Öğrenci Mesajları (filtre, arama, çoklu seçim, okundu/arşivle/kalıcı sil). `ogrenci_notlar` belgesinde `arsiv` alanı. Kalıcı silme öğrenci geçmişine yazılmaz
 - Bildirim (toast) konumu ve görünümü: alt orta, tek satır, "Geri al" düğmesi düzgün (ortak `#toast-container` CSS'i)
 - Tek toast standardı, yazı boyutu ayarı (Hamburger → Tema), yoklama ekranı iyileştirmesi, bağlantı durumu çubuğu, form standardı (Ödeme Ekle/Yeni Öğrenci/Yeni Sınıf/özel ders), öğrenci portalı + eğitmen paneli sade kart tasarımı, dokunma alanı iyileştirmesi (`.btn-sm` 40px, görünmez 44px alan). Portal tasarımı gerçek öğrenci girişiyle henüz görülmedi; Sınıflar sekmesindeki olası pırpır telefonda doğrulanacak
 - Yeni sınıf formunda gün ve saat boş gelir; eğitmen, gün ve saat zorunlu (sınıf kaydında en az bir eğitmen şart)
