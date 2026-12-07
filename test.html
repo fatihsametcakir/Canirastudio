@@ -4594,7 +4594,7 @@ const TRANSLATIONS={
     qr_kod_ozel_1:'Bu QR kod', qr_kod_ozel_2:'\'e özel.', qr_kod_ozel_3:'Öğrenci okutunca kendi yoklamasını işaretleyebilir.',
     portal_sifresi:'Portal Şifresi', sifre_sifirla_aciklama:'Öğrenci şifresini sıfırladığınızda telefon numarasının son 4 hanesi tekrar şifre olur. Öğrenci bir sonraki girişte yeni şifre belirlemek zorunda kalır.',
     sifreyi_sifirla:'Şifreyi Sıfırla (Telefon No\'ya Döndür)', qr_olusturulamadi:'QR oluşturulamadı',
-    gelir_gider:'Gelir & Gider', aylik_gelir:'Aylık Gelir', gider_raporu:'Gider Raporu', sinif_detaylari:'Sınıf Detayları', eg_ucret_var:'Ödenmemiş eğitmen ücreti var', eg_en_eski:'En eski ödeme {n} gün gecikmiş', eg_odeme_bugun:'Ödeme günü bugün',
+    gelir_gider:'Gelir & Gider', aylik_gelir:'Aylık Gelir', gider_raporu:'Gider Raporu', sinif_detaylari:'Sınıf Detayları', eg_ucret_var:'Ödenmemiş eğitmen ücreti var', eg_en_eski:'En eski ödeme {n} gün gecikmiş', odeme_eksik_kisa:'eksik', eg_odeme_bugun:'Ödeme günü bugün',
     aylik_gelir_trendi:'Aylık Gelir Trendi', egitmenler_giderler:'Eğitmenler & Giderler', parametreler:'Parametreler',
     odeme_bilgileri:'Ödeme Bilgileri', ogrenci_tutma_orani:'Öğrenci Tutma Oranı',
     acc_tema:'Tema', acc_guvenlik:'Güvenlik', acc_wa:'WhatsApp Şablonları', acc_yedek:'Yedekleme',
@@ -4783,7 +4783,7 @@ const TRANSLATIONS={
     qr_kod_ozel_1:'This QR code is specific to', qr_kod_ozel_2:'.', qr_kod_ozel_3:'The student can scan it to mark their own attendance.',
     portal_sifresi:'Portal Password', sifre_sifirla_aciklama:'When you reset the student\'s password, the last 4 digits of their phone number become the password again. They must set a new password on next login.',
     sifreyi_sifirla:'Reset Password (Revert to Phone Number)', qr_olusturulamadi:'Could not generate QR',
-    gelir_gider:'Income & Expense', aylik_gelir:'Monthly Income', gider_raporu:'Expense Report', sinif_detaylari:'Class Details', eg_ucret_var:'Unpaid instructor fee', eg_en_eski:'Oldest payment {n} days overdue', eg_odeme_bugun:'Payment day is today',
+    gelir_gider:'Income & Expense', aylik_gelir:'Monthly Income', gider_raporu:'Expense Report', sinif_detaylari:'Class Details', eg_ucret_var:'Unpaid instructor fee', eg_en_eski:'Oldest payment {n} days overdue', odeme_eksik_kisa:'left', eg_odeme_bugun:'Payment day is today',
     aylik_gelir_trendi:'Monthly Income Trend', egitmenler_giderler:'Instructors & Expenses', parametreler:'Parameters',
     odeme_bilgileri:'Payment Details', ogrenci_tutma_orani:'Student Retention Rate',
     acc_tema:'Theme', acc_guvenlik:'Security', acc_wa:'WhatsApp Templates', acc_yedek:'Backup',
@@ -4972,7 +4972,7 @@ const TRANSLATIONS={
     qr_kod_ozel_1:'Этот QR-код предназначен для', qr_kod_ozel_2:'.', qr_kod_ozel_3:'Ученик может отсканировать его, чтобы отметить свою посещаемость.',
     portal_sifresi:'Пароль портала', sifre_sifirla_aciklama:'При сбросе пароля последние 4 цифры номера телефона снова станут паролем. Ученику нужно будет задать новый пароль при следующем входе.',
     sifreyi_sifirla:'Сбросить пароль (вернуть к номеру телефона)', qr_olusturulamadi:'Не удалось создать QR',
-    gelir_gider:'Доходы и расходы', aylik_gelir:'Доход за месяц', gider_raporu:'Отчёт о расходах', sinif_detaylari:'Детали классов', eg_ucret_var:'Не оплачено преподавателю', eg_en_eski:'Самая старая оплата просрочена на {n} дн.', eg_odeme_bugun:'День оплаты сегодня',
+    gelir_gider:'Доходы и расходы', aylik_gelir:'Доход за месяц', gider_raporu:'Отчёт о расходах', sinif_detaylari:'Детали классов', eg_ucret_var:'Не оплачено преподавателю', eg_en_eski:'Самая старая оплата просрочена на {n} дн.', odeme_eksik_kisa:'осталось', eg_odeme_bugun:'День оплаты сегодня',
     aylik_gelir_trendi:'Динамика дохода по месяцам', egitmenler_giderler:'Преподаватели и расходы', parametreler:'Параметры',
     odeme_bilgileri:'Платёжные реквизиты', ogrenci_tutma_orani:'Удержание учеников',
     acc_tema:'Тема', acc_guvenlik:'Безопасность', acc_wa:'Шаблоны WhatsApp', acc_yedek:'Резервная копия',
@@ -11791,7 +11791,7 @@ function renderAnasayfa(){
               <div style="min-width:0;"><div style="font-size:14px;font-weight:600;">${waHtmlEsc(ad)}</div>
               <div style="font-size:12px;color:var(--text3);">${fmtSaat(p.toplamSaat)} ${t('saatlik_paket')||''} · ${tp.toLocaleString(LC())} ₺ ${LANG==='en'?'total':LANG==='ru'?'всего':'toplam'}</div></div>
             </div>
-            <span class="badge badge-red" style="flex-shrink:0;white-space:nowrap;">${ek.toLocaleString(LC())} ₺ ${LANG==='en'?'left':LANG==='ru'?'осталось':'eksik'}</span>
+            <span class="badge badge-red" style="flex-shrink:0;white-space:nowrap;">${ek.toLocaleString(LC())} ₺ ${t('odeme_eksik_kisa')}</span>
           </div>
           <div class="yen-btn-satir" style="margin-top:6px;">
             ${waBtnPopup(og.tel,ad)}
@@ -20157,33 +20157,36 @@ function renderVideolar(){
     var t={};[].forEach.call(r.getClientRects(),function(q){if(q.width>1)t[Math.round(q.top/3)]=1;});
     return Object.keys(t).length;
   }
+  // Uygulamanın kendi satır içi stilleri (örn. font-size:11.5px) silinmesin: ilk değer saklanır, sıfırlamada aynen geri yazılır
+  function sp(el,p,v,imp){var o=el.__orj;if(!o){o=el.__orj={};el.__sO=el.getAttribute('style');}if(!(p in o))o[p]=[el.style.getPropertyValue(p),el.style.getPropertyPriority(p)];el.style.setProperty(p,v,imp?'important':'');el.__sA=el.getAttribute('style');}
+  // Geri yazarken stil metni birebir eski haliyle döner (uygulamadaki [style*="font-size:11px"] gibi CSS kuralları eşleşmeye devam etsin); araya başka değişiklik girdiyse yalnızca bizim özellikler geri alınır
+  function geri(el){var o=el.__orj;if(!o)return;
+    if(el.getAttribute('style')===el.__sA){if(el.__sO===null)el.removeAttribute('style');else el.setAttribute('style',el.__sO);}
+    else for(var p in o){if(o[p][0])el.style.setProperty(p,o[p][0],o[p][1]);else el.style.removeProperty(p);}
+    el.__orj=null;el.__sO=el.__sA=undefined;}
   function sifirla(el){
     var d=el.__ds;if(!d)return;
-    d.l.forEach(function(x){x.e.style.removeProperty('font-size');});
-    if(d.nw)el.style.removeProperty('white-space');
-    if(d.mw)el.style.removeProperty('min-width');
-    if(d.k)d.k.forEach(function(p){el.style.removeProperty(p);});
+    d.l.forEach(function(x){geri(x.e);});
+    geri(el);
     if(el.__trk){el.__trk=false;el.removeAttribute('data-trk');}
     el.__ds=null;el.__dk=null;kayit.delete(el);
   }
   function sorunlu(el){return satirSay(el)>1||el.scrollWidth>el.clientWidth+1;}
   function uygula(el,key){
     var cs=getComputedStyle(el),d={l:[],nw:cs.whiteSpace!=='nowrap',mw:!parseFloat(cs.minWidth)};
-    if(d.nw)el.style.setProperty('white-space','nowrap');
-    if(d.mw&&/flex/.test(getComputedStyle(el.parentElement||el).display))el.style.setProperty('min-width','0');else d.mw=false;
+    if(d.nw)sp(el,'white-space','nowrap');
+    if(d.mw&&/flex/.test(getComputedStyle(el.parentElement||el).display))sp(el,'min-width','0');else d.mw=false;
     d.l.push({e:el,f:parseFloat(cs.fontSize)});
     el.querySelectorAll('*').forEach(function(c){if(c.closest('svg'))return;var f=parseFloat(getComputedStyle(c).fontSize);if(f&&!c.children.length)d.l.push({e:c,f:f});});
     el.__ds=d;kayit.add(el);
     var ok=false;
     for(var k=0;k<=11;k++){
       var oran=1-k*.035;
-      if(k)d.l.forEach(function(x){x.e.style.setProperty('font-size',(Math.round(x.f*oran*2)/2)+'px','important');});
+      if(k)d.l.forEach(function(x){sp(x.e,'font-size',(Math.round(x.f*oran*2)/2)+'px',1);});
       if(!sorunlu(el)){ok=true;break;}
     }
     if(!ok){ // en küçük puntoda da sığmadı: normal görünüme dön
-      d.l.forEach(function(x){x.e.style.removeProperty('font-size');});
-      if(d.nw)el.style.removeProperty('white-space');
-      if(d.mw)el.style.removeProperty('min-width');
+      d.l.forEach(function(x){geri(x.e);});geri(el);
       d.l=[];d.nw=false;d.mw=false;
     }
     el.__dk=key;
@@ -20234,20 +20237,20 @@ function renderVideolar(){
     C.forEach(function(el,i){
       var T=ol[i];if(!T.w||!T.h)return;
       var r=el.getBoundingClientRect(),ln=satirSay(el);
-      if(Math.abs(r.width-T.w)<1.5&&Math.abs(r.height-T.h)<2&&ln<=T.l)return;
+      if(Math.abs(r.width-T.w)<1.5&&Math.abs(r.height-T.h)<.9&&ln<=T.l)return;
       var cs=getComputedStyle(el);
       var d={l:[],nw:cs.whiteSpace!=='nowrap'&&T.l===1,mw:false,k:['width','min-width','max-width','height','box-sizing']};
-      el.style.setProperty('box-sizing','border-box','important');
-      ['width','min-width','max-width'].forEach(function(p){el.style.setProperty(p,T.w+'px','important');});
-      if(d.nw)el.style.setProperty('white-space','nowrap');
+      sp(el,'box-sizing','border-box',1);
+      ['width','min-width','max-width'].forEach(function(p){sp(el,p,T.w+'px',1);});
+      if(d.nw)sp(el,'white-space','nowrap');
       d.l.push({e:el,f:parseFloat(cs.fontSize)});
       el.querySelectorAll('*').forEach(function(c){if(c.closest('svg'))return;var f=parseFloat(getComputedStyle(c).fontSize);if(f&&!c.children.length)d.l.push({e:c,f:f});});
       el.__ds=d;el.__trk=true;el.setAttribute('data-trk','1');kayit.add(el);
       for(var k=0;k<=16;k++){
-        if(k){var oran=1-k*.03;d.l.forEach(function(x){x.e.style.setProperty('font-size',(Math.round(x.f*oran*2)/2)+'px','important');});}
+        if(k){var oran=1-k*.03;d.l.forEach(function(x){sp(x.e,'font-size',(Math.round(x.f*oran*2)/2)+'px',1);});}
         if(satirSay(el)<=T.l&&el.scrollWidth<=el.clientWidth+1)break;
       }
-      el.style.setProperty('height',T.h+'px','important');
+      sp(el,'height',T.h+'px',1);
     });
     try{__mo.takeRecords();}catch(e){}
     TRK_IMZA=LANG+'|'+innerWidth+'|'+trkGorunen();
@@ -20284,7 +20287,7 @@ function renderVideolar(){
       k.forEach(function(c){
         var f=parseFloat(getComputedStyle(c).fontSize);if(Math.abs(f-en)<.1)return;
         if(!c.__ds){c.__ds={l:[{e:c,f:f}],nw:false,mw:false};kayit.add(c);}
-        c.style.setProperty('font-size',en+'px','important');
+        sp(c,'font-size',en+'px',1);
       });
     });
   }

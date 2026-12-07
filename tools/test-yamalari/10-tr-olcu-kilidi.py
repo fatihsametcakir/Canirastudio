@@ -48,20 +48,20 @@ FN = r"""
     C.forEach(function(el,i){
       var T=ol[i];if(!T.w||!T.h)return;
       var r=el.getBoundingClientRect(),ln=satirSay(el);
-      if(Math.abs(r.width-T.w)<1.5&&Math.abs(r.height-T.h)<2&&ln<=T.l)return;
+      if(Math.abs(r.width-T.w)<1.5&&Math.abs(r.height-T.h)<.9&&ln<=T.l)return;
       var cs=getComputedStyle(el);
       var d={l:[],nw:cs.whiteSpace!=='nowrap'&&T.l===1,mw:false,k:['width','min-width','max-width','height','box-sizing']};
-      el.style.setProperty('box-sizing','border-box','important');
-      ['width','min-width','max-width'].forEach(function(p){el.style.setProperty(p,T.w+'px','important');});
-      if(d.nw)el.style.setProperty('white-space','nowrap');
+      sp(el,'box-sizing','border-box',1);
+      ['width','min-width','max-width'].forEach(function(p){sp(el,p,T.w+'px',1);});
+      if(d.nw)sp(el,'white-space','nowrap');
       d.l.push({e:el,f:parseFloat(cs.fontSize)});
       el.querySelectorAll('*').forEach(function(c){if(c.closest('svg'))return;var f=parseFloat(getComputedStyle(c).fontSize);if(f&&!c.children.length)d.l.push({e:c,f:f});});
       el.__ds=d;el.__trk=true;el.setAttribute('data-trk','1');kayit.add(el);
       for(var k=0;k<=16;k++){
-        if(k){var oran=1-k*.03;d.l.forEach(function(x){x.e.style.setProperty('font-size',(Math.round(x.f*oran*2)/2)+'px','important');});}
+        if(k){var oran=1-k*.03;d.l.forEach(function(x){sp(x.e,'font-size',(Math.round(x.f*oran*2)/2)+'px',1);});}
         if(satirSay(el)<=T.l&&el.scrollWidth<=el.clientWidth+1)break;
       }
-      el.style.setProperty('height',T.h+'px','important');
+      sp(el,'height',T.h+'px',1);
     });
     try{__mo.takeRecords();}catch(e){}
     TRK_IMZA=LANG+'|'+innerWidth+'|'+trkGorunen();
@@ -77,8 +77,8 @@ def uygula(s):
         f = f.replace(old, new)
     r("  function hepsi(){\n    bekle=false;\n    if(LANG==='tr'){kayit.forEach(sifirla);return;}",
       FN + "  function hepsi(){\n    bekle=false;\n    if(LANG==='tr'){kayit.forEach(sifirla);TRK_IMZA='';return;}\n    try{trKilit();}catch(e){window.__trkHata=e.message+' '+String(e.stack||'').split('\\n')[1];}")
-    r("    d.l.forEach(function(x){x.e.style.removeProperty('font-size');});\n    if(d.nw)el.style.removeProperty('white-space');\n    if(d.mw)el.style.removeProperty('min-width');\n    el.__ds=null;",
-      "    d.l.forEach(function(x){x.e.style.removeProperty('font-size');});\n    if(d.nw)el.style.removeProperty('white-space');\n    if(d.mw)el.style.removeProperty('min-width');\n    if(d.k)d.k.forEach(function(p){el.style.removeProperty(p);});\n    if(el.__trk){el.__trk=false;el.removeAttribute('data-trk');}\n    el.__ds=null;")
+    r("    geri(el);\n    el.__ds=null;",
+      "    geri(el);\n    if(el.__trk){el.__trk=false;el.removeAttribute('data-trk');}\n    el.__ds=null;")
     r("      if(YOK.test(el.tagName)||el.closest('svg'))continue;\n      if(el.__ds&&el.__dk",
       "      if(YOK.test(el.tagName)||el.closest('svg'))continue;\n      if(el.__trk||el.closest('[data-trk]'))continue;\n      if(el.__ds&&el.__dk")
     r("  new MutationObserver(planla).observe(document.body,", "  var __mo=new MutationObserver(planla);__mo.observe(document.body,")
