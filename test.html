@@ -19779,8 +19779,9 @@ function renderVideolar(){
 }
 (function(){
   var sp=window.showPage;
+  function sifirla(){VS_FILTRE='';VS_FILTRE_KAPALI='';VS_KAPALI_ACIK=false;}
   if(typeof sp==='function')window.showPage=function(p){
-    if(p==='videolar'){VS_FILTRE='';VS_FILTRE_KAPALI='';VS_KAPALI_ACIK=false;}
+    sifirla(); /* sayfaya girerken de, sayfadan çıkarken de filtreler sıfırlanır */
     var r=sp.apply(this,arguments);
     if(p==='videolar'){try{renderVideolar();}catch(e){}}
     return r;
