@@ -27,7 +27,9 @@ function vsBagliSinif(vs){
   var n=vsNorm(vs.ad);return l.find(function(s){return vsNorm(s.ad)===n;})||null;
 }
 function vsKapaliMi(vs){var s=vsBagliSinif(vs);return !!(s&&s.durum==='pasif');}
+var VS_FILTRE_KAPALI='';
 function vsFiltreSec(v){VS_FILTRE=v;renderVideolar();}
+function vsFiltreKapaliSec(v){VS_FILTRE_KAPALI=v;VS_KAPALI_ACIK=true;renderVideolar();}
 function vsKapaliToggle(){VS_KAPALI_ACIK=!VS_KAPALI_ACIK;renderVideolar();}
 function vsKartHtml(vs,i){
   var acik=VS_ACIK.has(vs.id),renk=RENK_BAR[i%RENK_BAR.length],cached=VIDEO_CACHE[vs.playlistId];
@@ -42,18 +44,21 @@ function renderVideolar(){
   var el=document.getElementById('videolar-list');if(!el)return;
   var tum=[].concat(S.videoSiniflar).sort(function(a,b){return a.ad.localeCompare(b.ad,'tr');});
   if(!tum.length){el.className='';el.innerHTML='<div class="empty"><div class="empty-icon">🎬</div><div class="empty-text">'+t('empty_sinif')+'</div>'+bosCta('İlk sınıfı ekle','openVideoSinifModal()')+'</div>';return;}
-  if(VS_FILTRE&&!tum.some(function(v){return v.id===VS_FILTRE;}))VS_FILTRE='';
   var idx={};tum.forEach(function(v,i){idx[v.id]=i;});
-  var liste=VS_FILTRE?tum.filter(function(v){return v.id===VS_FILTRE;}):tum;
-  var aktif=liste.filter(function(v){return !vsKapaliMi(v);}),kapali=liste.filter(vsKapaliMi);
-  var kapaliAcik=VS_KAPALI_ACIK||(VS_FILTRE&&kapali.length>0);
-  var h='<div class="vs-filtre"><select onchange="vsFiltreSec(this.value)" aria-label="Sınıf filtresi"><option value="">Tüm sınıflar ('+tum.length+')</option>'+
-    tum.map(function(v){return '<option value="'+v.id+'"'+(v.id===VS_FILTRE?' selected':'')+'>'+vsEsc(v.ad)+(vsKapaliMi(v)?' (kapalı)':'')+'</option>';}).join('')+'</select></div>';
+  var tumAktif=tum.filter(function(v){return !vsKapaliMi(v);}),tumKapali=tum.filter(vsKapaliMi);
+  if(VS_FILTRE&&!tumAktif.some(function(v){return v.id===VS_FILTRE;}))VS_FILTRE='';
+  if(VS_FILTRE_KAPALI&&!tumKapali.some(function(v){return v.id===VS_FILTRE_KAPALI;}))VS_FILTRE_KAPALI='';
+  var aktif=VS_FILTRE?tumAktif.filter(function(v){return v.id===VS_FILTRE;}):tumAktif;
+  var kapali=VS_FILTRE_KAPALI?tumKapali.filter(function(v){return v.id===VS_FILTRE_KAPALI;}):tumKapali;
+  var liste=aktif.concat(kapali);
+  function sel(l,sec,fn,ad){return '<div class="vs-filtre"><select onchange="'+fn+'(this.value)" aria-label="'+ad+'"><option value="">'+ad+' ('+l.length+')</option>'+l.map(function(v){return '<option value="'+v.id+'"'+(v.id===sec?' selected':'')+'>'+vsEsc(v.ad)+'</option>';}).join('')+'</select></div>';}
+  var h='';
+  if(tumAktif.length)h+=sel(tumAktif,VS_FILTRE,'vsFiltreSec','Tüm aktif sınıflar');
   h+='<div class="vs-baslik"><span>Aktif sınıflar ('+aktif.length+')</span></div>';
   h+=aktif.length?aktif.map(function(v){return vsKartHtml(v,idx[v.id]);}).join(''):'<div class="vs-bos">Aktif sınıf yok</div>';
-  if(kapali.length){
-    h+='<div class="vs-baslik tik" onclick="vsKapaliToggle()"><span>🔒 Kapalı sınıflar ('+kapali.length+')</span><span class="vs-ok" style="transform:rotate('+(kapaliAcik?180:0)+'deg)">⌄</span></div>';
-    if(kapaliAcik)h+=kapali.map(function(v){return vsKartHtml(v,idx[v.id]);}).join('');
+  if(tumKapali.length){
+    h+='<div class="vs-baslik tik" onclick="vsKapaliToggle()"><span>🔒 Kapalı sınıflar ('+tumKapali.length+')</span><span class="vs-ok" style="transform:rotate('+(VS_KAPALI_ACIK?180:0)+'deg)">⌄</span></div>';
+    if(VS_KAPALI_ACIK){h+=sel(tumKapali,VS_FILTRE_KAPALI,'vsFiltreKapaliSec','Tüm kapalı sınıflar')+kapali.map(function(v){return vsKartHtml(v,idx[v.id]);}).join('');}
   }
   el.className='';el.innerHTML=h;
   VS_ACIK.forEach(function(id){var vs=liste.find(function(v){return v.id===id;});if(vs&&document.getElementById('vs-videos-'+id))loadPlaylistInto(vs.playlistId,id);});
