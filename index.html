@@ -8156,10 +8156,33 @@ function donemAnahtarlariniHesapla(si,tarihler){
   return[...set].sort((a,b)=>parseInt(a.slice(1),10)-parseInt(b.slice(1),10));
 }
 // Dönup: {tasinanTam, bolunen, dokunulmayan} — sadece bilgilendirme/toast için.
+// Taşıma listesi için: diğer şubelerin aktif sınıfları (2+ şube varsa)
+function digerSubeSinifleri(){
+  if(!(SUBE.liste.length>=2&&SUBE.aktif))return [];
+  return ((S_RAW&&S_RAW.siniflar)||[]).filter(x=>sinifSubeIdsi(x)!==SUBE.aktif&&(x.durum||'aktif')!=='pasif');
+}
+// Aktif şubenin sınıfları: 2+ şube varsa şube adıyla gruplanır
+function buSubeSecenekHtml(liste){
+  const o=liste.map(x=>'<option value="'+x.id+'">'+x.ad+'</option>').join('');
+  if(!(SUBE.liste.length>=2&&SUBE.aktif))return o;
+  const b=SUBE.liste.find(z=>z.id===SUBE.aktif);
+  return '<optgroup label="'+String(b?b.ad:'?').replace(/"/g,'&quot;')+' şubesi (bu şube)">'+o+'</optgroup>';
+}
+function subeAdiSinif(si){const b=SUBE.liste.find(z=>z.id===sinifSubeIdsi(si));return b?b.ad:'';}
+function digerSubeSecenekHtml(){
+  const l=digerSubeSinifleri();if(!l.length)return '';
+  const by={};l.forEach(x=>{const b=SUBE.liste.find(z=>z.id===sinifSubeIdsi(x));const ad=b?b.ad:'?';(by[ad]=by[ad]||[]).push(x);});
+  return Object.keys(by).map(ad=>'<optgroup label="'+String(ad).replace(/"/g,'&quot;')+' şubesi">'+by[ad].map(x=>'<option value="'+x.id+'">'+x.ad+'</option>').join('')+'</optgroup>').join('');
+}
+// Sınıfı şubeden bağımsız bulur (aktif şube filtresi dışındaki sınıflar için S_RAW'a bakar)
+function sinifBulTum(id){return S.siniflar.find(x=>x.id===id)||((S_RAW&&S_RAW.siniflar)||[]).find(x=>x.id===id)||null;}
+function sinifSubeIdsi(si){return (si&&si.subeId)||subeVarsayilanId();}
 async function ogrenciSinifDegistirOdemeleriBol(ogId,eskiSiId,yeniSiId,degisimTarihStr){
   const sonuc={tasinanTam:0,bolunen:0,dokunulmayan:0};
   const eskiSi=S.siniflar.find(s=>s.id===eskiSiId);
-  const yeniSi=S.siniflar.find(s=>s.id===yeniSiId);
+  const yeniSi=sinifBulTum(yeniSiId);
+  const subeArasi=SUBE.liste.length>=2&&!!yeniSi&&sinifSubeIdsi(eskiSi)!==sinifSubeIdsi(yeniSi);
+  const hedefSube=sinifSubeIdsi(yeniSi);
   const kayit=(eskiSi?.kayitlar||[]).find(k=>k.ogrenciId===ogId);
   if(!kayit||kayit.tip!=='paket'||!yeniSi)return sonuc;
 
@@ -8191,9 +8214,11 @@ async function ogrenciSinifDegistirOdemeleriBol(ogId,eskiSiId,yeniSiId,degisimTa
       // varsayımına güvenmiyoruz (bkz. hesaplaKayit/hesaplaOdemeDersTarihleri).
       const yeniAylarTam=donemAnahtarlariniHesapla(yeniSi,tarihler);
       const notT=(od.not?od.not+' — ':'')+`Sınıf değişikliği (${formatDate(degisimTarihStr)}): ${eskiSi?eskiSi.ad:'?'} → ${yeniSi.ad} sınıfından taşındı.`;
-      await db.collection('odemeler').doc(od.id).update({sinifId:yeniSiId,aylar:yeniAylarTam,paketTipi:true,dersSayisiOzel:tarihler.length,not:notT});
+      const _tamEk=subeArasi?{subeId:hedefSube}:{};
+      await db.collection('odemeler').doc(od.id).update({sinifId:yeniSiId,aylar:yeniAylarTam,paketTipi:true,dersSayisiOzel:tarihler.length,not:notT,..._tamEk});
       const idx=S.odemeler.findIndex(o=>o.id===od.id);
-      if(idx>=0)S.odemeler[idx]={...S.odemeler[idx],sinifId:yeniSiId,aylar:yeniAylarTam,paketTipi:true,dersSayisiOzel:tarihler.length,not:notT};
+      if(idx>=0){if(subeArasi)S.odemeler.splice(idx,1); // başka şubeye geçti: bu şubenin görünümünden çıkar
+        else S.odemeler[idx]={...S.odemeler[idx],sinifId:yeniSiId,aylar:yeniAylarTam,paketTipi:true,dersSayisiOzel:tarihler.length,not:notT};}
       sonuc.tasinanTam++;
       continue;
     }
@@ -8211,8 +8236,9 @@ async function ogrenciSinifDegistirOdemeleriBol(ogId,eskiSiId,yeniSiId,degisimTa
     const eskiIdx=S.odemeler.findIndex(o=>o.id===od.id);
     if(eskiIdx>=0)S.odemeler[eskiIdx]={...S.odemeler[eskiIdx],tutar:eskiTutar,aylar:eskiAylar,not:not_,paketTipi:true,dersSayisiOzel:gecmis.length};
     const yeniData={ogrenciId:ogId,sinifId:yeniSiId,tutar:yeniTutar,tarih:degisimTarihStr,yontem:od.yontem||'nakit',odTip:'aylik',aylar:yeniAylar,not:not_,olusturma:Date.now(),tip:'grup',paketTipi:true,dersSayisiOzel:kalan.length};
+    if(subeArasi)yeniData.subeId=hedefSube; // aksi halde o an seçili şubenin etiketi vurulurdu
     const yeniSonuc=await db.collection('odemeler').add(yeniData);
-    S.odemeler.push({...yeniData,id:yeniSonuc.id});
+    if(!subeArasi)S.odemeler.push({...yeniData,id:yeniSonuc.id}); // şubeler arası: hedef şube görünümünde yoklama/poll ile gelir
     sonuc.bolunen++;
   }
   return sonuc;
@@ -8738,7 +8764,7 @@ function openKayitIslem(siId,kayitId){
   const og=S.ogrenciler.find(o=>o.id===k.ogrenciId);
   document.getElementById('m-kayit-islem-title').textContent=og?og.ad+' '+(og.soyad||''):'İşlemler';
   const diger=S.siniflar.filter(s=>s.id!==siId&&(s.durum||'aktif')!=='pasif');
-  const tasHTML=diger.length?`<div class="field"><label>Taşınacak Sınıf</label><select id="ki-sinif" onchange="document.getElementById('ki-tasi-btn').disabled=!this.value"><option value="" selected>Sınıf seçin…</option>${diger.map(s=>`<option value="${s.id}">${s.ad}</option>`).join('')}</select></div><button class="btn btn-purple" id="ki-tasi-btn" disabled style="width:100%;margin-bottom:10px;" onclick="tasiKayit()">Bu Sınıfa Taşı →</button><div class="divider"></div>`:'';
+  const tasHTML=(diger.length||digerSubeSinifleri().length)?`<div class="field"><label>Taşınacak Sınıf</label><select id="ki-sinif" onchange="document.getElementById('ki-tasi-btn').disabled=!this.value"><option value="" selected>Sınıf seçin…</option>${buSubeSecenekHtml(diger)}${digerSubeSecenekHtml()}</select></div><button class="btn btn-purple" id="ki-tasi-btn" disabled style="width:100%;margin-bottom:10px;" onclick="tasiKayit()">Bu Sınıfa Taşı →</button><div class="divider"></div>`:'';
   const h=hesaplaKayit(k.ogrenciId,siId);
   const gh=h?h.hak:k.hak,gb=h?h.bitisTarih:k.bitisTarih;
   const donduruldu=!!k.donduruldu;
@@ -9489,7 +9515,7 @@ function tasiKayit(){
   tasimaOnayAc({kaynak:'sinif',ogId:kayit.ogrenciId,hedefId:hId,eskiSiId:CUR_SINIF,eskiKayitId:CUR_KAYIT},[k],false);
 }
 async function ogrenciTasiOnayaGonder(ogId,eskiSiId,yeniSiId,eskiKayitId){
-  const og=S.ogrenciler.find(o=>o.id===ogId),e=S.siniflar.find(s=>s.id===eskiSiId),y=S.siniflar.find(s=>s.id===yeniSiId);
+  const og=S.ogrenciler.find(o=>o.id===ogId),e=sinifBulTum(eskiSiId),y=sinifBulTum(yeniSiId);
   const ad=og?(og.ad+' '+(og.soyad||'')).trim():'?';
   return onayIste('ogrenci_tasi',ogId+':'+eskiSiId+'>'+yeniSiId,ad,[(e?e.ad:'?')+' → '+(y?y.ad:'?'),'Kalan dersler ve ödemenin kalan kısmı yeni sınıfa geçer'],[],{ogId,eskiSiId,yeniSiId,eskiKayitId:eskiKayitId||null});
 }
@@ -12604,10 +12630,10 @@ function renderOgDetay(){
         const gh=h?h.hak:(k?.hak||0);
         const gb=h?h.bitisTarih:(k?.bitisTarih||'');
         const ogAktif=(og.durum||'aktif')==='aktif';
-        const tasiSecenek=diger.map(x=>`<option value="${x.id}">${x.ad}</option>`).join('');
+        const tasiSecenek=buSubeSecenekHtml(diger)+digerSubeSecenekHtml();
         const tasiBlok=!ogAktif
           ?`<div class="ki-uyari" style="margin:8px 0 6px;">⚠ Öğrenci pasif. Sınıf taşımak için önce öğrenciyi aktif edin, sonra taşıyın.</div><button class="btn btn-green" style="width:100%;" onclick="toggleOgrenciDurum('${og.id}')">✓ Öğrenciyi Aktife Al</button>`
-          :(diger.length?`<div class="field" style="margin:8px 0 6px;"><label>Taşınacak Sınıf</label><select id="ogt-sel-${si.id}" onchange="document.getElementById('ogt-btn-${si.id}').disabled=!this.value"><option value="" selected>Sınıf seçin…</option>${tasiSecenek}</select></div><button class="btn btn-purple" id="ogt-btn-${si.id}" disabled style="width:100%;" onclick="ogDetaySinifTasi('${si.id}')">Bu Sınıfa Taşı →</button>`:'');
+          :((diger.length||digerSubeSinifleri().length)?`<div class="field" style="margin:8px 0 6px;"><label>Taşınacak Sınıf</label><select id="ogt-sel-${si.id}" onchange="document.getElementById('ogt-btn-${si.id}').disabled=!this.value"><option value="" selected>Sınıf seçin…</option>${tasiSecenek}</select></div><button class="btn btn-purple" id="ogt-btn-${si.id}" disabled style="width:100%;" onclick="ogDetaySinifTasi('${si.id}')">Bu Sınıfa Taşı →</button>`:'');
         return `<div class="og-sinif-kart" style="padding:10px 12px;background:var(--surface2);border-radius:var(--radius-sm);margin-bottom:6px;border:1px solid var(--border2);">
           <div style="min-width:0;">
             <div style="font-size:14px;font-weight:600;">${si.ad}</div>
@@ -18388,7 +18414,8 @@ function tasimaBilgiAc(odId){
 }
 async function ogrenciSinifTasiOrtak(ogId,eskiSiId,yeniSiId,eskiKayitId,ek){
   const eski=S.siniflar.find(s=>s.id===eskiSiId);
-  const yeni=S.siniflar.find(s=>s.id===yeniSiId);
+  const yeni=sinifBulTum(yeniSiId);
+  const _subeArasi=SUBE.liste.length>=2&&!!eski&&!!yeni&&sinifSubeIdsi(eski)!==sinifSubeIdsi(yeni);
   const eskiKayit=eski&&(eski.kayitlar||[]).find(k=>eskiKayitId?k.id===eskiKayitId:k.ogrenciId===ogId);
   if(!eski||!yeni||!eskiKayit)throw new Error('Eski sınıf kaydı bulunamadı');
   let _eskiHak=null;try{const _h0=hesaplaKayit(ogId,eskiSiId);_eskiHak=_h0?_h0.hak:null;}catch(e){}
@@ -18413,6 +18440,12 @@ async function ogrenciSinifTasiOrtak(ogId,eskiSiId,yeniSiId,eskiKayitId,ek){
     await ogrenciOlayEkle(ogId,yeniSiId,yeni.ad,'dondur',null,null,ek);
   }
   const bolSonuc=await ogrenciSinifDegistirOdemeleriBol(ogId,eskiSiId,yeniSiId,bugunTarih());
+  if(_subeArasi){ // öğrenci kartı ortak kalır; hedef şube de kartın şubeleri arasına eklenir
+    try{const og0=S.ogrenciler.find(o=>o.id===ogId);const hs=sinifSubeIdsi(yeni);
+      if(og0&&Array.isArray(og0.subeIds)&&!og0.subeIds.includes(hs)){const ni=[...og0.subeIds,hs];await db.collection('ogrenciler').doc(ogId).update({subeIds:ni});og0.subeIds=ni;
+        const ro=((S_RAW&&S_RAW.ogrenciler)||[]).find(o=>o.id===ogId);if(ro)ro.subeIds=ni;}
+    }catch(e){console.warn('subeIds güncellenemedi',e);}
+  }
   const iE=S.siniflar.findIndex(x=>x.id===eskiSiId);
   if(iE>=0)S.siniflar[iE]={...S.siniflar[iE],kayitlar:eskiKalan};
   const iH=S.siniflar.findIndex(x=>x.id===yeniSiId);
@@ -18429,9 +18462,10 @@ async function ogrenciSinifTasiOrtak(ogId,eskiSiId,yeniSiId,eskiKayitId,ek){
 function tasimaOnayAc(ctx,mevcutlar,ekSecenegi){
   _TASI_CTX=ctx;
   const og=S.ogrenciler.find(o=>o.id===ctx.ogId);
-  const hedef=S.siniflar.find(s=>s.id===ctx.hedefId);
-  document.getElementById('og-ekle-sec-baslik').textContent=(hedef?hedef.ad:'')+(ekSecenegi?' sınıfına ekle':' sınıfına taşı');
-  document.getElementById('og-ekle-sec-desc').textContent=((og&&og.ad)||'Öğrenci')+TASI_UYARI_METNI+'\n\n'+onayAciklama('ogrenci_tasi');
+  const hedef=sinifBulTum(ctx.hedefId);
+  const _farkliSube=SUBE.liste.length>=2&&hedef&&sinifSubeIdsi(hedef)!==SUBE.aktif;
+  document.getElementById('og-ekle-sec-baslik').textContent=(hedef?hedef.ad:'')+(_farkliSube?' ('+subeAdiSinif(hedef)+' şubesi)':'')+(ekSecenegi?' sınıfına ekle':' sınıfına taşı');
+  document.getElementById('og-ekle-sec-desc').textContent=((og&&og.ad)||'Öğrenci')+TASI_UYARI_METNI+(_farkliSube?'\n\n⚠ FARKLI ŞUBE: öğrenci '+subeAdiSinif(hedef)+' şubesindeki sınıfa geçecek. Verilmiş dersler bu şubede kalır, kalan dersler ve ödemenin kalan kısmı '+subeAdiSinif(hedef)+' şubesine geçer.':'')+'\n\n'+onayAciklama('ogrenci_tasi');
   document.getElementById('og-ekle-sec-btns').innerHTML=mevcutlar.map(m=>`<button class="btn btn-accent" style="width:100%;padding:13px;" onclick="tasimaOnayKabul('${m.id}')">${m.ad} sınıfından taşı</button>`).join('')
     +(ekSecenegi?`<button class="btn btn-ghost" style="width:100%;padding:13px;border:1px solid var(--border2);" onclick="tasimaOnayKabul(null)">Ek sınıf olarak ekle (ödemeler değişmez)</button>`:'');
   openModal('m-og-ekle-sec');

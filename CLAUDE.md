@@ -116,11 +116,11 @@ Zamanında ödeme, geç ödeme, yanan ders, hediye dönem + 1–3 hediye ders, d
 Bu bölüm, Claude sohbeti ile Claude Code arasındaki ortak not defteridir. Bir iş başlayınca, test aşamasına geçince, canlıya alınınca ya da ertelenince bu bölümü güncelle ve aynı commit'e dahil et. Commit mesajlarını Türkçe ve ne yapıldığını anlatacak şekilde yaz.
 
 ### Test'te, canlıya geçmedi (Fatih'in onayı bekleniyor)
-- Şubeler arası öğrenci taşıma (yalnızca test.html'de): 2+ şube varsa taşıma listesinde diğer şubelerin aktif sınıfları da çıkar. Taşınan ödemenin `subeId`'si hedef şubeye güncellenir (`digerSubeSinifleri`, `sinifBulTum`, `sinifSubeIdsi`)
 - Test önizleme düğmeleri (`tools/test-yamalari/09-test-onizleme.py`): hamburger menüde "🧪 Öğrenci portalı" / "🧪 Eğitmen paneli"; test'te sunucu olmadığından portal ve eğitmen paneli test verisiyle açılır (eğitmen: ilk aktif eğitmen; Gelir sekmesi boş). Canlıya ASLA alınmaz
 - Örnek (sahte) bildirimler (`tools/test-yamalari/07-ornek-bildirimler.py`): yalnızca test.html'de kalır, rafa kaldırıldı; Fatih'e bu konuyu bir daha hatırlatma/sorma, canlıya ASLA alınmaz
 
 ### Canlıya alındı (son)
+- Şubeler arası öğrenci taşıma (canlıya alındı): 2+ şube varsa taşıma listesinde diğer şubelerin aktif sınıfları da çıkar. Taşınan ödemenin `subeId`'si hedef şubeye güncellenir (`digerSubeSinifleri`, `sinifBulTum`, `sinifSubeIdsi`)
 - Sınıf birleştirme kaldırıldı (sınıf kartındaki "Birleştir" düğmesi ve penceresi): öğrenciler taşınıp sınıf pasife alınır. Onay Ayarları satırı da kaldırıldı; eski bekleyen onay/geçmiş kayıtları için `ONAY_ISLEM.sinif_birlestir` ve geçmiş etiketi kaldı
 - Ödemeler: sınıf başlığındaki "N Bekliyor" rozeti ile listedeki öğrenci durumu aynı kurala bağlandı (ders hakkı ≤0 ve bu aya tarihli ödeme yok = Bekliyor); eskiden liste "paketin kapsadığı aylar bu ayı içeriyor" diye Ödendi gösteriyordu. Yalnızca gösterim, hesap değişmedi
 - Düğme pırpırı: veri yenilemesi (her koleksiyon 30 sn'de bir) ekranı veri değişmese de baştan çiziyordu; ardından yazı sığdırma betikleri düğmeleri yeniden ayarlıyor, yanıp sönme gibi görünüyordu (Ana Sayfa "Özel Ders · Eksik Ödemeler" dahil). `.page` içindeki, form alanı içermeyen kapsayıcılarda yeni içerik öncekiyle aynıysa ve kapsayıcının çocukları değişmediyse `innerHTML` çizimi atlanır (genel `innerHTML` sarmalayıcısı, `index.html` sonunda); içerik farklıysa normal çizilir. Sonsuz animasyonlar zaten kapalı (no-blink CSS). Telefonda doğrulanacak
