@@ -116,6 +116,7 @@ Zamanında ödeme, geç ödeme, yanan ders, hediye dönem + 1–3 hediye ders, d
 Bu bölüm, Claude sohbeti ile Claude Code arasındaki ortak not defteridir. Bir iş başlayınca, test aşamasına geçince, canlıya alınınca ya da ertelenince bu bölümü güncelle ve aynı commit'e dahil et. Commit mesajlarını Türkçe ve ne yapıldığını anlatacak şekilde yaz.
 
 ### Test'te, canlıya geçmedi (Fatih'in onayı bekleniyor)
+- Tarih gezgini standardı (`tools/test-yamalari/19-tarih-gezgini.py`, yalnızca CSS): Gider Raporu, Sınıf Detayları ve Gelir Trendi'ndeki siyah boş çerçeveli ay gezgini kaldırıldı; Özel Dersler hafta gezgininin görünümü (altın tonlu iki ok + ortada altın çerçeveli tarih kutusu, 44px, koyu/açık tema) bu üç ekranda da aynı. Kapalı ok %45 soluk, eksik eğitmen ödemesi yönündeki ok kırmızı çerçeveli kalır. Onaylanınca canlıya
 - Test önizleme düğmeleri (`tools/test-yamalari/09-test-onizleme.py`): hamburger menüde "🧪 Öğrenci portalı" / "🧪 Eğitmen paneli"; test'te sunucu olmadığından portal ve eğitmen paneli test verisiyle açılır (eğitmen: ilk aktif eğitmen; Gelir sekmesi boş). Canlıya ASLA alınmaz
 - Örnek (sahte) bildirimler (`tools/test-yamalari/07-ornek-bildirimler.py`): yalnızca test.html'de kalır, rafa kaldırıldı; Fatih'e bu konuyu bir daha hatırlatma/sorma, canlıya ASLA alınmaz
 
