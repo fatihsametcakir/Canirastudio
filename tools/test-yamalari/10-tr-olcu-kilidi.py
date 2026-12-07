@@ -64,7 +64,7 @@ FN = r"""
       el.__ds=d;el.__trk=true;el.setAttribute('data-trk','1');kayit.add(el);
       for(var k=0;k<=16;k++){
         if(k){var oran=1-k*.03;d.l.forEach(function(x){sp(x.e,'font-size',(Math.round(x.f*oran*2)/2)+'px',1);});}
-        if(satirSay(el)<=T.l&&el.scrollWidth<=el.clientWidth+1)break;
+        if(satirSay(el)<=T.l&&el.scrollWidth<=el.clientWidth+1&&!icTasar(el))break;
       }
       sp(el,'height',T.h+'px',1);
     });
