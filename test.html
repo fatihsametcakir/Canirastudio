@@ -2495,6 +2495,20 @@ input[type=checkbox],input[type=radio]{width:24px;height:24px;accent-color:var(-
 :root:root .bottom-nav .eg-rozet-nav,:root:root .bottom-nav .nav-item.active.eg-uyari .eg-rozet-nav{top:-2px;right:4px}
 :root:root .fab{bottom:calc(max(12px,calc(env(safe-area-inset-bottom) - 6px)) + 66px + 16px)}
 :root:root .app:not(:has(#mainFab:not([style*="none"]))){padding-bottom:calc(max(12px,calc(env(safe-area-inset-bottom) - 6px)) + 90px + 16px)!important}
+
+/* ===== TEST: portal + eğitmen paneli cam üst çubuk / alt menü ===== */
+:root:root .portal-header{border:1px solid var(--cam-kenar)!important;border-radius:30px!important;background:var(--cam-bg)!important;backdrop-filter:blur(26px) saturate(180%)!important;-webkit-backdrop-filter:blur(26px) saturate(180%)!important;box-shadow:var(--cam-golge),inset 0 1px 0 var(--cam-ic)!important;min-height:58px;padding:0 9px 0 13px!important}
+.portal-header .portal-marka{min-width:0;flex:1 1 auto;overflow:hidden}
+.portal-header .portal-marka .topbar-title{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.portal-header .ph-sag{display:flex;align-items:center;gap:9px;flex:none}
+:root:root .portal-header .ph-daire{width:40px;min-width:40px;height:40px;border-radius:50%!important;padding:0!important;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--cam-kenar)!important;background:var(--cam-dugme)!important;box-shadow:inset 0 1px 0 var(--cam-ic)!important;color:var(--text2);cursor:pointer;transition:transform .15s}
+:root:root .portal-header .ph-daire:active{transform:scale(.92)}
+.portal-header .ph-daire svg{width:19px;height:19px}
+:root:root .portal-header .ph-cikis{color:#e5766a}
+:root[data-acik="1"]:root .portal-header .ph-cikis{color:#a8281c}
+:root:root .portal-header .ph-dil{height:32px;padding:0 11px!important;border-radius:16px!important;border:1px solid var(--cam-kenar)!important;background:var(--cam-dugme)!important;box-shadow:inset 0 1px 0 var(--cam-ic)!important;color:var(--text)!important;letter-spacing:.06em;font-size:11px;font-weight:700;cursor:pointer;flex:none}
+@media(max-width:380px){:root:root #egitmen-screen .portal-header .portal-marka .topbar-title{flex-direction:column;align-items:flex-start;gap:0;line-height:1.05;overflow:visible}:root:root #egitmen-screen .portal-header .portal-marka .topbar-title span{font-size:13px}}
+:root:root :is(#portal-screen,#egitmen-screen) .portal-body{padding-bottom:calc(max(12px,calc(env(safe-area-inset-bottom) - 6px)) + 66px + 28px)!important}
 </style>
 <script>
 /* iPhone çentik/Dynamic Island algılama: güvenli alan varsa html'ye ios-notch sınıfı eklenir */
@@ -2907,9 +2921,9 @@ try{
 <div id="portal-screen">
   <div class="portal-header">
     <div class="portal-marka"><svg class="tb-mark" viewBox="20 30 150 140" width="30" height="28" aria-hidden="true"><defs><linearGradient id="tbgp1" gradientUnits="userSpaceOnUse" x1="30" y1="20" x2="170" y2="180"><stop offset="0" stop-color="#f8e7ae"/><stop offset=".38" stop-color="#d9ac52"/><stop offset=".62" stop-color="#f4dc92"/><stop offset="1" stop-color="#b0842f"/></linearGradient></defs><g fill="none" stroke="url(#tbgp1)" stroke-linecap="round"><path d="M146 60 A56 56 0 1 0 146 140" stroke-width="8"/><path d="M138 70 A44 44 0 1 0 138 130" stroke-width="4"/><line x1="112" y1="52" x2="112" y2="148" stroke-width="8"/><line x1="121" y1="62" x2="121" y2="138" stroke-width="4"/></g><circle cx="150" cy="100" r="7" fill="url(#tbgp1)"/></svg><div class="topbar-title"><b class="tb-gold">Can &amp; Irina</b><span>Dance Studio</span></div></div>
-    <div style="display:flex;align-items:center;gap:8px;">
-      <button id="langBtnPortal" onclick="cycleLang()" title="Dil / Language / Язык" style="background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:99px;padding:5px 10px;font-size:11px;font-weight:600;color:#fff;cursor:pointer;flex-shrink:0;transition:transform .2s cubic-bezier(.34,1.56,.64,1);">TR</button>
-      <button class="btn cikis-btn" style="font-size:12px;padding:7px 13px;" onclick="portalCikis()" data-i18n="cikis">→ Çıkış</button>
+    <div class="ph-sag">
+      <button id="langBtnPortal" class="ph-dil" onclick="cycleLang()" title="Dil / Language / Язык">TR</button>
+      <button class="ph-daire ph-cikis" onclick="portalCikis()" data-i18n-title="eg_cikis" title="Çıkış" aria-label="Çıkış"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5h-8a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8"/><path d="M10.5 12h10"/><path d="M17 8.5l3.5 3.5-3.5 3.5"/></svg></button>
     </div>
   </div>
   <div class="portal-body">
@@ -2917,28 +2931,22 @@ try{
       <div style="font-family:Fraunces,serif;font-size:22px;font-weight:600;" id="portal-ad"></div>
       <div style="font-size:13px;color:var(--text3);margin-top:2px;" id="portal-siniflar"></div>
     </div>
-    <div class="portal-tab-row" style="flex-wrap:wrap;gap:5px;">
-      <div class="portal-tab active" id="ptab-bilgiler" onclick="portalTab('bilgiler')" style="flex:1;min-width:70px;" data-i18n="bilgilerim">Bilgilerim</div>
-      <div class="portal-tab" id="ptab-takvim" onclick="portalTab('takvim')" style="flex:1;min-width:70px;" data-i18n="nav_takvim">Takvim</div>
-      <div class="portal-tab" id="ptab-odemeler" onclick="portalTab('odemeler')" style="flex:1;min-width:70px;" data-i18n="nav_odemeler">Ödemeler</div>
-      <div class="portal-tab" id="ptab-yoklama" onclick="portalTab('yoklama')" style="flex:1;min-width:70px;" data-i18n="katilim">Katılım</div>
-      <div class="portal-tab" id="ptab-not" onclick="portalTab('not')" style="flex:1;min-width:70px;" data-i18n="lbl_not">Not</div>
-    </div>
     <div id="portal-icerik"></div>
   </div>
+  <nav class="bottom-nav" id="portal-nav"><button class="nav-item active" id="ptab-bilgiler" onclick="portalTab('bilgiler')" style="--item-color:var(--cyan,#22d3ee);"><div class="nav-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20.5c.5-4 3.6-6.3 7.5-6.3s7 2.3 7.5 6.3"/></svg></div><span class="nav-label" data-i18n="bilgilerim">Bilgilerim</span></button><button class="nav-item" id="ptab-takvim" onclick="portalTab('takvim')" style="--item-color:var(--accent);"><div class="nav-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17"/><path d="M8 3v4"/><path d="M16 3v4"/></svg></div><span class="nav-label" data-i18n="nav_takvim">Takvim</span></button><button class="nav-item" id="ptab-odemeler" onclick="portalTab('odemeler')" style="--item-color:var(--green,#34d399);"><div class="nav-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/><path d="M2.5 10h19"/><path d="M6 14.5h4"/></svg></div><span class="nav-label" data-i18n="nav_odemeler">Ödemeler</span></button><button class="nav-item" id="ptab-yoklama" onclick="portalTab('yoklama')" style="--item-color:var(--purple,#a78bfa);"><div class="nav-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M8.2 12.3l2.6 2.6 5-5.2"/></svg></div><span class="nav-label" data-i18n="katilim">Katılım</span></button><button class="nav-item" id="ptab-not" onclick="portalTab('not')" style="--item-color:var(--amber,#fbbf24);"><div class="nav-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15.5a2.5 2.5 0 0 1-2.5 2.5H9l-4.5 3.5V6.5A2.5 2.5 0 0 1 7 4h10.5A2.5 2.5 0 0 1 20 6.5z"/></svg></div><span class="nav-label" data-i18n="lbl_not">Not</span></button></nav>
 </div>
 
 <!-- EĞİTMEN PANELİ -->
 <div id="egitmen-screen">
   <div class="portal-header">
     <div class="portal-marka"><svg class="tb-mark" viewBox="20 30 150 140" width="30" height="28" aria-hidden="true"><defs><linearGradient id="tbgp2" gradientUnits="userSpaceOnUse" x1="30" y1="20" x2="170" y2="180"><stop offset="0" stop-color="#f8e7ae"/><stop offset=".38" stop-color="#d9ac52"/><stop offset=".62" stop-color="#f4dc92"/><stop offset="1" stop-color="#b0842f"/></linearGradient></defs><g fill="none" stroke="url(#tbgp2)" stroke-linecap="round"><path d="M146 60 A56 56 0 1 0 146 140" stroke-width="8"/><path d="M138 70 A44 44 0 1 0 138 130" stroke-width="4"/><line x1="112" y1="52" x2="112" y2="148" stroke-width="8"/><line x1="121" y1="62" x2="121" y2="138" stroke-width="4"/></g><circle cx="150" cy="100" r="7" fill="url(#tbgp2)"/></svg><div class="topbar-title"><b class="tb-gold">Can &amp; Irina</b><span>Dance Studio</span></div></div>
-    <div style="display:flex;align-items:center;gap:8px;">
-      <button id="langBtnEg" onclick="cycleLang()" title="Dil / Language / Язык" style="background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:99px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer;color:var(--text);">TR</button>
-      <button class="btn" style="background:var(--surface2);color:var(--text2);border:1px solid var(--border2);font-size:12px;padding:7px 11px;border-radius:8px;" onclick="egSifreModal(false)">🔑</button>
-      <button class="btn cikis-btn" style="font-size:12px;padding:7px 13px;" onclick="egitmenCikis()" data-i18n="eg_cikis">Çıkış</button>
+    <div class="ph-sag">
+      <button id="langBtnEg" class="ph-dil" onclick="cycleLang()" title="Dil / Language / Язык">TR</button>
+      <button class="ph-daire" onclick="egSifreModal(false)" data-i18n-title="sifre_degistir" title="Şifre Değiştir" aria-label="Şifre Değiştir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M10.9 12.1L20 3"/><path d="M16.5 6.5l2.5 2.5"/><path d="M14 9l2 2"/></svg></button>
+      <button class="ph-daire ph-cikis" onclick="egitmenCikis()" data-i18n-title="eg_cikis" title="Çıkış" aria-label="Çıkış"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5h-8a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8"/><path d="M10.5 12h10"/><path d="M17 8.5l3.5 3.5-3.5 3.5"/></svg></button>
     </div>
   </div>
-  <div class="portal-body" style="padding-bottom:96px;">
+  <div class="portal-body">
     <div style="margin-bottom:14px;">
       <div style="font-family:Fraunces,serif;font-size:22px;font-weight:600;" id="eg-baslik"></div>
       <div style="font-size:13px;color:var(--text3);margin-top:2px;" id="eg-alt"></div>
@@ -5846,6 +5854,7 @@ function applyLang(){
   [['drawerBtnYoklama','drawer_yoklama'],['drawerBtnVideolar','drawer_videolar']].forEach(([id,k])=>{const el=document.querySelector('#'+id+' .dh-tx');if(el)el.textContent=t(k).replace(/^\S+\s+/,'');});
   document.querySelectorAll('[data-i18n]').forEach(el=>{el.innerHTML=t(el.getAttribute('data-i18n'));});
   document.querySelectorAll('[data-i18n-ph]').forEach(el=>{el.placeholder=t(el.getAttribute('data-i18n-ph'));});
+  document.querySelectorAll('[data-i18n-title]').forEach(el=>{const v=t(el.getAttribute('data-i18n-title'));el.title=v;el.setAttribute('aria-label',v);});
   const ph={'og-arama':'ph_og_arama','ozel-arama':'ph_og_arama','si-arama':'ph_si_arama'};
   Object.keys(ph).forEach(id=>{const el=document.getElementById(id);if(el)el.placeholder=t(ph[id]);});
   const syncText=document.getElementById('syncText');
@@ -17377,7 +17386,7 @@ function portalIlkGirisAc(ad){
   document.getElementById('portal-siniflar').textContent='';
   // Şifre belirlenmeden veri gösterilmez; pencere kapatılsa bile ekranda belirgin bir düğme kalır
   document.getElementById('portal-icerik').innerHTML='<div class="portal-card" style="text-align:center;padding:28px 18px;"><div style="font-size:34px;margin-bottom:8px;">🔑</div><div style="font-size:15px;font-weight:600;margin-bottom:6px;">'+t('portal_devam_sifre')+'</div><div style="font-size:13px;color:var(--text3);margin-bottom:16px;line-height:1.5;">'+t('portal_devam_aciklama')+'</div><button class="btn" style="width:100%;padding:13px;background:var(--purplebg);color:var(--purple);border:1px solid #a78bfa40;" onclick="portalSifreDegistirModal(true)">'+t('sifre_belirle')+'</button></div>';
-  document.querySelectorAll('.portal-tab-row').forEach(e=>e.style.display='none');
+  document.querySelectorAll('.portal-tab-row,#portal-nav').forEach(e=>e.style.display='none');
   portalSifreDegistirModal(true);
 }
 setInterval(()=>{ // açık portalda veriyi tazele
@@ -17733,7 +17742,7 @@ async function portalSifreKaydet(ilkGiris){
       await portalApi('sifre',{yeni,eski:document.getElementById('ps-eski')?.value||''});
       closeModal('m-kayit-islem');
       toastGoster('✓ '+t('sifre_guncellendi'));
-      if(ilkGiris){document.querySelectorAll('.portal-tab-row').forEach(e=>e.style.display='');const r=await portalVeriYukle();PORTAL_OG_ID=S.ogrenciler[0].id;portalAc();}
+      if(ilkGiris){document.querySelectorAll('.portal-tab-row,#portal-nav').forEach(e=>e.style.display='');const r=await portalVeriYukle();PORTAL_OG_ID=S.ogrenciler[0].id;portalAc();}
       return;
     }
     // Yönetici demo modu (gerçek öğrenci hesabı değiştirilmez)
