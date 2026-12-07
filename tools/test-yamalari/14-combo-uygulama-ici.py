@@ -55,6 +55,8 @@ JS = r"""
     ov.addEventListener('click',function(e){if(e.target===ov||e.target.classList.contains('cb-x'))cbKapat();});
     document.body.appendChild(ov);
     window.CB_ACIK=true;
+    /* Geri tuşu için kendi geçmiş girdisi (kullanıcı dokunuşuyla eklenir): geri bu girdiyi tüketir, uygulamanın geri tamponu eksilmez */
+    try{history.pushState({app:true,cb:1},'',location.href);}catch(e){}
     var s=liste.querySelector('.cb-op.sec');if(s&&s.scrollIntoView)s.scrollIntoView({block:'center'});
   }
   function uygunMu(el){return el&&el.tagName==='SELECT'&&!el.disabled&&!el.multiple&&!(el.size>1)&&!el.hasAttribute('data-native');}
