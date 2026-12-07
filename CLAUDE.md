@@ -118,6 +118,7 @@ Bu bölüm, Claude sohbeti ile Claude Code arasındaki ortak not defteridir. Bir
 ### Test'te, canlıya geçmedi (Fatih'in onayı bekleniyor)
 - Üst çubuk + alt menü yeni tasarım önerisi (`tools/test-yamalari/20-ust-alt-bar.py`, yalnızca test.html): yüzen, yarı saydam cam tarzı çubuklar (arkadaki içerik bulanık görünür), cam daire düğmeler, seçili sekme kendi renginde cam kapsül. Tüm öğeler korunur. Onaylanmazsa yama dosyası silinir
 - Yanıp sönme yok (`tools/test-yamalari/21-yanip-sonme-yok.py`, yalnızca test.html): zil, "Dağılımı gör", alt menü "!" rozeti, bekleyen ödeme/eğitmen uyarıları ve canlı nokta artık yanıp sönmez; yalnızca açılış ekranı, yükleniyor çarkı, senkron noktası ve yenile göstergesi hareketli kalır. Onaylanınca canlıya alınır
+- Form butonları formun sonunda (`tools/test-yamalari/22-form-butonlari-altta.py`, yalnızca test.html): Öğrenci Ekle, Ödeme Ekle, Yeni Sınıf ve özel ders formlarında Kaydet/İptal artık ekranda sabit durmaz; kullanıcı aşağı kaydırınca görür (eksik alanlar görünsün diye). Onaylanınca canlıya alınır
 - Şubeler arası öğrenci taşıma (yalnızca test.html'de): 2+ şube varsa taşıma listesinde diğer şubelerin aktif sınıfları da çıkar. Taşınan ödemenin `subeId`'si hedef şubeye güncellenir (`digerSubeSinifleri`, `sinifBulTum`, `sinifSubeIdsi`)
 - Örnek (sahte) bildirimler: `tools/test-yamalari/07-ornek-bildirimler.py`, yalnızca test.html'de görünür, veritabanına yazılmaz; canlıya ASLA alınmaz
 
