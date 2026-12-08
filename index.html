@@ -5881,6 +5881,48 @@ const TX_EKSTRA=[
 [`sınıfsız`,`no class`,`без класса`],
 [`pasif`,`inactive`,`неактивен`],
 [`Pasif`,`Inactive`,`Неактивные`],
+[`🥶 Dondur (Ara Ver)`,`🥶 Freeze (Pause)`,`🥶 Заморозить (пауза)`],
+[`Hak düzeltme`,`Adjust lessons`,`Корректировка уроков`],
+[`⚠ Bu butonlar yalnızca hata düzeltmek içindir. Ders eklemek için ödeme girin (paket ya da tek ders).`,`⚠ These buttons are only for correcting mistakes. To add lessons, enter a payment (package or single lesson).`,`⚠ Эти кнопки только для исправления ошибок. Чтобы добавить уроки, внесите платёж (пакет или разовое занятие).`],
+[`＋1 Hak`,`＋1 Lesson`,`＋1 урок`],
+[`－1 Hak`,`－1 Lesson`,`－1 урок`],
+[`Kayıt türü`,`Enrollment type`,`Тип записи`],
+[`Şu an:`,`Now:`,`Сейчас:`],
+[`Tek Ders'e çevir`,`Switch to Single Lesson`,`Перевести на разовое занятие`],
+[`4 Haftalık Pakete çevir`,`Switch to 4-Week Package`,`Перевести на 4-недельный пакет`],
+[`Sınıf seçin…`,`Select a class…`,`Выберите группу…`],
+[`Sınıf seçin...`,`Select a class...`,`Выберите группу...`],
+[`Donduruldu`,`Frozen`,`Заморожен`],
+[`▶ Devam Ettir`,`▶ Resume`,`▶ Возобновить`],
+[`Öğrenci portalı`,`Student portal`,`Портал ученика`],
+[`Eğitmen paneli`,`Instructor panel`,`Панель преподавателя`],
+[`Dondurulmuş öğrenci yok`,`No frozen students`,`Нет замороженных учеников`],
+[`Toplam Gelir − Toplam Gider`,`Total Income − Total Expenses`,`Общий доход − Общие расходы`],
+[`En az bir şube olmalı.`,`There must be at least one branch.`,`Должен остаться хотя бы один филиал.`],
+[`Kalan {} ₺`,`{} ₺ left`,`Осталось {} ₺`],
+[`Tüm hata kayıtları silinsin mi? Diğer yöneticilerin cihazlarından gelen kayıtlar da silinir.`,`Delete all error records? Records from other admins' devices will be deleted too.`,`Удалить все записи об ошибках? Записи с устройств других администраторов тоже будут удалены.`],
+[`{} saatlik paket`,`{}-hour package`,`{}-часовой пакет`],
+[`Zorunlu alanları doldurun`,`Please fill in the required fields`,`Заполните обязательные поля`],
+[`Zorunlu alanları seçiniz`,`Please select the required fields`,`Выберите обязательные поля`],
+[`Açılış tarihi ve dönem başlangıcı zorunlu`,`Opening date and period start are required`,`Дата открытия и начало периода обязательны`],
+[`Hediye ders (1–3 ders, ücretsiz, tutar 0)`,`Gift lessons (1–3 lessons, free, amount 0)`,`Подарочные уроки (1–3 урока, бесплатно, сумма 0)`],
+[`Devam etmek için şifrenizi girmeniz gerekmektedir.`,`You need to enter your password to continue.`,`Для продолжения необходимо ввести пароль.`],
+[`Yedek dosyası tüm öğrenci, ödeme ve ayar bilgilerini içerir. Güvenli bir yerde saklayın, kimseyle paylaşmayın.`,`The backup file contains all student, payment and settings data. Keep it somewhere safe and do not share it with anyone.`,`Файл резервной копии содержит все данные об учениках, платежах и настройках. Храните его в надёжном месте и никому не передавайте.`],
+[`Yedeği İndir`,`Download Backup`,`Скачать резервную копию`],
+[`Yedek indirme`,`Backup download`,`Скачивание резервной копии`],
+[`Talep gönderilemedi: {}`,`Request could not be sent: {}`,`Не удалось отправить запрос: {}`],
+[`Yeni Ek Gider`,`New Extra Expense`,`Новый доп. расход`],
+[`+ Yeni Ek Gider`,`+ New Extra Expense`,`+ Новый доп. расход`],
+[`{} için kayıt dondurulacak (ara verilecek).`,`{}: the enrollment will be frozen (paused).`,`{}: запись будет заморожена (пауза).`],
+[`{} için kayıt yeniden başlatılacak.`,`{}: the enrollment will be resumed.`,`{}: запись будет возобновлена.`],
+[`Devam Et`,`Continue`,`Продолжить`],
+[`Kayıt türü değişsin mi?`,`Change enrollment type?`,`Изменить тип записи?`],
+[`Dondur`,`Freeze`,`Заморозить`],
+[`Devam Ettir`,`Resume`,`Возобновить`],
+[`+1 ders hakkı eklenecek.`,`+1 lesson will be added.`,`Будет добавлен +1 урок.`],
+[`−1 ders hakkı düşülecek.`,`−1 lesson will be deducted.`,`Будет списан −1 урок.`],
+[`Bu işlem yalnızca hata düzeltmek içindir.`,`This action is only for correcting mistakes.`,`Это действие только для исправления ошибок.`],
+[`Onaylıyor musunuz?`,`Do you confirm?`,`Подтверждаете?`],
 /*TX_END*/
 ];
 const TX={built:false,en:new Map(),ru:new Map(),pat:{en:[],ru:[]},frag:{en:null,ru:null},fragList:[]};
@@ -5918,6 +5960,9 @@ function txCevir(s,lang){
   if(r===undefined&&/ · | — |, /.test(core)){ // " · ", " — " ve ", " ile ayrılmış parçaları tek tek çevir
     const sep=core.includes(' · ')?' · ':core.includes(' — ')?' — ':', ';const ps=core.split(sep);const ts=ps.map(x=>txCevir(x,lang));
     if(ts.some((x,i)=>x!==ps[i]))r=ts.join(sep);
+  }
+  if(r===undefined&&/[.!?:;] \S/.test(core)){ // birden çok cümle: cümle cümle çevir (karışık TR/EN uyarılar dahil)
+    const ps=core.split(/(?<=[.!?:;]) +/);if(ps.length>1){const ts=ps.map(x=>txCevir(x,lang));if(ts.some((x,i)=>x!==ps[i]))r=ts.join(' ');}
   }
   if(r===undefined){ // baştaki/sondaki simgeleri (＋ ✓ ⚠ …) ayırıp dene
     const mm=/^([^\p{L}\p{N}{]*)([\s\S]*?)([^\p{L}\p{N}}.!?:)]*)$/u.exec(core);
@@ -8858,7 +8903,7 @@ function openKayitIslem(siId,kayitId){
         ${donduruldu?'<span style="font-size:18px;">🥶</span><span style="font-size:13px;color:var(--amber);font-weight:600;">Donduruldu</span>':''}
         <div style="font-size:13px;color:var(--text2);">${si.ad} · ${k.tip==='paket'?'4 Haftalık Paket':'Tek Ders'}</div>
       </div>
-      <div style="font-size:20px;font-family:Fraunces,serif;font-weight:600;margin:5px 0;">
+      <div style="font-size:20px;font-family:Fraunces,serif;font-weight:600;margin:5px 0;white-space:nowrap;">
         <span style="color:${donduruldu?'var(--amber)':'var(--cyan)'}">${hakGoster(h,gh)}</span>
         <span style="font-size:13px;color:var(--text2);"> ders kaldı${manuelHakEtiketi(h,true)}</span>
       </div>
@@ -8963,7 +9008,7 @@ function kayitTipDegistir(){
   const si=S.siniflar.find(s=>s.id===CUR_SINIF);const k=si&&(si.kayitlar||[]).find(x=>x.id===CUR_KAYIT);if(!k)return;
   const yeni=k.tip==='paket'?'tekders':'paket';
   const og=S.ogrenciler.find(o=>o.id===k.ogrenciId);
-  confirm_('Kayıt türü değişsin mi?',`${og?og.ad+' '+(og.soyad||''):''} · ${si.ad}\n${k.tip==='paket'?'4 Haftalık Paket':'Tek Ders'} → ${yeni==='paket'?'4 Haftalık Paket':'Tek Ders'}\n\nÖdemelere dokunulmaz.`,async()=>{
+  confirm_('Kayıt türü değişsin mi?',`${og?og.ad+' '+(og.soyad||''):''} · ${si.ad}\n${k.tip==='paket'?L3('4 Haftalık Paket','4-Week Package','4-недельный пакет'):L3('Tek Ders','Single Lesson','Разовое занятие')} → ${yeni==='paket'?L3('4 Haftalık Paket','4-Week Package','4-недельный пакет'):L3('Tek Ders','Single Lesson','Разовое занятие')}\n\n${L3('Ödemelere dokunulmaz.','Payments are not affected.','Платежи не затрагиваются.')}`,async()=>{
     setSyncing(true);
     try{
       const kayitlar=si.kayitlar.map(x=>x.id!==CUR_KAYIT?x:{...x,tip:yeni});
@@ -20180,7 +20225,7 @@ function renderVideolar(){
     var cs=getComputedStyle(el),cw=el.clientWidth-(parseFloat(cs.paddingLeft)||0)-(parseFloat(cs.paddingRight)||0);
     if(cw<=0)return false;
     var r=document.createRange();r.selectNodeContents(el);var b=r.getBoundingClientRect();
-    return b.width>cw+.5;
+    return b.width>cw-1;
   }
   function sorunlu(el){return satirSay(el)>1||el.scrollWidth>el.clientWidth+1||icTasar(el);}
   function uygula(el,key){
@@ -20191,6 +20236,7 @@ function renderVideolar(){
     d.l.push({e:el,f:parseFloat(cs.fontSize),h:lhOlc(el,cs)});
     el.querySelectorAll('*').forEach(function(c){if(c.closest('svg'))return;var cc=getComputedStyle(c),f=parseFloat(cc.fontSize);if(f&&!c.children.length)d.l.push({e:c,f:f,h:lhOlc(c,cc)});});
     el.__ds=d;kayit.add(el);
+    var h0=0;if(cs.display!=='inline'){h0=el.getBoundingClientRect().height;if(cs.boxSizing!=='border-box')h0-=(parseFloat(cs.paddingTop)||0)+(parseFloat(cs.paddingBottom)||0)+(parseFloat(cs.borderTopWidth)||0)+(parseFloat(cs.borderBottomWidth)||0);}
     var ok=false;
     for(var k=0;k<=11;k++){
       var oran=1-k*.035;
@@ -20201,6 +20247,7 @@ function renderVideolar(){
       d.l.forEach(function(x){geri(x.e);});geri(el);
       d.l=[];d.nw=false;d.mw=false;
     }
+    if(ok&&h0>0&&d.l.length)sp(el,'min-height',h0+'px',1); // yazı küçülse de kutu yüksekliği Türkçe'deki gibi kalır
     el.__dk=key;el.__fg=FG;
   }
   function hepsi(){
@@ -20234,6 +20281,13 @@ function renderVideolar(){
         var f=parseFloat(getComputedStyle(c).fontSize);if(Math.abs(f-en)<.1)return;
         if(!c.__ds){c.__ds={l:[{e:c,f:f}],nw:false,mw:false};kayit.add(c);}
         sp(c,'font-size',en+'px',1);
+      });
+      k.forEach(function(c){ // sayı gibi iç öğeler düğmenin puntosuna oranlı kalsın (ayrı ayrı küçülmesin)
+        c.querySelectorAll('*').forEach(function(ch){if(ch.__orj&&ch.style.fontSize)geri(ch);});
+      });
+      k.forEach(function(c){ // yazı küçülünce satır yüksekliği (dolayısıyla kutu boyu) Türkçe'dekiyle aynı kalsın
+        var h=c.__lh;if(!h){var cc=getComputedStyle(c);h=/px$/.test(cc.lineHeight)?parseFloat(cc.lineHeight):0;}
+        if(h)sp(c,'line-height',h+'px',1);
       });
     });
   }
