@@ -6079,6 +6079,29 @@ const TX_EKSTRA=[
 [`Sınıfı kapatma`,`Closing a class`,`Закрытие группы`],
 [`ℹ Önceki ders günü ({}) için geldi kaydı yok;`,`ℹ No attendance record for the previous lesson day ({});`,`ℹ Нет отметки о приходе на предыдущий день занятий ({});`],
 [`o derse ödemeden girdiyse ders hakkı 1 FAZLA görünür.`,`if the student attended that lesson before paying, the entitlement appears 1 EXTRA.`,`если ученик был на том уроке до оплаты, прав кажется на 1 БОЛЬШЕ.`],
+[`Henüz eklenmedi.`,`Nothing added yet.`,`Пока ничего не добавлено.`],
+[`Tutar Değişikliği Ekle`,`Add Amount Change`,`Добавить изменение суммы`],
+[`Tutarı Düzenle`,`Edit Amount`,`Изменить сумму`],
+[`Gider Adını Değiştir`,`Rename Expense`,`Изменить название расхода`],
+[`Lütfen gider adını yaz.`,`Please enter the expense name.`,`Введите название расхода.`],
+[`Lütfen geçerli bir tutar gir (bitirmek için 0).`,`Please enter a valid amount (0 to end it).`,`Введите корректную сумму (0, чтобы завершить).`],
+[`Geçmiş aya işlemiş tutar kaydı silinemez. Düzeltmek için kaydı düzenle ya da yeni tarihli bir kayıt ekle.`,`An amount record already applied to a past month can't be deleted. Edit it or add a new dated record to correct it.`,`Запись суммы, уже учтённую в прошлом месяце, нельзя удалить. Измените её или добавьте новую запись с датой.`],
+[`Tutar kaydı silindi`,`Amount record deleted`,`Запись суммы удалена`],
+[`Bu gider düşmeye başladığı için silinemez. Bitirmek için, bitmesini istediğin tarihten itibaren 0 ₺ olan bir tutar kaydı ekle.`,`This expense has started being deducted, so it can't be deleted. To end it, add an amount record of 0 ₺ from the date you want it to stop.`,`Этот расход уже учитывается, поэтому его нельзя удалить. Чтобы завершить, добавьте запись на 0 ₺ с нужной даты.`],
+[`Gider silinsin mi?`,`Delete this expense?`,`Удалить расход?`],
+[`Ek giderler`,`Extra expenses`,`Доп. расходы`],
+[`Özel ders kirası (eski alan)`,`Private lesson rent (old field)`,`Аренда частных уроков (старое поле)`],
+[`Baş eğitmen payı %`,`Head instructor share %`,`Доля главного тренера %`],
+[`Grup dersleri kirası`,`Group classes rent`,`Аренда групповых занятий`],
+[`Cumartesi pratik kirası`,`Saturday practice rent`,`Аренда субботней практики`],
+[`Pratik iptal günleri`,`Practice cancellation days`,`Дни отмены практики`],
+[`Özel ders kirası`,`Private lesson rent`,`Аренда частных уроков`],
+[`Pratik iptal açıklamaları`,`Practice cancellation notes`,`Примечания к отмене практики`],
+[`Kira / Gider ayarları`,`Rent / Expense settings`,`Настройки аренды / расходов`],
+[`(Cumartesi değil — hesaba etkisi olmaz)`,`(Not a Saturday — no effect on calculations)`,`(Не суббота — на расчёт не влияет)`],
+[`pratik yapılmadı`,`no practice held`,`практики не было`],
+[`bölünür`,`split`,`делится`],
+[`"{}" ve tüm tutar geçmişi silinir; geçmiş aylardaki giderlerden de kalkar.`,`"{}" and its whole amount history will be deleted; it will also be removed from past months' expenses.`,`«{}» и вся история сумм будут удалены; расход пропадёт и из прошлых месяцев.`],
 /*TX_END*/
 ];
 const TX={built:false,en:new Map(),ru:new Map(),pat:{en:[],ru:[]},frag:{en:null,ru:null},fragList:[]};
@@ -15767,7 +15790,7 @@ function renderEkGiderListe(){
       </div>
       ${baslamis?'<div style="font-size:10.5px;color:var(--text3);line-height:1.4;margin-bottom:4px;">Bu gider düşmeye başladığı için silinemez. Bitirmek için bitmesini istediğin tarihten itibaren 0 ₺ olan bir tutar kaydı ekle.</div>':''}
       ${kayitlar.map(x=>`<div style="display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--border2);padding:5px 0;font-size:12.5px;">
-        <span style="cursor:pointer;" onclick="ekGiderTutarDuzenle('${g.id}',${x._i})">${formatDateTamYil(x.tarih)} itibarıyla → <b>${(Number(x.tutar)||0).toLocaleString(LC())} ₺</b>${bolKayitDeger('ek',x)?'<span class="bol-etiket">bölünür</span>':''}</span>
+        <span style="cursor:pointer;" onclick="ekGiderTutarDuzenle('${g.id}',${x._i})">${formatDateTamYil(x.tarih)} itibarıyla → <b>${(Number(x.tutar)||0).toLocaleString(LC())} ₺</b>${bolKayitDeger('ek',x)?'<span class="bol-etiket">'+L3('bölünür','split','делится')+'</span>':''}</span>
         <span style="display:flex;gap:2px;"><button type="button" onclick="ekGiderTutarDuzenle('${g.id}',${x._i})" style="background:none;border:none;color:var(--text2);font-size:14px;cursor:pointer;padding:0 4px;" title="Düzenle">✎</button>
         ${(x.tarih||'').slice(0,7)<=buAy&&baslamis?'':`<button type="button" onclick="ekGiderTutarSil('${g.id}',${x._i})" style="background:none;border:none;color:var(--accent);font-size:16px;cursor:pointer;padding:0 4px;" title="Sil">✕</button>`}</span></div>`).join('')}
       <button class="btn btn-sm btn-ghost" style="width:100%;margin-top:6px;" onclick="ekGiderTutarEkle('${g.id}')">+ Tutar değişikliği ekle</button>
@@ -16091,7 +16114,7 @@ function renderGaOzelKiraListe(){
   }
   el.innerHTML=liste.map(x=>`
     <div style="display:flex;align-items:center;justify-content:space-between;background:var(--surface2);border:1px solid var(--border2);border-radius:8px;padding:7px 10px;font-size:12.5px;">
-      <span style="cursor:pointer;" onclick="gaOzelKiraDuzenle(${x._i})">${formatDateTamYil(x.tarih)} itibarıyla → <b>${(x.tutar||0).toLocaleString(LC())} ₺</b>${bolKayitDeger('ozel',x)?'<span class="bol-etiket">bölünür</span>':''}</span>
+      <span style="cursor:pointer;" onclick="gaOzelKiraDuzenle(${x._i})">${formatDateTamYil(x.tarih)} itibarıyla → <b>${(x.tutar||0).toLocaleString(LC())} ₺</b>${bolKayitDeger('ozel',x)?'<span class="bol-etiket">'+L3('bölünür','split','делится')+'</span>':''}</span>
       <div style="display:flex;gap:2px;">
         <button type="button" onclick="gaOzelKiraDuzenle(${x._i})" style="background:none;border:none;color:var(--text2);font-size:14px;cursor:pointer;padding:0 4px;" title="Düzenle">✎</button>
         <button type="button" onclick="gaOzelKiraSil(${x._i})" style="background:none;border:none;color:var(--accent);font-size:16px;cursor:pointer;padding:0 4px;" title="Sil">✕</button>
@@ -16153,7 +16176,7 @@ function renderGaPratikKiraListe(){
   if(!liste.length){el.innerHTML='<div style="font-size:11px;color:var(--text3);">Henüz eklenmedi — pratik kirası payı hesaplanmıyor.</div>';return;}
   el.innerHTML=liste.map(x=>`
     <div style="display:flex;align-items:center;justify-content:space-between;background:var(--surface2);border:1px solid var(--border2);border-radius:8px;padding:7px 10px;font-size:12.5px;">
-      <span style="cursor:pointer;" onclick="gaPratikKiraDuzenle(${x._i})">${formatDateTamYil(x.tarih)} itibarıyla → <b>${x.saat||0} saat × ${(x.saatlikUcret||0).toLocaleString(LC())} ₺</b>${bolKayitDeger('pratik',x)?'<span class="bol-etiket">bölünür</span>':''}</span>
+      <span style="cursor:pointer;" onclick="gaPratikKiraDuzenle(${x._i})">${formatDateTamYil(x.tarih)} itibarıyla → <b>${x.saat||0} ${L3('saat','h','ч')} × ${(x.saatlikUcret||0).toLocaleString(LC())} ₺</b>${bolKayitDeger('pratik',x)?'<span class="bol-etiket">'+L3('bölünür','split','делится')+'</span>':''}</span>
       <div style="display:flex;gap:2px;">
         <button type="button" onclick="gaPratikKiraDuzenle(${x._i})" style="background:none;border:none;color:var(--text2);font-size:14px;cursor:pointer;padding:0 4px;" title="Düzenle">✎</button>
         <button type="button" onclick="gaPratikKiraSil(${x._i})" style="background:none;border:none;color:var(--accent);font-size:16px;cursor:pointer;padding:0 4px;" title="Sil">✕</button>
