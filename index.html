@@ -17954,7 +17954,6 @@ function renderPortalBilgiler(el,og){
   let html=`
     <div class="portal-card" style="background:linear-gradient(135deg,#a78bfa18,#a78bfa08);border-color:#a78bfa30;margin-bottom:14px;">
       <div style="display:flex;align-items:center;gap:14px;">
-        <div class="avatar ${og.cinsiyet==='e'?'av-e':'av-k'}" style="width:52px;height:52px;font-size:18px;flex-shrink:0;">${initials(og.ad,og.soyad||'')}</div>
         <div>
           <div style="font-family:Fraunces,serif;font-size:20px;font-weight:600;">${og.ad} ${og.soyad||''}</div>
           <div style="font-size:12px;color:var(--text3);margin-top:2px;">${cinsiyet} · <span style="color:${durum===t('filter_aktif')?'var(--green)':'var(--text3)'};">${durum}</span></div>
@@ -18967,7 +18966,6 @@ function demoAra(q){
     const initials=(og.ad[0]+(og.soyad?og.soyad[0]:'')).toUpperCase();
     const siniflar=S.siniflar.filter(s=>(s.kayitlar||[]).some(k=>k.ogrenciId===og.id));
     return `<div onclick="demoOgrenciSec('${og.id}')" style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--radius-sm);border:1px solid var(--border2);background:var(--surface);cursor:pointer;">
-      <div style="width:36px;height:36px;border-radius:50%;background:var(--purplebg);color:var(--purple);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;">${initials}</div>
       <div><div style="font-size:14px;font-weight:600;">${og.ad} ${og.soyad||''}</div><div style="font-size:12px;color:var(--text3);">${siniflar.map(s=>s.ad).join(', ')||t('sinif_yok')}</div></div>
     </div>`;
   }).join('');

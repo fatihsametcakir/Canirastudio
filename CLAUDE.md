@@ -123,6 +123,7 @@ Bu bölüm, Claude sohbeti ile Claude Code arasındaki ortak not defteridir. Bir
 - Test önizleme düğmeleri (`tools/test-yamalari/09-test-onizleme.py`): hamburger menüde "🧪 Öğrenci portalı" / "🧪 Eğitmen paneli"; test'te sunucu olmadığından portal ve eğitmen paneli test verisiyle açılır (eğitmen: ilk aktif eğitmen; Gelir sekmesi boş). Canlıya ASLA alınmaz
 
 ### Canlıya alındı (son)
+- Öğrenci portalında da isim solundaki yuvarlak baş harf rozetleri kaldırıldı (Bilgilerim üst kartı ve demo öğrenci listesi). Yönetici paneli, eğitmen paneli ve öğrenci portalı artık rozetsiz
 - Eğitmen panelinde öğrenci isimlerinin solundaki yuvarlak baş harf rozetleri kaldırıldı (`egAvatar` boş döner; sınıf/öğrenci listeleri ve yoklama satırları). Yönetici paneliyle aynı
 - Öğrenci işlem penceresindeki hak satırı ("3 ders kaldı (0 paket + 3 manuel = toplam 3)") RU'da kutudan taşıyordu: `.hak-sigdir` sınıfı, içindeki yazılar sığana kadar birlikte küçülür (tek satır, en çok %55'e kadar). Benzer iki farklı punto içeren tek satırlık başlıklar bu sınıfı kullanabilir
 - Öğrenci Detayı ve Son Ödemeler pencerelerinde kaydırma çubuğu kartların/sekmelerin sağ çerçevesini örtüyordu: içerik kutularına 8px sağ iç boşluk (`#m-og-detay-content`, `#son-odemeler-liste`). Yeni kaydırılan pencere içeriği de aynı boşluğu almalı
