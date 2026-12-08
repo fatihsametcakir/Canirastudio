@@ -110,6 +110,9 @@ Zamanında ödeme, geç ödeme, yanan ders, hediye dönem + 1–3 hediye ders, d
 - `hesaplaKayit`: aynı aya düşen mükerrer ödemeler
 
 ## Çeviri
+- **Kalıcı kural (Fatih, 8 Aralık): yeni eklenen HER ŞEYİN çevirisi, işin ilk adımı olarak yapılır.** Yeni alan, düğme, buton, sayfa, başlık, pencere, uyarı/toast, rozet, etiket, menü öğesi: EN ve RU çevirisi aynı işte, aynı commit'te eklenir (`t()`/`L3`/`TX_EKSTRA`), sonradan düzeltmeye bırakılmaz. Çeviri, "Arayüz standartları"ndaki dil kurallarına uyar (Türkçe ölçü referans, taşarsa yazı küçülür, tek satır)
+- Fatih'in elle girdiği veri de aynı kuraldadır (örn. yeni ek gider adı, sınıf/video/şablon adı gibi kullanıcı metinleri): uygulamada görünen yerleri için sözlüğe (`TX_GIDER_SOZ` vb.) eklenir. Sözlükte olmayan ad olduğu gibi görünür; bu yüzden Fatih yeni bir ad girdiğini söylediğinde ya da ekran görüntüsünde fark edildiğinde sözlüğe hemen eklenir. Kelime sözlüğü genişletilirken yaygın kelimeler (Kira, Maaş, Fatura, Elektrik, Su, İnternet, Vergi, Sigorta, Bakım, Malzeme vb.) önceden de eklenir
+- Her UI değişikliğinden sonra `tools/ceviri-tara.js` ile EN/RU taraması yapılır; Türkçe kalan metin 0 olmadan iş bitmiş sayılmaz
 - Türkçe esastır. EN/RU çeviriler içe aktarılabilir JSON olarak verilir. Ücretli çeviri API'si yok
 - kayit.html'deki kurallar ve foto/video onay metni avukattan geldi; anlamı değiştirilmez
 
