@@ -17495,7 +17495,7 @@ function egRender(){
   catch(e){console.error(e);el.innerHTML='<div class="portal-card" style="text-align:center;">'+t('portal_bolum_yuklenemedi')+'</div>';}
 }
 function egCins(o){return o.cinsiyet==='k'?'eg-k':o.cinsiyet==='e'?'eg-e':'';}
-function egAvatar(o){return `<div class="avatar ${o.cinsiyet==='k'?'av-k':o.cinsiyet==='e'?'av-e':''}" style="width:32px;height:32px;font-size:11px;">${egEsc(initials(o.ad,o.soyad))}</div>`;}
+function egAvatar(o){return '';} // Eğitmen panelinde öğrenci isminin solundaki yuvarlak baş harf rozeti kaldırıldı (yönetici paneliyle aynı)
 function egTelHtml(o){
   const d=String(o.tel||'').replace(/\D/g,'');if(!d)return '';
   return `<div style="font-size:12px;margin-top:2px;display:flex;gap:10px;align-items:center;"><a href="tel:+${d}" style="color:var(--cyan);text-decoration:none;">📞 +${d}</a><a href="https://wa.me/${d}" target="_blank" rel="noopener" style="color:var(--green);text-decoration:none;">💬 WhatsApp</a></div>`;
