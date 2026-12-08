@@ -9122,7 +9122,7 @@ function openKayitIslem(siId,kayitId){
         ${donduruldu?'<span style="font-size:18px;">🥶</span><span style="font-size:13px;color:var(--amber);font-weight:600;">Donduruldu</span>':''}
         <div style="font-size:13px;color:var(--text2);">${si.ad} · ${k.tip==='paket'?'4 Haftalık Paket':'Tek Ders'}</div>
       </div>
-      <div style="font-size:20px;font-family:Fraunces,serif;font-weight:600;margin:5px 0;white-space:nowrap;">
+      <div class="hak-sigdir" style="font-size:20px;font-family:Fraunces,serif;font-weight:600;margin:5px 0;white-space:nowrap;overflow:hidden;">
         <span style="color:${donduruldu?'var(--amber)':'var(--cyan)'}">${hakGoster(h,gh)}</span>
         <span style="font-size:13px;color:var(--text2);"> ders kaldı${manuelHakEtiketi(h,true)}</span>
       </div>
@@ -20637,6 +20637,27 @@ function renderVideolar(){
     var d=document.getElementById('drawer');if(!d)return;
     var t=null;new MutationObserver(function(){clearTimeout(t);t=setTimeout(function(){try{hepsi();}catch(e){}},30);}).observe(d,{childList:true,subtree:true,characterData:true});
   });
+})();
+</script>
+
+<script>
+/* Hak satırı ("3 ders kaldı (0 paket + 3 manuel = toplam 3)"): kutuya sığmazsa içindeki yazılar birlikte küçülür, tek satır */
+(function(){
+  function sig(e){
+    if(!e.offsetParent)return;
+    var ch=[].slice.call(e.children);
+    ch.forEach(function(c){if(!c.dataset.f0)c.dataset.f0=parseFloat(getComputedStyle(c).fontSize)||13;});
+    var k=1,g=0;
+    function ayarla(){ch.forEach(function(c){c.style.fontSize=(parseFloat(c.dataset.f0)*k)+'px';});}
+    ayarla();
+    while(e.scrollWidth>e.clientWidth+0.5&&k>0.55&&g++<40){k-=0.02;ayarla();}
+  }
+  function hepsi(){document.querySelectorAll('.hak-sigdir').forEach(sig);}
+  var t=null;
+  document.addEventListener('DOMContentLoaded',function(){
+    new MutationObserver(function(){clearTimeout(t);t=setTimeout(function(){try{hepsi();}catch(e){}},40);}).observe(document.body,{childList:true,subtree:true,characterData:true});
+  });
+  window.addEventListener('resize',function(){try{hepsi();}catch(e){}});
 })();
 </script>
 
