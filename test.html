@@ -900,7 +900,6 @@ textarea{border:1.5px solid #d9ac5280;box-shadow:inset 0 0 0 1px #d9ac5214;}
 .og-seg{display:flex;border:1.5px solid #d9ac52a6;border-radius:var(--radius-sm);overflow:hidden;background:var(--surface2);margin-bottom:10px;}
 .og-seg button{flex:1 1 0;min-width:0;border:none;border-right:1px solid var(--border2);background:transparent;color:var(--text2);font-family:inherit;font-size:clamp(11px,3.2vw,13px);font-weight:600;padding:10px 2px;cursor:pointer;white-space:nowrap;}
 .og-seg button:last-child{border-right:none;}
-.og-seg button{overflow:hidden;text-overflow:clip;} /* yazı hiçbir dilde komşu sekmeye taşmaz */
 .og-seg button .n{font-weight:500;opacity:.8;font-size:.92em;margin-left:2px;}
 .og-seg button{padding-left:7px;padding-right:7px;}
 .og-seg button .n{margin-left:4px;}
@@ -4544,7 +4543,7 @@ const TRANSLATIONS={
     lbl_aktif_ogrenci:'Aktif Öğrenci', lbl_kayit:'öğrenci sınıfa kayıtlı', kayit_coklu:'{n} kişi birden fazla sınıfta, toplam {k} kayıt', toplam_lbl:'toplam', kirilim_sinif:'sadece sınıf', kirilim_ozel:'sadece özel ders', kirilim_ikisi:'sınıf + özel ders', kirilim_diger:'diğer', lbl_sinif:'Sınıf', lbl_aktif_sinif:'Aktif Sınıf',
     lbl_bu_ay_gelir:'Bu ay gelir', lbl_net:'Net', lbl_paket_yenileme:'Paket yenileme',
     drawer_ozel:'✦ Özel Dersler', drawer_videolar:'🎬 Ders Videoları', drawer_yoklama:'✓ Yoklama', nav_ozel:'Özel Dersler',
-    filter_aktif:'Aktif', filter_pasif:'Pasif', filter_hepsi:'Hepsi', og_seg_pasif:'Pasif',
+    filter_aktif:'Aktif', filter_pasif:'Pasif', filter_hepsi:'Hepsi',
     siniftagore:'Sınıfa Göre', tumunugoster:'Tümünü Göster', donuk_kisa:'Donuk', duzliste:'Düz Liste', temizle_btn:'Temizle', og_adet_sfx:'öğrenci',
     sonEklenen:'Son Eklenen', ilkEklenen:'İlk Eklenen', sonPasif:'Son Pasif',
     ph_og_arama:'İsim / telefon ara', ph_si_arama:'Sınıf ara...',
@@ -4734,7 +4733,7 @@ const TRANSLATIONS={
     lbl_aktif_ogrenci:'Active Students', lbl_kayit:'students enrolled in classes', kayit_coklu:'{n} in more than one class, {k} enrollments in total', toplam_lbl:'total', kirilim_sinif:'class only', kirilim_ozel:'private only', kirilim_ikisi:'class + private', kirilim_diger:'other', lbl_sinif:'Classes', lbl_aktif_sinif:'Active Classes',
     lbl_bu_ay_gelir:'Income this month', lbl_net:'Net', lbl_paket_yenileme:'Package renewals',
     drawer_ozel:'✦ Private Lessons', drawer_videolar:'🎬 Lesson Videos', drawer_yoklama:'✓ Attendance', nav_ozel:'Private Lessons',
-    filter_aktif:'Active', filter_pasif:'Inactive', filter_hepsi:'All', og_seg_pasif:'Inactive',
+    filter_aktif:'Active', filter_pasif:'Inactive', filter_hepsi:'All',
     siniftagore:'By Class', tumunugoster:'Show All', donuk_kisa:'Frozen', duzliste:'Flat List', temizle_btn:'Clear', og_adet_sfx:'students',
     sonEklenen:'Recently Added', ilkEklenen:'First Added', sonPasif:'Last Inactive',
     ph_og_arama:'Name / phone', ph_si_arama:'Search class...',
@@ -4924,7 +4923,7 @@ const TRANSLATIONS={
     lbl_aktif_ogrenci:'Активные ученики', lbl_kayit:'учеников в группах', kayit_coklu:'{n} в нескольких группах, всего записей: {k}', toplam_lbl:'всего', kirilim_sinif:'только группа', kirilim_ozel:'только индивид.', kirilim_ikisi:'группа + индивид.', kirilim_diger:'другие', lbl_sinif:'Групп', lbl_aktif_sinif:'Активные группы',
     lbl_bu_ay_gelir:'Доход за месяц', lbl_net:'Чистыми', lbl_paket_yenileme:'Обновление пакетов',
     drawer_ozel:'✦ Частные уроки', drawer_videolar:'🎬 Видео уроков', drawer_yoklama:'✓ Посещаемость', nav_ozel:'Частные уроки',
-    filter_aktif:'Активные', filter_pasif:'Неактивные', filter_hepsi:'Все', og_seg_pasif:'Неакт.',
+    filter_aktif:'Активные', filter_pasif:'Неактивные', filter_hepsi:'Все',
     siniftagore:'По группам', tumunugoster:'Показать всех', donuk_kisa:'Заморож.', duzliste:'Списком', temizle_btn:'Сбросить', og_adet_sfx:'уч.',
     sonEklenen:'Недавно добавленные', ilkEklenen:'Первые добавленные', sonPasif:'Посл. пассивные',
     ph_og_arama:'Имя / телефон', ph_si_arama:'Поиск группы...',
@@ -5960,9 +5959,7 @@ function txKur(){
       if(v===undefined||v===null)return;
       if(k.includes('{}')){
         const re=new RegExp('^'+k.split('{}').map(esc).join('([\\s\\S]*?)')+'$');
-        const parca=k.split('{}').map(x=>x.trim()).filter(x=>x.length>=3);
-        TX.pat[l].push([re,m=>{if(m.slice(1).some(g=>g&&(parca.some(x=>g.includes(x))||/ · | — /.test(g))))return undefined; // '3. Dönem, 4. Dönem, 5. Dönem' gibi listeyi tek kalıp sanıp yutmasın
-          let i=0;return v.replace(/\{(\d*)\}/g,(_,n)=>{const g=n?m[+n]:m[++i];return g===undefined?'':g;});}]);
+        TX.pat[l].push([re,m=>{let i=0;return v.replace(/\{(\d*)\}/g,(_,n)=>{const g=n?m[+n]:m[++i];return g===undefined?'':g;});}]);
       }else{if(!TX[l].has(k))TX[l].set(k,v);}
     });
     if(!k.includes('{}')&&k.length>=3)TX.fragList.push([k,en,ru]);
@@ -5982,7 +5979,7 @@ function txCevir(s,lang){
   const m=/^(\s*)([\s\S]*?)(\s*)$/.exec(s);const core=txNorm(m[2]);
   if(!core||!/[A-Za-zÇĞİÖŞÜçğıöşü]/.test(core))return s;
   let r=TX[lang].get(core);
-  if(r===undefined){for(const p of TX.pat[lang]){const mm=p[0].exec(core);if(mm){r=p[1](mm);if(r!==undefined)break;}}}
+  if(r===undefined){for(const p of TX.pat[lang]){const mm=p[0].exec(core);if(mm){r=p[1](mm);break;}}}
   if(r===undefined&&/ · | — |, /.test(core)){ // " · ", " — " ve ", " ile ayrılmış parçaları tek tek çevir
     const sep=core.includes(' · ')?' · ':core.includes(' — ')?' — ':', ';const ps=core.split(sep);const ts=ps.map(x=>txCevir(x,lang));
     if(ts.some((x,i)=>x!==ps[i]))r=ts.join(sep);
@@ -6218,8 +6215,6 @@ function ogDonemZinciri(ogId,siId,ovr){ // ovr={id,tarih}: düzenlenen ödemenin
   });
   return{harita,adet:sayac,sonBitis,ilkIdx,sonIdx};
 }
-// Gösterim için: '3. Dönem' → EN 'Period 3', RU 'Период 3' (kayıtlı/onay metinleri Türkçe kalır)
-function ogDonemNoG(a,ogId,siId){const x=ogDonemNo(a,ogId,siId),m=/^(\d+)\. Dönem$/.exec(x);return m?L3(x,'Period '+m[1],'Период '+m[1]):x;}
 function ogDonemNo(a,ogId,siId){const m=/^d(\d+)$/.exec(a);if(!m)return ayLabel(a);const z=ogDonemZinciri(ogId,siId).harita[a];return z?z.no+'. Dönem':ayLabel(a);}
 function addDays(s,d){const dt=new Date(s+'T00:00:00');dt.setDate(dt.getDate()+d);return otTarihStr(dt);}
 function formatDate(d){if(!d)return'—';try{return new Date(d+'T00:00:00').toLocaleDateString(LC(),{day:'numeric',month:'long'});}catch(e){return d;}}
@@ -9968,7 +9963,7 @@ function openOdemeDetay(ogId,siId){
   el.innerHTML=ozet+list.map(od=>{
     const _sonrasiYok=!list.some(x=>x.id!==od.id&&((x.olusturma||0)>(od.olusturma||0)||(x.tarih||'')>(od.tarih||'')));
     const tasima=_sonrasiYok&&(((od.not||'').indexOf('Sınıf değişikliği')>=0&&si&&(od.not||'').indexOf('→ '+si.ad)>=0)||(od.id===_ilkOdId&&ogTasinmisMi(ogId,siId)));
-    const dn=(od.aylar&&od.aylar.length)?[...new Set(od.aylar.map(a=>ogDonemNoG(a,ogId,siId)))].map(x=>'<span class="gk-donem">'+x+'</span>').join(''):'';
+    const dn=(od.aylar&&od.aylar.length)?[...new Set(od.aylar.map(a=>ogDonemNo(a,ogId,siId)))].map(x=>'<span class="gk-donem">'+x+'</span>').join(''):'';
     const d=(od.tarih||'').split('-');const gun=d[2]?+d[2]:'',ay=d[1]?AY[+d[1]-1]:'',yil=d[0]||'';
     return '<div class="odeme-gecmis-item gk'+(od.iade?' iade':'')+'">'
      +'<div class="gk-tarih"><div class="gk-gun">'+gun+'</div><div class="gk-ay">'+ay+'</div><div class="gk-yil">'+yil+'</div></div>'
@@ -11866,10 +11861,10 @@ function renderAnasayfa(){
         const ek=ozelPaketEksikTutar(p),tp=Number(p.tutar)||0,ad=((og.ad||'')+' '+(og.soyad||'')).trim();
         return `<div class="pay-alert soon" style="margin-bottom:8px;">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-            <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1 1 auto;">
+            <div style="display:flex;align-items:center;gap:8px;min-width:0;">
               <div class="glow-dot gd-red"></div>
-              <div style="min-width:0;flex:1 1 auto;"><div style="font-size:14px;font-weight:600;">${waHtmlEsc(ad)}</div>
-              <div class="tek-satir-sigdir" style="font-size:12px;color:var(--text3);">${fmtSaat(p.toplamSaat)} ${t('saatlik_paket')||''} · ${tp.toLocaleString(LC())} ₺ ${L3('toplam','total','всего')}</div></div>
+              <div style="min-width:0;"><div style="font-size:14px;font-weight:600;">${waHtmlEsc(ad)}</div>
+              <div style="font-size:12px;color:var(--text3);">${fmtSaat(p.toplamSaat)} ${t('saatlik_paket')||''} · ${tp.toLocaleString(LC())} ₺ ${L3('toplam','total','всего')}</div></div>
             </div>
             <span class="badge badge-red" style="flex-shrink:0;white-space:nowrap;">${ek.toLocaleString(LC())} ₺ ${t('odeme_eksik_kisa')}</span>
           </div>
@@ -11883,7 +11878,6 @@ function renderAnasayfa(){
   }catch(e){console.error('Özel eksik ödeme bölümü',e);}
 
   el.innerHTML=html||'<div class="empty"><div class="empty-icon">✓</div><div class="empty-text">'+t('her_sey_yolunda')+'</div></div>';
-  try{odemeSatirSigdir();}catch(e){} // Özel ders eksik ödeme alt satırı tek satıra sığar
 }
 
 // Aktif öğrenci, açık bir sınıfta dondurulmuş kaydı varsa true (🥶 filtresi ve liste simgesi)
@@ -11910,7 +11904,7 @@ function renderOgrenciler(){
   // Filtre düğmelerindeki adetler (asistanlar listede görünmediği için sayılmaz)
   {const sayilan=S.ogrenciler.filter(o=>!o.asistan);
    const adet={aktif:sayilan.filter(o=>(o.durum||'aktif')==='aktif').length,pasif:sayilan.filter(o=>o.durum==='pasif').length,dondu:sayilan.filter(ogDonukMu).length,hepsi:sayilan.length};
-   const ad={aktif:t('filter_aktif'),pasif:t('og_seg_pasif')||t('filter_pasif'),dondu:t('donuk_kisa'),hepsi:t('tumu')||'Tümü'};
+   const ad={aktif:t('filter_aktif'),pasif:t('filter_pasif'),dondu:t('donuk_kisa'),hepsi:t('tumu')||'Tümü'};
    document.querySelectorAll('#og-seg-durum button').forEach(b=>{const k=b.dataset.k;b.innerHTML=ad[k]+' <span class="n">'+adet[k]+'</span>';b.classList.toggle('act',OG_FILTER===k);b.setAttribute('aria-pressed',OG_FILTER===k?'true':'false');});
    const cad={hepsi:t('filter_hepsi'),k:t('ot_kadin'),e:t('ot_erkek')};
    document.querySelectorAll('#og-cins-row button[data-c]').forEach(b=>{const c=b.dataset.c;b.textContent=cad[c];b.classList.toggle('act',OG_CINSIYET===c);b.setAttribute('aria-pressed',OG_CINSIYET===c?'true':'false');});
@@ -12774,7 +12768,7 @@ function renderOgDetay(){
               <span class="chev-btn chev-kucuk chev-duzenle">✎</span>
             </div>
           </div>
-          <div style="font-size:12px;color:var(--text3);">${formatDate(od.tarih)}${od.aylar&&od.aylar.length?' · '+[...new Set(od.aylar.map(a=>ogDonemNoG(a,od.ogrenciId,od.sinifId)))].join(', '):''}</div>
+          <div style="font-size:12px;color:var(--text3);">${formatDate(od.tarih)}${od.aylar&&od.aylar.length?' · '+[...new Set(od.aylar.map(a=>ogDonemNo(a,od.ogrenciId,od.sinifId)))].join(', '):''}</div>
           ${od.not?`<div style="font-size:11px;color:var(--text3);margin-top:3px;">${od.not}</div>`:''}
         </div>`;
       }).join('');
@@ -17859,7 +17853,7 @@ async function renderPortalOdemeler(el,og){
           <span style="font-family:Fraunces,serif;font-size:19px;font-weight:600;color:var(--green);">${(od.tutar||0).toLocaleString(LC())} ₺</span>
           <span class="badge badge-amber" style="font-size:11px;">${od.yontem||'—'}</span>
         </div>
-        <div style="font-size:12px;color:var(--text3);">${formatDate(od.tarih)}${od.aylar&&od.aylar.length?' · '+[...new Set(od.aylar.map(a=>ogDonemNoG(a,od.ogrenciId,od.sinifId)))].join(', '):''}</div>
+        <div style="font-size:12px;color:var(--text3);">${formatDate(od.tarih)}${od.aylar&&od.aylar.length?' · '+[...new Set(od.aylar.map(a=>ogDonemNo(a,od.ogrenciId,od.sinifId)))].join(', '):''}</div>
         ${si?`<div style="font-size:11px;color:var(--purple);margin-top:4px;">${si.ad}</div>`:''}
         ${od.not?`<div style="font-size:12px;color:var(--text2);margin-top:4px;border-top:1px solid var(--border);padding-top:6px;">${od.not}</div>`:''}
       </div>`;
@@ -18838,7 +18832,7 @@ function openCakisanOdemelerModal(){
           <span style="font-weight:600;">${si?si.ad:'?'}</span>
           <span style="color:var(--green);font-weight:600;">${(od.tutar||0).toLocaleString(LC())} ₺</span>
         </div>
-        <div style="font-size:12px;color:var(--text2);">${[...new Set((od.aylar||[]).map(a=>ogDonemNoG(a,od.ogrenciId,od.sinifId)))].join(', ')}</div>
+        <div style="font-size:12px;color:var(--text2);">${[...new Set((od.aylar||[]).map(a=>ogDonemNo(a,od.ogrenciId,od.sinifId)))].join(', ')}</div>
         <div style="font-size:11.5px;color:var(--text3);margin-top:2px;">${formatDate(od.tarih)} · ${od.yontem||'—'}</div>
         <button class="btn btn-sm" style="width:100%;margin-top:8px;background:#ef444422;color:var(--red);border:1px solid #ef444440;" onclick="cakisanOdemeSil('${od.id}',${idx})">Bu Ödemeyi Sil</button>
       </div>`;
@@ -18912,7 +18906,7 @@ function sonOdemelerFiltre(tip){
       const ayniGun=od._saatli&&new Date(od._ts).toDateString()===gun.toDateString();
       tarihFmt=ayniGun?new Date(od._ts).toLocaleDateString(LC(),{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):gun.toLocaleDateString(LC(),{day:'numeric',month:'long'});
     }else tarihFmt=new Date(od._ts).toLocaleDateString(LC(),{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
-    const ayFmt=[...new Set((od.aylar||[]).map(a=>ogDonemNoG(a,od.ogrenciId,od.sinifId)))].join(', ');
+    const ayFmt=[...new Set((od.aylar||[]).map(a=>ogDonemNo(a,od.ogrenciId,od.sinifId)))].join(', ');
     const siIdx=si?S.siniflar.indexOf(si):-1;
     const kRenk=siIdx>=0?RENK_BAR[siIdx%RENK_BAR.length]:'var(--purple)'; // sınıf rengi; sınıfsız (özel ders vb.) mor
     const odTikla=od._ozel?`openOzelOdemeModal('${od._paket.id}')`:`openOdemeModal('${od.ogrenciId}','${od.sinifId}','${od.id}')`;
