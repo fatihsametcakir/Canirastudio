@@ -1,5 +1,3 @@
-// Çeviri tarayıcısı: test.html'i EN/RU'da gezer (sayfalar, pencereler, düğmeler, portal, eğitmen paneli), Türkçe kalan metni /tmp/cr-<dil>.json'a yazar.
-// Kullanım: NODE_PATH=$(npm root -g) node tools/ceviri-tara.js en,ru   (font css: /tmp/claude-0/fonts/fonts.css gerekir; yoksa satırı kaldırın)
 const {chromium}=require('playwright');const fs=require('fs');
 const LANGS=(process.argv[2]||'en').split(',');
 (async()=>{const b=await chromium.launch();
@@ -17,7 +15,7 @@ await p.evaluate((L)=>{
  S.ogrenciler.push({id:'o9',ad:'Priv',soyad:'Stu',tel:'5559999999',ozelDers:true,durum:'aktif'});
  S.siniflar[0].kayitlar=S.ogrenciler.slice(0,5).map((o,i)=>({id:'k'+i,ogrenciId:o.id,tip:'paket',hak:i-1,tarih:gun(-80),bitisTarih:gun(i*3-2)}));
  S.siniflar[1].kayitlar=S.ogrenciler.slice(5,8).map((o,i)=>({id:'q'+i,ogrenciId:o.id,tip:'tek',hak:2,tarih:gun(-40),bitisTarih:gun(10)}));
- S.odemeler=S.ogrenciler.slice(0,6).map((o,i)=>({id:'d'+i,ogrenciId:o.id,sinifId:'s1',tutar:2000,tarih:gun(-i*10),aylar:['d'+i],olusturma:i,yontem:'nakit'}));
+ S.odemeler=S.ogrenciler.slice(0,6).map((o,i)=>({id:'d'+i,ogrenciId:o.id,sinifId:'s1',tutar:2000,tarih:gun(-i*10),aylar:['d'+i],olusturma:i,yontem:i%2?'nakit':'havale',not:i==1?'Sınıf değişikliği (28 Eki): 6 ders eski, 6 ders yeni sınıfta.':'',iade:i==2?500:0}));
  S.ozelPaketler=[{id:'p1',ogrenciId:'o9',toplamSaat:4,tutar:30000,odemeler:[{id:'x',tutar:10000,tarih:bug}],olusturma:1,egitmenId:'e1'}];
  S.tatiller=[{id:'t1',baslangic:gun(5),bitis:gun(7),ad:'Holiday'}];
  if(L!=='tr'){cycleLang();if(L==='ru')cycleLang();}
@@ -25,10 +23,14 @@ await p.evaluate((L)=>{
 },L);
 const TR=/[çğıöşüÇĞİÖŞÜ]|\b(ve|ile|için|bir|bu|şu|ders|dersi|sınıf|öğrenci|kira|dönem|gider|gelir|ödeme|eğitmen|tutar|kalan|toplam|yok|henüz|lütfen|seçin|girin|kaydet|iptal|düzenle|tüm|hiç|veya|olarak|göre|tarih|saat|paket|hak|yoklama|kart|nakit|hafta|gün|dondur|pasif|aktif|devam|onayla|vazgeç|kapat|seç|tamam|bitti|başla|yeni|ücret|hediye|iade|borç|geç|bekliyor|ödendi|eksik|fazla|şube|stüdyo|gelir|giderler|rapor|bildirim|mesaj|telefon|soyad|cinsiyet|kadın|erkek|bugün|yarın|dün|haftalık|aylık|günlük)\b/i;
 const toplayici=`(()=>{const out=new Set();const tr=${TR};
+ const nrm=x=>String(x).replace(/\\s+/g,' ').trim();
+ if(!window.__trSet){const S0=new Set();try{const en=TRANSLATIONS.en,ru=TRANSLATIONS.ru,t0=TRANSLATIONS.tr;for(const k in t0){if(typeof t0[k]==='string'&&t0[k].length>=3&&(t0[k]!==en[k]||t0[k]!==ru[k]))S0.add(nrm(t0[k]))}
+  if(!TX.built)txKur();TX.en.forEach((v,k)=>{if(k!==v&&k.length>=3)S0.add(nrm(k))});}catch(e){}window.__trSet=S0;}
+ const trVar=t=>{const n=nrm(t);if(window.__trSet.has(n))return true;const m=/^[^\\p{L}\\p{N}]*([\\s\\S]*?)[^\\p{L}\\p{N}]*$/u.exec(n);return !!(m&&m[1]&&window.__trSet.has(m[1]));};
  const gorunur=e=>{for(let x=e;x&&x!==document.body;x=x.parentElement){const c=getComputedStyle(x);if(c.display==='none'||c.visibility==='hidden')return false;}return e.getClientRects().length>0;};
  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
- while(n=w.nextNode()){const t=n.nodeValue.replace(/\\s+/g,' ').trim();if(!t||t.length<2)continue;const e=n.parentElement;if(!e||/SCRIPT|STYLE|NOSCRIPT/.test(e.tagName))continue;if(!gorunur(e))continue;if(tr.test(t))out.add(t);}
- document.querySelectorAll('[placeholder],[title],[aria-label]').forEach(e=>{if(!gorunur(e))return;['placeholder','title','aria-label'].forEach(a=>{const v=e.getAttribute(a);if(v&&tr.test(v))out.add('@'+a+': '+v)})});
+ while(n=w.nextNode()){const t=n.nodeValue.replace(/\\s+/g,' ').trim();if(!t||t.length<2)continue;const e=n.parentElement;if(!e||/SCRIPT|STYLE|NOSCRIPT/.test(e.tagName))continue;if(!gorunur(e))continue;if(tr.test(t)||trVar(t))out.add(t);}
+ document.querySelectorAll('[placeholder],[title],[aria-label]').forEach(e=>{if(!gorunur(e))return;['placeholder','title','aria-label'].forEach(a=>{const v=e.getAttribute(a);if(v&&(tr.test(v)||trVar(v)))out.add('@'+a+': '+v)})});
  return [...out];})()`;
 const bulgu=new Map();
 const topla=async(bag)=>{await p.evaluate((L)=>{if(LANG!==L){LANG=L;try{applyLang()}catch(e){}}},L).catch(()=>{});try{const r=await p.evaluate(toplayici);r.forEach(t=>{if(!bulgu.has(t))bulgu.set(t,bag)});}catch(e){if(!global.__e){global.__e=1;console.log('TOPLA ERR',e.message.slice(0,300))}}};
@@ -39,6 +41,7 @@ for(const pg of (process.env.SKIPPAGES?[]:sayfalar)){
   const id=pg.replace('pg-','');
   await p.evaluate((id)=>{try{showPage(id)}catch(e){}},id);await p.waitForTimeout(400);
   await topla('page:'+id);
+  for(let r=0;r<2;r++){await p.evaluate((pg)=>{const r=document.getElementById(pg);[...r.querySelectorAll('[onclick^="toggle"],[onclick*="Toggle"],[onclick^="yenToggle"],.chev-btn,.odeme-card[onclick],.gg-card[onclick],.kart-acc-bas')].slice(0,40).forEach(e=>{try{e.click()}catch(x){}})},pg).catch(()=>{});await p.waitForTimeout(250);await topla('expand:'+id);}
   const n=await p.evaluate((pg)=>{const r=document.getElementById(pg);return [...r.querySelectorAll('button,[onclick],.btn,summary')].filter(e=>e.offsetWidth&&!/cikis|logout|reload|signOut|cycleLang|setLang/i.test(e.getAttribute('onclick')||'')).length},pg);
   for(let i=0;i<Math.min(n,70);i++){
     await p.evaluate(({pg,i})=>{const r=document.getElementById(pg);const l=[...r.querySelectorAll('button,[onclick],.btn,summary')].filter(e=>e.offsetWidth&&!/cikis|logout|reload|signOut|cycleLang|setLang/i.test(e.getAttribute('onclick')||''));try{l[i]&&l[i].click()}catch(e){}},{pg,i}).catch(()=>{});
@@ -65,6 +68,16 @@ for(const mod of ['portal','eg']){
       await p.waitForTimeout(120);await topla(mod+':'+tb+'#'+i);
       await p.evaluate(({mod,tb})=>{document.querySelectorAll('.overlay.open,.overlay.show').forEach(x=>x.classList.remove('open','show'));try{mod==='portal'?portalTab(tb):egTab(tb)}catch(e){}},{mod,tb}).catch(()=>{});
     }
+  }
+}
+const dogrudan=[["openSonOdemelerModal()"],["openOdemeModal('o1','s1')"],["openOdemeModal('o2','s1')"],["openOdemeDetay('o1','s1')"],["openOdemeDetay('o2','s1')"],["openOgDetay('o1','siniflar')"],["openOgDetay('o1','odemeler')"],["openOgDetay('o2','yoklama')"],["openOgDetay('o3','qr')"],["openKayitIslem('s1','k0')"],["openKayitIslem('s1','k1')"],["openKayitIslem('s2','q0')"],["openOgrenciModal()"],["openOgrenciModal('o1')"]];
+for(const [js] of dogrudan){
+  await p.evaluate((js)=>{document.querySelectorAll('.overlay.open').forEach(x=>x.classList.remove('open'));try{showPage('anasayfa')}catch(e){};try{eval(js)}catch(e){}},js).catch(()=>{});await p.waitForTimeout(350);await topla('direct:'+js);
+  const n=await p.evaluate(()=>{const o=[...document.querySelectorAll('.overlay.open,.overlay.show')].pop();return o?[...o.querySelectorAll('button,[onclick],summary,select')].filter(e=>e.offsetWidth&&!/closeModal|cikis|logout|cycleLang/.test(e.getAttribute('onclick')||'')).length:0}).catch(()=>0);
+  for(let i=0;i<Math.min(n,30);i++){
+    await p.evaluate(({i})=>{const o=[...document.querySelectorAll('.overlay.open,.overlay.show')].pop();if(!o)return;const l=[...o.querySelectorAll('button,[onclick],summary')].filter(e=>e.offsetWidth&&!/closeModal|cikis|logout|cycleLang/.test(e.getAttribute('onclick')||''));try{l[i]&&l[i].click()}catch(e){}},{i}).catch(()=>{});
+    await p.waitForTimeout(120);await topla('direct:'+js+'#'+i);
+    await p.evaluate((js)=>{document.querySelectorAll('.overlay.open').forEach(x=>x.classList.remove('open'));try{eval(js)}catch(e){}},js).catch(()=>{});await p.waitForTimeout(150);
   }
 }
 for(const m of (process.env.SKIPPAGES?[]:modaller)){

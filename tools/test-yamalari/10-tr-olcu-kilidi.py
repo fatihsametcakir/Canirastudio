@@ -54,6 +54,9 @@ FN = r"""
     }
     C.forEach(function(el,i){
       var T=ol[i];if(!T.w||!T.h)return;
+      var cs0=getComputedStyle(el);
+      var kutu=el.tagName==='BUTTON'||/(^|[\s-])(btn|badge|pill|chip|tab|seg|hap|rozet)/.test(String(el.className&&el.className.baseVal!==undefined?el.className.baseVal:el.className||''))||(/rgba?\(/.test(cs0.backgroundColor)&&!/rgba?\([^)]*,\s*0\)$/.test(cs0.backgroundColor)&&cs0.backgroundColor!=='rgba(0, 0, 0, 0)')||(parseFloat(cs0.borderTopWidth)>0&&cs0.borderTopStyle!=='none');
+      if(!kutu)return; // çerçevesiz/arka plansız düz yazı kutusu: Türkçe genişliğine kilitlenmez, genel sığdırıcı kapsayıcısına sığdırır
       var r=el.getBoundingClientRect(),ln=satirSay(el);
       if(Math.abs(r.width-T.w)<1.5&&Math.abs(r.height-T.h)<.9&&ln<=T.l)return;
       var cs=getComputedStyle(el);
