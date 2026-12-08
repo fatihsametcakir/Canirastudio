@@ -5770,7 +5770,7 @@ const TX_EKSTRA=[
 [`＋ Şube ekle`,`＋ Add branch`,`＋ Добавить филиал`],
 [`Bu cihazın ve diğer yöneticilerin cihazlarından gelen hatalar listelenir (en son 200 kayıt). Aynı hata arka arkaya olursa tek satırda sayılır.`,`Errors from this device and from other admins' devices are listed (last 200 records). If the same error repeats consecutively, it is counted on a single line.`,`Показаны ошибки этого устройства и устройств других администраторов (последние 200 записей). Если одна и та же ошибка повторяется подряд, она считается в одной строке.`],
 [`Ders Videoları`,`Lesson Videos`,`Видео уроков`],
-[`Kayıt Formu`,`Registration Form`,`Регистрационная форма`],
+[`Kayıt Formu`,`Registration Form`,`Регистрация`],
 [`Jack & Jill`,`Jack & Jill`,`Jack & Jill`],
 [`Bir tema seçin. Değişiklikler anında uygulanır.`,`Choose a theme. Changes apply instantly.`,`Выберите тему. Изменения применяются сразу.`],
 [`↺ Varsayılana Dön`,`↺ Reset to Default`,`↺ Вернуть по умолчанию`],
@@ -6102,12 +6102,13 @@ const TX_EKSTRA=[
 [`pratik yapılmadı`,`no practice held`,`практики не было`],
 [`bölünür`,`split`,`делится`],
 [`"{}" ve tüm tutar geçmişi silinir; geçmiş aylardaki giderlerden de kalkar.`,`"{}" and its whole amount history will be deleted; it will also be removed from past months' expenses.`,`«{}» и вся история сумм будут удалены; расход пропадёт и из прошлых месяцев.`],
+[`E-posta`,`Email`,`Эл. почта`],
 /*TX_END*/
 ];
 const TX={built:false,en:new Map(),ru:new Map(),pat:{en:[],ru:[]},frag:{en:null,ru:null},fragList:[]};
 function txNorm(s){return String(s).replace(/\s+/g,' ').trim();}
 function txKur(){
-  if(TX.built)return;TX.built=true;
+  if(TX.built)return;TX.built=true;if(!TX.rev)TX.rev=new Map();
   const esc=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
   const ekle=(tr,en,ru)=>{
     const k=txNorm(tr);if(!k||!/[A-Za-zÇĞİÖŞÜçğıöşü]/.test(k))return;
@@ -6120,7 +6121,7 @@ function txKur(){
           let i=0;return v.replace(/\{(\d*)\}/g,(_,n)=>{const g=n?m[+n]:m[++i];return g===undefined?'':g;});}]);
       }else{if(!TX[l].has(k))TX[l].set(k,v);}
     });
-    if(!k.includes('{}')&&k.length>=3)TX.fragList.push([k,en,ru]);
+    if(!k.includes('{}')&&k.length>=3){TX.fragList.push([k,en,ru]);[en,ru].forEach(v=>{if(typeof v==='string'){const q=txNorm(v);if(q&&q!==k&&!TX.rev.has(q))TX.rev.set(q,k);}});}
   };
   const D=TRANSLATIONS;
   Object.keys(D.tr).forEach(key=>{const v=D.tr[key];if(typeof v==='string')ekle(v,D.en[key],D.ru[key]);});
@@ -6176,8 +6177,12 @@ let TX_MESGUL=false;
 function txMetin(n){
   const v=n.nodeValue,o=TX_ORJ.get(n);
   if(o&&v===o.out)return;
-  const r=LANG==='tr'?v:txCevir(v);
-  if(r!==v){TX_ORJ.set(n,{tr:v,out:r});n.nodeValue=r;}else if(o)TX_ORJ.delete(n);
+  let r=LANG==='tr'?v:txCevir(v);
+  if(r!==v){TX_ORJ.set(n,{tr:v,out:r});n.nodeValue=r;}
+  else{
+    if(LANG!=='tr'&&!o){const m=/^(\s*)([\s\S]*?)(\s*)$/.exec(v);const k=TX.rev&&TX.rev.get(txNorm(m[2]));if(k){const r2=txCevir(m[1]+k+m[3]);TX_ORJ.set(n,{tr:m[1]+k+m[3],out:r2});if(r2!==v)n.nodeValue=r2;return;}}
+    if(o)TX_ORJ.delete(n);
+  }
 }
 function txOznitelik(e,a){
   const v=e.getAttribute(a);if(v==null)return;
@@ -7005,9 +7010,10 @@ function odemeSatirSigdir(){
     if(!el.dataset.f0)el.dataset.f0=parseFloat(getComputedStyle(el).fontSize)||11;
     let f=parseFloat(el.dataset.f0),g=0;
     if(el.style.fontSize!==f+'px')el.style.fontSize=f+'px';
-    if(!el.dataset.lh0)el.dataset.lh0=(el.style.fontSize===f+'px'&&el.style.lineHeight)?parseFloat(el.style.lineHeight):(function(){var c=getComputedStyle(el);return el.clientHeight-(parseFloat(c.paddingTop)||0)-(parseFloat(c.paddingBottom)||0);})();
+    if(el.dataset.lhi===undefined)el.dataset.lhi=el.style.lineHeight||'';
+    if(!el.dataset.lh0){var _lh=parseFloat(getComputedStyle(el).lineHeight);if(!(_lh>0))_lh=Math.round(f*1.3);el.dataset.lh0=_lh;}
     while(el.scrollWidth>el.clientWidth+0.5&&f>7&&g++<20){f-=0.5;el.style.fontSize=f+'px';}
-    if(f<parseFloat(el.dataset.f0)&&parseFloat(el.dataset.lh0)>0)el.style.lineHeight=el.dataset.lh0+'px';else if(el.style.lineHeight)el.style.lineHeight='';
+    if(f<parseFloat(el.dataset.f0)&&parseFloat(el.dataset.lh0)>0)el.style.lineHeight=el.dataset.lh0+'px';else el.style.lineHeight=el.dataset.lhi;
   });
 }
 document.addEventListener('DOMContentLoaded',()=>{
@@ -20594,6 +20600,25 @@ function renderVideolar(){
   window.addEventListener('resize',planla);window.addEventListener('load',planla);
   if(document.fonts){if(document.fonts.ready)document.fonts.ready.then(function(){FG++;planla();});if(document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',function(){FG++;window.__trkSifirla&&window.__trkSifirla();planla();});}
   setInterval(function(){if(LANG!=='tr'||kayit.size)planla();},1500);
+})();
+</script>
+
+<script>
+/* Hamburger hızlı düğmeleri (Kayıt Formu, Jack & Jill vb.): çevrilmiş ad kutuya sığmazsa puntosu küçülür, tek satır */
+(function(){
+  function sig(e){
+    if(!e||!e.offsetParent)return;
+    e.style.whiteSpace='nowrap';e.style.overflow='hidden';if(e.style.fontSize)e.style.fontSize='';
+    var f0=parseFloat(getComputedStyle(e).fontSize)||14,f=f0,g=0,kap=e.parentElement;
+    function tasar(){return e.scrollWidth>e.clientWidth+0.5;}
+    while(tasar()&&f>8&&g++<30){f-=0.5;e.style.fontSize=f+'px';}
+  }
+  function hepsi(){document.querySelectorAll('#drawer .drawer-btn .dh-tx').forEach(sig);}
+  window.__drawerSigdir=hepsi;
+  document.addEventListener('DOMContentLoaded',function(){
+    var d=document.getElementById('drawer');if(!d)return;
+    var t=null;new MutationObserver(function(){clearTimeout(t);t=setTimeout(function(){try{hepsi();}catch(e){}},30);}).observe(d,{childList:true,subtree:true,characterData:true});
+  });
 })();
 </script>
 </body>
