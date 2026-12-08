@@ -4,10 +4,12 @@ Türkçe'ye çevrilip geri alınır; ekran çizilmez), sonra öğenin genişliğ
 kadar küçülür. Türkçe metni bilinmeyen düğümler (sayı içeren dinamik cümleler, adlar) olduğu gibi kalır; onları genel sığdırıcı korur."""
 FN = r"""
   var TRK_BEL={},TRK_IMZA='',TRK_REV=null,TRK_REVL=null;
+  function trkEk(){try{for(var k in TRK_EK){var v=String(k).trim();if(v){TRK_REV[v]=TRK_EK[k];delete TRK_BEL[v];}}}catch(e){}}
   function trkRev(){
-    if(TRK_REVL===LANG&&TRK_REV)return;TRK_REV={};TRK_BEL={};TRK_REVL=LANG;
+    if(TRK_REVL===LANG&&TRK_REV){trkEk();return;}TRK_REV={};TRK_BEL={};TRK_REVL=LANG;
     try{var a=TRANSLATIONS[LANG],b=TRANSLATIONS.tr;for(var k in a){if(typeof a[k]==='string'&&typeof b[k]==='string'&&a[k].trim()&&a[k]!==b[k]){var kk=a[k].trim();if(kk in TRK_REV&&TRK_REV[kk]!==b[k].trim())TRK_BEL[kk]=1;else TRK_REV[kk]=b[k].trim();}}}catch(e){}
     try{if(!TX.built)txKur();TX[LANG].forEach(function(v,k){if(typeof v==='string'&&v.trim()&&!(v.trim() in TRK_REV))TRK_REV[v.trim()]=k;});}catch(e){}
+    trkEk();
   }
   function trkMetin(n){
     var v=n.nodeValue,o=TX_ORJ.get(n);
@@ -33,7 +35,7 @@ FN = r"""
       if(YOK.test(el.tagName)||el.closest('svg,#toast-container,.toast'))continue;
       if(!oz(el)||!(el.offsetWidth||el.offsetHeight))continue;
       var m=(el.textContent||'').replace(/\s+/g,' ').trim();
-      if(!m||m.length>100)continue;
+      if(!m||m.length>600)continue;
       var cs=getComputedStyle(el);
       if(cs.display==='inline'||cs.display==='none'||/auto|scroll/.test(cs.overflowX))continue;
       C.push(el);

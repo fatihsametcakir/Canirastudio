@@ -5241,6 +5241,8 @@ Object.assign(TRANSLATIONS.ru,{
   x_iade_not:'Валовой доход уменьшается в месяц, когда сделан возврат. В заработке преподавателя доля возвращённых занятий вычитается из периода, к которому эти занятия относятся.',
   x_ozel:'Индив.'
 });
+var TRK_EK={};
+function L3(tr,en,ru){if(LANG==='tr')return tr;var v=LANG==='en'?en:ru;if(v&&TRK_EK[v]===undefined)TRK_EK[v]=tr;return v;}
 function t(key){return (TRANSLATIONS[LANG]&&TRANSLATIONS[LANG][key])||TRANSLATIONS.tr[key]||key;}
 function LC(){return LANG==='en'?'en-US':LANG==='ru'?'ru-RU':'tr-TR';}
 /* ── OTOMATİK ÇEVİRİ KATMANI ──────────────────────────────────────────────
@@ -6177,7 +6179,7 @@ function bitisCumle(d,gecmisAyir){
     return (gecti?'ended ':'ends ')+tam;
   }catch(e){return d;}
 }
-function bitisEtiket(d){const gecti=!!d&&d<bugunTarih();return gecti?(LANG==='en'?'Ended':LANG==='ru'?'Закончился':'Bitti'):t('bitis');}
+function bitisEtiket(d){const gecti=!!d&&d<bugunTarih();return gecti?(L3('Bitti','Ended','Закончился')):t('bitis');}
 function daysLeft(d){if(!d)return 999;return Math.ceil((new Date(d+'T00:00:00')-simdikiZaman())/864e5);}
 function initials(a,b){return((a||'')[0]||'').toUpperCase()+((b||'')[0]||'').toUpperCase();}
 
@@ -6775,7 +6777,9 @@ function odemeSatirSigdir(){
     if(!el.dataset.f0)el.dataset.f0=parseFloat(getComputedStyle(el).fontSize)||11;
     let f=parseFloat(el.dataset.f0),g=0;
     if(el.style.fontSize!==f+'px')el.style.fontSize=f+'px';
+    if(!el.dataset.lh0)el.dataset.lh0=(el.style.fontSize===f+'px'&&el.style.lineHeight)?parseFloat(el.style.lineHeight):el.getBoundingClientRect().height;
     while(el.scrollWidth>el.clientWidth+0.5&&f>7&&g++<20){f-=0.5;el.style.fontSize=f+'px';}
+    if(f<parseFloat(el.dataset.f0)&&parseFloat(el.dataset.lh0)>0)el.style.lineHeight=el.dataset.lh0+'px';else if(el.style.lineHeight)el.style.lineHeight='';
   });
 }
 document.addEventListener('DOMContentLoaded',()=>{
@@ -10548,7 +10552,7 @@ let OT_BUGUN_BEKLE=false;
 function otKaydirIpucu(kap){
   let ip=document.getElementById('ot-kaydir-ipucu');
   if(!ip){ip=document.createElement('div');ip.id='ot-kaydir-ipucu';ip.style.cssText='display:none;font-size:11px;color:var(--text3);text-align:center;margin:4px 0;';
-    ip.textContent=(LANG==='en'?'‹ Swipe right to see earlier days':LANG==='ru'?'‹ Проведите вправо, чтобы увидеть предыдущие дни':'‹ Önceki günler için sağa kaydır');
+    ip.textContent=(L3('‹ Önceki günler için sağa kaydır','‹ Swipe right to see earlier days','‹ Проведите вправо, чтобы увидеть предыдущие дни'));
     const lb=document.getElementById('ot-hafta-label');const sat=lb&&lb.parentNode;if(sat&&sat.parentNode)sat.parentNode.insertBefore(ip,sat.nextSibling);}
   if(!kap._ipucuDinle){kap._ipucuDinle=true;kap.addEventListener('scroll',()=>otKaydirIpucu(kap),{passive:true});}
   ip.style.display='none'; // ipucu yazısı kaldırıldı (altındaki tablolar yer değiştiriyordu)
@@ -10670,7 +10674,7 @@ function renderOzelTakvim(){
   // Eğitmen seçim kutusu (Tüm eğitmenler / tek eğitmen)
   if(OT_EGITMEN!=='hepsi'&&!S.egitmenler.some(e=>e.id===OT_EGITMEN))OT_EGITMEN='hepsi';
   {const es=document.getElementById('ot-egitmen-sel');
-   if(es){es.innerHTML='<option value="hepsi">'+(LANG==='en'?'All instructors':LANG==='ru'?'Все преподаватели':'Tüm eğitmenler')+'</option>'+[...S.egitmenler].sort((a,b)=>(a.ad||'').localeCompare(b.ad||'','tr')).map(e=>`<option value="${e.id}">${e.ad}</option>`).join('');es.value=OT_EGITMEN;}}
+   if(es){es.innerHTML='<option value="hepsi">'+(L3('Tüm eğitmenler','All instructors','Все преподаватели'))+'</option>'+[...S.egitmenler].sort((a,b)=>(a.ad||'').localeCompare(b.ad||'','tr')).map(e=>`<option value="${e.id}">${e.ad}</option>`).join('');es.value=OT_EGITMEN;}}
   {const ss=document.getElementById('ot-studyo-sel');
    if(ss){if(OT_STUDYO!=='hepsi'&&!studyoListe().some(x=>String(x.id)===String(OT_STUDYO)))OT_STUDYO='hepsi';ss.innerHTML=studyoSecenekleri('<option value="hepsi">'+(LANG==='en'?(innerWidth<420?'Studios':'All studios'):LANG==='ru'?(innerWidth<420?'Студии':'Все студии'):(innerWidth<420?'Stüdyolar':'Tüm stüdyolar'))+'</option>');ss.value=String(OT_STUDYO);}}
   // Renk boncukları: blok rengi cinsiyeti/asistanı gösterir
@@ -11548,11 +11552,11 @@ function renderAnasayfa(){
           <div style="display:flex;align-items:center;gap:6px;min-width:0;flex:1;">
             <div class="glow-dot ${dc}" style="flex-shrink:0;"></div>
             <div style="min-width:0;"><div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${og.ad} ${og.soyad||''}</div>
-            <div style="font-size:11px;color:var(--text3);">${sinif.ad}</div><div style="font-size:11px;color:var(--text3);">${hakGoster(hesap,gh)} ${t('ders_kaldi')} · ${bitisCumle(gb,true)}</div>${manuelHakEtiketi(hesap)?'<div style="font-size:10.5px;color:var(--text3);">'+manuelHakEtiketi(hesap).trim().replace(/^\(|\)$/g,'')+'</div>':''}</div>
+            <div class="tek-satir-sigdir" style="font-size:11px;color:var(--text3);">${sinif.ad}</div><div class="tek-satir-sigdir" style="font-size:11px;color:var(--text3);">${hakGoster(hesap,gh)} ${t('ders_kaldi')} · ${bitisCumle(gb,true)}</div>${manuelHakEtiketi(hesap)?'<div style="font-size:10.5px;color:var(--text3);">'+manuelHakEtiketi(hesap).trim().replace(/^\(|\)$/g,'')+'</div>':''}</div>
           </div>
           <span class="badge ${bc}" style="flex-shrink:0;white-space:nowrap;font-size:10px;">${dt}</span>
         </div>
-        <div class="yen-btn-satir">${waBtnPopup(og.tel,og.ad+' '+(og.soyad||''),sinif.ad,dl,dl<=0?'doldu':dl<=3?'yakin':'hatirla')}<button class="btn btn-green btn-sm" onclick="openOdemeModal('${og.id}','${sinif.id}')">＋ ${LANG==='en'?'Payment':LANG==='ru'?'Оплата':'Ödeme'}</button><button class="btn btn-amber btn-sm" onclick="toggleOgrenciDurum('${og.id}')">⏸ ${LANG==='en'?'Deactivate':LANG==='ru'?'В пассив':'Pasife Al'}</button><button class="btn btn-cyan btn-sm" onclick="anaKayitDondur('${sinif.id}','${kayit.id}')">${kayit.donduruldu?'▶ '+(LANG==='en'?'Resume':LANG==='ru'?'Возобн.':'Devam'):'🥶 '+(LANG==='en'?'Freeze':LANG==='ru'?'Заморозить':'Dondur')}</button></div>
+        <div class="yen-btn-satir">${waBtnPopup(og.tel,og.ad+' '+(og.soyad||''),sinif.ad,dl,dl<=0?'doldu':dl<=3?'yakin':'hatirla')}<button class="btn btn-green btn-sm" onclick="openOdemeModal('${og.id}','${sinif.id}')">＋ ${L3('Ödeme','Payment','Оплата')}</button><button class="btn btn-amber btn-sm" onclick="toggleOgrenciDurum('${og.id}')">⏸ ${L3('Pasife Al','Deactivate','В пассив')}</button><button class="btn btn-cyan btn-sm" onclick="anaKayitDondur('${sinif.id}','${kayit.id}')">${kayit.donduruldu?'▶ '+(L3('Devam','Resume','Возобн.')):'🥶 '+(L3('Dondur','Freeze','Заморозить'))}</button></div>
       </div>`;
     }).join('');
     return `<div class="odeme-sinif-grup" style="margin-bottom:8px;overflow:hidden;${renkBar?`--grup-renk:${renkBar};`:''}">
@@ -11678,7 +11682,7 @@ function renderAnasayfa(){
           </div>
           <span class="badge badge-amber">${t('yeni_kayit')}</span>
         </div>
-        <div class="yen-btn-satir" style="margin-top:6px;">${waBtnPopup(og.tel,og.ad+' '+(og.soyad||''))}<button class="btn btn-amber btn-sm" onclick="toggleOgrenciDurum('${og.id}')">⏸ ${LANG==='en'?'Deactivate':LANG==='ru'?'В пассив':'Pasife Al'}</button></div>
+        <div class="yen-btn-satir" style="margin-top:6px;">${waBtnPopup(og.tel,og.ad+' '+(og.soyad||''))}<button class="btn btn-amber btn-sm" onclick="toggleOgrenciDurum('${og.id}')">⏸ ${L3('Pasife Al','Deactivate','В пассив')}</button></div>
       </div>`;
     }
     const kayitX=(si.kayitlar||[]).find(k=>k.ogrenciId===og.id);
@@ -11699,9 +11703,9 @@ function renderAnasayfa(){
       </div>
       <div class="yen-btn-satir" style="margin-top:6px;">
         ${waBtnPopup(og.tel,og.ad+' '+(og.soyad||''),siAd)}
-        <button class="btn btn-accent btn-sm" onclick="openOdemeModal('${og.id}','${si.id}')">＋ ${LANG==='en'?'Payment':LANG==='ru'?'Оплата':'Ödeme'}</button>
-        <button class="btn btn-amber btn-sm" onclick="toggleOgrenciDurum('${og.id}')">⏸ ${LANG==='en'?'Deactivate':LANG==='ru'?'В пассив':'Pasife Al'}</button>
-        ${kayitX?`<button class="btn btn-cyan btn-sm" onclick="anaKayitDondur('${si.id}','${kayitX.id}')">${kayitX.donduruldu?'▶ '+(LANG==='en'?'Resume':LANG==='ru'?'Возобн.':'Devam'):'🥶 '+(LANG==='en'?'Freeze':LANG==='ru'?'Заморозить':'Dondur')}</button>`:''}
+        <button class="btn btn-accent btn-sm" onclick="openOdemeModal('${og.id}','${si.id}')">＋ ${L3('Ödeme','Payment','Оплата')}</button>
+        <button class="btn btn-amber btn-sm" onclick="toggleOgrenciDurum('${og.id}')">⏸ ${L3('Pasife Al','Deactivate','В пассив')}</button>
+        ${kayitX?`<button class="btn btn-cyan btn-sm" onclick="anaKayitDondur('${si.id}','${kayitX.id}')">${kayitX.donduruldu?'▶ '+(L3('Devam','Resume','Возобн.')):'🥶 '+(L3('Dondur','Freeze','Заморозить'))}</button>`:''}
       </div>
     </div>`;
   }
@@ -11795,7 +11799,7 @@ function renderAnasayfa(){
     if(ozelEksik.length){
       const toplamEksik=ozelEksik.reduce((t0,x)=>t0+ozelPaketEksikTutar(x.p),0);
       html+=`<div class="yen-bolum yen-bekleyen"><div class="sec-header" style="margin-top:0;">
-        <span class="sec-title">${LANG==='en'?'Private Lessons · Unpaid':LANG==='ru'?'Частные · Долги':'Özel Ders · Eksik Ödemeler'} <span style="color:var(--accent);font-family:'Fraunces',serif;">(${ozelEksik.length})</span></span>
+        <span class="sec-title">${L3('Özel Ders · Eksik Ödemeler','Private Lessons · Unpaid','Частные · Долги')} <span style="color:var(--accent);font-family:'Fraunces',serif;">(${ozelEksik.length})</span></span>
         <span style="font-size:12px;font-weight:700;color:var(--accent);">${toplamEksik.toLocaleString(LC())} ₺</span>
       </div>`+ozelEksik.map(({p,og})=>{
         const ek=ozelPaketEksikTutar(p),tp=Number(p.tutar)||0,ad=((og.ad||'')+' '+(og.soyad||'')).trim();
@@ -11804,13 +11808,13 @@ function renderAnasayfa(){
             <div style="display:flex;align-items:center;gap:8px;min-width:0;">
               <div class="glow-dot gd-red"></div>
               <div style="min-width:0;"><div style="font-size:14px;font-weight:600;">${waHtmlEsc(ad)}</div>
-              <div style="font-size:12px;color:var(--text3);">${fmtSaat(p.toplamSaat)} ${t('saatlik_paket')||''} · ${tp.toLocaleString(LC())} ₺ ${LANG==='en'?'total':LANG==='ru'?'всего':'toplam'}</div></div>
+              <div style="font-size:12px;color:var(--text3);">${fmtSaat(p.toplamSaat)} ${t('saatlik_paket')||''} · ${tp.toLocaleString(LC())} ₺ ${L3('toplam','total','всего')}</div></div>
             </div>
             <span class="badge badge-red" style="flex-shrink:0;white-space:nowrap;">${ek.toLocaleString(LC())} ₺ ${t('odeme_eksik_kisa')}</span>
           </div>
           <div class="yen-btn-satir" style="margin-top:6px;">
             ${waBtnPopup(og.tel,ad)}
-            <button class="btn btn-accent btn-sm" onclick="openOzelOdemeModal('${p.id}')">＋ ${LANG==='en'?'Payment':LANG==='ru'?'Оплата':'Ödeme'}</button>
+            <button class="btn btn-accent btn-sm" onclick="openOzelOdemeModal('${p.id}')">＋ ${L3('Ödeme','Payment','Оплата')}</button>
           </div>
         </div>`;
       }).join('')+'</div>';
@@ -11833,7 +11837,7 @@ function ogFiltreKutulari(){
     const opt=a=>`<option value="${a.replace(/"/g,'&quot;')}">${a}</option>`;
     const ac=adlar.filter(a=>acikAd.has(a)),kp=adlar.filter(a=>!acikAd.has(a));
     if(!kp.length||!ac.length)return adlar.map(opt).join('');
-    return '<optgroup label="'+(LANG==='en'?'Active classes':LANG==='ru'?'Активные группы':'Açık sınıflar')+'">'+ac.map(opt).join('')+'</optgroup><optgroup label="'+(LANG==='en'?'Closed classes':LANG==='ru'?'Закрытые группы':'Kapalı sınıflar')+'">'+kp.map(opt).join('')+'</optgroup>';})();
+    return '<optgroup label="'+(L3('Açık sınıflar','Active classes','Активные группы'))+'">'+ac.map(opt).join('')+'</optgroup><optgroup label="'+(L3('Kapalı sınıflar','Closed classes','Закрытые группы'))+'">'+kp.map(opt).join('')+'</optgroup>';})();
   ss.value=OG_SINIF;
   ss.style.setProperty('background-color',OG_GRUPLU?'var(--greenbg)':'var(--surface2)','important');ss.style.setProperty('color',OG_GRUPLU?'var(--green)':'var(--text)','important');
 }
@@ -12030,9 +12034,9 @@ function renderSiniflar(){
   if(chipEl){
     const aktifL=liste.filter(s=>(s.durum||'aktif')!=='pasif');
     const stil='flex:1 1 0;min-width:0;background:var(--surface2);color:var(--text);border:1.5px solid #d9ac52a6;border-radius:var(--radius-sm);padding:10px 10px;font-size:13px;font-family:inherit;';
-    const egOps='<option value="hepsi"'+(SINIF_EGITMEN_FILTRE==='hepsi'?' selected':'')+'>'+(LANG==='en'?'All instructors':LANG==='ru'?'Все преподаватели':'Tüm eğitmenler')+'</option>'+
+    const egOps='<option value="hepsi"'+(SINIF_EGITMEN_FILTRE==='hepsi'?' selected':'')+'>'+(L3('Tüm eğitmenler','All instructors','Все преподаватели'))+'</option>'+
       [...S.egitmenler].sort((a,b)=>(a.ad||'').localeCompare(b.ad||'','tr')).map(e=>`<option value="${e.id}"${SINIF_EGITMEN_FILTRE===e.id?' selected':''}>${e.ad}</option>`).join('');
-    const gunOps='<option value="hepsi"'+(SINIF_GUN_FILTRE==='hepsi'?' selected':'')+'>'+(LANG==='en'?'All days':LANG==='ru'?'Все дни':'Tüm günler')+'</option>'+
+    const gunOps='<option value="hepsi"'+(SINIF_GUN_FILTRE==='hepsi'?' selected':'')+'>'+(L3('Tüm günler','All days','Все дни'))+'</option>'+
       SINIF_GUNLER.map(g=>`<option value="${g}"${SINIF_GUN_FILTRE===g?' selected':''}>${g} (${aktifL.filter(s=>s.gun===g).length})</option>`).join('');
     chipEl.innerHTML=`<select class="tema-sel" style="${stil}" onchange="setSinifEgitmenFiltre(this.value)" aria-label="Eğitmen">${egOps}</select><select class="tema-sel" style="${stil}" onchange="setSinifGunFiltre(this.value)" aria-label="Gün">${gunOps}</select>`;
   }
@@ -12120,15 +12124,15 @@ function sinifUstDuzenle(){
   eg.removeAttribute('style');eg.style.flex='1 1 0';eg.style.minWidth='0';
   if(SINIF_EGITMEN_FILTRE!=='hepsi')eg.classList.add('og-durum-act');
   r1.appendChild(eg);
-  const pill=document.createElement('div');pill.className='sg-sayac';pill.innerHTML='<b>'+sonuc+'</b> '+(LANG==='en'?'classes':LANG==='ru'?'классов':'sınıf');r1.appendChild(pill);
+  const pill=document.createElement('div');pill.className='sg-sayac';pill.innerHTML='<b>'+sonuc+'</b> '+(L3('sınıf','classes','классов'));r1.appendChild(pill);
   const r2=document.createElement('div');r2.className='sg-r2';
-  r2.innerHTML=chip('hepsi',LANG==='en'?'All':LANG==='ru'?'Все':'Tümü',liste.length)+SINIF_GUNLER.map(g=>chip(g,KIS[g],say(g))).join('');
+  r2.innerHTML=chip('hepsi',L3('Tümü','All','Все'),liste.length)+SINIF_GUNLER.map(g=>chip(g,KIS[g],say(g))).join('');
   wrap.appendChild(r1);wrap.appendChild(r2);
   if(filtreli){
     const p=[];if(SINIF_GUN_FILTRE!=='hepsi')p.push(SINIF_GUN_FILTRE);
     if(SINIF_EGITMEN_FILTRE!=='hepsi'){const e=S.egitmenler.find(x=>x.id===SINIF_EGITMEN_FILTRE);if(e)p.push(e.ad);}
     const r3=document.createElement('div');r3.className='sg-r3';
-    r3.innerHTML='<span>'+p.join(' · ')+' → <b>'+sonuc+' '+(LANG==='en'?'classes':LANG==='ru'?'классов':'sınıf')+'</b></span><button type="button" class="btn btn-ghost btn-sm" onclick="SINIF_GUN_FILTRE=\'hepsi\';SINIF_EGITMEN_FILTRE=\'hepsi\';renderSiniflar()">'+t('temizle_btn')+'</button>';
+    r3.innerHTML='<span>'+p.join(' · ')+' → <b>'+sonuc+' '+(L3('sınıf','classes','классов'))+'</b></span><button type="button" class="btn btn-ghost btn-sm" onclick="SINIF_GUN_FILTRE=\'hepsi\';SINIF_EGITMEN_FILTRE=\'hepsi\';renderSiniflar()">'+t('temizle_btn')+'</button>';
     wrap.appendChild(r3);
   }
   el.innerHTML='';el.style.display='block';el.appendChild(wrap);
@@ -12172,7 +12176,7 @@ function renderSinifDetay(siId){
 <div style="display:flex;gap:8px;margin-bottom:var(--bosluk,4px);">
   <button class="btn btn-cyan btn-sm" style="flex:2;" onclick="qrGoster('${si.id}')">📱 ${t('qr_yoklama')}</button>
   <button class="btn btn-ghost btn-sm" style="flex:2;" onclick="yoklamaGecmis('${si.id}')">${t('yoklama_gecmisi')}</button>
-  <button class="btn btn-ghost btn-sm" id="sd-diger-btn" style="flex:1;" onclick="sinifDigerToggle()" aria-expanded="${si.durum==='pasif'?'true':'false'}">${LANG==='en'?'More':LANG==='ru'?'Ещё':'Diğer'} ${si.durum==='pasif'?'▴':'▾'}</button>
+  <button class="btn btn-ghost btn-sm" id="sd-diger-btn" style="flex:1;" onclick="sinifDigerToggle()" aria-expanded="${si.durum==='pasif'?'true':'false'}">${L3('Diğer','More','Ещё')} ${si.durum==='pasif'?'▴':'▾'}</button>
 </div>
 <div id="sd-diger" style="display:${si.durum==='pasif'?'block':'none'};margin-bottom:10px;"><div style="display:flex;flex-direction:column;gap:var(--bosluk,4px);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:6px;background:var(--surface2);">
   <button class="btn ${si.durum==='pasif'?'btn-green':'btn-amber'} btn-sm" onclick="sinifDurumToggle('${si.id}')">${si.durum==='pasif'?'✓ '+t('sinifi_ac'):'🔒 '+t('sinifi_kapat')}</button>
@@ -12426,7 +12430,7 @@ function renderOdemeler(){try{setTimeout(odemeSatirSigdir,0);}catch(e){}
           <div style="min-width:0;"><div style="font-size:12px;font-weight:600;">${fmtSaat(Number(p.toplamSaat)||0)} ${t('saatlik_paket')}</div><div style="font-size:11px;color:var(--text3);">${formatDate(p.tarih)}</div></div>
           <div style="text-align:right;flex-shrink:0;"><div style="font-size:12px;font-weight:600;">${od.toLocaleString(LC())} / ${tp.toLocaleString(LC())} ₺</div>${ek>0?`<div style="font-size:11px;color:var(--accent);font-weight:600;">${t('kalan_tl').replace('{n}',ek.toLocaleString(LC()))}</div>`:`<div style="font-size:11px;color:var(--green);">${t('odendi')}</div>`}</div>
         </div>`;}).join(''):`<div style="font-size:12px;color:var(--text3);">${t('henuz_paket_yok')}</div>`}</div>`:'';
-      html+=`<div class="odeme-card" style="cursor:pointer;" onclick="toggleOzelOdemeOg('${og.id}')"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;"><div style="display:flex;align-items:center;gap:8px;min-width:0;"><div><div style="font-size:13px;font-weight:500;">${og.ad} ${og.soyad||''}</div><div style="font-size:11px;color:var(--text2);">${ozelKalanSaatMetni(paketler)||t('aktif_paket_yok')}</div>${eksikO>0?`<div style="font-size:11px;color:var(--accent);font-weight:600;white-space:nowrap;">${LANG==='en'?'Payment due':LANG==='ru'?'Не оплачено':'Ödeme eksik'}</div>`:''}</div></div><div style="text-align:right;flex-shrink:0;"><span class="badge ${aktif?'badge-cyan':'badge-gray'}">${aktif?t('filter_aktif'):t('bitti')}</span><div style="font-size:11px;color:var(--text2);margin-top:2px;font-weight:600;">${topOzel.toLocaleString(LC())} ₺</div>${eksikO>0?`<div style="font-size:11px;color:var(--accent);font-weight:600;">Kalan ${eksikO.toLocaleString(LC())} ₺</div>`:''}</div></div>${paketSatirlari}<div style="display:flex;gap:5px;margin-top:9px;flex-wrap:wrap;" onclick="event.stopPropagation()"><button class="btn btn-accent btn-sm" style="flex:1;" onclick="ozelOdemeAl('${og.id}')">＋ ${t('odeme_al')}</button><button class="btn btn-sm" style="flex:1;background:#a78bfa22;color:var(--purple);border:1px solid #a78bfa50;" onclick="ozelPaketleriAc('${og.id}')">📦 Paketler</button>${waBtnPopup(og.tel,og.ad+' '+(og.soyad||''),t('ozel_dersler'))}</div></div>`;
+      html+=`<div class="odeme-card" style="cursor:pointer;" onclick="toggleOzelOdemeOg('${og.id}')"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;"><div style="display:flex;align-items:center;gap:8px;min-width:0;"><div><div style="font-size:13px;font-weight:500;">${og.ad} ${og.soyad||''}</div><div style="font-size:11px;color:var(--text2);">${ozelKalanSaatMetni(paketler)||t('aktif_paket_yok')}</div>${eksikO>0?`<div style="font-size:11px;color:var(--accent);font-weight:600;white-space:nowrap;">${L3('Ödeme eksik','Payment due','Не оплачено')}</div>`:''}</div></div><div style="text-align:right;flex-shrink:0;"><span class="badge ${aktif?'badge-cyan':'badge-gray'}">${aktif?t('filter_aktif'):t('bitti')}</span><div style="font-size:11px;color:var(--text2);margin-top:2px;font-weight:600;">${topOzel.toLocaleString(LC())} ₺</div>${eksikO>0?`<div style="font-size:11px;color:var(--accent);font-weight:600;">Kalan ${eksikO.toLocaleString(LC())} ₺</div>`:''}</div></div>${paketSatirlari}<div style="display:flex;gap:5px;margin-top:9px;flex-wrap:wrap;" onclick="event.stopPropagation()"><button class="btn btn-accent btn-sm" style="flex:1;" onclick="ozelOdemeAl('${og.id}')">＋ ${t('odeme_al')}</button><button class="btn btn-sm" style="flex:1;background:#a78bfa22;color:var(--purple);border:1px solid #a78bfa50;" onclick="ozelPaketleriAc('${og.id}')">📦 Paketler</button>${waBtnPopup(og.tel,og.ad+' '+(og.soyad||''),t('ozel_dersler'))}</div></div>`;
     });
     html+=`</div></div>`;
   }
@@ -12504,7 +12508,7 @@ function odemeGrupla(){
     var bek=k.filter(function(e){return e.classList.contains('oc-bekliyor');}),dig=k.filter(function(e){return !e.classList.contains('oc-bekliyor');});
     if(!bek.length||!dig.length)return;
     function et(t,n){var d=document.createElement('div');d.className='oy-etiket';d.innerHTML=t+' <b>'+n+'</b>';return d;}
-    var tb=LANG==='en'?'Awaiting payment':LANG==='ru'?'Ожидают оплаты':'Ödeme bekleyen',td=LANG==='en'?'Paid & other':LANG==='ru'?'Оплатили и прочие':'Ödeyen / diğer';
+    var tb=L3('Ödeme bekleyen','Awaiting payment','Ожидают оплаты'),td=L3('Ödeyen / diğer','Paid & other','Оплатили и прочие');
     [et(tb,bek.length)].concat(bek,[et(td,dig.length)],dig).forEach(function(e){b.appendChild(e);});
   });
 }
@@ -12656,7 +12660,7 @@ function openOgDetay(ogId,tab){
   CUR_OG_DETAY=ogId;
   OG_DETAY_TAB=tab||'odemeler';
   const og=S.ogrenciler.find(o=>o.id===ogId);
-  document.getElementById('m-og-detay-title').textContent=(LANG==='en'?'Student details':LANG==='ru'?'Данные ученика':'Öğrenci Detayı');
+  document.getElementById('m-og-detay-title').textContent=(L3('Öğrenci Detayı','Student details','Данные ученика'));
   renderOgDetay();
   openModal('m-og-detay');
 }
@@ -19250,9 +19254,9 @@ function mt(k){var a=MK[k];if(!a)return '';return LANG==='en'?a[1]:LANG==='ru'?a
 function dinMetin(k){
   if(k==='s_veri'&&DIN.veriN>0)return LANG==='en'?DIN.veriN+' suspicious records':LANG==='ru'?DIN.veriN+' подозрительных записей':DIN.veriN+' şüpheli kayıt';
   if(k==='s_yedek'&&DIN.yedekYas!==null){var y=DIN.yedekYas;
-    if(y<0)return LANG==='en'?'No backup found':LANG==='ru'?'Копия не найдена':'Yedek bulunamadı';
-    var g=y===0?(LANG==='en'?'today':LANG==='ru'?'сегодня':'bugün'):y===1?(LANG==='en'?'yesterday':LANG==='ru'?'вчера':'dün'):(LANG==='en'?y+' days ago':LANG==='ru'?y+' дн. назад':y+' gün önce');
-    return (LANG==='en'?'Last backup: ':LANG==='ru'?'Последняя копия: ':'Son yedek: ')+g;}
+    if(y<0)return L3('Yedek bulunamadı','No backup found','Копия не найдена');
+    var g=y===0?(L3('bugün','today','сегодня')):y===1?(L3('dün','yesterday','вчера')):(LANG==='en'?y+' days ago':LANG==='ru'?y+' дн. назад':y+' gün önce');
+    return (L3('Son yedek: ','Last backup: ','Последняя копия: '))+g;}
   return null;
 }
 window.menuAltYazi=function(){
@@ -19346,7 +19350,7 @@ window.yonetimSayfaAc=function(fn){
 // Parametreler: kart başlığında güncel değer önizlemesi
 function onizle(){
   var pg=document.getElementById('pg-egitmen-panel');if(!pg)return;
-  var bugun=bugunTarih(),L=LC(),sa=LANG==='en'?'h':LANG==='ru'?'ч':'sa';
+  var bugun=bugunTarih(),L=LC(),sa=L3('sa','h','ч');
   var para=function(n){return (n||0).toLocaleString(L)+' ₺';};
   var eslem=[
     ['x_grup_kira_baslik',function(){return para(sinifKiraTarihte({},bugun));}],
@@ -20198,13 +20202,14 @@ function renderVideolar(){
     var cs=getComputedStyle(el),d={l:[],nw:cs.whiteSpace!=='nowrap',mw:!parseFloat(cs.minWidth)};
     if(d.nw)sp(el,'white-space','nowrap');
     if(d.mw&&/flex/.test(getComputedStyle(el.parentElement||el).display))sp(el,'min-width','0');else d.mw=false;
-    d.l.push({e:el,f:parseFloat(cs.fontSize)});
-    el.querySelectorAll('*').forEach(function(c){if(c.closest('svg'))return;var f=parseFloat(getComputedStyle(c).fontSize);if(f&&!c.children.length)d.l.push({e:c,f:f});});
+    function lhOlc(e,c){var v=c.lineHeight;if(/px$/.test(v))return parseFloat(v);if(c.display==='inline'||e.children.length)return 0;if(satirSay(e)!==1)return 0;var h=e.clientHeight-parseFloat(c.paddingTop)-parseFloat(c.paddingBottom);return h>0?h:0;}
+    d.l.push({e:el,f:parseFloat(cs.fontSize),h:lhOlc(el,cs)});
+    el.querySelectorAll('*').forEach(function(c){if(c.closest('svg'))return;var cc=getComputedStyle(c),f=parseFloat(cc.fontSize);if(f&&!c.children.length)d.l.push({e:c,f:f,h:lhOlc(c,cc)});});
     el.__ds=d;kayit.add(el);
     var ok=false;
     for(var k=0;k<=11;k++){
       var oran=1-k*.035;
-      if(k)d.l.forEach(function(x){sp(x.e,'font-size',(Math.round(x.f*oran*2)/2)+'px',1);});
+      if(k)d.l.forEach(function(x){sp(x.e,'font-size',(Math.round(x.f*oran*2)/2)+'px',1);if(x.h)sp(x.e,'line-height',x.h+'px',1);});
       if(!sorunlu(el)){ok=true;break;}
     }
     if(!ok){ // en küçük puntoda da sığmadı: normal görünüme dön
@@ -20215,10 +20220,12 @@ function renderVideolar(){
   }
 
   var TRK_BEL={},TRK_IMZA='',TRK_REV=null,TRK_REVL=null;
+  function trkEk(){try{for(var k in TRK_EK){var v=String(k).trim();if(v){TRK_REV[v]=TRK_EK[k];delete TRK_BEL[v];}}}catch(e){}}
   function trkRev(){
-    if(TRK_REVL===LANG&&TRK_REV)return;TRK_REV={};TRK_BEL={};TRK_REVL=LANG;
+    if(TRK_REVL===LANG&&TRK_REV){trkEk();return;}TRK_REV={};TRK_BEL={};TRK_REVL=LANG;
     try{var a=TRANSLATIONS[LANG],b=TRANSLATIONS.tr;for(var k in a){if(typeof a[k]==='string'&&typeof b[k]==='string'&&a[k].trim()&&a[k]!==b[k]){var kk=a[k].trim();if(kk in TRK_REV&&TRK_REV[kk]!==b[k].trim())TRK_BEL[kk]=1;else TRK_REV[kk]=b[k].trim();}}}catch(e){}
     try{if(!TX.built)txKur();TX[LANG].forEach(function(v,k){if(typeof v==='string'&&v.trim()&&!(v.trim() in TRK_REV))TRK_REV[v.trim()]=k;});}catch(e){}
+    trkEk();
   }
   function trkMetin(n){
     var v=n.nodeValue,o=TX_ORJ.get(n);
@@ -20244,7 +20251,7 @@ function renderVideolar(){
       if(YOK.test(el.tagName)||el.closest('svg,#toast-container,.toast'))continue;
       if(!oz(el)||!(el.offsetWidth||el.offsetHeight))continue;
       var m=(el.textContent||'').replace(/\s+/g,' ').trim();
-      if(!m||m.length>100)continue;
+      if(!m||m.length>600)continue;
       var cs=getComputedStyle(el);
       if(cs.display==='inline'||cs.display==='none'||/auto|scroll/.test(cs.overflowX))continue;
       C.push(el);
