@@ -5943,10 +5943,156 @@ const TX_EKSTRA=[
 [`{} ödeme`,`{} payments`,`платежей: {}`],
 [`Son: {}`,`Last: {}`,`Последний: {}`],
 [`Son: —`,`Last: —`,`Последний: —`],
-[`Ev kirası`,`House rent`,`Аренда жилья`],
-[`Reklam`,`Advertising`,`Реклама`],
-[`Sidar maaş`,`Sidar salary`,`Зарплата Сидара`],
-[`Kredi taksit`,`Loan installment`,`Платёж по кредиту`],
+[`Ev Kirası`,`House Rent`,`Аренда жилья`],
+[`Reklam Gideri`,`Advertising Expense`,`Расходы на рекламу`],
+[`Kredi Ödemesi`,`Loan Payment`,`Платёж по кредиту`],
+[`Sidar'ın Ödemesi`,`Sidar's Payment`,`Платёж Сидара`],
+[`Öğrenci Mesajları`,`Student Messages`,`Сообщения учеников`],
+[`Yazı boyutu`,`Text size`,`Размер текста`],
+[`Küçük`,`Small`,`Мелкий`],
+[`Normal`,`Normal`,`Обычный`],
+[`Büyük`,`Large`,`Крупный`],
+[`Çok büyük`,`Extra large`,`Очень крупный`],
+[`Tüm aktif sınıflar ({})`,`All active classes ({})`,`Все активные группы ({})`],
+[`Tüm kapalı sınıflar ({})`,`All closed classes ({})`,`Все закрытые группы ({})`],
+[`Aktif sınıflar ({})`,`Active classes ({})`,`Активные группы ({})`],
+[`Kapalı sınıflar ({})`,`Closed classes ({})`,`Закрытые группы ({})`],
+[`Aktif sınıf yok`,`No active classes`,`Нет активных групп`],
+[`Sınıf bağlı değil · bağla ›`,`Class not linked · link ›`,`Группа не привязана · привязать ›`],
+[`Okunmamış`,`Unread`,`Непрочитанные`],
+[`Okunmuş`,`Read`,`Прочитанные`],
+[`Arşiv`,`Archive`,`Архив`],
+[`İsim veya mesajda ara`,`Search name or message`,`Поиск по имени или сообщению`],
+[`Bu bölümde mesaj yok`,`No messages in this section`,`В этом разделе нет сообщений`],
+[`Eşleşen mesaj yok`,`No matching messages`,`Нет подходящих сообщений`],
+[`{} mesaj`,`{} messages`,`сообщений: {}`],
+[`Seçimi kaldır`,`Clear selection`,`Снять выбор`],
+[`Tümünü seç`,`Select all`,`Выбрать все`],
+[`Okunmamış mesaj yok ✓`,`No unread messages ✓`,`Нет непрочитанных сообщений ✓`],
+[`Ek Giderler`,`Extra Expenses`,`Доп. расходы`],
+[`Kira ve eğitmen paylarının dışındaki aylık giderler (ev kirası, reklam, ekstra maaş vb.). Tutar değişirse yeni bir tarihli kayıt ekle; geçmiş aylar eski tutarla hesaplanmaya devam eder. Gider Raporu ve net kâra işler.`,`Monthly expenses other than rent and instructor shares (house rent, advertising, extra salary, etc.). If the amount changes, add a new dated entry; past months keep being calculated with the old amount. It is reflected in the Expense Report and net profit.`,`Ежемесячные расходы, кроме аренды и долей преподавателей (аренда жилья, реклама, доп. зарплата и т. д.). Если сумма меняется, добавьте новую запись с датой; прошлые месяцы продолжают считаться по старой сумме. Учитывается в Отчёте о расходах и чистой прибыли.`],
+[`Bu ay:`,`This month:`,`В этом месяце:`],
+[`/ ay`,`/ month`,`/ мес.`],
+[`Şu an düşmüyor`,`Not deducted currently`,`Сейчас не списывается`],
+[`Bu gider düşmeye başladığı için silinemez. Bitirmek için bitmesini istediğin tarihten itibaren 0 ₺ olan bir tutar kaydı ekle.`,`This expense has started being deducted, so it cannot be deleted. To end it, add an amount entry of 0 ₺ from the date you want it to stop.`,`Этот расход уже начал списываться, поэтому его нельзя удалить. Чтобы завершить его, добавьте запись суммы 0 ₺ с даты, когда он должен закончиться.`],
+[`+ Tutar değişikliği ekle`,`+ Add amount change`,`+ Добавить изменение суммы`],
+[`Otomatik Yedek Durumu`,`Automatic Backup Status`,`Статус автоматического копирования`],
+[`Bir güne dokun, ayrıntısı burada görünür.`,`Tap a day to see its details here.`,`Нажмите на день, чтобы увидеть подробности.`],
+[`Başarılı`,`Successful`,`Успешно`],
+[`Eski/eksik`,`Old/incomplete`,`Старая/неполная`],
+[`Başarısız`,`Failed`,`Ошибка`],
+[`Alınmadı`,`Not taken`,`Не создана`],
+[`Pt`,`Mon`,`Пн`],
+[`Sa`,`Tue`,`Вт`],
+[`Ça`,`Wed`,`Ср`],
+[`Pe`,`Thu`,`Чт`],
+[`Cu`,`Fri`,`Пт`],
+[`Ct`,`Sat`,`Сб`],
+[`Pz`,`Sun`,`Вс`],
+[`Yedek durumu alınamadı ({}). İnternet bağlantını kontrol edip ↻ ile yeniden dene.`,`Could not get backup status ({}). Check your internet connection and retry with ↻.`,`Не удалось получить статус копирования ({}). Проверьте интернет и повторите через ↻.`],
+[`{}. dönem geliri: {} ₺ → {} ₺`,`Period {} income: {} ₺ → {} ₺`,`Период {}, доход: {} ₺ → {} ₺`],
+[`Yetkiler`,`Permissions`,`Права доступа`],
+[`Onay Ayarları`,`Approval Settings`,`Настройки подтверждений`],
+[`Açık: başka yöneticinin onayına gider. Kapalı: hemen uygulanır. Tüm cihazlarda geçerli.`,`On: goes to another manager for approval. Off: applied immediately. Applies on all devices.`,`Вкл.: уходит на подтверждение другому администратору. Выкл.: применяется сразу. Действует на всех устройствах.`],
+[`Tümünü AÇ`,`Turn all ON`,`Включить все`],
+[`Tümünü KAPAT`,`Turn all OFF`,`Выключить все`],
+[`Onay AÇIK`,`Approval ON`,`Подтв. ВКЛ`],
+[`Onay KAPALI`,`Approval OFF`,`Подтв. ВЫКЛ`],
+[`Ödeme düzenleme (grup)`,`Payment editing (group)`,`Редактирование платежа (группа)`],
+[`Ödeme silme (grup)`,`Payment deletion (group)`,`Удаление платежа (группа)`],
+[`Özel ders ödemesi düzenleme`,`Private lesson payment editing`,`Редактирование оплаты частного урока`],
+[`Özel ders ödemesi silme`,`Private lesson payment deletion`,`Удаление оплаты частного урока`],
+[`Özel ders paketi silme`,`Private lesson package deletion`,`Удаление пакета частных уроков`],
+[`Öğrenciyi pasife alma`,`Making a student inactive`,`Перевод ученика в неактивные`],
+[`Öğrenciyi sınıftan çıkarma`,`Removing a student from a class`,`Исключение ученика из группы`],
+[`Öğrenci taşıma`,`Moving a student`,`Перевод ученика`],
+[`Sınıf düzenleme`,`Class editing`,`Редактирование группы`],
+[`Sınıf kapatma / yeniden açma`,`Closing / reopening a class`,`Закрытие / повторное открытие группы`],
+[`Kira / gider ayarları`,`Rent / expense settings`,`Настройки аренды / расходов`],
+[`Eğitmen düzenleme`,`Instructor editing`,`Редактирование преподавателя`],
+[`Şube ayarları`,`Branch settings`,`Настройки филиалов`],
+[`Stüdyo ayarları`,`Studio settings`,`Настройки студий`],
+[`Özel stüdyo ayarları`,`Private studio settings`,`Настройки студий для частных уроков`],
+[`Bu ayar yalnızca yetkili kişiye açık.`,`This setting is only available to authorized users.`,`Эта настройка доступна только уполномоченным.`],
+[`Tüm işlemlerde onay AÇILSIN mı? (hepsi yeniden başka yöneticinin onayına gider)`,`Turn approval ON for all actions? (all will go to another manager for approval again)`,`Включить подтверждение для всех действий? (все снова будут уходить на подтверждение другому администратору)`],
+[`Tüm işlemlerde onay KAPATILSIN mı? (ödeme silme, taşıma, sınıf kapatma dahil hepsi onaysız, hemen uygulanır)`,`Turn approval OFF for all actions? (everything, including payment deletion, moving and class closing, is applied immediately without approval)`,`Выключить подтверждение для всех действий? (всё, включая удаление платежей, переводы и закрытие групп, применяется сразу без подтверждения)`],
+[`Tümünü Aç`,`Turn All On`,`Включить все`],
+[`Tümünü Kapat`,`Turn All Off`,`Выключить все`],
+[`Veri Kontrolü`,`Data Check`,`Проверка данных`],
+[`{} şüpheli kayıt bulundu. Bu ekran yalnızca gösterir, hiçbir veriyi değiştirmez.`,`{} suspicious records found. This screen only displays; it does not change any data.`,`Найдено подозрительных записей: {}. Этот экран только показывает, данные не меняются.`],
+[`Şüpheli kayıt bulunamadı.`,`No suspicious records found.`,`Подозрительных записей не найдено.`],
+[`… ve {} kayıt daha`,`… and {} more records`,`… и ещё записей: {}`],
+[`Ders hakları karşılaştırma`,`Lesson entitlement comparison`,`Сравнение прав на уроки`],
+[`Kayıt henüz alınmadı; uygulama açıkken otomatik alınır.`,`No snapshot taken yet; it is taken automatically while the app is open.`,`Снимок ещё не сделан; он создаётся автоматически при открытом приложении.`],
+[`Henüz kayıt yok. Bir değişiklikten önce kaydet, sonra karşılaştır.`,`No snapshot yet. Save before a change, then compare.`,`Снимка пока нет. Сохраните перед изменением, затем сравните.`],
+[`{} kayıtta fark var`,`{} records differ`,`Различий в записях: {}`],
+[`— Karşılaştır'a bas`,`— press Compare`,`— нажмите «Сравнить»`],
+[`Fark yok ✓`,`No difference ✓`,`Различий нет ✓`],
+[`(kayıt anındaki tarihe göre)`,`(as of the snapshot date)`,`(на дату снимка)`],
+[`Kayıtlı görüntü: {} · {} kayıt`,`Saved snapshot: {} · {} records`,`Сохранённый снимок: {} · записей: {}`],
+[`📸 Kaydet`,`📸 Save`,`📸 Сохранить`],
+[`🔍 Karşılaştır`,`🔍 Compare`,`🔍 Сравнить`],
+[`⬇ İndir`,`⬇ Download`,`⬇ Скачать`],
+[`Grup dersi: manuel (+) haklar`,`Group lessons: manual (+) entitlements`,`Групповые уроки: ручные (+) права`],
+[`Manuel hakkı olan her öğrenci ve hakkın şu anki durumu (bilgi amaçlı).`,`Every student with a manual entitlement and its current status (for information).`,`Каждый ученик с ручным правом и его текущее состояние (для информации).`],
+[`Özel ders: saati geçmiş ama düşülmemiş`,`Private lesson: time has passed but not deducted`,`Частный урок: время прошло, но не списано`],
+[`Ders saati geçti, paketten saat düşülmedi (ödeme bu yüzden istenmiyor olabilir).`,`The lesson time has passed but no hours were deducted from the package (payment may not be requested because of this).`,`Время урока прошло, но часы из пакета не списаны (из-за этого оплата может не запрашиваться).`],
+[`Özel ders: düşüldü ama paket eksik işlenmiş`,`Private lesson: deducted but package processed incompletely`,`Частный урок: списано, но пакет обработан неполно`],
+[`Ders "düşüldü" görünüyor ama paketten eksik/hiç saat düşülmemiş.`,`The lesson shows as "deducted" but too few/no hours were deducted from the package.`,`Урок отмечен как «списан», но из пакета списано меньше часов или ни одного.`],
+[`Sınıfta tekrarlı öğrenci kaydı`,`Duplicate student record in a class`,`Повторная запись ученика в группе`],
+[`Aynı öğrenci aynı sınıfta birden fazla kez kayıtlı (liste ve sayılarda tek sayılıyor).`,`The same student is enrolled more than once in the same class (counted once in lists and totals).`,`Один и тот же ученик записан в группу несколько раз (в списках и подсчётах считается один раз).`],
+[`Aynı dönem birden fazla ödemede`,`Same period in more than one payment`,`Один период в нескольких платежах`],
+[`Aynı dönem iki ödemede yazılı (hesapta tekrar ders yazılmıyor; kaydı Ödemeler'den düzeltebilirsin).`,`The same period is written in two payments (lessons are not counted twice in the calculation; you can fix the record from Payments).`,`Один период записан в двух платежах (в расчёте уроки не считаются дважды; запись можно исправить в разделе «Платежи»).`],
+[`Ödemesi var ama hakkı 0 görünen paket`,`Package with a payment but 0 entitlement`,`Пакет с оплатой, но с 0 прав`],
+[`Ödeme kaydı var ama tarih ya da dönem eksik olduğu için ders sayılmıyor. Paketi normal biten öğrenciler burada gösterilmez.`,`A payment exists but lessons are not counted because the date or period is missing. Students whose package ended normally are not shown here.`,`Платёж есть, но уроки не считаются, так как нет даты или периода. Ученики с нормально завершившимся пакетом здесь не показываются.`],
+[`Ödeme, önceki paketin son ders gününe denk geliyor`,`Payment falls on the last lesson day of the previous package`,`Платёж приходится на последний день занятий предыдущего пакета`],
+[`Yeni paketin ilk dersi öncekinin son dersiyle aynı güne düşüyor, o gün iki kez sayılıyor (1 ders eksik görünür). Henüz düzeltilmedi; pasif öğrenciler ve kapalı sınıflar da dahil, düzeltmeden etkilenecek tüm kayıtları gösterir.`,`The first lesson of the new package falls on the same day as the last lesson of the previous one, so that day is counted twice (1 lesson appears missing). Not corrected yet; it shows all records that the correction would affect, including inactive students and closed classes.`,`Первый урок нового пакета приходится на тот же день, что и последний урок предыдущего, поэтому этот день считается дважды (кажется, что не хватает 1 урока). Ещё не исправлено; показаны все записи, которых коснётся исправление, включая неактивных учеников и закрытые группы.`],
+[`Eski kuralla hesaplanan ödeme: hak yeni kuraldan farklı`,`Payment calculated with the old rule: entitlement differs from the new rule`,`Платёж рассчитан по старому правилу: права отличаются от нового правила`],
+[`İlk ödemesi sınıf gününden farklı güne girilmiş`,`First payment entered on a day different from the class day`,`Первый платёж внесён в день, отличный от дня занятий`],
+[`İlk paket ödemesinin haftanın günü sınıfın ders gününden farklı. Öğrenci ilk derse ödemeden önce girdiyse o ders pakete sayılmamış olabilir (bilgi amaçlı, kayıtlara dokunulmaz).`,`The weekday of the first package payment differs from the class's lesson day. If the student attended the first lesson before paying, that lesson may not have been counted in the package (for information; records are not touched).`,`День недели первого платежа за пакет отличается от дня занятий группы. Если ученик пришёл на первое занятие до оплаты, оно могло не засчитаться в пакет (для информации; записи не изменяются).`],
+[`Dondurulmuş görünen ama dondurma işlemeyen kayıt`,`Record that appears frozen but the freeze has no effect`,`Запись выглядит замороженной, но заморозка не действует`],
+[`Kayıt "donduruldu" işaretli ama bu sınıfta dondurma olayı yok (dondurulmuşken başka sınıfa taşınmış). Dondurma işlemediği için dersler sayılmaya devam ediyor olabilir. Bilgi amaçlı, kayıtlara dokunulmaz.`,`The record is marked "frozen" but there is no freeze event in this class (it was moved to another class while frozen). Since the freeze has no effect, lessons may keep being counted. For information; records are not touched.`,`Запись помечена как «заморожена», но в этой группе нет события заморозки (ученик переведён в другую группу в замороженном состоянии). Так как заморозка не действует, уроки могут продолжать считаться. Для информации; записи не изменяются.`],
+[`Eğitmen ödemesi: ödendikten sonra tutarı değişen dönem`,`Instructor payment: period whose amount changed after payment`,`Выплата преподавателю: период, сумма которого изменилась после выплаты`],
+[`Aynı ad-soyadda birden fazla öğrenci`,`More than one student with the same full name`,`Несколько учеников с одинаковым именем и фамилией`],
+[`Aynı kişi iki kez açılmış olabilir.`,`The same person may have been created twice.`,`Возможно, один и тот же человек создан дважды.`],
+[`Sınıfta kaydı olmayan ödeme`,`Payment without a class enrollment`,`Платёж без записи в группе`],
+[`Öğrenci o sınıftan çıkarılmış ama ödemesi duruyor.`,`The student was removed from that class but the payment remains.`,`Ученик исключён из этой группы, но платёж остался.`],
+[`{} ödeme var, sınıfta kaydı yok`,`{} payments, no enrollment in the class`,`Платежей: {}, записи в группе нет`],
+[`Ödemesi olmayan paket kaydı`,`Package enrollment without a payment`,`Запись с пакетом без оплаты`],
+[`Paketli kayıt var ama hiç ödeme girilmemiş.`,`There is a package enrollment but no payment has been entered.`,`Есть запись с пакетом, но платёж не внесён.`],
+[`ilk ödeme {} · sınıf günü {}`,`first payment {} · class day {}`,`первый платёж {} · день занятий {}`],
+[`ilk ödeme {}`,`first payment {}`,`первый платёж {}`],
+[`sınıf günü {}`,`class day {}`,`день занятий {}`],
+[`Ödeme ders gününden ÖNCE.`,`Payment is BEFORE the lesson day.`,`Платёж ДО дня занятий.`],
+[`Ödeme ders gününden SONRA.`,`Payment is AFTER the lesson day.`,`Платёж ПОСЛЕ дня занятий.`],
+[`Ödeme ders gününden SONRA; paketi bitmiş, etkisi kalmamış.`,`Payment is AFTER the lesson day; the package has ended and no effect remains.`,`Платёж ПОСЛЕ дня занятий; пакет завершён, влияния не осталось.`],
+[`Sonraki ödemelerde fark yok.`,`No difference in later payments.`,`В последующих платежах различий нет.`],
+[`ℹ Önceki ders günü ({}) için geldi kaydı yok; o derse ödemeden girdiyse ders hakkı 1 FAZLA görünür.`,`ℹ No attendance record for the previous lesson day ({}); if the student attended that lesson before paying, the entitlement appears 1 EXTRA.`,`ℹ Нет отметки о приходе на предыдущий день занятий ({}); если ученик был на том уроке до оплаты, прав кажется на 1 БОЛЬШЕ.`],
+[`⚠ Önceki ders günü ({}) yoklamada GELDİ görünüyor ama paketten düşülmedi → ders hakkı 1 FAZLA görünüyor.`,`⚠ The previous lesson day ({}) shows as ATTENDED but was not deducted from the package → entitlement appears 1 EXTRA.`,`⚠ Предыдущий день занятий ({}) отмечен как ПРИШЁЛ, но не списан из пакета → прав кажется на 1 БОЛЬШЕ.`],
+[`Arşivden çıkar`,`Unarchive`,`Вернуть из архива`],
+[`Kalıcı sil ({})`,`Delete permanently ({})`,`Удалить навсегда ({})`],
+[`✓ Okundu ({})`,`✓ Mark read ({})`,`✓ Прочитано ({})`],
+[`Arşivle ({})`,`Archive ({})`,`В архив ({})`],
+[`Kalıcı silinsin mi?`,`Delete permanently?`,`Удалить навсегда?`],
+[`{} mesaj kalıcı olarak silinecek. Bu işlem geri alınamaz.`,`{} messages will be permanently deleted. This cannot be undone.`,`Сообщений будет удалено навсегда: {}. Это действие нельзя отменить.`],
+[`✓ {} mesaj silindi`,`✓ {} messages deleted`,`✓ Удалено сообщений: {}`],
+[`✓ {} mesaj okundu yapıldı`,`✓ {} messages marked as read`,`✓ Отмечено прочитанными: {}`],
+[`✓ {} mesaj arşivlendi`,`✓ {} messages archived`,`✓ В архив: {}`],
+[`✓ {} mesaj arşivden çıkarıldı`,`✓ {} messages unarchived`,`✓ Возвращено из архива: {}`],
+[`İşlem yapılamadı: {}`,`Action failed: {}`,`Не удалось выполнить: {}`],
+[`İşlem yapılamadı`,`Action failed`,`Не удалось выполнить`],
+[`Mesaj okundu yapıldı`,`Message marked as read`,`Сообщение отмечено прочитанным`],
+[`Emin misiniz?`,`Are you sure?`,`Вы уверены?`],
+[`📷 QR Oku`,`📷 Scan QR`,`📷 Сканировать QR`],
+[`QR Kodu Tara`,`Scan QR Code`,`Сканировать QR-код`],
+[`Yenile`,`Refresh`,`Обновить`],
+[`3 Aralık 2026 öncesi girilip sonradan düzenlenmemiş ödemeler eski kuralla hesaplanır (geç ödemede paket önceki paketin bitişinden başlamaz, ders günü çakışırsa o gün bir kez sayılır). Yeni kurala göre hesaplansaydı ders hakkı farklı çıkan öğrenciler burada. Karar sende: fark kadar manuel hak ekleyip çıkarabilir ya da ödeme tarihini düzenleyebilirsin. Henüz hiçbir kayıt değiştirilmedi.`,`Payments entered before 3 December 2026 and not edited since are calculated with the old rule (for a late payment the package does not start from the end of the previous package; if lesson days coincide, that day is counted once). Students whose entitlement would differ under the new rule are listed here. The decision is yours: you can add or remove manual entitlements for the difference, or edit the payment date. No record has been changed yet.`,`Платежи, внесённые до 3 декабря 2026 и не редактировавшиеся позже, считаются по старому правилу (при поздней оплате пакет не начинается с конца предыдущего; если дни занятий совпадают, этот день считается один раз). Здесь перечислены ученики, у которых права отличались бы по новому правилу. Решение за вами: можно добавить или убрать ручные права на разницу либо изменить дату платежа. Пока ни одна запись не изменена.`],
+[`Tik atıldığı andaki tutar ile şimdiki hesap farklı (iade, geç gelen ödeme, öğrenci taşıması ya da aktif sınıf sayısı değişimi). Fark bir sonraki dönem ödemesinde düşülür ya da eklenir; Gider Raporu'ndaki dönem satırından "Not edildi" ile kapatılır.`,`The amount at the time of ticking differs from the current calculation (refund, late payment, student move or a change in the number of active classes). The difference is deducted or added in the next period's payment; it is closed with "Noted" from the period row in the Expense Report.`,`Сумма на момент отметки отличается от текущего расчёта (возврат, поздняя оплата, перевод ученика или изменение числа активных групп). Разница вычитается или добавляется при выплате за следующий период; закрывается отметкой «Принято к сведению» в строке периода в Отчёте о расходах.`],
+[`Tüm aktif sınıflar`,`All active classes`,`Все активные группы`],
+[`Tüm kapalı sınıflar`,`All closed classes`,`Все закрытые группы`],
+[`Sınıfı kapatma`,`Closing a class`,`Закрытие группы`],
+[`ℹ Önceki ders günü ({}) için geldi kaydı yok;`,`ℹ No attendance record for the previous lesson day ({});`,`ℹ Нет отметки о приходе на предыдущий день занятий ({});`],
+[`o derse ödemeden girdiyse ders hakkı 1 FAZLA görünür.`,`if the student attended that lesson before paying, the entitlement appears 1 EXTRA.`,`если ученик был на том уроке до оплаты, прав кажется на 1 БОЛЬШЕ.`],
 /*TX_END*/
 ];
 const TX={built:false,en:new Map(),ru:new Map(),pat:{en:[],ru:[]},frag:{en:null,ru:null},fragList:[]};
@@ -5997,8 +6143,20 @@ function txCevir(s,lang){
   if(r===undefined){ // gün ve ay adları (kelime olarak)
     const x=core.replace(TX_SOZ_RE,(q,pre,w)=>pre+((TX_SOZ[lang]||{})[w]||w));if(x!==core)r=x;
   }
+  if(r===undefined)r=txGiderAd(core,lang); // kullanıcının girdiği ek gider adları (Ev Kirası, Reklam Gideri…)
   if(r!==undefined)r=r.replace(/(\d{1,2}) (Oca|Şub|Mar|Nis|May|Haz|Tem|Ağu|Eyl|Eki|Kas|Ara)(?![\p{L}])/gu,(q,d,a)=>d+' '+((TX_KISA_AY[lang]||{})[a]||a));
   return r===undefined?s:m[1]+r+m[3];
+}
+const TX_GIDER_SOZ={ev:['House','жилья'],kira:['Rent','Аренда'],kirası:['Rent','Аренда'],kirasi:['Rent','Аренда'],reklam:['Advertising','Реклама'],gideri:['Expense','Расходы'],gider:['Expense','Расходы'],giderleri:['Expenses','Расходы'],kredi:['Loan','Кредит'],ödeme:['Payment','Платёж'],ödemesi:['Payment','Платёж'],odeme:['Payment','Платёж'],odemesi:['Payment','Платёж'],maaş:['Salary','Зарплата'],maaşı:['Salary','Зарплата'],maas:['Salary','Зарплата'],taksit:['Installment','Взнос'],taksiti:['Installment','Взнос'],fatura:['Bill','Счёт'],faturası:['Bill','Счёт'],elektrik:['Electricity','Электричество'],su:['Water','Вода'],doğalgaz:['Gas','Газ'],internet:['Internet','Интернет'],sigorta:['Insurance','Страховка'],vergi:['Tax','Налог'],muhasebe:['Accounting','Бухгалтерия'],temizlik:['Cleaning','Уборка'],bakım:['Maintenance','Обслуживание'],malzeme:['Supplies','Материалы'],ekipman:['Equipment','Оборудование'],aidat:['Dues','Взнос'],ek:['Extra','Доп.'],telefon:['Phone','Телефон'],ofis:['Office','Офис'],stüdyo:['Studio','Студия'],ses:['Sound','Звук'],müzik:['Music','Музыка'],lisans:['License','Лицензия'],abonelik:['Subscription','Подписка'],yemek:['Food','Питание'],ulaşım:['Transport','Транспорт'],diğer:['Other','Прочее']};
+function txGiderAd(core,lang){
+  if(lang!=='en'&&lang!=='ru')return undefined;const i=lang==='en'?0:1;
+  const lc=x=>x.toLocaleLowerCase('tr');
+  let mm=/^(.+?)['’](?:n?[ıiuü]n|n?[ıiuü]) (ödemesi|odemesi|maaşı|maası|faturası|taksiti)$/i.exec(core);
+  if(mm){const k=TX_GIDER_SOZ[lc(mm[2])];if(!k)return undefined;return i===0?mm[1]+"'s "+k[0]:k[1]+' '+(lc(mm[2]).startsWith('maa')?'':'')+mm[1].replace(/$/,'')+(lang==='ru'?'':'');}
+  const w=core.split(/\s+/);if(w.length>4)return undefined;const o=[];
+  for(const x of w){const k=TX_GIDER_SOZ[lc(x)];if(!k)return undefined;o.push(k[i]);}
+  if(lang==='ru'&&o.length===2&&TX_GIDER_SOZ[lc(w[0])]&&['ev','ek','stüdyo','ofis'].indexOf(lc(w[0]))>=0)return o[1]+' '+o[0];
+  return o.join(' ');
 }
 const TX_KISA_AY={en:{Oca:'Jan',Şub:'Feb',Mar:'Mar',Nis:'Apr',May:'May',Haz:'Jun',Tem:'Jul',Ağu:'Aug',Eyl:'Sep',Eki:'Oct',Kas:'Nov',Ara:'Dec'},ru:{Oca:'янв',Şub:'фев',Mar:'мар',Nis:'апр',May:'мая',Haz:'июн',Tem:'июл',Ağu:'авг',Eyl:'сен',Eki:'окт',Kas:'ноя',Ara:'дек'}};
 const TX_SOZ={en:{Pazartesi:'Monday',Salı:'Tuesday',Çarşamba:'Wednesday',Perşembe:'Thursday',Cuma:'Friday',Cumartesi:'Saturday',Pazar:'Sunday',Pzt:'Mon',Sal:'Tue',Çar:'Wed',Per:'Thu',Cum:'Fri',Cmt:'Sat',Paz:'Sun',Ocak:'January',Şubat:'February',Mart:'March',Nisan:'April',Mayıs:'May',Haziran:'June',Temmuz:'July',Ağustos:'August',Eylül:'September',Ekim:'October',Kasım:'November',Aralık:'December'},
@@ -6844,7 +7002,7 @@ function odemeSatirSigdir(){
   });
 }
 document.addEventListener('DOMContentLoaded',()=>{
-  ['odeme-content','sinif-detay-content','ozel-list'].forEach(id=>{
+  ['odeme-content','sinif-detay-content','ozel-list','pg-aylik-gelir','pg-gider-rapor','pg-sinif-detaylari'].forEach(id=>{
     const el=document.getElementById(id);
     if(el)new MutationObserver(()=>{try{odemeSatirSigdir();}catch(e){}}).observe(el,{childList:true,subtree:true});
   });
@@ -11223,7 +11381,7 @@ function veriKontrolHesapla(){
       else _ek=' · '+_yon+'. ℹ Önceki ders günü ('+formatDate(_pgS)+') için geldi kaydı yok; o derse ödemeden girdiyse ders hakkı 1 FAZLA görünür.';
       const _zf=_zincirMap[k.ogrenciId+'|'+si.id];
       _ek+=_zf?' · ⚠ Sonraki ödemelerde de fark var (bkz. aşağıdaki "Eski kuralla hesaplanan ödeme" maddesi).':' · Sonraki ödemelerde fark yok.';
-      r.ilkOdemeGun.push({ad:((o.ad||'')+' '+(o.soyad||'')).trim(),sinif:si.ad,not:'ilk ödeme '+formatDateTamYil(ods[0].tarih)+' '+gunAd(d)+' · sınıf günü '+(si.gun||'?')+_ek});
+      r.ilkOdemeGun.push({ad:((o.ad||'')+' '+(o.soyad||'')).trim(),sinif:si.ad,not:'ilk ödeme '+formatDateTamYil(ods[0].tarih)+' '+txCevir(gunAd(d))+' · sınıf günü '+txCevir(si.gun||'?')+_ek});
     });
   });
   // Dondurulmuş görünen ama bu sınıfta 'dondur' olayı olmayan kayıtlar (dondurulmuşken taşınanlar):
@@ -11495,7 +11653,7 @@ function veriKontrolAc(){
   const hakKart='<div style="margin-bottom:10px;border:1.5px solid #d9ac5266;border-left:4px solid var(--green);border-radius:var(--radius-sm);background:var(--surface2);padding:8px 10px;">'
     +'<div style="font-size:13px;font-weight:600;color:var(--text);">Ders hakları karşılaştırma</div>'
     +'<div style="font-size:12px;margin:2px 0 4px;">'+_hakOzet+'</div>'
-    +'<div style="font-size:11.5px;color:var(--text3);margin:2px 0 6px;">'+(_sn?'Kayıtlı görüntü: '+new Date(_sn.zaman).toLocaleString('tr-TR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+' · '+Object.keys(_sn.satirlar).length+' kayıt':'Henüz kayıt yok. Bir değişiklikten önce kaydet, sonra karşılaştır.')+'</div>'
+    +'<div style="font-size:11.5px;color:var(--text3);margin:2px 0 6px;">'+(_sn?'Kayıtlı görüntü: '+new Date(_sn.zaman).toLocaleString(LC(),{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+' · '+Object.keys(_sn.satirlar).length+' kayıt':'Henüz kayıt yok. Bir değişiklikten önce kaydet, sonra karşılaştır.')+'</div>'
     +'<div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="btn btn-sm" onclick="hakSnapKaydet()">📸 Kaydet</button>'+(_sn?'<button class="btn btn-sm" onclick="hakSnapKarsilastir(true)">🔍 Karşılaştır</button><button class="btn btn-sm" onclick="hakSnapIndir()">⬇ İndir</button>':'')+'</div></div>';
   const ov=document.createElement('div');ov.id='veri-kontrol';
   ov.style.cssText='position:fixed;inset:0;z-index:9000;background:rgba(8,8,14,.72);display:flex;align-items:flex-start;justify-content:center;padding:16px 14px;';
@@ -12634,7 +12792,7 @@ function renderGelir(){
           const sinifId=key+'_'+siAd.replace(/['"]/g,'');
           return '<div class="gelir-detay-item" style="cursor:pointer;user-select:none;" data-sid="'+sinifId+'" onclick="event.stopPropagation();toggleGelirSinif(this.dataset.sid)">'+
             '<div style="display:flex;justify-content:space-between;align-items:center;">'+
-              '<div style="min-width:0;flex:1 1 auto;"><div style="display:flex;align-items:baseline;gap:6px;min-width:0;"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+siAd+'</span><span style="font-size:11px;color:var(--text3);flex:none;white-space:nowrap;">'+siOd.filter(x=>x.yontem!=='↩ İade').length+' '+t('odeme')+'</span></div><div style="display:grid;grid-template-columns:116px 116px;column-gap:6px;margin-top:4px;"><span style="display:flex;justify-content:space-between;align-items:baseline;gap:6px;padding:1px 9px;border-radius:999px;line-height:1.3;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;border:1px solid color-mix(in srgb,'+(siToplam<0?srRenk(siToplam):'var(--text)')+' 38%,transparent);background:color-mix(in srgb,'+(siToplam<0?srRenk(siToplam):'var(--text)')+' 12%,transparent);"><span style="color:var(--text3);">Brüt</span><span style="color:'+(siToplam<0?srRenk(siToplam):'var(--text)')+';font-weight:600;">'+siToplam.toLocaleString(LC())+' ₺</span></span><span style="display:flex;justify-content:space-between;align-items:baseline;gap:6px;padding:1px 9px;border-radius:999px;line-height:1.3;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;border:1px solid color-mix(in srgb,'+srRenk(_net===null?0:_net)+' 38%,transparent);background:color-mix(in srgb,'+srRenk(_net===null?0:_net)+' 12%,transparent);"><span style="color:var(--text3);">Net</span><span style="color:'+srRenk(_net===null?0:_net)+';font-weight:600;">'+(_net===null?0:_net).toLocaleString(LC())+' ₺</span></span></div></div>'+
+              '<div style="min-width:0;flex:1 1 auto;"><div style="display:flex;align-items:baseline;gap:6px;min-width:0;"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+siAd+'</span><span style="font-size:11px;color:var(--text3);flex:none;white-space:nowrap;">'+siOd.filter(x=>x.yontem!=='↩ İade').length+' '+t('odeme')+'</span></div><div style="display:grid;grid-template-columns:116px 116px;column-gap:6px;margin-top:4px;"><span class="tek-satir-sigdir" style="display:flex;justify-content:space-between;align-items:baseline;gap:6px;padding:1px 9px;border-radius:999px;line-height:1.3;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;border:1px solid color-mix(in srgb,'+(siToplam<0?srRenk(siToplam):'var(--text)')+' 38%,transparent);background:color-mix(in srgb,'+(siToplam<0?srRenk(siToplam):'var(--text)')+' 12%,transparent);"><span style="color:var(--text3);">Brüt</span><span style="color:'+(siToplam<0?srRenk(siToplam):'var(--text)')+';font-weight:600;">'+siToplam.toLocaleString(LC())+' ₺</span></span><span class="tek-satir-sigdir" style="display:flex;justify-content:space-between;align-items:baseline;gap:6px;padding:1px 9px;border-radius:999px;line-height:1.3;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;border:1px solid color-mix(in srgb,'+srRenk(_net===null?0:_net)+' 38%,transparent);background:color-mix(in srgb,'+srRenk(_net===null?0:_net)+' 12%,transparent);"><span style="color:var(--text3);">Net</span><span style="color:'+srRenk(_net===null?0:_net)+';font-weight:600;">'+(_net===null?0:_net).toLocaleString(LC())+' ₺</span></span></div></div>'+
               '<div style="display:flex;align-items:center;gap:6px;flex:none;white-space:nowrap;">'+
                 '<span class="chev-btn chev-kucuk" style="transform:rotate('+(siAcik?90:0)+'deg);">›</span>'+
               '</div>'+
@@ -12684,7 +12842,7 @@ function renderGelir(){
             const grpId=key+'_ozel_'+grp.id;
             return '<div class="gelir-detay-item" style="cursor:pointer;user-select:none;color:var(--purple);" data-sid="'+grpId+'" onclick="event.stopPropagation();toggleGelirSinif(this.dataset.sid)">'+
               '<div style="display:flex;justify-content:space-between;align-items:center;">'+
-                '<div style="min-width:0;flex:1 1 auto;"><div style="display:flex;align-items:baseline;gap:6px;min-width:0;"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">✦ '+grp.baslik+'</span><span style="font-size:11px;color:var(--text3);flex:none;white-space:nowrap;">'+grp.items.length+' '+t('odeme')+'</span></div><div style="display:grid;grid-template-columns:116px 116px;column-gap:6px;margin-top:4px;"><span style="display:flex;justify-content:space-between;align-items:baseline;gap:6px;padding:1px 9px;border-radius:999px;line-height:1.3;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;border:1px solid color-mix(in srgb,'+(grpToplam<0?srRenk(grpToplam):'var(--text)')+' 38%,transparent);background:color-mix(in srgb,'+(grpToplam<0?srRenk(grpToplam):'var(--text)')+' 12%,transparent);"><span style="color:var(--text3);">Brüt</span><span style="color:'+(grpToplam<0?srRenk(grpToplam):'var(--text)')+';font-weight:600;">'+grpToplam.toLocaleString(LC())+' ₺</span></span><span style="display:flex;justify-content:space-between;align-items:baseline;gap:6px;padding:1px 9px;border-radius:999px;line-height:1.3;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;border:1px solid color-mix(in srgb,'+srRenk(_ozNet)+' 38%,transparent);background:color-mix(in srgb,'+srRenk(_ozNet)+' 12%,transparent);"><span style="color:var(--text3);">Net</span><span style="color:'+srRenk(_ozNet)+';font-weight:600;">'+_ozNet.toLocaleString(LC())+' ₺</span></span></div></div>'+
+                '<div style="min-width:0;flex:1 1 auto;"><div style="display:flex;align-items:baseline;gap:6px;min-width:0;"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">✦ '+grp.baslik+'</span><span style="font-size:11px;color:var(--text3);flex:none;white-space:nowrap;">'+grp.items.length+' '+t('odeme')+'</span></div><div style="display:grid;grid-template-columns:116px 116px;column-gap:6px;margin-top:4px;"><span class="tek-satir-sigdir" style="display:flex;justify-content:space-between;align-items:baseline;gap:6px;padding:1px 9px;border-radius:999px;line-height:1.3;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;border:1px solid color-mix(in srgb,'+(grpToplam<0?srRenk(grpToplam):'var(--text)')+' 38%,transparent);background:color-mix(in srgb,'+(grpToplam<0?srRenk(grpToplam):'var(--text)')+' 12%,transparent);"><span style="color:var(--text3);">Brüt</span><span style="color:'+(grpToplam<0?srRenk(grpToplam):'var(--text)')+';font-weight:600;">'+grpToplam.toLocaleString(LC())+' ₺</span></span><span class="tek-satir-sigdir" style="display:flex;justify-content:space-between;align-items:baseline;gap:6px;padding:1px 9px;border-radius:999px;line-height:1.3;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;border:1px solid color-mix(in srgb,'+srRenk(_ozNet)+' 38%,transparent);background:color-mix(in srgb,'+srRenk(_ozNet)+' 12%,transparent);"><span style="color:var(--text3);">Net</span><span style="color:'+srRenk(_ozNet)+';font-weight:600;">'+_ozNet.toLocaleString(LC())+' ₺</span></span></div></div>'+
                 '<div style="display:flex;align-items:center;gap:6px;">'+
                   ''+
                   '<span class="chev-btn chev-kucuk" style="transform:rotate('+(grpAcik?90:0)+'deg);">›</span>'+
@@ -13936,28 +14094,28 @@ function yedekDurumCiz(){
     h+=`<button class="yd-gun ${du}${t===bugun?' bugun':''}" data-t="${t}" onclick="yedekDurumGun('${t}')" aria-label="${t}">${+t.slice(8)}</button>`;
   });
   grid.innerHTML=h;
-  const ar=document.getElementById('yd-aralik');if(ar){const f=x=>new Date(x+'T12:00:00').toLocaleDateString('tr-TR',{day:'numeric',month:'long'});ar.textContent='Son '+GUN+' gün: '+f(gunler[0])+' – '+f(gunler[GUN-1])+' '+gunler[GUN-1].slice(0,4);}
+  const ar=document.getElementById('yd-aralik');if(ar){const f=x=>new Date(x+'T12:00:00').toLocaleDateString(LC(),{day:'numeric',month:'long'});ar.textContent=L3('Son '+GUN+' gün: ','Last '+GUN+' days: ','Последние '+GUN+' дн.: ')+f(gunler[0])+' – '+f(gunler[GUN-1])+' '+gunler[GUN-1].slice(0,4);}
   // En son başarılı yedek
   const hepsi=[];Object.keys(G).forEach(t=>G[t].forEach(x=>{if(x.durum==='ok'&&!x.eski)hepsi.push(t+' '+x.saat);}));
   hepsi.sort();const son=hepsi[hepsi.length-1];
   let metin,sinif='';
-  if(!son){metin='Başarılı yedek bulunamadı!';sinif='hata';}
+  if(!son){metin=L3('Başarılı yedek bulunamadı!','No successful backup found!','Успешная копия не найдена!');sinif='hata';}
   else{
     const [st,ss]=son.split(' ');
     const fark=Math.round((new Date(bugun+'T12:00:00')-new Date(st+'T12:00:00'))/86400000);
-    const gunMetin=fark===0?'bugün':fark===1?'dün':fark+' gün önce';
-    metin='Son başarılı yedek: '+gunMetin+' '+ss+'. Son '+GUN+' günde '+ok+' gün başarılı'+(eski?', '+eski+' gün eski yöntemle (eksik) alınmış':'')+(hata?', '+hata+' gün başarısız':'')+(yok?', '+yok+' gün yedek alınmadı':'')+'.';
+    const gunMetin=fark===0?L3('bugün','today','сегодня'):fark===1?L3('dün','yesterday','вчера'):L3(fark+' gün önce',fark+' days ago',fark+' дн. назад');
+    metin=L3('Son başarılı yedek: ','Last successful backup: ','Последняя успешная копия: ')+gunMetin+' '+ss+'. '+L3('Son '+GUN+' günde '+ok+' gün başarılı','In the last '+GUN+' days: '+ok+' successful','За последние '+GUN+' дн.: успешно '+ok)+(eski?L3(', '+eski+' gün eski yöntemle (eksik) alınmış',', '+eski+' old method (incomplete)',', '+eski+' по старому методу (неполные)'):'')+(hata?L3(', '+hata+' gün başarısız',', '+hata+' failed',', ошибок: '+hata):'')+(yok?L3(', '+yok+' gün yedek alınmadı',', '+yok+' not taken',', не создано: '+yok):'')+'.';
     sinif=(fark>=2||hata>0)?'hata':'ok';
-    if(fark>=2)metin='⚠ Son başarılı yedek '+gunMetin+' alındı! '+metin.split('. ').slice(1).join('. ');
+    if(fark>=2)metin=L3('⚠ Son başarılı yedek '+gunMetin+' alındı! ','⚠ Last successful backup was '+gunMetin+'! ','⚠ Последняя успешная копия: '+gunMetin+'! ')+metin.split('. ').slice(1).join('. ');
   }
   ozet.className='yd-ozet '+sinif;ozet.textContent=metin;
 }
 function yedekDurumGun(t){
   document.querySelectorAll('#yd-grid .yd-gun').forEach(b=>b.classList.toggle('sec',b.dataset.t===t));
   const l=_YD.gunler[t],el=document.getElementById('yd-detay');if(!el)return;
-  const ad=new Date(t+'T12:00:00').toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'long'});
-  if(!l){el.textContent=ad+': '+(t===bugunTarih()?'bugünkü yedek henüz alınmadı.':'bu gün yedek alınmadı.');return;}
-  el.textContent=ad+': '+l.map(x=>(x.durum==='ok'?(x.eski?'◐ eski yöntemle alındı, eksik veri olabilir':'✓ başarılı'):x.durum==='hata'?'✕ başarısız':'⏳ sürüyor')+' ('+x.saat+', '+x.tur+')').join(' · ');
+  const ad=new Date(t+'T12:00:00').toLocaleDateString(LC(),{day:'numeric',month:'long',weekday:'long'});
+  if(!l){el.textContent=ad+': '+(t===bugunTarih()?L3('bugünkü yedek henüz alınmadı.','today\'s backup has not been taken yet.','сегодняшняя копия ещё не создана.'):L3('bu gün yedek alınmadı.','no backup was taken this day.','в этот день копия не создана.'));return;}
+  el.textContent=ad+': '+l.map(x=>(x.durum==='ok'?(x.eski?L3('◐ eski yöntemle alındı, eksik veri olabilir','◐ taken with the old method, data may be incomplete','◐ создана по старому методу, данные могут быть неполными'):L3('✓ başarılı','✓ successful','✓ успешно')):x.durum==='hata'?L3('✕ başarısız','✕ failed','✕ ошибка'):L3('⏳ sürüyor','⏳ in progress','⏳ выполняется'))+' ('+x.saat+', '+x.tur+')').join(' · ');
 }
 
 let _SIFRELI_ISLEM=null;
@@ -18114,7 +18272,7 @@ function onayAyarAc(){
     +'<div style="padding:14px 16px 8px;border-bottom:1px solid #d9ac52a6;"><div style="font-family:Fraunces,serif;font-size:19px;font-weight:600;color:#d9ac52;">Onay Ayarları</div>'
     +'<div style="font-size:12px;color:var(--text2);margin-top:2px;">Açık: başka yöneticinin onayına gider. Kapalı: hemen uygulanır. Tüm cihazlarda geçerli.</div></div>'
     +'<div style="display:flex;gap:8px;padding:10px 14px 0;"><button class="btn btn-sm" style="flex:1;background:var(--greenbg);color:var(--green);border:1px solid #34d39950;" onclick="onayAyarTumu(true)">Tümünü AÇ</button><button class="btn btn-sm" style="flex:1;background:#ef444422;color:var(--red);border:1px solid #ef444450;" onclick="onayAyarTumu(false)">Tümünü KAPAT</button></div>'
-    +'<div id="onay-ayar-liste" style="overflow:hidden;padding:6px 14px;flex:1;min-height:0;display:flex;flex-direction:column;"><div style="color:var(--text3);font-size:13px;">Yükleniyor…</div></div>'
+    +'<div id="onay-ayar-liste" style="overflow-y:auto;padding:6px 14px;flex:1;min-height:0;display:flex;flex-direction:column;"><div style="color:var(--text3);font-size:13px;">Yükleniyor…</div></div>'
     +'<div style="padding:8px 14px 12px;"><button class="btn" style="width:100%;" onclick="document.getElementById(\'veri-kontrol\').remove()">Kapat</button></div></div>';
   document.body.appendChild(ov);
   (async()=>{
@@ -18123,8 +18281,8 @@ function onayAyarAc(){
     const el=document.getElementById('onay-ayar-liste');if(!el)return;
     el.innerHTML=ONAY_TURLER.map(x=>{
       const acik=kapali[x.k]!==true;
-      return '<div style="display:flex;align-items:center;gap:8px;flex:1 1 0;min-height:0;max-height:40px;border-top:1px solid var(--border2);"><div style="flex:1;font-size:12.5px;color:var(--text);line-height:1.2;">'+x.ad+'</div>'
-        +'<button class="btn btn-sm onay-ayar-btn" data-k="'+x.k+'" data-acik="'+(acik?1:0)+'" onclick="onayAyarDegistir(this)" style="min-width:74px;padding:3px 8px;font-size:11.5px;'+(acik?'background:var(--greenbg);color:var(--green);border:1px solid #34d39950;':'background:#ef444422;color:var(--red);border:1px solid #ef444450;')+'">'+(acik?'Onay AÇIK':'Onay KAPALI')+'</button></div>';
+      return '<div style="display:flex;align-items:center;gap:8px;flex:none;min-height:48px;border-top:1px solid var(--border2);"><div style="flex:1;font-size:12.5px;color:var(--text);line-height:1.2;">'+x.ad+'</div>'
+        +'<button class="btn btn-sm onay-ayar-btn" data-k="'+x.k+'" data-acik="'+(acik?1:0)+'" onclick="onayAyarDegistir(this)" style="width:80px;min-width:0;padding:3px 4px;font-size:11.5px;'+(acik?'background:var(--greenbg);color:var(--green);border:1px solid #34d39950;':'background:#ef444422;color:var(--red);border:1px solid #ef444450;')+'">'+(acik?'Onay AÇIK':'Onay KAPALI')+'</button></div>';
     }).join('');
   })();
 }
@@ -20232,6 +20390,10 @@ function renderVideolar(){
       if(n.nodeType===3){if(n.nodeValue.trim())kendi=true;}
       else if(n.nodeType===1){if(BLOK.test(n.tagName)||n.tagName==='BUTTON')return false;}
     }
+    if(!kendi&&el.children.length>=2&&el.children.length<=4){ // "Brüt ₺" gibi iki parçalı hap: kendi metni yok, parçaları yan yana, tek satır
+      var cs=getComputedStyle(el);
+      if(/flex/.test(cs.display)&&cs.whiteSpace==='nowrap'&&[].every.call(el.children,function(c){return /^(SPAN|B|I|EM|STRONG)$/i.test(c.tagName)&&!c.children.length;}))return true;
+    }
     return kendi;
   }
   function satirSay(el){
@@ -20257,6 +20419,11 @@ function renderVideolar(){
   function icTasar(el){
     var cs=getComputedStyle(el),cw=el.clientWidth-(parseFloat(cs.paddingLeft)||0)-(parseFloat(cs.paddingRight)||0);
     if(cw<=0)return false;
+    if(/flex/.test(cs.display)&&el.children.length>=2&&!el.firstChild.nodeValue){ // iki parçalı hap: justify-content:space-between aralığı uzattığından parçaların doğal genişliği toplanır
+      var g=parseFloat(cs.columnGap)||0,tw=g*(el.children.length-1);
+      [].forEach.call(el.children,function(c){tw+=c.getBoundingClientRect().width;});
+      return tw>cw-1;
+    }
     var r=document.createRange();r.selectNodeContents(el);var b=r.getBoundingClientRect();
     return b.width>cw-1;
   }
@@ -20298,7 +20465,7 @@ function renderVideolar(){
   function trkEk(){try{for(var k in TRK_EK){var v=String(k).trim();if(v){TRK_REV[v]=TRK_EK[k];delete TRK_BEL[v];}}}catch(e){}}
   function trkRev(){
     if(TRK_REVL===LANG&&TRK_REV){trkEk();return;}TRK_REV={};TRK_BEL={};TRK_REVL=LANG;
-    try{var a=TRANSLATIONS[LANG],b=TRANSLATIONS.tr;for(var k in a){if(typeof a[k]==='string'&&typeof b[k]==='string'&&a[k].trim()&&a[k]!==b[k]){var kk=a[k].trim();if(kk in TRK_REV&&TRK_REV[kk]!==b[k].trim())TRK_BEL[kk]=1;else TRK_REV[kk]=b[k].trim();}}}catch(e){}
+    try{var a=TRANSLATIONS[LANG],b=TRANSLATIONS.tr;for(var k in a){if(typeof a[k]==='string'&&typeof b[k]==='string'&&a[k].trim()&&a[k]!==b[k]){var kk=a[k].trim();if(kk in TRK_REV&&TRK_REV[kk]!==b[k].trim()){if(b[k].trim().length<TRK_REV[kk].length)TRK_REV[kk]=b[k].trim();}else TRK_REV[kk]=b[k].trim(); /* aynı EN metin iki Türkçe metne denk geliyorsa (Hepsi/Tümü) kısa olanın genişliği esas alınır */}}}catch(e){}
     try{if(!TX.built)txKur();TX[LANG].forEach(function(v,k){if(typeof v==='string'&&v.trim()&&!(v.trim() in TRK_REV))TRK_REV[v.trim()]=k;});}catch(e){}
     trkEk();
   }
@@ -20316,8 +20483,10 @@ function renderVideolar(){
   function trkGorunen(){var n=0,a=document.body.getElementsByTagName('*');for(var i=0;i<a.length;i++)if(a[i].offsetParent!==null)n++;return n+'|'+document.body.textContent.length+'|'+document.body.scrollHeight;}
   window.__trkSifirla=function(){TRK_IMZA='';};
   function trKilit(){
-    var imza=LANG+'|'+innerWidth+'|'+trkGorunen();
-    if(imza===TRK_IMZA)return;
+    var imza=LANG+'|'+innerWidth+'|'+trkGorunen(),kopuk=false;
+    kayit.forEach(function(e){if(!e.isConnected)kopuk=true;}); // içerik aynı kalsa da yeniden çizildiyse (eski kutular DOM'dan düştü) kilit yeniden uygulanır
+    if(imza===TRK_IMZA&&!kopuk)return;
+    kayit.forEach(function(e){if(!e.isConnected)kayit.delete(e);});
     kayit.forEach(sifirla);
     trkRev();
     var tum=document.body.querySelectorAll('*'),C=[];
