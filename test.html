@@ -19514,6 +19514,8 @@ window.menuAltYazi=function(){
 function satirYap(b){
   if(b.classList.contains('mn-satir'))return;
   var m=/^\s*(\S+)\s+([\s\S]*)$/.exec(b.innerHTML);if(!m)return;
+  // Metin zaten çevrilmiş halde okunmuş olabilir (EN/RU): Türkçe asla döndür ki dil değişince çeviri katmanı doğru çevirsin
+  try{if(typeof txKur==='function'&&!TX.built)txKur();m[2]=m[2].replace(/(^|>)([^<>]+)(?=<|$)/g,function(a,p,t){var k=TX.rev&&TX.rev.get(txNorm(t.trim()));return k?p+t.replace(t.trim(),k):a;});}catch(e){}
   var oc=b.getAttribute('onclick')||'',key=null;
   SATIR.forEach(function(s){if(oc.indexOf(s[0])>-1)key=s[1];});
   b.classList.add('mn-satir');
