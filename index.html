@@ -3248,24 +3248,25 @@ try{
     </div>
     <div class="gg-grid">
       <button class="gg-card" style="--gg-c:var(--green);" onclick="openAylikGelir()">
-        <div class="gg-card-ikon">📊</div>
         <div class="gg-card-baslik" data-i18n="aylik_gelir">Aylık Gelir</div>
+        <div class="gg-card-ikon">📊</div>
       </button>
       <button class="gg-card" style="--gg-c:var(--accent);" onclick="openGiderRaporu()">
-        <div class="gg-card-ikon">💰</div>
         <div class="gg-card-baslik" data-i18n="gider_raporu">Gider Raporu</div>
+        <div class="gg-card-ikon">💰</div>
       </button>
       <button class="gg-card gg-sinif" style="--gg-c:var(--purple);position:relative;" onclick="openSinifDetaylari()">
+        <div class="gg-card-baslik"><span data-i18n="sinif_detaylari">Sınıf Detayları</span></div>
         <div class="gg-card-ikon">🎓</div>
-        <div class="gg-card-baslik"><span data-i18n="sinif_detaylari">Sınıf Detayları</span><div class="eg-uyari-alan" role="button" tabindex="0" onclick="egBekleyenPopupAc(event)"><span class="eg-rozet"></span><div class="eg-metin"><div class="eg-alt" data-i18n="eg_ucret_var">Ödenmemiş eğitmen ücreti var</div></div></div></div>
+        <div class="eg-uyari-alan" role="button" tabindex="0" onclick="egBekleyenPopupAc(event)"><span class="eg-rozet"></span><div class="eg-metin"><div class="eg-alt" data-i18n="eg_ucret_var">Ödenmemiş eğitmen ücreti var</div></div></div>
       </button>
       <button class="gg-card" style="--gg-c:var(--cyan);" onclick="openAylikGelirTrend()">
-        <div class="gg-card-ikon">📈</div>
         <div class="gg-card-baslik" data-i18n="aylik_gelir_trendi">Aylık Gelir Trendi</div>
+        <div class="gg-card-ikon">📈</div>
       </button>
       <button class="gg-card" style="--gg-c:#3b82f6;" onclick="openTutmaOrani()">
-        <div class="gg-card-ikon">📉</div>
         <div class="gg-card-baslik" data-i18n="ogrenci_tutma_orani">Öğrenci Tutma Oranı</div>
+        <div class="gg-card-ikon">📉</div>
       </button>
     </div>
   </div>
@@ -21124,5 +21125,13 @@ function toggleYenBolum(ev){
   try{odemeSatirSigdir();}catch(e){}
 }
 </script>
+
+<style id="test-gg-baslik-ustte">
+:root:root:root #pg-gelirgider .gg-card{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"t t o" "i a a";align-items:center;column-gap:14px;row-gap:8px;max-height:none!important;padding:12px 16px!important;}
+:root:root:root #pg-gelirgider .gg-card .gg-card-baslik{grid-area:t;flex:none;min-width:0;}
+:root:root:root #pg-gelirgider .gg-card .gg-card-ikon{grid-area:i;}
+:root:root:root #pg-gelirgider .gg-card::after{grid-area:o;justify-self:end;align-self:center;margin-left:0;}
+:root:root:root #pg-gelirgider .gg-card.eg-uyari .eg-uyari-alan{grid-area:a;margin-top:0!important;min-width:0;}
+</style>
 </body>
 </html>

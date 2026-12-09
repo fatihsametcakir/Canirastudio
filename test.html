@@ -21140,6 +21140,14 @@ function toggleYenBolum(ev){
 }
 </script>
 
+<style id="test-gg-baslik-ustte">
+:root:root:root #pg-gelirgider .gg-card{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"t t o" "i a a";align-items:center;column-gap:14px;row-gap:8px;max-height:none!important;padding:12px 16px!important;}
+:root:root:root #pg-gelirgider .gg-card .gg-card-baslik{grid-area:t;flex:none;min-width:0;}
+:root:root:root #pg-gelirgider .gg-card .gg-card-ikon{grid-area:i;}
+:root:root:root #pg-gelirgider .gg-card::after{grid-area:o;justify-self:end;align-self:center;margin-left:0;}
+:root:root:root #pg-gelirgider .gg-card.eg-uyari .eg-uyari-alan{grid-area:a;margin-top:0!important;min-width:0;}
+</style>
+
 <script>
 /* TEST: portal / eğitmen paneli önizleme düğmeleri */
 function testEgOnizle(){
@@ -21257,13 +21265,5 @@ function testPortalOnizle(){try{drawerKapat(true);}catch(e){}demoGiris();}
   window.addEventListener('load',function(){setTimeout(ekle,1000);setTimeout(ekle,3200);});
 })();
 </script>
-
-<style id="test-gg-baslik-ustte">
-:root:root:root #pg-gelirgider .gg-card{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"t t o" "i a a";align-items:center;column-gap:14px;row-gap:8px;max-height:none!important;padding:12px 16px!important;}
-:root:root:root #pg-gelirgider .gg-card .gg-card-baslik{grid-area:t;flex:none;min-width:0;}
-:root:root:root #pg-gelirgider .gg-card .gg-card-ikon{grid-area:i;}
-:root:root:root #pg-gelirgider .gg-card::after{grid-area:o;justify-self:end;align-self:center;margin-left:0;}
-:root:root:root #pg-gelirgider .gg-card.eg-uyari .eg-uyari-alan{grid-area:a;margin-top:0!important;min-width:0;}
-</style>
 </body>
 </html>
