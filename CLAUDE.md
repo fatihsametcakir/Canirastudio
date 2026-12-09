@@ -120,6 +120,7 @@ Zamanında ödeme, geç ödeme, yanan ders, hediye dönem + 1–3 hediye ders, d
 Bu bölüm, Claude sohbeti ile Claude Code arasındaki ortak not defteridir. Bir iş başlayınca, test aşamasına geçince, canlıya alınınca ya da ertelenince bu bölümü güncelle ve aynı commit'e dahil et. Commit mesajlarını Türkçe ve ne yapıldığını anlatacak şekilde yaz.
 
 ### Test'te, canlıya geçmedi (Fatih'in onayı bekleniyor)
+- Gelir/Gider menü kartlarında başlık simgenin ÜSTÜNDE (`tools/test-yamalari/25-gelirgider-baslik-ustte.py`, yalnızca test, yalnızca yerleşim): kart ızgara; üst satırda başlık (solda) + standart yuvarlak ok (sağda), alt satırda simge; Sınıf Detayları'nda eğitmen uyarı kutusu simgenin yanında (`.eg-uyari-alan` artık `.gg-card`'ın doğrudan çocuğu). Tıklama/uyarı/rozet mantığı aynı. Kart yüksekliği ≈106px. Koyu/açık tema ve RU 390px kontrol edildi
 - Test tarihi aracı (`tools/test-yamalari/18-test-tarih-ileri.py`): hamburger menüde "🧪 Test tarihi": tarih seç ya da +1/+7 gün, "Gerçek tarih" sıfırlar; `simdikiZaman()` seçili günü döndürür, TEST ORTAMI rozetinde tarih görünür. Canlıya ASLA alınmaz
 - Test önizleme düğmeleri (`tools/test-yamalari/09-test-onizleme.py`): hamburger menüde "🧪 Öğrenci portalı" / "🧪 Eğitmen paneli"; test'te sunucu olmadığından portal ve eğitmen paneli test verisiyle açılır (eğitmen: ilk aktif eğitmen; Gelir sekmesi boş). Canlıya ASLA alınmaz
 
