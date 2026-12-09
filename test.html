@@ -20915,6 +20915,24 @@ async function pasifUyariDondur(){
 </script>
 
 <script>
+/* TEST: Özel Ders · Eksik Ödemeler kartı aç/kapa (varsayılan kapalı, özet görünür) */
+window.OZEL_EKSIK_ACIK=false;
+function toggleOzelEksik(){
+  window.OZEL_EKSIK_ACIK=!window.OZEL_EKSIK_ACIK;var a=window.OZEL_EKSIK_ACIK;
+  var o=document.getElementById('ozel-eksik-ozet'),l=document.getElementById('ozel-eksik-liste'),c=document.getElementById('ozel-eksik-chev'),h=document.getElementById('ozel-eksik-hdr-top');
+  if(o)o.style.display=a?'none':'block';if(l)l.style.display=a?'block':'none';if(h)h.style.display=a?'inline':'none';if(c)c.classList.toggle('open',a);
+  try{odemeSatirSigdir();}catch(e){}
+}
+</script>
+
+<style id="test-eg-uyari-cerceve">
+:root:root:root .gg-card.eg-uyari .eg-uyari-alan{margin-top:8px;padding:8px 10px 8px 8px;min-height:44px;box-sizing:border-box;border:1px solid color-mix(in srgb,var(--accent) 55%,transparent);border-radius:12px;background:color-mix(in srgb,var(--accent) 9%,transparent);max-width:100%;gap:8px;overflow:hidden;}
+:root:root:root .gg-card.eg-uyari .eg-uyari-alan .eg-alt{white-space:nowrap;font-size:11px;}
+:root:root:root .gg-card.eg-uyari .eg-uyari-alan:active{background:color-mix(in srgb,var(--accent) 16%,transparent);}
+</style>
+<script>(function(){var c=window.confirm_;if(!c)return;window.confirm_=function(){var r=c.apply(this,arguments);try{setTimeout(function(){if(window.odemeSatirSigdir)odemeSatirSigdir();},30);}catch(e){}return r;};})();</script>
+
+<script>
 /* TEST: portal / eğitmen paneli önizleme düğmeleri */
 function testEgOnizle(){
   var eg=(S.egitmenler||[]).find(function(e){return !e.pasif&&!e.basEgitmen;})||(S.egitmenler||[])[0];
@@ -20982,23 +21000,5 @@ function testPortalOnizle(){try{drawerKapat(true);}catch(e){}demoGiris();}
   window.addEventListener('load',function(){setTimeout(ekle,800);setTimeout(ekle,3000);});
 })();
 </script>
-
-<script>
-/* TEST: Özel Ders · Eksik Ödemeler kartı aç/kapa (varsayılan kapalı, özet görünür) */
-window.OZEL_EKSIK_ACIK=false;
-function toggleOzelEksik(){
-  window.OZEL_EKSIK_ACIK=!window.OZEL_EKSIK_ACIK;var a=window.OZEL_EKSIK_ACIK;
-  var o=document.getElementById('ozel-eksik-ozet'),l=document.getElementById('ozel-eksik-liste'),c=document.getElementById('ozel-eksik-chev'),h=document.getElementById('ozel-eksik-hdr-top');
-  if(o)o.style.display=a?'none':'block';if(l)l.style.display=a?'block':'none';if(h)h.style.display=a?'inline':'none';if(c)c.classList.toggle('open',a);
-  try{odemeSatirSigdir();}catch(e){}
-}
-</script>
-
-<style id="test-eg-uyari-cerceve">
-:root:root:root .gg-card.eg-uyari .eg-uyari-alan{margin-top:8px;padding:8px 10px 8px 8px;min-height:44px;box-sizing:border-box;border:1px solid color-mix(in srgb,var(--accent) 55%,transparent);border-radius:12px;background:color-mix(in srgb,var(--accent) 9%,transparent);max-width:100%;gap:8px;overflow:hidden;}
-:root:root:root .gg-card.eg-uyari .eg-uyari-alan .eg-alt{white-space:nowrap;font-size:11px;}
-:root:root:root .gg-card.eg-uyari .eg-uyari-alan:active{background:color-mix(in srgb,var(--accent) 16%,transparent);}
-</style>
-<script>(function(){var c=window.confirm_;if(!c)return;window.confirm_=function(){var r=c.apply(this,arguments);try{setTimeout(function(){if(window.odemeSatirSigdir)odemeSatirSigdir();},30);}catch(e){}return r;};})();</script>
 </body>
 </html>
