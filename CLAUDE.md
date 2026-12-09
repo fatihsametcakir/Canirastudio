@@ -120,6 +120,9 @@ Zamanında ödeme, geç ödeme, yanan ders, hediye dönem + 1–3 hediye ders, d
 Bu bölüm, Claude sohbeti ile Claude Code arasındaki ortak not defteridir. Bir iş başlayınca, test aşamasına geçince, canlıya alınınca ya da ertelenince bu bölümü güncelle ve aynı commit'e dahil et. Commit mesajlarını Türkçe ve ne yapıldığını anlatacak şekilde yaz.
 
 ### Test'te, canlıya geçmedi (Fatih'in onayı bekleniyor)
+- Paket Yenileme günlere göre (`tools/test-yamalari/11-yenileme-gun-sirasi.py`, yalnızca test): Ana Sayfa → Paket Yenileme → Süreye Göre grupları (Paketi Bitti / Son Ders Kaldı) içinde öğrenciler sınıf gününe göre Pazartesi→Pazar, aynı günde saate sonra ada göre sıralanır; yalnızca listede bulunan günler için küçük gün başlığı (tüm günler konmaz), günü olmayan sınıf en sonda "Gün belirtilmemiş". Sınıfa Göre görünümü değişmedi. Yalnızca gösterim
+- Özel Ders · Eksik Ödemeler kartı aç/kapa (`tools/test-yamalari/12-ozel-eksik-ozet.py`, yalnızca test): varsayılan kapalı; kapalıyken özet: büyük toplam eksik, öğrenci/paket sayısı, alınan/paket toplamı, tahsilat halkası (tek grafik), en çok eksiği olan 3 öğrenci + "+N kişi daha"; başlıktaki standart yuvarlak ok ya da özete dokunmak açar (`toggleOzelEksik`, durum `OZEL_EKSIK_ACIK`), açılınca eski kartlar (Ödeme/WhatsApp). TR/EN/RU `L3`; koyu/açık tema ve RU'da 390px kontrol edildi. Yalnızca gösterim
+- Ödemeler sınıf başlığı: yeşil "N öğrenci" boncuğu kaldırıldı (`tools/test-yamalari/13-odemeler-sayi-boncugu.py`, yalnızca test); durum boncukları (paketi bitti / son ders kaldı / kapalı / hepsi ödedi) kalır
 - Test önizleme düğmeleri (`tools/test-yamalari/09-test-onizleme.py`): hamburger menüde "🧪 Öğrenci portalı" / "🧪 Eğitmen paneli"; test'te sunucu olmadığından portal ve eğitmen paneli test verisiyle açılır (eğitmen: ilk aktif eğitmen; Gelir sekmesi boş). Canlıya ASLA alınmaz
 
 ### Canlıya alındı (son)
