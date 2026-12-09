@@ -21129,6 +21129,17 @@ function togglePasifOneri(){
 </script>
 
 <script>
+/* Ana Sayfa Paket Yenileme kartı aç/kapa (24-paket-yenileme-ozet): varsayılan kapalı, özet görünür */
+window.YEN_ACIK=false;
+function toggleYenBolum(ev){
+  window.YEN_ACIK=!window.YEN_ACIK;var a=window.YEN_ACIK;
+  var o=document.getElementById('yen-ozet'),i=document.getElementById('yen-icerik'),c=document.getElementById('yen-chev'),s=document.getElementById('yen-sekmeler');
+  if(o)o.style.display=a?'none':'block';if(i)i.style.display=a?'block':'none';if(s)s.style.display=a?'flex':'none';if(c)c.classList.toggle('open',a);
+  try{odemeSatirSigdir();}catch(e){}
+}
+</script>
+
+<script>
 /* TEST: portal / eğitmen paneli önizleme düğmeleri */
 function testEgOnizle(){
   var eg=(S.egitmenler||[]).find(function(e){return !e.pasif&&!e.basEgitmen;})||(S.egitmenler||[])[0];
@@ -21244,17 +21255,6 @@ function testPortalOnizle(){try{drawerKapat(true);}catch(e){}demoGiris();}
   }
   window.addEventListener('load',function(){setTimeout(ekle,1000);setTimeout(ekle,3200);});
 })();
-</script>
-
-<script>
-/* Ana Sayfa Paket Yenileme kartı aç/kapa (24-paket-yenileme-ozet): varsayılan kapalı, özet görünür */
-window.YEN_ACIK=false;
-function toggleYenBolum(ev){
-  window.YEN_ACIK=!window.YEN_ACIK;var a=window.YEN_ACIK;
-  var o=document.getElementById('yen-ozet'),i=document.getElementById('yen-icerik'),c=document.getElementById('yen-chev'),s=document.getElementById('yen-sekmeler');
-  if(o)o.style.display=a?'none':'block';if(i)i.style.display=a?'block':'none';if(s)s.style.display=a?'flex':'none';if(c)c.classList.toggle('open',a);
-  try{odemeSatirSigdir();}catch(e){}
-}
 </script>
 </body>
 </html>
