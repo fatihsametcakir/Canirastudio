@@ -8182,7 +8182,7 @@ async function saveSinifOgrenci(){
 // Zincirde bir ödemenin paketinin NEREDEN başlayacağı. ESKİ ödemeler (zincirDevam bayrağı yok) birebir eski kuralla hesaplanır
 // (mevcut ders haklarına dokunulmaz). YENİ girilen ödemelerde (zincirDevam:true) paket, ödeme gecikse de önceki paketin
 // bittiği yerden devam eder; yalnızca öğrenci arada pasife alınmış/sınıftan çıkmışsa ya da 28 günden fazla gecikmişse ödeme gününden başlar.
-function zincirDonemBasi(od,zincirBitis,odemeIlkDers,ogId,siId,gecersizFn,dateStrFn){
+function zincirDonemBasi(od,zincirBitis,odemeIlkDers,ogId,siId,gecersizFn,dateStrFn,pasifAr){
   const _si=S.siniflar.find(x=>x.id===siId);
   const sonraki=()=>{let d=sinifSonrakiDers(_si,zincirBitis);while(gecersizFn(dateStrFn(d)))d=sinifSonrakiDers(_si,d);return d;};
   // Normal TEK DERS ödemeleri (hediye olmayanlar) geldikçe ödenir: ödeme gününe sabit kalır, zincire geriye doğru yedirilmez
@@ -8193,9 +8193,10 @@ function zincirDonemBasi(od,zincirBitis,odemeIlkDers,ogId,siId,gecersizFn,dateSt
   }
   const sn=sonraki();
   if(odemeIlkDers<=sn)return sn;
-  if(Math.round((odemeIlkDers-sn)/86400000)>28)return odemeIlkDers;
+  let _pg=0;if(pasifAr&&pasifAr.length){for(let d=new Date(sn.getFullYear(),sn.getMonth(),sn.getDate());d<odemeIlkDers;d.setDate(d.getDate()+1)){if(tarihDondurulmusMu(pasifAr,dateStrFn(d)))_pg++;}} // pasifken geçen günler boşluğa sayılmaz
+  if(Math.round((odemeIlkDers-sn)/86400000)-_pg>28)return odemeIlkDers;
   const bas=dateStrFn(zincirBitis),son=od.tarih||'';
-  const ara=(S.ogrenciGecmisi||[]).some(e=>e.ogrenciId===ogId&&e.tarih&&e.tarih>bas&&e.tarih<=son&&(e.olay==='pasif'||((e.olay==='cikis'||e.olay==='giris')&&e.sinifId===siId)));
+  const ara=(S.ogrenciGecmisi||[]).some(e=>e.ogrenciId===ogId&&e.tarih&&e.tarih>bas&&e.tarih<=son&&((e.olay==='pasif'&&!(pasifAr&&pasifAr.some(a=>a[0]===e.tarih)))||((e.olay==='cikis'||e.olay==='giris')&&e.sinifId===siId)));
   return ara?odemeIlkDers:sn;
 }
 // Bir öğrencinin bir sınıftaki ödemelerinden, GÜNCEL TARİHİ GERÇEKTEN KAPSAYAN
@@ -8247,6 +8248,21 @@ function guncelDonemOdemesiBul(ogId,siId){
 // haftaları atlayıp devam ettiği yerden saymaya devam eder — dondurulan
 // haftalar boyunca ders verilmiş/kazanılmış gibi görünmez, çözülünce de
 // dönem/bitiş tarihi otomatik olarak dondurulan süre kadar ileri kayar.
+// Pasif süresince hak donar (bkz. 17-pasif-hak-devam): öğrenci geçmişindeki pasif→aktif aralıkları. Yalnızca KURAL_TARIHI ve sonrasında kapanan ya da hâlâ açık aralıklar.
+const PASIF_KURAL_TARIHI='2026-12-10';
+function ogrenciPasifAraliklari(ogId){
+  const og=(S.ogrenciler||[]).find(x=>x.id===ogId);if(!og)return[];
+  const ds=t=>t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
+  const ev=(S.ogrenciGecmisi||[]).filter(g=>g.ogrenciId===ogId&&(g.olay==='pasif'||g.olay==='aktif')&&g.tarih)
+    .sort((a,b)=>a.tarih.localeCompare(b.tarih)||(a.olusturma||0)-(b.olusturma||0));
+  const ar=[];let acik=null;
+  ev.forEach(g=>{if(g.olay==='pasif'){if(acik==null)acik=g.tarih;}else if(acik!=null){ar.push([acik,g.tarih]);acik=null;}});
+  if((og.durum||'aktif')==='pasif'){
+    if(acik==null&&og.pasifTarih)acik=ds(new Date(og.pasifTarih));
+    if(acik!=null){const y=simdikiZaman();y.setHours(0,0,0,0);y.setDate(y.getDate()+1);ar.push([acik,ds(y)]);}
+  }
+  return ar.filter(a=>a[1]>=PASIF_KURAL_TARIHI);
+}
 function ogrenciDonukAraliklariniHesapla(ogId,siId){
   const olaylar=S.ogrenciGecmisi
     .filter(g=>g.ogrenciId===ogId&&g.sinifId===siId&&(g.olay==='dondur'||g.olay==='coz')&&g.tarih)
@@ -8308,12 +8324,13 @@ function hesaplaKayit(ogId,siId,manuelYok){
   const bugun=simdikiZaman();bugun.setHours(0,0,0,0);
   const tatilSet=new Set([...(S.tatiller||[]).map(t=>t.tarih),...((si&&si.iptalTarihleri)||[])]);
   const donukAraliklari=ogrenciDonukAraliklariniHesapla(ogId,siId);
+  const pasifAr=ogrenciPasifAraliklari(ogId);
 
   function dateStr(t){
     const y=t.getFullYear(),m=String(t.getMonth()+1).padStart(2,'0'),d=String(t.getDate()).padStart(2,'0');
     return y+'-'+m+'-'+d;
   }
-  function gecersiz(tarihStr){return tatilSet.has(tarihStr)||tarihDondurulmusMu(donukAraliklari,tarihStr);}
+  function gecersiz(tarihStr){return tatilSet.has(tarihStr)||tarihDondurulmusMu(donukAraliklari,tarihStr)||tarihDondurulmusMu(pasifAr,tarihStr);}
   function ilkDersGunu(tarihStr){return sinifIlkDers(si,tarihStr,dersGunu);}
 
   function nDersSonra(bas,n){
@@ -8349,7 +8366,7 @@ function hesaplaKayit(ogId,siId,manuelYok){
       donemBas=ilkDersGunu(od.tarih);
       ilkDonemBas=new Date(donemBas);
     } else {
-      donemBas=zincirDonemBasi(od,zincirBitis,ilkDersGunu(od.tarih),ogId,siId,gecersiz,dateStr);
+      donemBas=zincirDonemBasi(od,zincirBitis,ilkDersGunu(od.tarih),ogId,siId,gecersiz,dateStr,pasifAr);
     }
     const donemBitis=nDersSonra(donemBas,dersSayisi);
     zincirBitis=donemBitis;
@@ -8453,12 +8470,13 @@ function _hodAsil(ogId,siId,iadeUygula=true){
   const dersGunu=gunNoTespit>=0?gunNoTespit:1;
   const tatilSet=new Set([...(S.tatiller||[]).map(t=>t.tarih),...((si&&si.iptalTarihleri)||[])]);
   const donukAraliklari=ogrenciDonukAraliklariniHesapla(ogId,siId);
+  const pasifAr=ogrenciPasifAraliklari(ogId);
 
   function dateStr(t){
     const y=t.getFullYear(),m=String(t.getMonth()+1).padStart(2,'0'),d=String(t.getDate()).padStart(2,'0');
     return y+'-'+m+'-'+d;
   }
-  function gecersiz(tarihStr){return tatilSet.has(tarihStr)||tarihDondurulmusMu(donukAraliklari,tarihStr);}
+  function gecersiz(tarihStr){return tatilSet.has(tarihStr)||tarihDondurulmusMu(donukAraliklari,tarihStr)||tarihDondurulmusMu(pasifAr,tarihStr);}
   function ilkDersGunu(tarihStr){return sinifIlkDers(si,tarihStr,dersGunu);}
   // nDersSonra ile birebir aynı ilerleme mantığı, ama sadece son tarihi değil
   // yol boyunca geçtiği TÜM geçerli (tatil olmayan VE dondurulmamış) ders
@@ -8495,7 +8513,7 @@ function _hodAsil(ogId,siId,iadeUygula=true){
     if(!zincirBitis){
       donemBas=ilkDersGunu(od.tarih);
     } else {
-      donemBas=zincirDonemBasi(od,zincirBitis,ilkDersGunu(od.tarih),ogId,siId,gecersiz,dateStr);
+      donemBas=zincirDonemBasi(od,zincirBitis,ilkDersGunu(od.tarih),ogId,siId,gecersiz,dateStr,pasifAr);
     }
     const{liste,sonTarih}=nDersTarihleri(donemBas,dersSayisi);
     sonuc.push({od:(iadeUygula&&od.iade)?{...od,tutar:(od.tutar||0)-(od.iade.tutar||0)}:od,tarihler:liste});
@@ -21014,6 +21032,55 @@ function testPortalOnizle(){try{drawerKapat(true);}catch(e){}demoGiris();}
     y.parentNode.parentNode.insertBefore(d,y.parentNode.nextSibling);
   }
   window.addEventListener('load',function(){setTimeout(ekle,800);setTimeout(ekle,3000);});
+})();
+</script>
+
+<script>
+/* TEST: sistem tarihini ileri alma */
+(function(){
+  var KEY='testSimTarih';
+  var _gercek=window.simdikiZaman;
+  function oku(){try{return localStorage.getItem(KEY)||'';}catch(e){return '';}}
+  window.simdikiZaman=function(){
+    var d=new Date(),s=oku();
+    if(/^\d{4}-\d{2}-\d{2}$/.test(s)){var p=s.split('-');d.setFullYear(+p[0],+p[1]-1,+p[2]);}
+    return d;
+  };
+  function ay(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'});}
+  function rozet(){var r=document.getElementById('test-rozet');if(!r)return;var s=oku();r.textContent=s?('TEST ORTAMI · '+ay(s)):'TEST ORTAMI';r.style.whiteSpace='nowrap';}
+  function yaz(s){try{if(s)localStorage.setItem(KEY,s);else localStorage.removeItem(KEY);}catch(e){}rozet();var g=document.getElementById('test-tarih-gir');if(g)g.value=s||'';try{renderAll();}catch(e){}}
+  function ds(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+  window.testTarihAc=function(){
+    try{drawerKapat(true);}catch(e){}
+    var o=document.getElementById('test-tarih-kutu');if(o)o.remove();
+    var bugun=ds(window.simdikiZaman());
+    o=document.createElement('div');o.id='test-tarih-kutu';
+    o.style.cssText='position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);padding:20px;';
+    o.innerHTML='<div class="field" style="background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius);padding:18px;width:100%;max-width:340px;box-sizing:border-box;">'+
+      '<div style="font-size:17px;font-weight:600;margin-bottom:4px;">🧪 Test tarihi</div>'+
+      '<div style="font-size:12px;color:var(--text3);margin-bottom:12px;">Hak, gecikme (−N) ve dönem hesapları seçilen güne göre yapılır. Yalnızca test.</div>'+
+      '<label>Tarih</label><input id="test-tarih-gir" type="date" value="'+bugun+'"/>'+
+      '<div style="display:flex;gap:8px;margin-top:10px;"><button class="btn btn-ghost btn-sm" style="flex:1;" id="tt-1">+1 gün</button><button class="btn btn-ghost btn-sm" style="flex:1;" id="tt-7">+7 gün</button></div>'+
+      '<div style="display:flex;gap:8px;margin-top:8px;"><button class="btn btn-ghost" style="flex:1;" id="tt-sifirla">Gerçek tarih</button><button class="btn btn-green" style="flex:1;" id="tt-uygula">Uygula</button></div>'+
+      '<button class="btn btn-ghost" style="width:100%;margin-top:8px;" id="tt-kapat">Kapat</button></div>';
+    document.body.appendChild(o);
+    var g=function(i){return document.getElementById(i);};
+    var kaydir=function(n){var d=window.simdikiZaman();d.setDate(d.getDate()+n);yaz(ds(d));};
+    g('tt-1').onclick=function(){kaydir(1);};g('tt-7').onclick=function(){kaydir(7);};
+    g('tt-uygula').onclick=function(){var v=g('test-tarih-gir').value;if(v)yaz(v);o.remove();};
+    g('tt-sifirla').onclick=function(){yaz('');o.remove();};
+    g('tt-kapat').onclick=function(){o.remove();};
+    o.addEventListener('click',function(e){if(e.target===o)o.remove();});
+  };
+  function ekle(){
+    rozet();
+    if(document.getElementById('test-tarih-btn'))return;
+    var y=document.getElementById('test-onizleme')||(document.getElementById('drawerBtnYarisma')||{}).parentNode;if(!y||!y.parentNode)return;
+    var d=document.createElement('div');d.id='test-tarih-btn';d.className='drawer-hizli';d.style.cssText='padding:4px 12px;display:flex;gap:8px;';
+    d.innerHTML='<button class="drawer-btn" style="flex:1;margin:0;" onclick="testTarihAc()"><span class="dh-ik">🧪</span><span class="dh-tx">Test tarihi</span></button>';
+    y.parentNode.insertBefore(d,y.nextSibling);
+  }
+  window.addEventListener('load',function(){setTimeout(ekle,1000);setTimeout(ekle,3200);});
 })();
 </script>
 </body>

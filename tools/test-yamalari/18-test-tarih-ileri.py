@@ -1,0 +1,57 @@
+"""YALNIZCA TEST (canlıya ASLA alınmaz): test'te sistem tarihini ileri alma aracı. Hamburger menüde "🧪 Test tarihi": tarih seç ya da +1 gün / +7 gün, "Gerçek tarih" sıfırlar.
+`simdikiZaman()` (bugunTarih dahil) seçilen günü döndürür (saat gerçek saat); üstteki TEST ORTAMI rozetinde seçili tarih görünür. Seçim tarayıcıda kalır (test_ öneki).
+Not: tarih/saat doğrudan `new Date()` ile okunan birkaç küçük yer (örn. veri yenileme zamanı) gerçek zamanda kalır; hak/borç/dönem hesapları `simdikiZaman()` kullanır.
+Test amaçlı geçmişe de alınabilir; pasife alma/aktife alma olayları seçili tarihle yazılır."""
+JS = r"""
+<script>
+/* TEST: sistem tarihini ileri alma */
+(function(){
+  var KEY='testSimTarih';
+  var _gercek=window.simdikiZaman;
+  function oku(){try{return localStorage.getItem(KEY)||'';}catch(e){return '';}}
+  window.simdikiZaman=function(){
+    var d=new Date(),s=oku();
+    if(/^\d{4}-\d{2}-\d{2}$/.test(s)){var p=s.split('-');d.setFullYear(+p[0],+p[1]-1,+p[2]);}
+    return d;
+  };
+  function ay(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'});}
+  function rozet(){var r=document.getElementById('test-rozet');if(!r)return;var s=oku();r.textContent=s?('TEST ORTAMI · '+ay(s)):'TEST ORTAMI';r.style.whiteSpace='nowrap';}
+  function yaz(s){try{if(s)localStorage.setItem(KEY,s);else localStorage.removeItem(KEY);}catch(e){}rozet();var g=document.getElementById('test-tarih-gir');if(g)g.value=s||'';try{renderAll();}catch(e){}}
+  function ds(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+  window.testTarihAc=function(){
+    try{drawerKapat(true);}catch(e){}
+    var o=document.getElementById('test-tarih-kutu');if(o)o.remove();
+    var bugun=ds(window.simdikiZaman());
+    o=document.createElement('div');o.id='test-tarih-kutu';
+    o.style.cssText='position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);padding:20px;';
+    o.innerHTML='<div class="field" style="background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius);padding:18px;width:100%;max-width:340px;box-sizing:border-box;">'+
+      '<div style="font-size:17px;font-weight:600;margin-bottom:4px;">🧪 Test tarihi</div>'+
+      '<div style="font-size:12px;color:var(--text3);margin-bottom:12px;">Hak, gecikme (−N) ve dönem hesapları seçilen güne göre yapılır. Yalnızca test.</div>'+
+      '<label>Tarih</label><input id="test-tarih-gir" type="date" value="'+bugun+'"/>'+
+      '<div style="display:flex;gap:8px;margin-top:10px;"><button class="btn btn-ghost btn-sm" style="flex:1;" id="tt-1">+1 gün</button><button class="btn btn-ghost btn-sm" style="flex:1;" id="tt-7">+7 gün</button></div>'+
+      '<div style="display:flex;gap:8px;margin-top:8px;"><button class="btn btn-ghost" style="flex:1;" id="tt-sifirla">Gerçek tarih</button><button class="btn btn-green" style="flex:1;" id="tt-uygula">Uygula</button></div>'+
+      '<button class="btn btn-ghost" style="width:100%;margin-top:8px;" id="tt-kapat">Kapat</button></div>';
+    document.body.appendChild(o);
+    var g=function(i){return document.getElementById(i);};
+    var kaydir=function(n){var d=window.simdikiZaman();d.setDate(d.getDate()+n);yaz(ds(d));};
+    g('tt-1').onclick=function(){kaydir(1);};g('tt-7').onclick=function(){kaydir(7);};
+    g('tt-uygula').onclick=function(){var v=g('test-tarih-gir').value;if(v)yaz(v);o.remove();};
+    g('tt-sifirla').onclick=function(){yaz('');o.remove();};
+    g('tt-kapat').onclick=function(){o.remove();};
+    o.addEventListener('click',function(e){if(e.target===o)o.remove();});
+  };
+  function ekle(){
+    rozet();
+    if(document.getElementById('test-tarih-btn'))return;
+    var y=document.getElementById('test-onizleme')||(document.getElementById('drawerBtnYarisma')||{}).parentNode;if(!y||!y.parentNode)return;
+    var d=document.createElement('div');d.id='test-tarih-btn';d.className='drawer-hizli';d.style.cssText='padding:4px 12px;display:flex;gap:8px;';
+    d.innerHTML='<button class="drawer-btn" style="flex:1;margin:0;" onclick="testTarihAc()"><span class="dh-ik">🧪</span><span class="dh-tx">Test tarihi</span></button>';
+    y.parentNode.insertBefore(d,y.nextSibling);
+  }
+  window.addEventListener('load',function(){setTimeout(ekle,1000);setTimeout(ekle,3200);});
+})();
+</script>
+"""
+def uygula(s):
+    i = s.rindex('</body>')
+    return s[:i] + JS + s[i:]
