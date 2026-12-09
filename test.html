@@ -4053,11 +4053,11 @@ try{
 <div class="overlay" id="m-ek-gelir"><div class="confirm-sheet">
   <div class="sheet-handle"></div>
   <div style="font-size:17px;font-weight:600;margin-bottom:14px;" id="ekgl-baslik">Yeni Ek Gelir</div>
-  <div class="field"><label>Gelir Adı (isteğe bağlı)</label><input id="ekgl-ad" type="text" maxlength="60" placeholder="Bağış, etkinlik, satış…"/></div>
-  <div class="field"><label>Tarih (isteğe bağlı)</label><input id="ekgl-tarih" type="date"/></div>
+  <div class="field"><label>Gelir Adı</label><input id="ekgl-ad" type="text" maxlength="60" placeholder="Bağış, etkinlik, satış…"/></div>
+  <div class="field"><label>Tarih</label><input id="ekgl-tarih" type="date"/></div>
   <div class="field"><label>Tutar (₺)</label><input id="ekgl-tutar" type="number" inputmode="decimal" placeholder="5000"/></div>
   <div class="field"><label>Açıklama (isteğe bağlı)</label><input id="ekgl-acik" type="text" maxlength="120" placeholder="Not"/></div>
-  <div style="font-size:11px;color:var(--text3);margin:-2px 0 12px;line-height:1.5;">Tutar bir kez, seçtiğin tarihin ayının gelirine eklenir; her ay tekrarlanmaz. Tarih boş bırakılırsa bugün sayılır.</div>
+  <div style="font-size:11px;color:var(--text3);margin:-2px 0 12px;line-height:1.5;">Tutar bir kez, seçtiğin tarihin ayının gelirine eklenir; her ay tekrarlanmaz.</div>
   <div style="display:flex;gap:10px;margin-top:6px;">
     <button class="btn btn-ghost" style="flex:1;padding:13px;" onclick="closeModal('m-ek-gelir')">İptal</button>
     <button class="btn btn-accent" style="flex:1;padding:13px;" onclick="ekGelirKaydet()">Kaydet</button>
@@ -6136,13 +6136,12 @@ const TX_EKSTRA=[
 [`Yeni Ek Gelir`,`New Extra Income`,`Новый доп. доход`],
 [`+ Yeni Ek Gelir`,`+ New Extra Income`,`+ Новый доп. доход`],
 [`➕ Ek Gelirler`,`➕ Extra Income`,`➕ Доп. доходы`],
-[`Gelir Adı (isteğe bağlı)`,`Income Name (optional)`,`Название дохода (необязательно)`],
-[`Tarih (isteğe bağlı)`,`Date (optional)`,`Дата (необязательно)`],
+[`Gelir Adı`,`Income Name`,`Название дохода`],
 [`Tutar (₺)`,`Amount (₺)`,`Сумма (₺)`],
 [`Açıklama (isteğe bağlı)`,`Description (optional)`,`Описание (необязательно)`],
 [`Bağış, etkinlik, satış…`,`Donation, event, sales…`,`Пожертвование, мероприятие, продажи…`],
 [`Not`,`Note`,`Заметка`],
-[`Tutar bir kez, seçtiğin tarihin ayının gelirine eklenir; her ay tekrarlanmaz. Tarih boş bırakılırsa bugün sayılır.`,`The amount is added once to the income of the selected date's month; it does not repeat monthly. If the date is left empty, today is used.`,`Сумма добавляется один раз к доходу месяца выбранной даты и не повторяется ежемесячно. Если дата не указана, берётся сегодняшняя.`],
+[`Tutar bir kez, seçtiğin tarihin ayının gelirine eklenir; her ay tekrarlanmaz.`,`The amount is added once to the income of the selected date's month; it does not repeat monthly.`,`Сумма добавляется один раз к доходу месяца выбранной даты и не повторяется ежемесячно.`],
 [`Ders ödemeleri dışındaki tek seferlik gelirler (bağış, etkinlik, satış vb.). Girildiği tarihin ayının gelirine bir kez eklenir.`,`One-time income outside lesson payments (donations, events, sales, etc.). Added once to the income of the month of the entered date.`,`Разовые доходы, не связанные с оплатой уроков (пожертвования, мероприятия, продажи и т. д.). Один раз добавляются к доходу месяца указанной даты.`],
 /*TX_END*/
 ];
@@ -15982,10 +15981,13 @@ function ekGelirDuzenle(id){
   ekGelirForm(L3('Ek Geliri Düzenle','Edit Extra Income','Изменить доп. доход'));
 }
 async function ekGelirKaydet(){
+  const ad0=document.getElementById('ekgl-ad').value.trim(),tarih0=document.getElementById('ekgl-tarih').value;
+  if(!ad0){alert(L3('Lütfen gelir adını yaz.','Please enter the income name.','Введите название дохода.'));return;}
+  if(!tarih0){alert(L3('Lütfen bir tarih seç.','Please select a date.','Выберите дату.'));return;}
   const ts=document.getElementById('ekgl-tutar').value,tutar=parseFloat(ts);
   if(ts===''||isNaN(tutar)||tutar<=0){alert(L3('Lütfen geçerli bir tutar gir.','Please enter a valid amount.','Введите корректную сумму.'));return;}
   const kopya=JSON.parse(JSON.stringify(ekGelirlerListe()));
-  const kayit={ad:document.getElementById('ekgl-ad').value.trim(),tutar,tarih:document.getElementById('ekgl-tarih').value||bugunTarih(),aciklama:document.getElementById('ekgl-acik').value.trim()};
+  const kayit={ad:ad0,tutar,tarih:tarih0,aciklama:document.getElementById('ekgl-acik').value.trim()};
   if(EKGL_ID){const g=kopya.find(x=>x.id===EKGL_ID);if(!g)return;Object.assign(g,kayit);}
   else kopya.push({id:'gl'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),...kayit});
   closeModal('m-ek-gelir');
@@ -20852,6 +20854,14 @@ async function pasifUyariDondur(){
 })();
 </script>
 
+<style id="test-gider-satir-aralik">
+/* Gider Raporu: sıkı + belirgin satır aralıkları */
+:root:root:root #pg-gider-rapor #gider-rapor-content .gider-satir{padding:5px 0!important;border-bottom:1px solid color-mix(in srgb,var(--text) 26%,transparent)!important}
+:root:root:root #pg-gider-rapor #gider-rapor-content .gider-satir:last-child{border-bottom:none!important}
+:root:root:root #pg-gider-rapor #gider-rapor-content .gider-satir[style*="border-top"]{border-top:1.5px solid color-mix(in srgb,var(--text) 42%,transparent)!important;padding-top:7px!important;margin-top:2px!important}
+:root:root:root #pg-gider-rapor #gider-rapor-content .gider-satir>span:last-child{border-left-color:color-mix(in srgb,var(--text) 26%,transparent)!important;padding-top:2px;padding-bottom:2px}
+</style>
+
 <script>
 /* TEST: portal / eğitmen paneli önizleme düğmeleri */
 function testEgOnizle(){
@@ -20920,13 +20930,5 @@ function testPortalOnizle(){try{drawerKapat(true);}catch(e){}demoGiris();}
   window.addEventListener('load',function(){setTimeout(ekle,800);setTimeout(ekle,3000);});
 })();
 </script>
-
-<style id="test-gider-satir-aralik">
-/* Gider Raporu: sıkı + belirgin satır aralıkları */
-:root:root:root #pg-gider-rapor #gider-rapor-content .gider-satir{padding:5px 0!important;border-bottom:1px solid color-mix(in srgb,var(--text) 26%,transparent)!important}
-:root:root:root #pg-gider-rapor #gider-rapor-content .gider-satir:last-child{border-bottom:none!important}
-:root:root:root #pg-gider-rapor #gider-rapor-content .gider-satir[style*="border-top"]{border-top:1.5px solid color-mix(in srgb,var(--text) 42%,transparent)!important;padding-top:7px!important;margin-top:2px!important}
-:root:root:root #pg-gider-rapor #gider-rapor-content .gider-satir>span:last-child{border-left-color:color-mix(in srgb,var(--text) 26%,transparent)!important;padding-top:2px;padding-bottom:2px}
-</style>
 </body>
 </html>
