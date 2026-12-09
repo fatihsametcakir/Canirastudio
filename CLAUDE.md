@@ -120,6 +120,7 @@ Zamanında ödeme, geç ödeme, yanan ders, hediye dönem + 1–3 hediye ders, d
 Bu bölüm, Claude sohbeti ile Claude Code arasındaki ortak not defteridir. Bir iş başlayınca, test aşamasına geçince, canlıya alınınca ya da ertelenince bu bölümü güncelle ve aynı commit'e dahil et. Commit mesajlarını Türkçe ve ne yapıldığını anlatacak şekilde yaz.
 
 ### Test'te, canlıya geçmedi (Fatih'in onayı bekleniyor)
+- Ana Sayfa "Pasife Alma Önerisi" kartı (`tools/test-yamalari/22-pasif-onerisi-karti.py`, yalnızca test, yalnızca gösterim): Ana Sayfa'nın en altında, varsayılan kapalı akordeon (standart yuvarlak ok, `togglePasifOneri`); açık sınıfta paket kaydı olan, dondurulmamış AKTİF öğrencilerden gecikmesi 2 ya da daha fazla ders (hak ≤0 ve borç ≥2, `hesaplaKayit`) olanları sınıf adı, −N rozeti, WhatsApp ve "Pasife Al" (mevcut `toggleOgrenciDurum` akışı: iade/onay/geçmiş aynen) ile listeler; en çok gecikmeli üstte. Hiçbir kaydı otomatik değiştirmez. TR/EN/RU `L3`; koyu/açık tema 390px kontrol edildi
 - Test tarihi aracı (`tools/test-yamalari/18-test-tarih-ileri.py`): hamburger menüde "🧪 Test tarihi": tarih seç ya da +1/+7 gün, "Gerçek tarih" sıfırlar; `simdikiZaman()` seçili günü döndürür, TEST ORTAMI rozetinde tarih görünür. Canlıya ASLA alınmaz
 - Test önizleme düğmeleri (`tools/test-yamalari/09-test-onizleme.py`): hamburger menüde "🧪 Öğrenci portalı" / "🧪 Eğitmen paneli"; test'te sunucu olmadığından portal ve eğitmen paneli test verisiyle açılır (eğitmen: ilk aktif eğitmen; Gelir sekmesi boş). Canlıya ASLA alınmaz
 
