@@ -15,14 +15,16 @@ BASLIK_ESKI = """    html+=`<div class="yen-bolum"><div class="sec-header" style
 """
 BASLIK_YENI = r"""    const _yAc=!!window.YEN_ACIK;
     const _yT=yenSay(yaklasanlar);
-    const _yToplam=_yT.bitti+_yT.son;
-    const _yPb=_yToplam>0?Math.round(_yT.bitti/_yToplam*100):0;
     const _yMap={};
     yaklasanlar.forEach(it=>{const m=(_yMap[it.sinif.id]=_yMap[it.sinif.id]||{si:it.sinif,b:0,s:0});if(yenHak(it)<=0)m.b++;else m.s++;});
+    const _yHap=(n,renk)=>`<span style="display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:34px;height:22px;border-radius:99px;font-size:12px;font-weight:700;font-family:'Fraunces',serif;${n?`color:${renk};background:color-mix(in srgb,${renk} 14%,transparent);border:1px solid color-mix(in srgb,${renk} 50%,transparent);`:'color:var(--text3);opacity:.45;border:1px solid transparent;'}">${n||'–'}</span>`;
     const _ySatir=Object.values(_yMap).sort((a,b)=>yenGunIdx(a.si)-yenGunIdx(b.si)||String(a.si.saat||'').localeCompare(String(b.si.saat||''))||a.si.ad.localeCompare(b.si.ad,'tr'))
-      .map(m=>`<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:3px 0;">
+      .map((m,i)=>`<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;${i?'border-top:1px solid var(--border2);':''}">
         <span class="tek-satir-sigdir" style="font-size:13px;min-width:0;flex:1;white-space:nowrap;">${waHtmlEsc(m.si.ad)}</span>
-        <span style="display:flex;gap:8px;flex-shrink:0;font-size:13px;font-weight:600;">${m.b?`<span style="color:var(--accent);min-width:14px;text-align:right;">${m.b}</span>`:''}${m.s?`<span style="color:var(--amber);min-width:14px;text-align:right;">${m.s}</span>`:''}</span></div>`).join('');
+        <span style="display:flex;gap:6px;flex-shrink:0;">${_yHap(m.b,'var(--accent)')}${_yHap(m.s,'var(--amber)')}</span></div>`).join('');
+    const _yBlok=(n,etiket,renk)=>`<div style="flex:1 1 0;min-width:0;box-sizing:border-box;padding:8px 12px;border-radius:12px;border:1px solid color-mix(in srgb,${renk} 45%,transparent);border-left:3px solid ${renk};background:color-mix(in srgb,${renk} 9%,transparent);">
+        <div style="font-family:'Fraunces',serif;font-size:28px;font-weight:600;line-height:1.1;color:${renk};">${n}</div>
+        <div class="tek-satir-sigdir" style="font-size:11px;letter-spacing:.03em;color:var(--text2);margin-top:2px;white-space:nowrap;">${etiket}</div></div>`;
     html+=`<div class="yen-bolum" id="yen-bolum"><div class="sec-header" style="margin-top:0;cursor:pointer;" onclick="toggleYenBolum(event)">
       <span class="sec-title">${t('lbl_paket_yenileme')} <span style="color:var(--accent);font-family:'Fraunces',serif;">(${yaklasanlar.length})</span></span>
       <span class="odeme-sinif-chevron${_yAc?' open':''}" id="yen-chev">›</span>
@@ -32,14 +34,7 @@ BASLIK_YENI = r"""    const _yAc=!!window.YEN_ACIK;
       </div>
     </div>
     <div id="yen-ozet" style="display:${_yAc?'none':'block'};padding:0 2px 8px;cursor:pointer;" onclick="toggleYenBolum(event)">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
-        <span style="font-family:'Fraunces',serif;font-size:26px;font-weight:600;line-height:1.2;color:var(--text);">${_yToplam}</span>
-        <span style="display:flex;gap:6px;flex-shrink:0;">
-          ${_yT.bitti?`<span class="badge badge-red tek-satir-sigdir" style="font-size:10px;white-space:nowrap;">${_yT.bitti} ${t('paket_bitti_kucuk')}</span>`:''}
-          ${_yT.son?`<span class="badge badge-amber tek-satir-sigdir" style="font-size:10px;white-space:nowrap;">${_yT.son} ${t('son_ders_kucuk')}</span>`:''}
-        </span>
-      </div>
-      <div style="height:3px;border-radius:2px;margin:6px 0 10px;background:var(--amber);overflow:hidden;"><div style="height:100%;width:${_yPb}%;background:var(--accent);"></div></div>
+      <div style="display:flex;gap:8px;margin-bottom:8px;">${_yBlok(_yT.bitti,t('paket_bitti_baslik'),'var(--accent)')}${_yBlok(_yT.son,t('son_ders_baslik'),'var(--amber)')}</div>
       ${_ySatir}
     </div>
     <div id="yen-icerik" style="display:${_yAc?'block':'none'};">`;
