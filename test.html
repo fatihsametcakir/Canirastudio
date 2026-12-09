@@ -3727,7 +3727,7 @@ try{
   <div class="field"><label data-i18n="lbl_sinif">Sınıf</label><select id="od-sinif" onchange="odSinifChange()"></select></div>
   <div class="field"><label data-i18n="lbl_ogrenci">Öğrenci</label><select id="od-ogrenci" onchange="odOgrenciChange()"></select></div>
   <div class="field-row3">
-    <div class="field"><label data-i18n="lbl_tutar">Tutar (₺)</label><input id="od-tutar" type="number" placeholder="800"/></div>
+    <div class="field"><label data-i18n="lbl_tutar">Tutar (₺)</label><input id="od-tutar" type="number" placeholder="Tutar giriniz"/></div>
     <label id="od-hediye-satir" style="display:flex;align-items:center;gap:8px;margin:8px 0 6px;font-size:13px;color:var(--text);cursor:pointer;"><input type="checkbox" id="od-hediye" onchange="odHediyeDegisti()" style="width:18px;height:18px;"/> 🎁 <span id="od-hediye-yazi">Hediye dönem (ücretsiz, tutar 0)</span></label>
     <div id="od-th-adet-satir" style="display:none;align-items:center;gap:8px;margin:0 0 6px;font-size:13px;"><span>Hediye ders adedi</span><input type="hidden" id="od-th-adet" value="1"><div id="od-th-kutular" style="display:flex;gap:8px;"><button type="button" class="od-th-kutu" data-n="1" onclick="odThAdetSec(1)">1</button><button type="button" class="od-th-kutu" data-n="2" onclick="odThAdetSec(2)">2</button><button type="button" class="od-th-kutu" data-n="3" onclick="odThAdetSec(3)">3</button></div></div>
     <div class="field"><label data-i18n="odeme_tarihi">Ödeme Tarihi</label><input id="od-tarih" type="date"/></div>
@@ -6143,6 +6143,7 @@ const TX_EKSTRA=[
 [`Not`,`Note`,`Заметка`],
 [`Tutar bir kez, seçtiğin tarihin ayının gelirine eklenir; her ay tekrarlanmaz.`,`The amount is added once to the income of the selected date's month; it does not repeat monthly.`,`Сумма добавляется один раз к доходу месяца выбранной даты и не повторяется ежемесячно.`],
 [`Ders ödemeleri dışındaki tek seferlik gelirler (bağış, etkinlik, satış vb.). Girildiği tarihin ayının gelirine bir kez eklenir.`,`One-time income outside lesson payments (donations, events, sales, etc.). Added once to the income of the month of the entered date.`,`Разовые доходы, не связанные с оплатой уроков (пожертвования, мероприятия, продажи и т. д.). Один раз добавляются к доходу месяца указанной даты.`],
+[`Tutar giriniz`,`Enter amount`,`Введите сумму`],
 /*TX_END*/
 ];
 const TX={built:false,en:new Map(),ru:new Map(),pat:{en:[],ru:[]},frag:{en:null,ru:null},fragList:[]};
@@ -20928,6 +20929,20 @@ function testPortalOnizle(){try{drawerKapat(true);}catch(e){}demoGiris();}
     y.parentNode.parentNode.insertBefore(d,y.parentNode.nextSibling);
   }
   window.addEventListener('load',function(){setTimeout(ekle,800);setTimeout(ekle,3000);});
+})();
+</script>
+
+<script>
+/* TEST: grup ödemesinde tutar boş gelir */
+(function(){
+  var tu=function(){return document.getElementById('od-tutar');};
+  var _open=window.openOdemeModal;
+  window.openOdemeModal=function(preOg,preSi,editId){var r=_open.apply(this,arguments);if(!editId){var e=tu();if(e)e.value='';}return r;};
+  var _sc=window.odSinifChange;
+  window.odSinifChange=function(){var e=tu(),cur=e?e.value:'';var r=_sc.apply(this,arguments);e=tu();if(e&&!EDIT_ODEME&&!e.disabled)e.value=cur;return r;};
+  var _hd=window.odHediyeDegisti;
+  window.odHediyeDegisti=function(){var e=tu(),oncekiDisabled=e&&e.disabled,prev=OD_HEDIYE_ONCEKI_TUTAR;var r=_hd.apply(this,arguments);e=tu();
+    if(e&&oncekiDisabled&&!e.disabled&&!EDIT_ODEME&&!(prev&&prev!=='0'))e.value='';return r;};
 })();
 </script>
 </body>
