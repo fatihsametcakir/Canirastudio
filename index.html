@@ -16843,9 +16843,9 @@ async function renderGiderRapor(){
 
     <div class="gider-ozet-kart" style="background:linear-gradient(135deg,${netKar>=0?'var(--cyanbg)':'var(--accentbg)'},transparent);border:1px solid ${netKar>=0?'#22d3ee40':'#ff6b6b40'};margin-bottom:14px;">
       <div style="display:flex;justify-content:space-between;align-items:center;">
-        <div>
+        <div style="flex:1 1 0;min-width:0;">
           <div style="font-size:15px;font-weight:700;">${t('net_kar')}</div>
-          <div style="font-size:11px;color:var(--text2);margin-top:2px;">Toplam Gelir − Toplam Gider</div>
+          <div class="tek-satir-sigdir" style="font-size:11px;color:var(--text2);margin-top:2px;white-space:nowrap;">${L3('(Toplam Gelir − Toplam Gider)','(Total Income − Total Expenses)','(Общий доход − Общие расходы)')}</div>
         </div>
         <div style="font-size:22px;font-weight:700;color:${srRenk(netKar)};">${netKar>=0?'+':''}${netKar.toLocaleString(LC())} ₺</div>
       </div>
@@ -16956,7 +16956,7 @@ async function renderGiderRapor(){
   }
 
   html+=`<div style="font-size:11px;color:var(--text3);text-align:center;margin-top:10px;line-height:1.5;">${t('gg_not_rapor')}</div>`;
-  el.innerHTML=html;
+  el.innerHTML=html;try{odemeSatirSigdir();}catch(_e){}
   giderRaporSigdir();
   {const el2=document.getElementById('sinif-detaylari-content');if(el2)el2.innerHTML=sinifHtml||`<div style="font-size:13px;color:var(--text2);text-align:center;padding:16px 0;">${t('bu_ay_kayit_yok')}</div>`;}
   {const el3=document.getElementById('sinif-detaylari-content');if(el3)el3.insertAdjacentHTML('afterbegin',`<div class="gider-ay-nav">${egYolDugme('geri',oncekiAy)}<div class="gider-ay-ad">${ayLabel_}</div>${egYolDugme('ileri',sonrakiAy)}</div>`);}
