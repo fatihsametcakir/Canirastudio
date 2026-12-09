@@ -7846,7 +7846,6 @@ async function saveSinif(){
    if(!EDIT_SINIF){ // yeni sınıf: açılış tarihi ve dönem başlangıcı zorunlu (asistan ödemeleri bu tarihlerden hesaplanır)
      if(!document.getElementById('si-acilis').value)eksik.push('si-acilis');
      if(!document.getElementById('si-donem-baslangic').value)eksik.push('si-donem-baslangic');
-     if(eksik.some(i=>i==='si-acilis'||i==='si-donem-baslangic'))_msj='Açılış tarihi ve dönem başlangıcı zorunlu';
    }
    if(eksik.length){eksikGoster('m-sinif',eksik,_msj);return;}eksikTemizle('m-sinif');}
   const btn=document.getElementById('btn-save-si');btn.disabled=true;setSyncing(true);
