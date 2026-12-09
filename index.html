@@ -6132,6 +6132,7 @@ const TX_EKSTRA=[
 [`Ders ödemeleri dışındaki tek seferlik gelirler (bağış, etkinlik, satış vb.). Girildiği tarihin ayının gelirine bir kez eklenir.`,`One-time income outside lesson payments (donations, events, sales, etc.). Added once to the income of the month of the entered date.`,`Разовые доходы, не связанные с оплатой уроков (пожертвования, мероприятия, продажи и т. д.). Один раз добавляются к доходу месяца указанной даты.`],
 [`Tutar giriniz`,`Enter amount`,`Введите сумму`],
 [`Gün belirtilmemiş`,`No day set`,`День не указан`],
+[`Kayıt tarihi`,`Registered`,`Дата регистрации`],
 /*TX_END*/
 ];
 const TX={built:false,en:new Map(),ru:new Map(),pat:{en:[],ru:[]},frag:{en:null,ru:null},fragList:[]};
@@ -12988,6 +12989,7 @@ function renderOgDetay(){
         <div style="flex:1;min-width:0;">
           <div style="font-size:15px;font-weight:600;">${og.ad} ${og.soyad||''}</div>
           <div style="font-size:12px;color:var(--text3);">${og.tel||t('telefon_yok')}</div>
+          ${og._ct?`<div class="tek-satir-sigdir" style="font-size:12px;color:var(--text3);">${L3('Kayıt tarihi','Registered','Дата регистрации')}: ${new Date(og._ct).toLocaleDateString(LC(),{day:'numeric',month:'long',year:'numeric'})}</div>`:''}
         </div>
         <button class="btn btn-ghost btn-sm" style="flex-shrink:0;" onclick="openOgrenciGecmisi('${og.id}')">📜 ${t('gecmis')}</button>
       </div>
