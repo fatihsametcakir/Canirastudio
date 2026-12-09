@@ -21160,6 +21160,15 @@ function toggleYenBolum(ev){
 :root:root:root #pg-gelirgider .gg-card.eg-uyari .eg-uyari-alan{grid-area:a;margin-top:0!important;min-width:0;}
 </style>
 
+<style id="test-gg-ikonsuz">
+:root:root:root:root #pg-gelirgider .gg-card{grid-template-columns:minmax(0,1fr) auto!important;grid-template-areas:"t o" "a a"!important;padding:12px 16px!important;min-height:0!important;row-gap:6px;}
+:root:root:root:root #pg-gelirgider .gg-card .gg-card-ikon{display:none!important;}
+:root:root:root:root #pg-gelirgider .gg-card:not(.eg-uyari){grid-template-areas:"t o"!important;}
+/* ızgara sayfayı doldurmak için kartları uzatıyordu: içeriğe göre yükseklik */
+:root:root:root:root #pg-gelirgider .gg-grid{flex:none!important;grid-auto-rows:auto!important;align-content:start!important;}
+:root:root:root:root #pg-gelirgider .gg-card{height:auto!important;min-height:52px!important;}
+</style>
+
 <script>
 /* TEST: portal / eğitmen paneli önizleme düğmeleri */
 function testEgOnizle(){
