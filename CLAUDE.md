@@ -120,6 +120,7 @@ Zamanında ödeme, geç ödeme, yanan ders, hediye dönem + 1–3 hediye ders, d
 Bu bölüm, Claude sohbeti ile Claude Code arasındaki ortak not defteridir. Bir iş başlayınca, test aşamasına geçince, canlıya alınınca ya da ertelenince bu bölümü güncelle ve aynı commit'e dahil et. Commit mesajlarını Türkçe ve ne yapıldığını anlatacak şekilde yaz.
 
 ### Test'te, canlıya geçmedi (Fatih'in onayı bekleniyor)
+- İadesiz pasife alma uyarısı (`tools/test-yamalari/11-iadesiz-pasif-uyari.py`, yalnızca test.html): Pasife Al → iade penceresinde "İade yapmadan pasife al"a basılınca ortada "Öğrencinin ders hakları var. Dondurma ile devam etmek isterseniz ilgili seçeneği seçiniz." penceresi açılır; Vazgeç (iade penceresine döner) / Dondur (öğrencinin ders hakkı olan paket kayıtlarını dondurur, pasife almaz, geçmişe 'dondur' yazılır) / İadesiz pasife al. TR/EN/RU `L3`. Fatih onaylayınca index.html'e taşınır ve yama silinir
 - Test önizleme düğmeleri (`tools/test-yamalari/09-test-onizleme.py`): hamburger menüde "🧪 Öğrenci portalı" / "🧪 Eğitmen paneli"; test'te sunucu olmadığından portal ve eğitmen paneli test verisiyle açılır (eğitmen: ilk aktif eğitmen; Gelir sekmesi boş). Canlıya ASLA alınmaz
 
 ### Canlıya alındı (son)
