@@ -7775,7 +7775,7 @@ async function toggleOgrenciDurum(id){
   const og=S.ogrenciler.find(o=>o.id===id);if(!og)return;
   const y=og.durum==='aktif'?'pasif':'aktif';
   if(y==='pasif'){ogrenciPasifeAlAkis(id);return;}
-  confirm_('Aktife Al','Öğrenci aktif yapılacak.',async()=>{setSyncing(true);await db.collection('ogrenciler').doc(id).update({durum:y});await ogrenciOlayEkle(id,null,null,y);_poll('ogrenciler');setSyncing(false);{const o=S.ogrenciler.find(z=>z.id===id);if(o)o.durum=y;}kayitIslemAcikysaYenile();});
+  confirm_('Aktife Al','Öğrenci aktif yapılacak.',async()=>{setSyncing(true);await db.collection('ogrenciler').doc(id).update({durum:y});await ogrenciOlayEkle(id,null,null,y);_poll('ogrenciler');setSyncing(false);{const o=S.ogrenciler.find(z=>z.id===id);if(o)o.durum=y;}kayitIslemAcikysaYenile();try{renderAll();renderOgDetay();}catch(e){}});
 }
 
 // ── SINIF ──────────────────────────────────────────────
@@ -9729,7 +9729,7 @@ async function ogrenciPasifeAlYap(id,plan,ek,aciklama){
     {const o=S.ogrenciler.find(z=>z.id===id);if(o)o.durum='pasif';}
     _poll('ogrenciler');
     if(plan)_poll('odemeler');
-    renderAll();
+    renderAll();try{renderOgDetay();}catch(e){}
     kayitIslemAcikysaYenile();
     if(plan)showToast('Pasife alındı, iade kaydedildi: '+Math.round(plan.toplam).toLocaleString('tr-TR')+' ₺ ✓','success');
   }catch(e){if(ek){setSyncing(false);throw e;}alert('Hata: '+e.message);}
@@ -13028,6 +13028,15 @@ function renderOgDetay(){
     let _dm=0;(S.ogrenciGecmisi||[]).forEach(e=>{if(e.ogrenciId===og.id&&e.olay==='dondur'&&e.tarih&&(!e.sinifId||_dsi.has(e.sinifId))){const x=new Date(e.tarih+'T00:00:00').getTime();if(x>_dm)_dm=x;}});
     _durumSatirlari+=_satir(L3('Donduruldu','Frozen','Заморожен'),_dm);
   }
+  // İşlem düğmeleri: Pasife Al / Aktife Al + sınıf bazlı Dondur / Çöz
+  const _pasifMi=(og.durum||'aktif')==='pasif';
+  const _acikSin=S.siniflar.filter(si=>(si.durum||'aktif')!=='pasif'&&(si.kayitlar||[]).some(k=>k.ogrenciId===og.id));
+  let _eylem=`<button class="btn ${_pasifMi?'btn-green':'btn-amber'} btn-sm tek-satir-sigdir" style="flex:1 1 0;min-width:0;white-space:nowrap;" onclick="ogDetayDurumDegistir('${og.id}')">${_pasifMi?L3('Aktife Al','Make Active','В активные'):L3('Pasife Al','Make Inactive','В неактивные')}</button>`;
+  if(!_pasifMi)_acikSin.forEach(si=>{
+    const k=(si.kayitlar||[]).find(x=>x.ogrenciId===og.id);if(!k)return;
+    const ad=_acikSin.length>1?' · '+si.ad:'';
+    _eylem+=`<button class="btn ${k.donduruldu?'btn-green':'btn-ghost'} btn-sm tek-satir-sigdir" style="flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" onclick="ogDetayDondur('${si.id}','${k.id}')">${k.donduruldu?L3('▶ Çöz','▶ Unfreeze','▶ Разморозить'):L3('🥶 Dondur','🥶 Freeze','🥶 Заморозить')}${ad}</button>`;
+  });
   let html=`
     <div class="og-ust-kart" style="background:var(--surface2);border-radius:var(--radius-sm);padding:12px;margin-bottom:14px;">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
@@ -13040,6 +13049,7 @@ function renderOgDetay(){
         <button class="btn btn-ghost btn-sm" style="flex-shrink:0;" onclick="openOgrenciGecmisi('${og.id}')">📜 ${t('gecmis')}</button>
       </div>
       ${og.not?`<div style="font-size:13px;color:var(--amber);background:var(--amberbg);border-radius:6px;padding:8px 10px;border:1px solid #fbbf2430;">📝 ${og.not}</div>`:''}
+      <div class="og-eylem-satir" style="display:flex;gap:var(--bosluk,4px);margin-top:8px;">${_eylem}</div>
     </div>
     <div style="display:flex;gap:6px;margin-bottom:4px;">
       <span class="badge badge-green">${siniflar.map(s=>s.ad).join(', ')||t('sinifsiz')}</span>
@@ -21082,6 +21092,21 @@ function testPortalOnizle(){try{drawerKapat(true);}catch(e){}demoGiris();}
   }
   window.addEventListener('load',function(){setTimeout(ekle,1000);setTimeout(ekle,3200);});
 })();
+</script>
+
+<script>
+/* Öğrenci Detayı işlem düğmeleri (20-og-detay-islem-dugmeleri) */
+function ogDetayDurumDegistir(id){toggleOgrenciDurum(id);}
+function ogDetayDondur(siId,kayitId){
+  var si=S.siniflar.find(function(x){return x.id===siId;});var k=si&&si.kayitlar.find(function(x){return x.id===kayitId;});if(!k)return;
+  var og=S.ogrenciler.find(function(o){return o.id===k.ogrenciId;});
+  confirm_(k.donduruldu?'Devam Ettir':'Dondur',(og?og.ad+' '+(og.soyad||''):'')+(k.donduruldu?' için kayıt yeniden başlatılacak.':' için kayıt dondurulacak (ara verilecek).'),async function(){
+    CUR_SINIF=siId;CUR_KAYIT=kayitId;
+    await toggleDondur();
+    closeModal('m-kayit-islem');
+    try{renderAll();renderOgDetay();}catch(e){}
+  });
+}
 </script>
 </body>
 </html>
