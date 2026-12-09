@@ -8,25 +8,45 @@ HESAP = r"""  // İşlem düğmeleri: Pasife Al / Aktife Al + sınıf bazlı Don
   const _pasifMi=(og.durum||'aktif')==='pasif';
   const _acikSin=S.siniflar.filter(si=>(si.durum||'aktif')!=='pasif'&&(si.kayitlar||[]).some(k=>k.ogrenciId===og.id));
   let _eylem=`<button class="btn ${_pasifMi?'btn-green':'btn-amber'} btn-sm tek-satir-sigdir" style="flex:1 1 0;min-width:0;white-space:nowrap;" onclick="ogDetayDurumDegistir('${og.id}')">${_pasifMi?L3('Aktife Al','Make Active','В активные'):L3('Pasife Al','Make Inactive','В неактивные')}</button>`;
-  if(!_pasifMi)_acikSin.forEach(si=>{
-    const k=(si.kayitlar||[]).find(x=>x.ogrenciId===og.id);if(!k)return;
-    const ad=_acikSin.length>1?' · '+si.ad:'';
-    _eylem+=`<button class="btn ${k.donduruldu?'btn-green':'btn-ghost'} btn-sm tek-satir-sigdir" style="flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" onclick="ogDetayDondur('${si.id}','${k.id}')">${k.donduruldu?L3('▶ Çöz','▶ Unfreeze','▶ Разморозить'):L3('🥶 Dondur','🥶 Freeze','🥶 Заморозить')}${ad}</button>`;
-  });
+  if(!_pasifMi&&_acikSin.length){
+    const _kk=_acikSin.map(si=>(si.kayitlar||[]).find(x=>x.ogrenciId===og.id)).filter(Boolean);
+    const _hepsiDonuk=_kk.length>0&&_kk.every(x=>x.donduruldu);
+    _eylem+=`<button class="btn ${_hepsiDonuk?'btn-green':'btn-cyan'} btn-sm" style="flex:1 1 0;min-width:0;white-space:nowrap;" onclick="ogDetayDondur('${og.id}')">${_hepsiDonuk?L3('▶ Çöz','▶ Unfreeze','▶ Разморозить'):L3('🥶 Dondur','🥶 Freeze','🥶 Заморозить')}</button>`;
+  }
 """
 JS = r"""
+<div class="overlay" id="m-dondur-sec"><div class="sheet">
+  <div class="sheet-handle"></div>
+  <button class="sheet-close" onclick="closeModal('m-dondur-sec')">✕</button>
+  <div class="sheet-title" id="dondur-sec-baslik" style="padding-bottom:10px;margin-bottom:10px;white-space:nowrap;padding-right:44px;"></div>
+  <div id="dondur-sec-liste" style="display:flex;flex-direction:column;gap:var(--bosluk,4px);padding:0 2px 6px;"></div>
+</div></div>
 <script>
 /* Öğrenci Detayı işlem düğmeleri (20-og-detay-islem-dugmeleri) */
 function ogDetayDurumDegistir(id){toggleOgrenciDurum(id);}
-function ogDetayDondur(siId,kayitId){
+function ogDetayDondurKayit(siId,kayitId){
   var si=S.siniflar.find(function(x){return x.id===siId;});var k=si&&si.kayitlar.find(function(x){return x.id===kayitId;});if(!k)return;
   var og=S.ogrenciler.find(function(o){return o.id===k.ogrenciId;});
-  confirm_(k.donduruldu?'Devam Ettir':'Dondur',(og?og.ad+' '+(og.soyad||''):'')+(k.donduruldu?' için kayıt yeniden başlatılacak.':' için kayıt dondurulacak (ara verilecek).'),async function(){
+  confirm_(k.donduruldu?'Devam Ettir':'Dondur',(og?og.ad+' '+(og.soyad||''):'')+' · '+si.ad+(k.donduruldu?' için kayıt yeniden başlatılacak.':' için kayıt dondurulacak (ara verilecek).'),async function(){
     CUR_SINIF=siId;CUR_KAYIT=kayitId;
     await toggleDondur();
     closeModal('m-kayit-islem');
     try{renderAll();renderOgDetay();}catch(e){}
   });
+}
+function ogDetayDondur(ogId){
+  var liste=[];S.siniflar.forEach(function(si){if((si.durum||'aktif')==='pasif')return;var k=(si.kayitlar||[]).find(function(x){return x.ogrenciId===ogId;});if(k)liste.push({si:si,k:k});});
+  if(!liste.length)return;
+  if(liste.length===1){ogDetayDondurKayit(liste[0].si.id,liste[0].k.id);return;}
+  document.getElementById('dondur-sec-baslik').textContent=L3('Hangi sınıf?','Which class?','Какая группа?');
+  document.getElementById('dondur-sec-liste').innerHTML=liste.map(function(x){
+    var d=!!x.k.donduruldu;
+    return '<button class="btn '+(d?'btn-green':'btn-cyan')+'" style="width:100%;justify-content:space-between;display:flex;align-items:center;gap:10px;padding:12px 16px;min-height:48px;" onclick="closeModal(\'m-dondur-sec\');ogDetayDondurKayit(\''+x.si.id+'\',\''+x.k.id+'\')">'
+      +'<span class="tek-satir-sigdir" style="min-width:0;flex:1;text-align:left;white-space:nowrap;">'+x.si.ad+'</span>'
+      +'<span style="flex-shrink:0;white-space:nowrap;">'+(d?L3('▶ Çöz','▶ Unfreeze','▶ Разморозить'):L3('🥶 Dondur','🥶 Freeze','🥶 Заморозить'))+'</span></button>';
+  }).join('');
+  openModal('m-dondur-sec');
+  try{odemeSatirSigdir();}catch(e){}
 }
 </script>
 """
