@@ -123,6 +123,7 @@ Bu bölüm, Claude sohbeti ile Claude Code arasındaki ortak not defteridir. Bir
 - Test önizleme düğmeleri (`tools/test-yamalari/09-test-onizleme.py`): hamburger menüde "🧪 Öğrenci portalı" / "🧪 Eğitmen paneli"; test'te sunucu olmadığından portal ve eğitmen paneli test verisiyle açılır (eğitmen: ilk aktif eğitmen; Gelir sekmesi boş). Canlıya ASLA alınmaz
 
 ### Canlıya alındı (son)
+- Düzeltme: Öğrenciler → "Son Eklenen" / "İlk Eklenen" sıralaması gerçek ekleme sırasına bakmıyordu: liste Firestore'dan belge numarasına (rastgele) göre geliyordu ve öğrenci kaydında oluşturma tarihi alanı yok. Artık `docToObj` öğrenci belgesinin Firestore `createTime` değerini `_ct` olarak taşır (yalnızca `ogrenciler`, `objToFields` `_ct`'yi veritabanına yazmaz); yeni eklenen öğrenci yerelde `_ct:Date.now()` alır; Son Eklenen = `_ct` azalan, İlk Eklenen = artan (düz liste). Gruplu görünümde bu sıralama yok (grup içi sıra aynı). Hesap değişmedi
 - Fatih'in onayıyla canlıya alındı (yama dosyaları silindi, hepsi yalnızca gösterim/metin, hesap değişmedi):
 - Onay penceresi tarih alanı: Sınıfı Kapat → kapanış tarihi alanı beyaz/stilsizdi; `.field` standardına alındı (koyu/açık tema), etiket tek satıra sığar. Yalnızca görünüm
 - Yeni sınıf formu eksik alan mesajı: açılış/dönem özel metni kaldırıldı, genel "Zorunlu alanları doldurun" (TR/EN/RU zaten var). Yalnızca gösterim

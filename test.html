@@ -4256,11 +4256,12 @@ function docToObj(doc){
   const id=yol[yol.length-1];
   const o={id:atla?id:id.replace(/[<>"'`\\]/g,'_')};
   for(const k in doc.fields||{}){const v=fromFS(doc.fields[k]);o[k]=atla?v:guvenliDeger(v,k);}
+  if(kol==='ogrenciler'&&doc.createTime){const _t=Date.parse(doc.createTime);if(_t)o._ct=_t;} // Son/İlk Eklenen sıralaması için Firestore oluşturma zamanı (veritabanına geri yazılmaz)
   return o;
 }
 function objToFields(obj){
   const f={};
-  for(const k in obj)if(k!=='id')f[k]=toFS(obj[k]);
+  for(const k in obj)if(k!=='id'&&k!=='_ct')f[k]=toFS(obj[k]);
   return f;
 }
 
@@ -7580,7 +7581,7 @@ async function kayitBasvuruEkle(id){
   const data={ad:o.ad,soyad:o.soyad,cinsiyet:o.cinsiyet==='e'?'e':'k',tel,not,sadeceOzelDers:false,asistan:false,kayitBasvuruId:id};
   try{
     const r=await db.collection('ogrenciler').add({...data,durum:'aktif'});
-    S.ogrenciler.push({...data,durum:'aktif',id:r.id});
+    S.ogrenciler.push({...data,durum:'aktif',id:r.id,_ct:Date.now()});
     ogrenciOlayEkle(r.id,null,null,'ogrenci_eklendi',null,null,{ozet:(data.ad+' '+(data.soyad||'')).trim()});
     await db.collection('kayit_basvurulari').doc(id).update({durum:'onaylandi',ogrenciId:r.id});
     b.durum='onaylandi';b.ogrenciId=r.id;showToast('Öğrenci eklendi.');kayitAdminCiz();
@@ -7747,7 +7748,7 @@ async function saveOgrenci(){
       if(eski)ogrenciBilgiDegisiklikleriGunlukle(EDIT_OG,eski,data);
     } else {
       const result=await db.collection('ogrenciler').add({...data,durum:'aktif'});
-      S.ogrenciler.push({...data,durum:'aktif',id:result.id});
+      S.ogrenciler.push({...data,durum:'aktif',id:result.id,_ct:Date.now()});
       ogrenciOlayEkle(result.id,null,null,'ogrenci_eklendi',null,null,{ozet:(data.ad+' '+(data.soyad||'')).trim()});
       if(OZEL_PAKET_SONRASI_ACILSIN){
         OZEL_PAKET_SONRASI_ACILSIN=false;
@@ -12235,12 +12236,11 @@ function renderOgrenciler(){
         const d=pasifZ(b)-pasifZ(a);
         if(d)return d;
       }
-      if(OG_SIRALAMA==='son')return 0; // Firestore'dan gelen sıra (son eklenen sonda)
-      if(OG_SIRALAMA==='ilk')return 0; // İlk eklenen önde (ters çevir)
+      if(OG_SIRALAMA==='son')return (b._ct||0)-(a._ct||0); // en son eklenen en üstte (Firestore oluşturma zamanı)
+      if(OG_SIRALAMA==='ilk')return (a._ct||0)-(b._ct||0); // ilk eklenen en üstte
       const c=(a.ad+(a.soyad||'')).localeCompare(b.ad+(b.soyad||''),'tr');
       return OG_AD_TERS?-c:c;
     });
-    if(OG_SIRALAMA==='son')tumListe.reverse();
     const rowTum=(og,i)=>{
       // Satır rengi: öğrencinin ilk (aktif öncelikli) sınıfının rengi; sınıfsızsa mor/gri
       const ss=S.siniflar.filter(x=>(x.kayitlar||[]).some(k=>k.ogrenciId===og.id));
