@@ -21103,10 +21103,15 @@ function testPortalOnizle(){try{drawerKapat(true);}catch(e){}demoGiris();}
 <script>
 /* Öğrenci Detayı işlem düğmeleri (20-og-detay-islem-dugmeleri) */
 function ogDetayDurumDegistir(id){toggleOgrenciDurum(id);}
+function ogDetayHak(ogId,siId){
+  var h=hesaplaKayit(ogId,siId);if(!h)return '';
+  var n=(h.hak||0);if(n<=0&&h.borc>0)return L3('Ödeme bekliyor (−'+h.borc+')','Payment due (−'+h.borc+')','Ждёт оплаты (−'+h.borc+')');
+  return L3(n+' ders kaldı',n+' lesson'+(n===1?'':'s')+' left','Осталось занятий: '+n);
+}
 function ogDetayDondurKayit(siId,kayitId){
   var si=S.siniflar.find(function(x){return x.id===siId;});var k=si&&si.kayitlar.find(function(x){return x.id===kayitId;});if(!k)return;
   var og=S.ogrenciler.find(function(o){return o.id===k.ogrenciId;});
-  confirm_(k.donduruldu?'Devam Ettir':'Dondur',(og?og.ad+' '+(og.soyad||''):'')+' · '+si.ad+(k.donduruldu?' için kayıt yeniden başlatılacak.':' için kayıt dondurulacak (ara verilecek).'),async function(){
+  confirm_(k.donduruldu?'Devam Ettir':'Dondur',(og?og.ad+' '+(og.soyad||''):'')+' · '+si.ad+'\n'+ogDetayHak(k.ogrenciId,siId)+'. '+(k.donduruldu?L3('Kayıt yeniden başlatılacak.','The registration will be resumed.','Участие будет возобновлено.'):L3('Kayıt dondurulacak.','The registration will be frozen.','Участие будет заморожено.')),async function(){
     CUR_SINIF=siId;CUR_KAYIT=kayitId;
     await toggleDondur();
     closeModal('m-kayit-islem');
@@ -21121,7 +21126,7 @@ function ogDetayDondur(ogId){
   document.getElementById('dondur-sec-liste').innerHTML=liste.map(function(x){
     var d=!!x.k.donduruldu;
     return '<button class="btn '+(d?'btn-green':'btn-cyan')+'" style="width:100%;justify-content:space-between;display:flex;align-items:center;gap:10px;padding:12px 16px;min-height:48px;" onclick="closeModal(\'m-dondur-sec\');ogDetayDondurKayit(\''+x.si.id+'\',\''+x.k.id+'\')">'
-      +'<span class="tek-satir-sigdir" style="min-width:0;flex:1;text-align:left;white-space:nowrap;">'+x.si.ad+'</span>'
+      +'<span style="min-width:0;flex:1;text-align:left;display:flex;flex-direction:column;gap:2px;"><span class="tek-satir-sigdir" style="white-space:nowrap;">'+x.si.ad+'</span><span class="tek-satir-sigdir" style="white-space:nowrap;font-size:11px;opacity:.85;font-weight:500;">'+ogDetayHak(ogId,x.si.id)+'</span></span>'
       +'<span style="flex-shrink:0;white-space:nowrap;">'+(d?L3('▶ Çöz','▶ Unfreeze','▶ Разморозить'):L3('🥶 Dondur','🥶 Freeze','🥶 Заморозить'))+'</span></button>';
   }).join('');
   openModal('m-dondur-sec');
