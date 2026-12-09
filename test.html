@@ -20976,6 +20976,46 @@ function toggleOzelEksik(){
 </style>
 <script>(function(){var c=window.confirm_;if(!c)return;window.confirm_=function(){var r=c.apply(this,arguments);try{setTimeout(function(){if(window.odemeSatirSigdir)odemeSatirSigdir();},30);}catch(e){}return r;};})();</script>
 
+<div class="overlay" id="m-dondur-sec"><div class="sheet">
+  <div class="sheet-handle"></div>
+  <button class="sheet-close" onclick="closeModal('m-dondur-sec')">✕</button>
+  <div class="sheet-title" id="dondur-sec-baslik" style="padding-bottom:10px;margin-bottom:10px;white-space:nowrap;padding-right:44px;"></div>
+  <div id="dondur-sec-liste" style="display:flex;flex-direction:column;gap:var(--bosluk,4px);padding:0 2px 6px;"></div>
+</div></div>
+<script>
+/* Öğrenci Detayı işlem düğmeleri (20-og-detay-islem-dugmeleri) */
+function ogDetayDurumDegistir(id){toggleOgrenciDurum(id);}
+function ogDetayHak(ogId,siId){
+  var h=hesaplaKayit(ogId,siId);if(!h)return '';
+  var n=(h.hak||0);if(n<=0&&h.borc>0)return L3('Ödeme bekliyor (−'+h.borc+')','Payment due (−'+h.borc+')','Ждёт оплаты (−'+h.borc+')');
+  return L3(n+' ders kaldı',n+' lesson'+(n===1?'':'s')+' left','Осталось занятий: '+n);
+}
+function ogDetayDondurKayit(siId,kayitId){
+  var si=S.siniflar.find(function(x){return x.id===siId;});var k=si&&si.kayitlar.find(function(x){return x.id===kayitId;});if(!k)return;
+  var og=S.ogrenciler.find(function(o){return o.id===k.ogrenciId;});
+  confirm_(k.donduruldu?'Devam Ettir':'Dondur',(og?og.ad+' '+(og.soyad||''):'')+' · '+si.ad+'\n'+ogDetayHak(k.ogrenciId,siId)+'. '+(k.donduruldu?L3('Kayıt yeniden başlatılacak.','The registration will be resumed.','Участие будет возобновлено.'):L3('Kayıt dondurulacak.','The registration will be frozen.','Участие будет заморожено.')),async function(){
+    CUR_SINIF=siId;CUR_KAYIT=kayitId;
+    await toggleDondur();
+    closeModal('m-kayit-islem');
+    try{renderAll();renderOgDetay();}catch(e){}
+  });
+}
+function ogDetayDondur(ogId){
+  var liste=[];S.siniflar.forEach(function(si){if((si.durum||'aktif')==='pasif')return;var k=(si.kayitlar||[]).find(function(x){return x.ogrenciId===ogId;});if(k)liste.push({si:si,k:k});});
+  if(!liste.length)return;
+  if(liste.length===1){ogDetayDondurKayit(liste[0].si.id,liste[0].k.id);return;}
+  document.getElementById('dondur-sec-baslik').textContent=L3('Hangi sınıf?','Which class?','Какая группа?');
+  document.getElementById('dondur-sec-liste').innerHTML=liste.map(function(x){
+    var d=!!x.k.donduruldu;
+    return '<button class="btn '+(d?'btn-green':'btn-cyan')+'" style="width:100%;justify-content:space-between;display:flex;align-items:center;gap:10px;padding:12px 16px;min-height:48px;" onclick="closeModal(\'m-dondur-sec\');ogDetayDondurKayit(\''+x.si.id+'\',\''+x.k.id+'\')">'
+      +'<span style="min-width:0;flex:1;text-align:left;display:flex;flex-direction:column;gap:2px;"><span class="tek-satir-sigdir" style="white-space:nowrap;">'+x.si.ad+'</span><span class="tek-satir-sigdir" style="white-space:nowrap;font-size:11px;opacity:.85;font-weight:500;">'+ogDetayHak(ogId,x.si.id)+'</span></span>'
+      +'<span style="flex-shrink:0;white-space:nowrap;">'+(d?L3('▶ Çöz','▶ Unfreeze','▶ Разморозить'):L3('🥶 Dondur','🥶 Freeze','🥶 Заморозить'))+'</span></button>';
+  }).join('');
+  openModal('m-dondur-sec');
+  try{odemeSatirSigdir();}catch(e){}
+}
+</script>
+
 <script>
 /* TEST: portal / eğitmen paneli önizleme düğmeleri */
 function testEgOnizle(){
@@ -21092,46 +21132,6 @@ function testPortalOnizle(){try{drawerKapat(true);}catch(e){}demoGiris();}
   }
   window.addEventListener('load',function(){setTimeout(ekle,1000);setTimeout(ekle,3200);});
 })();
-</script>
-
-<div class="overlay" id="m-dondur-sec"><div class="sheet">
-  <div class="sheet-handle"></div>
-  <button class="sheet-close" onclick="closeModal('m-dondur-sec')">✕</button>
-  <div class="sheet-title" id="dondur-sec-baslik" style="padding-bottom:10px;margin-bottom:10px;white-space:nowrap;padding-right:44px;"></div>
-  <div id="dondur-sec-liste" style="display:flex;flex-direction:column;gap:var(--bosluk,4px);padding:0 2px 6px;"></div>
-</div></div>
-<script>
-/* Öğrenci Detayı işlem düğmeleri (20-og-detay-islem-dugmeleri) */
-function ogDetayDurumDegistir(id){toggleOgrenciDurum(id);}
-function ogDetayHak(ogId,siId){
-  var h=hesaplaKayit(ogId,siId);if(!h)return '';
-  var n=(h.hak||0);if(n<=0&&h.borc>0)return L3('Ödeme bekliyor (−'+h.borc+')','Payment due (−'+h.borc+')','Ждёт оплаты (−'+h.borc+')');
-  return L3(n+' ders kaldı',n+' lesson'+(n===1?'':'s')+' left','Осталось занятий: '+n);
-}
-function ogDetayDondurKayit(siId,kayitId){
-  var si=S.siniflar.find(function(x){return x.id===siId;});var k=si&&si.kayitlar.find(function(x){return x.id===kayitId;});if(!k)return;
-  var og=S.ogrenciler.find(function(o){return o.id===k.ogrenciId;});
-  confirm_(k.donduruldu?'Devam Ettir':'Dondur',(og?og.ad+' '+(og.soyad||''):'')+' · '+si.ad+'\n'+ogDetayHak(k.ogrenciId,siId)+'. '+(k.donduruldu?L3('Kayıt yeniden başlatılacak.','The registration will be resumed.','Участие будет возобновлено.'):L3('Kayıt dondurulacak.','The registration will be frozen.','Участие будет заморожено.')),async function(){
-    CUR_SINIF=siId;CUR_KAYIT=kayitId;
-    await toggleDondur();
-    closeModal('m-kayit-islem');
-    try{renderAll();renderOgDetay();}catch(e){}
-  });
-}
-function ogDetayDondur(ogId){
-  var liste=[];S.siniflar.forEach(function(si){if((si.durum||'aktif')==='pasif')return;var k=(si.kayitlar||[]).find(function(x){return x.ogrenciId===ogId;});if(k)liste.push({si:si,k:k});});
-  if(!liste.length)return;
-  if(liste.length===1){ogDetayDondurKayit(liste[0].si.id,liste[0].k.id);return;}
-  document.getElementById('dondur-sec-baslik').textContent=L3('Hangi sınıf?','Which class?','Какая группа?');
-  document.getElementById('dondur-sec-liste').innerHTML=liste.map(function(x){
-    var d=!!x.k.donduruldu;
-    return '<button class="btn '+(d?'btn-green':'btn-cyan')+'" style="width:100%;justify-content:space-between;display:flex;align-items:center;gap:10px;padding:12px 16px;min-height:48px;" onclick="closeModal(\'m-dondur-sec\');ogDetayDondurKayit(\''+x.si.id+'\',\''+x.k.id+'\')">'
-      +'<span style="min-width:0;flex:1;text-align:left;display:flex;flex-direction:column;gap:2px;"><span class="tek-satir-sigdir" style="white-space:nowrap;">'+x.si.ad+'</span><span class="tek-satir-sigdir" style="white-space:nowrap;font-size:11px;opacity:.85;font-weight:500;">'+ogDetayHak(ogId,x.si.id)+'</span></span>'
-      +'<span style="flex-shrink:0;white-space:nowrap;">'+(d?L3('▶ Çöz','▶ Unfreeze','▶ Разморозить'):L3('🥶 Dondur','🥶 Freeze','🥶 Заморозить'))+'</span></button>';
-  }).join('');
-  openModal('m-dondur-sec');
-  try{odemeSatirSigdir();}catch(e){}
-}
 </script>
 </body>
 </html>

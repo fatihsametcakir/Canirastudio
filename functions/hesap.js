@@ -8,7 +8,7 @@ function t(k) { return k; }
 
 function simdikiZaman(){return new Date();}
 
-function zincirDonemBasi(od,zincirBitis,odemeIlkDers,ogId,siId,gecersizFn,dateStrFn){
+function zincirDonemBasi(od,zincirBitis,odemeIlkDers,ogId,siId,gecersizFn,dateStrFn,pasifAr){
   const _si=S.siniflar.find(x=>x.id===siId);
   const sonraki=()=>{let d=sinifSonrakiDers(_si,zincirBitis);while(gecersizFn(dateStrFn(d)))d=sinifSonrakiDers(_si,d);return d;};
   // Normal TEK DERS ödemeleri (hediye olmayanlar) geldikçe ödenir: ödeme gününe sabit kalır, zincire geriye doğru yedirilmez
@@ -19,10 +19,27 @@ function zincirDonemBasi(od,zincirBitis,odemeIlkDers,ogId,siId,gecersizFn,dateSt
   }
   const sn=sonraki();
   if(odemeIlkDers<=sn)return sn;
-  if(Math.round((odemeIlkDers-sn)/86400000)>28)return odemeIlkDers;
+  let _pg=0;if(pasifAr&&pasifAr.length){for(let d=new Date(sn.getFullYear(),sn.getMonth(),sn.getDate());d<odemeIlkDers;d.setDate(d.getDate()+1)){if(tarihDondurulmusMu(pasifAr,dateStrFn(d)))_pg++;}} // pasifken geçen günler boşluğa sayılmaz
+  if(Math.round((odemeIlkDers-sn)/86400000)-_pg>28)return odemeIlkDers;
   const bas=dateStrFn(zincirBitis),son=od.tarih||'';
-  const ara=(S.ogrenciGecmisi||[]).some(e=>e.ogrenciId===ogId&&e.tarih&&e.tarih>bas&&e.tarih<=son&&(e.olay==='pasif'||((e.olay==='cikis'||e.olay==='giris')&&e.sinifId===siId)));
+  const ara=(S.ogrenciGecmisi||[]).some(e=>e.ogrenciId===ogId&&e.tarih&&e.tarih>bas&&e.tarih<=son&&((e.olay==='pasif'&&!(pasifAr&&pasifAr.some(a=>a[0]===e.tarih)))||((e.olay==='cikis'||e.olay==='giris')&&e.sinifId===siId)));
   return ara?odemeIlkDers:sn;
+}
+
+const PASIF_KURAL_TARIHI='2026-12-10';
+
+function ogrenciPasifAraliklari(ogId){
+  const og=(S.ogrenciler||[]).find(x=>x.id===ogId);if(!og)return[];
+  const ds=t=>t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
+  const ev=(S.ogrenciGecmisi||[]).filter(g=>g.ogrenciId===ogId&&(g.olay==='pasif'||g.olay==='aktif')&&g.tarih)
+    .sort((a,b)=>a.tarih.localeCompare(b.tarih)||(a.olusturma||0)-(b.olusturma||0));
+  const ar=[];let acik=null;
+  ev.forEach(g=>{if(g.olay==='pasif'){if(acik==null)acik=g.tarih;}else if(acik!=null){ar.push([acik,g.tarih]);acik=null;}});
+  if((og.durum||'aktif')==='pasif'){
+    if(acik==null&&og.pasifTarih)acik=ds(new Date(og.pasifTarih));
+    if(acik!=null){const y=simdikiZaman();y.setHours(0,0,0,0);y.setDate(y.getDate()+1);ar.push([acik,ds(y)]);}
+  }
+  return ar.filter(a=>a[1]>=PASIF_KURAL_TARIHI);
 }
 
 function ogrenciDonukAraliklariniHesapla(ogId,siId){
@@ -89,12 +106,13 @@ function _hodAsil(ogId,siId,iadeUygula=true){
   const dersGunu=gunNoTespit>=0?gunNoTespit:1;
   const tatilSet=new Set([...(S.tatiller||[]).map(t=>t.tarih),...((si&&si.iptalTarihleri)||[])]);
   const donukAraliklari=ogrenciDonukAraliklariniHesapla(ogId,siId);
+  const pasifAr=ogrenciPasifAraliklari(ogId);
 
   function dateStr(t){
     const y=t.getFullYear(),m=String(t.getMonth()+1).padStart(2,'0'),d=String(t.getDate()).padStart(2,'0');
     return y+'-'+m+'-'+d;
   }
-  function gecersiz(tarihStr){return tatilSet.has(tarihStr)||tarihDondurulmusMu(donukAraliklari,tarihStr);}
+  function gecersiz(tarihStr){return tatilSet.has(tarihStr)||tarihDondurulmusMu(donukAraliklari,tarihStr)||tarihDondurulmusMu(pasifAr,tarihStr);}
   function ilkDersGunu(tarihStr){return sinifIlkDers(si,tarihStr,dersGunu);}
   // nDersSonra ile birebir aynı ilerleme mantığı, ama sadece son tarihi değil
   // yol boyunca geçtiği TÜM geçerli (tatil olmayan VE dondurulmamış) ders
@@ -131,7 +149,7 @@ function _hodAsil(ogId,siId,iadeUygula=true){
     if(!zincirBitis){
       donemBas=ilkDersGunu(od.tarih);
     } else {
-      donemBas=zincirDonemBasi(od,zincirBitis,ilkDersGunu(od.tarih),ogId,siId,gecersiz,dateStr);
+      donemBas=zincirDonemBasi(od,zincirBitis,ilkDersGunu(od.tarih),ogId,siId,gecersiz,dateStr,pasifAr);
     }
     const{liste,sonTarih}=nDersTarihleri(donemBas,dersSayisi);
     sonuc.push({od:(iadeUygula&&od.iade)?{...od,tutar:(od.tutar||0)-(od.iade.tutar||0)}:od,tarihler:liste});
