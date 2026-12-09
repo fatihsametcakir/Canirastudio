@@ -1,5 +1,5 @@
 """YALNIZCA TEST (Fatih onaylayınca index.html'e taşınır, bu dosya silinir): Ana Sayfa "Özel Ders · Eksik Ödemeler" kartı kapatılıp açılabilir.
-Kapalıyken (varsayılan) özet: büyük toplam eksik tutar, öğrenci sayısı, alınan/paket toplamı, tahsilat çubuğu (alınan %), eksiği olan TÜM öğrencilerin adı (öğrenci bazlı toplam, eksiğe göre büyükten küçüğe, her satırda oransal ince çubuk). Açılınca eski kartlar (Ödeme / WhatsApp düğmeleri) aynen. Yalnızca gösterim, hesap değişmedi."""
+Kapalıyken (varsayılan) özet: büyük toplam eksik tutar, öğrenci sayısı, alınan/paket toplamı, tek ince tahsilat çizgisi (alınan %), eksiği olan TÜM öğrencilerin adı ve tutarı sade satırlarda (öğrenci bazlı toplam, büyükten küçüğe). Açılınca eski kartlar (Ödeme / WhatsApp düğmeleri) aynen. Yalnızca gösterim, hesap değişmedi."""
 def uygula(s):
     a = s.index("      html+=`<div class=\"yen-bolum yen-bekleyen\">")
     bm = "      }).join('')+'</div>';\n"
@@ -13,27 +13,19 @@ def uygula(s):
       const _para=v=>Math.round(v).toLocaleString(LC())+' ₺';
       const _ogMap={};ozelEksik.forEach(x=>{const k=x.og.id;if(!_ogMap[k])_ogMap[k]={ad:((x.og.ad||'')+' '+(x.og.soyad||'')).trim(),ek:0};_ogMap[k].ek+=ozelPaketEksikTutar(x.p);});
       const _sirali=Object.values(_ogMap).sort((a,b)=>b.ek-a.ek||a.ad.localeCompare(b.ad,'tr'));
-      const _maks=Math.max(1,..._sirali.map(x=>x.ek));
-      const _tum=_sirali.map(x=>`<div style="padding:5px 0 4px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
-            <span style="font-size:13px;font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${waHtmlEsc(x.ad)}</span>
-            <span style="font-size:13px;font-weight:700;color:var(--accent);white-space:nowrap;flex-shrink:0;">${_para(x.ek)}</span></div>
-          <div style="height:3px;border-radius:2px;margin-top:4px;background:color-mix(in srgb,var(--accent) 14%,transparent);"><div style="height:100%;width:${Math.max(4,Math.round(x.ek/_maks*100))}%;border-radius:2px;background:color-mix(in srgb,var(--accent) 70%,transparent);"></div></div></div>`).join('');
+      const _tum=_sirali.map(x=>`<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:3px 0;">
+          <span style="font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${waHtmlEsc(x.ad)}</span>
+          <span style="font-size:13px;color:var(--text2);white-space:nowrap;flex-shrink:0;">${_para(x.ek)}</span></div>`).join('');
       html+=`<div class="yen-bolum yen-bekleyen" id="ozel-eksik-bolum"><div class="sec-header" style="margin-top:0;cursor:pointer;" onclick="toggleOzelEksik()">
         <span class="sec-title">${L3('Özel Ders · Eksik Ödemeler','Private Lessons · Unpaid','Частные · Долги')} <span style="color:var(--accent);font-family:'Fraunces',serif;">(${ozelEksik.length})</span></span>
         <span style="display:flex;align-items:center;gap:10px;"><span id="ozel-eksik-hdr-top" style="font-size:12px;font-weight:700;color:var(--accent);display:${_acik?'inline':'none'};">${_para(toplamEksik)}</span><span class="odeme-sinif-chevron${_acik?' open':''}" id="ozel-eksik-chev">›</span></span>
       </div>
       <div id="ozel-eksik-ozet" style="display:${_acik?'none':'block'};padding:0 2px 8px;cursor:pointer;" onclick="toggleOzelEksik()">
-        <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:12px;">
-          <div style="min-width:0;flex:1 1 auto;">
-            <div class="tek-satir-sigdir" style="font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);">${L3('Toplam eksik','Total unpaid','Всего долг')}</div>
-            <div class="tek-satir-sigdir" style="font-family:'Fraunces',serif;font-size:28px;font-weight:600;line-height:1.15;color:var(--accent);">${_para(toplamEksik)}</div>
-          </div>
-          <div style="flex:none;text-align:right;"><div style="font-family:'Fraunces',serif;font-size:22px;font-weight:600;line-height:1.1;color:var(--green);">%${_pct}</div><div style="font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--text3);white-space:nowrap;">${L3('tahsilat','collected','получено')}</div></div>
+        <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;">
+          <span class="tek-satir-sigdir" style="font-family:'Fraunces',serif;font-size:26px;font-weight:600;line-height:1.2;color:var(--accent);min-width:0;">${_para(toplamEksik)}</span>
+          <span class="tek-satir-sigdir" style="flex:none;font-size:12px;color:var(--text3);">${L3('%'+_pct+' tahsil edildi','%'+_pct+' collected','получено %'+_pct)}</span>
         </div>
-        <div style="height:8px;border-radius:4px;margin:8px 0 6px;background:color-mix(in srgb,var(--accent) 30%,transparent);overflow:hidden;"><div style="height:100%;width:${_pct}%;border-radius:4px;background:var(--green);"></div></div>
-        <div class="tek-satir-sigdir" style="font-size:12px;color:var(--text3);">${L3('Alınan '+_para(_alinan)+' / '+_para(_paketToplam)+' · '+_ogSay+' öğrenci · '+ozelEksik.length+' paket','Collected '+_para(_alinan)+' / '+_para(_paketToplam)+' · '+_ogSay+(_ogSay===1?' student':' students')+' · '+ozelEksik.length+(ozelEksik.length===1?' package':' packages'),'Получено '+_para(_alinan)+' / '+_para(_paketToplam)+' · '+_ogSay+' '+_ruN(_ogSay,'ученик','ученика','учеников')+' · '+ozelEksik.length+' '+_ruN(ozelEksik.length,'пакет','пакета','пакетов'))}</div>
-        <div style="height:1px;background:color-mix(in srgb,var(--text) 16%,transparent);margin:10px 0 4px;"></div>
+        <div style="height:3px;border-radius:2px;margin:6px 0 10px;background:color-mix(in srgb,var(--accent) 22%,transparent);overflow:hidden;"><div style="height:100%;width:${_pct}%;background:var(--green);"></div></div>
         ${_tum}
       </div>
       <div id="ozel-eksik-liste" style="display:${_acik?'block':'none'};">`+ozelEksik.map(({p,og})=>{
