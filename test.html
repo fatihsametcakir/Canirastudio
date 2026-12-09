@@ -4012,7 +4012,7 @@ try{
   <div class="sheet-handle"></div>
   <div style="font-size:17px;font-weight:600;margin-bottom:8px;" id="confirm-title">Emin misiniz?</div>
   <div style="font-size:14px;color:var(--text2);margin-bottom:20px;white-space:pre-line;" id="confirm-desc"></div>
-  <div id="confirm-tarih-alan" style="display:none;margin:-8px 0 16px;"><label id="confirm-tarih-etiket" style="display:block;font-size:12px;color:var(--text2);margin-bottom:4px;"></label><input id="confirm-tarih" type="date" style="width:100%;"/></div>
+  <div id="confirm-tarih-alan" class="field" style="display:none;margin:-8px 0 16px;text-align:left;"><label id="confirm-tarih-etiket" class="tek-satir-sigdir" style="white-space:nowrap;"></label><input id="confirm-tarih" type="date"/></div>
   <textarea id="confirm-not" rows="2" maxlength="300" placeholder="Açıklama (opsiyonel)" style="display:none;width:100%;margin:-8px 0 16px;padding:10px 12px;border-radius:var(--radius-sm);border:1px solid var(--border2);background:var(--surface2);color:var(--text);font:inherit;font-size:14px;resize:none;box-sizing:border-box;"></textarea>
   <div style="display:flex;gap:10px;">
     <button class="btn btn-ghost" style="flex:1;padding:13px;" onclick="closeModal('m-confirm')" data-i18n="btn_iptal">İptal</button>
@@ -21010,5 +21010,6 @@ function toggleOzelEksik(){
 :root:root:root .gg-card.eg-uyari .eg-uyari-alan .eg-alt{white-space:nowrap;font-size:11px;}
 :root:root:root .gg-card.eg-uyari .eg-uyari-alan:active{background:color-mix(in srgb,var(--accent) 16%,transparent);}
 </style>
+<script>(function(){var c=window.confirm_;if(!c)return;window.confirm_=function(){var r=c.apply(this,arguments);try{setTimeout(function(){if(window.odemeSatirSigdir)odemeSatirSigdir();},30);}catch(e){}return r;};})();</script>
 </body>
 </html>
