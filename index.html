@@ -6062,6 +6062,8 @@ const TX_EKSTRA=[
 [`Öğrenci o sınıftan çıkarılmış ama ödemesi duruyor.`,`The student was removed from that class but the payment remains.`,`Ученик исключён из этой группы, но платёж остался.`],
 [`{} ödeme var, sınıfta kaydı yok`,`{} payments, no enrollment in the class`,`Платежей: {}, записи в группе нет`],
 [`Ödemesi olmayan paket kaydı`,`Package enrollment without a payment`,`Запись с пакетом без оплаты`],
+[`Pasif öğrenci: kalan hak ya da gecikmeli`,`Inactive student: lessons left or overdue`,`Неактивный ученик: остаток занятий или долг`],
+[`Pasife alındığı anda dersi (+) ya da ödemesi gecikmiş (−) olan pasif öğrenciler. Aktife alınınca bu değerden devam eder (bilgi amaçlı).`,`Inactive students who had lessons left (+) or an overdue payment (−) when deactivated. They continue from this value when made active again (for information).`,`Неактивные ученики, у которых при отключении оставались занятия (+) или была просрочена оплата (−). При возврате в активные продолжают с этого значения (для информации).`],
 [`Paketli kayıt var ama hiç ödeme girilmemiş.`,`There is a package enrollment but no payment has been entered.`,`Есть запись с пакетом, но платёж не внесён.`],
 [`ilk ödeme {} · sınıf günü {}`,`first payment {} · class day {}`,`первый платёж {} · день занятий {}`],
 [`ilk ödeme {}`,`first payment {}`,`первый платёж {}`],
@@ -8236,6 +8238,7 @@ function guncelDonemOdemesiBul(ogId,siId){
 // dönem/bitiş tarihi otomatik olarak dondurulan süre kadar ileri kayar.
 // Pasif süresince hak donar (bkz. 17-pasif-hak-devam): öğrenci geçmişindeki pasif→aktif aralıkları. Yalnızca KURAL_TARIHI ve sonrasında kapanan ya da hâlâ açık aralıklar.
 const PASIF_KURAL_TARIHI='2026-12-10';
+function bugunTarihDe(t){return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');}
 function ogrenciPasifAraliklari(ogId){
   const og=(S.ogrenciler||[]).find(x=>x.id===ogId);if(!og)return[];
   const ds=t=>t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
@@ -11338,7 +11341,7 @@ function ogbSigdir(ov){
 // ── VERİ KONTROLÜ: şüpheli/tekrarlı kayıtları listeler (hiçbir şeyi değiştirmez) ──
 function veriKontrolHesapla(){
   const ogAd=id=>{const o=S.ogrenciler.find(x=>x.id===id);return o?((o.ad||'')+' '+(o.soyad||'')).trim():'(silinmiş öğrenci)';};
-  const r={manuelHak:[],ozelDusmeyen:[],ozelDusumEksik:[],tekrarKayit:[],tekrarDonem:[],hakSifir:[],cakisma:[],zincirFark:[],kayitsizOdeme:[],odemesizKayit:[],ilkOdemeGun:[],tasinmisDonuk:[],ayniAd:[],yetim:[],egTutar:[]};
+  const r={manuelHak:[],ozelDusmeyen:[],ozelDusumEksik:[],tekrarKayit:[],tekrarDonem:[],hakSifir:[],cakisma:[],zincirFark:[],kayitsizOdeme:[],odemesizKayit:[],pasifHak:[],ilkOdemeGun:[],tasinmisDonuk:[],ayniAd:[],yetim:[],egTutar:[]};
   const simdiMs=Date.now();
   // Grup dersi manuel (+) haklar: her kayıt için manuel hakkın durumu
   S.siniflar.forEach(si=>{
@@ -11398,6 +11401,29 @@ function veriKontrolHesapla(){
       const o=S.ogrenciler.find(x=>x.id===k.ogrenciId);
       if(!o||(o.durum||'aktif')!=='aktif'||ogAsistanMi(o))return;
       if(k.tip==='paket'&&!S.odemeler.some(x=>x.ogrenciId===k.ogrenciId&&x.sinifId===si.id)&&!_tasinmisMi(k.ogrenciId,si.id))r.odemesizKayit.push({ad:ogAd(k.ogrenciId),sinif:si.ad,not:'paket kaydı var, hiç ödeme yok'});
+    });
+  });
+  // Pasif öğrenciler: pasife alındığı andaki ders hakkı (+) ya da gecikme (−). Aktife alınınca bu değerden devam eder. Yalnızca gösterir.
+  S.siniflar.forEach(si=>{
+    if((si.durum||'aktif')==='pasif')return;
+    (si.kayitlar||[]).filter((k,i,a)=>a.findIndex(x=>x.ogrenciId===k.ogrenciId)===i).forEach(k=>{
+      const o=S.ogrenciler.find(x=>x.id===k.ogrenciId);
+      if(!o||(o.durum||'aktif')!=='pasif'||ogAsistanMi(o)||k.tip!=='paket')return;
+      const ev=[...(S.ogrenciGecmisi||[])].reverse().find(e=>e.ogrenciId===o.id&&e.olay==='pasif'&&e.tarih);
+      const pt=(ev&&ev.tarih)||(o.pasifTarih?bugunTarihDe(new Date(o.pasifTarih)):'');
+      // Geçici: öğrenci "yarın aktife alınmış" gibi hesaplanır (pasif aralığı donar, borç sayılır); hesap bitince geçici olaylar ve durum geri alınır
+      let h=null;const eski=o.durum;const _gec=[];
+      try{
+        const y=simdikiZaman();y.setHours(0,0,0,0);y.setDate(y.getDate()+1);const ys=bugunTarihDe(y);
+        if(!ev&&pt)_gec.push({id:'_gec1',ogrenciId:o.id,olay:'pasif',tarih:pt});
+        _gec.push({id:'_gec2',ogrenciId:o.id,olay:'aktif',tarih:ys,olusturma:Date.now()});
+        S.ogrenciGecmisi=(S.ogrenciGecmisi||[]).concat(_gec);o.durum='aktif';
+        h=hesaplaKayit(k.ogrenciId,si.id);
+      }catch(e){}finally{o.durum=eski;S.ogrenciGecmisi=(S.ogrenciGecmisi||[]).filter(g=>!_gec.includes(g));}
+      if(!h)return;
+      const hak=h.hak||0,borc=h.borc||0;
+      if(!(hak>0)&&!(borc>0))return;
+      r.pasifHak.push({ad:ogAd(k.ogrenciId),sinif:si.ad,not:(hak>0?L3('+'+hak+' ders hakkı var','+'+hak+' lessons left','+'+hak+' занятий осталось'):L3('−'+borc+' (ödeme bekliyordu)','−'+borc+' (payment was due)','−'+borc+' (оплата была просрочена)'))+(pt?' · '+L3('pasife alındı: ','deactivated: ','отключён: ')+String(pt).slice(0,10):'')});
     });
   });
   // Eski kural (3 Aralık 2026 öncesi girilip düzenlenmemiş ödemeler, zincirDevam bayrağı yok) ile geç ödemede paket önceki paketin bitişinden
@@ -11699,7 +11725,8 @@ function veriKontrolAc(){
     ['egTutar','Eğitmen ödemesi: ödendikten sonra tutarı değişen dönem','Tik atıldığı andaki tutar ile şimdiki hesap farklı (iade, geç gelen ödeme, öğrenci taşıması ya da aktif sınıf sayısı değişimi). Fark bir sonraki dönem ödemesinde düşülür ya da eklenir; Gider Raporu\'ndaki dönem satırından "Not edildi" ile kapatılır.','var(--amber)'],
     ['ayniAd','Aynı ad-soyadda birden fazla öğrenci','Aynı kişi iki kez açılmış olabilir.','var(--purple)'],
     ['kayitsizOdeme','Sınıfta kaydı olmayan ödeme','Öğrenci o sınıftan çıkarılmış ama ödemesi duruyor.','var(--cyan)'],
-    ['odemesizKayit','Ödemesi olmayan paket kaydı','Paketli kayıt var ama hiç ödeme girilmemiş.','var(--cyan)']
+    ['odemesizKayit','Ödemesi olmayan paket kaydı','Paketli kayıt var ama hiç ödeme girilmemiş.','var(--cyan)'],
+    ['pasifHak','Pasif öğrenci: kalan hak ya da gecikmeli','Pasife alındığı anda dersi (+) ya da ödemesi gecikmiş (−) olan pasif öğrenciler. Aktife alınınca bu değerden devam eder (bilgi amaçlı).','var(--amber)']
   ];
   const toplam=bolumler.reduce((n,b)=>n+r[b[0]].length,0);
   const html=bolumler.map(b=>{
