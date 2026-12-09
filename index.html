@@ -7727,11 +7727,13 @@ async function saveOgrenci(){
   }
   btn.disabled=false;setSyncing(false);
 }
+// Öğrencinin aktif/pasif durumu değişince açık olan "Kayıt işlemleri" penceresi güncel haliyle (buton dahil) yeniden çizilir
+function kayitIslemAcikysaYenile(){try{const m=document.getElementById('m-kayit-islem');if(m&&m.classList.contains('open')&&CUR_SINIF&&CUR_KAYIT)openKayitIslem(CUR_SINIF,CUR_KAYIT);}catch(e){}}
 async function toggleOgrenciDurum(id){
   const og=S.ogrenciler.find(o=>o.id===id);if(!og)return;
   const y=og.durum==='aktif'?'pasif':'aktif';
   if(y==='pasif'){ogrenciPasifeAlAkis(id);return;}
-  confirm_('Aktife Al','Öğrenci aktif yapılacak.',async()=>{setSyncing(true);await db.collection('ogrenciler').doc(id).update({durum:y});await ogrenciOlayEkle(id,null,null,y);_poll('ogrenciler');setSyncing(false);});
+  confirm_('Aktife Al','Öğrenci aktif yapılacak.',async()=>{setSyncing(true);await db.collection('ogrenciler').doc(id).update({durum:y});await ogrenciOlayEkle(id,null,null,y);_poll('ogrenciler');setSyncing(false);{const o=S.ogrenciler.find(z=>z.id===id);if(o)o.durum=y;}kayitIslemAcikysaYenile();});
 }
 
 // ── SINIF ──────────────────────────────────────────────
@@ -9664,9 +9666,11 @@ async function ogrenciPasifeAlYap(id,plan,ek,aciklama){
     }
     await db.collection('ogrenciler').doc(id).update({durum:'pasif',pasifTarih:Date.now()});
     await ogrenciOlayEkle(id,null,null,'pasif',null,null,aciklama?{...(ek||{}),ozet:'Açıklama: '+aciklama}:ek);
+    {const o=S.ogrenciler.find(z=>z.id===id);if(o)o.durum='pasif';}
     _poll('ogrenciler');
     if(plan)_poll('odemeler');
     renderAll();
+    kayitIslemAcikysaYenile();
     if(plan)showToast('Pasife alındı, iade kaydedildi: '+Math.round(plan.toplam).toLocaleString('tr-TR')+' ₺ ✓','success');
   }catch(e){if(ek){setSyncing(false);throw e;}alert('Hata: '+e.message);}
   setSyncing(false);

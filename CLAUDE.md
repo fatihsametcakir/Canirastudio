@@ -123,6 +123,7 @@ Bu bölüm, Claude sohbeti ile Claude Code arasındaki ortak not defteridir. Bir
 - Test önizleme düğmeleri (`tools/test-yamalari/09-test-onizleme.py`): hamburger menüde "🧪 Öğrenci portalı" / "🧪 Eğitmen paneli"; test'te sunucu olmadığından portal ve eğitmen paneli test verisiyle açılır (eğitmen: ilk aktif eğitmen; Gelir sekmesi boş). Canlıya ASLA alınmaz
 
 ### Canlıya alındı (son)
+- Kayıt işlemleri penceresinde (Dondur / Hak düzeltme / Öğrenciyi Pasife Al-Aktife Al) öğrencinin durumu değişince alttaki buton eski haliyle kalıyordu. Artık Aktife Al ve Pasife Al işlemi bitince açık pencere güncel haliyle yeniden çizilir (`kayitIslemAcikysaYenile`)
 - Paket yenileme artık iki durum (yalnızca gösterim, hesap değişmedi): "N paketi bitti" (kırmızı, ders hakkı ≤0) ve "N son ders kaldı" (sarımsı, ders hakkı =1). Süre bazlı "bu hafta/yaklaşıyor/süresi doldu" ve 2+ dersi kalanlar listeden çıkarıldı. Ana Sayfa (sınıf rozetleri, Süreye Göre grupları, öğrenci kartları), Ana Sayfa Paket Yenileme sayacı ve Ödemeler sınıf başlığı/öğrenci satırı aynı kaynağı kullanır (`getYaklasanlar` hak≤1 filtresi, `yenSay`, `yenHak`). TR/EN/RU: `paket_bitti*`, `son_ders_*`
 - Öğrenci portalında da isim solundaki yuvarlak baş harf rozetleri kaldırıldı (Bilgilerim üst kartı ve demo öğrenci listesi). Yönetici paneli, eğitmen paneli ve öğrenci portalı artık rozetsiz
 - Eğitmen panelinde öğrenci isimlerinin solundaki yuvarlak baş harf rozetleri kaldırıldı (`egAvatar` boş döner; sınıf/öğrenci listeleri ve yoklama satırları). Yönetici paneliyle aynı
