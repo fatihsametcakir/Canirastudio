@@ -120,6 +120,7 @@ Zamanında ödeme, geç ödeme, yanan ders, hediye dönem + 1–3 hediye ders, d
 Bu bölüm, Claude sohbeti ile Claude Code arasındaki ortak not defteridir. Bir iş başlayınca, test aşamasına geçince, canlıya alınınca ya da ertelenince bu bölümü güncelle ve aynı commit'e dahil et. Commit mesajlarını Türkçe ve ne yapıldığını anlatacak şekilde yaz.
 
 ### Test'te, canlıya geçmedi (Fatih'in onayı bekleniyor)
+- Gider Raporu satır aralıkları (`tools/test-yamalari/11-gider-satir-aralik.py`, yalnızca `#pg-gider-rapor`): satır dikey dolgusu 9px → 5px, satır ayırıcı çizgi yazı renginden türetilen (`color-mix(var(--text) 26%)`, koyu/açık temada kendiliğinden uyar) belirgin çizgi, toplam satırı üst çizgisi 1.5px (%42). 390px'te koyu ve açık temada ölçüldü (satır 40px → 36px). Fatih onaylayınca CSS index.html'e taşınır, yama silinir
 - Test önizleme düğmeleri (`tools/test-yamalari/09-test-onizleme.py`): hamburger menüde "🧪 Öğrenci portalı" / "🧪 Eğitmen paneli"; test'te sunucu olmadığından portal ve eğitmen paneli test verisiyle açılır (eğitmen: ilk aktif eğitmen; Gelir sekmesi boş). Canlıya ASLA alınmaz
 
 ### Canlıya alındı (son)
