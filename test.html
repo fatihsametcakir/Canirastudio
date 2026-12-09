@@ -12997,6 +12997,19 @@ function renderOgDetay(){
   const siniflar=S.siniflar.filter(s=>(s.kayitlar||[]).some(k=>k.ogrenciId===og.id));
   const toplamOdeme=S.odemeler.filter(o=>o.ogrenciId===og.id).reduce((s,o)=>s+(o.tutar||0)-((o.iade&&o.iade.tutar)||0),0);
 
+  // Pasife alınma / dondurulma tarihi (öğrenci geçmişinden; pasifte kayıtlı pasifTarih önce gelir)
+  const _tarihUzun=ms=>new Date(ms).toLocaleDateString(LC(),{day:'numeric',month:'long',year:'numeric'});
+  const _satir=(et,ms)=>ms?`<div class="tek-satir-sigdir" style="font-size:12px;color:var(--text3);">${et}: ${_tarihUzun(ms)}</div>`:'';
+  let _durumSatirlari='';
+  if((og.durum||'aktif')==='pasif'){
+    let _pm=og.pasifTarih||0;
+    if(!_pm)(S.ogrenciGecmisi||[]).forEach(e=>{if(e.ogrenciId===og.id&&e.olay==='pasif'){const x=e.olusturma||(e.tarih?new Date(e.tarih+'T00:00:00').getTime():0);if(x>_pm)_pm=x;}});
+    _durumSatirlari+=_satir(L3('Pasife alındı','Made inactive','Переведён в неактивные'),_pm);
+  } else if(ogDonukMu(og)){
+    const _dsi=new Set(S.siniflar.filter(si=>(si.durum||'aktif')!=='pasif'&&(si.kayitlar||[]).some(k=>k.ogrenciId===og.id&&k.donduruldu)).map(si=>si.id));
+    let _dm=0;(S.ogrenciGecmisi||[]).forEach(e=>{if(e.ogrenciId===og.id&&e.olay==='dondur'&&e.tarih&&(!e.sinifId||_dsi.has(e.sinifId))){const x=new Date(e.tarih+'T00:00:00').getTime();if(x>_dm)_dm=x;}});
+    _durumSatirlari+=_satir(L3('Donduruldu','Frozen','Заморожен'),_dm);
+  }
   let html=`
     <div class="og-ust-kart" style="background:var(--surface2);border-radius:var(--radius-sm);padding:12px;margin-bottom:14px;">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
@@ -13004,6 +13017,7 @@ function renderOgDetay(){
           <div style="font-size:15px;font-weight:600;">${og.ad} ${og.soyad||''}</div>
           <div style="font-size:12px;color:var(--text3);">${og.tel||t('telefon_yok')}</div>
           ${og._ct?`<div class="tek-satir-sigdir" style="font-size:12px;color:var(--text3);">${L3('Kayıt tarihi','Registered','Дата регистрации')}: ${new Date(og._ct).toLocaleDateString(LC(),{day:'numeric',month:'long',year:'numeric'})}</div>`:''}
+          ${_durumSatirlari}
         </div>
         <button class="btn btn-ghost btn-sm" style="flex-shrink:0;" onclick="openOgrenciGecmisi('${og.id}')">📜 ${t('gecmis')}</button>
       </div>
