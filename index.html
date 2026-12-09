@@ -6062,6 +6062,8 @@ const TX_EKSTRA=[
 [`Öğrenci o sınıftan çıkarılmış ama ödemesi duruyor.`,`The student was removed from that class but the payment remains.`,`Ученик исключён из этой группы, но платёж остался.`],
 [`{} ödeme var, sınıfta kaydı yok`,`{} payments, no enrollment in the class`,`Платежей: {}, записи в группе нет`],
 [`Ödemesi olmayan paket kaydı`,`Package enrollment without a payment`,`Запись с пакетом без оплаты`],
+[`Pasif öğrenci: artı dersi olan`,`Inactive student: has lessons left (+)`,`Неактивный ученик: есть оплаченные занятия (+)`],
+[`Pasife alındığı anda ödenmiş dersi (+) kalan pasif öğrenciler, tarih sınırı yok. Dersleri pasif süresince donar; aktife alınınca kalan hakla devam eder (bilgi amaçlı).`,`Inactive students who still had paid lessons (+) when deactivated, no date limit. Their lessons stay frozen while inactive and continue when they are made active again (for information).`,`Неактивные ученики, у которых при отключении оставались оплаченные занятия (+), без ограничения по дате. Занятия замораживаются на время неактивности и продолжаются после возвращения (для информации).`],
 [`Pasif öğrenci: kalan hak ya da gecikmeli`,`Inactive student: lessons left or overdue`,`Неактивный ученик: остаток занятий или долг`],
 [`3 aydan fazla süre önce pasife alınmış ve pasife alındığı anda dersi (+) ya da ödemesi gecikmiş (−) olan pasif öğrenciler. Aktife alınınca bu değerden devam eder (bilgi amaçlı).`,`Students deactivated more than 3 months ago who had lessons left (+) or an overdue payment (−) when deactivated. They continue from this value when made active again (for information).`,`Ученики, отключённые более 3 месяцев назад, у которых при отключении оставались занятия (+) или была просрочена оплата (−). При возврате в активные продолжают с этого значения (для информации).`],
 [`Paketli kayıt var ama hiç ödeme girilmemiş.`,`There is a package enrollment but no payment has been entered.`,`Есть запись с пакетом, но платёж не внесён.`],
@@ -11341,7 +11343,7 @@ function ogbSigdir(ov){
 // ── VERİ KONTROLÜ: şüpheli/tekrarlı kayıtları listeler (hiçbir şeyi değiştirmez) ──
 function veriKontrolHesapla(){
   const ogAd=id=>{const o=S.ogrenciler.find(x=>x.id===id);return o?((o.ad||'')+' '+(o.soyad||'')).trim():'(silinmiş öğrenci)';};
-  const r={manuelHak:[],ozelDusmeyen:[],ozelDusumEksik:[],tekrarKayit:[],tekrarDonem:[],hakSifir:[],cakisma:[],zincirFark:[],kayitsizOdeme:[],odemesizKayit:[],pasifHak:[],ilkOdemeGun:[],tasinmisDonuk:[],ayniAd:[],yetim:[],egTutar:[]};
+  const r={manuelHak:[],ozelDusmeyen:[],ozelDusumEksik:[],tekrarKayit:[],tekrarDonem:[],hakSifir:[],cakisma:[],zincirFark:[],kayitsizOdeme:[],odemesizKayit:[],pasifHak:[],pasifArti:[],ilkOdemeGun:[],tasinmisDonuk:[],ayniAd:[],yetim:[],egTutar:[]};
   const simdiMs=Date.now();
   // Grup dersi manuel (+) haklar: her kayıt için manuel hakkın durumu
   S.siniflar.forEach(si=>{
@@ -11423,6 +11425,7 @@ function veriKontrolHesapla(){
       if(!h)return;
       const hak=h.hak||0,borc=h.borc||0;
       if(!(hak>0)&&!(borc>0))return;
+      if(hak>0)r.pasifArti.push({ad:ogAd(k.ogrenciId),sinif:si.ad,not:L3('+'+hak+' ders hakkı var','+'+hak+' lessons left','+'+hak+' занятий осталось')+(pt?' · '+L3('pasife alındı: ','deactivated: ','отключён: ')+String(pt).slice(0,10):'')}); // tarih sınırı yok: pasifken ödenmiş dersi kalan herkes
       // Yalnızca 3 aydan fazla süre önce pasife alınanlar listelenir (pasife alınma tarihi bilinmiyorsa da listelenir)
       if(pt){const _s=simdikiZaman();_s.setHours(0,0,0,0);_s.setMonth(_s.getMonth()-3);if(String(pt).slice(0,10)>=bugunTarihDe(_s))return;}
       r.pasifHak.push({ad:ogAd(k.ogrenciId),sinif:si.ad,not:(hak>0?L3('+'+hak+' ders hakkı var','+'+hak+' lessons left','+'+hak+' занятий осталось'):L3('−'+borc+' (ödeme bekliyordu)','−'+borc+' (payment was due)','−'+borc+' (оплата была просрочена)'))+(pt?' · '+L3('pasife alındı: ','deactivated: ','отключён: ')+String(pt).slice(0,10):'')});
@@ -11728,6 +11731,7 @@ function veriKontrolAc(){
     ['ayniAd','Aynı ad-soyadda birden fazla öğrenci','Aynı kişi iki kez açılmış olabilir.','var(--purple)'],
     ['kayitsizOdeme','Sınıfta kaydı olmayan ödeme','Öğrenci o sınıftan çıkarılmış ama ödemesi duruyor.','var(--cyan)'],
     ['odemesizKayit','Ödemesi olmayan paket kaydı','Paketli kayıt var ama hiç ödeme girilmemiş.','var(--cyan)'],
+    ['pasifArti','Pasif öğrenci: artı dersi olan','Pasife alındığı anda ödenmiş dersi (+) kalan pasif öğrenciler, tarih sınırı yok. Dersleri pasif süresince donar; aktife alınınca kalan hakla devam eder (bilgi amaçlı).','var(--green)'],
     ['pasifHak','Pasif öğrenci: kalan hak ya da gecikmeli','3 aydan fazla süre önce pasife alınmış ve pasife alındığı anda dersi (+) ya da ödemesi gecikmiş (−) olan pasif öğrenciler. Aktife alınınca bu değerden devam eder (bilgi amaçlı).','var(--amber)']
   ];
   const toplam=bolumler.reduce((n,b)=>n+r[b[0]].length,0);
