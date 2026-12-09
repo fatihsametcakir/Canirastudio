@@ -270,8 +270,8 @@ html,body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-seri
 .gc-green{background:linear-gradient(135deg,#34d39928,#34d39908);border:1px solid #34d39930;}
 .gc-pink{background:linear-gradient(135deg,#f472b628,#f472b608);border:1px solid #f472b630;}
 .gc-amber{background:linear-gradient(135deg,#fbbf2428,#fbbf2408);border:1px solid #fbbf2430;}
-.stats-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px;}
-.stat-card{border-radius:var(--radius);padding:14px 16px;transition:transform .2s cubic-bezier(.34,1.56,.64,1),box-shadow .2s;}
+.stats-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:18px;}
+.stat-card{min-width:0;border-radius:var(--radius);padding:14px 16px;transition:transform .2s cubic-bezier(.34,1.56,.64,1),box-shadow .2s;}
 .stat-card:active{transform:scale(.96);}
 .s1{background:linear-gradient(135deg,#ff6b6b22,#ff6b6b08);border:1px solid #ff6b6b35;}
 .s1:active{box-shadow:0 6px 18px -4px #ff6b6b60;}
@@ -20709,6 +20709,30 @@ async function pasifUyariDondur(){
   }catch(e){showToast('İşlem tamamlanamadı: '+e.message,'error');}
   setSyncing(false);
 }
+</script>
+
+<script>
+/* Özet kartı rakamları (Bu Ay Gelir / Net vb.): rakam ve ₺ simgesi her zaman tek satırda kalır; sığmazsa puntosu küçülür */
+(function(){
+  function sig(e){
+    if(!e.offsetParent)return;
+    e.style.whiteSpace='nowrap';
+    if(e.dataset.f0===undefined)e.dataset.f0=e.style.fontSize||'';
+    e.style.fontSize=e.dataset.f0;
+    var f=parseFloat(getComputedStyle(e).fontSize)||24,g=0;
+    var kart=e.parentElement,cs=getComputedStyle(kart);
+    function kul(){return kart.clientWidth-(parseFloat(cs.paddingLeft)||0)-(parseFloat(cs.paddingRight)||0);}
+    function gen(){var r=document.createRange();r.selectNodeContents(e);return r.getBoundingClientRect().width;}
+    while(gen()>kul()+0.5&&f>10&&g++<40){f-=1;e.style.fontSize=f+'px';}
+  }
+  function hepsi(){document.querySelectorAll('.stat-card .stat-val').forEach(sig);}
+  var t=null;
+  document.addEventListener('DOMContentLoaded',function(){
+    new MutationObserver(function(){clearTimeout(t);t=setTimeout(function(){try{hepsi();}catch(e){}},50);}).observe(document.body,{childList:true,subtree:true,characterData:true});
+  });
+  window.addEventListener('resize',function(){try{hepsi();}catch(e){}});
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){try{hepsi();}catch(e){}});
+})();
 </script>
 </body>
 </html>
