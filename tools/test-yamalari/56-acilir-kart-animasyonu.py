@@ -20,6 +20,23 @@ JS = r"""
   },true);
   function norm(h){return h.replace(/(class="[^"]*?)\s*\b(open|acik|aktif)\b/g,'$1').replace(/\s+"/g,'"');}
   function pxd(v){return parseFloat(v)||0;}
+  /* Açılan kartın başlığı ekranın en üstüne (üst çubuğun hemen altına) gelir: sayfa yumuşakça kayar (scroll into view / scroll-to-top-of-card) */
+  var YUK=-1;
+  function baslik(el){
+    for(var p=el.previousElementSibling;p;p=p.previousElementSibling){if(p.getBoundingClientRect().height>8)return p;}
+    return el.parentElement;
+  }
+  function yukari(el){
+    if(YUK===TIK||el.closest('#drawer')||!el.closest('.page'))return;
+    var h=baslik(el);if(!h)return;YUK=TIK;
+    var tb=document.querySelector('.topbar'),off=(tb?tb.getBoundingClientRect().bottom:60)+8;
+    var sc=document.scrollingElement||document.documentElement;
+    var y=sc.scrollTop+h.getBoundingClientRect().top-off;
+    var mx=Math.max(0,Math.max(sc.scrollHeight,pxd(document.body.style.minHeight))-innerHeight);
+    y=Math.max(0,Math.min(y,mx));
+    if(Math.abs(y-sc.scrollTop)<4)return;
+    try{window.scrollTo({top:y,behavior:'smooth'});}catch(e){window.scrollTo(0,y);}
+  }
   function ac(el){
     if(!el||el.__acAnim||!el.isConnected)return;
     if(el.matches&&el.matches(CHEV))return;
@@ -33,6 +50,7 @@ JS = r"""
     var sc=document.scrollingElement||document.documentElement,sh=sc.scrollHeight;
     var bm=document.body.style.minHeight;document.body.style.minHeight=sh+'px';ACN++;
     var kf0={height:'0px',paddingTop:'0px',paddingBottom:'0px',opacity:0},kf1={height:hedef+'px',paddingTop:pt+'px',paddingBottom:pb+'px',opacity:1};
+    yukari(el);
     var a=el.animate([kf0,kf1],{duration:SURE,easing:'cubic-bezier(.22,.8,.2,1)'});
     var bitti=function(){el.style.overflow=eski;el.__acAnim=false;if(--ACN<=0){ACN=0;document.body.style.minHeight=bm;}};
     a.onfinish=bitti;a.oncancel=bitti;
