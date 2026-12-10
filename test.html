@@ -12343,7 +12343,7 @@ function renderOgrenciler(){
     }
     return `<div class="student-item${p?' pasif':''}${renk?' og-satir':''}"${renk?` style="--sr:${renk};"`:''}>
       <div class="student-info" onclick="openOgDetay('${og.id}')">
-        <div class="student-name">${og.ad} ${og.soyad||''}${pasifBadge}${notIcon}</div>${snSpan}
+        <div class="student-name"><span class="og-hap og-hap-${og.cinsiyet==='e'?'e':og.cinsiyet==='k'?'k':'yok'}">${og.ad} ${og.soyad||''}</span>${pasifBadge}${notIcon}</div>${snSpan}
       </div>
       <div class="student-actions">
         <button class="btn btn-ghost btn-sm" style="padding:4px 8px;font-size:15px;line-height:1;font-weight:700;" title="${t('btn_detay')}" aria-label="${t('btn_detay')}" onclick="openOgDetay('${og.id}')">⋯</button>
@@ -12610,7 +12610,7 @@ function renderSinifDetay(siId){
     const dokum=(!donduruldu&&!hicOdemeYok)?manuelHakDokum(h):'';
     return `<div class="cs-item" onclick="openKayitIslem('${si.id}','${k.id}')" style="cursor:pointer;${donduruldu?'opacity:.65;':''}">
       <div style="flex:1;min-width:0;">
-        <div style="font-size:13px;font-weight:500;">${donduruldu?'🥶 ':''}${og.ad} ${og.soyad||''}</div>
+        <div style="font-size:13px;font-weight:500;">${donduruldu?'🥶 ':''}<span class="og-hap og-hap-${og.cinsiyet==='e'?'e':og.cinsiyet==='k'?'k':'yok'}">${og.ad} ${og.soyad||''}</span></div>
         <div class="tek-satir-sigdir" style="font-size:11px;color:var(--text3);">${donduruldu?t('donduruldu')+' · '+hakGoster(h,gh)+' '+t('ders_kaldi'):k.tip==='paket'?t('paket'):t('tek')}${donduruldu?'':' · '+(hicOdemeYok?t('henuz_odeme_yok'):k.tip==='paket'?bitisCumle(gb):formatDate(gb))}</div>
         ${dokum?'<div style="font-size:10.5px;color:var(--text2);margin-top:1px;">'+dokum+'</div>':''}
       </div>
@@ -21370,6 +21370,15 @@ function testPortalOnizle(){try{drawerKapat(true);}catch(e){}demoGiris();}
 :root:root:root:root .gg-card.eg-uyari .eg-uyari-alan .eg-rozet{min-width:18px!important;height:18px!important;line-height:18px!important;font-size:11px!important;border-radius:9px!important;}
 :root:root:root:root .gg-card.eg-uyari .eg-uyari-alan .eg-metin{line-height:1.2!important;}
 :root:root:root:root .gg-card.eg-uyari .eg-uyari-alan .eg-gecikme{margin-top:0!important;}
+</style>
+
+<style id="test-cinsiyet-hap">
+.og-hap{--hc:var(--text3);display:inline-block;max-width:100%;box-sizing:border-box;padding:0 10px;border-radius:99px;line-height:1.15;vertical-align:middle;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text);}
+.og-hap-e,.og-hap-k{border:1px solid color-mix(in srgb,var(--hc) 50%,transparent);background:color-mix(in srgb,var(--hc) 14%,transparent);}
+:root:root .og-hap-e{--hc:#60a5fa;}
+:root:root .og-hap-k{--hc:#f472b6;}
+:root:root[data-acik="1"] .og-hap-e{--hc:#2563eb;}
+:root:root[data-acik="1"] .og-hap-k{--hc:#e11d74;}
 </style>
 </body>
 </html>
