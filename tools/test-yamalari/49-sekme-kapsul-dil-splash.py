@@ -190,7 +190,7 @@ setTimeout(function(){
   try{var DPR=window.devicePixelRatio||1,fx=Math.round(q.left*DPR)/DPR-q.left,fy=Math.round(q.top*DPR)/DPR-q.top;
     mk.style.translate='calc(-1.9% + '+fx.toFixed(3)+'px) '+fy.toFixed(3)+'px';q=mk.getBoundingClientRect();}catch(e){}
   var r={left:q.left,top:q.top,width:q.width,height:q.height};
-  var m=mk.outerHTML.replace(/ width="[^"]*" height="[^"]*"/,'').replace(/^<svg/,'<svg xmlns="http://www.w3.org/2000/svg" width="'+Math.round(r.width*2)+'" height="'+Math.round(r.height*2)+'"');
+  var m=mk.outerHTML.replace(/^(<svg[^>]*?) style="[^"]*"/,'$1').replace(/ width="[^"]*" height="[^"]*"/,'').replace(/^<svg/,'<svg xmlns="http://www.w3.org/2000/svg" width="'+Math.round(r.width*2)+'" height="'+Math.round(r.height*2)+'"');
   var im=new Image();
   im.onload=function(){
     var W=Math.round(r.width*2),H=Math.round(r.height*2),c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d');x.drawImage(im,0,0,W,H);
@@ -208,7 +208,9 @@ setTimeout(function(){
       /* gerçek logonun o anki yeri (yazı tipi/yerleşim sonradan oturup logoyu kaydırabilir): noktalar HER KARE onu izler */
       var gq=mk.getBoundingClientRect(),op=cv.offsetParent||sp,gs=op.getBoundingClientRect(),sc=(op.offsetWidth>0&&gs.width>0)?gs.width/op.offsetWidth:1;
       /* tuvali logonun AYNI konum kutusuna (offsetParent) göre yerleştir; yakınlaştırma/ölçek farkı varsa böl: telefonda kayma olmasın */
-      cv.style.left=((gq.left-gs.left)/sc-(op.clientLeft||0)-pad)+'px';cv.style.top=((gq.top-gs.top)/sc-(op.clientTop||0)-pad)+'px';
+      var zs=gq.width>10?gq.width/r.width:1; /* logonun o anki boyu ilk ölçüden farklıysa (üst öğe ölçekleniyorsa) noktalar da aynı oranda ölçeklenir */
+      cv.style.width=((r.width+pad*2)*zs/sc)+'px';cv.style.height=((r.height+pad*2)*zs/sc)+'px';
+      cv.style.left=((gq.left-gs.left)/sc-(op.clientLeft||0)-pad*zs/sc)+'px';cv.style.top=((gq.top-gs.top)/sc-(op.clientTop||0)-pad*zs/sc)+'px';
       if(t>=1100&&!mk.classList.contains('sp-net'))mk.classList.add('sp-net'); /* gerçek vektör logo AYNI yerde yumuşakça belirir (noktalar aynı anda söner: çiftlenme/zıplama yok) */
       var son=t<1100?1:Math.max(0,1-(t-1100)/110);
       pts.forEach(function(p){
