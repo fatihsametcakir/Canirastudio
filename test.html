@@ -22387,7 +22387,11 @@ setTimeout(function(){
   /* logonun kendi giriş animasyonu (döne döne yaklaşma) sürerken son yerleşim: animasyon anlık sona sarılıp ölçülür, aynı anda geri alınır (ekrana çizilmez) */
   var sr=sp.getBoundingClientRect(),an=(mk.getAnimations&&mk.getAnimations()[0])||null,q;
   if(an){var ct=an.currentTime;try{an.currentTime=an.effect.getComputedTiming().endTime;q=mk.getBoundingClientRect();}finally{an.currentTime=ct;}}else q=mk.getBoundingClientRect();
-  if(!(q.width>10))return;var r={left:q.left,top:q.top,width:q.width,height:q.height};
+  if(!(q.width>10))return;
+  /* gerçek logoyu tam cihaz pikseline oturt (kesirli konum: katman kalkınca/inince 'bir tık kayma' yapıyordu); noktalar aynı konumu izler */
+  try{var DPR=window.devicePixelRatio||1,fx=Math.round(q.left*DPR)/DPR-q.left,fy=Math.round(q.top*DPR)/DPR-q.top;
+    mk.style.translate='calc(-1.9% + '+fx.toFixed(3)+'px) '+fy.toFixed(3)+'px';q=mk.getBoundingClientRect();}catch(e){}
+  var r={left:q.left,top:q.top,width:q.width,height:q.height};
   var m=mk.outerHTML.replace(/ width="[^"]*" height="[^"]*"/,'').replace(/^<svg/,'<svg xmlns="http://www.w3.org/2000/svg" width="'+Math.round(r.width*2)+'" height="'+Math.round(r.height*2)+'"');
   var im=new Image();
   im.onload=function(){
