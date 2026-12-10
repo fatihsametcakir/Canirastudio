@@ -22540,9 +22540,11 @@ function testAsOnizle(){try{drawerKapat(true);}catch(e){}AS_TOKEN='test';AS_ILK=
 .page.active.gec-ileri,.page.active.gec-geri{animation:none!important}
 .page.active.gec-ileri :is(.sinif-karti,.odeme-sinif-grup,.gg-card,.ozel-og-kart,.stat-card,.pay-alert),.page.active.gec-geri :is(.sinif-karti,.odeme-sinif-grup,.gg-card,.ozel-og-kart,.stat-card,.pay-alert){animation:none!important}
 html.sg-ilk .page.active>*{opacity:0!important}
+@keyframes sgSil{from{clip-path:inset(0 0 100% 0);opacity:.35;}to{clip-path:inset(0 0 0 0);opacity:1;}}
 @keyframes sgGir{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:none;}}
 /* özgüllük yüksek tutulur: eski '.page.active.gec-ileri :is(.sinif-karti,.odeme-sinif-grup,…){animation:none!important}' kuralı kartlarda animasyonu 800 ms boyunca eziyor, gec-ileri kalkınca animasyon BAŞTAN başlıyordu ('önce geliyor sonra tekrar geliyor') */
 .page.active .sg-gir.sg-gir.sg-gir.sg-gir{animation:sgGir .46s cubic-bezier(.22,1,.36,1) both!important;animation-delay:var(--sgd,0ms)!important}
+.page.active .ot-grid.sg-gir.sg-gir.sg-gir.sg-gir{animation:sgSil .52s cubic-bezier(.25,.1,.35,1) both!important;animation-delay:var(--sgd,0ms)!important}
 @media(prefers-reduced-motion:reduce){.page.active .sg-gir.sg-gir.sg-gir.sg-gir{animation:none!important}}
 </style>
 
@@ -22577,6 +22579,10 @@ html.sg-ilk .page.active>*{opacity:0!important}
         out.push(c);
         [].slice.call(c.children).filter(gorunur).forEach(function(g){out.push(g);});
         continue;
+      }
+      if(c.id==='ot-legend'){out.push(c);continue;} /* özel ders gösterge satırı tek blok */
+      if(c.classList&&c.classList.contains('yatay-kaydirma-alani')&&c.querySelector('.ot-grid')){ /* özel ders takvimi: yukarıdan aşağıya açılır */
+        out.push(c.querySelector('.ot-grid'));continue;
       }
       if(c.classList&&c.classList.contains('gg-grid')){ /* Raporlar menü kartları: ızgaradaki kartlar tek tek */
         [].slice.call(c.children).filter(gorunur).forEach(function(g){out.push(g);});
