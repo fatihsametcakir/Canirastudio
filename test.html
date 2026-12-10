@@ -2811,7 +2811,7 @@ html.tsw-gecis *:not(.tsw):not(.tsw *),html.tsw-gecis *:not(.tsw):not(.tsw *)::b
 </style>
 <style id="splash-nokta-css">
 /* Açılış logosu: dönme/çizim yerine yalnızca noktalar toplanır (logo yokluktan gelir); sonunda net vektör logo belirir */
-#splash .sp-mark{animation:none!important;opacity:0;transform:none!important;transition:opacity .11s linear}
+#splash .sp-mark{animation:none!important;opacity:0;transform:none!important;transition:opacity .12s linear}
 #splash .sp-mark.sp-net{opacity:1}
 #splash .sp-mark path,#splash .sp-mark line{animation:none!important;stroke-dasharray:none!important;stroke-dashoffset:0!important}
 #splash .sp-mark .d5{animation:none!important;opacity:1!important;transform:none!important}
@@ -22403,7 +22403,7 @@ setTimeout(function(){
     cv.className='sp-nokta';cv.width=Math.round((r.width+pad*2)*DP);cv.height=Math.round((r.height+pad*2)*DP);
     cv.style.left=(r.left-sr.left-pad)+'px';cv.style.top=(r.top-sr.top-pad)+'px';cv.style.width=(r.width+pad*2)+'px';cv.style.height=(r.height+pad*2)+'px';
     cv.style.filter=getComputedStyle(mk).filter; /* gerçek logonun gölge/ışık kenarları noktalarda da olsun: birleşince kenar kayması/kalınlaşma olmaz */
-    sp.appendChild(cv);var ctx=cv.getContext('2d'),t0=performance.now(),TOP=1100,SON=1300;
+    sp.appendChild(cv);var ctx=cv.getContext('2d'),t0=performance.now(),TOP=1100,SON=1260;
     (function kare(now){
       var t=now-t0;if(!cv.isConnected||t>SON){if(cv.parentNode)cv.parentNode.removeChild(cv);return;}
       ctx.clearRect(0,0,cv.width,cv.height);
@@ -22414,7 +22414,7 @@ setTimeout(function(){
       cv.style.width=((r.width+pad*2)*zs/sc)+'px';cv.style.height=((r.height+pad*2)*zs/sc)+'px';
       cv.style.left=((gq.left-gs.left)/sc-(op.clientLeft||0)-pad*zs/sc)+'px';cv.style.top=((gq.top-gs.top)/sc-(op.clientTop||0)-pad*zs/sc)+'px';
       if(t>=1100&&!mk.classList.contains('sp-net'))mk.classList.add('sp-net'); /* gerçek vektör logo AYNI yerde yumuşakça belirir (noktalar aynı anda söner: çiftlenme/zıplama yok) */
-      var son=t<1100?1:Math.max(0,1-(t-1100)/110);
+      var son=t<1230?1:0; /* noktalar vektör tam görününceye kadar tam kalır, sonra bir anda kalkar (çaprazlamada parlaklık düşüp 'gidip gelme' yapmasın) */
       pts.forEach(function(p){
         var q=Math.max(0,Math.min(1,(t/1100-p.dl)/(1-p.dl)));q=1-Math.pow(1-q,3);
         ctx.globalAlpha=Math.min(1,(.2+q)*son)*p.a;if(son<=0)return;ctx.fillStyle=p.c;
