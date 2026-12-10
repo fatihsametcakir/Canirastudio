@@ -18294,6 +18294,7 @@ function egTab(k){
   const altYazi=t({ogrenciler:'eg_ogrencilerim',siniflar:'eg_siniflarim',ozel:'eg_ozel_plan',gelir:'eg_gelirim'}[k]);
   const pay=egBuDonemPay();
   document.getElementById('eg-alt').innerHTML=egEsc(altYazi)+(pay!==null&&k!=='gelir'?` · <a href="#" onclick="egTab('gelir');return false;" style="color:var(--green);text-decoration:none;font-weight:600;">💰 ${t('eg_bu_donem_pay')}: ${pay.toLocaleString(LC())} ₺</a>`:'');
+  try{var _en=document.querySelector('#egitmen-screen .bottom-nav');if(_en&&_en.__nvWarm)_en.__nvWarm();}catch(e){}
   egRender();
 }
 function egRender(){
@@ -18720,6 +18721,7 @@ function portalTab(t){
   ['bilgiler','takvim','odemeler','yoklama','not'].forEach(tab=>{
     document.getElementById('ptab-'+tab).classList.toggle('active',tab===t);
   });
+  try{var _pn=document.getElementById('portal-nav');if(_pn&&_pn.__nvWarm)_pn.__nvWarm();}catch(e){}
   renderPortalIcerik();
 }
 
@@ -22032,6 +22034,15 @@ new MutationObserver(function(){
 if(window.ResizeObserver)new ResizeObserver(function(){
   if(S.drag&&S.drag.moved)return;olc();var a=aktifIdx();if(a>=0&&!S.anim)setX(a);
 }).observe(nav);
+// Menü ilk kez görünür olunca (portal/eğitmen panelleri açılışta gizli) kapsül aktif sekmeye yerleşsin;
+// böylece ilk sekme dokunuşu animasyonsuz zıplamaz, sonraki geçişler akıcı animasyonla olur.
+if(window.IntersectionObserver)new IntersectionObserver(function(es){
+  if(S.drag&&S.drag.moved)return;
+  for(var i=0;i<es.length;i++){if(es[i].isIntersecting){olc();var a=aktifIdx();if(a>=0&&!S.anim&&kp.style.opacity!=='1')setX(a);break;}}
+}).observe(nav);
+// Panel açıldığında (portal/eğitmen) dışarıdan çağrılır: kapsülü aktif sekmeye yerleştirir (yalnız ilk kez),
+// böylece panel açılışından sonraki ilk sekme dokunuşu da akıcı animasyonla olur.
+nav.__nvWarm=function(){if(S.drag&&S.drag.moved||kp.style.opacity==='1')return;var tr=0;(function go(){if(S.drag&&S.drag.moved||kp.style.opacity==='1')return;olc();var a=aktifIdx();if(a>=0&&!S.anim&&S.w>0&&S.cen.length){setX(a);}else if(tr++<12){requestAnimationFrame(go);}})();};
 }
 var yn=document.querySelector('.bottom-nav .c-home');navKur(yn&&yn.closest('nav'));
 navKur(document.getElementById('portal-nav'));
