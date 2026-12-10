@@ -21959,12 +21959,12 @@ function setX(x){
   var yak=Math.max(0,Math.min(n-1,Math.round(x)));
   if(yak!==S.on){S.on=yak;S.items.forEach(function(it,k){it.classList.toggle('nv-on',k===yak);});if(S.drag&&S.drag.moved){try{navigator.vibrate&&navigator.vibrate(8);}catch(e){}}}
 }
-function ease(q){var c1=1.1,c3=c1+1;return 1+c3*Math.pow(q-1,3)+c1*Math.pow(q-1,2);}
+function ease(q){return .5-.5*Math.cos(Math.PI*q);}
 function animateTo(t,dur,bitti){
   var from=S.x,id=++S.id;S.tgt=t;S.rng={lo:Math.min(from,t),hi:Math.max(from,t)};
   var rm=false;try{rm=matchMedia('(prefers-reduced-motion:reduce)').matches;}catch(e){}
   if(rm||from===t){S.anim=false;setX(t);if(bitti)bitti();return;}
-  S.anim=true;var t0=performance.now(),D=dur||(240+Math.min(3,Math.abs(t-from))*90);
+  S.anim=true;var t0=performance.now(),D=dur||(340+Math.min(3,Math.abs(t-from))*300);
   (function kare(now){
     if(id!==S.id)return;var q=Math.min(1,(now-t0)/D);setX(from+(t-from)*ease(q));
     if(q<1)requestAnimationFrame(kare);else{S.anim=false;setX(t);if(bitti)bitti();}
@@ -22004,7 +22004,7 @@ new MutationObserver(function(){
   olc();if(a<0)return;
   if(S.anim&&S.tgt===a)return;
   if(S.x===0&&kp.style.opacity!=='1'){setX(a);return;}
-  animateTo(a,320);
+  animateTo(a);
 }).observe(nav,{attributes:true,attributeFilter:['class'],subtree:true});
 if(window.ResizeObserver)new ResizeObserver(function(){
   if(S.drag&&S.drag.moved)return;olc();var a=aktifIdx();if(a>=0&&!S.anim)setX(a);
