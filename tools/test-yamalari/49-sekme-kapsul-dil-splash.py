@@ -197,13 +197,13 @@ setTimeout(function(){
     var d=x.getImageData(0,0,W,H).data,pts=[],R=rnd(23),st=2,pad=Math.round(r.width*.6);
     for(var y=0;y<H;y+=st)for(var xx=0;xx<W;xx+=st){var o=(y*W+xx)*4;if(d[o+3]>90){
       var an=R()*6.2832,rad=.5+R()*1.1;pts.push({x:xx/2,y:y/2,sx:Math.cos(an)*rad*pad*.8,sy:Math.sin(an)*rad*pad*.8-pad*.15,dl:R()*.3,rr:1+R()*.5,c:'rgb('+d[o]+','+d[o+1]+','+d[o+2]+')',a:d[o+3]/255});}}
-    var DP=Math.min(3,window.devicePixelRatio||1),cv=document.createElement('canvas');
+    var DP=Math.min(2,window.devicePixelRatio||1),cv=document.createElement('canvas');
     cv.className='sp-nokta';cv.width=Math.round((r.width+pad*2)*DP);cv.height=Math.round((r.height+pad*2)*DP);
     cv.style.left=(r.left-sr.left-pad)+'px';cv.style.top=(r.top-sr.top-pad)+'px';cv.style.width=(r.width+pad*2)+'px';cv.style.height=(r.height+pad*2)+'px';
     cv.style.filter=getComputedStyle(mk).filter; /* gerçek logonun gölge/ışık kenarları noktalarda da olsun: birleşince kenar kayması/kalınlaşma olmaz */
     sp.appendChild(cv);var ctx=cv.getContext('2d'),t0=performance.now(),TOP=1100,SON=1260;
     (function kare(now){
-      var t=now-t0;if(!cv.isConnected||t>SON){if(cv.parentNode)cv.parentNode.removeChild(cv);return;}
+      var t=now-t0;if(!cv.isConnected||t>SON){if(cv.parentNode)cv.parentNode.removeChild(cv);cv.width=cv.height=0;return;} /* belleği hemen bırak: 3B taçların WebGL'i aynı anda başlıyor */
       ctx.clearRect(0,0,cv.width,cv.height);
       /* gerçek logonun o anki yeri (yazı tipi/yerleşim sonradan oturup logoyu kaydırabilir): noktalar HER KARE onu izler */
       var gq=mk.getBoundingClientRect(),op=cv.offsetParent||sp,gs=op.getBoundingClientRect(),sc=(op.offsetWidth>0&&gs.width>0)?gs.width/op.offsetWidth:1;
