@@ -7341,6 +7341,7 @@ function goTo(p,btn){
   const ayniSayfa=(p===PAGE);
   _SAYFA_DRAWER=false;
   PREV_PAGE=PAGE;PAGE=p;showPage(p);
+  if(!ayniSayfa){try{window.scrollTo({top:0,left:0,behavior:'instant'});}catch(e){window.scrollTo(0,0);}} /* her sekme en üstten açılır */
   if(!ayniSayfa){const pg=document.getElementById('pg-'+p);if(pg){pg.classList.remove('gec-ileri','gec-geri','gec-bitti');void pg.offsetWidth;pg.classList.add(yon);clearTimeout(pg._gecT);pg._gecT=setTimeout(()=>{pg.classList.remove('gec-ileri','gec-geri');pg.classList.add('gec-bitti');},800);if(pg._gecObs)pg._gecObs.disconnect();const _t0=Date.now();const _ob=new MutationObserver(()=>{if(Date.now()-_t0>250){pg.classList.remove('gec-ileri','gec-geri');pg.classList.add('gec-bitti');_ob.disconnect();}});_ob.observe(pg,{childList:true,subtree:true});pg._gecObs=_ob;setTimeout(()=>_ob.disconnect(),1200);}} // animasyon bitince sınıf kalkar: veri yenilenince kartlar yeniden belirip kaybolmasın
   document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('active'));
   if(btn){btn.classList.add('active');if(!ayniSayfa){btn.classList.remove('nav-pop');void btn.offsetWidth;btn.classList.add('nav-pop');}}
