@@ -1,6 +1,6 @@
 """TEST (Fatih onaylayınca canlıya; yalnızca görünüm, veri/hesap değişmez): Kaydet düğmesinden çıkan kutlama animasyonu.
 - Yeni öğrenci kaydedilince: 🥳 (ve birkaç 🎉) düğmeden saçılır.
-- Yeni ödeme (grup dersi ya da özel ders) kaydedilince: 🪙/💵 düğmeden saçılır (hediye/0 ₺ ve düzenleme/onaya giden işlemlerde yok).
+- Yeni ödeme (grup dersi ya da özel ders) kaydedilince: 💵/💰/💸 düğmeden saçılır (hediye/0 ₺ ve düzenleme/onaya giden işlemlerde yok).
 Hafif: tek canvas, ≈16 parçacık, emojiler bir kez küçük resme çizilir, ≈1,3 sn sonra canvas kalkar; hareket azaltma açıkken çalışmaz.
 Başarı, işlem sonunda pencerenin kapanmasından (özel ders ödemesinde kayıt sayısının artmasından) anlaşılır; hatalı/eksik kayıtta çıkmaz."""
 
@@ -69,14 +69,14 @@ sar('saveOdeme',function(){
   if(EDIT_ODEME||!modalAcik('m-odeme'))return null;
   var tu=parseFloat((document.getElementById('od-tutar')||{}).value),hd=(document.getElementById('od-hediye')||{}).checked;
   if(!(tu>0)||hd)return null;var r=rectDe('btn-save-od');
-  return function(){bekle(function(){return !modalAcik('m-odeme');},function(){patlat(r,['🪙','🪙','💵','🪙']);});};
+  return function(){bekle(function(){return !modalAcik('m-odeme');},function(){patlat(r,['💵','💰','💸','💵']);});};
 });
 sar('ooKaydet',function(){
   if(typeof OO_EDIT!=='undefined'&&OO_EDIT)return null;
   var p=S.ozelPaketler.find(function(x){return x.id===OO_PAKET;});if(!p)return null;
   var tu=parseFloat((document.getElementById('oo-tutar')||{}).value);if(!(tu>0))return null;
   var once=ozelPaketOdemeleri(p).length,r=rectDe('oo-kaydet'),pid=p.id;
-  return function(){bekle(function(){var q=S.ozelPaketler.find(function(x){return x.id===pid;});return q&&ozelPaketOdemeleri(q).length>once;},function(){patlat(r,['🪙','🪙','💵','🪙']);});};
+  return function(){bekle(function(){var q=S.ozelPaketler.find(function(x){return x.id===pid;});return q&&ozelPaketOdemeleri(q).length>once;},function(){patlat(r,['💵','💰','💸','💵']);});};
 });
 })();
 </script>

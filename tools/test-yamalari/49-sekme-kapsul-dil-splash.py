@@ -19,6 +19,7 @@ BLOK = r"""
 :root:root:root:root .lg-morph{color:transparent!important;-webkit-text-fill-color:transparent!important}
 .lg-cv{position:fixed;pointer-events:none;z-index:2147483000}
 .sp-nokta{position:absolute;pointer-events:none;z-index:2}
+
 </style>
 <script id="sekme-kapsul-js">
 (function(){
@@ -36,7 +37,7 @@ function yap(c,nb){
   g.style.transform='translateX('+nb.offsetLeft+'px)';
   c.insertBefore(g,c.firstChild);return g;
 }
-function kos(c,g,nb,from,fw){
+function kos(c,g,nb,from,fw,cb){
   var to=nb.offsetLeft,tw=nb.offsetWidth,D=460,id=0,st={x:from,w:fw},el=0,son=0;
   nb.classList.add('sg-bekle');
   st.iptal=function(){id=-1;if(g.parentNode)g.parentNode.removeChild(g);nb.classList.remove('sg-bekle');if(c.__sgd===st)c.__sgd=null;};
@@ -48,7 +49,7 @@ function kos(c,g,nb,from,fw){
     var q=Math.min(1,el/D),e=ease(q);
     st.x=from+(to-from)*e;st.w=fw+(tw-fw)*e;
     g.style.width=st.w+'px';g.style.transform='translateX('+st.x+'px)';
-    if(q<1)requestAnimationFrame(kare);else st.iptal();
+    if(q<1)requestAnimationFrame(kare);else{st.iptal();if(cb)cb();}
   })(performance.now());
 }
 function git(c,ob,nb){
@@ -90,6 +91,23 @@ function surukle(c){
   }
   c.addEventListener('pointerup',bit);c.addEventListener('pointercancel',bit);
   c.addEventListener('click',function(e){if(c.__sgj&&performance.now()-c.__sgj<400){e.stopPropagation();e.preventDefault();}},true);
+  /* Dokunma: önce kapsül hedef sekmeye KAYAR, sayfa/liste değişimi kayma bitince yapılır (ağır çizim animasyonu yutmasın) */
+  c.addEventListener('click',function(e){
+    if(!e.isTrusted||c.__sgr)return;
+    var bt=e.target.closest?e.target.closest('button'):null;
+    if(!bt||bt.parentNode!==c||bt.classList.contains('active')||bt.classList.contains('act')||bt.disabled)return;
+    var ab=aktifD(c);if(!ab||!c.offsetParent)return;
+    if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    e.stopPropagation();e.preventDefault();
+    var from=ab.offsetLeft,fw=ab.offsetWidth;
+    if(c.__sgd){var s0=c.__sgd;from=s0.x;fw=s0.w;s0.iptal();}
+    var g=yap(c,ab);
+    kos(c,g,bt,from,fw,function(){
+      var bts=dugmeler(c),ix=bts.indexOf(bt);
+      if(ix>=0){c.__sgi=ix;MEM[c.id||('p:'+(c.closest('[id]')?c.closest('[id]').id:'')+':'+c.className)]=ix;}
+      c.__sgr=1;try{bt.click();}finally{c.__sgr=0;}
+    });
+  },true);
   ['touchstart','touchend','touchmove'].forEach(function(o){c.addEventListener(o,function(e){e.stopPropagation();},{passive:true});});
 }
 function tara(){
@@ -193,14 +211,12 @@ setTimeout(function(){
     var DP=Math.min(3,window.devicePixelRatio||1),cv=document.createElement('canvas');
     cv.className='sp-nokta';cv.width=Math.round((r.width+pad*2)*DP);cv.height=Math.round((r.height+pad*2)*DP);
     cv.style.left=(r.left-sr.left-pad)+'px';cv.style.top=(r.top-sr.top-pad)+'px';cv.style.width=(r.width+pad*2)+'px';cv.style.height=(r.height+pad*2)+'px';
-    cv.style.transformOrigin=(pad+r.width/2)+'px '+(pad+r.height/2)+'px';
-    sp.appendChild(cv);var ctx=cv.getContext('2d'),t0=performance.now(),TOP=1750,SON=2150;
+    sp.appendChild(cv);var ctx=cv.getContext('2d'),t0=performance.now(),TOP=1150,SON=1650;
     (function kare(now){
       var t=now-t0;if(!cv.isConnected||t>SON){if(cv.parentNode)cv.parentNode.removeChild(cv);return;}
       ctx.clearRect(0,0,cv.width,cv.height);
-      /* gerçek logo dönüp yaklaşırken noktalar da AYNI dönüşümü izler (üst üste binip bulanık görünmesin) */
-      var mcs=getComputedStyle(mk);cv.style.transform=mcs.transform==='none'?'':mcs.transform;
-      var son=(t<TOP?1:1-(t-TOP)/(SON-TOP))*Math.min(1,parseFloat(mcs.opacity));
+      if(t>=1100&&!mk.classList.contains('sp-net'))mk.classList.add('sp-net'); /* net vektör logo yumuşakça belirir */
+      var son=t<TOP?1:Math.max(0,1-(t-TOP)/(SON-TOP));
       pts.forEach(function(p){
         var q=Math.max(0,Math.min(1,(t/1100-p.dl)/(1-p.dl)));q=1-Math.pow(1-q,3);
         ctx.globalAlpha=Math.min(1,(.2+q)*son)*p.a;ctx.fillStyle=p.c;
@@ -216,6 +232,17 @@ setTimeout(function(){
 </script>
 """
 
+HEAD_CSS = """<style id="splash-nokta-css">
+/* Açılış logosu: dönme/çizim yerine yalnızca noktalar toplanır (logo yokluktan gelir); sonunda net vektör logo belirir */
+#splash:not(.out) .sp-mark{animation:none!important;opacity:0;transform:none!important;transition:opacity .5s ease}
+#splash:not(.out) .sp-mark.sp-net{opacity:1}
+#splash:not(.out) .sp-mark path,#splash:not(.out) .sp-mark line{animation:none!important;stroke-dasharray:none!important;stroke-dashoffset:0!important}
+#splash:not(.out) .sp-mark .d5{animation:none!important;opacity:1!important;transform:none!important}
+</style>
+"""
+
 def uygula(s):
     i = s.rindex("</body>")
-    return s[:i] + BLOK + s[i:]
+    s = s[:i] + BLOK + s[i:]
+    h = s.index("</head>")
+    return s[:h] + HEAD_CSS + s[h:]
