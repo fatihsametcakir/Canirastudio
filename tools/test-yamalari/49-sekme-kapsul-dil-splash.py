@@ -196,10 +196,14 @@ setTimeout(function(){
     var DP=Math.min(3,window.devicePixelRatio||1),cv=document.createElement('canvas');
     cv.className='sp-nokta';cv.width=Math.round((r.width+pad*2)*DP);cv.height=Math.round((r.height+pad*2)*DP);
     cv.style.left=(r.left-sr.left-pad)+'px';cv.style.top=(r.top-sr.top-pad)+'px';cv.style.width=(r.width+pad*2)+'px';cv.style.height=(r.height+pad*2)+'px';
+    cv.style.filter=getComputedStyle(mk).filter; /* gerçek logonun gölge/ışık kenarları noktalarda da olsun: birleşince kenar kayması/kalınlaşma olmaz */
     sp.appendChild(cv);var ctx=cv.getContext('2d'),t0=performance.now(),TOP=1100,SON=1600;
     (function kare(now){
       var t=now-t0;if(!cv.isConnected||t>SON){if(cv.parentNode)cv.parentNode.removeChild(cv);return;}
       ctx.clearRect(0,0,cv.width,cv.height);
+      /* gerçek logonun o anki yeri (yazı tipi/yerleşim sonradan oturup logoyu kaydırabilir): noktalar HER KARE onu izler */
+      var gq=mk.getBoundingClientRect(),gs=sp.getBoundingClientRect();
+      cv.style.left=(gq.left-gs.left-pad)+'px';cv.style.top=(gq.top-gs.top-pad)+'px';
       if(t>=1000&&!mk.classList.contains('sp-net'))mk.classList.add('sp-net'); /* gerçek vektör logo AYNI yerde yumuşakça belirir (noktalar aynı anda söner: çiftlenme/zıplama yok) */
       var son=t<1100?1:Math.max(0,1-(t-1100)/450);
       pts.forEach(function(p){
