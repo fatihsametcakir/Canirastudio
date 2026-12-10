@@ -21944,7 +21944,8 @@ function dagit(x){
   S.items.forEach(function(b,i){
     if(!b._nv)noktalaHazirla(b);
     if(!b._pts)return;
-    var d=Math.abs(x-i),a=d>=1?0:Math.sin(Math.PI*d);
+    var xe=x,okIdx=true;if(S.rng){xe=Math.max(S.rng.lo,Math.min(S.rng.hi,x));okIdx=i>=Math.floor(S.rng.lo)&&i<=Math.ceil(S.rng.hi);}
+    var d=Math.abs(xe-i),a=(!okIdx||d>=1)?0:Math.sin(Math.PI*d);
     if(a<.004){if(b._a){b._a=0;b._cv.style.display='none';b._sv.style.opacity='';}return;}
     b._a=a;var cv=b._cv,ctx=cv.getContext('2d'),W=cv.width,H=cv.height,sz=b._sv.getBoundingClientRect().width||22,k=sz/RS*DPR,ox=W/2-RS*k/2,oy=H/2-RS*k/2;
     cv.style.display='block';b._sv.style.opacity=String(Math.max(0,1-a*8));cv.style.opacity=String(Math.min(1,a*8));
@@ -21973,7 +21974,7 @@ function setX(x){
 }
 function ease(q){var c1=1.1,c3=c1+1;return 1+c3*Math.pow(q-1,3)+c1*Math.pow(q-1,2);}
 function animateTo(t,dur,bitti){
-  var from=S.x,id=++S.id;S.tgt=t;
+  var from=S.x,id=++S.id;S.tgt=t;S.rng={lo:Math.min(from,t),hi:Math.max(from,t)};
   var rm=false;try{rm=matchMedia('(prefers-reduced-motion:reduce)').matches;}catch(e){}
   if(rm||from===t){S.anim=false;setX(t);if(bitti)bitti();return;}
   S.anim=true;var t0=performance.now(),D=dur||(240+Math.min(3,Math.abs(t-from))*90);
@@ -21989,7 +21990,7 @@ nav.addEventListener('pointerdown',function(e){
 });
 nav.addEventListener('pointermove',function(e){
   var d=S.drag;if(!d)return;var dx=e.clientX-d.x0;
-  if(!d.moved){if(Math.abs(dx)<7)return;d.moved=true;S.id++;S.anim=false;nav.classList.add('nv-drag');try{nav.setPointerCapture(e.pointerId);}catch(x){}}
+  if(!d.moved){if(Math.abs(dx)<7)return;d.moved=true;S.rng=null;S.id++;S.anim=false;nav.classList.add('nv-drag');try{nav.setPointerCapture(e.pointerId);}catch(x){}}
   var n=performance.now(),dt=n-d.lt;if(dt>0){d.v=.6*d.v+.4*((e.clientX-d.lx)/dt);d.lx=e.clientX;d.lt=n;}
   setX(Math.max(0,Math.min(S.cen.length-1,d.xs+dx/S.tabW)));
 });
