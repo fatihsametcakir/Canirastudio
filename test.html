@@ -2575,6 +2575,10 @@ select:not([data-native]){pointer-events:none!important}
 #cb-ov .cb-op{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:48px;padding:0 14px;margin:0 0 var(--bosluk,4px);text-align:left;background:transparent;border:1px solid transparent;border-radius:10px;color:var(--text);font-size:15px;cursor:pointer}
 #cb-ov .cb-op.sec{background:color-mix(in srgb,var(--b-ok,#2c7a5b) 18%,transparent);border-color:color-mix(in srgb,var(--b-ok-k,#3f9873) 50%,transparent);font-weight:700}
 #cb-ov .cb-op:disabled{opacity:.4}
+#cb-ov.cb-combo{display:block;padding:0}
+#cb-ov .cb-dd{position:fixed;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;padding:4px;background:var(--surface);border:1px solid var(--border2);border-radius:14px;box-shadow:0 14px 34px -8px rgba(0,0,0,.6),inset 0 0 0 1px #d9ac5226}
+#cb-ov .cb-dd .cb-op{min-height:44px;margin-bottom:var(--bosluk,4px)}
+#cb-ov .cb-dd .cb-op:last-child{margin-bottom:0}
 #cb-ov .cb-grup{padding:10px 14px 4px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text3)}
 
 /* ===== Ders Videoları: dikdörtgen satır kartları ===== */
@@ -20870,7 +20874,37 @@ function sdEgitmenUygula(){
     sel.dispatchEvent(new Event('change',{bubbles:true}));
     cbKapat();
   }
+  /* Hamburger menüdeki şube seçici ile Öğrenciler sekmesindeki eğitmen/sınıf seçicileri: pencere değil, seçicinin hemen altında açılan combo box (açılır liste); yer yoksa yukarı açılır */
+  var COMBO_ID=['sube-sel','og-egitmen-sel','og-sinif-sel']; /* pencere yerine seçicinin altında açılan combo box kullananlar */
+  function acCombo(sel){
+    cbKapat();
+    ov=document.createElement('div');ov.id='cb-ov';ov.className='cb-combo';
+    var dd=document.createElement('div');dd.className='cb-dd';
+    var opts=sel.options;
+    for(var i=0;i<opts.length;i++){(function(i){
+      var o=opts[i];
+      var b=document.createElement('button');b.type='button';b.className='cb-op'+(i===sel.selectedIndex?' sec':'');
+      var sp=document.createElement('span');sp.textContent=o.textContent;b.appendChild(sp);
+      if(i===sel.selectedIndex){var c=document.createElement('span');c.textContent='✓';b.appendChild(c);}
+      if(o.disabled)b.disabled=true;
+      b.onclick=function(){sec(sel,i);};
+      dd.appendChild(b);
+    })(i);}
+    ov.appendChild(dd);
+    ov.addEventListener('click',function(e){if(e.target===ov)cbKapat();});
+    document.body.appendChild(ov);
+    window.CB_ACIK=true;
+    var r=sel.getBoundingClientRect(),vh=window.innerHeight;
+    var yuk=Math.min(dd.scrollHeight,Math.round(vh*.5));
+    var asagi=vh-r.bottom-12,yukari=r.top-12,acAsagi=asagi>=yuk||asagi>=yukari;
+    var mh=Math.max(120,Math.min(yuk,acAsagi?asagi:yukari));
+    var vw=window.innerWidth,gen=Math.max(r.width,Math.min(260,vw-24)),sol=Math.max(12,Math.min(r.left,vw-12-gen));
+    dd.style.cssText='left:'+Math.round(sol)+'px;width:'+Math.round(gen)+'px;max-height:'+mh+'px;'+(acAsagi?'top:'+Math.round(r.bottom+4)+'px;':'bottom:'+Math.round(vh-r.top+4)+'px;');
+    try{if(!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))dd.animate([{opacity:0,transform:'translateY('+(acAsagi?-8:8)+'px) scaleY(.96)'},{opacity:1,transform:'none'}],{duration:180,easing:'cubic-bezier(.22,.8,.2,1)'});}catch(e){}
+    var sc=dd.querySelector('.cb-op.sec');if(sc&&sc.scrollIntoView)sc.scrollIntoView({block:'nearest'});
+  }
   function ac(sel){
+    if(COMBO_ID.indexOf(sel.id)>=0){acCombo(sel);return;}
     cbKapat();
     ov=document.createElement('div');ov.id='cb-ov';
     var h='<div class="cb-panel"><div class="cb-bas"><span></span><button type="button" class="cb-x" aria-label="Kapat">✕</button></div><div class="cb-liste"></div></div>';
