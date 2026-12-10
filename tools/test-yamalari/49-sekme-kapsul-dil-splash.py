@@ -179,68 +179,10 @@ setTimeout(function(){
     ['TR','EN','RU'].forEach(function(t){try{metinNokta(b,t,r.width,r.height);}catch(x){}});
   });
 },2500);
-/* 3) Açılış logosu: işaret noktalardan birleşir (mevcut çizim animasyonu, süre ve konum aynen) */
-/* güvenlik: 3B taçlar (Three.js) ~0,9 sn'ye kadar gelmediyse CSS taçlar gösterilir; 3B gelirse onun üstüne geçer */
-setTimeout(function(){try{var h=document.querySelector('#splash .sp-taclar');if(h&&!h.classList.contains('uc-boyut')&&!h.classList.contains('uc-2d'))h.classList.add('uc-2d');}catch(e){}},900);
-setTimeout(function(){
-  var sp=document.getElementById('splash'),mk=sp&&sp.querySelector('.sp-mark');if(!mk)return;
-  /* logonun kendi giriş animasyonu (döne döne yaklaşma) sürerken son yerleşim: animasyon anlık sona sarılıp ölçülür, aynı anda geri alınır (ekrana çizilmez) */
-  var sr=sp.getBoundingClientRect(),an=(mk.getAnimations&&mk.getAnimations()[0])||null,q;
-  if(an){var ct=an.currentTime;try{an.currentTime=an.effect.getComputedTiming().endTime;q=mk.getBoundingClientRect();}finally{an.currentTime=ct;}}else q=mk.getBoundingClientRect();
-  if(!(q.width>10))return;
-  /* gerçek logoyu tam cihaz pikseline oturt (kesirli konum: katman kalkınca/inince 'bir tık kayma' yapıyordu); noktalar aynı konumu izler */
-  try{var DPR=window.devicePixelRatio||1,fx=Math.round(q.left*DPR)/DPR-q.left,fy=Math.round(q.top*DPR)/DPR-q.top;
-    mk.style.translate='calc(-1.9% + '+fx.toFixed(3)+'px) '+fy.toFixed(3)+'px';q=mk.getBoundingClientRect();}catch(e){}
-  var r={left:q.left,top:q.top,width:q.width,height:q.height};
-  var m=mk.outerHTML.replace(/^(<svg[^>]*?) style="[^"]*"/,'$1').replace(/ width="[^"]*" height="[^"]*"/,'').replace(/^<svg/,'<svg xmlns="http://www.w3.org/2000/svg" width="'+Math.round(r.width*2)+'" height="'+Math.round(r.height*2)+'"');
-  var im=new Image();
-  im.onload=function(){
-    var W=Math.round(r.width*2),H=Math.round(r.height*2),c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d');x.drawImage(im,0,0,W,H);
-    var d=x.getImageData(0,0,W,H).data,pts=[],R=rnd(23),st=2,pad=Math.round(r.width*.6);
-    for(var y=0;y<H;y+=st)for(var xx=0;xx<W;xx+=st){var o=(y*W+xx)*4;if(d[o+3]>90){
-      var an=R()*6.2832,rad=.5+R()*1.1;pts.push({x:xx/2,y:y/2,sx:Math.cos(an)*rad*pad*.8,sy:Math.sin(an)*rad*pad*.8-pad*.15,dl:R()*.3,rr:1+R()*.5,c:'rgb('+d[o]+','+d[o+1]+','+d[o+2]+')',a:d[o+3]/255});}}
-    var DP=Math.min(2,window.devicePixelRatio||1),cv=document.createElement('canvas');
-    cv.className='sp-nokta';cv.width=Math.round((r.width+pad*2)*DP);cv.height=Math.round((r.height+pad*2)*DP);
-    cv.style.left=(r.left-sr.left-pad)+'px';cv.style.top=(r.top-sr.top-pad)+'px';cv.style.width=(r.width+pad*2)+'px';cv.style.height=(r.height+pad*2)+'px';
-    cv.style.filter=getComputedStyle(mk).filter; /* gerçek logonun gölge/ışık kenarları noktalarda da olsun: birleşince kenar kayması/kalınlaşma olmaz */
-    sp.appendChild(cv);var ctx=cv.getContext('2d'),t0=performance.now(),TOP=1100,SON=1260;
-    (function kare(now){
-      var t=now-t0;if(!cv.isConnected||t>SON){if(cv.parentNode)cv.parentNode.removeChild(cv);cv.width=cv.height=0;return;} /* belleği hemen bırak: 3B taçların WebGL'i aynı anda başlıyor */
-      ctx.clearRect(0,0,cv.width,cv.height);
-      /* gerçek logonun o anki yeri (yazı tipi/yerleşim sonradan oturup logoyu kaydırabilir): noktalar HER KARE onu izler */
-      var gq=mk.getBoundingClientRect(),op=cv.offsetParent||sp,gs=op.getBoundingClientRect(),sc=(op.offsetWidth>0&&gs.width>0)?gs.width/op.offsetWidth:1;
-      /* tuvali logonun AYNI konum kutusuna (offsetParent) göre yerleştir; yakınlaştırma/ölçek farkı varsa böl: telefonda kayma olmasın */
-      var zs=gq.width>10?gq.width/r.width:1; /* logonun o anki boyu ilk ölçüden farklıysa (üst öğe ölçekleniyorsa) noktalar da aynı oranda ölçeklenir */
-      cv.style.width=((r.width+pad*2)*zs/sc)+'px';cv.style.height=((r.height+pad*2)*zs/sc)+'px';
-      cv.style.left=((gq.left-gs.left)/sc-(op.clientLeft||0)-pad*zs/sc)+'px';cv.style.top=((gq.top-gs.top)/sc-(op.clientTop||0)-pad*zs/sc)+'px';
-      if(t>=1100&&!mk.classList.contains('sp-net'))mk.classList.add('sp-net'); /* gerçek vektör logo AYNI yerde yumuşakça belirir (noktalar aynı anda söner: çiftlenme/zıplama yok) */
-      var son=t<1230?1:0; /* noktalar vektör tam görününceye kadar tam kalır, sonra bir anda kalkar (çaprazlamada parlaklık düşüp 'gidip gelme' yapmasın) */
-      pts.forEach(function(p){
-        var q=Math.max(0,Math.min(1,(t/1100-p.dl)/(1-p.dl)));q=1-Math.pow(1-q,3);
-        ctx.globalAlpha=Math.min(1,(.2+q)*son)*p.a;if(son<=0)return;ctx.fillStyle=p.c;
-        var s=p.rr*DP*(1+.6*(1-q)),X=(pad+p.x+p.sx*(1-q))*DP,Y=(pad+p.y+p.sy*(1-q))*DP;
-        ctx.fillRect(X-s/2,Y-s/2,s,s);
-      });
-      ctx.globalAlpha=1;requestAnimationFrame(kare);
-    })(t0);
-  };
-  im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(m);
-},250);
 })();
 </script>
 """
 
-HEAD_CSS = """<style id="splash-nokta-css">
-/* Açılış logosu: dönme/çizim yerine yalnızca noktalar toplanır (logo yokluktan gelir); sonunda net vektör logo belirir */
-#splash .sp-mark{animation:none!important;opacity:0;transform:none!important;transition:opacity .12s linear}
-#splash .sp-mark.sp-net{opacity:1}
-#splash .sp-mark path,#splash .sp-mark line{animation:none!important;stroke-dasharray:none!important;stroke-dashoffset:0!important}
-#splash .sp-mark .d5{animation:none!important;opacity:1!important;transform:none!important}
-</style>
-"""
-
 def uygula(s):
     i = s.rindex("</body>")
-    s = s[:i] + BLOK + s[i:]
-    h = s.index("</head>")
-    return s[:h] + HEAD_CSS + s[h:]
+    return s[:i] + BLOK + s[i:]
