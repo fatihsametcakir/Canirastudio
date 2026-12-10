@@ -20,7 +20,7 @@ JS = r"""
 /* Sayfa açılışında sıralı giriş. Sayfa açıldıktan sonra içerik yeniden çizilirse (veri geç gelirse) yeni gelen bloklar aynı
    zaman çizelgesine katılır: zamanı gelmemişse gizli bekler, geçmişse hemen görünür, sürüyorsa kaldığı yerden devam eder (çift giriş yok). */
 (function(){
-  var ADIM=110,MAXN=16,SURE=460,PENCERE=2600,TOPLAM=1000; /* her sayfa en çok TOPLAM ms'de tamamlanır: adım = min(ADIM(en çok),(TOPLAM-SURE)/(blok-1)) */
+  var ADIM=160,MAXN=24,SURE=460,PENCERE=2600,TOPLAM=1000; /* her sayfa en çok TOPLAM ms'de tamamlanır: adım = min(ADIM(en çok),(TOPLAM-SURE)/(blok-1)) */
   function azalt(){try{return matchMedia('(prefers-reduced-motion:reduce)').matches;}catch(e){return false;}}
   function gorunur(c){
     if(!c||c.nodeType!==1||c.offsetHeight<2)return false;
@@ -53,6 +53,11 @@ JS = r"""
         var og=c.querySelector('.ot-grid');og.style.setProperty('--sgn',Math.max(4,Math.round(og.offsetHeight/40)));out.push(og);continue; /* saat satırı sayısı kadar adım: satır satır */
       }
       if(c.classList&&c.classList.contains('gg-grid')){ /* Raporlar menü kartları: ızgaradaki kartlar tek tek */
+        [].slice.call(c.children).filter(gorunur).forEach(function(g){out.push(g);});
+        continue;
+      }
+      if(c.classList&&c.classList.contains('gider-ozet-kart')){ /* Gider Raporu kartları: önce kart, sonra satırları tek tek */
+        out.push(c);
         [].slice.call(c.children).filter(gorunur).forEach(function(g){out.push(g);});
         continue;
       }
@@ -98,7 +103,9 @@ JS = r"""
     var o=window[ad];if(typeof o!=='function')return;
     window[ad]=function(){
       if(window.__sgIlkIptal)window.__sgIlkIptal();
-      var once=PAGE,r=o.apply(this,arguments);
+      var ic=window.__sgIc>0;window.__sgIc=(window.__sgIc||0)+1;
+      var once=PAGE,r;try{r=o.apply(this,arguments);}finally{window.__sgIc--;}
+      if(ic)return r; /* iç içe çağrıda yalnızca en dıştaki başlatır */
       var pg=sayfaBul.apply(null,arguments);
       if(pg&&(ad==='menuSayfaAc'||PAGE!==once))sirali(pg); /* eşzamanlı: içerik bir kare bile tam görünüp sonra yeniden başlamaz */
       return r;
@@ -126,6 +133,7 @@ JS = r"""
     window.__sgIlkIptal=bitir;
   })();
   sar('goTo',function(p){return document.getElementById('pg-'+p);});
+  sar('openRaporSayfa',function(id){return document.getElementById('pg-'+id);});
   sar('menuSayfaAc',function(ms){return document.getElementById('pg-'+ms.pg);});
 })();
 </script>
