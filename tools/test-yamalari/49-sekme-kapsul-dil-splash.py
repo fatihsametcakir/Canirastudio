@@ -111,7 +111,7 @@ function tara(){
 }
 new MutationObserver(function(rec){
   for(var i=0;i<rec.length;i++){var t=rec[i].target;
-    if(t.nodeType===1&&t.closest&&!t.closest('.bottom-nav')&&!(t.classList&&(t.classList.contains('sg-kap')||t.classList.contains('lg-cv')))){tara();return;}}
+    if(t.nodeType===1&&t.closest&&!t.closest('.bottom-nav')&&!t.closest('#splash')&&!(t.classList&&(t.classList.contains('sg-kap')||t.classList.contains('lg-cv')))){tara();return;}}
 }).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
 setTimeout(tara,0);
 /* 2) Dil düğmesi: yazı noktalara dağılıp yeni yazıya birleşir */
@@ -180,6 +180,8 @@ setTimeout(function(){
   });
 },2500);
 /* 3) Açılış logosu: işaret noktalardan birleşir (mevcut çizim animasyonu, süre ve konum aynen) */
+/* güvenlik: 3B taçlar (Three.js) ~0,9 sn'ye kadar gelmediyse CSS taçlar gösterilir; 3B gelirse onun üstüne geçer */
+setTimeout(function(){try{var h=document.querySelector('#splash .sp-taclar');if(h&&!h.classList.contains('uc-boyut')&&!h.classList.contains('uc-2d'))h.classList.add('uc-2d');}catch(e){}},900);
 setTimeout(function(){
   var sp=document.getElementById('splash'),mk=sp&&sp.querySelector('.sp-mark');if(!mk)return;
   /* logonun kendi giriş animasyonu (döne döne yaklaşma) sürerken son yerleşim: animasyon anlık sona sarılıp ölçülür, aynı anda geri alınır (ekrana çizilmez) */
