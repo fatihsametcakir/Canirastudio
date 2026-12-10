@@ -15898,9 +15898,9 @@ function pasifOgrencileriGrupla(){
     const adlar=pasifOgrenciSinifAdlari(og);
     (adlar.length?adlar:[t('sinifsiz')]).forEach(ad=>{(gruplar[ad]=gruplar[ad]||[]).push(og);});
   });
-  const kapaliMi=ad=>{const ss=S.siniflar.filter(x=>x.ad===ad);return ss.length>0&&ss.every(x=>x.durum==='pasif');};
-  const sirali=Object.keys(gruplar).map(ad=>({ad,kapali:kapaliMi(ad),ogrenciler:gruplar[ad].sort((a,b)=>(a.ad+(a.soyad||'')).localeCompare(b.ad+(b.soyad||''),'tr'))}))
-    .sort((a,b)=>(a.kapali-b.kapali)||a.ad.localeCompare(b.ad,'tr'));
+  const turDe=ad=>ad===t('sinifsiz')?2:(S.siniflar.some(x=>x.ad===ad&&x.durum!=='pasif')?0:1);
+  const sirali=Object.keys(gruplar).map(ad=>({ad,tur:turDe(ad),kapali:turDe(ad)===1,ogrenciler:gruplar[ad].sort((a,b)=>(a.ad+(a.soyad||'')).localeCompare(b.ad+(b.soyad||''),'tr'))}))
+    .sort((a,b)=>(a.tur-b.tur)||a.ad.localeCompare(b.ad,'tr'));
   const tekil=new Map();sirali.forEach(g=>g.ogrenciler.forEach(o=>tekil.set(o.id,o)));
   return {gruplar:sirali,tekil:[...tekil.values()]};
 }
@@ -15940,9 +15940,10 @@ function renderDevamsizPasif(){
     const grupSecili=g.ogrenciler.every(o=>DEVAMSIZ_SECIM.has(o.id));
     const sinifObj=S.siniflar.find(si=>si.ad===g.ad);
     const grupRenk=sinifObj?(RENK_BAR[S.siniflar.indexOf(sinifObj)%RENK_BAR.length]||'var(--border2)'):'var(--border2)';
-    const ikili=gruplar.some(x=>x.kapali)&&gruplar.some(x=>!x.kapali);
-    const baslikHtml=ikili&&(idx===0||gruplar[idx-1].kapali!==g.kapali)
-      ?`<div class="pasif-bolum-baslik">${g.kapali?L3('Kapalı sınıflar','Closed classes','Закрытые группы'):L3('Açık sınıflar','Active classes','Активные группы')} · ${gruplar.filter(x=>x.kapali===g.kapali).length}</div>`:'';
+    const ikili=new Set(gruplar.map(x=>x.tur)).size>1;
+    const turAd=[L3('Açık sınıflar','Active classes','Активные группы'),L3('Kapalı ve eski sınıflar','Closed and former classes','Закрытые и прежние группы'),L3('Sınıfsız','No class','Без группы')];
+    const baslikHtml=ikili&&(idx===0||gruplar[idx-1].tur!==g.tur)
+      ?`<div class="pasif-bolum-baslik">${turAd[g.tur]} · ${gruplar.filter(x=>x.tur===g.tur).length}</div>`:'';
     return baslikHtml+`<div class="odeme-sinif-grup">
       <div class="odeme-sinif-baslik" onclick="toggleDevamsizGrup('${key}')" style="--grup-renk:${grupRenk};">
         <div style="display:flex;align-items:center;gap:10px;min-width:0;">
