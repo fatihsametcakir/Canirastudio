@@ -21205,6 +21205,34 @@ function toggleYenBolum(ev){
 <style id="og-satir-buton">
 :root:root:root .student-actions .btn.btn-sm{min-height:0;}
 </style>
+<script id="dondur-pasif-engel">
+(function(){
+  function donukKayitVar(og){return S.siniflar.some(function(si){return (si.durum||'aktif')!=='pasif'&&(si.kayitlar||[]).some(function(k){return k.ogrenciId===og.id&&k.donduruldu;});});}
+  var _p=window.ogrenciPasifeAlAkis;
+  window.ogrenciPasifeAlAkis=function(id){
+    var og=S.ogrenciler.find(function(o){return o.id===id;});
+    if(og&&donukKayitVar(og)){showToast(L3('Dondurulmuş öğrenci pasife alınamaz. Önce çözün.','A frozen student can’t be made inactive. Unfreeze first.','Замороженного ученика нельзя сделать неактивным. Сначала разморозьте.'),'error');return;}
+    return _p.apply(this,arguments);
+  };
+  function pasifDondurEngel(ogId,k){
+    var og=S.ogrenciler.find(function(o){return o.id===ogId;});
+    if(og&&og.durum==='pasif'&&!(k&&k.donduruldu)){showToast(L3('Pasif öğrenci dondurulamaz. Önce aktife alın.','An inactive student can’t be frozen. Activate first.','Неактивного ученика нельзя заморозить. Сначала активируйте.'),'error');return true;}
+    return false;
+  }
+  var _t=window.toggleDondur;
+  window.toggleDondur=async function(){
+    var si=S.siniflar.find(function(s){return s.id===CUR_SINIF;});var k=si&&si.kayitlar.find(function(x){return x.id===CUR_KAYIT;});
+    if(k&&pasifDondurEngel(k.ogrenciId,k))return;
+    return _t.apply(this,arguments);
+  };
+  var _d=window.ogDetayDondurKayit;
+  window.ogDetayDondurKayit=function(siId,kayitId){
+    var si=S.siniflar.find(function(x){return x.id===siId;});var k=si&&si.kayitlar.find(function(x){return x.id===kayitId;});
+    if(k&&pasifDondurEngel(k.ogrenciId,k))return;
+    return _d.apply(this,arguments);
+  };
+})();
+</script>
 
 <script>
 /* TEST: portal / eğitmen paneli önizleme düğmeleri */
@@ -21321,35 +21349,6 @@ function testPortalOnizle(){try{drawerKapat(true);}catch(e){}demoGiris();}
     y.parentNode.insertBefore(d,y.nextSibling);
   }
   window.addEventListener('load',function(){setTimeout(ekle,1000);setTimeout(ekle,3200);});
-})();
-</script>
-
-<script id="test-dondur-pasif-engel">
-(function(){
-  function donukKayitVar(og){return S.siniflar.some(function(si){return (si.durum||'aktif')!=='pasif'&&(si.kayitlar||[]).some(function(k){return k.ogrenciId===og.id&&k.donduruldu;});});}
-  var _p=window.ogrenciPasifeAlAkis;
-  window.ogrenciPasifeAlAkis=function(id){
-    var og=S.ogrenciler.find(function(o){return o.id===id;});
-    if(og&&donukKayitVar(og)){showToast(L3('Dondurulmuş öğrenci pasife alınamaz. Önce çözün.','A frozen student can’t be made inactive. Unfreeze first.','Замороженного ученика нельзя сделать неактивным. Сначала разморозьте.'),'error');return;}
-    return _p.apply(this,arguments);
-  };
-  function pasifDondurEngel(ogId,k){
-    var og=S.ogrenciler.find(function(o){return o.id===ogId;});
-    if(og&&og.durum==='pasif'&&!(k&&k.donduruldu)){showToast(L3('Pasif öğrenci dondurulamaz. Önce aktife alın.','An inactive student can’t be frozen. Activate first.','Неактивного ученика нельзя заморозить. Сначала активируйте.'),'error');return true;}
-    return false;
-  }
-  var _t=window.toggleDondur;
-  window.toggleDondur=async function(){
-    var si=S.siniflar.find(function(s){return s.id===CUR_SINIF;});var k=si&&si.kayitlar.find(function(x){return x.id===CUR_KAYIT;});
-    if(k&&pasifDondurEngel(k.ogrenciId,k))return;
-    return _t.apply(this,arguments);
-  };
-  var _d=window.ogDetayDondurKayit;
-  window.ogDetayDondurKayit=function(siId,kayitId){
-    var si=S.siniflar.find(function(x){return x.id===siId;});var k=si&&si.kayitlar.find(function(x){return x.id===kayitId;});
-    if(k&&pasifDondurEngel(k.ogrenciId,k))return;
-    return _d.apply(this,arguments);
-  };
 })();
 </script>
 </body>
