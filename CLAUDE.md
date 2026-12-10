@@ -120,7 +120,6 @@ Zamanında ödeme, geç ödeme, yanan ders, hediye dönem + 1–3 hediye ders, d
 Bu bölüm, Claude sohbeti ile Claude Code arasındaki ortak not defteridir. Bir iş başlayınca, test aşamasına geçince, canlıya alınınca ya da ertelenince bu bölümü güncelle ve aynı commit'e dahil et. Commit mesajlarını Türkçe ve ne yapıldığını anlatacak şekilde yaz.
 
 ### Test'te, canlıya geçmedi (Fatih'in onayı bekleniyor)
-- Ana Sayfa haplarına dokununca ilgili kart açılır (`tools/test-yamalari/30-ana-hap-tikla.py`, yalnızca test, yalnızca gezinme): Paket Yenileme sınıf satırı (ad + sayı hapları) → Ödemeler'de o sınıfın kartı açık ve ekranın üstüne kaydırılmış (`anaSinifaGit`); Özel Ders · Eksik Ödemeler öğrenci satırı → Özel Dersler → Öğrenciler'de o öğrencinin kartı açık ve kaydırılmış (`anaOzelOgGit`, kartlara `id=ozel-og-<öğrenciId>`). Satırlar üst kartın aç/kapa dokunuşunu tetiklemez (`stopPropagation`). Hiçbir veri/hesap değişmez
 - Test tarihi aracı (`tools/test-yamalari/18-test-tarih-ileri.py`): hamburger menüde "🧪 Test tarihi": tarih seç ya da +1/+7 gün, "Gerçek tarih" sıfırlar; `simdikiZaman()` seçili günü döndürür, TEST ORTAMI rozetinde tarih görünür. Canlıya ASLA alınmaz
 - Test önizleme düğmeleri (`tools/test-yamalari/09-test-onizleme.py`): hamburger menüde "🧪 Öğrenci portalı" / "🧪 Eğitmen paneli"; test'te sunucu olmadığından portal ve eğitmen paneli test verisiyle açılır (eğitmen: ilk aktif eğitmen; Gelir sekmesi boş). Canlıya ASLA alınmaz
 
