@@ -44,9 +44,10 @@ JS = r"""
   }
   /* (1) display / class ile açılanlar */
   new MutationObserver(function(list){
-    if(!sicak())return;
     list.forEach(function(r){
-      var t=r.target;if(!t||t.nodeType!==1||!t.closest||!t.closest('.page'))return;
+      var t=r.target;if(!t||t.nodeType!==1||!t.closest)return;
+      var acc=t.classList.contains('acc-body'); /* hamburger menü bölümleri her zaman canlanır */
+      if(!acc&&(!sicak()||!t.closest('.page')))return;
       var eski=r.oldValue||'',acildi=false;
       if(r.attributeName==='style')acildi=/display\s*:\s*none/.test(eski)&&t.style.display!=='none';
       else if(r.attributeName==='class')acildi=!/(^|\s)open(\s|$)/.test(eski)&&t.classList.contains('open');
