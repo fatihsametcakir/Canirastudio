@@ -22076,7 +22076,7 @@ function AKT(b){var l=b.classList;return l.contains('active')||l.contains('act')
 function ease(q){return .5-.5*Math.cos(Math.PI*q);}
 /* 1) Segment sekmeleri: kayan kapsül */
 var MEM={};
-var KLON='#yk-ust-tab,.sg-r2,.hafta-gunler',ANINDA=KLON+',.takvim-mod-row'; /* ANINDA: dokunuşta efektsiz; sürüklemede bırakınca oturur, sonra seçilir */
+var KLON='#yk-ust-tab,.sg-r2,.hafta-gunler',ANINDA=KLON+',.takvim-mod-row,.yen-bolum .grp-seg'; /* ANINDA: dokunuşta efektsiz; sürüklemede bırakınca oturur, sonra seçilir */
 function ic(g,x,w){
   if(!g||!g.__kl)return;var c=g.__c,bt=dugmeler(c),m=x+w/2,en=1e9,hd=null;
   bt.forEach(function(b){var d=Math.abs(b.offsetLeft+b.offsetWidth/2-m);if(d<en){en=d;hd=b;}});
