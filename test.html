@@ -22548,7 +22548,10 @@ html.sg-ilk .page.active>*{opacity:0!important}
 .sg-bekle{opacity:0!important}
 @media(prefers-reduced-motion:reduce){:is(#portal-screen,#egitmen-screen,#asistan-screen) .sg-gir.sg-gir.sg-gir.sg-gir{animation:none!important}}
 .page.active .ot-grid.sg-gir.sg-gir.sg-gir.sg-gir{animation:sgSil .5s steps(var(--sgn,14),start) both!important;animation-delay:var(--sgd,0ms)!important}
+@keyframes sgFon{from{background:transparent;border-color:transparent;box-shadow:none;}}
 @keyframes sgHucre{from{opacity:0;}to{opacity:1;}}
+/* takvimin kutusunun fonu/çerçevesi de satırlardan sonra gelir */
+.page.active .yatay-kaydirma-alani.sg-fon{animation:sgFon .16s ease both!important;animation-delay:calc(var(--sgd,0ms) + .34s)!important}
 /* takvimin arka planı (hücre çizgileri) satırlar geldikten SONRA belirir */
 .page.active .ot-grid.sg-gir .ot-hucre{animation:sgHucre .16s ease both!important;animation-delay:calc(var(--sgd,0ms) + .34s)!important}
 @media(prefers-reduced-motion:reduce){.page.active .sg-gir.sg-gir.sg-gir.sg-gir{animation:none!important}}
@@ -22627,6 +22630,12 @@ html.sg-ilk .page.active>*{opacity:0!important}
     var t0=performance.now();
     var LST=bloklar(pg);pg.__sgAdim=Math.min(ADIM,(TOPLAM-SURE)/Math.max(1,LST.length-1));
     LST.forEach(function(c,i){uygula(c,i*pg.__sgAdim);});
+    LST.forEach(function(c,i){ /* özel ders takvimi: kutunun fonu da ızgarayla birlikte, en sona kalır */
+      if(!(c.classList&&c.classList.contains('ot-grid')))return;
+      var kt=c.closest('.yatay-kaydirma-alani');if(!kt)return;
+      kt.style.setProperty('--sgd',Math.round(i*pg.__sgAdim)+'ms');kt.classList.remove('sg-fon');void kt.offsetWidth;kt.classList.add('sg-fon');
+      setTimeout(function(){kt.classList.remove('sg-fon');kt.style.removeProperty('--sgd');},i*pg.__sgAdim+SURE+300);
+    });
     document.documentElement.classList.remove('sg-ilk');
     try{
       var obs=new MutationObserver(function(){
