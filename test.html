@@ -21989,7 +21989,7 @@ function animateTo(t,dur,bitti){
   var from=S.x,id=++S.id;S.tgt=t;S.rng={lo:Math.min(from,t),hi:Math.max(from,t)};
   var rm=false;try{rm=matchMedia('(prefers-reduced-motion:reduce)').matches;}catch(e){}
   if(rm||from===t){S.anim=false;setX(t);if(bitti)bitti();return;}
-  S.anim=true;var t0=performance.now(),D=dur||(340+Math.min(3,Math.abs(t-from))*300);
+  S.anim=true;var t0=performance.now(),var ds=Math.abs(t-from);D=dur||(ds<1?340+ds*300:640+Math.min(3,ds-1)*40); /* uzak sekme daha hızlı gider: süre mesafeyle neredeyse artmaz */
   (function kare(now){
     if(id!==S.id)return;var q=Math.min(1,(now-t0)/D);setX(from+(t-from)*ease(q));
     if(q<1)requestAnimationFrame(kare);else{S.anim=false;setX(t);if(bitti)bitti();}
