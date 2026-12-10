@@ -12462,9 +12462,9 @@ function renderAnasayfa(){
     const _yEtB=L3('Paket Bitti','Finished','Закончили пакет'),_yEtS=L3('Son Ders','Last Lesson','Последний урок');
     const _yTop=`<div class="yen-top" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px;"><span style="flex:1;"></span><span style="display:flex;gap:6px;flex-shrink:0;">${_yHap2(_yT.bitti,'var(--accent)',_yEtB,84)}${_yHap2(_yT.son,'var(--amber)',_yEtS,74)}</span></div>`;
     const _ySatir=Object.values(_yMap).sort((a,b)=>yenGunIdx(a.si)-yenGunIdx(b.si)||String(a.si.saat||'').localeCompare(String(b.si.saat||''))||a.si.ad.localeCompare(b.si.ad,'tr'))
-      .map(m=>`<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:var(--bosluk,4px);">
-        <span class="tek-satir-sigdir" style="display:flex;align-items:center;box-sizing:border-box;min-width:0;flex:1;height:26px;padding:0 12px;border-radius:99px;font-size:12px;white-space:nowrap;color:var(--text);border:1px solid color-mix(in srgb,var(--text) 24%,transparent);background:color-mix(in srgb,var(--text) 5%,transparent);">${waHtmlEsc(m.si.ad)}</span>
-        <span style="display:flex;gap:6px;flex-shrink:0;">${_yHap2(m.b,'var(--accent)',_yEtB,84)}${_yHap2(m.s,'var(--amber)',_yEtS,74)}</span></div>`).join('');
+      .map(m=>{const _bg=yenGunIdx(m.si)===((simdikiZaman().getDay()+6)%7);return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:var(--bosluk,4px);">
+        <span class="tek-satir-sigdir${_bg?' yen-bugun':''}" style="display:flex;align-items:center;box-sizing:border-box;min-width:0;flex:1;height:26px;padding:0 12px;border-radius:99px;font-size:12px;white-space:nowrap;color:var(--text);border:1px solid color-mix(in srgb,var(--text) 24%,transparent);background:color-mix(in srgb,var(--text) 5%,transparent);">${waHtmlEsc(m.si.ad)}</span>
+        <span style="display:flex;gap:6px;flex-shrink:0;">${_yHap2(m.b,'var(--accent)',_yEtB,84)}${_yHap2(m.s,'var(--amber)',_yEtS,74)}</span></div>`;}).join('');
     const _yBlok=(n,etiket,renk)=>`<div style="flex:1 1 0;min-width:0;box-sizing:border-box;padding:8px 12px;border-radius:12px;border:1px solid color-mix(in srgb,${renk} 45%,transparent);border-left:3px solid ${renk};background:color-mix(in srgb,${renk} 9%,transparent);">
         <div style="font-family:'Fraunces',serif;font-size:28px;font-weight:600;line-height:1.1;color:${renk};">${n}</div>
         <div class="tek-satir-sigdir" style="font-size:11px;letter-spacing:.03em;color:var(--text2);margin-top:2px;white-space:nowrap;">${etiket}</div></div>`;
@@ -21738,6 +21738,12 @@ function toggleYenBolum(ev){
   };
 })();
 </script>
+
+<style id="yen-bugun-yesil">
+/* Paket Yenileme kapalı özeti: bugün dersi olan sınıfların adı hapı mat yeşil */
+:root:root:root:root #yen-ozet .yen-bugun{color:var(--green)!important;font-weight:600;background:color-mix(in srgb,var(--green) 16%,transparent)!important;border-color:color-mix(in srgb,var(--green) 55%,transparent)!important;}
+:root[data-acik="1"]:root:root:root #yen-ozet .yen-bugun{color:#15803d!important;border-color:color-mix(in srgb,#15803d 55%,transparent)!important;background:color-mix(in srgb,#15803d 14%,transparent)!important;}
+</style>
 
 <style id="yen-ozet-sade">
 :root:root:root:root #yen-ozet>div:nth-child(n+2) span{height:26px!important;}
