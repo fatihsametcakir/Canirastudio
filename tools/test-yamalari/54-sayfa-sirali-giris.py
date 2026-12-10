@@ -18,7 +18,7 @@ JS = r"""
 /* Sayfa açılışında sıralı giriş. Sayfa açıldıktan sonra içerik yeniden çizilirse (veri geç gelirse) yeni gelen bloklar aynı
    zaman çizelgesine katılır: zamanı gelmemişse gizli bekler, geçmişse hemen görünür, sürüyorsa kaldığı yerden devam eder (çift giriş yok). */
 (function(){
-  var ADIM=70,MAXN=16,SURE=460,PENCERE=2600;
+  var ADIM=110,MAXN=16,SURE=460,PENCERE=2600,TOPLAM=1000; /* her sayfa en çok TOPLAM ms'de tamamlanır: adım = min(ADIM(en çok),(TOPLAM-SURE)/(blok-1)) */
   function azalt(){try{return matchMedia('(prefers-reduced-motion:reduce)').matches;}catch(e){return false;}}
   function gorunur(c){
     if(!c||c.nodeType!==1||c.offsetHeight<2)return false;
@@ -76,12 +76,13 @@ JS = r"""
     if(!pg||azalt()){document.documentElement.classList.remove('sg-ilk');return;}
     if(pg.__sgObs){try{pg.__sgObs.disconnect();}catch(e){}}
     var t0=performance.now();
-    bloklar(pg).forEach(function(c,i){uygula(c,i*ADIM);});
+    var LST=bloklar(pg);pg.__sgAdim=Math.min(ADIM,(TOPLAM-SURE)/Math.max(1,LST.length-1));
+    LST.forEach(function(c,i){uygula(c,i*pg.__sgAdim);});
     document.documentElement.classList.remove('sg-ilk');
     try{
       var obs=new MutationObserver(function(){
         var el=performance.now()-t0;if(el>PENCERE){obs.disconnect();return;}
-        var liste=bloklar(pg);liste.forEach(function(c,i){if(!c.__sg){c.__sgYeni=1;uygula(c,i*ADIM-el);}});
+        var liste=bloklar(pg);liste.forEach(function(c,i){if(!c.__sg){c.__sgYeni=1;uygula(c,i*(pg.__sgAdim||ADIM)-el);}});
       });
       obs.observe(pg,{childList:true,subtree:true});pg.__sgObs=obs;
       setTimeout(function(){try{obs.disconnect();}catch(e){}},PENCERE+100);
