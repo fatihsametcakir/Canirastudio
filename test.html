@@ -2811,10 +2811,10 @@ html.tsw-gecis *:not(.tsw):not(.tsw *),html.tsw-gecis *:not(.tsw):not(.tsw *)::b
 </style>
 <style id="splash-nokta-css">
 /* Açılış logosu: dönme/çizim yerine yalnızca noktalar toplanır (logo yokluktan gelir); sonunda net vektör logo belirir */
-#splash:not(.out) .sp-mark{animation:none!important;opacity:0;transform:none!important;transition:opacity .3s ease}
-#splash:not(.out) .sp-mark.sp-net{opacity:1}
-#splash:not(.out) .sp-mark path,#splash:not(.out) .sp-mark line{animation:none!important;stroke-dasharray:none!important;stroke-dashoffset:0!important}
-#splash:not(.out) .sp-mark .d5{animation:none!important;opacity:1!important;transform:none!important}
+#splash .sp-mark{animation:none!important;opacity:0;transform:none!important;transition:opacity .45s ease}
+#splash .sp-mark.sp-net{opacity:1}
+#splash .sp-mark path,#splash .sp-mark line{animation:none!important;stroke-dasharray:none!important;stroke-dashoffset:0!important}
+#splash .sp-mark .d5{animation:none!important;opacity:1!important;transform:none!important}
 </style>
 </head>
 <body>
@@ -22413,14 +22413,12 @@ setTimeout(function(){
     var DP=Math.min(3,window.devicePixelRatio||1),cv=document.createElement('canvas');
     cv.className='sp-nokta';cv.width=Math.round((r.width+pad*2)*DP);cv.height=Math.round((r.height+pad*2)*DP);
     cv.style.left=(r.left-sr.left-pad)+'px';cv.style.top=(r.top-sr.top-pad)+'px';cv.style.width=(r.width+pad*2)+'px';cv.style.height=(r.height+pad*2)+'px';
-    sp.appendChild(cv);var ctx=cv.getContext('2d'),t0=performance.now(),TOP=1250,SON=1800;
+    sp.appendChild(cv);var ctx=cv.getContext('2d'),t0=performance.now(),TOP=1100,SON=1600;
     (function kare(now){
       var t=now-t0;if(!cv.isConnected||t>SON){if(cv.parentNode)cv.parentNode.removeChild(cv);return;}
       ctx.clearRect(0,0,cv.width,cv.height);
-      if(t>=1250&&!mk.classList.contains('sp-net'))mk.classList.add('sp-net'); /* gerçek vektör logo altta belirir */
-      /* noktalar toplanınca tam çözünürlüklü net logo görüntüsü noktaların üstüne yumuşakça geçer (boşluklu/bulanık görünmez) */
-      var ia=Math.max(0,Math.min(1,(t-900)/350)),son=1-ia;
-      if(ia>0){ctx.globalAlpha=ia;ctx.drawImage(im,pad*DP,pad*DP,r.width*DP,r.height*DP);}
+      if(t>=1000&&!mk.classList.contains('sp-net'))mk.classList.add('sp-net'); /* gerçek vektör logo AYNI yerde yumuşakça belirir (noktalar aynı anda söner: çiftlenme/zıplama yok) */
+      var son=t<1100?1:Math.max(0,1-(t-1100)/450);
       pts.forEach(function(p){
         var q=Math.max(0,Math.min(1,(t/1100-p.dl)/(1-p.dl)));q=1-Math.pow(1-q,3);
         ctx.globalAlpha=Math.min(1,(.2+q)*son)*p.a;if(son<=0)return;ctx.fillStyle=p.c;
