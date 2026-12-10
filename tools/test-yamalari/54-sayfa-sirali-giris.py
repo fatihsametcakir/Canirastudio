@@ -8,8 +8,9 @@ CSS = r"""
 .page.active.gec-ileri :is(.sinif-karti,.odeme-sinif-grup,.gg-card,.ozel-og-kart,.stat-card,.pay-alert),.page.active.gec-geri :is(.sinif-karti,.odeme-sinif-grup,.gg-card,.ozel-og-kart,.stat-card,.pay-alert){animation:none!important}
 html.sg-ilk .page.active>*{opacity:0!important}
 @keyframes sgGir{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:none;}}
-.page.active .sg-gir{animation:sgGir .46s cubic-bezier(.22,1,.36,1) both!important;animation-delay:var(--sgd,0ms)!important}
-@media(prefers-reduced-motion:reduce){.page.active .sg-gir{animation:none!important}}
+/* özgüllük yüksek tutulur: eski '.page.active.gec-ileri :is(.sinif-karti,.odeme-sinif-grup,…){animation:none!important}' kuralı kartlarda animasyonu 800 ms boyunca eziyor, gec-ileri kalkınca animasyon BAŞTAN başlıyordu ('önce geliyor sonra tekrar geliyor') */
+.page.active .sg-gir.sg-gir.sg-gir.sg-gir{animation:sgGir .46s cubic-bezier(.22,1,.36,1) both!important;animation-delay:var(--sgd,0ms)!important}
+@media(prefers-reduced-motion:reduce){.page.active .sg-gir.sg-gir.sg-gir.sg-gir{animation:none!important}}
 </style>
 """
 JS = r"""
@@ -24,11 +25,21 @@ JS = r"""
     var cs=getComputedStyle(c);if(cs.position==='fixed'||cs.position==='sticky'||cs.display==='none'||cs.display==='contents')return false;
     return true;
   }
+  /* Düz kapsayıcı (arka plansız, çerçevesiz, birden çok çocuklu ya da tek çocuklu sarmalayıcı) içine inilir: böylece içerik
+     birkaç kez yeniden çizilse de her seferinde aynı ayrıntı düzeyinde (kart kart) bloklanır, tüm sayfa tek blok olmaz. */
+  function kapsayici(c){
+    if(c.children.length<1)return false;
+    var cs=getComputedStyle(c);
+    var yok=(cs.backgroundColor==='rgba(0, 0, 0, 0)'||cs.backgroundColor==='transparent')&&cs.backgroundImage==='none'&&parseFloat(cs.borderTopWidth)===0&&parseFloat(cs.borderLeftWidth)===0&&cs.boxShadow==='none';
+    if(!yok)return false;
+    var gc=[].slice.call(c.children).filter(gorunur);
+    return gc.length>=2||(gc.length===1&&c.children.length===1);
+  }
   function topla(el,d,out){
     var ch=[].slice.call(el.children).filter(gorunur);
     for(var i=0;i<ch.length;i++){
       var c=ch[i];
-      if(d<2&&c.children.length>=4&&c.getBoundingClientRect().height>innerHeight*.6)topla(c,d+1,out);else out.push(c);
+      if(d<3&&kapsayici(c))topla(c,d+1,out);else out.push(c);
     }
   }
   function bloklar(pg){
@@ -37,7 +48,7 @@ JS = r"""
   }
   function uygula(c,gecikme){
     c.__sg=1;
-    if(gecikme+SURE<=0)return; /* zamanı geçmiş: zaten görünür olmalı */
+    if(gecikme<=0&&c.__sgYeni)return; /* yeniden çizimde zamanı gelmiş blok: eskisi zaten görünürdü, tekrar solma yok */
     c.classList.remove('sg-gir');c.style.setProperty('--sgd',Math.round(gecikme)+'ms');void c.offsetWidth;c.classList.add('sg-gir');
     var bit=function(){c.classList.remove('sg-gir');c.style.removeProperty('--sgd');c.removeEventListener('animationend',bit);};
     c.addEventListener('animationend',bit);setTimeout(bit,Math.max(300,gecikme+SURE+300));
@@ -51,7 +62,7 @@ JS = r"""
     try{
       var obs=new MutationObserver(function(){
         var el=performance.now()-t0;if(el>PENCERE){obs.disconnect();return;}
-        var liste=bloklar(pg);liste.forEach(function(c,i){if(!c.__sg)uygula(c,i*ADIM-el);});
+        var liste=bloklar(pg);liste.forEach(function(c,i){if(!c.__sg){c.__sgYeni=1;uygula(c,i*ADIM-el);}});
       });
       obs.observe(pg,{childList:true,subtree:true});pg.__sgObs=obs;
       setTimeout(function(){try{obs.disconnect();}catch(e){}},PENCERE+100);
