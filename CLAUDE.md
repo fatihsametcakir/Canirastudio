@@ -124,6 +124,7 @@ Bu bölüm, Claude sohbeti ile Claude Code arasındaki ortak not defteridir. Bir
 - Test önizleme düğmeleri (`tools/test-yamalari/09-test-onizleme.py`): hamburger menüde "🧪 Öğrenci portalı" / "🧪 Eğitmen paneli"; test'te sunucu olmadığından portal ve eğitmen paneli test verisiyle açılır (eğitmen: ilk aktif eğitmen; Gelir sekmesi boş). Canlıya ASLA alınmaz
 
 ### Canlıya alındı (son)
+- Özel Ders · Eksik Ödemeler kartında öğrenci satırları (kapalı özet) hap içinde, tutarlar kırmızı (`--accent`, kalın); satır arası 4px. Canlıya alındı, yalnızca gösterim; koyu/açık tema ve EN 390px kontrol edildi, uzun isim "…" ile kısalır
 - Ana Sayfa Paket Yenileme satırlarında boş sayı "–" artık diğer sayılar gibi hap içinde (soluk nötr çerçeveli; `_yHap`); canlıya alındı, yalnızca gösterim.
 - Özel Ders · Eksik Ödemeler kartındaki tahsilat çizgisi de hap içinde (canlıya alındı, yalnızca gösterim): 16px yüksekliğinde yuvarlak çerçeveli hap, içinde yuvarlak yeşil dolgu; Fatih ikisini de istedi
 - Gelir/Gider menü kartlarında simgeler kaldırıldı (canlıya alındı, yama dosyası silindi, yalnızca yerleşim): kart yalnızca başlık + standart ok; Sınıf Detayları'nda altında eğitmen uyarı kutusu. Önceden ızgara kartları sayfayı doldurana kadar uzatıyordu (`.gg-grid` `grid-auto-rows:1fr`); artık içeriğe göre yükseklik (≈54px, uyarılı kart ≈104px). Koyu/açık tema ve RU 390px kontrol edildi
