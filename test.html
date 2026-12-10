@@ -2664,6 +2664,12 @@ button.kaydediliyor{opacity:.55!important;pointer-events:none!important}
 <style id="asistan-paneli-css">
 /* Giriş: 4 sekme */
 .login-mode-btn{padding:9px 3px;font-size:12.5px;white-space:nowrap;}
+/* Giriş ekranı marka yazısı: açılış ekranı / üst çubuk ile aynı (Cormorant Garamond, altın "Studio") */
+#login-screen#login-screen#login-screen .login-logo,#login-screen#login-screen#login-screen .login-logo span{font-family:'Cormorant Garamond','Fraunces',serif!important;font-weight:700;letter-spacing:.04em;font-style:normal}
+#login-screen .login-logo{font-size:44px;line-height:1.02;margin-bottom:10px}
+#login-screen .login-logo span{display:block;font-size:44px;margin-top:2px;background:linear-gradient(100deg,#fbeab4,#e0b457 38%,#f6e19a 62%,#c8963a);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;filter:drop-shadow(0 0 12px #d8a94a38)}
+:root[data-acik="1"] #login-screen .login-logo span{background:linear-gradient(100deg,#8a6112,#b8872a 40%,#9a6f1c 65%,#6e4c0c);-webkit-background-clip:text;background-clip:text;filter:none}
+#login-screen .login-sub{font-size:12px;letter-spacing:.22em;text-transform:uppercase;margin-bottom:30px}
 /* Asistan ekranı */
 #asistan-screen{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;z-index:9000;overflow-y:auto;--as-a:#d9ac52;--as-g:#4fa98a;--as-n:#8d8d99;}
 :root[data-acik="1"] #asistan-screen{--as-a:#9a6f1c;--as-g:#2f7d5f;--as-n:#6b6b78;}
@@ -21686,6 +21692,30 @@ function toggleYenBolum(ev){
 :root:root[data-acik="1"] .og-hap-e{--hc:#2f60ad;}
 :root:root[data-acik="1"] .og-hap-k{--hc:#a8466f;}
 </style>
+<script id="asistan-paneli-sarmal">
+/*WRAP-BASLA*/
+// Dil değişince ekran yeniden çizilir
+(function(){const o=window.applyLang;window.applyLang=function(){const r=o.apply(this,arguments);try{const lb=document.getElementById('langBtnAs');if(lb)lb.textContent=LANG.toUpperCase();const sc=document.getElementById('asistan-screen');if(sc&&sc.style.display==='flex')asRender();if(document.getElementById('pg-asistanlar')&&document.getElementById('pg-asistanlar').classList.contains('active'))asistanSayfaCiz();}catch(e){}return r;};})();
+// Giriş ekranı: Asistan sekmesi
+(function(){const o=window.loginModeSet;window.loginModeSet=function(mod){
+  o(mod);
+  const f=document.getElementById('login-asistan-fields');if(f)f.style.display=mod==='asistan'?'block':'none';
+  const b=document.getElementById('lmode-asistan');if(b)b.classList.toggle('active',mod==='asistan');
+  if(mod==='asistan')document.getElementById('login-sub-text').textContent=t('as_panel');
+};})();
+/*WRAP-BITIS*/
+</script>
+
+<script id="yoklama-kart-sigdir">
+/* Yoklama: kart/günlük/pencere başlığı tek satır; sığmazsa puntosu küçülür */
+(function(){
+  var b=document.getElementById('m-kayit-islem-title');if(b)b.classList.add('tek-satir-sigdir');
+  ['yoklama-content','ylog-content'].forEach(function(id){var el=document.getElementById(id);if(el)new MutationObserver(function(){try{odemeSatirSigdir();}catch(e){}}).observe(el,{childList:true,subtree:true});});
+  if(b)new MutationObserver(function(){try{odemeSatirSigdir();}catch(e){}}).observe(b,{childList:true,characterData:true,subtree:true});
+  var o=window.openModal;
+  window.openModal=function(){var r=o.apply(this,arguments);try{odemeSatirSigdir();setTimeout(odemeSatirSigdir,60);}catch(e){}return r;};
+})();
+</script>
 
 <script>
 /* TEST: portal / eğitmen paneli önizleme düğmeleri */
@@ -21804,19 +21834,6 @@ function testPortalOnizle(){try{drawerKapat(true);}catch(e){}demoGiris();}
   window.addEventListener('load',function(){setTimeout(ekle,1000);setTimeout(ekle,3200);});
 })();
 </script>
-<script id="asistan-paneli-sarmal">
-/*WRAP-BASLA*/
-// Dil değişince ekran yeniden çizilir
-(function(){const o=window.applyLang;window.applyLang=function(){const r=o.apply(this,arguments);try{const lb=document.getElementById('langBtnAs');if(lb)lb.textContent=LANG.toUpperCase();const sc=document.getElementById('asistan-screen');if(sc&&sc.style.display==='flex')asRender();if(document.getElementById('pg-asistanlar')&&document.getElementById('pg-asistanlar').classList.contains('active'))asistanSayfaCiz();}catch(e){}return r;};})();
-// Giriş ekranı: Asistan sekmesi
-(function(){const o=window.loginModeSet;window.loginModeSet=function(mod){
-  o(mod);
-  const f=document.getElementById('login-asistan-fields');if(f)f.style.display=mod==='asistan'?'block':'none';
-  const b=document.getElementById('lmode-asistan');if(b)b.classList.toggle('active',mod==='asistan');
-  if(mod==='asistan')document.getElementById('login-sub-text').textContent=t('as_panel');
-};})();
-/*WRAP-BITIS*/
-</script>
 
 <script id="test-asistan-onizleme">
 /* TEST: asistan paneli önizleme */
@@ -21870,17 +21887,6 @@ function testAsOnizle(){try{drawerKapat(true);}catch(e){}AS_TOKEN='test';AS_ILK=
     y.parentNode.parentNode.insertBefore(d,y.parentNode.nextSibling);
   }
   window.addEventListener('load',function(){setTimeout(ekle,800);setTimeout(ekle,3000);});
-})();
-</script>
-
-<script id="yoklama-kart-sigdir">
-/* Yoklama: kart/günlük/pencere başlığı tek satır; sığmazsa puntosu küçülür */
-(function(){
-  var b=document.getElementById('m-kayit-islem-title');if(b)b.classList.add('tek-satir-sigdir');
-  ['yoklama-content','ylog-content'].forEach(function(id){var el=document.getElementById(id);if(el)new MutationObserver(function(){try{odemeSatirSigdir();}catch(e){}}).observe(el,{childList:true,subtree:true});});
-  if(b)new MutationObserver(function(){try{odemeSatirSigdir();}catch(e){}}).observe(b,{childList:true,characterData:true,subtree:true});
-  var o=window.openModal;
-  window.openModal=function(){var r=o.apply(this,arguments);try{odemeSatirSigdir();setTimeout(odemeSatirSigdir,60);}catch(e){}return r;};
 })();
 </script>
 </body>
