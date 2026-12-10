@@ -12204,7 +12204,7 @@ function renderAnasayfa(){
       </div>
       <div id="ozel-eksik-liste" style="display:${_acik?'block':'none'};">`+ozelEksik.map(({p,og})=>{
         const ek=ozelPaketEksikTutar(p),tp=Number(p.tutar)||0,ad=((og.ad||'')+' '+(og.soyad||'')).trim();
-        return `<div class="pay-alert soon" style="margin-bottom:8px;">
+        return `<div class="pay-alert soon" id="ozel-eksik-og-${og.id}" style="margin-bottom:8px;">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
             <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1 1 auto;">
               <div class="glow-dot gd-red"></div>
@@ -12766,7 +12766,7 @@ function renderOzel(){
         </div>`:''}
       </div>`;
     }).join(''):`<div style="font-size:13px;color:var(--text3);padding:8px 0;">${t('henuz_paket_yok')}</div>`;
-    return `<div class="ozel-og-kart" id="ozel-og-${og.id}" style="--og-renk:${ozelOgRenk(siraliHepsi.indexOf(og))};">
+    return `<div class="ozel-og-kart" style="--og-renk:${ozelOgRenk(siraliHepsi.indexOf(og))};">
       <div class="ozel-og-header" onclick="toggleOzelOgAcik('${og.id}')" style="cursor:pointer;">
         <div style="flex:1;min-width:0;">
           <div class="ozel-og-isim" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${og.ad} ${og.soyad||''}</div>
@@ -21322,16 +21322,19 @@ function testPortalOnizle(){try{drawerKapat(true);}catch(e){}demoGiris();}
 </script>
 
 <script id="test-ana-hap-tikla">
-function anaKartaKaydir(elId){var n=0;(function dene(){var e=document.getElementById(elId);if(e){var k=e.closest('.odeme-sinif-grup,.ozel-og-kart')||e;try{k.scrollIntoView({block:'start',behavior:'smooth'});}catch(x){k.scrollIntoView();}return;}if(++n<15)setTimeout(dene,80);})();}
+function anaKartaKaydir(elId){var n=0;(function dene(){var e=document.getElementById(elId);if(e){try{e.scrollIntoView({block:'center',behavior:'smooth'});}catch(x){e.scrollIntoView();}return;}if(++n<15)setTimeout(dene,80);})();}
+/* Ana Sayfa'da kalır: Paket Yenileme kartını ve o sınıfın akordeonunu yerinde açar */
 function anaSinifaGit(id){
-  try{ODEME_ACIK.add(id);}catch(e){}
-  goTo('odemeler',document.querySelectorAll('.nav-item')[4]);
-  setTimeout(function(){try{var b=document.getElementById('odeme-body-'+id),c=document.getElementById('odeme-chev-'+id);if(b)b.classList.add('open');if(c)c.classList.add('open');}catch(e){}anaKartaKaydir('odeme-body-'+id);},60);
+  if(!window.YEN_ACIK){try{toggleYenBolum();}catch(e){}}
+  if(YEN_GRUPLAMA!=='sinif'){try{setYenGruplama('sinif');}catch(e){}}
+  var g='yen_sinif_'+id;
+  if(!YEN_ACIK.has(g)){try{toggleYenGrup(g);}catch(e){}}
+  anaKartaKaydir('yen-body-'+g);
 }
+/* Ana Sayfa'da kalır: Eksik Ödemeler kartını açar, o öğrencinin kartına kaydırır */
 function anaOzelOgGit(id){
-  try{OZEL_OG_ACIK.add(id);OZEL_ARA='';var a=document.getElementById('ozel-arama');if(a)a.value='';}catch(e){}
-  goTo('ozel',document.querySelectorAll('.nav-item')[3]);
-  setTimeout(function(){try{ozelSekme('liste');renderOzel();}catch(e){}anaKartaKaydir('ozel-og-'+id);},80);
+  if(!window.OZEL_EKSIK_ACIK){try{toggleOzelEksik();}catch(e){}}
+  anaKartaKaydir('ozel-eksik-og-'+id);
 }
 </script>
 </body>
