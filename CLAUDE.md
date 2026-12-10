@@ -124,6 +124,7 @@ Bu bölüm, Claude sohbeti ile Claude Code arasındaki ortak not defteridir. Bir
 - Test önizleme düğmeleri (`tools/test-yamalari/09-test-onizleme.py`): hamburger menüde "🧪 Öğrenci portalı" / "🧪 Eğitmen paneli"; test'te sunucu olmadığından portal ve eğitmen paneli test verisiyle açılır (eğitmen: ilk aktif eğitmen; Gelir sekmesi boş). Canlıya ASLA alınmaz
 
 ### Canlıya alındı (son)
+- Veri Kontrolü → "Grup dersi: manuel (+) haklar" bölümü yalnızca SORUNLU kayıtları listeler (canlıya alındı, yalnızca gösterim): manuel hakkı olup hesaba katılmayanlar (kayıt paket tipi değil ya da hiç ödemesi yok). Normal işleyen, tükenmiş, dondurulmuş ve "paketin sonuna ekleniyor" durumları artık listelenmez ve menü rozet sayısına girmez; sorun yoksa bölüm boş kalır. Açıklama metni TR/EN/RU güncellendi. Doğrulama: normal manuel haklı öğrenci listelenmedi, ödemesiz ve paket tipi olmayan listelendi
 - Özel Ders · Eksik Ödemeler kartında öğrenci satırları (kapalı özet) hap içinde, tutarlar kırmızı (`--accent`, kalın); satır arası 4px. Canlıya alındı, yalnızca gösterim; koyu/açık tema ve EN 390px kontrol edildi, uzun isim "…" ile kısalır
 - Ana Sayfa Paket Yenileme satırlarında boş sayı "–" artık diğer sayılar gibi hap içinde (soluk nötr çerçeveli; `_yHap`); canlıya alındı, yalnızca gösterim.
 - Özel Ders · Eksik Ödemeler kartındaki tahsilat çizgisi de hap içinde (canlıya alındı, yalnızca gösterim): 16px yüksekliğinde yuvarlak çerçeveli hap, içinde yuvarlak yeşil dolgu; Fatih ikisini de istedi

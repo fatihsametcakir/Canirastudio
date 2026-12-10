@@ -6052,7 +6052,7 @@ const TX_EKSTRA=[
 [`🔍 Karşılaştır`,`🔍 Compare`,`🔍 Сравнить`],
 [`⬇ İndir`,`⬇ Download`,`⬇ Скачать`],
 [`Grup dersi: manuel (+) haklar`,`Group lessons: manual (+) entitlements`,`Групповые уроки: ручные (+) права`],
-[`Manuel hakkı olan her öğrenci ve hakkın şu anki durumu (bilgi amaçlı).`,`Every student with a manual entitlement and its current status (for information).`,`Каждый ученик с ручным правом и его текущее состояние (для информации).`],
+[`Manuel hakkı olup hesaba katılmayan öğrenciler (paket tipi değil ya da hiç ödemesi yok).`,`Students whose manual entitlement is not counted (not a package record or no payment at all).`,`Ученики, чьё ручное право не учитывается (не пакет или нет ни одной оплаты).`],
 [`Özel ders: saati geçmiş ama düşülmemiş`,`Private lesson: time has passed but not deducted`,`Частный урок: время прошло, но не списано`],
 [`Ders saati geçti, paketten saat düşülmedi (ödeme bu yüzden istenmiyor olabilir).`,`The lesson time has passed but no hours were deducted from the package (payment may not be requested because of this).`,`Время урока прошло, но часы из пакета не списаны (из-за этого оплата может не запрашиваться).`],
 [`Özel ders: düşüldü ama paket eksik işlenmiş`,`Private lesson: deducted but package processed incompletely`,`Частный урок: списано, но пакет обработан неполно`],
@@ -11390,6 +11390,7 @@ function veriKontrolHesapla(){
       else if(kalanManuel===0)durum='manuel haklar tükenmiş (ders günleri geçti)';
       else if(kalanManuel===k.manuelHak&&odenenKalan>0)durum='manuel haklar ödenmiş paketin SONUNA ekleniyor; önce ödenmiş '+odenenKalan+' ders bitecek, sonra manuel haklar tükenmeye başlar';
       else durum='normal: tarih geçtikçe tükeniyor';
+      if(durum.charAt(0)!=='⚠')return; // yalnızca sorunlu olanlar: manuel hak hesaba katılmıyor
       r.manuelHak.push({ad:((o.ad||'')+' '+(o.soyad||'')).trim(),sinif:si.ad,not:'manuel '+k.manuelHak+' → kalan manuel '+kalanManuel+' · toplam kalan '+(h.hak||0)+' · ödeme '+odSay+' adet · '+durum});
     });
   });
@@ -11747,7 +11748,7 @@ function veriKontrolAc(){
   const mevcut=document.getElementById('veri-kontrol');if(mevcut)mevcut.remove();
   const r=veriKontrolHesapla();
   const bolumler=[
-    ['manuelHak','Grup dersi: manuel (+) haklar','Manuel hakkı olan her öğrenci ve hakkın şu anki durumu (bilgi amaçlı).','var(--purple)'],
+    ['manuelHak','Grup dersi: manuel (+) haklar','Manuel hakkı olup hesaba katılmayan öğrenciler (paket tipi değil ya da hiç ödemesi yok).','var(--purple)'],
     ['ozelDusmeyen','Özel ders: saati geçmiş ama düşülmemiş','Ders saati geçti, paketten saat düşülmedi (ödeme bu yüzden istenmiyor olabilir).','var(--accent)'],
     ['ozelDusumEksik','Özel ders: düşüldü ama paket eksik işlenmiş','Ders "düşüldü" görünüyor ama paketten eksik/hiç saat düşülmemiş.','var(--amber)'],
     ['tekrarKayit','Sınıfta tekrarlı öğrenci kaydı','Aynı öğrenci aynı sınıfta birden fazla kez kayıtlı (liste ve sayılarda tek sayılıyor).','var(--accent)'],
