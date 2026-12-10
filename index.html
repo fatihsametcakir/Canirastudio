@@ -11935,15 +11935,18 @@ function renderAnasayfa(){
     const _yMap={};
     yaklasanlar.forEach(it=>{const m=(_yMap[it.sinif.id]=_yMap[it.sinif.id]||{si:it.sinif,b:0,s:0});if(yenHak(it)<=0)m.b++;else m.s++;});
     const _yHap=(n,renk)=>`<span style="display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:34px;height:30px;border-radius:99px;font-size:12px;font-weight:700;font-family:'Fraunces',serif;${n?`color:${renk};background:color-mix(in srgb,${renk} 14%,transparent);border:1px solid color-mix(in srgb,${renk} 50%,transparent);`:'color:var(--text3);background:color-mix(in srgb,var(--text3) 8%,transparent);border:1px solid color-mix(in srgb,var(--text3) 32%,transparent);'}">${n||'–'}</span>`;
+    const _yHap2=(n,renk,et,w)=>`<span class="tek-satir-sigdir" style="display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:${w}px;height:26px;padding:0 6px;border-radius:99px;font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;font-family:'Fraunces',serif;${n?`color:${renk};background:color-mix(in srgb,${renk} 14%,transparent);border:1px solid color-mix(in srgb,${renk} 50%,transparent);`:'color:var(--text3);background:color-mix(in srgb,var(--text3) 8%,transparent);border:1px solid color-mix(in srgb,var(--text3) 32%,transparent);'}">${n?n+' '+et:'–'}</span>`;
+    const _yEtB=L3('Paket Bitti','Finished','Закончили пакет'),_yEtS=L3('Son Ders','Last Lesson','Последний урок');
+    const _yTop=`<div class="yen-top" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px;"><span style="flex:1;"></span><span style="display:flex;gap:6px;flex-shrink:0;">${_yHap2(_yT.bitti,'var(--accent)',_yEtB,84)}${_yHap2(_yT.son,'var(--amber)',_yEtS,74)}</span></div>`;
     const _ySatir=Object.values(_yMap).sort((a,b)=>yenGunIdx(a.si)-yenGunIdx(b.si)||String(a.si.saat||'').localeCompare(String(b.si.saat||''))||a.si.ad.localeCompare(b.si.ad,'tr'))
       .map(m=>`<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:var(--bosluk,4px);">
-        <span class="tek-satir-sigdir" style="display:flex;align-items:center;box-sizing:border-box;min-width:0;flex:1;height:30px;padding:0 14px;border-radius:99px;font-size:13px;white-space:nowrap;color:var(--text);border:1px solid color-mix(in srgb,var(--text) 24%,transparent);background:color-mix(in srgb,var(--text) 5%,transparent);">${waHtmlEsc(m.si.ad)}</span>
-        <span style="display:flex;gap:6px;flex-shrink:0;">${_yHap(m.b,'var(--accent)')}${_yHap(m.s,'var(--amber)')}</span></div>`).join('');
+        <span class="tek-satir-sigdir" style="display:flex;align-items:center;box-sizing:border-box;min-width:0;flex:1;height:26px;padding:0 12px;border-radius:99px;font-size:12px;white-space:nowrap;color:var(--text);border:1px solid color-mix(in srgb,var(--text) 24%,transparent);background:color-mix(in srgb,var(--text) 5%,transparent);">${waHtmlEsc(m.si.ad)}</span>
+        <span style="display:flex;gap:6px;flex-shrink:0;">${_yHap2(m.b,'var(--accent)',_yEtB,84)}${_yHap2(m.s,'var(--amber)',_yEtS,74)}</span></div>`).join('');
     const _yBlok=(n,etiket,renk)=>`<div style="flex:1 1 0;min-width:0;box-sizing:border-box;padding:8px 12px;border-radius:12px;border:1px solid color-mix(in srgb,${renk} 45%,transparent);border-left:3px solid ${renk};background:color-mix(in srgb,${renk} 9%,transparent);">
         <div style="font-family:'Fraunces',serif;font-size:28px;font-weight:600;line-height:1.1;color:${renk};">${n}</div>
         <div class="tek-satir-sigdir" style="font-size:11px;letter-spacing:.03em;color:var(--text2);margin-top:2px;white-space:nowrap;">${etiket}</div></div>`;
     html+=`<div class="yen-bolum" id="yen-bolum"><div class="sec-header" style="margin-top:0;cursor:pointer;" onclick="toggleYenBolum(event)">
-      <span class="sec-title">${t('lbl_paket_yenileme')} <span style="color:var(--accent);font-family:'Fraunces',serif;">(${yaklasanlar.length})</span></span>
+      <span class="sec-title">${t('lbl_paket_yenileme')}</span>
       <span class="odeme-sinif-chevron${_yAc?' open':''}" id="yen-chev">›</span>
       <div class="grp-seg" id="yen-sekmeler" style="display:${_yAc?'flex':'none'};cursor:default;" onclick="event.stopPropagation()">
         <button class="grp-seg-btn${YEN_GRUPLAMA==='sinif'?' active':''}" onclick="setYenGruplama('sinif')">${t('siniftagore')}</button>
@@ -11951,8 +11954,8 @@ function renderAnasayfa(){
       </div>
     </div>
     <div id="yen-ozet" style="display:${_yAc?'none':'block'};padding:0 2px 8px;cursor:pointer;" onclick="toggleYenBolum(event)">
-      <div style="display:flex;gap:8px;margin-bottom:8px;">${_yBlok(_yT.bitti,t('paket_bitti_baslik'),'var(--accent)')}${_yBlok(_yT.son,t('son_ders_baslik'),'var(--amber)')}</div>
-      ${_ySatir}
+      <div hidden style="display:none!important;"></div>
+      ${_ySatir}${_yTop}
     </div>
     <div id="yen-icerik" style="display:${_yAc?'block':'none'};">`;
 
@@ -12173,9 +12176,9 @@ function renderAnasayfa(){
       const _para=v=>Math.round(v).toLocaleString(LC())+' ₺';
       const _ogMap={};ozelEksik.forEach(x=>{const k=x.og.id;if(!_ogMap[k])_ogMap[k]={ad:((x.og.ad||'')+' '+(x.og.soyad||'')).trim(),ek:0};_ogMap[k].ek+=ozelPaketEksikTutar(x.p);});
       const _sirali=Object.values(_ogMap).sort((a,b)=>b.ek-a.ek||a.ad.localeCompare(b.ad,'tr'));
-      const _tum=_sirali.map(x=>`<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;box-sizing:border-box;min-height:30px;padding:0 14px;margin-bottom:var(--bosluk);border-radius:99px;border:1px solid color-mix(in srgb,var(--text3) 32%,transparent);background:color-mix(in srgb,var(--text) 4%,transparent);">
-          <span style="font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${waHtmlEsc(x.ad)}</span>
-          <span style="font-size:13px;font-weight:700;color:var(--accent);white-space:nowrap;flex-shrink:0;">${_para(x.ek)}</span></div>`).join('');
+      const _tum=_sirali.map(x=>`<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;box-sizing:border-box;min-height:26px;margin-bottom:var(--bosluk);">
+          <span style="display:flex;align-items:center;box-sizing:border-box;min-width:0;flex:1;height:26px;padding:0 12px;border-radius:99px;font-size:12px;color:var(--text);border:1px solid color-mix(in srgb,var(--text) 24%,transparent);background:color-mix(in srgb,var(--text) 5%,transparent);"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${waHtmlEsc(x.ad)}</span></span>
+          <span style="display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:74px;height:26px;padding:0 10px;border-radius:99px;font-size:12px;font-weight:700;font-family:'Fraunces',serif;white-space:nowrap;flex-shrink:0;color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);border:1px solid color-mix(in srgb,var(--accent) 50%,transparent);">${_para(x.ek)}</span></div>`).join('');
       html+=`<div class="yen-bolum yen-bekleyen" id="ozel-eksik-bolum"><div class="sec-header" style="margin-top:0;cursor:pointer;" onclick="toggleOzelEksik()">
         <span class="sec-title">${L3('Özel Ders · Eksik Ödemeler','Private Lessons · Unpaid','Частные · Долги')} <span style="color:var(--accent);font-family:'Fraunces',serif;">(${ozelEksik.length})</span></span>
         <span style="display:flex;align-items:center;gap:10px;"><span id="ozel-eksik-hdr-top" style="font-size:12px;font-weight:700;color:var(--accent);display:${_acik?'inline':'none'};">${_para(toplamEksik)}</span><span class="odeme-sinif-chevron${_acik?' open':''}" id="ozel-eksik-chev">›</span></span>
@@ -12326,7 +12329,7 @@ function renderOgrenciler(){
     }
     return `<div class="student-item${p?' pasif':''}${renk?' og-satir':''}"${renk?` style="--sr:${renk};"`:''}>
       <div class="student-info" onclick="openOgDetay('${og.id}')">
-        <div class="student-name">${og.ad} ${og.soyad||''}${pasifBadge}${notIcon}</div>${snSpan}
+        <div class="student-name"><span class="og-hap og-hap-${og.cinsiyet==='e'?'e':og.cinsiyet==='k'?'k':'yok'}">${og.ad} ${og.soyad||''}</span>${pasifBadge}${notIcon}</div>${snSpan}
       </div>
       <div class="student-actions">
         <button class="btn btn-ghost btn-sm" style="padding:4px 8px;font-size:15px;line-height:1;font-weight:700;" title="${t('btn_detay')}" aria-label="${t('btn_detay')}" onclick="openOgDetay('${og.id}')">⋯</button>
@@ -12593,7 +12596,7 @@ function renderSinifDetay(siId){
     const dokum=(!donduruldu&&!hicOdemeYok)?manuelHakDokum(h):'';
     return `<div class="cs-item" onclick="openKayitIslem('${si.id}','${k.id}')" style="cursor:pointer;${donduruldu?'opacity:.65;':''}">
       <div style="flex:1;min-width:0;">
-        <div style="font-size:13px;font-weight:500;">${donduruldu?'🥶 ':''}${og.ad} ${og.soyad||''}</div>
+        <div style="font-size:13px;font-weight:500;">${donduruldu?'🥶 ':''}<span class="og-hap og-hap-${og.cinsiyet==='e'?'e':og.cinsiyet==='k'?'k':'yok'}">${og.ad} ${og.soyad||''}</span></div>
         <div class="tek-satir-sigdir" style="font-size:11px;color:var(--text3);">${donduruldu?t('donduruldu')+' · '+hakGoster(h,gh)+' '+t('ders_kaldi'):k.tip==='paket'?t('paket'):t('tek')}${donduruldu?'':' · '+(hicOdemeYok?t('henuz_odeme_yok'):k.tip==='paket'?bitisCumle(gb):formatDate(gb))}</div>
         ${dokum?'<div style="font-size:10.5px;color:var(--text2);margin-top:1px;">'+dokum+'</div>':''}
       </div>
@@ -21219,5 +21222,31 @@ function toggleYenBolum(ev){
   };
 })();
 </script>
+
+<style id="yen-ozet-sade">
+:root:root:root:root #yen-ozet>div:nth-child(n+2) span{height:26px!important;}
+:root:root:root:root #yen-ozet>div:nth-child(n+2){margin-top:3px!important;}
+:root:root:root:root #yen-ozet>div.yen-top{margin-top:4px!important;}
+</style>
+
+<style id="ozel-eksik-hap">
+:root:root:root:root #ozel-eksik-ozet>div:nth-child(n+3){min-height:26px!important;}
+</style>
+
+<style id="eg-uyari-kucuk">
+:root:root:root:root .gg-card.eg-uyari .eg-uyari-alan{padding:4px 8px 4px 6px!important;min-height:0!important;border-radius:10px!important;gap:6px!important;margin-top:4px!important;width:fit-content!important;max-width:100%!important;justify-self:start!important;}
+:root:root:root:root .gg-card.eg-uyari .eg-uyari-alan .eg-rozet{min-width:18px!important;height:18px!important;line-height:18px!important;font-size:11px!important;border-radius:9px!important;}
+:root:root:root:root .gg-card.eg-uyari .eg-uyari-alan .eg-metin{line-height:1.2!important;}
+:root:root:root:root .gg-card.eg-uyari .eg-uyari-alan .eg-gecikme{margin-top:0!important;}
+</style>
+
+<style id="cinsiyet-hap">
+.og-hap{--hc:var(--text3);display:inline-block;max-width:100%;box-sizing:border-box;padding:0 10px;border-radius:99px;line-height:1.15;vertical-align:middle;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text);}
+.og-hap-e,.og-hap-k{color:var(--hc);border:1px solid color-mix(in srgb,var(--hc) 50%,transparent);background:color-mix(in srgb,var(--hc) 14%,transparent);}
+:root:root .og-hap-e{--hc:#86aee6;}
+:root:root .og-hap-k{--hc:#dc93b2;}
+:root:root[data-acik="1"] .og-hap-e{--hc:#2f60ad;}
+:root:root[data-acik="1"] .og-hap-k{--hc:#a8466f;}
+</style>
 </body>
 </html>

@@ -21237,6 +21237,32 @@ function toggleYenBolum(ev){
 })();
 </script>
 
+<style id="yen-ozet-sade">
+:root:root:root:root #yen-ozet>div:nth-child(n+2) span{height:26px!important;}
+:root:root:root:root #yen-ozet>div:nth-child(n+2){margin-top:3px!important;}
+:root:root:root:root #yen-ozet>div.yen-top{margin-top:4px!important;}
+</style>
+
+<style id="ozel-eksik-hap">
+:root:root:root:root #ozel-eksik-ozet>div:nth-child(n+3){min-height:26px!important;}
+</style>
+
+<style id="eg-uyari-kucuk">
+:root:root:root:root .gg-card.eg-uyari .eg-uyari-alan{padding:4px 8px 4px 6px!important;min-height:0!important;border-radius:10px!important;gap:6px!important;margin-top:4px!important;width:fit-content!important;max-width:100%!important;justify-self:start!important;}
+:root:root:root:root .gg-card.eg-uyari .eg-uyari-alan .eg-rozet{min-width:18px!important;height:18px!important;line-height:18px!important;font-size:11px!important;border-radius:9px!important;}
+:root:root:root:root .gg-card.eg-uyari .eg-uyari-alan .eg-metin{line-height:1.2!important;}
+:root:root:root:root .gg-card.eg-uyari .eg-uyari-alan .eg-gecikme{margin-top:0!important;}
+</style>
+
+<style id="cinsiyet-hap">
+.og-hap{--hc:var(--text3);display:inline-block;max-width:100%;box-sizing:border-box;padding:0 10px;border-radius:99px;line-height:1.15;vertical-align:middle;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text);}
+.og-hap-e,.og-hap-k{color:var(--hc);border:1px solid color-mix(in srgb,var(--hc) 50%,transparent);background:color-mix(in srgb,var(--hc) 14%,transparent);}
+:root:root .og-hap-e{--hc:#86aee6;}
+:root:root .og-hap-k{--hc:#dc93b2;}
+:root:root[data-acik="1"] .og-hap-e{--hc:#2f60ad;}
+:root:root[data-acik="1"] .og-hap-k{--hc:#a8466f;}
+</style>
+
 <script>
 /* TEST: portal / eğitmen paneli önizleme düğmeleri */
 function testEgOnizle(){
@@ -21354,31 +21380,5 @@ function testPortalOnizle(){try{drawerKapat(true);}catch(e){}demoGiris();}
   window.addEventListener('load',function(){setTimeout(ekle,1000);setTimeout(ekle,3200);});
 })();
 </script>
-
-<style id="test-yen-ozet-sade">
-:root:root:root:root #yen-ozet>div:nth-child(n+2) span{height:26px!important;}
-:root:root:root:root #yen-ozet>div:nth-child(n+2){margin-top:3px!important;}
-:root:root:root:root #yen-ozet>div.yen-top{margin-top:4px!important;}
-</style>
-
-<style id="test-ozel-eksik-hap">
-:root:root:root:root #ozel-eksik-ozet>div:nth-child(n+3){min-height:26px!important;}
-</style>
-
-<style id="test-eg-uyari-kucuk">
-:root:root:root:root .gg-card.eg-uyari .eg-uyari-alan{padding:4px 8px 4px 6px!important;min-height:0!important;border-radius:10px!important;gap:6px!important;margin-top:4px!important;width:fit-content!important;max-width:100%!important;justify-self:start!important;}
-:root:root:root:root .gg-card.eg-uyari .eg-uyari-alan .eg-rozet{min-width:18px!important;height:18px!important;line-height:18px!important;font-size:11px!important;border-radius:9px!important;}
-:root:root:root:root .gg-card.eg-uyari .eg-uyari-alan .eg-metin{line-height:1.2!important;}
-:root:root:root:root .gg-card.eg-uyari .eg-uyari-alan .eg-gecikme{margin-top:0!important;}
-</style>
-
-<style id="test-cinsiyet-hap">
-.og-hap{--hc:var(--text3);display:inline-block;max-width:100%;box-sizing:border-box;padding:0 10px;border-radius:99px;line-height:1.15;vertical-align:middle;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text);}
-.og-hap-e,.og-hap-k{color:var(--hc);border:1px solid color-mix(in srgb,var(--hc) 50%,transparent);background:color-mix(in srgb,var(--hc) 14%,transparent);}
-:root:root .og-hap-e{--hc:#86aee6;}
-:root:root .og-hap-k{--hc:#dc93b2;}
-:root:root[data-acik="1"] .og-hap-e{--hc:#2f60ad;}
-:root:root[data-acik="1"] .og-hap-k{--hc:#a8466f;}
-</style>
 </body>
 </html>
