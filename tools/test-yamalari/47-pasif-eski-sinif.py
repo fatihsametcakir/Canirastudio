@@ -14,7 +14,7 @@ def uygula(s):
       "const sirali=Object.keys(gruplar).map(ad=>({ad,tur:turDe(ad),kapali:turDe(ad)===1,ogrenciler:")
     s = rep(s, ".sort((a,b)=>(a.kapali-b.kapali)||a.ad.localeCompare(b.ad,'tr'));", ".sort((a,b)=>(a.tur-b.tur)||a.ad.localeCompare(b.ad,'tr'));")
     s = rep(s, """    const ikili=gruplar.some(x=>x.kapali)&&gruplar.some(x=>!x.kapali);
-    const baslikHtml=ikili&&g.tur<2&&(idx===0||gruplar[idx-1].kapali!==g.kapali)
+    const baslikHtml=ikili&&(idx===0||gruplar[idx-1].kapali!==g.kapali)
       ?`<div class="pasif-bolum-baslik">${g.kapali?L3('Kapalı sınıflar','Closed classes','Закрытые группы'):L3('Açık sınıflar','Active classes','Активные группы')} · ${gruplar.filter(x=>x.kapali===g.kapali).length}</div>`:'';""",
 """    const ikili=new Set(gruplar.map(x=>x.tur)).size>1;
     const turAd=[L3('Açık sınıflar','Active classes','Активные группы'),L3('Kapalı ve eski sınıflar','Closed and former classes','Закрытые и прежние группы'),L3('Sınıfsız','No class','Без группы')];

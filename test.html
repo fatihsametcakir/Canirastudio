@@ -15942,7 +15942,7 @@ function renderDevamsizPasif(){
     const grupRenk=sinifObj?(RENK_BAR[S.siniflar.indexOf(sinifObj)%RENK_BAR.length]||'var(--border2)'):'var(--border2)';
     const ikili=new Set(gruplar.map(x=>x.tur)).size>1;
     const turAd=[L3('Açık sınıflar','Active classes','Активные группы'),L3('Kapalı ve eski sınıflar','Closed and former classes','Закрытые и прежние группы'),L3('Sınıfsız','No class','Без группы')];
-    const baslikHtml=ikili&&(idx===0||gruplar[idx-1].tur!==g.tur)
+    const baslikHtml=ikili&&g.tur<2&&(idx===0||gruplar[idx-1].tur!==g.tur)
       ?`<div class="pasif-bolum-baslik">${turAd[g.tur]} · ${gruplar.filter(x=>x.tur===g.tur).length}</div>`:'';
     return baslikHtml+`<div class="odeme-sinif-grup">
       <div class="odeme-sinif-baslik" onclick="toggleDevamsizGrup('${key}')" style="--grup-renk:${grupRenk};">
