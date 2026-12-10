@@ -22034,9 +22034,10 @@ var en=document.getElementById('egtab-ogrenciler');navKur(en&&en.closest('nav'))
 </script>
 
 <style id="sekme-kapsul-css">
-.og-seg,#yk-ust-tab,.grp-seg,.sg-r2,.hafta-gunler{position:relative;touch-action:pan-y}
+.og-seg,#yk-ust-tab,.grp-seg,.sg-r2,.hafta-gunler,.takvim-mod-row{position:relative;touch-action:pan-y}
 .og-seg>button,.grp-seg>button{position:relative;z-index:1}
 :root:root:root:root .sg-chip.act.sg-bekle{color:var(--text2)!important}
+:root:root:root:root .takvim-mod-btn.active.sg-bekle{color:var(--text3)!important}
 :root:root:root:root .hafta-gun-btn.secili.sg-bekle{transform:none!important}
 :root:root:root:root .hafta-gun-btn.secili.sg-bekle .hafta-gun-ad{color:var(--text3)!important}
 :root:root:root:root .hafta-gun-btn.secili.sg-bekle .hafta-gun-sayi{color:var(--text)!important}
@@ -22057,7 +22058,7 @@ function AKT(b){var l=b.classList;return l.contains('active')||l.contains('act')
 function ease(q){return .5-.5*Math.cos(Math.PI*q);}
 /* 1) Segment sekmeleri: kayan kapsül */
 var MEM={};
-var KLON='#yk-ust-tab,.sg-r2,.hafta-gunler';
+var KLON='#yk-ust-tab,.sg-r2,.hafta-gunler,.takvim-mod-row';
 function ic(g,x,w){
   if(!g||!g.__kl)return;var c=g.__c,bt=dugmeler(c),m=x+w/2,en=1e9,hd=null;
   bt.forEach(function(b){var d=Math.abs(b.offsetLeft+b.offsetWidth/2-m);if(d<en){en=d;hd=b;}});
@@ -22167,7 +22168,7 @@ function surukle(c){
   ['touchstart','touchend','touchmove'].forEach(function(o){c.addEventListener(o,function(e){e.stopPropagation();},{passive:true});});
 }
 function tara(){
-  var list=document.querySelectorAll('.og-seg,#yk-ust-tab,.grp-seg,.sg-r2,.hafta-gunler');
+  var list=document.querySelectorAll('.og-seg,#yk-ust-tab,.grp-seg,.sg-r2,.hafta-gunler,.takvim-mod-row');
   for(var i=0;i<list.length;i++){
     var c=list[i],ab=null,idx=-1,bts=[];
     for(var k=0;k<c.children.length;k++){var ch=c.children[k];if(ch.tagName!=='BUTTON'||ch.classList.contains('sg-kap'))continue;bts.push(ch);if(!ab&&(AKT(ch))){ab=ch;idx=bts.length-1;}}
