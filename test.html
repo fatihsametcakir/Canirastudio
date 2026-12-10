@@ -22751,19 +22751,19 @@ function testAsOnizle(){try{drawerKapat(true);}catch(e){}AS_TOKEN='test';AS_ILK=
   function bas(e){
     if(aktif)birak(true);
     var r=e.getBoundingClientRect();
-    var k=r.height>90?.985:r.width>220?.975:r.width>120?.96:.94; /* büyük kutu az, küçük düğme çok küçülür */
-    var a=e.animate([{scale:'1'},{scale:String(k)}],{duration:90,easing:'cubic-bezier(.2,.7,.3,1)',fill:'forwards'});
-    var f=e.animate([{filter:'brightness(1)'},{filter:'brightness(.88)'}],{duration:90,easing:'ease-out',fill:'forwards'});
+    var k=r.height>90?.972:r.width>220?.955:r.width>120?.93:.90; /* büyük kutu az, küçük düğme çok küçülür */
+    var a=e.animate([{scale:'1'},{scale:String(k)}],{duration:110,easing:'cubic-bezier(.2,.7,.3,1)',fill:'forwards'});
+    var f=e.animate([{filter:'brightness(1)'},{filter:'brightness(.78)'}],{duration:110,easing:'ease-out',fill:'forwards'});
     aktif={e:e,a:a,f:f,k:k,t:performance.now()};
     clearTimeout(guv);guv=setTimeout(function(){birak(true);},6000);
   }
   function birak(hemen){
     if(!aktif)return;var x=aktif;aktif=null;clearTimeout(guv);
-    var bekle=hemen?0:Math.max(0,70-(performance.now()-x.t)); /* hızlı dokunuşta da efekt görünsün */
+    var bekle=hemen?0:Math.max(0,130-(performance.now()-x.t)); /* hızlı dokunuşta da efekt görünsün */
     var calis=function(){
       try{
-        x.e.animate([{scale:String(x.k)},{scale:'1'}],{duration:220,easing:'cubic-bezier(.34,1.56,.64,1)'});
-        x.e.animate([{filter:'brightness(.88)'},{filter:'brightness(1)'}],{duration:200,easing:'ease-out'});
+        x.e.animate([{scale:String(x.k)},{scale:'1'}],{duration:340,easing:'cubic-bezier(.3,1.8,.5,1)'});
+        x.e.animate([{filter:'brightness(.78)'},{filter:'brightness(1)'}],{duration:260,easing:'ease-out'});
       }catch(e){}
       x.a.cancel();x.f.cancel();
     };
