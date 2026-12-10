@@ -22580,5 +22580,203 @@ html.sg-ilk .page.active>*{opacity:0!important}
   sar('menuSayfaAc',function(ms){return document.getElementById('pg-'+ms.pg);});
 })();
 </script>
+
+<style id="basma-efekti-css">
+.btn:active,.gider-ay-nav .btn:active{transform:none!important;opacity:1!important}
+</style>
+<script id="basma-efekti">
+(function(){
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  if(!Element.prototype.animate)return;
+  var SEL='button,.btn,[role="button"],input[type="button"],input[type="submit"],.drawer-btn,.ph-daire,.ph-dil,.chev-btn,.tab-btn';
+  var DISI='.bottom-nav,.og-seg,#yk-ust-tab,.grp-seg,.sg-r2,.hafta-gunler,.takvim-mod-row,.tsw,.nv-kaps';
+  var aktif=null,guv=null;
+  function hedef(t){
+    var e=t&&t.closest?t.closest(SEL):null;
+    if(!e||e.disabled||e.getAttribute('aria-disabled')==='true')return null;
+    if(e.closest(DISI))return null;
+    var d=getComputedStyle(e).display;if(d==='inline'||d==='contents'||d==='none')return null;
+    return e;
+  }
+  function bas(e){
+    if(aktif)birak(true);
+    var r=e.getBoundingClientRect();
+    var k=r.height>90?.972:r.width>220?.955:r.width>120?.93:.90; /* büyük kutu az, küçük düğme çok küçülür */
+    var a=e.animate([{scale:'1'},{scale:String(k)}],{duration:110,easing:'cubic-bezier(.2,.7,.3,1)',fill:'forwards'});
+    var f=e.animate([{filter:'brightness(1)'},{filter:'brightness(.78)'}],{duration:110,easing:'ease-out',fill:'forwards'});
+    aktif={e:e,a:a,f:f,k:k,t:performance.now()};
+    clearTimeout(guv);guv=setTimeout(function(){birak(true);},6000);
+  }
+  function birak(hemen){
+    if(!aktif)return;var x=aktif;aktif=null;clearTimeout(guv);
+    var bekle=hemen?0:Math.max(0,130-(performance.now()-x.t)); /* hızlı dokunuşta da efekt görünsün */
+    var calis=function(){
+      try{
+        x.e.animate([{scale:String(x.k)},{scale:'1'}],{duration:340,easing:'cubic-bezier(.3,1.8,.5,1)'});
+        x.e.animate([{filter:'brightness(.78)'},{filter:'brightness(1)'}],{duration:260,easing:'ease-out'});
+      }catch(e){}
+      x.a.cancel();x.f.cancel();
+    };
+    if(bekle)setTimeout(calis,bekle);else calis();
+  }
+  document.addEventListener('pointerdown',function(ev){
+    if(ev.pointerType==='mouse'&&ev.button!==0)return;
+    var e=hedef(ev.target);if(e)bas(e);
+  },true);
+  ['pointerup','pointercancel','dragstart','contextmenu'].forEach(function(n){document.addEventListener(n,function(){birak(false);},true);});
+  document.addEventListener('pointerleave',function(ev){if(aktif&&ev.target===aktif.e)birak(false);},true);
+  window.addEventListener('blur',function(){birak(true);});
+})();
+</script>
+
+<script id="acilir-kart-anim">
+(function(){
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  if(!Element.prototype.animate)return;
+  var CHEV='[class*="chev"],[id*="chev"]',ACN=0,TIK=-1e9,SURE=340,ADIM=38,PENCERE=700;
+  function sicak(){return performance.now()-TIK<PENCERE;}
+  document.addEventListener('click',function(ev){
+    if(!ev.isTrusted)return;
+    var t=ev.target&&ev.target.closest?ev.target.closest('[onclick]'):null;
+    if(!t)return;
+    if(t.matches(CHEV)||t.querySelector(CHEV))TIK=performance.now();
+  },true);
+  function norm(h){return h.replace(/(class="[^"]*?)\s*\b(open|acik|aktif)\b/g,'$1').replace(/\s+"/g,'"');}
+  function pxd(v){return parseFloat(v)||0;}
+  /* Açılan kartın başlığı ekranın en üstüne (üst çubuğun hemen altına) gelir: sayfa yumuşakça kayar (scroll into view / scroll-to-top-of-card) */
+  var YUK=-1;
+  function baslik(el){
+    for(var p=el.previousElementSibling;p;p=p.previousElementSibling){if(p.getBoundingClientRect().height>8)return p;}
+    return el.parentElement;
+  }
+  function yukari(el){
+    if(YUK===TIK||el.closest('#drawer')||!el.closest('.page'))return;
+    var h=baslik(el);if(!h)return;YUK=TIK;
+    var tb=document.querySelector('.topbar'),off=(tb?tb.getBoundingClientRect().bottom:60)+8;
+    var sc=document.scrollingElement||document.documentElement;
+    var y=sc.scrollTop+h.getBoundingClientRect().top-off;
+    var mx=Math.max(0,Math.max(sc.scrollHeight,pxd(document.body.style.minHeight))-innerHeight);
+    y=Math.max(0,Math.min(y,mx));
+    if(Math.abs(y-sc.scrollTop)<4)return;
+    try{window.scrollTo({top:y,behavior:'smooth'});}catch(e){window.scrollTo(0,y);}
+  }
+  function ac(el){
+    if(!el||el.__acAnim||!el.isConnected)return;
+    if(el.matches&&el.matches(CHEV))return;
+    var r=el.getBoundingClientRect(),h=r.height;
+    if(h<24||r.width<40)return;
+    for(var p=el.parentElement;p;p=p.parentElement){if(p.__acAnim)return;}
+    var cs=getComputedStyle(el),pt=pxd(cs.paddingTop),pb=pxd(cs.paddingBottom);
+    var hedef=cs.boxSizing==='border-box'?h:h-pt-pb;
+    var eski=el.style.overflow;el.style.overflow='hidden';el.__acAnim=true;
+    /* sayfa en alttayken kutu 0'dan başlayınca sayfa kısalıp kaydırma yukarı kaçmasın: açılış boyunca sayfa yüksekliği sabit tutulur */
+    var sc=document.scrollingElement||document.documentElement,sh=sc.scrollHeight;
+    var bm=document.body.style.minHeight;document.body.style.minHeight=sh+'px';ACN++;
+    var kf0={height:'0px',paddingTop:'0px',paddingBottom:'0px',opacity:0},kf1={height:hedef+'px',paddingTop:pt+'px',paddingBottom:pb+'px',opacity:1};
+    yukari(el);
+    var a=el.animate([kf0,kf1],{duration:SURE,easing:'cubic-bezier(.22,.8,.2,1)'});
+    var bitti=function(){el.style.overflow=eski;el.__acAnim=false;if(--ACN<=0){ACN=0;document.body.style.minHeight=bm;}};
+    a.onfinish=bitti;a.oncancel=bitti;
+    var kids=[].slice.call(el.children);
+    for(var d=0;d<3&&kids.length===1&&kids[0].children.length;d++)kids=[].slice.call(kids[0].children);
+    kids.slice(0,14).forEach(function(k,i){
+      try{k.animate([{opacity:0,transform:'translateY(-8px)'},{opacity:1,transform:'none'}],{duration:260,delay:50+i*ADIM,easing:'cubic-bezier(.22,.8,.2,1)',fill:'backwards'});}catch(e){}
+    });
+  }
+  /* (1) display / class ile açılanlar */
+  new MutationObserver(function(list){
+    list.forEach(function(r){
+      var t=r.target;if(!t||t.nodeType!==1||!t.closest)return;
+      var acc=t.classList.contains('acc-body'); /* hamburger menü bölümleri her zaman canlanır */
+      if(!acc&&(!sicak()||!t.closest('.page')))return;
+      var eski=r.oldValue||'',acildi=false;
+      if(r.attributeName==='style')acildi=/display\s*:\s*none/.test(eski)&&t.style.display!=='none';
+      else if(r.attributeName==='class')acildi=!/(^|\s)open(\s|$)/.test(eski)&&t.classList.contains('open');
+      if(acildi)ac(t);
+    });
+  }).observe(document.body,{attributes:true,attributeFilter:['style','class'],attributeOldValue:true,subtree:true});
+  /* (2) tıklamayla baştan çizilen listeler: yalnızca yeni eklenen bloklar */
+  function sayac(c){var m=new Map();var l=c.querySelectorAll('*');for(var i=0;i<l.length;i++){var k=norm(l[i].outerHTML);m.set(k,(m.get(k)||0)+1);}return m;}
+  function yeniler(el,m,out){
+    var n=norm(el.outerHTML);
+    if(m.get(n)>0)return;
+    var kids=el.children;
+    if(!kids.length){out.push(el);return;}
+    var degisen=false,ayni=false;
+    for(var i=0;i<kids.length;i++){if(m.get(norm(kids[i].outerHTML))>0)ayni=true;else degisen=true;}
+    if(ayni&&degisen){for(var j=0;j<kids.length;j++)yeniler(kids[j],m,out);}
+    else if(ayni){return;}
+    else out.push(el);
+  }
+
+  /* Sınıflar kartı (sınıf detay ekranı) ve Özel Ders → Öğrenciler/Takvim sekmesi: sayfa girişindeki sıralı gelişle açılır */
+  var OZ=-1e9;
+  document.addEventListener('click',function(ev){
+    if(!ev.isTrusted)return;
+    var t=ev.target&&ev.target.closest?ev.target.closest('[onclick*="ozelSekme"]'):null;
+    if(t)OZ=performance.now();
+  },true);
+  function sar2(ad,bul,kosul){
+    var o=window[ad];if(typeof o!=='function')return;
+    window[ad]=function(){
+      var r=o.apply(this,arguments);
+      try{if(window.__sgSirali&&(!kosul||kosul())){var el=bul.apply(this,arguments);if(el)requestAnimationFrame(function(){window.__sgSirali(el);});}}catch(e){}
+      return r;
+    };
+  }
+  sar2('openSinifDetay',function(){return document.getElementById('pg-sinif-detay');},function(){return !(window.MASAUSTU&&MASAUSTU()&&window.PAGE==='siniflar');});
+  sar2('ozelSekme',function(k){return document.getElementById(k==='takvim'?'ozel-takvim-blok':'ozel-list');},function(){return performance.now()-OZ<500;});
+  var D=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');
+  if(!D||!D.set)return;
+  Object.defineProperty(Element.prototype,'innerHTML',{configurable:true,enumerable:D.enumerable,get:D.get,set:function(v){
+    var c=this,izle=sicak()&&c.closest&&c.closest('.page')&&!c.closest('.modal,.sheet,.sheet-overlay');
+    var m=null;
+    if(izle){try{if(D.get.call(c).length>200)m=sayac(c);}catch(e){m=null;}}
+    D.set.call(c,v);
+    if(m){try{
+      var out=[],k=c.children;
+      for(var i=0;i<k.length;i++)yeniler(k[i],m,out);
+      if(out.length&&out.length<=8)requestAnimationFrame(function(){out.forEach(ac);});
+    }catch(e){}}
+  }});
+})();
+</script>
+
+<script id="pencere-acilis">
+(function(){
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  if(!Element.prototype.animate)return;
+  var EAS='cubic-bezier(.22,.8,.2,1)';
+  function gir(ov,panel){
+    if(!ov||!panel||ov.__mg)return;
+    ov.__mg=true;setTimeout(function(){ov.__mg=false;},450);
+    try{
+      ov.animate([{opacity:0},{opacity:1}],{duration:200,easing:'ease-out'});
+      panel.animate([{opacity:0,transform:'translateY(-18px) scale(.97)'},{opacity:1,transform:'none'}],{duration:300,easing:EAS});
+      var kids=[].slice.call(panel.children).filter(function(k){var r=k.getBoundingClientRect();return r.height>2&&r.width>2;});
+      kids.slice(0,12).forEach(function(k,i){
+        k.animate([{opacity:0,transform:'translateY(-8px)'},{opacity:1,transform:'none'}],{duration:260,delay:80+i*35,easing:EAS,fill:'backwards'});
+      });
+    }catch(e){}
+  }
+  new MutationObserver(function(list){
+    list.forEach(function(r){
+      if(r.type==='attributes'){
+        var t=r.target;
+        if(!t.classList||!t.classList.contains('overlay'))return;
+        if(/(^|\s)open(\s|$)/.test(r.oldValue||'')||!t.classList.contains('open'))return;
+        gir(t,t.querySelector(':scope>.sheet')||t.firstElementChild);
+      }else{
+        [].forEach.call(r.addedNodes,function(n){
+          if(n.nodeType!==1||n.parentNode!==document.body)return;
+          var st=n.getAttribute('style')||'';
+          if(n.id==='veri-kontrol'||(/position\s*:\s*fixed/.test(st)&&/inset\s*:\s*0/.test(st)))
+            requestAnimationFrame(function(){gir(n,n.firstElementChild);});
+        });
+      }
+    });
+  }).observe(document.body,{attributes:true,attributeFilter:['class'],attributeOldValue:true,subtree:true,childList:true});
+})();
+</script>
 </body>
 </html>
