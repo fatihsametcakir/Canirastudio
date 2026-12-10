@@ -22578,6 +22578,10 @@ html.sg-ilk .page.active>*{opacity:0!important}
         [].slice.call(c.children).filter(gorunur).forEach(function(g){out.push(g);});
         continue;
       }
+      if(c.classList&&c.classList.contains('gg-grid')){ /* Raporlar menü kartları: ızgaradaki kartlar tek tek */
+        [].slice.call(c.children).filter(gorunur).forEach(function(g){out.push(g);});
+        continue;
+      }
       if(c.classList&&c.classList.contains('yen-bolum')){ /* Ana Sayfa kartları: önce kart, sonra başlık ve içindeki satırlar tek tek */
         out.push(c);
         [].slice.call(c.children).filter(gorunur).forEach(function(g){
