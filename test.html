@@ -22404,8 +22404,9 @@ setTimeout(function(){
       var t=now-t0;if(!cv.isConnected||t>SON){if(cv.parentNode)cv.parentNode.removeChild(cv);return;}
       ctx.clearRect(0,0,cv.width,cv.height);
       /* gerçek logonun o anki yeri (yazı tipi/yerleşim sonradan oturup logoyu kaydırabilir): noktalar HER KARE onu izler */
-      var gq=mk.getBoundingClientRect(),gs=sp.getBoundingClientRect();
-      cv.style.left=(gq.left-gs.left-pad)+'px';cv.style.top=(gq.top-gs.top-pad)+'px';
+      var gq=mk.getBoundingClientRect(),op=cv.offsetParent||sp,gs=op.getBoundingClientRect(),sc=(op.offsetWidth>0&&gs.width>0)?gs.width/op.offsetWidth:1;
+      /* tuvali logonun AYNI konum kutusuna (offsetParent) göre yerleştir; yakınlaştırma/ölçek farkı varsa böl: telefonda kayma olmasın */
+      cv.style.left=((gq.left-gs.left)/sc-(op.clientLeft||0)-pad)+'px';cv.style.top=((gq.top-gs.top)/sc-(op.clientTop||0)-pad)+'px';
       if(t>=1000&&!mk.classList.contains('sp-net'))mk.classList.add('sp-net'); /* gerçek vektör logo AYNI yerde yumuşakça belirir (noktalar aynı anda söner: çiftlenme/zıplama yok) */
       var son=t<1100?1:Math.max(0,1-(t-1100)/450);
       pts.forEach(function(p){
