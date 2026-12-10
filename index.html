@@ -22362,6 +22362,8 @@ html.sg-ilk .page.active>*{opacity:0!important}
 @media(prefers-reduced-motion:reduce){:is(#portal-screen,#egitmen-screen,#asistan-screen) .sg-gir.sg-gir.sg-gir.sg-gir{animation:none!important}}
 .page.active .ot-grid.sg-gir.sg-gir.sg-gir.sg-gir{animation:sgSil .5s steps(var(--sgn,14),start) both!important;animation-delay:var(--sgd,0ms)!important}
 @keyframes sgFon{from{background:transparent;border-color:transparent;box-shadow:none;}}
+#pg-gider-rapor .gider-ozet-kart{transition:background-color .25s,border-color .25s,box-shadow .25s}
+:root:root:root:root #pg-gider-rapor .gider-ozet-kart.sg-fon-gizli{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
 @keyframes sgHucre{from{opacity:0;}to{opacity:1;}}
 /* takvimin kutusunun fonu/çerçevesi de satırlardan sonra gelir */
 .page.active .yatay-kaydirma-alani.sg-fon{animation:sgFon .16s ease both!important;animation-delay:calc(var(--sgd,0ms) + .34s)!important}
@@ -22410,8 +22412,7 @@ html.sg-ilk .page.active>*{opacity:0!important}
         [].slice.call(c.children).filter(gorunur).forEach(function(g){out.push(g);});
         continue;
       }
-      if(c.classList&&c.classList.contains('gider-ozet-kart')){ /* Gider Raporu kartları: önce kart, sonra satırları tek tek */
-        out.push(c);
+      if(c.classList&&c.classList.contains('gider-ozet-kart')){ /* Gider Raporu kartları: satırlar tek tek gelir, kartın fonu/çerçevesi satırlardan sonra belirir */
         [].slice.call(c.children).filter(gorunur).forEach(function(g){out.push(g);});
         continue;
       }
@@ -22443,6 +22444,16 @@ html.sg-ilk .page.active>*{opacity:0!important}
     var t0=performance.now();
     var LST=bloklar(pg);pg.__sgAdim=Math.min(ADIM,(TOPLAM-SURE)/Math.max(1,LST.length-1));
     LST.forEach(function(c,i){uygula(c,i*pg.__sgAdim);});
+    var _kartSon=[];
+    LST.forEach(function(c,i){ /* Gider Raporu kartı: fon, kartın son satırından sonra */
+      var kp=c.parentNode;if(!(kp&&kp.classList&&kp.classList.contains('gider-ozet-kart')))return;
+      var j=_kartSon.indexOf(kp);if(j<0){_kartSon.push(kp);j=_kartSon.length-1;}
+      kp.__sgSon=i;
+    });
+    _kartSon.forEach(function(kp){ /* fon (!important kurallar yüzünden sınıfla) satırların sonunda yumuşakça belirir */
+      kp.classList.add('sg-fon-gizli');
+      setTimeout(function(){kp.classList.remove('sg-fon-gizli');},Math.round(kp.__sgSon*pg.__sgAdim)+120);
+    });
     LST.forEach(function(c,i){ /* özel ders takvimi: kutunun fonu da ızgarayla birlikte, en sona kalır */
       if(!(c.classList&&c.classList.contains('ot-grid')))return;
       var kt=c.closest('.yatay-kaydirma-alani');if(!kt)return;

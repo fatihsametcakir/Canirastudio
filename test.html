@@ -22376,6 +22376,8 @@ html.sg-ilk .page.active>*{opacity:0!important}
 @media(prefers-reduced-motion:reduce){:is(#portal-screen,#egitmen-screen,#asistan-screen) .sg-gir.sg-gir.sg-gir.sg-gir{animation:none!important}}
 .page.active .ot-grid.sg-gir.sg-gir.sg-gir.sg-gir{animation:sgSil .5s steps(var(--sgn,14),start) both!important;animation-delay:var(--sgd,0ms)!important}
 @keyframes sgFon{from{background:transparent;border-color:transparent;box-shadow:none;}}
+#pg-gider-rapor .gider-ozet-kart{transition:background-color .25s,border-color .25s,box-shadow .25s}
+:root:root:root:root #pg-gider-rapor .gider-ozet-kart.sg-fon-gizli{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
 @keyframes sgHucre{from{opacity:0;}to{opacity:1;}}
 /* takvimin kutusunun fonu/çerçevesi de satırlardan sonra gelir */
 .page.active .yatay-kaydirma-alani.sg-fon{animation:sgFon .16s ease both!important;animation-delay:calc(var(--sgd,0ms) + .34s)!important}
@@ -22424,8 +22426,7 @@ html.sg-ilk .page.active>*{opacity:0!important}
         [].slice.call(c.children).filter(gorunur).forEach(function(g){out.push(g);});
         continue;
       }
-      if(c.classList&&c.classList.contains('gider-ozet-kart')){ /* Gider Raporu kartları: önce kart, sonra satırları tek tek */
-        out.push(c);
+      if(c.classList&&c.classList.contains('gider-ozet-kart')){ /* Gider Raporu kartları: satırlar tek tek gelir, kartın fonu/çerçevesi satırlardan sonra belirir */
         [].slice.call(c.children).filter(gorunur).forEach(function(g){out.push(g);});
         continue;
       }
@@ -22457,6 +22458,16 @@ html.sg-ilk .page.active>*{opacity:0!important}
     var t0=performance.now();
     var LST=bloklar(pg);pg.__sgAdim=Math.min(ADIM,(TOPLAM-SURE)/Math.max(1,LST.length-1));
     LST.forEach(function(c,i){uygula(c,i*pg.__sgAdim);});
+    var _kartSon=[];
+    LST.forEach(function(c,i){ /* Gider Raporu kartı: fon, kartın son satırından sonra */
+      var kp=c.parentNode;if(!(kp&&kp.classList&&kp.classList.contains('gider-ozet-kart')))return;
+      var j=_kartSon.indexOf(kp);if(j<0){_kartSon.push(kp);j=_kartSon.length-1;}
+      kp.__sgSon=i;
+    });
+    _kartSon.forEach(function(kp){ /* fon (!important kurallar yüzünden sınıfla) satırların sonunda yumuşakça belirir */
+      kp.classList.add('sg-fon-gizli');
+      setTimeout(function(){kp.classList.remove('sg-fon-gizli');},Math.round(kp.__sgSon*pg.__sgAdim)+120);
+    });
     LST.forEach(function(c,i){ /* özel ders takvimi: kutunun fonu da ızgarayla birlikte, en sona kalır */
       if(!(c.classList&&c.classList.contains('ot-grid')))return;
       var kt=c.closest('.yatay-kaydirma-alani');if(!kt)return;
@@ -22717,6 +22728,54 @@ function testAsOnizle(){try{drawerKapat(true);}catch(e){}AS_TOKEN='test';AS_ILK=
     y.parentNode.parentNode.insertBefore(d,y.parentNode.nextSibling);
   }
   window.addEventListener('load',function(){setTimeout(ekle,800);setTimeout(ekle,3000);});
+})();
+</script>
+
+<style id="basma-efekti-css">
+.btn:active,.gider-ay-nav .btn:active{transform:none!important;opacity:1!important}
+</style>
+<script id="basma-efekti">
+(function(){
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  if(!Element.prototype.animate)return;
+  var SEL='button,.btn,[role="button"],input[type="button"],input[type="submit"],.drawer-btn,.ph-daire,.ph-dil,.chev-btn,.tab-btn';
+  var DISI='.bottom-nav,.og-seg,#yk-ust-tab,.grp-seg,.sg-r2,.hafta-gunler,.takvim-mod-row,.tsw,.nv-kaps';
+  var aktif=null,guv=null;
+  function hedef(t){
+    var e=t&&t.closest?t.closest(SEL):null;
+    if(!e||e.disabled||e.getAttribute('aria-disabled')==='true')return null;
+    if(e.closest(DISI))return null;
+    var d=getComputedStyle(e).display;if(d==='inline'||d==='contents'||d==='none')return null;
+    return e;
+  }
+  function bas(e){
+    if(aktif)birak(true);
+    var r=e.getBoundingClientRect();
+    var k=r.height>90?.985:r.width>220?.975:r.width>120?.96:.94; /* büyük kutu az, küçük düğme çok küçülür */
+    var a=e.animate([{scale:'1'},{scale:String(k)}],{duration:90,easing:'cubic-bezier(.2,.7,.3,1)',fill:'forwards'});
+    var f=e.animate([{filter:'brightness(1)'},{filter:'brightness(.88)'}],{duration:90,easing:'ease-out',fill:'forwards'});
+    aktif={e:e,a:a,f:f,k:k,t:performance.now()};
+    clearTimeout(guv);guv=setTimeout(function(){birak(true);},6000);
+  }
+  function birak(hemen){
+    if(!aktif)return;var x=aktif;aktif=null;clearTimeout(guv);
+    var bekle=hemen?0:Math.max(0,70-(performance.now()-x.t)); /* hızlı dokunuşta da efekt görünsün */
+    var calis=function(){
+      try{
+        x.e.animate([{scale:String(x.k)},{scale:'1'}],{duration:220,easing:'cubic-bezier(.34,1.56,.64,1)'});
+        x.e.animate([{filter:'brightness(.88)'},{filter:'brightness(1)'}],{duration:200,easing:'ease-out'});
+      }catch(e){}
+      x.a.cancel();x.f.cancel();
+    };
+    if(bekle)setTimeout(calis,bekle);else calis();
+  }
+  document.addEventListener('pointerdown',function(ev){
+    if(ev.pointerType==='mouse'&&ev.button!==0)return;
+    var e=hedef(ev.target);if(e)bas(e);
+  },true);
+  ['pointerup','pointercancel','dragstart','contextmenu'].forEach(function(n){document.addEventListener(n,function(){birak(false);},true);});
+  document.addEventListener('pointerleave',function(ev){if(aktif&&ev.target===aktif.e)birak(false);},true);
+  window.addEventListener('blur',function(){birak(true);});
 })();
 </script>
 </body>
