@@ -21971,9 +21971,9 @@ function animateTo(t,dur,bitti){
   var from=S.x,id=++S.id;S.tgt=t;S.rng={lo:Math.min(from,t),hi:Math.max(from,t)};
   var rm=false;try{rm=matchMedia('(prefers-reduced-motion:reduce)').matches;}catch(e){}
   if(rm||from===t){S.anim=false;setX(t);if(bitti)bitti();return;}
-  S.anim=true;var t0=performance.now(),ds=Math.abs(t-from),D=dur||(ds<1?340+ds*300:560+Math.min(3,ds-1)*30); /* uzak sekme daha hızlı gider: süre mesafeyle neredeyse artmaz */
+  S.anim=true;var t0=performance.now(),ds=Math.abs(t-from),D=dur||(200+Math.min(4,ds)*70); /* süre mesafeyle az artar: 1 ikon ~270ms, en uzak ~480ms */
   (function kare(now){
-    if(id!==S.id)return;var q=Math.min(1,(now-t0)/D),e=ds<=1?ease(q):.75*q+.25*(1-Math.pow(1-q,3)); /* uzak sekmede sona doğru yavaşlama az: akıcı */setX(from+(t-from)*e);
+    if(id!==S.id)return;var q=Math.min(1,(now-t0)/D),e=.82*q+.18*(1-(1-q)*(1-q)); /* neredeyse sabit hız: baştan hızlı gider, sona doğru yavaşlama hissi yok, akıcı tek eğri (yakın/uzak ayrı dal yok) */setX(from+(t-from)*e);
     if(q<1)requestAnimationFrame(kare);else{S.anim=false;setX(t);if(bitti)bitti();}
   })(t0);
 }
