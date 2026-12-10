@@ -9,6 +9,11 @@ def rep(s, eski, yeni, adet=1):
 CSS = """<style id="raporlar-pasif-css">
 #pg-pasif-ogr>*{margin-bottom:var(--bosluk)}
 #pg-pasif-ogr #pasif-rapor-content>div[style*="position:sticky"]{background:var(--bg)!important;top:78px!important}
+/* Pasif liste: satırlar sıkı, liste gibi */
+#pasif-rapor-content .odeme-sinif-body>div[style*="margin-bottom:7px"]{padding:4px 10px!important;margin-bottom:var(--bosluk)!important;gap:10px!important;min-height:0!important;border-radius:10px!important}
+#pasif-rapor-content .odeme-sinif-body>div[style*="margin-bottom:7px"] input[type=checkbox]{width:16px!important;height:16px!important}
+#pasif-rapor-content .odeme-sinif-body>div[style*="margin-bottom:7px"] [style*="font-size:14px"]{font-size:13.5px!important;line-height:1.25}
+#pasif-rapor-content .odeme-sinif-body>div[style*="margin-bottom:7px"] button,#pasif-rapor-content .odeme-sinif-body>div[style*="margin-bottom:7px"] .wa-btn{min-height:0!important;padding:3px 10px!important;font-size:12px!important}
 :root[data-acik="1"] #pg-gelirgider .gg-grid>.gg-card:nth-child(6){--gg-c:#a8690c!important;}
 </style>
 """
