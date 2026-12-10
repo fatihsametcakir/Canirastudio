@@ -120,6 +120,7 @@ Zamanında ödeme, geç ödeme, yanan ders, hediye dönem + 1–3 hediye ders, d
 Bu bölüm, Claude sohbeti ile Claude Code arasındaki ortak not defteridir. Bir iş başlayınca, test aşamasına geçince, canlıya alınınca ya da ertelenince bu bölümü güncelle ve aynı commit'e dahil et. Commit mesajlarını Türkçe ve ne yapıldığını anlatacak şekilde yaz.
 
 ### Test'te, canlıya geçmedi (Fatih'in onayı bekleniyor)
+- Dondurma ile pasif aynı anda olmaz (`tools/test-yamalari/32-dondur-pasif-engel.py`, yalnızca engel, hesap/veri değişmez; Fatih önce test'te deneyecek): dondurulmuş kaydı olan öğrenci pasife alınamaz (iadeli/iadesiz tüm yollar `ogrenciPasifeAlAkis`; "Önce çözün" toast'ı), pasif öğrenci dondurulamaz (`toggleDondur`, `ogDetayDondurKayit`; "Önce aktife alın"). Çöz her zaman serbest. TR/EN/RU `L3`. Veri Kontrolü bölümü istenmedi (şu an ikisi birden olan öğrenci yok). Rakamlı doğrulama: donuk→pasif engel, pasif→dondur engel (3 yol), donuk kaydı çöz açılır
 - Test tarihi aracı (`tools/test-yamalari/18-test-tarih-ileri.py`): hamburger menüde "🧪 Test tarihi": tarih seç ya da +1/+7 gün, "Gerçek tarih" sıfırlar; `simdikiZaman()` seçili günü döndürür, TEST ORTAMI rozetinde tarih görünür. Canlıya ASLA alınmaz
 - Test önizleme düğmeleri (`tools/test-yamalari/09-test-onizleme.py`): hamburger menüde "🧪 Öğrenci portalı" / "🧪 Eğitmen paneli"; test'te sunucu olmadığından portal ve eğitmen paneli test verisiyle açılır (eğitmen: ilk aktif eğitmen; Gelir sekmesi boş). Canlıya ASLA alınmaz
 
