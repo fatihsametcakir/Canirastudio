@@ -22538,6 +22538,7 @@ html.sg-ilk .page.active>*{opacity:0!important}
     sekme('portalTab','portal-screen','#portal-icerik');
     sekme('egTab','egitmen-screen','#eg-icerik');
   })();
+  window.__sgSirali=sirali; /* test yamaları (açılır kart/sekme animasyonları) sıralı girişi buradan çağırır */
   sar('goTo',function(p){return document.getElementById('pg-'+p);});
   sar('openRaporSayfa',function(id){return document.getElementById('pg-'+id);});
   sar('menuSayfaAc',function(ms){return document.getElementById('pg-'+ms.pg);});

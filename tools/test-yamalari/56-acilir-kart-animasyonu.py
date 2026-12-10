@@ -10,7 +10,7 @@ JS = r"""
 (function(){
   if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   if(!Element.prototype.animate)return;
-  var CHEV='[class*="chev"],[id*="chev"]',TIK=-1e9,SURE=340,ADIM=38,PENCERE=700;
+  var CHEV='[class*="chev"],[id*="chev"]',ACN=0,TIK=-1e9,SURE=340,ADIM=38,PENCERE=700;
   function sicak(){return performance.now()-TIK<PENCERE;}
   document.addEventListener('click',function(ev){
     if(!ev.isTrusted)return;
@@ -29,9 +29,12 @@ JS = r"""
     var cs=getComputedStyle(el),pt=pxd(cs.paddingTop),pb=pxd(cs.paddingBottom);
     var hedef=cs.boxSizing==='border-box'?h:h-pt-pb;
     var eski=el.style.overflow;el.style.overflow='hidden';el.__acAnim=true;
+    /* sayfa en alttayken kutu 0'dan başlayınca sayfa kısalıp kaydırma yukarı kaçmasın: açılış boyunca sayfa yüksekliği sabit tutulur */
+    var sc=document.scrollingElement||document.documentElement,sh=sc.scrollHeight;
+    var bm=document.body.style.minHeight;document.body.style.minHeight=sh+'px';ACN++;
     var kf0={height:'0px',paddingTop:'0px',paddingBottom:'0px',opacity:0},kf1={height:hedef+'px',paddingTop:pt+'px',paddingBottom:pb+'px',opacity:1};
     var a=el.animate([kf0,kf1],{duration:SURE,easing:'cubic-bezier(.22,.8,.2,1)'});
-    var bitti=function(){el.style.overflow=eski;el.__acAnim=false;};
+    var bitti=function(){el.style.overflow=eski;el.__acAnim=false;if(--ACN<=0){ACN=0;document.body.style.minHeight=bm;}};
     a.onfinish=bitti;a.oncancel=bitti;
     var kids=[].slice.call(el.children);
     for(var d=0;d<3&&kids.length===1&&kids[0].children.length;d++)kids=[].slice.call(kids[0].children);
@@ -63,6 +66,24 @@ JS = r"""
     else if(ayni){return;}
     else out.push(el);
   }
+
+  /* Sınıflar kartı (sınıf detay ekranı) ve Özel Ders → Öğrenciler/Takvim sekmesi: sayfa girişindeki sıralı gelişle açılır */
+  var OZ=-1e9;
+  document.addEventListener('click',function(ev){
+    if(!ev.isTrusted)return;
+    var t=ev.target&&ev.target.closest?ev.target.closest('[onclick*="ozelSekme"]'):null;
+    if(t)OZ=performance.now();
+  },true);
+  function sar2(ad,bul,kosul){
+    var o=window[ad];if(typeof o!=='function')return;
+    window[ad]=function(){
+      var r=o.apply(this,arguments);
+      try{if(window.__sgSirali&&(!kosul||kosul())){var el=bul.apply(this,arguments);if(el)requestAnimationFrame(function(){window.__sgSirali(el);});}}catch(e){}
+      return r;
+    };
+  }
+  sar2('openSinifDetay',function(){return document.getElementById('pg-sinif-detay');},function(){return !(window.MASAUSTU&&MASAUSTU()&&window.PAGE==='siniflar');});
+  sar2('ozelSekme',function(k){return document.getElementById(k==='takvim'?'ozel-takvim-blok':'ozel-list');},function(){return performance.now()-OZ<500;});
   var D=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');
   if(!D||!D.set)return;
   Object.defineProperty(Element.prototype,'innerHTML',{configurable:true,enumerable:D.enumerable,get:D.get,set:function(v){
