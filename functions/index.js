@@ -81,10 +81,10 @@ async function kilitSifirla(anahtar) {
 const kilitMesaj = (sn) => `Çok fazla hatalı deneme. ${sn > 90 ? Math.ceil(sn / 60) + ' dakika' : sn + ' saniye'} sonra tekrar deneyin.`;
 
 // ── Oturum ──
-async function oturumAc(ogrenciId, ilkGiris, kalici, egitmenId) {
+async function oturumAc(ogrenciId, ilkGiris, kalici, egitmenId, asistan) {
   const anahtar = crypto.randomBytes(32).toString('hex');
   await db.collection('portal_oturum').doc(sha(anahtar)).set({
-    ...(egitmenId ? { egitmenId } : { ogrenciId }), ilkGiris: !!ilkGiris, kalici: !!kalici, exp: Date.now() + (kalici ? KALICI_OTURUM_MS : OTURUM_SURESI_MS), olusturma: Date.now(),
+    ...(asistan ? { asistanId: asistan.id, surum: asistan.surum || 0 } : egitmenId ? { egitmenId } : { ogrenciId }), ilkGiris: !!ilkGiris, kalici: !!kalici, exp: Date.now() + (kalici ? KALICI_OTURUM_MS : OTURUM_SURESI_MS), olusturma: Date.now(),
   });
   return anahtar;
 }
@@ -479,11 +479,11 @@ const tarihGun = (ts) => new Date(ts + 'T00:00:00Z').getUTCDay();
 const tarihEkle = (ts, gun) => new Date(new Date(ts + 'T00:00:00Z').getTime() + gun * 86400000).toISOString().slice(0, 10);
 const YOKLAMA_HAFTA = 12;
 
-async function yoklamaBaglam(E, sinifId) {
+async function yoklamaBaglam(E, sinifId, sahiplikAtla) {
   const sDoc = await db.collection('siniflar').doc(String(sinifId || '_yok')).get();
   if (!sDoc.exists) return { hata: 'Sınıf bulunamadı.' };
   const si = { id: sDoc.id, ...sDoc.data() };
-  if (si.egitmenId !== E && si.egitmen2Id !== E) return { hata: 'Bu sınıf size ait değil.' };
+  if (!sahiplikAtla && si.egitmenId !== E && si.egitmen2Id !== E) return { hata: 'Bu sınıf size ait değil.' };
   if ((si.durum || 'aktif') === 'pasif') return { hata: 'Sınıf aktif değil.' };
   const [ogSnap, gecSnap, yokSnap, tatSnap] = await Promise.all([
     db.collection('ogrenciler').get(), db.collection('ogrenciGecmisi').get(),
@@ -570,6 +570,103 @@ async function egitmenYoklamaKaydet(req, res, ot) {
   res.json({ ok: true, ekle, cikar });
 }
 
+// ════════════════════════════════════════════════════════════════════
+// Asistan paneli: yalnızca BUGÜNÜN derslerinin yoklaması
+//   Hesaplar `asistan_hesaplar/{id}` = {ad, kullanici, hash, tuz, iter, aktif, surum}; kullanıcı adı ve şifreyi sahip
+//   yönetim panelinden belirler (şifre tarayıcıda PBKDF2-SHA256 ile özetlenir, düz şifre hiçbir yerde saklanmaz).
+//   a_bugun   : bugünün sınıfları + öğrenci listesi + alınmış yoklama
+//   a_kaydet  : yalnızca BUGÜN için yoklama yazar/günceller (tarih sunucudan alınır, istemci tarih gönderemez)
+//   Şifre değişince / hesap kapanınca `surum` artar ya da `aktif` false olur: eski oturumlar anında düşer.
+// ════════════════════════════════════════════════════════════════════
+const ASISTAN_ITER = 100000;
+const asistanOzet = (sifre, tuz, iter) => crypto.pbkdf2Sync(String(sifre), String(tuz), iter || ASISTAN_ITER, 32, 'sha256').toString('hex');
+const kullaniciNorm = (s) => String(s || '').toLowerCase().replace(/\s+/g, '').slice(0, 40);
+async function asistanGiris(req, res) {
+  const kullanici = kullaniciNorm(req.body.kullanici);
+  const sifre = String(req.body.sifre || '');
+  if (!kullanici || !sifre || sifre.length > 100) return hata(res, 400, 'Kullanıcı adı ve şifre zorunludur.');
+  const ipAnahtar = 'ip_' + sha(req.ip || 'bilinmiyor').slice(0, 24);
+  const kAnahtar = 'akul_' + sha(kullanici).slice(0, 24);
+  const kilit = Math.max(await kilitKontrol(ipAnahtar), await kilitKontrol(kAnahtar));
+  if (kilit > 0) return hata(res, 429, kilitMesaj(kilit), { kilit });
+  const GENEL = 'Kullanıcı adı veya şifre hatalı.';
+  const snap = await db.collection('asistan_hesaplar').where('kullanici', '==', kullanici).limit(1).get();
+  if (snap.empty) { asistanOzet(sifre, 'yok', ASISTAN_ITER); await hataKaydet(ipAnahtar, IP_ESIK); await hataKaydet(kAnahtar); return hata(res, 401, GENEL); }
+  const doc = snap.docs[0], h = doc.data();
+  const hash = asistanOzet(sifre, h.tuz, h.iter);
+  const a = Buffer.from(hash, 'hex'), b = Buffer.from(String(h.hash || ''), 'hex');
+  if (!(a.length === b.length && crypto.timingSafeEqual(a, b))) { await hataKaydet(ipAnahtar, IP_ESIK); await hataKaydet(kAnahtar); return hata(res, 401, GENEL); }
+  if (h.aktif === false) return hata(res, 403, 'Bu hesap devre dışı. Stüdyo yönetimiyle iletişime geçin.');
+  await kilitSifirla(kAnahtar);
+  await doc.ref.update({ sonGiris: Date.now() }).catch(() => {});
+  const anahtar = await oturumAc(null, false, !!req.body.hatirla, null, { id: doc.id, surum: h.surum || 0 });
+  res.json({ ok: true, token: anahtar, ad: h.ad || '' });
+}
+// Oturumun hesabı hâlâ geçerli mi (silinmiş, kapatılmış ya da şifresi değişmişse oturum düşer)
+async function asistanHesap(res, ot) {
+  const d = await db.collection('asistan_hesaplar').doc(String(ot.asistanId || '_yok')).get();
+  const h = d.exists ? d.data() : null;
+  if (!h || h.aktif === false || (h.surum || 0) !== (ot.surum || 0)) {
+    await ot.ref.delete().catch(() => {});
+    hata(res, 401, 'Oturum süresi doldu. Lütfen tekrar giriş yapın.', { oturum: false });
+    return null;
+  }
+  return { id: d.id, ad: h.ad || '' };
+}
+async function asistanBugun(req, res, ot) {
+  const h = await asistanHesap(res, ot); if (!h) return;
+  const tarih = trBugun();
+  const [siSnap, ogSnap, gecSnap, yokSnap, tatSnap, egSnap] = await Promise.all([
+    db.collection('siniflar').get(), db.collection('ogrenciler').get(), db.collection('ogrenciGecmisi').get(),
+    db.collection('yoklamalar').where('tarih', '==', tarih).get(), db.collection('tatiller').get(), db.collection('egitmenler').get(),
+  ]);
+  const ogMap = {}; ogSnap.docs.forEach((d) => { ogMap[d.id] = { id: d.id, ...d.data() }; });
+  const egAd = {}; egSnap.docs.forEach((d) => { egAd[d.id] = d.data().ad || ''; });
+  const gecmis = gecSnap.docs.map((d) => d.data());
+  const yoklamalar = yokSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  const tatil = tatSnap.docs.some((d) => d.data().tarih === tarih);
+  const gun = tarihGun(tarih);
+  const siniflar = siSnap.docs.map((d) => ({ id: d.id, ...d.data() }))
+    .filter((si) => (si.durum || 'aktif') !== 'pasif' && sinifGunNo(si) === gun)
+    .sort((a, b) => String(a.saat || '').localeCompare(String(b.saat || '')) || String(a.ad || '').localeCompare(String(b.ad || ''), 'tr'))
+    .map((si) => {
+      const baz = { id: si.id, ad: si.ad || '', saat: si.saat || '', egitmenler: [si.egitmenId, si.egitmen2Id].filter(Boolean).map((i) => egAd[i]).filter(Boolean) };
+      if (tatil) return { ...baz, durum: 'tatil' };
+      if ((si.iptalTarihleri || []).includes(tarih)) return { ...baz, durum: 'iptal' };
+      const B = { si, ogMap, gecmis, yoklamalar: yoklamalar.filter((y) => y.sinifId === si.id), tatiller: new Set() };
+      const idler = [...yoklamaOgrenciIdleri(B, tarih)];
+      if (!idler.length) return { ...baz, durum: 'bos' };
+      const ky = B.yoklamalar.slice().sort((x, y) => (x.olusturma || 0) - (y.olusturma || 0));
+      const son = ky[ky.length - 1];
+      return {
+        ...baz, durum: 'acik', alindi: ky.length > 0, gelenler: ky.map((y) => y.ogrenciId),
+        kaydeden: son ? (son.kaydedenAd || '') : '', zaman: son ? (son.olusturma || 0) : 0,
+        ogrenciler: idler.map((id) => { const o = ogMap[id]; return { id, ad: o.ad || '', soyad: o.soyad || '', cinsiyet: o.cinsiyet || '' }; })
+          .sort((a, b) => (a.ad + a.soyad).localeCompare(b.ad + b.soyad, 'tr')),
+      };
+    });
+  res.json({ tarih, ad: h.ad, simdi: Date.now(), siniflar });
+}
+async function asistanKaydet(req, res, ot) {
+  const h = await asistanHesap(res, ot); if (!h) return;
+  const tarih = trBugun(); // yalnızca bugün: tarihi istemci belirleyemez
+  const B = await yoklamaBaglam(null, req.body.sinifId, true); if (B.hata) return hata(res, 404, B.hata);
+  if (!yoklamaTarihiGecerli(B, tarih)) return hata(res, 400, 'Bugün bu sınıfın dersi yok.');
+  const izinli = yoklamaOgrenciIdleri(B, tarih);
+  const secilen = new Set((Array.isArray(req.body.gelenler) ? req.body.gelenler : []).map(String));
+  for (const id of secilen) if (!izinli.has(id)) return hata(res, 400, 'Listede olmayan öğrenci seçildi.');
+  const mevcut = B.yoklamalar.filter((y) => y.tarih === tarih);
+  const batch = db.batch(); let ekle = 0, cikar = 0;
+  secilen.forEach((id) => { if (!mevcut.some((y) => y.ogrenciId === id)) { batch.set(db.collection('yoklamalar').doc(), { sinifId: B.si.id, ogrenciId: id, tarih, olusturma: Date.now(), kaydeden: 'asistan', kaydedenAd: h.ad, kaydedenId: h.id }); ekle++; } });
+  mevcut.forEach((y) => { if (!secilen.has(y.ogrenciId)) { batch.delete(db.collection('yoklamalar').doc(y.id)); cikar++; } });
+  if (ekle || cikar) {
+    batch.set(db.collection('yoklama_log').doc(), { sinifId: B.si.id, sinifAdi: B.si.ad || '', tarih, kaydeden: 'asistan', kaydedenAd: h.ad, kaydedenId: h.id, ekle, cikar, gelenSayisi: secilen.size, ilk: mevcut.length === 0, zaman: Date.now() });
+    await batch.commit();
+  }
+  res.json({ ok: true, ekle, cikar });
+}
+
+
 exports.portal = onRequest({ region: 'europe-west1', cors: true, maxInstances: 10, timeoutSeconds: 30 }, async (req, res) => {
   try {
     if (req.method !== 'POST') return hata(res, 405, 'Yalnızca POST.');
@@ -577,11 +674,14 @@ exports.portal = onRequest({ region: 'europe-west1', cors: true, maxInstances: 1
     if (typeof b !== 'object') return hata(res, 400, 'Geçersiz istek.');
     if (b.islem === 'giris') return await giris(req, res);
     if (b.islem === 'egitmen_giris') return await egitmenGiris(req, res);
+    if (b.islem === 'asistan_giris') return await asistanGiris(req, res);
 
     const ot = await oturumBul(b.token);
     if (!ot) return hata(res, 401, 'Oturum süresi doldu. Lütfen tekrar giriş yapın.', { oturum: false });
     // Eğitmen oturumu yalnızca eğitmen işlemlerine, öğrenci oturumu yalnızca öğrenci işlemlerine izin verir
     const egIslem = { e_veri: egitmenVeri, e_sifre: egitmenSifre, e_planla: egitmenPlanla, e_plan_duzenle: egitmenPlanDuzenle, e_plan_sil: egitmenPlanSil, e_yoklama_liste: egitmenYoklamaListe, e_yoklama_kaydet: egitmenYoklamaKaydet };
+    const asIslem = { a_bugun: asistanBugun, a_kaydet: asistanKaydet };
+    if (asIslem[b.islem]) { if (!ot.asistanId) return hata(res, 403, 'Yetkisiz.'); return await asIslem[b.islem](req, res, ot); }
     if (egIslem[b.islem]) { if (!ot.egitmenId) return hata(res, 403, 'Yetkisiz.'); return await egIslem[b.islem](req, res, ot); }
     if (b.islem !== 'cikis' && !ot.ogrenciId) return hata(res, 403, 'Yetkisiz.');
     if (b.islem === 'veri') return await veri(req, res, ot);

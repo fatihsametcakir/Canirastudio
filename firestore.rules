@@ -60,6 +60,10 @@ service cloud.firestore {
       allow create, update: if sahip();
       allow delete: if yaz('ayar');
     }
+    // Asistan hesapları (kullanıcı adı + şifre özeti): yalnızca sahip okur/yazar/siler; asistan girişini sunucu fonksiyonu doğrular
+    match /asistan_hesaplar/{id} {
+      allow read, create, update, delete: if sahip();
+    }
     // Portal oturum/kilit kayıtları: sunucu fonksiyonu yazar; yönetici yalnızca şifre sıfırlarken listeleyip siler
     match /portal_oturum/{id} {
       allow read, delete: if yaz('ogrenci') || yaz('ayar');
