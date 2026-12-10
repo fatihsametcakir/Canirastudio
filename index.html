@@ -22102,7 +22102,7 @@ function surukle(c){
       (function kare(now){
         if(st.dead||st.stop)return;
         if(son)el+=Math.min(34,now-son);son=now;
-        var q=Math.min(1,el/640),e2=ease(q);st.x=fx+(tx-fx)*e2;st.w=fw+(tw-fw)*e2;
+        var q=Math.min(1,el/170),e2=ease(q);st.x=fx+(tx-fx)*e2;st.w=fw+(tw-fw)*e2;
         g.style.width=st.w+'px';g.style.transform='translateX('+st.x+'px)';
         if(q<1)requestAnimationFrame(kare);
       })(performance.now());
