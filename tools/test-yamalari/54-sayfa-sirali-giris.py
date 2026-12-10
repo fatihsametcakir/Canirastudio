@@ -14,9 +14,10 @@ html.sg-ilk .page.active>*{opacity:0!important}
 """
 JS = r"""
 <script>
-/* Sayfa açılışında sıralı giriş (yalnızca sayfa değişiminde) */
+/* Sayfa açılışında sıralı giriş. Sayfa açıldıktan sonra içerik yeniden çizilirse (veri geç gelirse) yeni gelen bloklar aynı
+   zaman çizelgesine katılır: zamanı gelmemişse gizli bekler, geçmişse hemen görünür, sürüyorsa kaldığı yerden devam eder (çift giriş yok). */
 (function(){
-  var ADIM=70,MAXN=10;
+  var ADIM=70,MAXN=10,SURE=460,PENCERE=2600;
   function azalt(){try{return matchMedia('(prefers-reduced-motion:reduce)').matches;}catch(e){return false;}}
   function gorunur(c){
     if(!c||c.nodeType!==1||c.offsetHeight<2)return false;
@@ -30,34 +31,49 @@ JS = r"""
       if(d<2&&c.children.length>=4&&c.getBoundingClientRect().height>innerHeight*.6)topla(c,d+1,out);else out.push(c);
     }
   }
+  function bloklar(pg){
+    var h=innerHeight,out=[];topla(pg,0,out);
+    return out.filter(function(c){var r=c.getBoundingClientRect();return r.bottom>0&&r.top<h;}).slice(0,MAXN);
+  }
+  function uygula(c,gecikme){
+    c.__sg=1;
+    if(gecikme+SURE<=0)return; /* zamanı geçmiş: zaten görünür olmalı */
+    c.classList.remove('sg-gir');c.style.setProperty('--sgd',Math.round(gecikme)+'ms');void c.offsetWidth;c.classList.add('sg-gir');
+    var bit=function(){c.classList.remove('sg-gir');c.style.removeProperty('--sgd');c.removeEventListener('animationend',bit);};
+    c.addEventListener('animationend',bit);setTimeout(bit,Math.max(300,gecikme+SURE+300));
+  }
   function sirali(pg){
-    if(!pg||azalt())return;
-    var h=innerHeight,out=[];topla(pg,0,out);document.documentElement.classList.remove('sg-ilk');
-    out=out.filter(function(c){var r=c.getBoundingClientRect();return r.bottom>0&&r.top<h;}).slice(0,MAXN);
-    out.forEach(function(c,i){
-      c.classList.remove('sg-gir');c.style.setProperty('--sgd',(i*ADIM)+'ms');void c.offsetWidth;c.classList.add('sg-gir');
-      var bit=function(){c.classList.remove('sg-gir');c.style.removeProperty('--sgd');c.removeEventListener('animationend',bit);};
-      c.addEventListener('animationend',bit);setTimeout(bit,1100);
-    });
+    if(!pg||azalt()){document.documentElement.classList.remove('sg-ilk');return;}
+    if(pg.__sgObs){try{pg.__sgObs.disconnect();}catch(e){}}
+    var t0=performance.now();
+    bloklar(pg).forEach(function(c,i){uygula(c,i*ADIM);});
+    document.documentElement.classList.remove('sg-ilk');
+    try{
+      var obs=new MutationObserver(function(){
+        var el=performance.now()-t0;if(el>PENCERE){obs.disconnect();return;}
+        var liste=bloklar(pg);liste.forEach(function(c,i){if(!c.__sg)uygula(c,i*ADIM-el);});
+      });
+      obs.observe(pg,{childList:true,subtree:true});pg.__sgObs=obs;
+      setTimeout(function(){try{obs.disconnect();}catch(e){}},PENCERE+100);
+    }catch(e){}
   }
   function sar(ad,sayfaBul){
     var o=window[ad];if(typeof o!=='function')return;
     window[ad]=function(){
-      if(window.__sgIlkIptal)window.__sgIlkIptal();var once=PAGE,r=o.apply(this,arguments);
+      if(window.__sgIlkIptal)window.__sgIlkIptal();
+      var once=PAGE,r=o.apply(this,arguments);
       var pg=sayfaBul.apply(null,arguments);
-      if(pg&&(ad==='menuSayfaAc'||PAGE!==once))requestAnimationFrame(function(){sirali(pg);});
+      if(pg&&(ad==='menuSayfaAc'||PAGE!==once))sirali(pg); /* eşzamanlı: içerik bir kare bile tam görünüp sonra yeniden başlamaz */
       return r;
     };
   }
-  /* Uygulama ilk açıldığında (açılış ekranı sönünce, veri oturunca) Ana Sayfa sıralı gelir; yalnızca bir kez.
-     Veri yüklenirken ekran birkaç kez yeniden çizildiği için içerik o sürede gizli tutulur ('çift yüklenme' görünmesin);
-     ekran 450 ms sakinleşince (en geç 4,5 sn sonra) sıralı giriş başlar. Güvenlik: 40 sn sonra gizleme her halükarda kalkar. */
+  /* Uygulama ilk açıldığında Ana Sayfa da sıralı gelir; yalnızca bir kez. İçerik, açılış ekranı sönüp sayfada içerik oluşana
+     kadar gizli tutulur (en geç 5 sn; sekmeye geçilirse hemen kalkar). */
   (function(){
-    var h=document.documentElement,yapildi=false,n=0,gorundu=0,son=Date.now(),obs=null;
-    function bitir(){yapildi=true;clearInterval(t);if(obs)obs.disconnect();h.classList.remove('sg-ilk');}
+    var h=document.documentElement,yapildi=false,n=0,t;
+    function bitir(){yapildi=true;clearInterval(t);h.classList.remove('sg-ilk');}
     h.classList.add('sg-ilk');
-    try{obs=new MutationObserver(function(){son=Date.now();});obs.observe(document.getElementById('app')||document.body,{childList:true,subtree:true});}catch(e){}
-    var t=setInterval(function(){
+    t=setInterval(function(){
       if(yapildi)return;
       if(++n>400||azalt()){bitir();return;}
       var app=document.getElementById('app'),sp=document.getElementById('splash'),lg=document.getElementById('login-screen'),ld=document.getElementById('loading');
@@ -65,12 +81,12 @@ JS = r"""
       if(ld&&getComputedStyle(ld).display!=='none')return;
       if(lg&&getComputedStyle(lg).display!=='none')return;
       if(sp&&document.body.contains(sp)&&getComputedStyle(sp).display!=='none'&&!sp.classList.contains('out'))return;
-      if(!gorundu)gorundu=Date.now();
-      if(Date.now()-son<450&&Date.now()-gorundu<4500)return;
-      var pg=document.getElementById('pg-'+PAGE);bitir();
-      if(pg)sirali(pg);
+      var pg=document.getElementById('pg-'+PAGE);
+      if(pg&&!bloklar(pg).length&&n<50)return; /* içerik henüz oluşmadı: en çok 5 sn bekle */
+      yapildi=true;clearInterval(t);
+      if(pg)sirali(pg);else h.classList.remove('sg-ilk');
     },100);
-    window.__sgIlkIptal=bitir; /* başka sekmeye geçilirse gizleme kalkar */
+    window.__sgIlkIptal=bitir;
   })();
   sar('goTo',function(p){return document.getElementById('pg-'+p);});
   sar('menuSayfaAc',function(ms){return document.getElementById('pg-'+ms.pg);});
