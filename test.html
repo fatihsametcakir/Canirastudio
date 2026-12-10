@@ -16358,7 +16358,7 @@ function takGunSec(tarih){
     const pztFark=gun===0?-6:1-gun;
     const bugunPzt=new Date(bugun);
     bugunPzt.setDate(bugun.getDate()+pztFark);
-    const diff=Math.floor((sel-bugunPzt)/(7*86400000));
+    bugunPzt.setHours(0,0,0,0);const diff=Math.floor(Math.round((sel-bugunPzt)/86400000)/7); /* saat farkı yüzünden bu haftanın Pazartesi'si önceki hafta sayılıyordu */
     TAK_HAFTA_OFFSET=diff;
   }
   renderTakvim();
@@ -22097,8 +22097,8 @@ function yap(c,nb){
   g.style.transform='translateX('+nb.offsetLeft+'px)';
   c.insertBefore(g,c.firstChild);return g;
 }
-function kos(c,g,nb,from,fw,cb){
-  var to=nb.offsetLeft,tw=nb.offsetWidth,D=720,id=0,st={x:from,w:fw},el=0,son=0;
+function kos(c,g,nb,from,fw,cb,dur){
+  var to=nb.offsetLeft,tw=nb.offsetWidth,D=dur||720,id=0,st={x:from,w:fw},el=0,son=0;
   nb.classList.add('sg-bekle');
   st.iptal=function(){id=-1;if(g.parentNode)g.parentNode.removeChild(g);nb.classList.remove('sg-bekle');if(c.__sgd===st)c.__sgd=null;};
   c.__sgd=st;
@@ -22126,7 +22126,7 @@ function surukle(c){
     if(e.button>0)return;var ab=aktifD(c);if(!ab)return;d={x0:e.clientX,moved:false,ab:ab,bt:dugmeler(c)};
     /* dokunulan sekmeye kapsül hemen kayar (seçim bırakınca değişir) */
     var tb=e.target&&e.target.closest?e.target.closest('button'):null;
-    if(tb&&tb!==ab&&tb.parentNode===c&&d.bt.indexOf(tb)>=0){
+    if(tb&&tb!==ab&&tb.parentNode===c&&d.bt.indexOf(tb)>=0&&!c.matches(KLON)){
       if(c.__sgd)c.__sgd.iptal();
       var g=yap(c,ab);ab.classList.add('sg-bekle');
       var st={x:ab.offsetLeft,w:ab.offsetWidth,dead:false};
@@ -22169,7 +22169,11 @@ function surukle(c){
     try{c.releasePointerCapture(e.pointerId);}catch(x){}
     var ctr=dd.st.x+dd.w/2,hd=dd.bt[0],en=1e9;
     dd.bt.forEach(function(b){var m=Math.abs(b.offsetLeft+b.offsetWidth/2-ctr);if(m<en){en=m;hd=b;}});
-    if(hd===dd.ab){kos(c,dd.g,dd.ab,dd.st.x,dd.w);}
+    if(c.matches(KLON)){
+      if(hd===dd.ab){kos(c,dd.g,dd.ab,dd.st.x,dd.w,null,220);}
+      else{kos(c,dd.g,hd,dd.st.x,dd.w,function(){dd.ab.classList.remove('sg-bekle');c.__sgj=0;hd.click();c.__sgj=performance.now();},220);}
+    }
+    else if(hd===dd.ab){kos(c,dd.g,dd.ab,dd.st.x,dd.w);}
     else{
       hd.click();
       if(c.__sgd===dd.st){kos(c,dd.g,dd.ab,dd.st.x,dd.w);}   /* seçim değişmediyse eski yerine döner */
@@ -22190,7 +22194,7 @@ function tara(){
     var pid=c.closest('[id]'),key=c.id||('p:'+(pid?pid.id:'')+':'+c.className);
     var onc=(c.__sgi!==undefined)?c.__sgi:MEM[key];
     c.__sgi=idx;MEM[key]=idx;
-    if(onc===undefined||onc===idx||!c.offsetParent)continue;
+    if(onc===undefined||onc===idx||!c.offsetParent||c.matches(KLON))continue;
     var ob=bts[onc];if(!ob)continue;
     git(c,ob,ab);
   }
