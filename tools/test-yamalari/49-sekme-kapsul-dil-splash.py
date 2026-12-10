@@ -11,10 +11,10 @@ def rep(s, eski, yeni, adet=1):
 
 BLOK = r"""
 <style id="sekme-kapsul-css">
-.og-seg,#yk-ust-tab,.grp-seg{position:relative;touch-action:pan-y}
+.og-seg,#yk-ust-tab,.grp-seg,.sg-r2,.hafta-gunler{position:relative;touch-action:pan-y}
 .og-seg>button,.grp-seg>button{position:relative;z-index:1}
 .sg-kap{position:absolute;left:0;top:0;pointer-events:none;box-sizing:border-box;will-change:transform,width;z-index:0}
-#yk-ust-tab .sg-kap{z-index:2}
+#yk-ust-tab .sg-kap,.sg-r2 .sg-kap,.hafta-gunler .sg-kap{z-index:2}
 :root:root:root:root .sg-bekle.sg-bekle{background:none!important;background-color:transparent!important;border-color:transparent!important;box-shadow:none!important}
 :root:root:root:root .lg-morph{color:transparent!important;-webkit-text-fill-color:transparent!important}
 .lg-cv{position:fixed;pointer-events:none;z-index:2147483000}
@@ -25,6 +25,7 @@ BLOK = r"""
 (function(){
 var rm=false;try{rm=matchMedia('(prefers-reduced-motion:reduce)').matches;}catch(e){}
 if(rm)return;
+function AKT(b){var l=b.classList;return l.contains('active')||l.contains('act')||l.contains('secili');}
 function ease(q){return .5-.5*Math.cos(Math.PI*q);}
 /* 1) Segment sekmeleri: kayan kapsül */
 var MEM={};
@@ -58,7 +59,7 @@ function git(c,ob,nb){
   var g=yap(c,nb);kos(c,g,nb,from,fw);
 }
 function dugmeler(c){return [].filter.call(c.children,function(ch){return ch.tagName==='BUTTON';});}
-function aktifD(c){var b=dugmeler(c);for(var i=0;i<b.length;i++)if(b[i].classList.contains('active')||b[i].classList.contains('act'))return b[i];return null;}
+function aktifD(c){var b=dugmeler(c);for(var i=0;i<b.length;i++)if(AKT(b[i]))return b[i];return null;}
 /* Sürükleme: kapsül parmağı izler, bırakınca en yakın sekmeye oturur ve sekme seçilir */
 function surukle(c){
   if(c.__sgs)return;c.__sgs=1;var d=null;
@@ -95,7 +96,7 @@ function surukle(c){
   c.addEventListener('click',function(e){
     if(!e.isTrusted||c.__sgr)return;
     var bt=e.target.closest?e.target.closest('button'):null;
-    if(!bt||bt.parentNode!==c||bt.classList.contains('active')||bt.classList.contains('act')||bt.disabled)return;
+    if(!bt||bt.parentNode!==c||AKT(bt)||bt.disabled)return;
     var ab=aktifD(c);if(!ab||!c.offsetParent)return;
     if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
     e.stopPropagation();e.preventDefault();
@@ -111,10 +112,10 @@ function surukle(c){
   ['touchstart','touchend','touchmove'].forEach(function(o){c.addEventListener(o,function(e){e.stopPropagation();},{passive:true});});
 }
 function tara(){
-  var list=document.querySelectorAll('.og-seg,#yk-ust-tab,.grp-seg');
+  var list=document.querySelectorAll('.og-seg,#yk-ust-tab,.grp-seg,.sg-r2,.hafta-gunler');
   for(var i=0;i<list.length;i++){
     var c=list[i],ab=null,idx=-1,bts=[];
-    for(var k=0;k<c.children.length;k++){var ch=c.children[k];if(ch.tagName!=='BUTTON')continue;bts.push(ch);if(!ab&&(ch.classList.contains('active')||ch.classList.contains('act'))){ab=ch;idx=bts.length-1;}}
+    for(var k=0;k<c.children.length;k++){var ch=c.children[k];if(ch.tagName!=='BUTTON')continue;bts.push(ch);if(!ab&&(AKT(ch))){ab=ch;idx=bts.length-1;}}
     if(!ab)continue;surukle(c);
     var pid=c.closest('[id]'),key=c.id||('p:'+(pid?pid.id:'')+':'+c.className);
     var onc=(c.__sgi!==undefined)?c.__sgi:MEM[key];
@@ -211,15 +212,17 @@ setTimeout(function(){
     var DP=Math.min(3,window.devicePixelRatio||1),cv=document.createElement('canvas');
     cv.className='sp-nokta';cv.width=Math.round((r.width+pad*2)*DP);cv.height=Math.round((r.height+pad*2)*DP);
     cv.style.left=(r.left-sr.left-pad)+'px';cv.style.top=(r.top-sr.top-pad)+'px';cv.style.width=(r.width+pad*2)+'px';cv.style.height=(r.height+pad*2)+'px';
-    sp.appendChild(cv);var ctx=cv.getContext('2d'),t0=performance.now(),TOP=1150,SON=1650;
+    sp.appendChild(cv);var ctx=cv.getContext('2d'),t0=performance.now(),TOP=1250,SON=1800;
     (function kare(now){
       var t=now-t0;if(!cv.isConnected||t>SON){if(cv.parentNode)cv.parentNode.removeChild(cv);return;}
       ctx.clearRect(0,0,cv.width,cv.height);
-      if(t>=1100&&!mk.classList.contains('sp-net'))mk.classList.add('sp-net'); /* net vektör logo yumuşakça belirir */
-      var son=t<TOP?1:Math.max(0,1-(t-TOP)/(SON-TOP));
+      if(t>=1250&&!mk.classList.contains('sp-net'))mk.classList.add('sp-net'); /* gerçek vektör logo altta belirir */
+      /* noktalar toplanınca tam çözünürlüklü net logo görüntüsü noktaların üstüne yumuşakça geçer (boşluklu/bulanık görünmez) */
+      var ia=Math.max(0,Math.min(1,(t-900)/350)),son=1-ia;
+      if(ia>0){ctx.globalAlpha=ia;ctx.drawImage(im,pad*DP,pad*DP,r.width*DP,r.height*DP);}
       pts.forEach(function(p){
         var q=Math.max(0,Math.min(1,(t/1100-p.dl)/(1-p.dl)));q=1-Math.pow(1-q,3);
-        ctx.globalAlpha=Math.min(1,(.2+q)*son)*p.a;ctx.fillStyle=p.c;
+        ctx.globalAlpha=Math.min(1,(.2+q)*son)*p.a;if(son<=0)return;ctx.fillStyle=p.c;
         var s=p.rr*DP*(1+.6*(1-q)),X=(pad+p.x+p.sx*(1-q))*DP,Y=(pad+p.y+p.sy*(1-q))*DP;
         ctx.fillRect(X-s/2,Y-s/2,s,s);
       });
@@ -234,7 +237,7 @@ setTimeout(function(){
 
 HEAD_CSS = """<style id="splash-nokta-css">
 /* Açılış logosu: dönme/çizim yerine yalnızca noktalar toplanır (logo yokluktan gelir); sonunda net vektör logo belirir */
-#splash:not(.out) .sp-mark{animation:none!important;opacity:0;transform:none!important;transition:opacity .5s ease}
+#splash:not(.out) .sp-mark{animation:none!important;opacity:0;transform:none!important;transition:opacity .3s ease}
 #splash:not(.out) .sp-mark.sp-net{opacity:1}
 #splash:not(.out) .sp-mark path,#splash:not(.out) .sp-mark line{animation:none!important;stroke-dasharray:none!important;stroke-dashoffset:0!important}
 #splash:not(.out) .sp-mark .d5{animation:none!important;opacity:1!important;transform:none!important}
