@@ -21991,7 +21991,7 @@ function animateTo(t,dur,bitti){
   if(rm||from===t){S.anim=false;setX(t);if(bitti)bitti();return;}
   S.anim=true;var t0=performance.now(),ds=Math.abs(t-from),D=dur||(ds<1?340+ds*300:640+Math.min(3,ds-1)*40); /* uzak sekme daha hızlı gider: süre mesafeyle neredeyse artmaz */
   (function kare(now){
-    if(id!==S.id)return;var q=Math.min(1,(now-t0)/D);setX(from+(t-from)*ease(q));
+    if(id!==S.id)return;var q=Math.min(1,(now-t0)/D),e=ds<=1?ease(q):.55*q+.45*ease(q); /* uzak sekmede sona doğru yavaşlama az: akıcı */setX(from+(t-from)*e);
     if(q<1)requestAnimationFrame(kare);else{S.anim=false;setX(t);if(bitti)bitti();}
   })(t0);
 }
@@ -22061,6 +22061,7 @@ var en=document.getElementById('egtab-ogrenciler');navKur(en&&en.closest('nav'))
 :root:root:root:root .hafta-gun-btn.secili.sg-bekle .hafta-gun-ad{color:var(--text3)!important}
 :root:root:root:root .hafta-gun-btn.secili.sg-bekle .hafta-gun-sayi{color:var(--text)!important}
 :root:root:root:root .hafta-gun-btn.secili.sg-bekle .hafta-gun-nokta{background:var(--cyan)!important;box-shadow:none!important}
+.takvim-mod-row>button{position:relative;z-index:1}
 .sg-kap{position:absolute;left:0;top:0;pointer-events:none;box-sizing:border-box;will-change:transform,width;z-index:0}
 #yk-ust-tab .sg-kap,.sg-r2 .sg-kap,.hafta-gunler .sg-kap{z-index:2}
 :root:root:root:root .sg-bekle.sg-bekle{background:none!important;background-color:transparent!important;border-color:transparent!important;box-shadow:none!important}
@@ -22077,7 +22078,7 @@ function AKT(b){var l=b.classList;return l.contains('active')||l.contains('act')
 function ease(q){return .5-.5*Math.cos(Math.PI*q);}
 /* 1) Segment sekmeleri: kayan kapsül */
 var MEM={};
-var KLON='#yk-ust-tab,.sg-r2,.hafta-gunler,.takvim-mod-row';
+var KLON='#yk-ust-tab,.sg-r2,.hafta-gunler';
 function ic(g,x,w){
   if(!g||!g.__kl)return;var c=g.__c,bt=dugmeler(c),m=x+w/2,en=1e9,hd=null;
   bt.forEach(function(b){var d=Math.abs(b.offsetLeft+b.offsetWidth/2-m);if(d<en){en=d;hd=b;}});
