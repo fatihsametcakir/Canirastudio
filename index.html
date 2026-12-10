@@ -21890,7 +21890,8 @@ if($('tema-grid'))try{renderTemaGrid();}catch(e){}
 <script>
 /* Alt menü: sürüklenebilir seçili sekme kapsülü */
 (function(){
-var nav=document.querySelector('.bottom-nav .c-home');nav=nav&&nav.closest('nav');if(!nav)return;
+function navKur(nav){
+if(!nav||nav.__nvKur)return;nav.__nvKur=1;
 nav.classList.add('nv-var');
 var kp=document.createElement('span');kp.className='nv-kaps';nav.insertBefore(kp,nav.firstChild);
 var S={x:0,id:0,tgt:null,anim:false,drag:null,items:[],cen:[],col:[],w:52,h:32,top:0,sig:'',on:-1,just:0,tabW:60};
@@ -22009,6 +22010,10 @@ new MutationObserver(function(){
 if(window.ResizeObserver)new ResizeObserver(function(){
   if(S.drag&&S.drag.moved)return;olc();var a=aktifIdx();if(a>=0&&!S.anim)setX(a);
 }).observe(nav);
+}
+var yn=document.querySelector('.bottom-nav .c-home');navKur(yn&&yn.closest('nav'));
+navKur(document.getElementById('portal-nav'));
+var en=document.getElementById('egtab-ogrenciler');navKur(en&&en.closest('nav'));
 })();
 </script>
 </body>
