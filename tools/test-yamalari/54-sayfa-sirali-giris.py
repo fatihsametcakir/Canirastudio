@@ -18,7 +18,7 @@ JS = r"""
 /* Sayfa açılışında sıralı giriş. Sayfa açıldıktan sonra içerik yeniden çizilirse (veri geç gelirse) yeni gelen bloklar aynı
    zaman çizelgesine katılır: zamanı gelmemişse gizli bekler, geçmişse hemen görünür, sürüyorsa kaldığı yerden devam eder (çift giriş yok). */
 (function(){
-  var ADIM=70,MAXN=10,SURE=460,PENCERE=2600;
+  var ADIM=70,MAXN=16,SURE=460,PENCERE=2600;
   function azalt(){try{return matchMedia('(prefers-reduced-motion:reduce)').matches;}catch(e){return false;}}
   function gorunur(c){
     if(!c||c.nodeType!==1||c.offsetHeight<2)return false;
@@ -33,12 +33,27 @@ JS = r"""
     var yok=(cs.backgroundColor==='rgba(0, 0, 0, 0)'||cs.backgroundColor==='transparent')&&cs.backgroundImage==='none'&&parseFloat(cs.borderTopWidth)===0&&parseFloat(cs.borderLeftWidth)===0&&cs.boxShadow==='none';
     if(!yok)return false;
     var gc=[].slice.call(c.children).filter(gorunur);
+    var dg=gc.filter(function(x){return /^(BUTTON|SELECT)$/.test(x.tagName);}).length;
+    if(gc.length>=3&&dg>=gc.length*0.6)return false; /* düğme/seçici satırı (gün butonları vb.) tek blok */
     return gc.length>=2||(gc.length===1&&c.children.length===1);
   }
   function topla(el,d,out){
     var ch=[].slice.call(el.children).filter(gorunur);
     for(var i=0;i<ch.length;i++){
       var c=ch[i];
+      if(c.classList&&c.classList.contains('og-gruplar-kutu')){ /* altın çerçeveli sınıf grupları: önce çerçeve, sonra içindeki gruplar tek tek */
+        out.push(c);
+        [].slice.call(c.children).filter(gorunur).forEach(function(g){out.push(g);});
+        continue;
+      }
+      if(c.classList&&c.classList.contains('yen-bolum')){ /* Ana Sayfa kartları: önce kart, sonra başlık ve içindeki satırlar tek tek */
+        out.push(c);
+        [].slice.call(c.children).filter(gorunur).forEach(function(g){
+          if(/ozet$/.test(g.id||'')){[].slice.call(g.children).filter(gorunur).forEach(function(r){out.push(r);});}
+          else out.push(g);
+        });
+        continue;
+      }
       if(d<3&&kapsayici(c))topla(c,d+1,out);else out.push(c);
     }
   }
