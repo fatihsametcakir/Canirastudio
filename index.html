@@ -21940,9 +21940,9 @@ function dagit(x){
     var xe=x,okIdx=true;if(S.rng){xe=Math.max(S.rng.lo,Math.min(S.rng.hi,x));okIdx=i>=Math.floor(S.rng.lo)&&i<=Math.ceil(S.rng.hi);}
     var d=Math.abs(xe-i),a=(!okIdx||d>=1)?0:Math.sin(Math.PI*d);
     if(a<.004){if(b._a){b._a=0;b._cv.style.display='none';b._sv.style.opacity='';}return;}
-    b._a=a;var cv=b._cv,ctx=cv.getContext('2d'),W=cv.width,H=cv.height,sz=b._sv.getBoundingClientRect().width||22,k=sz/RS*DPR,ox=W/2-RS*k/2,oy=H/2-RS*k/2;
+    b._a=a;var cv=b._cv,ctx=cv.getContext('2d'),W=cv.width,H=cv.height,sz=(b._szk===S.w?b._sz:(b._szk=S.w,b._sz=b._sv.getBoundingClientRect().width||22)),k=sz/RS*DPR,ox=W/2-RS*k/2,oy=H/2-RS*k/2;
     cv.style.display='block';b._sv.style.opacity=String(Math.max(0,1-a*8));cv.style.opacity=String(Math.min(1,a*8));
-    ctx.clearRect(0,0,W,H);ctx.fillStyle=getComputedStyle(b.querySelector('.nav-icon-wrap')).color;
+    ctx.clearRect(0,0,W,H);var ck=(b.classList.contains('nv-on')?1:0)+(b.classList.contains('active')?1:0)+(b.parentNode&&b.closest('.bottom-nav').classList.contains('nv-drag')?1:0)+(document.documentElement.getAttribute('data-acik')||'0');if(b._ck!==ck){b._ck=ck;b._cr=getComputedStyle(b.querySelector('.nav-icon-wrap')).color;}ctx.fillStyle=b._cr; /* renk/ölçü her karede okunmaz: yerleşim hesabı takılma yapıyordu */
     var pw=Math.sqrt(a),sc=sz*.8*DPR;
     b._pts.forEach(function(p){
       var q=Math.max(0,Math.min(1,(a-p.dl*.5)/(1-p.dl*.5)));q=1-Math.pow(1-q,2);
