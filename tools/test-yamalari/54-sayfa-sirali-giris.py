@@ -1,13 +1,13 @@
 """Sekme/sayfa açılınca içerik yukarıdan aşağıya SIRAYLA belirir (premium giriş). Yalnızca görünüm, hesap/veri değişmez.
-Eski tüm-sayfa kayma+bulanıklık (gec-ileri/gec-geri) ve nth-child kart girişi kapatılır; yerine ekrandaki ilk ~8 blok
-28 ms arayla, 260 ms'lik kısa solma+hafif yükselme ile gelir (toplam ≈0,5 sn). Yalnızca sayfa değişiminde (goTo, menuSayfaAc) çalışır;
+Eski tüm-sayfa kayma+bulanıklık (gec-ileri/gec-geri) ve nth-child kart girişi kapatılır; yerine ekrandaki ilk ~10 blok
+48 ms arayla, 380 ms'lik kısa solma+hafif yükselme ile gelir (toplam ≈0,5 sn). Yalnızca sayfa değişiminde (goTo, menuSayfaAc) çalışır;
 veri yenilemesi/yeniden çizim animasyonu TEKRARLAMAZ. Animasyon bitince sınıf kalkar (iz bırakmaz). Hareket azaltmada kapalı."""
 CSS = r"""
 <style id="sg-giris-css">
 .page.active.gec-ileri,.page.active.gec-geri{animation:none!important}
 .page.active.gec-ileri :is(.sinif-karti,.odeme-sinif-grup,.gg-card,.ozel-og-kart,.stat-card,.pay-alert),.page.active.gec-geri :is(.sinif-karti,.odeme-sinif-grup,.gg-card,.ozel-og-kart,.stat-card,.pay-alert){animation:none!important}
 @keyframes sgGir{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:none;}}
-.page.active .sg-gir{animation:sgGir .26s cubic-bezier(.22,1,.36,1) both!important;animation-delay:var(--sgd,0ms)!important}
+.page.active .sg-gir{animation:sgGir .38s cubic-bezier(.22,1,.36,1) both!important;animation-delay:var(--sgd,0ms)!important}
 @media(prefers-reduced-motion:reduce){.page.active .sg-gir{animation:none!important}}
 </style>
 """
@@ -15,7 +15,7 @@ JS = r"""
 <script>
 /* Sayfa açılışında sıralı giriş (yalnızca sayfa değişiminde) */
 (function(){
-  var ADIM=28,MAXN=8;
+  var ADIM=48,MAXN=10;
   function azalt(){try{return matchMedia('(prefers-reduced-motion:reduce)').matches;}catch(e){return false;}}
   function gorunur(c){
     if(!c||c.nodeType!==1||c.offsetHeight<2)return false;
@@ -48,6 +48,19 @@ JS = r"""
       return r;
     };
   }
+  /* Uygulama ilk açıldığında (açılış ekranı sönünce) Ana Sayfa da sıralı gelir; yalnızca bir kez */
+  (function(){
+    var yapildi=false,n=0,t=setInterval(function(){
+      if(yapildi||++n>400){clearInterval(t);return;}
+      var app=document.getElementById('app'),sp=document.getElementById('splash'),lg=document.getElementById('login-screen'),ld=document.getElementById('loading');
+      if(!app||app.style.display==='none'||getComputedStyle(app).display==='none')return;
+      if(ld&&getComputedStyle(ld).display!=='none')return;
+      if(lg&&getComputedStyle(lg).display!=='none')return;
+      if(sp&&document.body.contains(sp)&&getComputedStyle(sp).display!=='none'&&!sp.classList.contains('out'))return;
+      yapildi=true;clearInterval(t);
+      setTimeout(function(){var pg=document.getElementById('pg-'+PAGE);if(pg)sirali(pg);},sp&&sp.classList.contains('out')?450:60);
+    },100);
+  })();
   sar('goTo',function(p){return document.getElementById('pg-'+p);});
   sar('menuSayfaAc',function(ms){return document.getElementById('pg-'+ms.pg);});
 })();
