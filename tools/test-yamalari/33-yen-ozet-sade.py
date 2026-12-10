@@ -22,7 +22,7 @@ def uygula(s):
       ${_ySatir}${_yTop}""")
     # metinli hap + toplam satırı
     s = rep(s, "const _ySatir=Object.values(_yMap)", """const _yHap2=(n,renk,et,w)=>`<span class="tek-satir-sigdir" style="display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:${w}px;height:26px;padding:0 6px;border-radius:99px;font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;font-family:'Fraunces',serif;${n?`color:${renk};background:color-mix(in srgb,${renk} 14%,transparent);border:1px solid color-mix(in srgb,${renk} 50%,transparent);`:'color:var(--text3);background:color-mix(in srgb,var(--text3) 8%,transparent);border:1px solid color-mix(in srgb,var(--text3) 32%,transparent);'}">${n?n+' '+et:'–'}</span>`;
-    const _yEtB=L3('paket bitti','finished','закончили пакет'),_yEtS=L3('son ders','last lesson','последний урок');
+    const _yEtB=L3('Paket Bitti','Finished','Закончили пакет'),_yEtS=L3('Son Ders','Last Lesson','Последний урок');
     const _yTop=`<div class="yen-top" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px;"><span style="flex:1;"></span><span style="display:flex;gap:6px;flex-shrink:0;">${_yHap2(_yT.bitti,'var(--accent)',_yEtB,84)}${_yHap2(_yT.son,'var(--amber)',_yEtS,74)}</span></div>`;
     const _ySatir=Object.values(_yMap)""")
     s = rep(s, "${_yHap(m.b,'var(--accent)')}${_yHap(m.s,'var(--amber)')}", "${_yHap2(m.b,'var(--accent)',_yEtB,84)}${_yHap2(m.s,'var(--amber)',_yEtS,74)}")
