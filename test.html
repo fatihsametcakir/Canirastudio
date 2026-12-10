@@ -21989,9 +21989,9 @@ function animateTo(t,dur,bitti){
   var from=S.x,id=++S.id;S.tgt=t;S.rng={lo:Math.min(from,t),hi:Math.max(from,t)};
   var rm=false;try{rm=matchMedia('(prefers-reduced-motion:reduce)').matches;}catch(e){}
   if(rm||from===t){S.anim=false;setX(t);if(bitti)bitti();return;}
-  S.anim=true;var t0=performance.now(),ds=Math.abs(t-from),D=dur||(ds<1?340+ds*300:640+Math.min(3,ds-1)*40); /* uzak sekme daha hızlı gider: süre mesafeyle neredeyse artmaz */
+  S.anim=true;var t0=performance.now(),ds=Math.abs(t-from),D=dur||(ds<1?340+ds*300:560+Math.min(3,ds-1)*30); /* uzak sekme daha hızlı gider: süre mesafeyle neredeyse artmaz */
   (function kare(now){
-    if(id!==S.id)return;var q=Math.min(1,(now-t0)/D),e=ds<=1?ease(q):.55*q+.45*ease(q); /* uzak sekmede sona doğru yavaşlama az: akıcı */setX(from+(t-from)*e);
+    if(id!==S.id)return;var q=Math.min(1,(now-t0)/D),e=ds<=1?ease(q):.75*q+.25*(1-Math.pow(1-q,3)); /* uzak sekmede sona doğru yavaşlama az: akıcı */setX(from+(t-from)*e);
     if(q<1)requestAnimationFrame(kare);else{S.anim=false;setX(t);if(bitti)bitti();}
   })(t0);
 }
@@ -22078,7 +22078,7 @@ function AKT(b){var l=b.classList;return l.contains('active')||l.contains('act')
 function ease(q){return .5-.5*Math.cos(Math.PI*q);}
 /* 1) Segment sekmeleri: kayan kapsül */
 var MEM={};
-var KLON='#yk-ust-tab,.sg-r2,.hafta-gunler';
+var KLON='#yk-ust-tab,.sg-r2,.hafta-gunler',ANINDA=KLON+',.takvim-mod-row'; /* ANINDA: dokunuşta efektsiz; sürüklemede bırakınca oturur, sonra seçilir */
 function ic(g,x,w){
   if(!g||!g.__kl)return;var c=g.__c,bt=dugmeler(c),m=x+w/2,en=1e9,hd=null;
   bt.forEach(function(b){var d=Math.abs(b.offsetLeft+b.offsetWidth/2-m);if(d<en){en=d;hd=b;}});
@@ -22128,7 +22128,7 @@ function surukle(c){
     if(e.button>0)return;var ab=aktifD(c);if(!ab)return;d={x0:e.clientX,moved:false,ab:ab,bt:dugmeler(c)};
     /* dokunulan sekmeye kapsül hemen kayar (seçim bırakınca değişir) */
     var tb=e.target&&e.target.closest?e.target.closest('button'):null;
-    if(tb&&tb!==ab&&tb.parentNode===c&&d.bt.indexOf(tb)>=0&&!c.matches(KLON)){
+    if(tb&&tb!==ab&&tb.parentNode===c&&d.bt.indexOf(tb)>=0&&!c.matches(ANINDA)){
       if(c.__sgd)c.__sgd.iptal();
       var g=yap(c,ab);ab.classList.add('sg-bekle');
       var st={x:ab.offsetLeft,w:ab.offsetWidth,dead:false};
@@ -22171,7 +22171,7 @@ function surukle(c){
     try{c.releasePointerCapture(e.pointerId);}catch(x){}
     var ctr=dd.st.x+dd.w/2,hd=dd.bt[0],en=1e9;
     dd.bt.forEach(function(b){var m=Math.abs(b.offsetLeft+b.offsetWidth/2-ctr);if(m<en){en=m;hd=b;}});
-    if(c.matches(KLON)){
+    if(c.matches(ANINDA)){
       if(hd===dd.ab){kos(c,dd.g,dd.ab,dd.st.x,dd.w,null,220);}
       else{kos(c,dd.g,hd,dd.st.x,dd.w,function(){dd.ab.classList.remove('sg-bekle');c.__sgj=0;hd.click();c.__sgj=performance.now();},220);}
     }
@@ -22196,7 +22196,7 @@ function tara(){
     var pid=c.closest('[id]'),key=c.id||('p:'+(pid?pid.id:'')+':'+c.className);
     var onc=(c.__sgi!==undefined)?c.__sgi:MEM[key];
     c.__sgi=idx;MEM[key]=idx;
-    if(onc===undefined||onc===idx||!c.offsetParent||c.matches(KLON))continue;
+    if(onc===undefined||onc===idx||!c.offsetParent||c.matches(ANINDA))continue;
     var ob=bts[onc];if(!ob)continue;
     git(c,ob,ab);
   }
