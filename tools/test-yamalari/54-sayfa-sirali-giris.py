@@ -11,7 +11,13 @@ html.sg-ilk .page.active>*{opacity:0!important}
 @keyframes sgGir{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:none;}}
 /* özgüllük yüksek tutulur: eski '.page.active.gec-ileri :is(.sinif-karti,.odeme-sinif-grup,…){animation:none!important}' kuralı kartlarda animasyonu 800 ms boyunca eziyor, gec-ileri kalkınca animasyon BAŞTAN başlıyordu ('önce geliyor sonra tekrar geliyor') */
 .page.active .sg-gir.sg-gir.sg-gir.sg-gir{animation:sgGir .46s cubic-bezier(.22,1,.36,1) both!important;animation-delay:var(--sgd,0ms)!important}
-.page.active .ot-grid.sg-gir.sg-gir.sg-gir.sg-gir{animation:sgSil .56s steps(var(--sgn,14),start) both!important;animation-delay:var(--sgd,0ms)!important}
+:is(#portal-screen,#egitmen-screen,#asistan-screen) .sg-gir.sg-gir.sg-gir.sg-gir{animation:sgGir .46s cubic-bezier(.22,1,.36,1) both!important;animation-delay:var(--sgd,0ms)!important}
+.sg-bekle{opacity:0!important}
+@media(prefers-reduced-motion:reduce){:is(#portal-screen,#egitmen-screen,#asistan-screen) .sg-gir.sg-gir.sg-gir.sg-gir{animation:none!important}}
+.page.active .ot-grid.sg-gir.sg-gir.sg-gir.sg-gir{animation:sgSil .5s steps(var(--sgn,14),start) both!important;animation-delay:var(--sgd,0ms)!important}
+@keyframes sgHucre{from{opacity:0;}to{opacity:1;}}
+/* takvimin arka planı (hücre çizgileri) satırlar geldikten SONRA belirir */
+.page.active .ot-grid.sg-gir .ot-hucre{animation:sgHucre .16s ease both!important;animation-delay:calc(var(--sgd,0ms) + .34s)!important}
 @media(prefers-reduced-motion:reduce){.page.active .sg-gir.sg-gir.sg-gir.sg-gir{animation:none!important}}
 </style>
 """
@@ -131,6 +137,41 @@ JS = r"""
       if(pg)sirali(pg);else h.classList.remove('sg-ilk');
     },100);
     window.__sgIlkIptal=bitir;
+  })();
+  /* Öğrenci portalı, eğitmen paneli ve asistan paneli (sayfa değil, ayrı ekranlar): açılışta ekranın gövdesi, sekme değişince içerik sıralı gelir */
+  (function(){
+    var EK=[['portal-screen','#portal-icerik'],['egitmen-screen','#eg-icerik'],['asistan-screen','#as-icerik']];
+    EK.forEach(function(e){
+      var scr=document.getElementById(e[0]);if(!scr)return;
+      var gorunurMu=function(){return getComputedStyle(scr).display!=='none';};
+      var kontrol=function(){
+        var g=gorunurMu();
+        if(!g){scr.__sgAcik=false;return;}
+        if(scr.__sgAcik)return;
+        scr.__sgAcik=true;
+        var body=scr.querySelector('.portal-body'),ic=scr.querySelector(e[1]);
+        if(!body||!ic||azalt())return;
+        ic.classList.add('sg-bekle'); /* içerik gelene kadar gizli; veri geç gelirse (asistan) bekler */
+        var n=0,t=setInterval(function(){
+          n++;
+          if(!gorunurMu()){clearInterval(t);ic.classList.remove('sg-bekle');return;}
+          if(bloklar(ic).length||n>40){clearInterval(t);sirali(body);ic.classList.remove('sg-bekle');}
+        },100);
+      };
+      try{new MutationObserver(kontrol).observe(scr,{attributes:true,attributeFilter:['style','class']});}catch(x){}
+      kontrol();
+    });
+    function sekme(ad,scrId,icSel){
+      var o=window[ad];if(typeof o!=='function')return;
+      window[ad]=function(){
+        var r=o.apply(this,arguments);
+        var scr=document.getElementById(scrId);
+        if(scr&&scr.__sgAcik){var ic=scr.querySelector(icSel);if(ic)sirali(ic);} /* açılış anındaki çağrı atlanır (gözlemci halleder) */
+        return r;
+      };
+    }
+    sekme('portalTab','portal-screen','#portal-icerik');
+    sekme('egTab','egitmen-screen','#eg-icerik');
   })();
   sar('goTo',function(p){return document.getElementById('pg-'+p);});
   sar('openRaporSayfa',function(id){return document.getElementById('pg-'+id);});
