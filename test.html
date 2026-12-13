@@ -1977,7 +1977,7 @@ select#sube-sel,select#std-sube-sel{border-radius:99px!important;padding:11px 30
 .ot-saat-label{z-index:6!important;}
 .ot-kose{z-index:7!important;}
 /* Tüm sayfalar: son kartın altında gereksiz boşluk kalmasın (alt menü + küçük pay kadar). Sağ alttaki + butonu görünen sayfalarda (sınıf detayı vb.) eski boşluk korunur. */
-.app:not(:has(#mainFab:not([style*="none"]))){padding-bottom:calc(max(12px,calc(env(safe-area-inset-bottom) - 6px)) + 86px + 16px)!important;}
+.app:not(:has(#mainFab:not([style*="none"]))){padding-bottom:calc(max(12px,calc(env(safe-area-inset-bottom) - 6px)) + 68px + 14px)!important;}
 /* Ana sayfa kartları alçaltıldı: Paket Yenileme -5px, Bekleyen Ödeme -10px */
 .yen-bolum .pay-alert{padding-top:10.5px!important;padding-bottom:10.5px!important;}
 .yen-bekleyen .pay-alert{padding-top:8px!important;padding-bottom:8px!important;}
@@ -2539,7 +2539,7 @@ input[type=checkbox],input[type=radio]{width:24px;height:24px;accent-color:var(-
 @media(max-width:380px){:root:root .bottom-nav .nav-item .nav-icon-wrap{width:46px}:root:root .bottom-nav .nav-item .nav-label{font-size:9px;letter-spacing:-.03em}}
 :root:root .bottom-nav .eg-rozet-nav,:root:root .bottom-nav .nav-item.active.eg-uyari .eg-rozet-nav{top:-2px;right:4px}
 :root:root .fab{bottom:calc(max(12px,calc(env(safe-area-inset-bottom) - 6px)) + 66px + 16px)}
-:root:root .app:not(:has(#mainFab:not([style*="none"]))){padding-bottom:calc(max(12px,calc(env(safe-area-inset-bottom) - 6px)) + 90px + 16px)!important}
+:root:root .app:not(:has(#mainFab:not([style*="none"]))){padding-bottom:calc(max(12px,calc(env(safe-area-inset-bottom) - 6px)) + 68px + 14px)!important}
 
 /* ===== Portal + eğitmen paneli cam üst çubuk / alt menü ===== */
 :root:root .portal-header{border:1px solid var(--cam-kenar)!important;border-radius:30px!important;background:var(--cam-bg)!important;backdrop-filter:blur(26px) saturate(180%)!important;-webkit-backdrop-filter:blur(26px) saturate(180%)!important;box-shadow:var(--cam-golge),inset 0 1px 0 var(--cam-ic)!important;min-height:58px;padding:0 9px 0 13px!important}
@@ -2553,7 +2553,7 @@ input[type=checkbox],input[type=radio]{width:24px;height:24px;accent-color:var(-
 :root[data-acik="1"]:root .portal-header .ph-cikis{color:#a8281c}
 :root:root .portal-header .ph-dil{height:32px;padding:0 11px!important;border-radius:16px!important;border:1px solid var(--cam-kenar)!important;background:var(--cam-dugme)!important;box-shadow:inset 0 1px 0 var(--cam-ic)!important;color:var(--text)!important;letter-spacing:.06em;font-size:11px;font-weight:700;cursor:pointer;flex:none}
 @media(max-width:380px){:root:root #egitmen-screen .portal-header .portal-marka .topbar-title{flex-direction:column;align-items:flex-start;gap:0;line-height:1.05;overflow:visible}:root:root #egitmen-screen .portal-header .portal-marka .topbar-title span{font-size:13px}}
-:root:root :is(#portal-screen,#egitmen-screen) .portal-body{padding-bottom:calc(max(12px,calc(env(safe-area-inset-bottom) - 6px)) + 66px + 28px)!important}
+:root:root :is(#portal-screen,#egitmen-screen) .portal-body{padding-bottom:calc(max(12px,calc(env(safe-area-inset-bottom) - 6px)) + 68px + 14px)!important}
 
 /* ===== Eğitmen Gelir dönem ödeme durumu ===== */
 .eg-dd-satir{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:8px}
@@ -7542,6 +7542,14 @@ function toggleOgGrupByIdx(gi){
   if(window._ogGrupAcik.has(ad))window._ogGrupAcik.delete(ad);
   else window._ogGrupAcik.add(ad);
   renderOgrenciler();
+  ogGrupUsteAl(gi,ad); // açılan grubun başlığı ekranın üstüne gelir (alttaki grup açılınca da)
+}
+function ogGrupUsteAl(gi,ad){
+  try{
+    if(!window._ogGrupAcik.has(ad)||!window.__kartUste)return;
+    const h=document.querySelector('#ogrenci-list [onclick="toggleOgGrupByIdx('+gi+')"]');
+    if(h)window.__kartUste(h);
+  }catch(e){}
 }
 function toggleOgGrup(ad){
   if(!window._ogGrupAcik)window._ogGrupAcik=new Set();
@@ -11852,9 +11860,9 @@ function getYaklasanlar(){const res=[];S.siniflar.forEach(si=>{if((si.durum||'ak
 
 // Aktif öğrenci kartındaki "i" düğmesi: kişi sayısı, dağılım ve sınıf kayıtlarını ayrı ayrı gösterir
 const OG_BILGI_METIN={
-  tr:{baslik:'Aktif kişi sayısı',alt:'Her kişi yalnızca bir kez sayılır',dag:'Bu kişiler nasıl dağılıyor?',sadeceSinif:'sadece grup sınıfına kayıtlı',sadeceOzel:'sadece özel ders alıyor',ikisi:'hem grup hem özel ders',diger:'diğer (sınıfı ve aktif özel paketi yok)',grup:'Grup sınıfları',sinifKisi:'kişi bir sınıfa kayıtlı',coklu:'kişi birden fazla sınıfta',coklu_ac:'Kimler? (dokun)',kayit:'toplam sınıf kaydı',kayitNot:'Aynı kişi her sınıf için ayrı sayılır: {k} kişi, {f} fazladan kayıt yapıyor.',kisi:'KİŞİ',kayitEt:'KAYIT',yok:'Birden fazla sınıfa kayıtlı kimse yok.',dondur:'Dondurulmuş öğrenciler',dondurKisi:'kişinin kaydı dondurulmuş',dondurNot:'Dondurulmuş öğrenciler aktif sayısına dahildir.',dondurYok:'Dondurulmuş kayıt yok.'},
-  en:{baslik:'Active people',alt:'Each person is counted once',dag:'How are they split?',sadeceSinif:'in group classes only',sadeceOzel:'private lessons only',ikisi:'both group and private',diger:'other (no class, no active private package)',grup:'Group classes',sinifKisi:'people enrolled in a class',coklu:'people in more than one class',coklu_ac:'Who? (tap)',kayit:'total class enrollments',kayitNot:'The same person is counted once per class: {k} people make {f} extra enrollments.',kisi:'PEOPLE',kayitEt:'ENROLLMENTS',yok:'Nobody is enrolled in more than one class.',dondur:'Frozen students',dondurKisi:'people have a frozen enrollment',dondurNot:'Frozen students are included in the active count.',dondurYok:'No frozen enrollments.'},
-  ru:{baslik:'Активных людей',alt:'Каждый человек считается один раз',dag:'Как они распределены?',sadeceSinif:'только групповые занятия',sadeceOzel:'только индивидуальные',ikisi:'и группа, и индивидуальные',diger:'другие (нет группы и активного пакета)',grup:'Групповые занятия',sinifKisi:'человек записаны в группу',coklu:'человек в нескольких группах',coklu_ac:'Кто? (нажмите)',kayit:'всего записей в группы',kayitNot:'Один человек считается за каждую группу: {k} чел. дают {f} лишних записей.',kisi:'ЛЮДИ',kayitEt:'ЗАПИСИ',yok:'Нет записанных в несколько групп.',dondur:'Замороженные ученики',dondurKisi:'чел. с замороженной записью',dondurNot:'Замороженные входят в число активных.',dondurYok:'Замороженных записей нет.'}
+  tr:{tek:'Tek ders öğrencileri',tekKisi:'kişinin tek ders kaydı var',tekNot:'Paketsiz, geldikçe ödeyenler. Yukarıdaki dağılımda da sayılırlar.',tekYok:'Tek ders kaydı yok.',baslik:'Aktif kişi sayısı',alt:'Her kişi yalnızca bir kez sayılır',dag:'Bu kişiler nasıl dağılıyor?',sadeceSinif:'sadece grup sınıfına kayıtlı',sadeceOzel:'sadece özel ders alıyor',ikisi:'hem grup hem özel ders',diger:'diğer (sınıfı ve aktif özel paketi yok)',grup:'Grup sınıfları',sinifKisi:'kişi bir sınıfa kayıtlı',coklu:'kişi birden fazla sınıfta',coklu_ac:'Kimler? (dokun)',kayit:'toplam sınıf kaydı',kayitNot:'Aynı kişi her sınıf için ayrı sayılır: {k} kişi, {f} fazladan kayıt yapıyor.',kisi:'KİŞİ',kayitEt:'KAYIT',yok:'Birden fazla sınıfa kayıtlı kimse yok.',dondur:'Dondurulmuş öğrenciler',dondurKisi:'kişinin kaydı dondurulmuş',dondurNot:'Dondurulmuş öğrenciler aktif sayısına dahildir.',dondurYok:'Dondurulmuş kayıt yok.'},
+  en:{tek:'Drop-in students',tekKisi:'people have a drop-in enrollment',tekNot:'No package, pay as they come. They are also counted in the split above.',tekYok:'No drop-in enrollments.',baslik:'Active people',alt:'Each person is counted once',dag:'How are they split?',sadeceSinif:'in group classes only',sadeceOzel:'private lessons only',ikisi:'both group and private',diger:'other (no class, no active private package)',grup:'Group classes',sinifKisi:'people enrolled in a class',coklu:'people in more than one class',coklu_ac:'Who? (tap)',kayit:'total class enrollments',kayitNot:'The same person is counted once per class: {k} people make {f} extra enrollments.',kisi:'PEOPLE',kayitEt:'ENROLLMENTS',yok:'Nobody is enrolled in more than one class.',dondur:'Frozen students',dondurKisi:'people have a frozen enrollment',dondurNot:'Frozen students are included in the active count.',dondurYok:'No frozen enrollments.'},
+  ru:{tek:'Разовые занятия',tekKisi:'чел. с разовой записью',tekNot:'Без пакета, платят по факту. Они также входят в распределение выше.',tekYok:'Разовых записей нет.',baslik:'Активных людей',alt:'Каждый человек считается один раз',dag:'Как они распределены?',sadeceSinif:'только групповые занятия',sadeceOzel:'только индивидуальные',ikisi:'и группа, и индивидуальные',diger:'другие (нет группы и активного пакета)',grup:'Групповые занятия',sinifKisi:'человек записаны в группу',coklu:'человек в нескольких группах',coklu_ac:'Кто? (нажмите)',kayit:'всего записей в группы',kayitNot:'Один человек считается за каждую группу: {k} чел. дают {f} лишних записей.',kisi:'ЛЮДИ',kayitEt:'ЗАПИСИ',yok:'Нет записанных в несколько групп.',dondur:'Замороженные ученики',dondurKisi:'чел. с замороженной записью',dondurNot:'Замороженные входят в число активных.',dondurYok:'Замороженных записей нет.'}
 };
 function ogDagilimHesapla(){
   const aktifler=S.ogrenciler.filter(ogSayilanAktifMi);
@@ -11869,6 +11877,13 @@ function ogDagilimHesapla(){
   });
   coklu.sort((a,b)=>a.ad.localeCompare(b.ad,'tr'));
   // Dondurulmuş kayıtlar (kapalı olmayan sınıflarda): kişi ve hangi sınıflarda donduğu
+  const tekDers=[];
+  aktifler.forEach(o=>{
+    const sl=[];
+    S.siniflar.forEach(si=>{if((si.durum||'aktif')==='pasif')return;if((si.kayitlar||[]).some(k=>k.ogrenciId===o.id&&k.tip!=='paket'))sl.push(si.ad);});
+    if(sl.length)tekDers.push({ad:(o.ad+' '+(o.soyad||'')).trim(),siniflar:sl});
+  });
+  tekDers.sort((a,b)=>a.ad.localeCompare(b.ad,'tr'));
   const dondurulmus=[];
   aktifler.forEach(o=>{
     const sl=[];
@@ -11876,7 +11891,7 @@ function ogDagilimHesapla(){
     if(sl.length)dondurulmus.push({ad:(o.ad+' '+(o.soyad||'')).trim(),siniflar:sl});
   });
   dondurulmus.sort((a,b)=>a.ad.localeCompare(b.ad,'tr'));
-  return {toplam:aktifler.length,kSinif,kOzel,kIkisi,kDiger,sinifKisi,kayitToplam,coklu,dondurulmus};
+  return {toplam:aktifler.length,kSinif,kOzel,kIkisi,kDiger,sinifKisi,kayitToplam,coklu,tekDers,dondurulmus};
 }
 function ogbSigdir(ov){
   const p=ov.querySelector('.ogb'),ic=ov.querySelector('.ogb-ic');if(!p||!ic)return;
@@ -12329,6 +12344,7 @@ function ogKartBilgiAc(ev){
   let dagilim=satir(d.kSinif,T.sadeceSinif,'var(--purple)')+satir(d.kOzel,T.sadeceOzel,'var(--cyan)')+satir(d.kIkisi,T.ikisi,'var(--amber)');
   if(d.kDiger)dagilim+=satir(d.kDiger,T.diger,'var(--text3)');
   const cokluListe=d.coklu.length?d.coklu.map(c=>'<div style="padding:5px 0;border-top:1px solid var(--border);font-size:12.5px;"><b style="font-weight:600;">'+waHtmlEsc(c.ad)+'</b><div style="color:var(--text3);font-size:11.5px;">'+c.siniflar.map(waHtmlEsc).join(' · ')+'</div></div>').join(''):'<div style="font-size:12px;color:var(--text3);">'+T.yok+'</div>';
+  const tekListe=d.tekDers.length?d.tekDers.map(c=>'<div style="padding:5px 0;border-top:1px solid var(--border);font-size:12.5px;"><b style="font-weight:600;">'+waHtmlEsc(c.ad)+'</b><div style="color:var(--text3);font-size:11.5px;">'+c.siniflar.map(waHtmlEsc).join(' · ')+'</div></div>').join(''):'<div style="font-size:12px;color:var(--text3);padding:4px 0;">'+T.tekYok+'</div>';
   const dondurListe=d.dondurulmus.length?d.dondurulmus.map(c=>'<div style="padding:5px 0;border-top:1px solid var(--border);font-size:12.5px;"><b style="font-weight:600;">'+waHtmlEsc(c.ad)+'</b><div style="color:var(--text3);font-size:11.5px;">'+c.siniflar.map(waHtmlEsc).join(' · ')+'</div></div>').join(''):'<div style="font-size:12px;color:var(--text3);">'+T.dondurYok+'</div>';
   ov.innerHTML='<div class="ogb" onclick="event.stopPropagation()" style="background:linear-gradient(160deg,#ff6b6b14,transparent 55%);background-color:var(--surface);border:2px solid #ff6b6bb0;border-radius:var(--radius);padding:14px;width:100%;max-height:calc(100dvh - 24px);overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 30px #ff6b6b30;"><div class="ogb-ic">'
     +'<div class="ogb-grid"><div class="ogb-sol">'+'<div style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text2);">'+T.baslik+etiket(T.kisi,'#ff6b6b')+'</div>'
@@ -12343,6 +12359,10 @@ function ogKartBilgiAc(ev){
     +'<details style="margin:0 0 6px 4px;"><summary style="font-size:12px;color:var(--accent);cursor:pointer;padding:2px 0;">'+T.coklu_ac+'</summary><div style="margin-top:4px;">'+cokluListe+'</div></details>'
     +satir(d.kayitToplam,T.kayit+etiket(T.kayitEt,'#a78bfa'),'var(--accent)')
     +'<div style="font-size:11.5px;color:var(--text3);line-height:1.5;">'+T.kayitNot.replace('{k}',d.coklu.length).replace('{f}',d.kayitToplam-d.sinifKisi)+'</div>'
+    +'<div style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text2);margin:14px 0 8px;">'+T.tek+'</div>'
+    +satir(d.tekDers.length,T.tekKisi+etiket(T.kisi,'#ff6b6b'),'var(--amber)')
+    +'<details style="margin:0 0 6px 4px;"><summary style="font-size:12px;color:var(--accent);cursor:pointer;padding:2px 0;">'+T.coklu_ac+'</summary><div style="margin-top:4px;">'+tekListe+'</div></details>'
+    +'<div style="font-size:11.5px;color:var(--text3);line-height:1.5;">'+T.tekNot+'</div>'
     +'<div style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text2);margin:14px 0 8px;">'+T.dondur+'</div>'
     +satir(d.dondurulmus.length,T.dondurKisi+etiket(T.kisi,'#ff6b6b'),'var(--cyan)')
     +'<details style="margin:0 0 6px 4px;"><summary style="font-size:12px;color:var(--accent);cursor:pointer;padding:2px 0;">'+T.coklu_ac+'</summary><div style="margin-top:4px;">'+dondurListe+'</div></details>'
@@ -13738,7 +13758,7 @@ function renderOgDetay(){
         return `<div class="og-sinif-kart" style="padding:10px 12px;background:var(--surface2);border-radius:var(--radius-sm);margin-bottom:6px;border:1px solid var(--border2);">
           <div style="min-width:0;">
             <div style="font-size:14px;font-weight:600;">${si.ad}</div>
-            <div style="font-size:12px;color:var(--text3);">${si.gun} · ${si.saat} · ${hakGoster(h,gh)} ${t('ders_kaldi')}${manuelHakEtiketi(h)}${(k&&k.donduruldu)?' · 🥶 '+t('donduruldu'):' · '+bitisEtiket(gb)+': '+formatDate(gb)}</div>
+            <div style="font-size:12px;color:var(--text3);">${si.gun} · ${si.saat} · ${(k&&k.tip!=='paket')?t('tek_ders')+((k&&k.donduruldu)?' · 🥶 '+t('donduruldu'):''):hakGoster(h,gh)+' '+t('ders_kaldi')+manuelHakEtiketi(h)+((k&&k.donduruldu)?' · 🥶 '+t('donduruldu'):' · '+bitisEtiket(gb)+': '+formatDate(gb))}</div>
           </div>
           ${tasiBlok}
         </div>`;
@@ -21646,6 +21666,8 @@ function toggleOzelEksik(){
 function ogDetayDurumDegistir(id){toggleOgrenciDurum(id);}
 function ogDetayHak(ogId,siId){
   var h=hesaplaKayit(ogId,siId);if(!h)return '';
+  var _si=S.siniflar.find(function(x){return x.id===siId;}),_k=_si&&(_si.kayitlar||[]).find(function(x){return x.ogrenciId===ogId;});
+  if(_k&&_k.tip!=='paket')return L3('Tek ders','Drop-in','Разовое занятие'); /* tek ders kaydında paket hakkı yok; eski k.hak değeri '4 ders kaldı' diye görünüyordu */
   var n=(h.hak||0);if(n<=0&&h.borc>0)return L3('Ödeme bekliyor (−'+h.borc+')','Payment due (−'+h.borc+')','Ждёт оплаты (−'+h.borc+')');
   return L3(n+' ders kaldı',n+' lesson'+(n===1?'':'s')+' left','Осталось занятий: '+n);
 }
@@ -22649,7 +22671,8 @@ html.sg-ilk .page.active>*{opacity:0!important}
 (function(){
   if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   if(!Element.prototype.animate)return;
-  var CHEV='[class*="chev"],[id*="chev"]',ACN=0,TIK=-1e9,SURE=340,ADIM=38,PENCERE=700;
+  var CHEV='[class*="chev"],[id*="chev"]',ACN=0,TIK=-1e9,SURE=340,ADIM=38,PENCERE=700,YT=0,YDUR=false;
+  ['touchstart','wheel','mousedown','keydown'].forEach(function(n){window.addEventListener(n,function(){YDUR=true;},{passive:true,capture:true});}); /* kullanıcı dokununca/kaydırınca otomatik kaydırma durur */
   function sicak(){return performance.now()-TIK<PENCERE;}
   document.addEventListener('click',function(ev){
     if(!ev.isTrusted)return;
@@ -22657,7 +22680,7 @@ html.sg-ilk .page.active>*{opacity:0!important}
     if(!t)return;
     if(t.matches(CHEV)||t.querySelector(CHEV))TIK=performance.now();
   },true);
-  function norm(h){return h.replace(/(class="[^"]*?)\s*\b(open|acik|aktif)\b/g,'$1').replace(/\s+"/g,'"');}
+  function norm(h){return h.replace(/(class="[^"]*?)\s*\b(open|acik|aktif)\b/g,'$1').replace(/transform:\s*rotate\([^)]*\);?/g,'').replace(/\s+"/g,'"');}
   function pxd(v){return parseFloat(v)||0;}
   /* Açılan kartın başlığı ekranın en üstüne (üst çubuğun hemen altına) gelir: sayfa yumuşakça kayar (scroll into view / scroll-to-top-of-card) */
   var YUK=-1;
@@ -22668,14 +22691,28 @@ html.sg-ilk .page.active>*{opacity:0!important}
   function yukari(el){
     if(YUK===TIK||el.closest('#drawer')||!el.closest('.page'))return;
     var h=baslik(el);if(!h)return;YUK=TIK;
+    ustAl(h);
+  }
+  /* h öğesini üst çubuğun hemen altına getirir; hedef kutu büyürken her karede yeniden hesaplanır (scroll tracking) */
+  function ustAl(h){
     var tb=document.querySelector('.topbar'),off=(tb?tb.getBoundingClientRect().bottom:60)+8;
     var sc=document.scrollingElement||document.documentElement;
-    var y=sc.scrollTop+h.getBoundingClientRect().top-off;
-    var mx=Math.max(0,Math.max(sc.scrollHeight,pxd(document.body.style.minHeight))-innerHeight);
-    y=Math.max(0,Math.min(y,mx));
-    if(Math.abs(y-sc.scrollTop)<4)return;
-    try{window.scrollTo({top:y,behavior:'smooth'});}catch(e){window.scrollTo(0,y);}
+    var y0=sc.scrollTop,ist=y0+h.getBoundingClientRect().top-off;
+    if(Math.abs(ist-y0)<4)return;
+    /* hedef kutu büyüdükçe değişir (sayfanın altındaki grup önce kısa sayfada kıstırılıyordu): her karede yeniden hesaplanır (scroll tracking) */
+    var my=++YT,t0=performance.now(),DUR=420,SON=1000;YDUR=false;
+    function adim(t){
+      if(YDUR||my!==YT||!h.isConnected)return;
+      var dt=t-t0,q=Math.min(1,dt/DUR),e=1-Math.pow(1-q,3);
+      var mx=Math.max(0,Math.max(sc.scrollHeight,pxd(document.body.style.minHeight))-innerHeight);
+      var hd=Math.max(0,Math.min(sc.scrollTop+h.getBoundingClientRect().top-off,mx));
+      if(q<1)hd=y0+(hd-y0)*e;
+      try{window.scrollTo({top:hd,left:0,behavior:'instant'});}catch(x){window.scrollTo(0,hd);}
+      if(dt<SON)requestAnimationFrame(adim);
+    }
+    requestAnimationFrame(adim);
   }
+  window.__kartUste=function(h){if(!h)return;YUK=TIK;ustAl(h);}; /* dışarıdan çağrı (örn. Öğrenciler sınıf grupları): aynı tıklamada otomatik yukari() bir daha çalışmaz */
   function ac(el){
     if(!el||el.__acAnim||!el.isConnected)return;
     if(el.matches&&el.matches(CHEV))return;
