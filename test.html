@@ -3469,6 +3469,10 @@ try{
         <div class="gg-card-baslik" data-i18n="devamsiz_tab_pasif">Pasif Öğrenciler</div>
         <div class="gg-card-ikon">💤</div>
       </button>
+      <button class="gg-card" style="--gg-c:var(--cyan);" onclick="openTelEksikModal()">
+        <div class="gg-card-baslik" data-i18n="tel_eksik_btn">Numarası Eksik Öğrenciler</div>
+        <div class="gg-card-ikon">📵</div>
+      </button>
     </div>
   </div>
 
@@ -3796,7 +3800,6 @@ try{
         <button class="btn" style="width:100%;margin-bottom:10px;background:#a78bfa22;color:var(--purple);border:1px solid #a78bfa45;" onclick="yonetimSayfaAc(veriKontrolAc)">🔍 <span>Veri Kontrolü</span></button>
         <button class="btn" style="width:100%;margin-bottom:10px;background:var(--accentbg);color:var(--accent);border:1px solid #ff6b6b45;" onclick="drawerKapat();hataLogAc()">🐞 Hata Günlüğü <span class="hata-rozet-ic" id="hata-badge-btn" style="display:none;"></span></button>
         <button class="btn" style="width:100%;margin-bottom:10px;background:#34d39922;color:var(--green,#34d399);border:1px solid #34d39945;" onclick="ozelSaatDenetimi()">⏱ Özel Paket Saatlerini Denetle</button>
-        <button class="btn btn-cyan" style="width:100%;margin-bottom:10px;" onclick="openTelEksikModal()">📵 <span data-i18n="tel_eksik_btn">Numarası Eksik Öğrenciler</span></button>
         <button class="btn btn-danger" style="width:100%;margin-bottom:10px;" onclick="veriSilAc('ogrenci')">👤 Öğrenci Sil</button>
         <button class="btn btn-danger" style="width:100%;margin-bottom:10px;" onclick="veriSilAc('sinif')">🏫 Sınıf Sil</button>
       </div>
