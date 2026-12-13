@@ -6560,6 +6560,7 @@ const TX_EKSTRA=[
 [`ilk ödeme {} · sınıf günü {}`,`first payment {} · class day {}`,`первый платёж {} · день занятий {}`],
 [`ilk ödeme {}`,`first payment {}`,`первый платёж {}`],
 [`sınıf günü {}`,`class day {}`,`день занятий {}`],
+[`Kaydırarak ya da dokunarak değiştir`,`Swipe or tap to switch`,`Проведите или нажмите`],
 [`Ödeme ders gününden ÖNCE.`,`Payment is BEFORE the lesson day.`,`Платёж ДО дня занятий.`],
 [`Ödeme ders gününden SONRA.`,`Payment is AFTER the lesson day.`,`Платёж ПОСЛЕ дня занятий.`],
 [`Ödeme ders gününden SONRA; paketi bitmiş, etkisi kalmamış.`,`Payment is AFTER the lesson day; the package has ended and no effect remains.`,`Платёж ПОСЛЕ дня занятий; пакет завершён, влияния не осталось.`],
@@ -8617,9 +8618,9 @@ async function sinifDurumToggle(id){
   if(!si)return;
   const yeniDurum=si.durum==='pasif'?'aktif':'pasif';
   const mesaj=yeniDurum==='pasif'
-    ?si.ad+' kapatılacak. Sınıf listesinde "Kapalı Sınıflar" bölümüne taşınır; ödemeler ve geçmiş kayıtlar korunur.'
-    :si.ad+' yeniden açılacak.';
-  confirm_(yeniDurum==='pasif'?'Sınıfı Kapat':'Sınıfı Yeniden Aç', onayMesaji(mesaj,'sinif_kapat'), (_n,kapanis)=>onayIste(yeniDurum==='pasif'?'sinif_kapat':'sinif_ac',id,si.ad,[(si.gun||'')+' '+(si.saat||'')].concat(yeniDurum==='pasif'&&kapanis?['Kapanış tarihi: '+formatDate(kapanis)]:[]),[],{id,durum:yeniDurum,kapanisTarihi:yeniDurum==='pasif'?kapanis:null}),false,undefined,yeniDurum==='pasif'?'Sınıfın son açık olduğu gün (kapanış tarihi)':undefined);
+    ?si.ad+L3(' kapatılacak. Sınıf listesinde "Kapalı Sınıflar" bölümüne taşınır; ödemeler ve geçmiş kayıtlar korunur.',' will be closed. It moves to the "Closed Classes" section of the class list; payments and past records are kept.',' будет закрыт. Он переместится в раздел «Закрытые классы» списка классов; платежи и прошлые записи сохраняются.')
+    :si.ad+L3(' yeniden açılacak.',' will be reopened.',' будет открыт заново.');
+  confirm_(yeniDurum==='pasif'?'Sınıfı Kapat':'Sınıfı Yeniden Aç', onayMesaji(mesaj,'sinif_kapat'), (_n,kapanis)=>onayIste(yeniDurum==='pasif'?'sinif_kapat':'sinif_ac',id,si.ad,[(si.gun||'')+' '+(si.saat||'')].concat(yeniDurum==='pasif'&&kapanis?['Kapanış tarihi: '+formatDate(kapanis)]:[]),[],{id,durum:yeniDurum,kapanisTarihi:yeniDurum==='pasif'?kapanis:null}),false,undefined,yeniDurum==='pasif'?L3('Sınıfın son açık olduğu gün (kapanış tarihi)','Last day the class is open (closing date)','Последний день работы класса (дата закрытия)'):undefined);
 }
 ONAY_ISLEM.sinif_durum=async(a,ek)=>{
   const d=await db.collection('siniflar').doc(a.id).get();if(!d.exists)throw new OnayGecersiz();
@@ -10053,7 +10054,7 @@ function dersIptalCiz(){
     if(iptalli.has(ts))return '';
     if(tatilli.has(ts))return `<span style="display:inline-block;padding:7px 11px;margin:0 6px 6px 0;border-radius:var(--radius-sm);border:1px dashed var(--border2);font-size:12.5px;color:var(--text3);">${formatDate(ts)} · tatil</span>`;
     return `<label style="display:inline-flex;align-items:center;gap:6px;padding:7px 11px;margin:0 6px 6px 0;border-radius:var(--radius-sm);border:1px solid var(--border2);font-size:12.5px;cursor:pointer;">
-      <input type="checkbox" class="iptal-tarih" data-tarih="${ts}" onchange="dersIptalOnizle()"/> ${formatDate(ts)}${gecti?' <span style="color:var(--text3);">(geçti)</span>':''}</label>`;
+      <input type="checkbox" class="iptal-tarih" data-tarih="${ts}" onchange="dersIptalOnizle()"/> ${formatDate(ts)}${gecti?' <span style="color:var(--text3);">'+L3('(geçti)','(past)','(прошло)')+'</span>':''}</label>`;
   };
   const mevcut=[...iptalli].sort().map(ts=>`<span style="display:inline-flex;align-items:center;gap:6px;padding:6px 10px;margin:0 6px 6px 0;border-radius:var(--radius-sm);background:var(--surface2);font-size:12.5px;">🚫 ${formatDate(ts)} <button class="btn btn-ghost btn-sm" style="padding:2px 8px;" onclick="dersIptalKaldir('${si.id}','${ts}')">Kaldır</button></span>`).join('');
   // Aynı gün başka sınıflar
@@ -12034,15 +12035,15 @@ function veriKontrolHesapla(){
       // Bu liste İLK ödemeleri kapsar (öncesinde paket yok). Ödemeden önceki son ders günü paketten düşülmez; öğrenci o derse girdiyse hak FAZLA görünür.
       const _pg=new Date(d);do{_pg.setDate(_pg.getDate()-1);}while(_pg.getDay()!==gn);
       const _pgS=_pg.getFullYear()+'-'+String(_pg.getMonth()+1).padStart(2,'0')+'-'+String(_pg.getDate()).padStart(2,'0');
-      const _yon=_odG<_snG?'Ödeme ders gününden ÖNCE':'Ödeme ders gününden SONRA';
+      const _yon=_odG<_snG?L3('Ödeme ders gününden ÖNCE','Payment is BEFORE the lesson day','Платёж ДО дня занятий'):L3('Ödeme ders gününden SONRA','Payment is AFTER the lesson day','Платёж ПОСЛЕ дня занятий');
       const _tatil=(S.tatiller||[]).some(x=>x.tarih===_pgS)||(si.iptalTarihleri||[]).includes(_pgS);
-      if(!_devam)_ek=' · '+_yon+'; paketi bitmiş, etkisi kalmamış.';
-      else if(si.acilisTarihi&&_pgS<si.acilisTarihi)_ek=' · '+_yon+'; önceki ders günü ('+formatDate(_pgS)+') sınıf açılmadan önce, fark yok.';
-      else if(_tatil)_ek=' · '+_yon+'; önceki ders günü ('+formatDate(_pgS)+') tatil/iptal, fark yok.';
-      else if((S.yoklamalar||[]).some(y=>y.sinifId===si.id&&y.ogrenciId===k.ogrenciId&&y.tarih===_pgS&&y.durum!=='yok'))_ek=' · '+_yon+'. ⚠ Önceki ders günü ('+formatDate(_pgS)+') yoklamada GELDİ görünüyor ama paketten düşülmedi → ders hakkı 1 FAZLA görünüyor.';
-      else _ek=' · '+_yon+'. ℹ Önceki ders günü ('+formatDate(_pgS)+') için geldi kaydı yok; o derse ödemeden girdiyse ders hakkı 1 FAZLA görünür.';
+      if(!_devam)_ek=' · '+_yon+L3('; paketi bitmiş, etkisi kalmamış.','; the package has ended and no effect remains.','; пакет завершён, влияния не осталось.');
+      else if(si.acilisTarihi&&_pgS<si.acilisTarihi)_ek=' · '+_yon+L3('; önceki ders günü ('+formatDate(_pgS)+') sınıf açılmadan önce, fark yok.','; the previous lesson day ('+formatDate(_pgS)+') is before the class opened, no difference.','; предыдущий день занятий ('+formatDate(_pgS)+') был до открытия класса, разницы нет.');
+      else if(_tatil)_ek=' · '+_yon+L3('; önceki ders günü ('+formatDate(_pgS)+') tatil/iptal, fark yok.','; the previous lesson day ('+formatDate(_pgS)+') is a holiday/cancelled, no difference.','; предыдущий день занятий ('+formatDate(_pgS)+') — праздник/отмена, разницы нет.');
+      else if((S.yoklamalar||[]).some(y=>y.sinifId===si.id&&y.ogrenciId===k.ogrenciId&&y.tarih===_pgS&&y.durum!=='yok'))_ek=' · '+_yon+L3('. ⚠ Önceki ders günü ('+formatDate(_pgS)+') yoklamada GELDİ görünüyor ama paketten düşülmedi → ders hakkı 1 FAZLA görünüyor.','. ⚠ The previous lesson day ('+formatDate(_pgS)+') shows ATTENDED in the roll call but was not deducted from the package → the lesson balance shows 1 too MANY.','. ⚠ Предыдущий день занятий ('+formatDate(_pgS)+') отмечен в журнале как ПРИШЁЛ, но не списан из пакета → остаток занятий показан на 1 БОЛЬШЕ.');
+      else _ek=' · '+_yon+L3('. ℹ Önceki ders günü ('+formatDate(_pgS)+') için geldi kaydı yok; o derse ödemeden girdiyse ders hakkı 1 FAZLA görünür.','. ℹ There is no attendance record for the previous lesson day ('+formatDate(_pgS)+'); if the student attended it before paying, the lesson balance shows 1 too MANY.','. ℹ Для предыдущего дня занятий ('+formatDate(_pgS)+') нет отметки о посещении; если ученик был на нём до оплаты, остаток занятий показан на 1 БОЛЬШЕ.');
       const _zf=_zincirMap[k.ogrenciId+'|'+si.id];
-      _ek+=_zf?' · ⚠ Sonraki ödemelerde de fark var (bkz. aşağıdaki "Eski kuralla hesaplanan ödeme" maddesi).':' · Sonraki ödemelerde fark yok.';
+      _ek+=_zf?' · '+L3('⚠ Sonraki ödemelerde de fark var (bkz. aşağıdaki "Eski kuralla hesaplanan ödeme" maddesi).','⚠ There is also a difference in later payments (see the "Payment calculated with the old rule" item below).','⚠ В последующих платежах тоже есть разница (см. пункт «Платёж, рассчитанный по старому правилу» ниже).'):' · '+L3('Sonraki ödemelerde fark yok.','No difference in later payments.','В последующих платежах различий нет.');
       r.ilkOdemeGun.push({ad:((o.ad||'')+' '+(o.soyad||'')).trim(),sinif:si.ad,not:'ilk ödeme '+formatDateTamYil(ods[0].tarih)+' '+txCevir(gunAd(d))+' · sınıf günü '+txCevir(si.gun||'?')+_ek});
     });
   });
