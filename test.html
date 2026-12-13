@@ -5175,7 +5175,7 @@ const TRANSLATIONS={
     grup:'Grup', odeme:'ödeme', brut:'Brüt',
     genel_tutma_orani:'Genel Tutma Oranı', birakmis:'bırakmış', sinif_bazinda:'Sınıf Bazında', egf_sil_sahip:'Eğitmeni yalnızca işletme sahibi silebilir.', egf_ozel_pct:'Özel ders payı (%)', eg_ozel_payim:'Özel ders payım', eg_paket_tutari:'Paket tutarı', egf_ozel_pct_not:'Eğitmenin özel ders paket tutarından aldığı yüzde; kalanı stüdyo kârıdır. Baş eğitmen her zaman %100. Boş bırakılırsa pay hesaplanmaz.', ozel_egitmen_paylari:'Özel ders eğitmen payları', paket_tutari:'Paket tutarı', studyo_kari:'Stüdyo kârı', kapali_siniflar:'Kapalı Sınıflar', kapali_sinif_yok:'Kapalı sınıf yok',
     devam:'devam', donduruldu_kucuk:'dondurulmuş', ayrilmis:'ayrılmış',
-    bu_ay_brut:'Bu ay brüt', bu_ay_net:'Bu ay net', aylik_ort:'Aylık ort.', ay_12_top:'12 ay top.',
+    bu_ay_brut:'Bu ay brüt', bu_ay_net:'Bu ay net', aylik_ort:'Aylık ort. brüt', ay_12_top:'12 ay top. brüt', aylik_ort_net:'Aylık ort. net', ay_12_top_net:'12 ay top. net',
     brut_gelir:'Brüt Gelir', net_gelir:'Net Gelir',
     egitmenler:'Eğitmenler', bas_egitmen:'Baş Eğitmen', asistan_egitmen:'Asistan Eğitmen', henuz_egitmen_yok:'Henüz eğitmen eklenmedi.',
     egitmen_ekle:'Eğitmen Ekle', ayarlar_kaydedildi:'Ayarlar kaydedildi', egitmeni_duzenle:'Eğitmeni Düzenle', yeni_egitmen:'Yeni Eğitmen',
@@ -5366,7 +5366,7 @@ const TRANSLATIONS={
     grup:'Group', odeme:'payment(s)', brut:'Gross',
     genel_tutma_orani:'Overall Retention Rate', birakmis:'left', sinif_bazinda:'By Class', egf_sil_sahip:'Only the business owner can delete an instructor.', egf_ozel_pct:'Private lesson share (%)', eg_ozel_payim:'My private lesson share', eg_paket_tutari:'Package amount', egf_ozel_pct_not:'The percentage of the private lesson package amount the instructor receives; the rest is studio profit. Head instructors are always 100%. If left empty, no share is calculated.', ozel_egitmen_paylari:'Private lesson instructor shares', paket_tutari:'Package amount', studyo_kari:'Studio profit', kapali_siniflar:'Closed Classes', kapali_sinif_yok:'No closed classes',
     devam:'continuing', donduruldu_kucuk:'frozen', ayrilmis:'left',
-    bu_ay_brut:'This month gross', bu_ay_net:'This month net', aylik_ort:'Monthly avg.', ay_12_top:'12-month total',
+    bu_ay_brut:'This month gross', bu_ay_net:'This month net', aylik_ort:'Monthly avg. gross', ay_12_top:'12-month total gross', aylik_ort_net:'Monthly avg. net', ay_12_top_net:'12-month total net',
     brut_gelir:'Gross Income', net_gelir:'Net Income',
     egitmenler:'Instructors', bas_egitmen:'Head Instructor', asistan_egitmen:'Assistant Instructor', henuz_egitmen_yok:'No instructors added yet.',
     egitmen_ekle:'Add Instructor', ayarlar_kaydedildi:'Settings saved', egitmeni_duzenle:'Edit Instructor', yeni_egitmen:'New Instructor',
@@ -5557,7 +5557,7 @@ const TRANSLATIONS={
     grup:'Группа', odeme:'платеж(ей)', brut:'Валовый',
     genel_tutma_orani:'Общий уровень удержания', birakmis:'ушли', sinif_bazinda:'По группам', egf_sil_sahip:'Удалять преподавателей может только владелец.', egf_ozel_pct:'Доля за индивидуальные уроки (%)', eg_ozel_payim:'Моя доля за индивидуальные уроки', eg_paket_tutari:'Сумма пакета', egf_ozel_pct_not:'Процент от суммы пакета индивидуальных уроков, который получает преподаватель; остальное — прибыль студии. У главного преподавателя всегда 100%. Если оставить пустым, доля не рассчитывается.', ozel_egitmen_paylari:'Доли преподавателей за индивидуальные уроки', paket_tutari:'Сумма пакета', studyo_kari:'Прибыль студии', kapali_siniflar:'Закрытые группы', kapali_sinif_yok:'Нет закрытых групп',
     devam:'продолжают', donduruldu_kucuk:'заморожено', ayrilmis:'ушли',
-    bu_ay_brut:'Валовый за месяц', bu_ay_net:'Чистый за месяц', aylik_ort:'Средн. в месяц', ay_12_top:'Итого за 12 мес.',
+    bu_ay_brut:'Валовый за месяц', bu_ay_net:'Чистый за месяц', aylik_ort:'Средн. в мес. (валовый)', ay_12_top:'Итого за 12 мес. (валовый)', aylik_ort_net:'Средн. в мес. (чистый)', ay_12_top_net:'Итого за 12 мес. (чистый)',
     brut_gelir:'Валовый доход', net_gelir:'Чистый доход',
     egitmenler:'Преподаватели', bas_egitmen:'Главный преподаватель', asistan_egitmen:'Ассистент-преподаватель', henuz_egitmen_yok:'Преподавателей пока нет.',
     egitmen_ekle:'Добавить преподавателя', ayarlar_kaydedildi:'Настройки сохранены', egitmeni_duzenle:'Изменить преподавателя', yeni_egitmen:'Новый преподаватель',
@@ -18165,6 +18165,8 @@ function renderGelirTrend(){
   // Toplam ve ortalama
   const toplamToplam=aylar.reduce((s,a)=>s+a.toplam,0);
   const aylikOrtalama=Math.round(toplamToplam/aylar.filter(a=>a.toplam>0).length)||0;
+  const toplamNet=aylar.reduce((s,a)=>s+(a.net||0),0);
+  const aylikOrtalamaNet=Math.round(toplamNet/aylar.filter(a=>a.toplam>0).length)||0;
   const buAy=aylar.find(a=>a.key===buAyKey);
 
   const legendHtml=segmentler.map(s=>{
@@ -18189,8 +18191,16 @@ function renderGelirTrend(){
         <div style="font-size:15px;font-weight:700;white-space:nowrap;color:var(--text);">${aylikOrtalama.toLocaleString(LC())} ₺</div>
       </div>
       <div style="min-width:0;background:var(--surface2);border-radius:var(--radius-sm);padding:10px 12px;">
+        <div style="font-size:10px;color:var(--text2);margin-bottom:2px;">${t('aylik_ort_net')}</div>
+        <div style="font-size:15px;font-weight:700;white-space:nowrap;color:var(--cyan);">${aylikOrtalamaNet.toLocaleString(LC())} ₺</div>
+      </div>
+      <div style="min-width:0;background:var(--surface2);border-radius:var(--radius-sm);padding:10px 12px;">
         <div style="font-size:10px;color:var(--text2);margin-bottom:2px;">${t('ay_12_top')}</div>
         <div style="font-size:15px;font-weight:700;white-space:nowrap;color:var(--text);">${toplamToplam.toLocaleString(LC())} ₺</div>
+      </div>
+      <div style="min-width:0;background:var(--surface2);border-radius:var(--radius-sm);padding:10px 12px;">
+        <div style="font-size:10px;color:var(--text2);margin-bottom:2px;">${t('ay_12_top_net')}</div>
+        <div style="font-size:15px;font-weight:700;white-space:nowrap;color:var(--cyan);">${toplamNet.toLocaleString(LC())} ₺</div>
       </div>
     </div>
     <div style="display:flex;gap:10px;margin-bottom:8px;font-size:11px;flex-wrap:wrap;">${legendHtml}</div>
