@@ -4,3 +4,4 @@
 - 38-test-asistan-onizleme.py: test'te asistan ekranını sunucusuz önizleme düğmesi (canlıya ASLA alınmaz)
 - 80-buton-golge-tamamla.py: Fatih test'te onaylayınca index.html'e işlenir ve silinir (özellik yaması, test-only DEĞİL)
 - 81-aktif-sinif-bugun.py: Fatih test'te onaylayınca index.html'e işlenir ve silinir (özellik yaması, test-only DEĞİL)
+- 82-yen-bolum-golge.py: Ana Sayfa .yen-bolum çerçevelerine 3D gölge (test)
