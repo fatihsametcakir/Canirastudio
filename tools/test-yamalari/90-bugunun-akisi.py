@@ -2,7 +2,7 @@
 bugünün grup dersleri (aktif sınıflar, günü bugün) ve özel dersleri (takvimde bugüne saatli `ozelSeanslar`) saat sırasıyla tek kartta.
 Her satır: saat hapı · ad · alt bilgi (eğitmen / sınıf) · tür hapı (Grup cyan, Özel yeşil); şu an süren derste 'Şimdi', sıradakinde
 'Sıradaki'; biten dersler soluk. Grup dersi 60 dk, özel ders kendi süresi kadar sayılır. Tatil gününde tatil notu, dersi yoksa
-'Bugün ders yok'. Grup satırına basınca sınıf detayı. Dakikada bir yenilenir. TR/EN/RU `L3`. Yalnızca gösterim."""
+'Bugün ders yok'. Satırlara basınca hiçbir şey olmaz (Fatih 14 Aralık). Dakikada bir yenilenir. TR/EN/RU `L3`. Yalnızca gösterim."""
 KOD = """<style id="bugun-akis-css">
 #bugun-akis .ba-satir{display:flex;align-items:center;gap:8px;min-height:30px;padding:3px 0;border-top:1px solid color-mix(in srgb,var(--text) 10%,transparent)}
 #bugun-akis .ba-satir:first-of-type{border-top:0}
@@ -50,7 +50,7 @@ KOD = """<style id="bugun-akis-css">
       var su=o.b!=null&&o.e!=null&&simdi>=o.b&&simdi<o.e,bit=o.e!=null&&simdi>=o.e;
       var dur=su?'<span class="ba-hap ba-simdi">'+L3('Şimdi','Now','Сейчас')+'</span>':(o===sira?'<span class="ba-hap ba-sira">'+L3('Sıradaki','Next','Далее')+'</span>':'');
       var tur='<span class="ba-hap '+(o.tip==='grup'?'ba-grup">'+L3('Grup','Group','Группа'):'ba-ozel">'+L3('Özel','Private','Частное'))+'</span>';
-      h+='<div class="ba-satir'+(bit?' ba-bitti':'')+(o.tip==='grup'?' ba-tik" onclick="openSinifDetay(\\''+o.id+'\\')"':'"')+'><span class="ba-saat">'+esc(o.saat)+'</span><div class="ba-metin"><div class="ba-ad">'+esc(o.ad)+'</div>'+(o.alt?'<div class="ba-alt">'+esc(o.alt)+'</div>':'')+'</div>'+dur+tur+'</div>';
+      h+='<div class="ba-satir'+(bit?' ba-bitti':'')+'"'+'><span class="ba-saat">'+esc(o.saat)+'</span><div class="ba-metin"><div class="ba-ad">'+esc(o.ad)+'</div>'+(o.alt?'<div class="ba-alt">'+esc(o.alt)+'</div>':'')+'</div>'+dur+tur+'</div>';
     });
     if(el.__h!==h){el.innerHTML=h;el.__h=h;}
   }
