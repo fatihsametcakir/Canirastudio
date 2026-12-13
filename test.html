@@ -19360,7 +19360,7 @@ function adminNotifBaslat(){
 let _NOTIF_N=0,_NOTIF_B=0,_NOTIF_O=0,BILDIRIM_TAB='notlar';
 // ── Hareket bildirimleri (Ödemeler / Öğrenciler): herkese düşer, işlemi yapan hariç; okundu durumu her kullanıcıda ayrı ──
 const BILDIRIM_BASLANGIC=Date.UTC(2026,10,28,13,40); // 28 Kas 2026 16:40 (TR): bundan önceki hareketler bildirimde gösterilmez
-const BILDIRIM_OLAYLAR={odeme:['odeme_eklendi','ozel_odeme_eklendi'],ogrenci:['ogrenci_eklendi','pasif','dondur']};
+const BILDIRIM_OLAYLAR={odeme:['odeme_eklendi','ozel_odeme_eklendi'],ogrenci:['ogrenci_eklendi','pasif','aktif','dondur']};
 function bildirimAnahtar(tab){return 'bgoruldu_'+tab+'_'+String(onayKendiEposta()||'').toLowerCase();}
 function bildirimGoruldu(tab){
   try{const a=bildirimAnahtar(tab);let v=localStorage.getItem(a);if(v===null){localStorage.setItem(a,String(Date.now()));return Date.now();}return parseInt(v,10)||0;}catch(e){return Date.now();}
@@ -19373,12 +19373,12 @@ function bildirimOlaylari(tab){
 }
 function bildirimYeniSayi(tab){try{const g=bildirimGoruldu(tab);return bildirimOlaylari(tab).filter(x=>(x.olusturma||0)>g).length;}catch(e){return 0;}}
 function bildirimHareketHtml(tab){
-  const g0=bildirimGoruldu(tab),liste=bildirimOlaylari(tab);
+  const _tm=tab==='tumu',g0=_tm?0:bildirimGoruldu(tab),liste=_tm?bildirimOlaylari('odeme').concat(bildirimOlaylari('ogrenci')).sort((a,b)=>(b.olusturma||0)-(a.olusturma||0)).slice(0,60):bildirimOlaylari(tab);
   if(!liste.length)return '<div class="empty" style="padding:24px 0;"><div class="empty-text">'+t('bld_yok')+'</div></div>';
-  const bilgi={odeme_eklendi:['💳',t('olay_odeme_eklendi'),'var(--green)'],ozel_odeme_eklendi:['💳',t('olay_ozel_odeme_eklendi'),'var(--green)'],ogrenci_eklendi:['🥳',t('olay_ogrenci_eklendi'),'var(--green)'],pasif:['⏸',t('olay_genel_pasif'),'var(--accent)'],dondur:['🥶',t('olay_dondur'),'var(--amber)']};
+  const bilgi={odeme_eklendi:['💳',t('olay_odeme_eklendi'),'var(--green)'],ozel_odeme_eklendi:['💳',t('olay_ozel_odeme_eklendi'),'var(--green)'],ogrenci_eklendi:['🥳',t('olay_ogrenci_eklendi'),'var(--green)'],pasif:['⏸',t('olay_genel_pasif'),'var(--accent)'],dondur:['🥶',t('olay_dondur'),'var(--amber)'],aktif:['✅',t('olay_genel_aktif'),'var(--green)']};
   return liste.map(g=>{
     const og=S.ogrenciler.find(o=>o.id===g.ogrenciId),ad=og?(og.ad+' '+(og.soyad||'')).trim():'—';
-    const b=bilgi[g.olay]||['•',g.olay,'var(--text3)'],yeni=(g.olusturma||0)>g0;
+    const b=bilgi[g.olay]||['•',g.olay,'var(--text3)'],yeni=(g.olusturma||0)>(_tm?bildirimGoruldu(g.olay.indexOf('odeme')>=0?'odeme':'ogrenci'):g0);
     const kim=g.kullanici?String(g.kullanici).split('@')[0]:'';
     const zaman=g.olusturma?new Date(g.olusturma).toLocaleString(LC(),{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):'';
     const tik=(g.olay.indexOf('odeme')>=0?'bildirimOdemeAc':'bildirimOgrenciAc')+"('"+g.id+"')";
@@ -19439,7 +19439,7 @@ function bildirimOgrenciAc(gid){
   const ad=(og.ad+' '+(og.soyad||'')).trim();
   const zaman=g.olusturma?new Date(g.olusturma).toLocaleString(LC(),{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}):'';
   const kim=g.kullanici?String(g.kullanici).split('@')[0]:'';
-  const olay={ogrenci_eklendi:['🥳','Yeni öğrenci eklendi','var(--green)'],pasif:['⏸','Pasife alındı','var(--accent)'],dondur:['🥶','Kayıt donduruldu','var(--cyan)']}[g.olay]||['•',g.olay,'var(--text3)'];
+  const olay={ogrenci_eklendi:['🥳','Yeni öğrenci eklendi','var(--green)'],pasif:['⏸','Pasife alındı','var(--accent)'],dondur:['🥶','Kayıt donduruldu','var(--cyan)'],aktif:['✅',t('olay_genel_aktif'),'var(--green)']}[g.olay]||['•',g.olay,'var(--text3)'];
   const rozet=pasif?'<span class="badge badge-red">Pasif</span>':'<span class="badge badge-green">Aktif</span>';
   let sinifHtml;
   if(!siniflar.length)sinifHtml='<div class="bd-bos">Henüz bir sınıfa eklenmemiş</div>';
@@ -19464,7 +19464,8 @@ function notifBadgeGuncelle(){
 
 function bildirimlerAcBas(){
   let tab='notlar';
-  if(_NOTIF_N+_NOTIF_B>0)tab='notlar';
+  if(bildirimYeniSayi('odeme')+bildirimYeniSayi('ogrenci')>0)tab='tumu';
+  else if(_NOTIF_N+_NOTIF_B>0)tab='notlar';
   else if(_NOTIF_O>0)tab='onay';
   else if(bildirimYeniSayi('odeme')>0)tab='odeme';
   else if(bildirimYeniSayi('ogrenci')>0)tab='ogrenci';
@@ -19498,12 +19499,12 @@ async function bildirimlerAc(tab){
   const okunmamis=notlar.filter(n=>!n.okundu).length;
   const ust=okunmamis?`<button class="btn b-dk" style="width:100%;margin-bottom:var(--bosluk);" id="bildirim-okundu-btn" onclick="bildirimlerOkunduYap()">✓ ${t('okundu_yap')} (${okunmamis})</button>`:'';
   const sekme=(k,ad,n)=>`<button class="btn btn-sm" style="flex:1;${BILDIRIM_TAB===k?'background:var(--accent);color:#fff;':'background:var(--surface2);color:var(--text2);'}" onclick="bildirimlerAc('${k}')">${ad}${n>0?'<span class="bld-n">'+n+'</span>':''}</button>`;
-  const sekmeler=`<div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:12px;"><div style="display:flex;gap:4px;flex:1 1 100%;">${sekme('notlar',t('ogrenci_notlari'),_NOTIF_N+_NOTIF_B)}${sekme('onay',t('onay_bildirimleri'),_NOTIF_O)}</div><div style="display:flex;gap:4px;flex:1 1 100%;">${sekme('odeme',t('bld_odemeler'),bildirimYeniSayi('odeme'))}${sekme('ogrenci',t('bld_ogrenciler'),bildirimYeniSayi('ogrenci'))}</div><div style="display:flex;gap:4px;flex:1 1 100%;">${sekme('bekleyenlerim',t('onay_bekleyenler'),ONAY_LISTE.filter(x=>x.durum==='bekliyor'&&x.talepEden===onayKendiEposta()).length)}${sekme('onaygecmis',t('onay_gecmisi'),0)}</div></div>`;
+  const sekmeler=`<div class="bld-sekmeler" style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:12px;"><div style="display:flex;gap:4px;flex:1 1 100%;">${sekme('tumu',L3('Tümü','All','Все'),bildirimYeniSayi('odeme')+bildirimYeniSayi('ogrenci'))}${sekme('odeme',t('bld_odemeler'),bildirimYeniSayi('odeme'))}${sekme('ogrenci',t('bld_ogrenciler'),bildirimYeniSayi('ogrenci'))}</div><div style="display:flex;gap:4px;flex:1 1 100%;">${sekme('notlar',t('ogrenci_notlari'),_NOTIF_N+_NOTIF_B)}${sekme('onay',t('onay_bildirimleri'),_NOTIF_O)}</div><div style="display:flex;gap:4px;flex:1 1 100%;">${sekme('bekleyenlerim',t('onay_bekleyenler'),ONAY_LISTE.filter(x=>x.durum==='bekliyor'&&x.talepEden===onayKendiEposta()).length)}${sekme('onaygecmis',t('onay_gecmisi'),0)}</div></div>`;
   let icerik=ust+html+'<button class="btn b-nt" style="width:100%;min-height:48px;margin-top:var(--bosluk,4px);" onclick="ogrMesajSayfaAc()">Tüm öğrenci mesajlarını yönet ›</button>';
   if(BILDIRIM_TAB==='onay')icerik=await onayPanelHtml();
   if(BILDIRIM_TAB==='onaygecmis')icerik=await onayGecmisiHtml();
   if(BILDIRIM_TAB==='bekleyenlerim')icerik=await onayBekleyenlerimHtml();
-  if(BILDIRIM_TAB==='odeme'||BILDIRIM_TAB==='ogrenci'){icerik=bildirimHareketHtml(BILDIRIM_TAB);}
+  if(BILDIRIM_TAB==='odeme'||BILDIRIM_TAB==='ogrenci'||BILDIRIM_TAB==='tumu'){icerik=bildirimHareketHtml(BILDIRIM_TAB);}
   document.getElementById('bildirimler-sayfa-content').innerHTML=sekmeler+icerik;
   if(PAGE!=='bildirimler'){ // modal yerine tam ekran sayfa olarak aç (geri → önceki ekran)
     closeDrawerIfOpen();
@@ -19511,7 +19512,8 @@ async function bildirimlerAc(tab){
     const fab=document.getElementById('mainFab');if(fab)fab.style.display='none';
     window.scrollTo(0,0);
   }
-  if(BILDIRIM_TAB==='odeme'||BILDIRIM_TAB==='ogrenci'){bildirimGoruldu_isaretle(BILDIRIM_TAB);notifBadgeGuncelle();} // bu kullanıcı için okundu; diğerlerinde kalır
+  if(BILDIRIM_TAB==='odeme'||BILDIRIM_TAB==='ogrenci'){bildirimGoruldu_isaretle(BILDIRIM_TAB);notifBadgeGuncelle();}
+  if(BILDIRIM_TAB==='tumu'){bildirimGoruldu_isaretle('odeme');bildirimGoruldu_isaretle('ogrenci');notifBadgeGuncelle();} // bu kullanıcı için okundu; diğerlerinde kalır
 }
 async function bildirimlerOkunduYap(){
   const btn=document.getElementById('bildirim-okundu-btn');if(btn)btn.disabled=true;
@@ -23427,5 +23429,9 @@ function testAsOnizle(){try{drawerKapat(true);}catch(e){}AS_TOKEN='test';AS_ILK=
   };
 })();
 </script>
+<style id="can-sekme-kucuk">
+#bildirimler-sayfa-content .bld-sekmeler .btn{height:32px!important;min-height:32px!important;padding:0 8px!important;font-size:12px!important;gap:5px;line-height:1.1}
+#bildirimler-sayfa-content .bld-sekmeler .bld-n{min-width:18px;height:18px;padding:0 5px;font-size:11px}
+</style>
 </body>
 </html>
