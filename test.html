@@ -18174,23 +18174,23 @@ function renderGelirTrend(){
     +`<span style="display:flex;align-items:center;gap:4px;color:var(--text2);"><span style="display:inline-block;width:16px;height:2px;background:var(--cyan);border-radius:1px;"></span>${t('net_gelir')}</span>`;
 
   let html=`
-    <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
-      <div style="flex:1;min-width:90px;background:var(--surface2);border-radius:var(--radius-sm);padding:10px 12px;">
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px;margin-bottom:12px;">
+      <div style="min-width:0;background:var(--surface2);border-radius:var(--radius-sm);padding:10px 12px;">
         <div style="font-size:10px;color:var(--text2);margin-bottom:2px;">${t('bu_ay_brut')}</div>
-        <div style="font-size:15px;font-weight:700;color:var(--text);">${(buAy?.toplam||0).toLocaleString(LC())} ₺</div>
+        <div style="font-size:15px;font-weight:700;white-space:nowrap;color:var(--text);">${(buAy?.toplam||0).toLocaleString(LC())} ₺</div>
         ${buAy&&buAy.iadeToplam>0?`<div style="font-size:10px;color:var(--amber);margin-top:2px;">↩ −${buAy.iadeToplam.toLocaleString(LC())} ₺ iade düşüldü</div>`:''}
       </div>
-      <div style="flex:1;min-width:90px;background:var(--surface2);border-radius:var(--radius-sm);padding:10px 12px;">
+      <div style="min-width:0;background:var(--surface2);border-radius:var(--radius-sm);padding:10px 12px;">
         <div style="font-size:10px;color:var(--text2);margin-bottom:2px;">${t('bu_ay_net')}</div>
-        <div style="font-size:15px;font-weight:700;color:var(--cyan);">${(buAy?.net||0).toLocaleString(LC())} ₺</div>
+        <div style="font-size:15px;font-weight:700;white-space:nowrap;color:var(--cyan);">${(buAy?.net||0).toLocaleString(LC())} ₺</div>
       </div>
-      <div style="flex:1;min-width:90px;background:var(--surface2);border-radius:var(--radius-sm);padding:10px 12px;">
+      <div style="min-width:0;background:var(--surface2);border-radius:var(--radius-sm);padding:10px 12px;">
         <div style="font-size:10px;color:var(--text2);margin-bottom:2px;">${t('aylik_ort')}</div>
-        <div style="font-size:15px;font-weight:700;color:var(--text);">${aylikOrtalama.toLocaleString(LC())} ₺</div>
+        <div style="font-size:15px;font-weight:700;white-space:nowrap;color:var(--text);">${aylikOrtalama.toLocaleString(LC())} ₺</div>
       </div>
-      <div style="flex:1;min-width:90px;background:var(--surface2);border-radius:var(--radius-sm);padding:10px 12px;">
+      <div style="min-width:0;background:var(--surface2);border-radius:var(--radius-sm);padding:10px 12px;">
         <div style="font-size:10px;color:var(--text2);margin-bottom:2px;">${t('ay_12_top')}</div>
-        <div style="font-size:15px;font-weight:700;color:var(--text);">${toplamToplam.toLocaleString(LC())} ₺</div>
+        <div style="font-size:15px;font-weight:700;white-space:nowrap;color:var(--text);">${toplamToplam.toLocaleString(LC())} ₺</div>
       </div>
     </div>
     <div style="display:flex;gap:10px;margin-bottom:8px;font-size:11px;flex-wrap:wrap;">${legendHtml}</div>
