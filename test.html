@@ -2891,6 +2891,11 @@ html.sw-aktif,html.sw-aktif body{overflow-x:clip}
 :is(button,.btn,.badge,[class*="badge"],[class*="hap"],[class*="chip"],.toast) .ik{color:currentColor!important}
 .empty-icon .ik{width:28px;height:28px;stroke-width:1.5}
 </style>
+<style id="yen-kart-hap-css">
+:root .bil-hap.bil-yen-bitti{color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);border-color:color-mix(in srgb,var(--accent) 48%,transparent)}
+:root .bil-hap.bil-yen-son{color:var(--amber);background:color-mix(in srgb,var(--amber) 14%,transparent);border-color:color-mix(in srgb,var(--amber) 50%,transparent)}
+.pay-alert .bil-satir{margin-top:4px;flex-wrap:wrap;row-gap:4px}
+</style>
 </head>
 <body>
 <style>#test-rozet{position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:2147483000;background:#e00000;color:#fff;font:700 10px/1 system-ui,sans-serif;letter-spacing:.12em;padding:3px 10px 4px;border-radius:0 0 8px 8px;pointer-events:none;box-shadow:0 2px 6px rgba(0,0,0,.4);}</style>
@@ -12445,7 +12450,7 @@ function renderAnasayfa(){
           <div style="display:flex;align-items:center;gap:6px;min-width:0;flex:1;">
             <div class="glow-dot ${dc}" style="flex-shrink:0;"></div>
             <div style="min-width:0;"><div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${og.ad} ${og.soyad||''}</div>
-            <div class="tek-satir-sigdir" style="font-size:11px;color:var(--text3);">${sinif.ad}</div><div class="tek-satir-sigdir" style="font-size:11px;color:var(--text3);">${hakGoster(hesap,gh)} ${t('ders_kaldi')} · ${bitisCumle(gb,true)}</div>${manuelHakEtiketi(hesap)?'<div style="font-size:10.5px;color:var(--text3);">'+manuelHakEtiketi(hesap).trim().replace(/^\(|\)$/g,'')+'</div>':''}</div>
+            <div class="bil-satir" style="font-size:11px;"><span class="bil-hap">${sinif.ad}</span></div><div class="bil-satir" style="font-size:11px;"><span class="bil-hap ${bitti?'bil-yen-bitti':'bil-yen-son'}">${hakGoster(hesap,gh)} ${t('ders_kaldi')}</span><span class="bil-hap">${bitisCumle(gb,true)}</span></div>${manuelHakEtiketi(hesap)?'<div style="font-size:10.5px;color:var(--text3);">'+manuelHakEtiketi(hesap).trim().replace(/^\(|\)$/g,'')+'</div>':''}</div>
           </div>
           <span class="badge ${bc}" style="flex-shrink:0;white-space:nowrap;font-size:10px;">${dt}</span>
         </div>
