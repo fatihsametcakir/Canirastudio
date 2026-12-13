@@ -23040,7 +23040,7 @@ button.km-ok{background:color-mix(in srgb,var(--green) 72%,var(--bg))!important;
   }
   function degisti(el){
     var t=el.textContent;
-    if(t===el.__yaz)return;                 // kendi yazdığımız kare
+    if(t===el.__yaz){if(window.paraSusle&&!el.children.length)paraSusle(el);return;} // kendi yazdığımız kare (yeniden çizimde aynı metin gelince ₺ hemen küçük kalsın)
     var p=ayir(t);if(!p){el.__v=undefined;return;}
     el.__son=t;el.__p=p;
     var from=(el.__cur!==undefined&&el.__raf)?el.__cur:(el.__v===undefined?0:el.__v);
@@ -23523,11 +23523,11 @@ html.ka-ust #topbarSub{pointer-events:none}
 <script>
 /* premium görünüm: (3) ₺ küçük, (4) kenarda solma */
 (function(){
-  var RX=/^([^₺]*?[\d])\s*₺\s*$/;
+  var RX=/^([^₺]*?[\d])(\s*)₺(\s*)$/;
   window.paraSusle=function(el){
     if(!el||el.children.length)return;
     var m=RX.exec(el.textContent);if(!m)return;
-    var d=document.createTextNode(m[1]+' '),b=document.createElement('span');
+    var d=document.createTextNode(m[1]+m[2]),b=document.createElement('span');
     b.className='para-b'+((parseFloat(getComputedStyle(el).fontSize)||0)<20?' para-k':'');b.textContent='₺';
     el.textContent='';el.appendChild(d);el.appendChild(b);
   };
