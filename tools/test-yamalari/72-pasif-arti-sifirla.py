@@ -10,8 +10,8 @@ def uygula(s):
     # 1) yardımcılar
     s = _r(s, "function pasifBaslangicTahmin(og){",
 """const PASIF_ARTI_KURAL_TARIHI='2026-12-13'; // artı ders sıfırlama kuralı: bu tarih ve sonrasında biten/süren uzun pasif aralıklar
-function pasifArtiKesTarihi(pasifAr,dsFn,bas,bitis){ // paket pasife alındığında hâlâ derslik, pasiflik 28 gün+ sürdü: kesim tarihi (pasife alınma günü), yoksa ''
-  for(const a of (pasifAr||[])){if(pasifUzunMu(a)&&a[1]>=PASIF_ARTI_KURAL_TARIHI&&dsFn(bas)<a[0]&&dsFn(bitis)>=a[1])return a[0];}
+function pasifArtiKesTarihi(pasifAr,dsFn,bas,bitis,odT){ // paket pasife alındığında hâlâ derslik, pasiflik 28 gün+ sürdü: kesim tarihi (pasife alınma günü), yoksa ''
+  for(const a of (pasifAr||[])){if(pasifUzunMu(a)&&a[1]>=PASIF_ARTI_KURAL_TARIHI&&String(odT||'')<a[1]&&dsFn(bitis)>=a[1])return a[0];}
   return '';
 }
 function pasifArtiSonDers(si,bas,kt,gecersizFn,dsFn){ // kesim tarihinden önceki son geçerli ders; yoksa başlangıçtan 1 gün önce
@@ -28,7 +28,7 @@ function pasifBaslangicTahmin(og){""")
     zincirBitis=donemBitis;
     toplamBitis=donemBitis;""",
 """    let donemBitis=nDersSonra(donemBas,dersSayisi);
-    {const _kt=pasifArtiKesTarihi(pasifAr,dateStr,donemBas,donemBitis);if(_kt)donemBitis=pasifArtiSonDers(si,donemBas,_kt,gecersiz,dateStr);} // 4 hafta+ pasif: kalan artı dersler sıfırlanır
+    {const _kt=pasifArtiKesTarihi(pasifAr,dateStr,donemBas,donemBitis,od.tarih);if(_kt)donemBitis=pasifArtiSonDers(si,donemBas,_kt,gecersiz,dateStr);} // 4 hafta+ pasif: kalan artı dersler sıfırlanır
     zincirBitis=donemBitis;
     toplamBitis=donemBitis;""")
     # 4) hakediş ders tarihleri
@@ -36,7 +36,7 @@ function pasifBaslangicTahmin(og){""")
     sonuc.push({od:(iadeUygula&&od.iade)?{...od,tutar:(od.tutar||0)-(od.iade.tutar||0)}:od,tarihler:liste});
     zincirBitis=sonTarih;""",
 """    let{liste,sonTarih}=nDersTarihleri(donemBas,dersSayisi);
-    {const _kt=pasifArtiKesTarihi(pasifAr,dateStr,donemBas,sonTarih);if(_kt){liste=liste.filter(d=>d<_kt);sonTarih=pasifArtiSonDers(si,donemBas,_kt,gecersiz,dateStr);}} // 4 hafta+ pasif: sıfırlanan dersler hakedişe girmez
+    {const _kt=pasifArtiKesTarihi(pasifAr,dateStr,donemBas,sonTarih,od.tarih);if(_kt){liste=liste.filter(d=>d<_kt);sonTarih=pasifArtiSonDers(si,donemBas,_kt,gecersiz,dateStr);}} // 4 hafta+ pasif: sıfırlanan dersler hakedişe girmez
     sonuc.push({od:(iadeUygula&&od.iade)?{...od,tutar:(od.tutar||0)-(od.iade.tutar||0)}:od,tarihler:liste});
     zincirBitis=sonTarih;""")
     # 5) Veri Kontrolü açıklaması + çeviri
