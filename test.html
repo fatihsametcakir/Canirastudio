@@ -2877,6 +2877,19 @@ html.sw-aktif,html.sw-aktif body{overflow-x:clip}
 .zc-ay{position:relative;z-index:1;display:inline-block;margin:10px 0 2px;padding:2px 10px;border-radius:10px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text2);background:var(--surface2);border:1px solid var(--border2)}
 .zc-ay:first-child{margin-top:0}
 </style>
+<style id="marka-yenile-css">
+html,body{overscroll-behavior-y:contain}
+#ptr-gosterge{width:44px!important;height:44px!important;font-size:0!important;background:color-mix(in srgb,var(--surface) 82%,transparent)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid #d9ac5266!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 8px 20px -8px #000000b0!important}
+#ptr-gosterge svg{width:34px;height:34px;display:block;overflow:visible}
+#ptr-gosterge .pr-iz{fill:none;stroke:color-mix(in srgb,#d9ac52 22%,transparent);stroke-width:2.4}
+#ptr-gosterge .pr-dolu{fill:none;stroke:url(#prAltin);stroke-width:2.6;stroke-linecap:round;stroke-dasharray:88;stroke-dashoffset:calc(88 - 88 * var(--pr,0));transform:rotate(-90deg);transform-origin:17px 17px}
+#ptr-gosterge .pr-elmas{fill:url(#prAltin);transform-origin:17px 17px;transform:scale(calc(.35 + .65 * var(--pr,0))) rotate(45deg)}
+#ptr-gosterge.hazir{box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 0 0 3px #d9ac5226,0 0 18px #d9ac5255,0 8px 20px -8px #000000b0!important}
+#ptr-gosterge.don .pr-dolu{stroke-dasharray:30 58;animation:prDon .75s linear infinite}
+@keyframes prDon{from{transform:rotate(-90deg)}to{transform:rotate(270deg)}}
+#ptr-gosterge.don span{animation:none!important}
+@media(prefers-reduced-motion:reduce){#ptr-gosterge.don .pr-dolu{animation:none}}
+</style>
 </head>
 <body>
 <style>#test-rozet{position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:2147483000;background:#e00000;color:#fff;font:700 10px/1 system-ui,sans-serif;letter-spacing:.12em;padding:3px 10px 4px;border-radius:0 0 8px 8px;pointer-events:none;box-shadow:0 2px 6px rgba(0,0,0,.4);}</style>
@@ -20153,8 +20166,8 @@ document.addEventListener('change',e=>{
     const ua=navigator.userAgent||'';
     const ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
     const standalone=window.navigator.standalone===true||(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches);
-    if(!ios||!standalone)return;
-    const g=document.createElement('div');g.id='ptr-gosterge';g.innerHTML='<span>↻</span>';document.body.appendChild(g);
+    if(!('ontouchstart' in window))return; /* artık tüm dokunmatik cihazlarda (tarayıcının kendi göstergesi overscroll ile kapalı) */
+    const g=document.createElement('div');g.id='ptr-gosterge';g.innerHTML='<svg viewBox="0 0 34 34" aria-hidden="true"><defs><linearGradient id="prAltin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8e7ae"/><stop offset=".45" stop-color="#d9ac52"/><stop offset="1" stop-color="#b0842f"/></linearGradient></defs><circle class="pr-iz" cx="17" cy="17" r="14"/><circle class="pr-dolu" cx="17" cy="17" r="14"/><rect class="pr-elmas" x="13.5" y="13.5" width="7" height="7" rx="1.2"/></svg>';document.body.appendChild(g);
     const ESIK=70;let x0=0,y0=0,cek=0,aktif=false,mesgul=false,yatay=false;
     const engel=el=>{
       if(document.querySelector('.overlay.open,.drawer-overlay.open,#veri-kontrol,#og-kart-bilgi,.onay-pop-ov'))return true;
@@ -20164,8 +20177,8 @@ document.addEventListener('change',e=>{
       }
       return false;
     };
-    const koy=d=>{g.style.opacity=Math.min(1,d/ESIK);g.style.transform='translate(-50%,'+(Math.min(d,ESIK*1.3)-70)+'px) rotate('+(d*3)+'deg)';};
-    const bitir=()=>{g.style.transition='transform .25s,opacity .25s';g.style.opacity=0;g.style.transform='translate(-50%,-70px)';g.classList.remove('don');mesgul=false;};
+    const koy=d=>{const q=Math.min(1,d/(ESIK*0.8));g.style.opacity=Math.min(1,d/(ESIK*0.5));g.style.setProperty('--pr',q.toFixed(3));g.classList.toggle('hazir',q>=1);g.style.transform='translate(-50%,'+(Math.min(d,ESIK*1.3)-70)+'px)';};
+    const bitir=()=>{g.style.transition='transform .25s,opacity .25s';g.style.opacity=0;g.style.transform='translate(-50%,-70px)';g.classList.remove('don','hazir');g.style.setProperty('--pr','0');mesgul=false;};
     document.addEventListener('touchstart',e=>{
       aktif=false;cek=0;yatay=false;
       if(mesgul||e.touches.length!==1||(window.scrollY||0)>0)return;
