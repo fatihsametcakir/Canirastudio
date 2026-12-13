@@ -34,11 +34,11 @@ JS = """<script id="sw-surukle-js">
   function yerles(){
     var q=Math.min(1,Math.abs(dx)/W),e=AZ?0:q;
     cur.style.transform='translateX('+dx+'px) scale('+(1-.07*e)+')';
-    cur.style.filter=e>0.01?'blur('+(7*e).toFixed(2)+'px)':'';
+    cur.style.filter=e>0.01?'blur('+(4*e).toFixed(2)+'px)':'';
     cur.style.opacity=String(1-.45*e);
     if(kom){
       kom.style.transform='translateX('+(dx+(komYon<0?W:-W))+'px) scale('+(.93+.07*e)+')';
-      kom.style.filter=(1-e)>0.01?'blur('+(9*(1-e)).toFixed(2)+'px)':'';
+      kom.style.filter=(1-e)>0.01?'blur('+(5*(1-e)).toFixed(2)+'px)':'';
       kom.style.opacity=String(.35+.65*e);
     }
   }
