@@ -124,6 +124,7 @@ Bu bölüm, Claude sohbeti ile Claude Code arasındaki ortak not defteridir. Bir
 - Test önizleme düğmeleri (`tools/test-yamalari/09-test-onizleme.py`): hamburger menüde "🧪 Öğrenci portalı" / "🧪 Eğitmen paneli"; test'te sunucu olmadığından portal ve eğitmen paneli test verisiyle açılır (eğitmen: ilk aktif eğitmen; Gelir sekmesi boş). Canlıya ASLA alınmaz
 
 ### Canlıya alındı (son)
+- Bugünün akışı asistan/eğitmen rengi (Fatih'in isteği 14 Aralık, doğrudan canlı+test): Özel Ders takvimiyle aynı kural (`seansKisi`): asistan turuncu (koyu #e0a36a / açık #a85f1c), ders alan eğitmen mor ★ (koyu #b4a3e6 / açık #6b4fb8), kız pembe, erkek mavi; dersi veren eğitmen adı altta gri kalır. Koyu+açık kontrol edildi
 - Bugünün akışı: 'Şimdi' / 'Sıradaki' hapları kaldırıldı (Fatih'in isteği 14 Aralık, doğrudan canlı+test); biten dersler soluk kalır
 - Bugünün akışı renkleri (Fatih'in isteği 14 Aralık, doğrudan canlı+test): özel ders öğrenci adı cinsiyete göre standart mavi/pembe (koyu #86aee6/#dc93b2, açık #2f60ad/#a8466f; cinsiyetsiz normal renk), grup dersi adı yeşil (`--green`); tür hapları da buna göre: Grup yeşil, Özel cyan. Koyu+açık kontrol edildi
 - Düzeltme (Fatih'in şikayeti 14 Aralık, doğrudan canlı+test): Gider Raporu'nda aylar arasında gezerken ₺ büyüyüp küçülüyordu; ₺ küçültme (`paraTara`) 180 ms gecikmeli taramadaydı. Artık DOM gözlemcisinde hemen (boyamadan önce) çalışır; kenar solması taraması gecikmeli kalır
