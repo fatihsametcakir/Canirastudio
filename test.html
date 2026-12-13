@@ -2813,9 +2813,9 @@ html.tsw-gecis *:not(.tsw):not(.tsw *),html.tsw-gecis *:not(.tsw):not(.tsw *)::b
 #pasif-rapor-content>.pasif-bolum-baslik:first-of-type{margin-top:4px}
 </style>
 <style id="buton-golge-2">
-:root:root:root:root :is(#app,#drawer,#veri-kontrol,#portal-screen,#egitmen-screen,.overlay) :is(.btn,.btn.b-ok,.btn.b-no,.btn.b-dk,.btn.b-in,.btn.b-nt,.btn.b-vz,.sg-chip,.tab-btn,.og-bilgi-pil,.drawer-close,#og-cins-row button,#og-siralama-row button):not(.act-seg){box-shadow:inset 0 1px 0 rgba(255,255,255,var(--b3-p)),inset 0 -2px 0 rgba(var(--b3-rgb),var(--b3-a)),0 1px 2px rgba(var(--b3-rgb),var(--b3-1)),0 6px 12px -6px rgba(var(--b3-rgb),var(--b3-2))!important}
-:root:root:root:root :is(#app,#drawer,#veri-kontrol,#portal-screen,#egitmen-screen,.overlay) :is(.btn,.sg-chip,.tab-btn,.og-bilgi-pil,.drawer-close,#og-cins-row button,#og-siralama-row button):active{box-shadow:inset 0 2px 4px rgba(var(--b3-rgb),.4)!important}
-:root:root:root:root :is(#app,#drawer,#veri-kontrol,#portal-screen,#egitmen-screen,.overlay) .btn:disabled{box-shadow:none!important}
+:root:root:root:root :is(#app,#drawer,#veri-kontrol,#portal-screen,#egitmen-screen,.overlay,#og-kart-bilgi,.onay-pop) :is(.btn,.btn.b-ok,.btn.b-no,.btn.b-dk,.btn.b-in,.btn.b-nt,.btn.b-vz,.sg-chip,.tab-btn,.og-bilgi-pil,.drawer-close,#og-cins-row button,#og-siralama-row button):not(.act-seg){box-shadow:inset 0 1px 0 rgba(255,255,255,var(--b3-p)),inset 0 -2px 0 rgba(var(--b3-rgb),var(--b3-a)),0 1px 2px rgba(var(--b3-rgb),var(--b3-1)),0 6px 12px -6px rgba(var(--b3-rgb),var(--b3-2))!important}
+:root:root:root:root :is(#app,#drawer,#veri-kontrol,#portal-screen,#egitmen-screen,.overlay,#og-kart-bilgi,.onay-pop) :is(.btn,.sg-chip,.tab-btn,.og-bilgi-pil,.drawer-close,#og-cins-row button,#og-siralama-row button):active{box-shadow:inset 0 2px 4px rgba(var(--b3-rgb),.4)!important}
+:root:root:root:root :is(#app,#drawer,#veri-kontrol,#portal-screen,#egitmen-screen,.overlay,#og-kart-bilgi,.onay-pop) .btn:disabled{box-shadow:none!important}
 :root:root .og-bilgi-pil{border-radius:10px!important}
 @supports (corner-shape:squircle){:root:root :is(.og-bilgi-pil,.tab-btn,.sg-chip){corner-shape:squircle}}
 </style>
@@ -12323,8 +12323,9 @@ function renderAnasayfa(){
     const sd=document.getElementById('st-sinif-detay');
     const bugunOzel=(S.ozelSeanslar||[]).filter(x=>x.tarih===bugunTarih()&&x.saat!=null).length;
     const _bh=(cls,metin)=>'<div style="display:flex;justify-content:flex-end;margin-bottom:4px;"><span class="bil-hap '+cls+'" style="white-space:nowrap;max-width:100%;">'+metin+'</span></div>';
-    if(sd)sd.innerHTML=_bh('bil-donem','📅 '+t('bugun')+': <b style="font-weight:600;">'+bugunDers+' '+t('sinif_kucuk_ders')+'</b>')
-      +_bh('bil-manuel','🎓 '+t('bugun')+': <b style="font-weight:600;">'+bugunOzel+' '+L3('özel ders','private','частных')+'</b>');
+    if(sd)sd.innerHTML='<div style="text-align:right;margin-bottom:4px;font-size:10.5px;font-weight:600;color:var(--text2);">📅 '+t('bugun')+'</div>'
+      +_bh('bil-donem','<b style="font-weight:600;">'+bugunDers+' '+t('sinif_kucuk_ders')+'</b>')
+      +_bh('bil-manuel','🎓 <b style="font-weight:600;">'+bugunOzel+' '+L3('özel ders','private','частных')+'</b>');
   }
   const yaklasanlar=getYaklasanlar();document.getElementById('st-yaklasan').textContent=yaklasanlar.length;
   const bk=ayKey(simdikiZaman().getFullYear(),simdikiZaman().getMonth()+1);
