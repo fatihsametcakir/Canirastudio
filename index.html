@@ -2801,6 +2801,44 @@ html.tsw-gecis *:not(.tsw):not(.tsw *),html.tsw-gecis *:not(.tsw):not(.tsw *)::b
 .pasif-bolum-baslik{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text2);margin:10px 2px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #pasif-rapor-content>.pasif-bolum-baslik:first-of-type{margin-top:4px}
 </style>
+<style id="buton-golge-2">
+:root:root:root:root :is(#app,#drawer,#veri-kontrol,#portal-screen,#egitmen-screen,.overlay,#og-kart-bilgi,.onay-pop) :is(.btn,.btn.b-ok,.btn.b-no,.btn.b-dk,.btn.b-in,.btn.b-nt,.btn.b-vz,.sg-chip,.tab-btn,.og-bilgi-pil,.drawer-close,#og-cins-row button,#og-siralama-row button):not(.act-seg){box-shadow:inset 0 1px 0 rgba(255,255,255,var(--b3-p)),inset 0 -2px 0 rgba(var(--b3-rgb),var(--b3-a)),0 1px 2px rgba(var(--b3-rgb),var(--b3-1)),0 6px 12px -6px rgba(var(--b3-rgb),var(--b3-2))!important}
+:root:root:root:root :is(#app,#drawer,#veri-kontrol,#portal-screen,#egitmen-screen,.overlay,#og-kart-bilgi,.onay-pop) :is(.btn,.sg-chip,.tab-btn,.og-bilgi-pil,.drawer-close,#og-cins-row button,#og-siralama-row button):active{box-shadow:inset 0 2px 4px rgba(var(--b3-rgb),.4)!important}
+:root:root:root:root :is(#app,#drawer,#veri-kontrol,#portal-screen,#egitmen-screen,.overlay,#og-kart-bilgi,.onay-pop) .btn:disabled{box-shadow:none!important}
+:root:root .og-bilgi-pil{border-radius:10px!important}
+@supports (corner-shape:squircle){:root:root :is(.og-bilgi-pil,.tab-btn,.sg-chip){corner-shape:squircle}}
+</style>
+<style id="aktif-sinif-kucuk">
+:root:root:root:root #anasayfa-stats-row .stat-card.s2>#st-sinif-detay{grid-row:1/3;align-self:start;line-height:1.2!important}
+:root:root:root:root #anasayfa-stats-row .stat-card.s2>.stat-label{grid-column:1;grid-row:1}
+:root:root:root:root #anasayfa-stats-row .stat-card.s2>.stat-val{grid-row:2}
+#st-sinif-detay .bil-hap{min-height:0!important;height:18px!important;padding:0 7px!important;font-size:10.5px!important;line-height:18px!important}
+#st-sinif-detay>div{margin-bottom:3px!important}
+#st-sinif-detay>div:first-child{margin-bottom:2px!important;font-size:10px!important}
+</style>
+<style id="yen-bolum-golge">
+:root:root:root:root :is(#app) .yen-bolum{box-shadow:inset 0 1px 0 var(--el-parla),inset 0 -2px 0 rgba(var(--b3-rgb),var(--b3-a)),var(--el-g1)!important}
+/* Koyu tema: siyah zeminde gölge görünmez; üst ışık çizgisi, iç ışık geçişi, alt kenar ışığı ve dış halka ile kabartma */
+:root:not([data-acik="1"]):root:root:root:root :is(#app) .yen-bolum{background-image:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.015) 38%,transparent 70%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.34),inset 0 -1px 0 rgba(255,255,255,.10),inset 0 18px 22px -16px rgba(255,255,255,.12),0 0 0 1px rgba(255,255,255,.06),0 2px 3px rgba(0,0,0,.9),0 14px 24px -8px rgba(0,0,0,1)!important}
+</style>
+<style id="arama-tek-tip">
+#ara-input{border:1.5px solid #d9ac52a6!important;box-shadow:inset 0 0 0 1px #d9ac5224,0 0 0 .5px #d9ac5226;padding:11px 36px 11px 36px!important}
+:root[data-acik="1"] #ara-input{border-color:#9a6f1ca0!important;box-shadow:inset 0 0 0 1px #9a6f1c22,0 0 0 .5px #9a6f1c22}
+#ara-input:focus{border-color:#f4dc92!important;box-shadow:0 0 0 3px #d9ac5233}
+:root:root:root #og-arama,:root:root:root #si-arama,:root:root:root #ozel-arama{padding:11px 36px 11px 36px!important}
+</style>
+<style id="stat-kart-kucult">
+:root:root #anasayfa-stats-row .stat-card{min-height:0!important;padding-top:10px!important;padding-bottom:10px!important}
+:root:root #anasayfa-stats-row .stat-card.s2>#st-sinif-detay{grid-row:1/3;align-self:start;margin-top:0!important;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+:root:root #anasayfa-stats-row .stat-card.s2>#st-sinif-detay>div:first-child{margin:0!important;line-height:1.2;font-size:10.5px}
+:root:root #anasayfa-stats-row .stat-card.s2>#st-sinif-detay>div:not(:first-child){margin:0!important}
+:root:root #anasayfa-stats-row .stat-card.s2>#st-sinif-detay .bil-hap{height:17px;padding:0 7px;font-size:10px}
+:root:root #anasayfa-stats-row .stat-card.s2>.stat-label{grid-column:1}
+:root:root:not([data-acik="1"]) :is(#app) .yen-bolum{
+ background-image:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,0) 42%)!important;
+ border-color:rgba(255,255,255,.2)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.34),inset 0 -3px 0 rgba(0,0,0,.65),0 0 0 1px rgba(0,0,0,.9),0 1px 0 1px rgba(255,255,255,.09),0 10px 22px -8px rgba(255,255,255,.10)!important}
+</style>
 </head>
 <body>
 <div id="splash"><div class="sp-cer" aria-hidden="true"><i class="c1"></i><i class="c2"></i><i class="c3"></i><b class="k k1"><svg viewBox="0 0 52 52" width="38" height="38" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path d="M3 50V22Q3 3 22 3H50"/><path d="M10 50V26Q10 10 26 10H50" stroke-width="1" opacity=".75"/><circle cx="19" cy="19" r="3.2"/><path d="M26 26c5 0 8-4 5-8s-8-2-8 2"/><path d="M3 3l6 6" /><rect x="1.2" y="1.2" width="5" height="5" transform="rotate(45 3.7 3.7)" fill="currentColor" stroke="none"/></svg></b><b class="k k2"><svg viewBox="0 0 52 52" width="38" height="38" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path d="M3 50V22Q3 3 22 3H50"/><path d="M10 50V26Q10 10 26 10H50" stroke-width="1" opacity=".75"/><circle cx="19" cy="19" r="3.2"/><path d="M26 26c5 0 8-4 5-8s-8-2-8 2"/><path d="M3 3l6 6" /><rect x="1.2" y="1.2" width="5" height="5" transform="rotate(45 3.7 3.7)" fill="currentColor" stroke="none"/></svg></b><b class="k k3"><svg viewBox="0 0 52 52" width="38" height="38" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path d="M3 50V22Q3 3 22 3H50"/><path d="M10 50V26Q10 10 26 10H50" stroke-width="1" opacity=".75"/><circle cx="19" cy="19" r="3.2"/><path d="M26 26c5 0 8-4 5-8s-8-2-8 2"/><path d="M3 3l6 6" /><rect x="1.2" y="1.2" width="5" height="5" transform="rotate(45 3.7 3.7)" fill="currentColor" stroke="none"/></svg></b><b class="k k4"><svg viewBox="0 0 52 52" width="38" height="38" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path d="M3 50V22Q3 3 22 3H50"/><path d="M10 50V26Q10 10 26 10H50" stroke-width="1" opacity=".75"/><circle cx="19" cy="19" r="3.2"/><path d="M26 26c5 0 8-4 5-8s-8-2-8 2"/><path d="M3 3l6 6" /><rect x="1.2" y="1.2" width="5" height="5" transform="rotate(45 3.7 3.7)" fill="currentColor" stroke="none"/></svg></b></div><div class="sp-glow"></div><div class="sp-logo"><svg class="sp-mark" viewBox="20 30 150 140" width="112" height="104" aria-hidden="true"><defs><linearGradient id="spg" gradientUnits="userSpaceOnUse" x1="30" y1="20" x2="170" y2="180"><stop offset="0" stop-color="#f8e7ae"/><stop offset=".38" stop-color="#d9ac52"/><stop offset=".62" stop-color="#f4dc92"/><stop offset="1" stop-color="#b0842f"/></linearGradient></defs><g fill="none" stroke="url(#spg)" stroke-linecap="round"><path class="d1" pathLength="1" d="M146 60 A56 56 0 1 0 146 140" stroke-width="3.2"/><path class="d2" pathLength="1" d="M138 70 A44 44 0 1 0 138 130" stroke-width="1.6"/><line class="d3" pathLength="1" x1="112" y1="52" x2="112" y2="148" stroke-width="3.2"/><line class="d4" pathLength="1" x1="121" y1="62" x2="121" y2="138" stroke-width="1.6"/></g><circle class="d5" cx="150" cy="100" r="3" fill="url(#spg)"/></svg><b class="sp-gold">Can &amp; Irina</b><span>Dance Studio</span><em>Management</em></div><div class="sp-line"></div><div class="sp-imza"><small>Created by</small><div class="sp-taclar"><div class="sp-tac sp-krali"><div class="sp-tilt"><div class="sp-don"><i class="tp b0" style="transform:rotateY(0deg) translateZ(42px)"></i><i class="tp gem b1" style="transform:rotateY(45deg) translateZ(42px)"></i><i class="tp b0" style="transform:rotateY(90deg) translateZ(42px)"></i><i class="tp gem b1" style="transform:rotateY(135deg) translateZ(42px)"></i><i class="tp b0" style="transform:rotateY(180deg) translateZ(42px)"></i><i class="tp gem b1" style="transform:rotateY(225deg) translateZ(42px)"></i><i class="tp b0" style="transform:rotateY(270deg) translateZ(42px)"></i><i class="tp gem b1" style="transform:rotateY(315deg) translateZ(42px)"></i></div></div></div><div class="sp-tac sp-kral"><div class="sp-tilt"><div class="sp-don"><i class="tp tall b0" style="transform:rotateY(0deg) translateZ(42px)"></i><i class="tp gem b1" style="transform:rotateY(45deg) translateZ(42px)"></i><i class="tp tall b0" style="transform:rotateY(90deg) translateZ(42px)"></i><i class="tp gem b1" style="transform:rotateY(135deg) translateZ(42px)"></i><i class="tp tall b0" style="transform:rotateY(180deg) translateZ(42px)"></i><i class="tp gem b1" style="transform:rotateY(225deg) translateZ(42px)"></i><i class="tp tall b0" style="transform:rotateY(270deg) translateZ(42px)"></i><i class="tp gem b1" style="transform:rotateY(315deg) translateZ(42px)"></i></div></div></div></div><b class="sp-ark"><svg viewBox="0 0 340 175" width="340" height="175" aria-label="Fatih Samet Çakır"><defs><linearGradient id="spr" gradientUnits="userSpaceOnUse" x1="20" y1="0" x2="320" y2="0"><stop offset="0" stop-color="#e6c26a"/><stop offset=".3" stop-color="#c8963a"/><stop offset=".55" stop-color="#e2b650"/><stop offset=".8" stop-color="#b8872a"/><stop offset="1" stop-color="#9a6f1c"/></linearGradient><path id="spyay" d="M30 168 A145 145 0 0 1 310 168"/></defs><text font-family="'Great Vibes',cursive" font-size="29" fill="url(#spr)" text-anchor="middle"><textPath href="#spyay" startOffset="50%">Fatih Samet Çakır</textPath></text></svg></b></div></div>
@@ -12300,8 +12338,11 @@ function renderAnasayfa(){
     const gunAd=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'][simdikiZaman().getDay()];
     const bugunDers=sAktif.filter(s=>s.gun===gunAd).length;
     const sd=document.getElementById('st-sinif-detay');
-    if(sd)sd.innerHTML='<div><span style="opacity:.6;">○</span> '+sKapali+' '+t('kapali_kisa')+'</div>'
-      +'<div>📅 '+t('bugun')+': <b style="color:var(--text2);font-weight:600;">'+bugunDers+' '+t('sinif_kucuk_ders')+'</b></div>';
+    const bugunOzel=(S.ozelSeanslar||[]).filter(x=>x.tarih===bugunTarih()&&x.saat!=null).length;
+    const _bh=(cls,metin)=>'<div style="display:flex;justify-content:flex-end;margin-bottom:4px;"><span class="bil-hap '+cls+'" style="white-space:nowrap;max-width:100%;">'+metin+'</span></div>';
+    if(sd)sd.innerHTML='<div style="text-align:right;margin-bottom:4px;font-size:10.5px;font-weight:600;color:var(--text2);">📅 '+t('bugun')+'</div>'
+      +_bh('bil-donem','<b style="font-weight:600;">'+bugunDers+' '+t('sinif_kucuk_ders')+'</b>')
+      +_bh('bil-manuel','🎓 <b style="font-weight:600;">'+bugunOzel+' '+L3('özel ders','private','частных')+'</b>');
   }
   const yaklasanlar=getYaklasanlar();document.getElementById('st-yaklasan').textContent=yaklasanlar.length;
   const bk=ayKey(simdikiZaman().getFullYear(),simdikiZaman().getMonth()+1);
