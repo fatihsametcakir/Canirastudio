@@ -1,4 +1,4 @@
-const CACHE = 'dans-studio-v601';
+const CACHE = 'dans-studio-v602';
 const URLS = ['./index.html', './manifest.json'];
 
 self.addEventListener('install', e => {
@@ -18,6 +18,9 @@ self.addEventListener('activate', e => {
 // Önce internetten dene (her zaman en güncel içerik) — internet yoksa önbellekten göster
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
+  // Başka kaynaklara (yazı tipleri, 3B taç kütüphanesi, Firebase) karışma: tarayıcı kendi önbelleğini kullansın.
+  // (Önceden bunlar da 'no-store' ile her açılışta yeniden iniyordu: yazı tipi geç gelip 'Management' yazısı genişten daralıyor, taçlar açılış bitince geliyordu.)
+  if (new URL(e.request.url).origin !== self.location.origin) return;
   e.respondWith(
     fetch(e.request, {cache: 'no-store'}).then(res => {
       const clone = res.clone();
