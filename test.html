@@ -2748,7 +2748,7 @@ button.kaydediliyor{opacity:.55!important;pointer-events:none!important}
 #m-kayit-islem-title.tek-satir-sigdir{text-overflow:clip;}
 </style>
 <style id="raporlar-pasif-css">
-#pg-pasif-ogr>*,#pg-tel-eksik>*{margin-bottom:var(--bosluk)}
+#pg-pasif-ogr>*,#pg-tel-eksik>*,#pg-ozel-saat>*{margin-bottom:var(--bosluk)}
 #pg-pasif-ogr #pasif-rapor-content>div[style*="position:sticky"]{background:var(--bg)!important;top:78px!important}
 /* Pasif liste: satırlar sıkı, liste gibi */
 #pasif-rapor-content .odeme-sinif-body>div[style*="margin-bottom:7px"]{padding:4px 10px!important;margin-bottom:var(--bosluk)!important;gap:10px!important;min-height:0!important;border-radius:10px!important}
@@ -3507,6 +3507,10 @@ try{
 <!-- ÖĞRENCİ TUTMA ORANI SAYFASI -->
 <div class="page" id="pg-tutma-orani">
   <div id="retention-content"><div style="font-size:13px;color:var(--text3);padding:8px 0;" data-i18n="yukleniyor">Yükleniyor...</div></div>
+</div>
+
+<div class="page" id="pg-ozel-saat">
+  <div id="ozel-saat-content"></div>
 </div>
 
 <div class="page" id="pg-tel-eksik">
@@ -5065,7 +5069,7 @@ const TRANSLATIONS={
     btn_duzenle:'✎ Düzenle', btn_sil:'Sil', btn_kaydet:'Kaydet', btn_iptal:'İptal',
     empty_ogrenci:'Henüz öğrenci eklenmedi.', empty_sinif:'Henüz sınıf eklenmedi.',
     no_result:'Sonuç bulunamadı', empty_ogrenci_pasif:'Pasif öğrenci yok',
-    btn_detay:'Detay', btn_duzenle_kisa:'Düzenle', lbl_ogrenci_kucuk:'öğrenci', sinifsiz:'Sınıfsız', tel_eksik_btn:'Numarası Eksik Öğrenciler', tel_eksik_yok:'Numarası eksik öğrenci yok 🎉', tel_gecersiz_kisa:'geçersiz', numara_ekle:'Numara ekle', rehberden_sec:'Rehberden seç', rehber_desteklenmiyor:'Bu cihaz/tarayıcı rehberi açmayı desteklemiyor (Android Chrome gerekir; iPhone desteklemez). Öğrenci kaydını açıp numarayı elle yazmak ister misin?', rehber_acilamadi:'Rehber açılamadı', rehber_numara_yok:'Seçtiğin kişinin kayıtlı telefon numarası yok.', rehber_kaydet_soru:'Bu numara öğrenciye kaydedilsin mi?', rehber_baska_ogrenci:'Bu numara başka bir öğrencide kayıtlı', tel_yok_kisa:'Telefon yok', devamsiz_tab_pasif:'Pasif Öğrenciler', wa_kampanya_etiket:'Pasif Öğrenci Kampanyası', wa_sablon_kampanya:'Kampanya', tumunu_sec:'Tümünü seç', secililere_gonder:'Seçililere gönder', pasif_ogrenci_yok:'Pasif öğrenci yok', wa_kuyruk_baslik:'Toplu WhatsApp Mesajı', wa_kuyruk_aciklama:'WhatsApp mesajları otomatik gönderemez: her öğrenci için sohbet açılır, sen Gönder\'e basarsın. Sonra buraya dönüp sıradakine geçersin.', wa_kuyruk_metin:'Mesaj ({ad} her öğrenci için değişir)', wa_kuyruk_ac:'WhatsApp\'ta aç ve sıradakine geç', wa_kuyruk_atla:'Bu öğrenciyi atla', wa_kuyruk_siradaki:'Sıradaki', wa_kuyruk_bitti:'Sıra tamamlandı', wa_kuyruk_numarasiz:'Numarası olmadığı için atlananlar', ot_sol_serit:'Sol şerit = eğitmen:', ot_kadin:'Kadın', ot_erkek:'Erkek', ot_asistan:'Asistan', og_dagilim_gor:'Dağılımı gör', ozel_aktif_paketsiz:'Aktif paketi olmayanlar', asistanlar:'Asistanlar', asistan_flag:'Asistan (sınıfa eklenmez, ödeme alınmaz, aktif öğrenci sayısına dahil değildir; yalnız özel ders girilebilir)',
+    btn_detay:'Detay', btn_duzenle_kisa:'Düzenle', lbl_ogrenci_kucuk:'öğrenci', sinifsiz:'Sınıfsız', tel_eksik_btn:'Numarası Eksik Öğrenciler', ozel_saat_baslik:'Özel Paket Saatleri', tel_eksik_yok:'Numarası eksik öğrenci yok 🎉', tel_gecersiz_kisa:'geçersiz', numara_ekle:'Numara ekle', rehberden_sec:'Rehberden seç', rehber_desteklenmiyor:'Bu cihaz/tarayıcı rehberi açmayı desteklemiyor (Android Chrome gerekir; iPhone desteklemez). Öğrenci kaydını açıp numarayı elle yazmak ister misin?', rehber_acilamadi:'Rehber açılamadı', rehber_numara_yok:'Seçtiğin kişinin kayıtlı telefon numarası yok.', rehber_kaydet_soru:'Bu numara öğrenciye kaydedilsin mi?', rehber_baska_ogrenci:'Bu numara başka bir öğrencide kayıtlı', tel_yok_kisa:'Telefon yok', devamsiz_tab_pasif:'Pasif Öğrenciler', wa_kampanya_etiket:'Pasif Öğrenci Kampanyası', wa_sablon_kampanya:'Kampanya', tumunu_sec:'Tümünü seç', secililere_gonder:'Seçililere gönder', pasif_ogrenci_yok:'Pasif öğrenci yok', wa_kuyruk_baslik:'Toplu WhatsApp Mesajı', wa_kuyruk_aciklama:'WhatsApp mesajları otomatik gönderemez: her öğrenci için sohbet açılır, sen Gönder\'e basarsın. Sonra buraya dönüp sıradakine geçersin.', wa_kuyruk_metin:'Mesaj ({ad} her öğrenci için değişir)', wa_kuyruk_ac:'WhatsApp\'ta aç ve sıradakine geç', wa_kuyruk_atla:'Bu öğrenciyi atla', wa_kuyruk_siradaki:'Sıradaki', wa_kuyruk_bitti:'Sıra tamamlandı', wa_kuyruk_numarasiz:'Numarası olmadığı için atlananlar', ot_sol_serit:'Sol şerit = eğitmen:', ot_kadin:'Kadın', ot_erkek:'Erkek', ot_asistan:'Asistan', og_dagilim_gor:'Dağılımı gör', ozel_aktif_paketsiz:'Aktif paketi olmayanlar', asistanlar:'Asistanlar', asistan_flag:'Asistan (sınıfa eklenmez, ödeme alınmaz, aktif öğrenci sayısına dahil değildir; yalnız özel ders girilebilir)',
     sadece_ozel_ders:'Sadece Özel Ders',
     ozel_ders_icin_ogrenci_sec:'Özel Ders İçin Öğrenci Seç', ogrenci_ara:'Öğrenci Ara', ogrenci_ara_ph:'İsim veya telefon yazarak ara...',
     btn_yeni_ozel:'＋ Yeni Özel Ders',
@@ -5256,7 +5260,7 @@ const TRANSLATIONS={
     btn_duzenle:'✎ Edit', btn_sil:'Delete', btn_kaydet:'Save', btn_iptal:'Cancel',
     empty_ogrenci:'No students added yet.', empty_sinif:'No classes added yet.',
     no_result:'No results found', empty_ogrenci_pasif:'No inactive students',
-    btn_detay:'Details', btn_duzenle_kisa:'Edit', lbl_ogrenci_kucuk:'students', sinifsiz:'No Class', tel_eksik_btn:'Students Missing a Phone Number', tel_eksik_yok:'No students missing a phone number 🎉', tel_gecersiz_kisa:'invalid', numara_ekle:'Add number', rehberden_sec:'From contacts', rehber_desteklenmiyor:'This device/browser cannot open contacts (needs Android Chrome; iPhone is not supported). Open the student record and type the number manually?', rehber_acilamadi:'Could not open contacts', rehber_numara_yok:'The selected contact has no phone number.', rehber_kaydet_soru:'Save this number to the student?', rehber_baska_ogrenci:'This number is already saved on another student', tel_yok_kisa:'No phone', devamsiz_tab_pasif:'Inactive Students', wa_kampanya_etiket:'Inactive Student Campaign', wa_sablon_kampanya:'Campaign', tumunu_sec:'Select all', secililere_gonder:'Send to selected', pasif_ogrenci_yok:'No inactive students', wa_kuyruk_baslik:'Bulk WhatsApp Message', wa_kuyruk_aciklama:'WhatsApp cannot send automatically: a chat opens for each student and you tap Send. Then come back here for the next one.', wa_kuyruk_metin:'Message ({ad} changes per student)', wa_kuyruk_ac:'Open in WhatsApp and go next', wa_kuyruk_atla:'Skip this student', wa_kuyruk_siradaki:'Next', wa_kuyruk_bitti:'Queue complete', wa_kuyruk_numarasiz:'Skipped (no phone number)', ot_sol_serit:'Left stripe = instructor:', ot_kadin:'Female', ot_erkek:'Male', ot_asistan:'Assistant', og_dagilim_gor:'Details', ozel_aktif_paketsiz:'No active package', asistanlar:'Assistants', asistan_flag:'Assistant (not added to classes, no payments, not counted as active student; private lessons only)',
+    btn_detay:'Details', btn_duzenle_kisa:'Edit', lbl_ogrenci_kucuk:'students', sinifsiz:'No Class', tel_eksik_btn:'Students Missing a Phone Number', ozel_saat_baslik:'Private Package Hours', tel_eksik_yok:'No students missing a phone number 🎉', tel_gecersiz_kisa:'invalid', numara_ekle:'Add number', rehberden_sec:'From contacts', rehber_desteklenmiyor:'This device/browser cannot open contacts (needs Android Chrome; iPhone is not supported). Open the student record and type the number manually?', rehber_acilamadi:'Could not open contacts', rehber_numara_yok:'The selected contact has no phone number.', rehber_kaydet_soru:'Save this number to the student?', rehber_baska_ogrenci:'This number is already saved on another student', tel_yok_kisa:'No phone', devamsiz_tab_pasif:'Inactive Students', wa_kampanya_etiket:'Inactive Student Campaign', wa_sablon_kampanya:'Campaign', tumunu_sec:'Select all', secililere_gonder:'Send to selected', pasif_ogrenci_yok:'No inactive students', wa_kuyruk_baslik:'Bulk WhatsApp Message', wa_kuyruk_aciklama:'WhatsApp cannot send automatically: a chat opens for each student and you tap Send. Then come back here for the next one.', wa_kuyruk_metin:'Message ({ad} changes per student)', wa_kuyruk_ac:'Open in WhatsApp and go next', wa_kuyruk_atla:'Skip this student', wa_kuyruk_siradaki:'Next', wa_kuyruk_bitti:'Queue complete', wa_kuyruk_numarasiz:'Skipped (no phone number)', ot_sol_serit:'Left stripe = instructor:', ot_kadin:'Female', ot_erkek:'Male', ot_asistan:'Assistant', og_dagilim_gor:'Details', ozel_aktif_paketsiz:'No active package', asistanlar:'Assistants', asistan_flag:'Assistant (not added to classes, no payments, not counted as active student; private lessons only)',
     sadece_ozel_ders:'Private Lessons Only',
     ozel_ders_icin_ogrenci_sec:'Select Student for Private Lesson', ogrenci_ara:'Search Student', ogrenci_ara_ph:'Search by name or phone...',
     btn_yeni_ozel:'＋ New Private Lesson',
@@ -5447,7 +5451,7 @@ const TRANSLATIONS={
     btn_duzenle:'✎ Изменить', btn_sil:'Удалить', btn_kaydet:'Сохранить', btn_iptal:'Отмена',
     empty_ogrenci:'Учеников пока нет.', empty_sinif:'Групп пока нет.',
     no_result:'Результат не найден', empty_ogrenci_pasif:'Нет неактивных учеников',
-    btn_detay:'Детали', btn_duzenle_kisa:'Изменить', lbl_ogrenci_kucuk:'учеников', sinifsiz:'Без группы', tel_eksik_btn:'Ученики без номера', tel_eksik_yok:'Нет учеников без номера 🎉', tel_gecersiz_kisa:'неверный', numara_ekle:'Добавить номер', rehberden_sec:'Из контактов', rehber_desteklenmiyor:'Это устройство/браузер не может открыть контакты (нужен Android Chrome; iPhone не поддерживается). Открыть карточку ученика и ввести номер вручную?', rehber_acilamadi:'Не удалось открыть контакты', rehber_numara_yok:'У выбранного контакта нет номера.', rehber_kaydet_soru:'Сохранить этот номер ученику?', rehber_baska_ogrenci:'Этот номер уже сохранён у другого ученика', tel_yok_kisa:'Нет телефона', devamsiz_tab_pasif:'Неактивные', wa_kampanya_etiket:'Кампания для неактивных', wa_sablon_kampanya:'Кампания', tumunu_sec:'Выбрать всех', secililere_gonder:'Отправить выбранным', pasif_ogrenci_yok:'Нет неактивных учеников', wa_kuyruk_baslik:'Массовое сообщение WhatsApp', wa_kuyruk_aciklama:'WhatsApp не отправляет автоматически: для каждого ученика открывается чат, вы нажимаете «Отправить». Затем возвращайтесь за следующим.', wa_kuyruk_metin:'Сообщение ({ad} меняется для каждого)', wa_kuyruk_ac:'Открыть в WhatsApp и перейти к следующему', wa_kuyruk_atla:'Пропустить ученика', wa_kuyruk_siradaki:'Далее', wa_kuyruk_bitti:'Очередь завершена', wa_kuyruk_numarasiz:'Пропущены (нет номера)', ot_sol_serit:'Полоса слева = тренер:', ot_kadin:'Женщина', ot_erkek:'Мужчина', ot_asistan:'Ассистент', og_dagilim_gor:'Детали', ozel_aktif_paketsiz:'Без активного пакета', asistanlar:'Ассистенты', asistan_flag:'Ассистент (не добавляется в группы, без оплаты, не считается активным учеником; только индивидуальные занятия)',
+    btn_detay:'Детали', btn_duzenle_kisa:'Изменить', lbl_ogrenci_kucuk:'учеников', sinifsiz:'Без группы', tel_eksik_btn:'Ученики без номера', ozel_saat_baslik:'Часы частных пакетов', tel_eksik_yok:'Нет учеников без номера 🎉', tel_gecersiz_kisa:'неверный', numara_ekle:'Добавить номер', rehberden_sec:'Из контактов', rehber_desteklenmiyor:'Это устройство/браузер не может открыть контакты (нужен Android Chrome; iPhone не поддерживается). Открыть карточку ученика и ввести номер вручную?', rehber_acilamadi:'Не удалось открыть контакты', rehber_numara_yok:'У выбранного контакта нет номера.', rehber_kaydet_soru:'Сохранить этот номер ученику?', rehber_baska_ogrenci:'Этот номер уже сохранён у другого ученика', tel_yok_kisa:'Нет телефона', devamsiz_tab_pasif:'Неактивные', wa_kampanya_etiket:'Кампания для неактивных', wa_sablon_kampanya:'Кампания', tumunu_sec:'Выбрать всех', secililere_gonder:'Отправить выбранным', pasif_ogrenci_yok:'Нет неактивных учеников', wa_kuyruk_baslik:'Массовое сообщение WhatsApp', wa_kuyruk_aciklama:'WhatsApp не отправляет автоматически: для каждого ученика открывается чат, вы нажимаете «Отправить». Затем возвращайтесь за следующим.', wa_kuyruk_metin:'Сообщение ({ad} меняется для каждого)', wa_kuyruk_ac:'Открыть в WhatsApp и перейти к следующему', wa_kuyruk_atla:'Пропустить ученика', wa_kuyruk_siradaki:'Далее', wa_kuyruk_bitti:'Очередь завершена', wa_kuyruk_numarasiz:'Пропущены (нет номера)', ot_sol_serit:'Полоса слева = тренер:', ot_kadin:'Женщина', ot_erkek:'Мужчина', ot_asistan:'Ассистент', og_dagilim_gor:'Детали', ozel_aktif_paketsiz:'Без активного пакета', asistanlar:'Ассистенты', asistan_flag:'Ассистент (не добавляется в группы, без оплаты, не считается активным учеником; только индивидуальные занятия)',
     sadece_ozel_ders:'Только частные уроки',
     ozel_ders_icin_ogrenci_sec:'Выбрать ученика для частного урока', ogrenci_ara:'Поиск ученика', ogrenci_ara_ph:'Поиск по имени или телефону...',
     btn_yeni_ozel:'＋ Новый урок',
@@ -7440,7 +7444,7 @@ function renderEgitmenlerSayfa(){
 }
 function openTutmaOrani(){openRaporSayfa('tutma-orani','ogrenci_tutma_orani',renderRetention);}
 function openPasifOgrRapor(){DEVAMSIZ_SECIM=new Set();DEVAMSIZ_ACIK=new Set();openRaporSayfa('pasif-ogr','devamsiz_tab_pasif',renderDevamsizPasif);}
-const RAPOR_SAYFA_ID_LISTESI=['studyolar','subeler','asistanlar','aylik-gelir','gider-rapor','sinif-detaylari','gelir-trend','egitmen-panel','egitmenler','odeme-bilgi-ayar','tutma-orani','pasif-ogr','tel-eksik','devamsiz','yoklama-log','wa-sablon','hata-log'];
+const RAPOR_SAYFA_ID_LISTESI=['studyolar','subeler','asistanlar','aylik-gelir','gider-rapor','sinif-detaylari','gelir-trend','egitmen-panel','egitmenler','odeme-bilgi-ayar','tutma-orani','pasif-ogr','tel-eksik','ozel-saat','devamsiz','yoklama-log','wa-sablon','hata-log'];
 function goBack(){
   const donDrawer=_SAYFA_DRAWER;_SAYFA_DRAWER=false;
   let bt=(PAGE==='sinif-detay'||PREV_PAGE==='sinif-detay')?'siniflar':PREV_PAGE; // sınıf detayından geri → her zaman Sınıflar
@@ -11224,25 +11228,42 @@ function ooSil(id){
 }
 // Paketlerin kayıtlı "yapılan saat"i ile düşülmüş derslerin toplamını karşılaştırır.
 // Kayıtlı saat dersler toplamından FAZLAYSA (çift düşme) tek tek sorup düzeltir.
-async function ozelSaatDenetimi(){
+// Özel paket saatleri denetimi: kayıtlı "yapılan saat" ile takvimde düşülmüş derslerin toplamı arasındaki FARKI olan TÜM paketleri
+// tek ekranda listeler (yalnızca gösterir; düzeltme/seçim yok).
+function ozelSaatFarklari(){
   const dusulen={};
   S.ozelSeanslar.filter(x=>x.dusuldu).forEach(x=>{
     if(Array.isArray(x.dusumler))x.dusumler.forEach(d=>{dusulen[d.paketId]=(dusulen[d.paketId]||0)+(Number(d.saat)||0);});
     else if(x.paketId)dusulen[x.paketId]=(dusulen[x.paketId]||0)+(Number(x.sure)||1);
   });
-  const farkli=S.ozelPaketler.filter(p=>{const b=dusulen[p.id]||0;return b>0&&Math.abs((Number(p.yapilanSaat)||0)-b)>0.01;}); // hem fazla hem eksik düşülmüş
-  if(!farkli.length){alert('Tüm paketlerde kayıtlı saat, düşülen derslerle uyumlu.');return;}
-  let duzelen=0;
-  for(const p of farkli){
-    const og=S.ogrenciler.find(o=>o.id===p.ogrenciId);
-    const b=Math.round(dusulen[p.id]*10)/10;
+  return S.ozelPaketler.map(p=>{const b=Math.round((dusulen[p.id]||0)*100)/100,k=Math.round((Number(p.yapilanSaat)||0)*100)/100;return{p,kayitli:k,dusulen:b,fark:Math.round((k-b)*100)/100};})
+    .filter(x=>x.dusulen>0&&Math.abs(x.fark)>0.01)
+    .sort((a,b)=>Math.abs(b.fark)-Math.abs(a.fark));
+}
+function ozelSaatDenetimi(){yonetimSayfaAc(()=>openRaporSayfa('ozel-saat','ozel_saat_baslik',renderOzelSaatDenetim));}
+function renderOzelSaatDenetim(){
+  const el=document.getElementById('ozel-saat-content');if(!el)return;
+  const sy=v=>String(Math.round(v*100)/100).replace('.',LANG==='tr'||LANG==='ru'?',':'.');
+  const liste=ozelSaatFarklari();
+  if(!liste.length){el.innerHTML='<div class="empty" style="padding:28px 0;"><div class="empty-icon">✓</div><div class="empty-text">'+L3('Tüm paketlerde kayıtlı saat, düşülen derslerle uyumlu.','All packages match: recorded hours equal the lessons deducted.','Во всех пакетах записанные часы совпадают со списанными занятиями.')+'</div></div>';return;}
+  const fazla=liste.filter(x=>x.fark>0).length,eksik=liste.length-fazla;
+  const ozet=L3(liste.length+' pakette fark var · '+fazla+' pakette kayıtlı saat fazla, '+eksik+' pakette eksik. Bu ekran yalnızca gösterir, hiçbir şeyi değiştirmez.',
+    liste.length+' packages differ · recorded hours too high in '+fazla+', too low in '+eksik+'. This screen only displays; it changes nothing.',
+    'Расхождения в '+liste.length+' пакетах · записано больше: '+fazla+', меньше: '+eksik+'. Экран только показывает, ничего не меняет.');
+  const satir=(e,d,renk)=>'<div style="display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:13px;"><span style="color:var(--text3);">'+e+'</span><span style="font-weight:600;'+(renk?'color:'+renk+';':'')+'">'+d+'</span></div>';
+  el.innerHTML='<div style="font-size:12px;color:var(--text3);line-height:1.5;">'+ozet+'</div>'+liste.map(x=>{
+    const p=x.p,og=S.ogrenciler.find(o=>o.id===p.ogrenciId);
     const ad=og?((og.ad||'')+' '+(og.soyad||'')).trim():'?';
-    if(!(await onayAsync(ad+' · '+(Number(p.toplamSaat)||0)+' saatlik paket ('+formatDate(p.tarih)+')\nKayıtlı yapılan: '+fmtSaat(Number(p.yapilanSaat)||0)+' saat\nDüşülen derslerin toplamı: '+fmtSaat(b)+' saat\n\nYapılan saat '+fmtSaat(b)+' olarak düzeltilsin mi?\n(Dersler dışında elle saat eklediysen İptal de.)')))continue;
-    const top=Number(p.toplamSaat)||0;
-    try{await db.collection('ozelPaketler').doc(p.id).update({yapilanSaat:b,aktif:b<top});p.yapilanSaat=b;p.aktif=b<top;duzelen++;}catch(e){alert('Hata: '+e.message);}
-  }
-  _poll('ozelPaketler');
-  alert(duzelen+' paket düzeltildi.');
+    const eg=(p.egitmenIds||[]).map(id=>{const e=S.egitmenler.find(z=>z.id===id);return e?e.ad:null;}).filter(Boolean).join(' & ');
+    const renk=x.fark>0?'var(--amber)':'var(--accent)';
+    const farkM=(x.fark>0?'+':'−')+sy(Math.abs(x.fark))+' '+L3('saat','h','ч');
+    return '<div class="card" style="padding:12px 14px;border-left:3px solid '+renk+';"><div style="font-size:15px;font-weight:700;">'+waHtmlEsc(ad)+'</div>'
+      +'<div style="font-size:12px;color:var(--text3);margin:2px 0 6px;">'+L3(sy(Number(p.toplamSaat)||0)+' saatlik paket',sy(Number(p.toplamSaat)||0)+'-hour package','пакет на '+sy(Number(p.toplamSaat)||0)+' ч')+' · '+formatDateTamYil(p.tarih)+(eg?' · '+waHtmlEsc(eg):'')+'</div>'
+      +satir(L3('Kayıtlı yapılan','Recorded as done','Записано как проведено'),sy(x.kayitli)+' '+L3('saat','h','ч'))
+      +satir(L3('Düşülen derslerin toplamı','Sum of lessons deducted','Сумма списанных занятий'),sy(x.dusulen)+' '+L3('saat','h','ч'))
+      +satir(L3('Fark (kayıtlı − düşülen)','Difference (recorded − deducted)','Разница (записано − списано)'),farkM,renk)
+      +'</div>';
+  }).join('');
 }
 // Kayıtlı bayrak saatlerle uyuşmuyorsa oturum başına bir kez düzeltir ve neyin düzeltildiğini gösterir.
 let _ozelAktifOnarildi=false;
@@ -16392,7 +16413,7 @@ function giderSubeYenile(){GIDER_AYARLARI_YUKLENDI=false;GIDER_AYARLARI={kira:0,
   giderAyarlariniOnbellekleYukle().then(()=>{try{renderAll();}catch(e){}try{raporSayfaYenile();}catch(e){}});}
 // Açık rapor/yönetim sayfasını (Parametreler, Gider Raporu, Tutma Oranı vb.) şube değişince yeniden çizer
 function raporSayfaYenile(){
-  const f={'egitmen-panel':'renderEgitmenPanel','gider-rapor':'renderGiderRapor','sinif-detaylari':'renderGiderRapor','aylik-gelir':'renderGelir','gelir-trend':'renderGelirTrend','egitmenler':'renderEgitmenlerSayfa','tutma-orani':'renderRetention','pasif-ogr':'renderDevamsizPasif','tel-eksik':'renderTelEksik'}[PAGE];
+  const f={'egitmen-panel':'renderEgitmenPanel','gider-rapor':'renderGiderRapor','sinif-detaylari':'renderGiderRapor','aylik-gelir':'renderGelir','gelir-trend':'renderGelirTrend','egitmenler':'renderEgitmenlerSayfa','tutma-orani':'renderRetention','pasif-ogr':'renderDevamsizPasif','tel-eksik':'renderTelEksik','ozel-saat':'renderOzelSaatDenetim'}[PAGE];
   if(f&&typeof window[f]==='function')window[f]();
 }
 async function giderAyarlariniYukle(){
