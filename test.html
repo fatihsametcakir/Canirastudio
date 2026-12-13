@@ -3200,17 +3200,6 @@ try{
   </div>
 </div>
 
-<!-- ÇAKIŞAN ÖDEMELER MODAL -->
-<div class="overlay" id="m-cakisan-odemeler">
-  <div class="sheet" style="height:calc(var(--vh,1vh)*85);max-height:calc(var(--vh,1vh)*85);display:flex;flex-direction:column;overflow:hidden;">
-    <div class="sheet-handle"></div>
-    <button class="sheet-close" onclick="closeModal('m-cakisan-odemeler')">✕</button>
-    <div class="sheet-title" style="flex-shrink:0;">🔍 Çakışan Ödemeler</div>
-    <div style="font-size:12.5px;color:var(--text2);margin-bottom:14px;line-height:1.5;flex-shrink:0;">Aynı öğrencinin, farklı sınıflarda kapsadığı ayları çakışan ödemeleri listelenir — genelde bir öğrenci sınıf değiştirdiğinde eski ödemenin yanlışlıkla iki yerde de kalmasından olur. Hangisinin doğru olduğuna siz karar verip diğerini silebilirsiniz.</div>
-    <div id="cakisan-odemeler-liste" style="flex:1;min-height:0;overflow-y:auto;"></div>
-  </div>
-</div>
-
 
 
 
@@ -3806,7 +3795,6 @@ try{
       <div class="acc-body" id="acc-veri">
         <button class="btn" style="width:100%;margin-bottom:10px;background:#a78bfa22;color:var(--purple);border:1px solid #a78bfa45;" onclick="yonetimSayfaAc(veriKontrolAc)">🔍 <span>Veri Kontrolü</span></button>
         <button class="btn" style="width:100%;margin-bottom:10px;background:var(--accentbg);color:var(--accent);border:1px solid #ff6b6b45;" onclick="drawerKapat();hataLogAc()">🐞 Hata Günlüğü <span class="hata-rozet-ic" id="hata-badge-btn" style="display:none;"></span></button>
-        <button class="btn" style="width:100%;margin-bottom:10px;background:#a78bfa22;color:var(--purple);border:1px solid #a78bfa45;" onclick="openCakisanOdemelerModal()">🔍 Çakışan Ödemeleri Bul</button>
         <button class="btn" style="width:100%;margin-bottom:10px;background:#34d39922;color:var(--green,#34d399);border:1px solid #34d39945;" onclick="ozelSaatDenetimi()">⏱ Özel Paket Saatlerini Denetle</button>
         <button class="btn btn-cyan" style="width:100%;margin-bottom:10px;" onclick="openTelEksikModal()">📵 <span data-i18n="tel_eksik_btn">Numarası Eksik Öğrenciler</span></button>
         <button class="btn btn-danger" style="width:100%;margin-bottom:10px;" onclick="veriSilAc('ogrenci')">👤 Öğrenci Sil</button>
@@ -6146,7 +6134,6 @@ const TX_EKSTRA=[
 [`· 7 gün`,`· 7 days`,`· 7 дней`],
 [`· düşüldü`,`· deducted`,`· списан`],
 [`· {} saatlik paket ({} saat yapılmış) →`,`· {}-hour package ({} hours done) →`,`· пакет на {} ч (проведено {} ч) →`],
-[`Çakışan ödeme bulunamadı.`,`No overlapping payments found.`,`Пересекающихся платежей не найдено.`],
 [`Çar`,`Wed`,`Ср`],
 [`Çok fazla deneme yapıldı, biraz bekleyip tekrar dene.`,`Too many attempts, wait a moment and try again.`,`Слишком много попыток, подождите и повторите.`],
 [`Çok fazla hatalı deneme. {} dakika`,`Too many failed attempts. {} minutes`,`Слишком много неудачных попыток. {} мин.`],
@@ -6294,10 +6281,7 @@ const TX_EKSTRA=[
 [`🚫 Ders İptal Et —`,`🚫 Cancel Lesson —`,`🚫 Отменить урок —`],
 [`🛠 Ödeme Onarımı (çıkmış öğrenciler)`,`🛠 Payment Repair (former students)`,`🛠 Исправление платежей (ушедшие ученики)`],
 [`⏱ Özel Paket Saatlerini Denetle`,`⏱ Audit Private Package Hours`,`⏱ Проверить часы частных пакетов`],
-[`🔍 Çakışan Ödemeleri Bul`,`🔍 Find Overlapping Payments`,`🔍 Найти пересекающиеся платежи`],
 [`Şifremi unuttum`,`Forgot my password`,`Забыл(а) пароль`],
-[`🔍 Çakışan Ödemeler`,`🔍 Overlapping Payments`,`🔍 Пересекающиеся платежи`],
-[`Aynı öğrencinin, farklı sınıflarda kapsadığı ayları çakışan ödemeleri listelenir — genelde bir öğrenci sınıf değiştirdiğinde eski ödemenin yanlışlıkla iki yerde de kalmasından olur. Hangisinin doğru olduğuna siz karar verip diğerini silebilirsiniz.`,`Lists payments of the same student whose covered months overlap across different classes — this usually happens when a student changes class and the old payment stays in both places by mistake. You decide which one is correct and can delete the other.`,`Здесь перечислены платежи одного ученика, периоды которых пересекаются в разных классах — обычно это происходит, когда ученик меняет класс, и старый платёж по ошибке остаётся в обоих. Вы решаете, какой из них верный, и можете удалить другой.`],
 [`⚠️ Kaynak sınıftaki tüm aktif öğrenciler hedef sınıfa eklenir.`,`⚠️ All active students in the source class are added to the target class.`,`⚠️ Все активные ученики исходного класса добавляются в целевой класс.`],
 [`Zaten hedef sınıfta olanlar atlanır.`,`Those already in the target class are skipped.`,`Те, кто уже в целевом классе, пропускаются.`],
 [`Kaynak sınıf otomatik kapatılır.`,`The source class is closed automatically.`,`Исходный класс закрывается автоматически.`],
@@ -13976,7 +13960,7 @@ function yetkiJwtEposta(tk){try{const p=JSON.parse(atob(tk.split('.')[1].replace
 const YETKI_ISLEM_HARITA={
   ogrenci:['kayitBasvuruEkle','kayitBasvuruReddet','kayitBasvuruSil','kayitLinkOlustur','kayitLinkSil','openOgrenciModal','saveOgrenci','ogrenciPasifeAlTamam','kayitOgrenciPasife','toggleOgrenciDurum','toggleDondur','hakEkle','hakDuzeltOnay','ogDetaySinifTasi','saveSinifOgrenci','openSinifOgrenci','silKayit','tasiKayit','ogDetaySinifEkle','ogDetaySinifSil','oeYeniOgrenci','portalSifreDegistirModal','portalSifreKaydet','portalNotGonder','dersKaydiSil','oeOgrenciSec'],
   sinif:['openSinifModal','saveSinif','sinifBirlestir','openBirlestirModal','sinifDurumToggle','tatilEkle','tatilSil','dersIptalKaydet','dersIptalKaldir','sinifLegacyKiraTemizle','dersIptalAc'],
-  odeme:['openOdemeModal','saveOdeme','silOdeme','cakisanOdemeSil','odemeOnarimUygula'],
+  odeme:['openOdemeModal','saveOdeme','silOdeme','odemeOnarimUygula'],
   yoklama:['yoklamaAlKaydet','yoklamaOgrenciden'],
   ozel:['ozelEkleBaslat','openOzelPaketModal','saveOzelPaket','silOzelPaket','saveDersPlan','otSeansSil','otSeansDuzenle','ooKaydet','ooDuzenle','ooSil','ozelSaatDenetimi','openOzelOdemeModal','openOzelSaatModal','osUygula'],
   video:['openVideoSinifModal','saveVideoSinif','silVideoSinif'],
@@ -19730,84 +19714,6 @@ function demoAra(q){
   liste.innerHTML=html;
 }
 // ── ÇAKIŞAN ÖDEMELER (aynı öğrenci, farklı sınıf, çakışan aylar) ────────
-function cakisanTasinmisMi(a,b){
-  const sa=S.siniflar.find(s=>s.id===a.sinifId),sb=S.siniflar.find(s=>s.id===b.sinifId);
-  const kapali=si=>si&&(si.durum==='pasif'||!!si.kapanisTarihi);
-  if(kapali(sa)||kapali(sb))return true;
-  const og=a.ogrenciId;
-  const gec=(S.ogrenciGecmisi||[]).filter(e=>e.ogrenciId===og);
-  const cikti=id=>gec.some(e=>e.olay==='cikis'&&e.sinifId===id);
-  // Bu iki sınıftan birinden çıkış kaydı varsa öğrenci taşınmıştır
-  if(cikti(a.sinifId)||cikti(b.sinifId))return true;
-  // Öğrenci artık sınıflardan birinde kayıtlı değilse (eski sınıf) taşınmış sayılır
-  const kayitli=si=>si&&(si.kayitlar||[]).some(k=>k.ogrenciId===og);
-  return !kayitli(sa)||!kayitli(sb);
-}
-function cakisanOdemeleriBul(){
-  const gruplar={};
-  S.odemeler.forEach(o=>{
-    if(!o.ogrenciId||!(o.aylar||[]).length)return;
-    (gruplar[o.ogrenciId]=gruplar[o.ogrenciId]||[]).push(o);
-  });
-  const sonuc=[];
-  Object.values(gruplar).forEach(ods=>{
-    if(ods.length<2)return;
-    for(let i=0;i<ods.length;i++){
-      for(let j=i+1;j<ods.length;j++){
-        const a=ods[i],b=ods[j];
-        if(a.sinifId===b.sinifId)continue;
-        // Sınıf değişikliği/birleştirme sonucu iki sınıfta görünen ödemeler gerçek çakışma değildir:
-        // sınıflardan biri kapanmışsa ya da öğrenci bu iki sınıf arasında taşınmışsa atlanır.
-        if(cakisanTasinmisMi(a,b))continue;
-        // Farklı sınıflardaki iki ödeme, dönem anahtarları (dN) farklı sınıflarda farklı
-        // tarihlere karşılık geldiği için doğrudan string olarak değil, gerçek takvim
-        // aylarına çevrilip öyle karşılaştırılır.
-        const bAy=odemeGercekAylar(b);
-        const ortak=[...odemeGercekAylar(a)].filter(x=>bAy.has(x));
-        if(ortak.length>0)sonuc.push({a,b,ortak});
-      }
-    }
-  });
-  return sonuc;
-}
-function openCakisanOdemelerModal(){
-  drawerKapat();
-  const cakisanlar=cakisanOdemeleriBul();
-  const el=document.getElementById('cakisan-odemeler-liste');
-  if(!cakisanlar.length){
-    el.innerHTML='<div class="empty"><div class="empty-icon">✓</div><div class="empty-text">Çakışan ödeme bulunamadı.</div></div>';
-  } else {
-    el.innerHTML=cakisanlar.map((c,idx)=>{
-      const og=S.ogrenciler.find(o=>o.id===c.a.ogrenciId);
-      const siA=S.siniflar.find(s=>s.id===c.a.sinifId),siB=S.siniflar.find(s=>s.id===c.b.sinifId);
-      const kartHtml=(od,si)=>`<div style="background:var(--surface2);border-radius:var(--radius-sm);padding:12px;margin-top:8px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-          <span style="font-weight:600;">${si?si.ad:'?'}</span>
-          <span style="color:var(--green);font-weight:600;">${(od.tutar||0).toLocaleString(LC())} ₺</span>
-        </div>
-        <div style="font-size:12px;color:var(--text2);">${[...new Set((od.aylar||[]).map(a=>ogDonemNoG(a,od.ogrenciId,od.sinifId)))].join(', ')}</div>
-        <div style="font-size:11.5px;color:var(--text3);margin-top:2px;">${formatDate(od.tarih)} · ${od.yontem||'—'}</div>
-        <button class="btn btn-sm" style="width:100%;margin-top:8px;background:#ef444422;color:var(--red);border:1px solid #ef444440;" onclick="cakisanOdemeSil('${od.id}',${idx})">Bu Ödemeyi Sil</button>
-      </div>`;
-      return `<div style="border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:14px;">
-        <div style="font-weight:700;margin-bottom:2px;">${og?og.ad+' '+(og.soyad||''):'?'}</div>
-        <div style="font-size:12px;color:var(--amber);">Ortak aylar: ${c.ortak.map(a=>ogDonemNo(a,c.a.ogrenciId,c.a.sinifId)).join(', ')}</div>
-        ${kartHtml(c.a,siA)}
-        ${kartHtml(c.b,siB)}
-      </div>`;
-    }).join('');
-  }
-  openModal('m-cakisan-odemeler');
-}
-async function cakisanOdemeSil(odemeId,idx){
-  const od=S.odemeler.find(o=>o.id===odemeId);if(!od)return;
-  confirm_(onayBaslik('odeme_sil'),onayAciklama('odeme_sil','onay_sil_desc'),async()=>{
-    setSyncing(true);
-    const ok=await onayTalepGonder('odeme_sil',od,null);
-    setSyncing(false);
-    if(ok)onayGonderildiPopup();
-  });
-}
 let SO_TIP='hafta', SO_ARAMA='';
 function openSonOdemelerModal(){SO_ARAMA='';{const i=document.getElementById('so-arama-input');if(i)i.value='';}sonOdemelerFiltre('hafta');openModal('m-son-odemeler');}
 function soAramaDegisti(val){
@@ -20250,13 +20156,12 @@ var MK={
  r_onay:['Onay kuralları','Approval rules','Правила подтверждения'],
  r_vkontrol:['Şüpheli kayıtları gösterir','Shows suspicious records','Показывает подозрительные записи'],
  r_hata:['Bu cihazdaki son hatalar','Recent errors on this device','Последние ошибки на устройстве'],
- r_cakisan:['Çakışan ödemeleri tarar','Scans overlapping payments','Ищет пересекающиеся платежи'],
  r_ozelsaat:['Paket saatlerini denetler','Audits package hours','Проверяет часы пакетов'],
  r_tel:['Telefonu eksik öğrenciler','Students missing a phone number','Ученики без телефона'],
  r_ogsil:['Öğrenciyi kalıcı siler','Deletes a student permanently','Удаляет ученика навсегда'],
  r_sinsil:['Sınıfı kalıcı siler','Deletes a class permanently','Удаляет класс навсегда']
 };
-var SATIR=[['openEgitmenlerSayfa','r_egitmen'],['openEgitmenGiderler','r_param'],['openWaSablonModal','r_wa'],['subeSayfaAc','r_sube'],['studyoSayfaAc','r_studyo'],['onayAyarAc','r_onay'],['veriKontrolAc','r_vkontrol'],['hataLogAc','r_hata'],['openCakisanOdemelerModal','r_cakisan'],['ozelSaatDenetimi','r_ozelsaat'],['openTelEksikModal','r_tel'],["veriSilAc('ogrenci')",'r_ogsil'],["veriSilAc('sinif')",'r_sinsil']];
+var SATIR=[['openEgitmenlerSayfa','r_egitmen'],['openEgitmenGiderler','r_param'],['openWaSablonModal','r_wa'],['subeSayfaAc','r_sube'],['studyoSayfaAc','r_studyo'],['onayAyarAc','r_onay'],['veriKontrolAc','r_vkontrol'],['hataLogAc','r_hata'],['ozelSaatDenetimi','r_ozelsaat'],['openTelEksikModal','r_tel'],["veriSilAc('ogrenci')",'r_ogsil'],["veriSilAc('sinif')",'r_sinsil']];
 var ACCALT={'acc-yonetim':'s_yonetim','acc-tema':'s_tema','acc-guvenlik':'s_guvenlik','acc-yedek':'s_yedek','acc-excel':'s_excel','acc-pwa':'s_pwa','acc-birlestir':'s_birlestir','acc-veri':'s_veri','acc-tehlike':'s_tehlike'};
 var DIN={veriN:null,yedekYas:null};
 function mt(k){var a=MK[k];if(!a)return '';return LANG==='en'?a[1]:LANG==='ru'?a[2]:a[0];}
