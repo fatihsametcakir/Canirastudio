@@ -120,6 +120,7 @@ Zamanında ödeme, geç ödeme, yanan ders, hediye dönem + 1–3 hediye ders, d
 Bu bölüm, Claude sohbeti ile Claude Code arasındaki ortak not defteridir. Bir iş başlayınca, test aşamasına geçince, canlıya alınınca ya da ertelenince bu bölümü güncelle ve aynı commit'e dahil et. Commit mesajlarını Türkçe ve ne yapıldığını anlatacak şekilde yaz.
 
 ### Test'te, canlıya geçmedi (Fatih'in onayı bekleniyor)
+- Açılış ekranı görsel yenilemesi (Fatih'in isteği 14 Aralık; yalnızca görünüm; test yaması `95-acilis-acik-zemin.py`; teknik adı: splash screen polish / lighting): yalnızca AÇIK temada zemin: üst/alt koyu kahve bantlar ve pembe-mor leke yerine sıcak kâğıt zemin + yukarıdan yumuşak altın ışık + logonun arkasında hafif altın parıltı + kenarlarda çok hafif sıcak gölge (vignette). Taçlar, logo, çerçeve, yazılar, imza, süre ve animasyonlar aynen; koyu tema değişmez. Kontrol: açılış ekranı 2,2 sn zamanlayıcısı durdurularak headless'ta görüntülendi (`setTimeout` 2200 yok sayıldı, CDP ekran görüntüsü)
 - Test tarihi aracı (`tools/test-yamalari/18-test-tarih-ileri.py`): hamburger menüde "🧪 Test tarihi": tarih seç ya da +1/+7 gün, "Gerçek tarih" sıfırlar; `simdikiZaman()` seçili günü döndürür, TEST ORTAMI rozetinde tarih görünür. Canlıya ASLA alınmaz
 - Test önizleme düğmeleri (`tools/test-yamalari/09-test-onizleme.py`): hamburger menüde "🧪 Öğrenci portalı" / "🧪 Eğitmen paneli"; test'te sunucu olmadığından portal ve eğitmen paneli test verisiyle açılır (eğitmen: ilk aktif eğitmen; Gelir sekmesi boş). Canlıya ASLA alınmaz
 
