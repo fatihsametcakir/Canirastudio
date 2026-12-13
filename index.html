@@ -17643,7 +17643,7 @@ async function renderGiderRapor(){
           <div style="font-size:15px;font-weight:700;">${t('net_kar')}</div>
           <div class="tek-satir-sigdir" style="font-size:11px;color:var(--text2);margin-top:2px;white-space:nowrap;">${L3('(Toplam Gelir − Toplam Gider)','(Total Income − Total Expenses)','(Общий доход − Общие расходы)')}</div>
         </div>
-        <div style="font-size:22px;font-weight:700;color:${srRenk(netKar)};">${netKar>=0?'+':''}${netKar.toLocaleString(LC())} ₺</div>
+        <div style="font-size:22px;font-weight:700;color:${srRenk(netKar)};">${netKar>0?'+':''}${netKar.toLocaleString(LC())} ₺</div>
       </div>
       ${netKar===0?`<div style="font-size:10.5px;color:var(--amber);margin-top:6px;line-height:1.4;">ℹ️ ${toplamGelir>0?'Bu ayki gelir giderleri tam karşıladığı için net kâr 0 ₺.':'Bu ay henüz gelir kaydı olmadığı için net kâr 0 ₺.'}</div>`:''}
     </div>`;
