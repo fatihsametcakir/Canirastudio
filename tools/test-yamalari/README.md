@@ -3,3 +3,4 @@
 - 18-test-tarih-ileri.py: test'te sistem tarihini ileri alma aracı (canlıya ASLA alınmaz)
 - 38-test-asistan-onizleme.py: test'te asistan ekranını sunucusuz önizleme düğmesi (canlıya ASLA alınmaz)
 - 80-buton-golge-tamamla.py: Fatih test'te onaylayınca index.html'e işlenir ve silinir (özellik yaması, test-only DEĞİL)
+- 81-aktif-sinif-bugun.py: Fatih test'te onaylayınca index.html'e işlenir ve silinir (özellik yaması, test-only DEĞİL)
