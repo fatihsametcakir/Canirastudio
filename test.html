@@ -8780,6 +8780,10 @@ function pasifArtiSonDers(si,bas,kt,gecersizFn,dsFn){ // kesim tarihinden öncek
   while(g++<400&&dsFn(t)<kt){if(!gecersizFn(dsFn(t)))son=new Date(t);t=sinifSonrakiDers(si,t);}
   return son||new Date(bas.getFullYear(),bas.getMonth(),bas.getDate()-1);
 }
+function pasifArtiManuel(k,a1){ // uzun pasif sonrası: yalnızca aktife alma gününden SONRA verilen manuel haklar kalır (eskiler sıfırlanır)
+  let t=0;(k.manuelGecmis||[]).forEach(e=>{const d=e.tarih||(e.zaman?bugunTarihDe(new Date(e.zaman)):'');if(d&&d>=a1)t+=(e.adet||0);});
+  return Math.max(0,Math.min(k.manuelHak||0,t));
+}
 function pasifBaslangicTahmin(og){ // pasife alınma tarihi kayıtlı olmayan eski pasif: son ödeme + 28 gün (en geç bugün−28), yoksa null
   const ds=t=>t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
   const ts=(S.odemeler||[]).filter(o=>o.ogrenciId===og.id&&o.tarih).map(o=>String(o.tarih).slice(0,10)).sort();
@@ -8888,7 +8892,7 @@ function hesaplaKayit(ogId,siId,manuelYok){
   const siraliOd=ods.filter(o=>o.tarih).sort((a,b)=>a.tarih.localeCompare(b.tarih));
   if(!siraliOd.length)return{hak:0,bitisTarih:k.bitisTarih};
 
-  let zincirBitis=null,toplamBitis=null,ilkDonemBas=null;const gorulenDonem2=new Set();
+  let zincirBitis=null,toplamBitis=null,ilkDonemBas=null,_kesA1='';const gorulenDonem2=new Set();
   for(const od of siraliOd){
     const aySayisi=(od.aylar||[]).length>0?od.aylar.length:1;
     // Normalde bir ödeme her zaman TAM dönem(ler) (4'er ders) kapsar, o yüzden
@@ -8910,7 +8914,7 @@ function hesaplaKayit(ogId,siId,manuelYok){
       donemBas=zincirDonemBasi(od,zincirBitis,ilkDersGunu(od.tarih),ogId,siId,gecersiz,dateStr,pasifAr);
     }
     let donemBitis=nDersSonra(donemBas,dersSayisi);
-    {const _kt=pasifArtiKesTarihi(pasifAr,dateStr,donemBas,donemBitis,od.tarih);if(_kt)donemBitis=pasifArtiSonDers(si,donemBas,_kt,gecersiz,dateStr);} // 4 hafta+ pasif: kalan artı dersler sıfırlanır
+    {const _kt=pasifArtiKesTarihi(pasifAr,dateStr,donemBas,donemBitis,od.tarih);if(_kt){donemBitis=pasifArtiSonDers(si,donemBas,_kt,gecersiz,dateStr);_kesA1=(pasifAr.find(a=>a[0]===_kt)||[])[1]||'';}} // 4 hafta+ pasif: kalan artı dersler sıfırlanır
     zincirBitis=donemBitis;
     toplamBitis=donemBitis;
   }
@@ -8919,7 +8923,7 @@ function hesaplaKayit(ogId,siId,manuelYok){
   const bitisTarih=dateStr(toplamBitis);
   // Manuel (+) haklar ödenen paketin SONUNA eklenen ekstra ders günleridir (tatil/iptal/donukluk günleri atlanır).
   // Ders günü geçtikçe bu haklar da diğer haklar gibi tükenir; sabit bir sayı olarak kalmaz.
-  const manuelHak=manuelYok?0:(k.manuelHak||0);
+  const manuelHak=manuelYok?0:(_kesA1?pasifArtiManuel(k,_kesA1):(k.manuelHak||0));
   let genisBitis=new Date(toplamBitis.getFullYear(),toplamBitis.getMonth(),toplamBitis.getDate());
   if(manuelHak>0){
     for(let i=0;i<manuelHak;i++){
@@ -19726,6 +19730,19 @@ function demoAra(q){
   liste.innerHTML=html;
 }
 // ── ÇAKIŞAN ÖDEMELER (aynı öğrenci, farklı sınıf, çakışan aylar) ────────
+function cakisanTasinmisMi(a,b){
+  const sa=S.siniflar.find(s=>s.id===a.sinifId),sb=S.siniflar.find(s=>s.id===b.sinifId);
+  const kapali=si=>si&&(si.durum==='pasif'||!!si.kapanisTarihi);
+  if(kapali(sa)||kapali(sb))return true;
+  const og=a.ogrenciId;
+  const gec=(S.ogrenciGecmisi||[]).filter(e=>e.ogrenciId===og);
+  const cikti=id=>gec.some(e=>e.olay==='cikis'&&e.sinifId===id);
+  // Bu iki sınıftan birinden çıkış kaydı varsa öğrenci taşınmıştır
+  if(cikti(a.sinifId)||cikti(b.sinifId))return true;
+  // Öğrenci artık sınıflardan birinde kayıtlı değilse (eski sınıf) taşınmış sayılır
+  const kayitli=si=>si&&(si.kayitlar||[]).some(k=>k.ogrenciId===og);
+  return !kayitli(sa)||!kayitli(sb);
+}
 function cakisanOdemeleriBul(){
   const gruplar={};
   S.odemeler.forEach(o=>{
@@ -19739,6 +19756,9 @@ function cakisanOdemeleriBul(){
       for(let j=i+1;j<ods.length;j++){
         const a=ods[i],b=ods[j];
         if(a.sinifId===b.sinifId)continue;
+        // Sınıf değişikliği/birleştirme sonucu iki sınıfta görünen ödemeler gerçek çakışma değildir:
+        // sınıflardan biri kapanmışsa ya da öğrenci bu iki sınıf arasında taşınmışsa atlanır.
+        if(cakisanTasinmisMi(a,b))continue;
         // Farklı sınıflardaki iki ödeme, dönem anahtarları (dN) farklı sınıflarda farklı
         // tarihlere karşılık geldiği için doğrudan string olarak değil, gerçek takvim
         // aylarına çevrilip öyle karşılaştırılır.
