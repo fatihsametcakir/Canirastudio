@@ -2819,8 +2819,18 @@ html.tsw-gecis *:not(.tsw):not(.tsw *),html.tsw-gecis *:not(.tsw):not(.tsw *)::b
 :root:root .og-bilgi-pil{border-radius:10px!important}
 @supports (corner-shape:squircle){:root:root :is(.og-bilgi-pil,.tab-btn,.sg-chip){corner-shape:squircle}}
 </style>
+<style id="aktif-sinif-kucuk">
+:root:root:root:root #anasayfa-stats-row .stat-card.s2>#st-sinif-detay{grid-row:1/3;align-self:start;line-height:1.2!important}
+:root:root:root:root #anasayfa-stats-row .stat-card.s2>.stat-label{grid-column:1;grid-row:1}
+:root:root:root:root #anasayfa-stats-row .stat-card.s2>.stat-val{grid-row:2}
+#st-sinif-detay .bil-hap{min-height:0!important;height:18px!important;padding:0 7px!important;font-size:10.5px!important;line-height:18px!important}
+#st-sinif-detay>div{margin-bottom:3px!important}
+#st-sinif-detay>div:first-child{margin-bottom:2px!important;font-size:10px!important}
+</style>
 <style id="yen-bolum-golge">
 :root:root:root:root :is(#app) .yen-bolum{box-shadow:inset 0 1px 0 var(--el-parla),inset 0 -2px 0 rgba(var(--b3-rgb),var(--b3-a)),var(--el-g1)!important}
+/* Koyu tema: siyah zeminde gölge görünmez; üst ışık çizgisi, iç ışık geçişi, alt kenar ışığı ve dış halka ile kabartma */
+:root:not([data-acik="1"]):root:root:root:root :is(#app) .yen-bolum{background-image:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.015) 38%,transparent 70%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.34),inset 0 -1px 0 rgba(255,255,255,.10),inset 0 18px 22px -16px rgba(255,255,255,.12),0 0 0 1px rgba(255,255,255,.06),0 2px 3px rgba(0,0,0,.9),0 14px 24px -8px rgba(0,0,0,1)!important}
 </style>
 <style id="arama-tek-tip">
 #ara-input{border:1.5px solid #d9ac52a6!important;box-shadow:inset 0 0 0 1px #d9ac5224,0 0 0 .5px #d9ac5226;padding:11px 36px 11px 36px!important}
