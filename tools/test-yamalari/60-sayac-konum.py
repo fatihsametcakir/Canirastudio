@@ -61,6 +61,15 @@ JS = r"""
       say(el,el.__p,0);
     });
   }
+  /* Açılış ekranından sonra Ana Sayfa ilk kez görününce (html.sg-ilk kalkınca) rakamlar o anda sayar */
+  var ilkYapildi=false;
+  new MutationObserver(function(){
+    var h=document.documentElement;
+    if(ilkYapildi)return;
+    if(h.__sgIlk&&!h.classList.contains('sg-ilk')){ilkYapildi=true;setTimeout(function(){try{tekrar('anasayfa');}catch(e){}},60);}
+    h.__sgIlk=h.classList.contains('sg-ilk');
+  }).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+  document.documentElement.__sgIlk=document.documentElement.classList.contains('sg-ilk');
   /* ---------- (8) Kaldığın yerden devam ---------- */
   var KONUM={},JETON=0;
   ['touchstart','wheel','keydown','mousedown'].forEach(function(o){window.addEventListener(o,function(){JETON++;},{passive:true,capture:true});});

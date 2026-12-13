@@ -22454,7 +22454,7 @@ html.sg-ilk .page.active>*{opacity:0!important}
   function azalt(){try{return matchMedia('(prefers-reduced-motion:reduce)').matches;}catch(e){return false;}}
   function gorunur(c){
     if(!c||c.nodeType!==1||c.offsetHeight<2)return false;
-    var cs=getComputedStyle(c);if(cs.position==='fixed'||cs.position==='sticky'||cs.display==='none'||cs.display==='contents')return false;
+    var cs=getComputedStyle(c);if(cs.position==='fixed'||cs.position==='sticky'||cs.position==='absolute'||cs.display==='none'||cs.display==='contents')return false; /* mutlak konumlu öğe (arama kutusundaki 🔍 gibi) kendi transform'unu kullanır, ayrı blok olmaz: yoksa animasyon onu aşağıdan yukarı zıplatırdı */
     return true;
   }
   /* Düz kapsayıcı (arka plansız, çerçevesiz, birden çok çocuklu ya da tek çocuklu sarmalayıcı) içine inilir: böylece içerik
@@ -23323,6 +23323,15 @@ function testAsOnizle(){try{drawerKapat(true);}catch(e){}AS_TOKEN='test';AS_ILK=
       say(el,el.__p,0);
     });
   }
+  /* Açılış ekranından sonra Ana Sayfa ilk kez görününce (html.sg-ilk kalkınca) rakamlar o anda sayar */
+  var ilkYapildi=false;
+  new MutationObserver(function(){
+    var h=document.documentElement;
+    if(ilkYapildi)return;
+    if(h.__sgIlk&&!h.classList.contains('sg-ilk')){ilkYapildi=true;setTimeout(function(){try{tekrar('anasayfa');}catch(e){}},60);}
+    h.__sgIlk=h.classList.contains('sg-ilk');
+  }).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+  document.documentElement.__sgIlk=document.documentElement.classList.contains('sg-ilk');
   /* ---------- (8) Kaldığın yerden devam ---------- */
   var KONUM={},JETON=0;
   ['touchstart','wheel','keydown','mousedown'].forEach(function(o){window.addEventListener(o,function(){JETON++;},{passive:true,capture:true});});
