@@ -1,11 +1,11 @@
-"""Sekmeler arası PARMAĞI İZLEYEN geçiş (Fatih 14 Aralık; teknik adı: interactive swipe transition / gesture-driven paging, ViewPager):
+"""Sekmeler arası PARMAĞI İZLEYEN geçiş (Fatih 14 Aralık; 2. sürüm: odak geçişi, giden sayfa küçülüp bulanıklaşır/solar, gelen bulanıktan nete gelir; teknik adı: interactive swipe transition / gesture-driven paging, ViewPager):
 yana kaydırırken mevcut sayfa parmakla birlikte kayar, yandaki sekme kenardan görünmeye başlar; genişliğin %30'undan fazla çekilir ya da
 hızlı fırlatılırsa yeni sekmeye oturur (eski kayma/solma animasyonları ve sıralı giriş bu geçişte çalışmaz, sayfa zaten görünür),
 az çekilirse geri yaylanır. Yatay kaydırılan alanlar (takvim, gün düğmeleri, haplar), form alanları, kenar (sistem geri hareketi),
 açık pencere/menü ve detay sayfaları kapsam dışı (eski kurallar). Yalnızca görünüm/gezinme; hareket azaltmada animasyonsuz geçiş."""
 CSS = """<style id="sw-surukle-css">
 .page.sw-komsu{display:block!important;position:fixed!important;z-index:4;pointer-events:none;overflow:hidden;animation:none!important;margin:0!important}
-.page.sw-surukleniyor{animation:none!important;will-change:transform}
+.page.sw-surukleniyor,.page.sw-komsu{will-change:transform,filter,opacity;transform-origin:50% 30vh}.page.sw-surukleniyor{animation:none!important}
 html.sw-anim-yok .page.active,html.sw-anim-yok .page.active.gec-ileri,html.sw-anim-yok .page.active.gec-geri{animation:none!important}
 html.sw-aktif,html.sw-aktif body{overflow-x:clip}
 </style>
@@ -30,12 +30,20 @@ JS = """<script id="sw-surukle-js">
     kom.style.left=r.left+'px';kom.style.width=r.width+'px';kom.style.top=top0+'px';kom.style.height=Math.max(0,innerHeight-top0)+'px';
     kom.style.transform='translateX('+(yon<0?W:-W)+'px)';
   }
+  /* Odak geçişi (depth / focus pull): giden sayfa küçülüp bulanıklaşır ve solar, gelen sayfa bulanıktan nete, küçükten tam boya gelir */
   function yerles(){
-    cur.style.transform='translateX('+dx+'px)';
-    if(kom)kom.style.transform='translateX('+(dx+(komYon<0?W:-W))+'px)';
+    var q=Math.min(1,Math.abs(dx)/W),e=AZ?0:q;
+    cur.style.transform='translateX('+dx+'px) scale('+(1-.07*e)+')';
+    cur.style.filter=e>0.01?'blur('+(7*e).toFixed(2)+'px)':'';
+    cur.style.opacity=String(1-.45*e);
+    if(kom){
+      kom.style.transform='translateX('+(dx+(komYon<0?W:-W))+'px) scale('+(.93+.07*e)+')';
+      kom.style.filter=(1-e)>0.01?'blur('+(9*(1-e)).toFixed(2)+'px)':'';
+      kom.style.opacity=String(.35+.65*e);
+    }
   }
   function temizle(){
-    if(cur){cur.classList.remove('sw-surukleniyor');cur.style.transform='';cur.style.transition='';}
+    if(cur){cur.classList.remove('sw-surukleniyor');cur.style.transform='';cur.style.transition='';cur.style.filter='';cur.style.opacity='';}
     if(kom){kom.classList.remove('sw-komsu');kom.style.cssText=kom.__swCss||'';}
     document.documentElement.classList.remove('sw-aktif');
     cur=null;kom=null;komBtn=null;durum=0;
@@ -76,7 +84,7 @@ JS = """<script id="sw-surukle-js">
   },{passive:false,capture:true});
   function hiz(){if(izler.length<2)return 0;var a=izler[0],b=izler[izler.length-1],dt=Math.max(1,b[0]-a[0]);if(Date.now()-b[0]>90)return 0;return (b[1]-a[1])/dt;}
   function anim(hedef,sure,bitti){
-    var tr='transform '+sure+'ms cubic-bezier(.22,.8,.3,1)';
+    var c=sure+'ms cubic-bezier(.22,.8,.3,1)',tr='transform '+c+',filter '+c+',opacity '+c;
     cur.style.transition=tr;if(kom)kom.style.transition=tr;
     void cur.offsetWidth;
     dx=hedef;yerles();
@@ -94,7 +102,7 @@ JS = """<script id="sw-surukle-js">
     anim(dx<0?-W:W,sure,function(){
       var h=document.documentElement;h.classList.add('sw-anim-yok');window.__swGecis=true;
       var k=kom;
-      if(cur){cur.classList.remove('sw-surukleniyor');cur.style.transform='';cur.style.transition='';}
+      if(cur){cur.classList.remove('sw-surukleniyor');cur.style.transform='';cur.style.transition='';cur.style.filter='';cur.style.opacity='';}
       try{btn.click();}catch(x){}
       if(k){k.classList.remove('sw-komsu');k.style.cssText=k.__swCss||'';}
       cur=null;kom=null;komBtn=null;durum=0;
