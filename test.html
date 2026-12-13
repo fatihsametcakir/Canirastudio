@@ -20617,8 +20617,9 @@ function vh0(){try{var h=(window.visualViewport&&window.visualViewport.height)||
 vh0();window.addEventListener('resize',vh0);window.addEventListener('orientationchange',vh0);if(window.visualViewport)window.visualViewport.addEventListener('resize',vh0);
 function uygula(v){document.documentElement.style.setProperty('--yz',String(v));
   var b=document.querySelectorAll('.yz-seg button');for(var i=0;i<b.length;i++)b[i].classList.toggle('aktif',b[i].getAttribute('data-v')===String(v));}
-var v='1';try{v=localStorage.getItem(KEY)||'1';}catch(e){}
-if(['0.92','1','1.12','1.25'].indexOf(v)<0)v='1';
+/* Yazı boyutu ayarı KALDIRILDI (Fatih 13 Aralık): kayıtlı seçim silinir, boyut hep Normal */
+try{localStorage.removeItem(KEY);}catch(e){}
+var v='1';
 uygula(v);
 function kur(){var g=document.getElementById('acc-tema');if(!g||document.getElementById('yz-blok'))return;
   var d=document.createElement('div');d.className='yz-blok';d.id='yz-blok';
@@ -20628,7 +20629,6 @@ function kur(){var g=document.getElementById('acc-tema');if(!g||document.getElem
   g.insertBefore(d,g.firstChild);
   d.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var n=b.getAttribute('data-v');try{localStorage.setItem(KEY,n);}catch(x){}uygula(n);});
   uygula(v);}
-kur();
 })();
 </script>
 
