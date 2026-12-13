@@ -23497,5 +23497,12 @@ function testAsOnizle(){try{drawerKapat(true);}catch(e){}AS_TOKEN='test';AS_ILK=
   window.addEventListener('load',function(){setTimeout(ekle,800);setTimeout(ekle,3000);});
 })();
 </script>
+<style id="gri-zemin-kaldir">
+/* Özel Dersler takvimi + Aylık Gelir Trendi grafiği: gri zemin yok, yalnızca ince çerçeve kalır */
+:root:root:root #ozel-takvim-blok .yatay-kaydirma-alani{--ot-zemin:transparent;background:transparent!important}
+:root:root:root[data-acik="1"] #ozel-takvim-blok .yatay-kaydirma-alani{--ot-zemin:transparent;background:transparent!important}
+:root:root:root #ozel-takvim-blok .ot-kose,:root:root:root #ozel-takvim-blok .ot-saat-label{background:var(--bg)!important}
+:root:root:root #pg-gelir-trend .gelir-chart-wrap,:root:root:root[data-acik="1"] #pg-gelir-trend .gelir-chart-wrap{background:transparent!important}
+</style>
 </body>
 </html>
