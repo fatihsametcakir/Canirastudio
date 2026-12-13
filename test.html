@@ -23300,6 +23300,7 @@ button.km-ok{background:color-mix(in srgb,var(--green) 72%,var(--bg))!important;
         if(ab.kapanis)a.push(hp(esc(t('kapanis_lbl'))+': <b>'+esc(formatDateTamYil(ab.kapanis))+'</b>'));
       }
       h.querySelectorAll('.sinif-detay-alt').forEach(function(x){x.remove();});
+      h.querySelectorAll('.sd-hapler').forEach(function(x){x.remove();});
       var k=document.createElement('div');k.className='sd-hapler';k.innerHTML=a.join('');
       h.appendChild(k);
     }catch(e){}
