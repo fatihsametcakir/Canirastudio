@@ -2141,6 +2141,10 @@ select#sube-sel,select#std-sube-sel{border-radius:99px!important;padding:11px 30
 #splash .sp-logo em{display:flex!important;width:max-content;max-width:100%;margin-left:auto!important;margin-right:auto!important;align-items:center;justify-content:center;gap:14px;color:#cdb67a!important;opacity:1!important;margin-top:18px!important;font-size:12.5px!important;letter-spacing:.42em!important}
 #splash .sp-logo em::before,#splash .sp-logo em::after{content:'';flex:0 0 34px;height:1px;background:linear-gradient(90deg,transparent,#c8963a)}
 #splash .sp-logo em::after{background:linear-gradient(270deg,transparent,#c8963a)}
+/* Harf harf açılışta (.sp-h) 'gap' her harfin arasına 14px boşluk koyuyordu, sonra düz metne dönünce birleşiyordu: boşluk yalnızca çizgilerle yazı arasında (margin) */
+#splash .sp-logo em{gap:0!important}
+#splash .sp-logo em::before{margin-right:14px}
+#splash .sp-logo em::after{margin-left:14px}
 :root[data-acik="1"] #splash .sp-logo em{color:#6e4c0c!important}
 #splash .sp-line{margin-top:26px!important}
 #splash .sp-imza small{opacity:1!important;color:#cdb67a}
