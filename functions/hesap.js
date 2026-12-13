@@ -17,7 +17,7 @@ function zincirDonemBasi(od,zincirBitis,odemeIlkDers,ogId,siId,gecersizFn,dateSt
     if(odemeIlkDers<zincirBitis)return sonraki();
     return odemeIlkDers;
   }
-  if(pasifAr&&pasifAr.length){const _zb=dateStrFn(zincirBitis),_od=(od&&od.tarih)||'';if(pasifAr.some(a=>pasifUzunMu(a)&&(a[0]>_zb||a[2])&&_od>=a[1]))return odemeIlkDers;} // paket pasife alınmadan ÖNCE bitmişti, 4 haftadan uzun pasif kaldı: yeni ödeme sıfırdan başlar
+  if(pasifAr&&pasifAr.length){const _zb=dateStrFn(zincirBitis),_od=(od&&od.tarih)||'';if(pasifAr.some(a=>pasifUzunMu(a)&&(a[0]>_zb||a[2]||a[1]>=PASIF_ARTI_KURAL_TARIHI)&&_od>=a[1]))return odemeIlkDers;} // paket pasife alınmadan ÖNCE bitmişti, 4 haftadan uzun pasif kaldı: yeni ödeme sıfırdan başlar
   const sn=sonraki();
   if(odemeIlkDers<=sn)return sn;
   let _pg=0;if(pasifAr&&pasifAr.length){for(let d=new Date(sn.getFullYear(),sn.getMonth(),sn.getDate());d<odemeIlkDers;d.setDate(d.getDate()+1)){if(tarihDondurulmusMu(pasifAr,dateStrFn(d)))_pg++;}} // pasifken geçen günler boşluğa sayılmaz
@@ -30,6 +30,19 @@ function zincirDonemBasi(od,zincirBitis,odemeIlkDers,ogId,siId,gecersizFn,dateSt
 const PASIF_KURAL_TARIHI='2026-12-10';
 
 function pasifUzunMu(a){return Math.round((new Date(a[1]+'T00:00:00')-new Date(a[0]+'T00:00:00'))/86400000)>=28;}
+
+const PASIF_ARTI_KURAL_TARIHI='2026-12-13';
+
+function pasifArtiKesTarihi(pasifAr,dsFn,bas,bitis,odT){ // paket pasife alındığında hâlâ derslik, pasiflik 28 gün+ sürdü: kesim tarihi (pasife alınma günü), yoksa ''
+  for(const a of (pasifAr||[])){if(pasifUzunMu(a)&&a[1]>=PASIF_ARTI_KURAL_TARIHI&&String(odT||'')<a[1]&&dsFn(bitis)>=a[1])return a[0];}
+  return '';
+}
+
+function pasifArtiSonDers(si,bas,kt,gecersizFn,dsFn){ // kesim tarihinden önceki son geçerli ders; yoksa başlangıçtan 1 gün önce
+  let t=new Date(bas.getFullYear(),bas.getMonth(),bas.getDate()),son=null,g=0;
+  while(g++<400&&dsFn(t)<kt){if(!gecersizFn(dsFn(t)))son=new Date(t);t=sinifSonrakiDers(si,t);}
+  return son||new Date(bas.getFullYear(),bas.getMonth(),bas.getDate()-1);
+}
 
 function pasifBaslangicTahmin(og){ // pasife alınma tarihi kayıtlı olmayan eski pasif: son ödeme + 28 gün (en geç bugün−28), yoksa null
   const ds=t=>t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
@@ -166,7 +179,8 @@ function _hodAsil(ogId,siId,iadeUygula=true){
     } else {
       donemBas=zincirDonemBasi(od,zincirBitis,ilkDersGunu(od.tarih),ogId,siId,gecersiz,dateStr,pasifAr);
     }
-    const{liste,sonTarih}=nDersTarihleri(donemBas,dersSayisi);
+    let{liste,sonTarih}=nDersTarihleri(donemBas,dersSayisi);
+    {const _kt=pasifArtiKesTarihi(pasifAr,dateStr,donemBas,sonTarih,od.tarih);if(_kt){liste=liste.filter(d=>d<_kt);sonTarih=pasifArtiSonDers(si,donemBas,_kt,gecersiz,dateStr);}} // 4 hafta+ pasif: sıfırlanan dersler hakedişe girmez
     sonuc.push({od:(iadeUygula&&od.iade)?{...od,tutar:(od.tutar||0)-(od.iade.tutar||0)}:od,tarihler:liste});
     zincirBitis=sonTarih;
   }
