@@ -22518,7 +22518,8 @@ html.sg-ilk .page.active>*{opacity:0!important}
 (function(){
   if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   if(!Element.prototype.animate)return;
-  var CHEV='[class*="chev"],[id*="chev"]',ACN=0,TIK=-1e9,SURE=340,ADIM=38,PENCERE=700,YT=0,YDUR=false;
+  var CHEV='[class*="chev"],[id*="chev"]',ACN=0,BM0='',BMK=false,BMT=0,TIK=-1e9,SURE=340,ADIM=38,PENCERE=700,YT=0,YDUR=false;
+  function bmBirak(){clearTimeout(BMT);ACN=0;if(BMK){BMK=false;document.body.style.minHeight=BM0;}}
   ['touchstart','wheel','mousedown','keydown'].forEach(function(n){window.addEventListener(n,function(){YDUR=true;},{passive:true,capture:true});}); /* kullanıcı dokununca/kaydırınca otomatik kaydırma durur */
   function sicak(){return performance.now()-TIK<PENCERE;}
   document.addEventListener('click',function(ev){
@@ -22571,11 +22572,11 @@ html.sg-ilk .page.active>*{opacity:0!important}
     var eski=el.style.overflow;el.style.overflow='hidden';el.__acAnim=true;
     /* sayfa en alttayken kutu 0'dan başlayınca sayfa kısalıp kaydırma yukarı kaçmasın: açılış boyunca sayfa yüksekliği sabit tutulur */
     var sc=document.scrollingElement||document.documentElement,sh=sc.scrollHeight;
-    var bm=document.body.style.minHeight;document.body.style.minHeight=sh+'px';ACN++;
+    if(!BMK){BM0=document.body.style.minHeight;BMK=true;}document.body.style.minHeight=sh+'px';ACN++;clearTimeout(BMT);BMT=setTimeout(bmBirak,1400); /* özgün değer yalnızca ilk kilitte alınır; animasyon bitmese/iptal olsa bile en geç 1,4 sn'de kilit kalkar (sayfa altında fazladan boşluk kalıyordu) */
     var kf0={height:'0px',paddingTop:'0px',paddingBottom:'0px',opacity:0},kf1={height:hedef+'px',paddingTop:pt+'px',paddingBottom:pb+'px',opacity:1};
     yukari(el);
     var a=el.animate([kf0,kf1],{duration:SURE,easing:'cubic-bezier(.22,.8,.2,1)'});
-    var bitti=function(){el.style.overflow=eski;el.__acAnim=false;if(--ACN<=0){ACN=0;document.body.style.minHeight=bm;}};
+    var bitti=function(){el.style.overflow=eski;el.__acAnim=false;if(--ACN<=0)bmBirak();};
     a.onfinish=bitti;a.oncancel=bitti;
     var kids=[].slice.call(el.children);
     for(var d=0;d<3&&kids.length===1&&kids[0].children.length;d++)kids=[].slice.call(kids[0].children);
@@ -23157,6 +23158,9 @@ button.km-ok{background:color-mix(in srgb,var(--green) 72%,var(--bg))!important;
 :root:root .og-grup-liste .student-item:first-child{border-top:1px solid color-mix(in srgb,var(--sr) 30%,transparent)!important}
 :root:root .og-grup-liste .student-item:last-child{border-bottom:1px solid color-mix(in srgb,var(--sr) 30%,transparent)!important}
 :root:root .og-grup-liste{padding-top:6px!important;padding-bottom:6px!important}
+/* Özel Ders / Sınıfsız / Asistan / Kapalı sınıf grupları da aynı: çerçeve ile ilk-son satır arası boşluk (satırlar kutu ise alttaki 6px satır boşluğu zaten var) */
+:root:root .og-gruplar-kutu .card[style*="padding:0 16px"]{padding-top:6px!important;padding-bottom:6px!important}
+:root:root .og-gruplar-kutu .card[style*="padding:0 16px"]:has(.og-satir){padding-bottom:0!important}
 </style>
 <style id="gri-zemin-kaldir">
 /* Özel Dersler takvimi + Aylık Gelir Trendi grafiği: gri zemin yok, yalnızca ince çerçeve kalır */
