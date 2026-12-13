@@ -24015,7 +24015,7 @@ html.vt-akt .sg-gir,html.vt-akt .sg-gir *{animation:none!important;opacity:1!imp
       var su=o.b!=null&&o.e!=null&&simdi>=o.b&&simdi<o.e,bit=o.e!=null&&simdi>=o.e;
       var dur=su?'<span class="ba-hap ba-simdi">'+L3('Şimdi','Now','Сейчас')+'</span>':(o===sira?'<span class="ba-hap ba-sira">'+L3('Sıradaki','Next','Далее')+'</span>':'');
       var tur='<span class="ba-hap '+(o.tip==='grup'?'ba-grup">'+L3('Grup','Group','Группа'):'ba-ozel">'+L3('Özel','Private','Частное'))+'</span>';
-      h+='<div class="ba-satir'+(bit?' ba-bitti':'')+'"'+'><span class="ba-saat">'+esc(o.saat)+'</span><div class="ba-metin"><div class="ba-ad'+(o.tip==='grup'?' ba-ad-grup':o.cin==='e'?' ba-ad-e':o.cin==='k'?' ba-ad-k':'')+'">'+esc(o.ad)+'</div>'+(o.alt?'<div class="ba-alt">'+esc(o.alt)+'</div>':'')+'</div>'+dur+tur+'</div>';
+      h+='<div class="ba-satir'+(bit?' ba-bitti':'')+'"'+'><span class="ba-saat">'+esc(o.saat)+'</span><div class="ba-metin"><div class="ba-ad'+(o.tip==='grup'?' ba-ad-grup':o.cin==='e'?' ba-ad-e':o.cin==='k'?' ba-ad-k':'')+'">'+esc(o.ad)+'</div>'+(o.alt?'<div class="ba-alt">'+esc(o.alt)+'</div>':'')+'</div>'+tur+'</div>';
     });
     if(el.__h!==h){el.innerHTML=h;el.__h=h;}
   }
