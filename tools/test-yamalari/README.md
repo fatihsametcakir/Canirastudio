@@ -5,3 +5,4 @@
 - 80-buton-golge-tamamla.py: Fatih test'te onaylayınca index.html'e işlenir ve silinir (özellik yaması, test-only DEĞİL)
 - 81-aktif-sinif-bugun.py: Fatih test'te onaylayınca index.html'e işlenir ve silinir (özellik yaması, test-only DEĞİL)
 - 82-yen-bolum-golge.py: Ana Sayfa .yen-bolum çerçevelerine 3D gölge (test)
+- 83-arama-tek-tip.py: Ana Sayfa araması diğer 3 sekmeyle aynı altın çerçeve/ölçü (test)

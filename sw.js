@@ -1,4 +1,4 @@
-const CACHE = 'dans-studio-v599';
+const CACHE = 'dans-studio-v600';
 const URLS = ['./index.html', './manifest.json'];
 
 self.addEventListener('install', e => {
