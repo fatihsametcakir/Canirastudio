@@ -23310,5 +23310,12 @@ button.km-ok{background:color-mix(in srgb,var(--green) 72%,var(--bg))!important;
 :root:root .og-grup-liste .student-item:last-child{border-bottom:1px solid color-mix(in srgb,var(--sr) 30%,transparent)!important}
 :root:root .og-grup-liste{padding-top:6px!important;padding-bottom:6px!important}
 </style>
+<style id="gri-zemin-kaldir">
+/* Özel Dersler takvimi + Aylık Gelir Trendi grafiği: gri zemin yok, yalnızca ince çerçeve kalır */
+:root:root:root #ozel-takvim-blok .yatay-kaydirma-alani{--ot-zemin:transparent;background:transparent!important}
+:root:root:root[data-acik="1"] #ozel-takvim-blok .yatay-kaydirma-alani{--ot-zemin:transparent;background:transparent!important}
+:root:root:root #ozel-takvim-blok .ot-kose,:root:root:root #ozel-takvim-blok .ot-saat-label{background:var(--bg)!important}
+:root:root:root #pg-gelir-trend .gelir-chart-wrap,:root:root:root[data-acik="1"] #pg-gelir-trend .gelir-chart-wrap{background:transparent!important}
+</style>
 </body>
 </html>
