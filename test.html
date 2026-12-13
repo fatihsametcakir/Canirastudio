@@ -2748,7 +2748,7 @@ button.kaydediliyor{opacity:.55!important;pointer-events:none!important}
 #m-kayit-islem-title.tek-satir-sigdir{text-overflow:clip;}
 </style>
 <style id="raporlar-pasif-css">
-#pg-pasif-ogr>*{margin-bottom:var(--bosluk)}
+#pg-pasif-ogr>*,#pg-tel-eksik>*{margin-bottom:var(--bosluk)}
 #pg-pasif-ogr #pasif-rapor-content>div[style*="position:sticky"]{background:var(--bg)!important;top:78px!important}
 /* Pasif liste: satırlar sıkı, liste gibi */
 #pasif-rapor-content .odeme-sinif-body>div[style*="margin-bottom:7px"]{padding:4px 10px!important;margin-bottom:var(--bosluk)!important;gap:10px!important;min-height:0!important;border-radius:10px!important}
@@ -3469,7 +3469,7 @@ try{
         <div class="gg-card-baslik" data-i18n="devamsiz_tab_pasif">Pasif Öğrenciler</div>
         <div class="gg-card-ikon">💤</div>
       </button>
-      <button class="gg-card" style="--gg-c:var(--cyan);" onclick="openTelEksikModal()">
+      <button class="gg-card" style="--gg-c:var(--cyan);" onclick="openTelEksikRapor()">
         <div class="gg-card-baslik" data-i18n="tel_eksik_btn">Numarası Eksik Öğrenciler</div>
         <div class="gg-card-ikon">📵</div>
       </button>
@@ -3507,6 +3507,14 @@ try{
 <!-- ÖĞRENCİ TUTMA ORANI SAYFASI -->
 <div class="page" id="pg-tutma-orani">
   <div id="retention-content"><div style="font-size:13px;color:var(--text3);padding:8px 0;" data-i18n="yukleniyor">Yükleniyor...</div></div>
+</div>
+
+<div class="page" id="pg-tel-eksik">
+  <div class="tab-row">
+    <button class="tab-btn active" id="tel-eksik-tab-aktif" onclick="telEksikTabSec('aktif')"></button>
+    <button class="tab-btn" id="tel-eksik-tab-pasif" onclick="telEksikTabSec('pasif')"></button>
+  </div>
+  <div id="tel-eksik-content"></div>
 </div>
 
 <div class="page" id="pg-pasif-ogr">
@@ -3810,17 +3818,6 @@ try{
     <button class="btn cikis-btn cikis-kirmizi" style="width:100%;padding:12px;" onclick="cikisYap()" data-i18n="cikis_yap">→ Çıkış Yap</button>
   </div>
 </div>
-<!-- Numarası Eksik Öğrenciler -->
-<div class="overlay" id="m-tel-eksik"><div class="sheet" style="height:calc(var(--vh,1vh)*85);max-height:calc(var(--vh,1vh)*85);display:flex;flex-direction:column;overflow:hidden;">
-  <div class="sheet-handle"></div><button class="sheet-close" onclick="closeModal('m-tel-eksik')">✕</button>
-  <div class="sheet-title" style="flex-shrink:0;">📵 <span data-i18n="tel_eksik_btn">Numarası Eksik Öğrenciler</span></div>
-  <div class="tab-row" style="flex-shrink:0;">
-    <button class="tab-btn active" id="tel-eksik-tab-aktif" onclick="telEksikTabSec('aktif')"></button>
-    <button class="tab-btn" id="tel-eksik-tab-pasif" onclick="telEksikTabSec('pasif')"></button>
-  </div>
-  <div id="tel-eksik-content" style="flex:1;min-height:0;overflow-y:auto;"></div>
-</div></div>
-
 <div class="overlay" id="m-ogrenci"><div class="sheet">
   <div class="sheet-handle"></div><button class="sheet-close" onclick="closeModal('m-ogrenci')">✕</button>
   <div class="sheet-title" id="m-ogrenci-title">Yeni Öğrenci</div>
@@ -7370,7 +7367,7 @@ function sinifInlineToggle(id){
 const _renderSiniflarOrj=renderSiniflar;
 renderSiniflar=function(){inlineKaldir('sinif-detay');_renderSiniflarOrj.apply(this,arguments);if(INLINE_SINIF)sinifInlineGoster();};
 let GG_INLINE=null;
-const GG_BTN={'aylik-gelir':'openAylikGelir','gider-rapor':'openGiderRaporu','sinif-detaylari':'openSinifDetaylari','gelir-trend':'openAylikGelirTrend','egitmen-panel':'openEgitmenGiderler','egitmenler':'openEgitmenlerSayfa','tutma-orani':'openTutmaOrani','pasif-ogr':'openPasifOgrRapor'};
+const GG_BTN={'aylik-gelir':'openAylikGelir','gider-rapor':'openGiderRaporu','sinif-detaylari':'openSinifDetaylari','gelir-trend':'openAylikGelirTrend','egitmen-panel':'openEgitmenGiderler','egitmenler':'openEgitmenlerSayfa','tutma-orani':'openTutmaOrani','pasif-ogr':'openPasifOgrRapor','tel-eksik':'openTelEksikRapor'};
 function ggInline(id,renderFn){
   const fn=GG_BTN[id];if(!fn)return false;
   const btn=document.querySelector('#pg-gelirgider .gg-card[onclick^="'+fn+'("]');if(!btn)return false;
@@ -7443,7 +7440,7 @@ function renderEgitmenlerSayfa(){
 }
 function openTutmaOrani(){openRaporSayfa('tutma-orani','ogrenci_tutma_orani',renderRetention);}
 function openPasifOgrRapor(){DEVAMSIZ_SECIM=new Set();DEVAMSIZ_ACIK=new Set();openRaporSayfa('pasif-ogr','devamsiz_tab_pasif',renderDevamsizPasif);}
-const RAPOR_SAYFA_ID_LISTESI=['studyolar','subeler','asistanlar','aylik-gelir','gider-rapor','sinif-detaylari','gelir-trend','egitmen-panel','egitmenler','odeme-bilgi-ayar','tutma-orani','pasif-ogr','devamsiz','yoklama-log','wa-sablon','hata-log'];
+const RAPOR_SAYFA_ID_LISTESI=['studyolar','subeler','asistanlar','aylik-gelir','gider-rapor','sinif-detaylari','gelir-trend','egitmen-panel','egitmenler','odeme-bilgi-ayar','tutma-orani','pasif-ogr','tel-eksik','devamsiz','yoklama-log','wa-sablon','hata-log'];
 function goBack(){
   const donDrawer=_SAYFA_DRAWER;_SAYFA_DRAWER=false;
   let bt=(PAGE==='sinif-detay'||PREV_PAGE==='sinif-detay')?'siniflar':PREV_PAGE; // sınıf detayından geri → her zaman Sınıflar
@@ -8910,6 +8907,9 @@ function hesaplaKayit(ogId,siId,manuelYok){
   const bitisTarih=dateStr(toplamBitis);
   // Manuel (+) haklar ödenen paketin SONUNA eklenen ekstra ders günleridir (tatil/iptal/donukluk günleri atlanır).
   // Ders günü geçtikçe bu haklar da diğer haklar gibi tükenir; sabit bir sayı olarak kalmaz.
+  if(!_kesA1){ // kesilen paket yoksa da (paket pasiften önce bitmiş / ödemesiz kayıt) uzun pasif sonrası eski manuel haklar sıfırlanır
+    (pasifAr||[]).forEach(a=>{if(pasifUzunMu(a)&&a[1]>=PASIF_ARTI_KURAL_TARIHI&&a[1]>_kesA1)_kesA1=a[1];});
+  }
   const manuelHak=manuelYok?0:(_kesA1?pasifArtiManuel(k,_kesA1):(k.manuelHak||0));
   let genisBitis=new Date(toplamBitis.getFullYear(),toplamBitis.getMonth(),toplamBitis.getDate());
   if(manuelHak>0){
@@ -13753,7 +13753,7 @@ function renderAll(){
   renderAnasayfa();renderOgrenciler();renderSiniflar();
   if(PAGE==='sinif-detay')renderSinifDetay(CUR_SINIF);
   renderOzel();renderOdemeler();renderYoklama();renderTakvim();renderVideolar();
-  if(document.getElementById('m-tel-eksik')?.classList.contains('open'))renderTelEksik();
+  if(PAGE==='tel-eksik')renderTelEksik();
   if(PAGE==='ozel'&&OZEL_SEKME==='takvim')renderOzelTakvim();
   egBildirimGuncelle();
 
@@ -14023,7 +14023,7 @@ function yetkiUygula(){
     r.textContent=salt?'👁 Salt okunur hesap':(!YETKI_SAHIP_MI&&YETKI_YAZMA!==null?'✎ Kısıtlı yazma yetkisi':'');
     r.style.color=salt?'var(--amber)':'var(--text3)';}
   // Gizli bir sayfadaysa ana sayfaya dön
-  if(gg&&['gelirgider','aylik-gelir','gider-rapor','sinif-detaylari','gelir-trend','egitmen-panel','egitmenler','odeme-bilgi-ayar','tutma-orani','pasif-ogr'].includes(PAGE)){goTo('anasayfa',document.querySelector('.nav-item'));}
+  if(gg&&['gelirgider','aylik-gelir','gider-rapor','sinif-detaylari','gelir-trend','egitmen-panel','egitmenler','odeme-bilgi-ayar','tutma-orani','pasif-ogr','tel-eksik'].includes(PAGE)){goTo('anasayfa',document.querySelector('.nav-item'));}
 }
 async function yetkiYukle(){
   try{
@@ -15747,11 +15747,9 @@ function telEksikGrupla(durum){
   return Object.keys(gruplar).sort((a,b)=>a.localeCompare(b,'tr')).map(ad=>({ad,ogrenciler:gruplar[ad].sort((a,b)=>(a.ad+(a.soyad||'')).localeCompare(b.ad+(b.soyad||''),'tr'))}));
 }
 function telEksikSayi(durum){return new Set(telEksikGrupla(durum).flatMap(g=>g.ogrenciler.map(o=>o.id))).size;}
-function openTelEksikModal(){
+function openTelEksikRapor(){
   TEL_EKSIK_TAB='aktif';TEL_EKSIK_ACIK=new Set();
-  drawerKapat();
-  renderTelEksik();
-  openModal('m-tel-eksik');
+  openRaporSayfa('tel-eksik','tel_eksik_btn',renderTelEksik);
 }
 function telEksikTabSec(tab){TEL_EKSIK_TAB=tab;renderTelEksik();}
 function toggleTelEksikGrup(key){
@@ -16394,7 +16392,7 @@ function giderSubeYenile(){GIDER_AYARLARI_YUKLENDI=false;GIDER_AYARLARI={kira:0,
   giderAyarlariniOnbellekleYukle().then(()=>{try{renderAll();}catch(e){}try{raporSayfaYenile();}catch(e){}});}
 // Açık rapor/yönetim sayfasını (Parametreler, Gider Raporu, Tutma Oranı vb.) şube değişince yeniden çizer
 function raporSayfaYenile(){
-  const f={'egitmen-panel':'renderEgitmenPanel','gider-rapor':'renderGiderRapor','sinif-detaylari':'renderGiderRapor','aylik-gelir':'renderGelir','gelir-trend':'renderGelirTrend','egitmenler':'renderEgitmenlerSayfa','tutma-orani':'renderRetention','pasif-ogr':'renderDevamsizPasif'}[PAGE];
+  const f={'egitmen-panel':'renderEgitmenPanel','gider-rapor':'renderGiderRapor','sinif-detaylari':'renderGiderRapor','aylik-gelir':'renderGelir','gelir-trend':'renderGelirTrend','egitmenler':'renderEgitmenlerSayfa','tutma-orani':'renderRetention','pasif-ogr':'renderDevamsizPasif','tel-eksik':'renderTelEksik'}[PAGE];
   if(f&&typeof window[f]==='function')window[f]();
 }
 async function giderAyarlariniYukle(){
@@ -20160,11 +20158,10 @@ var MK={
  r_vkontrol:['Şüpheli kayıtları gösterir','Shows suspicious records','Показывает подозрительные записи'],
  r_hata:['Bu cihazdaki son hatalar','Recent errors on this device','Последние ошибки на устройстве'],
  r_ozelsaat:['Paket saatlerini denetler','Audits package hours','Проверяет часы пакетов'],
- r_tel:['Telefonu eksik öğrenciler','Students missing a phone number','Ученики без телефона'],
  r_ogsil:['Öğrenciyi kalıcı siler','Deletes a student permanently','Удаляет ученика навсегда'],
  r_sinsil:['Sınıfı kalıcı siler','Deletes a class permanently','Удаляет класс навсегда']
 };
-var SATIR=[['openEgitmenlerSayfa','r_egitmen'],['openEgitmenGiderler','r_param'],['openWaSablonModal','r_wa'],['subeSayfaAc','r_sube'],['studyoSayfaAc','r_studyo'],['onayAyarAc','r_onay'],['veriKontrolAc','r_vkontrol'],['hataLogAc','r_hata'],['ozelSaatDenetimi','r_ozelsaat'],['openTelEksikModal','r_tel'],["veriSilAc('ogrenci')",'r_ogsil'],["veriSilAc('sinif')",'r_sinsil']];
+var SATIR=[['openEgitmenlerSayfa','r_egitmen'],['openEgitmenGiderler','r_param'],['openWaSablonModal','r_wa'],['subeSayfaAc','r_sube'],['studyoSayfaAc','r_studyo'],['onayAyarAc','r_onay'],['veriKontrolAc','r_vkontrol'],['hataLogAc','r_hata'],['ozelSaatDenetimi','r_ozelsaat'],["veriSilAc('ogrenci')",'r_ogsil'],["veriSilAc('sinif')",'r_sinsil']];
 var ACCALT={'acc-yonetim':'s_yonetim','acc-tema':'s_tema','acc-guvenlik':'s_guvenlik','acc-yedek':'s_yedek','acc-excel':'s_excel','acc-pwa':'s_pwa','acc-birlestir':'s_birlestir','acc-veri':'s_veri','acc-tehlike':'s_tehlike'};
 var DIN={veriN:null,yedekYas:null};
 function mt(k){var a=MK[k];if(!a)return '';return LANG==='en'?a[1]:LANG==='ru'?a[2]:a[0];}
