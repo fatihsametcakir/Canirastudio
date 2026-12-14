@@ -4047,7 +4047,7 @@ try{
   <div class="field"><label data-i18n="lbl_sinif">Sınıf</label><select id="od-sinif" onchange="odSinifChange()"></select></div>
   <div class="field"><label data-i18n="lbl_ogrenci">Öğrenci</label><select id="od-ogrenci" onchange="odOgrenciChange()"></select></div>
   <div class="field-row3">
-    <div class="field"><label data-i18n="lbl_tutar">Tutar (₺)</label><input id="od-tutar" type="number" placeholder="Tutar giriniz"/></div>
+    <div class="field"><label data-i18n="lbl_tutar">Tutar (₺)</label><input id="od-tutar" type="number" placeholder="Tutar giriniz"/><div id="od-son-not" style="display:none;"></div></div>
     <label id="od-hediye-satir" style="display:flex;align-items:center;gap:8px;margin:8px 0 6px;font-size:13px;color:var(--text);cursor:pointer;"><input type="checkbox" id="od-hediye" onchange="odHediyeDegisti()" style="width:18px;height:18px;"/> 🎁 <span id="od-hediye-yazi">Hediye dönem (ücretsiz, tutar 0)</span></label>
     <div id="od-th-adet-satir" style="display:none;align-items:center;gap:8px;margin:0 0 6px;font-size:13px;"><span>Hediye ders adedi</span><input type="hidden" id="od-th-adet" value="1"><div id="od-th-kutular" style="display:flex;gap:8px;"><button type="button" class="od-th-kutu" data-n="1" onclick="odThAdetSec(1)">1</button><button type="button" class="od-th-kutu" data-n="2" onclick="odThAdetSec(2)">2</button><button type="button" class="od-th-kutu" data-n="3" onclick="odThAdetSec(3)">3</button></div></div>
     <div class="field"><label data-i18n="odeme_tarihi">Ödeme Tarihi</label><input id="od-tarih" type="date"/></div>
@@ -9830,10 +9830,10 @@ function openKayitIslem(siId,kayitId){
         <div style="font-size:13px;color:var(--text2);">${si.ad} · ${k.tip==='paket'?'4 Haftalık Paket':'Tek Ders'}</div>
       </div>
       <div class="hak-sigdir" style="font-size:20px;font-family:Fraunces,serif;font-weight:600;margin:5px 0;white-space:nowrap;overflow:hidden;">
-        <span style="color:${donduruldu?'var(--amber)':'var(--cyan)'}">${hakGoster(h,gh)}</span>
-        <span style="font-size:13px;color:var(--text2);"> ders kaldı${manuelHakEtiketi(h,true)}</span>
+        ${k.tip==='paket'?`<span style="color:${donduruldu?'var(--amber)':'var(--cyan)'}">${hakGoster(h,gh)}</span>
+        <span style="font-size:13px;color:var(--text2);"> ders kaldı${manuelHakEtiketi(h,true)}</span>`:`<span style="color:${donduruldu?'var(--amber)':'var(--cyan)'}">${L3('Tek Ders','Drop-in','Разовое занятие')}</span>`}
       </div>
-      ${donduruldu?'':`<div style="font-size:12px;color:var(--text3);">${bitisEtiket(gb)}: ${formatDateUzun(gb)}</div>`}
+      ${donduruldu?'':k.tip==='paket'?`<div style="font-size:12px;color:var(--text3);">${bitisEtiket(gb)}: ${formatDateUzun(gb)}</div>`:(()=>{const _so=S.odemeler.filter(o=>o.ogrenciId===k.ogrenciId&&o.sinifId===siId&&o.tarih).map(o=>o.tarih).sort().pop();return _so?`<div style="font-size:12px;color:var(--text3);">${L3('Son Ödeme','Last Payment','Последняя оплата')}: ${formatDateUzun(_so)}</div>`:'';})()}
     </div>
     ${dondurBtn}
     <div style="border:1.5px solid #d9ac5266;border-radius:var(--radius-sm);background:var(--surface2);padding:10px;margin-bottom:14px;">
@@ -14588,10 +14588,10 @@ function excelIndirGercek(){
             'Paket (₺)':si.paket||0,'Tek Ders (₺)':si.tekders||0,
             'Öğrenci':og?og.ad+' '+(og.soyad||''):'—',
             'Kayıt Türü':k.tip==='paket'?'4 Haftalık Paket':'Tek Ders',
-            'Kalan Ders (toplam)':h?h.hak:k.hak,
-            'Paket Dersi':h?Math.max(0,h.hak-(h.manuel>0?h.manuel:0)):k.hak,
-            'Manuel Hak':h&&h.manuel>0?h.manuel:0,
-            'Bitiş Tarihi':h?h.bitisTarih:k.bitisTarih
+            'Kalan Ders (toplam)':k.tip!=='paket'?'':(h?h.hak:k.hak),
+            'Paket Dersi':k.tip!=='paket'?'':(h?Math.max(0,h.hak-(h.manuel>0?h.manuel:0)):k.hak),
+            'Manuel Hak':k.tip!=='paket'?'':(h&&h.manuel>0?h.manuel:0),
+            'Bitiş Tarihi':k.tip!=='paket'?'':(h?h.bitisTarih:k.bitisTarih)
           });
         });
       }
@@ -24463,6 +24463,42 @@ function testAsOnizle(){try{drawerKapat(true);}catch(e){}AS_TOKEN='test';AS_ILK=
     y.parentNode.parentNode.insertBefore(d,y.parentNode.nextSibling);
   }
   window.addEventListener('load',function(){setTimeout(ekle,800);setTimeout(ekle,3000);});
+})();
+</script>
+<style id="od-son-not-css">
+#od-son-not{margin-top:5px;font-size:12px;color:var(--text2);display:flex;align-items:center;gap:8px;flex-wrap:wrap;line-height:1.3}
+#od-son-not b{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
+#od-son-not .od-son-kullan{border:1px solid color-mix(in srgb,var(--text) 22%,transparent);background:color-mix(in srgb,var(--text) 6%,transparent);color:var(--text);border-radius:999px;padding:2px 10px;font-size:11.5px;font-family:inherit;cursor:pointer;white-space:nowrap}
+</style>
+<script id="od-son-not-js">
+(function(){
+  function el(i){return document.getElementById(i);}
+  function guncelle(){
+    var n=el('od-son-not');if(!n)return;
+    var gizle=function(){n.style.display='none';n.innerHTML='';};
+    try{
+      if(window.EDIT_ODEME)return gizle();
+      var h=el('od-hediye');if(h&&h.checked)return gizle();
+      var siId=(el('od-sinif')||{}).value,ogId=(el('od-ogrenci')||{}).value;if(!siId||!ogId)return gizle();
+      var tip=(typeof OD_TIP!=='undefined'&&OD_TIP==='tekders')?'tekders':'aylik';
+      var ods=(S.odemeler||[]).filter(function(o){return o.ogrenciId===ogId&&o.sinifId===siId&&!o.hediye&&(o.tutar||0)>0&&o.tarih&&((o.odTip==='tekders'?'tekders':'aylik')===tip);});
+      if(!ods.length)return gizle();
+      ods.sort(function(a,b){return a.tarih<b.tarih?1:a.tarih>b.tarih?-1:0;});
+      var son=ods[0],tu=el('od-tutar'),cur=Number(tu&&tu.value||0);
+      if(Number(son.tutar)===cur)return gizle();
+      var tut=Number(son.tutar).toLocaleString('tr-TR')+' ₺';
+      var tar=new Date(son.tarih+'T00:00:00').toLocaleDateString(LC(),{day:'numeric',month:'long'});
+      n.innerHTML='<span>'+L3('Son ödeme','Last payment','Последняя оплата')+': <b>'+tut+'</b> ('+tar+')</span><button type="button" class="od-son-kullan" data-t="'+son.tutar+'">'+L3('Bunu Kullan','Use This','Использовать')+'</button>';
+      n.style.display='flex';
+    }catch(e){gizle();}
+  }
+  window.odSonNotGuncelle=guncelle;
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.od-son-kullan');if(!b)return;var tu=el('od-tutar');if(tu){tu.value=b.getAttribute('data-t');tu.dispatchEvent(new Event('input',{bubbles:true}));}guncelle();});
+  document.addEventListener('input',function(e){if(e.target&&e.target.id==='od-tutar')guncelle();});
+  ['openOdemeModal','odSinifChange','odOgrenciChange','setOdTip','odHediyeDegisti'].forEach(function(f){
+    var o=window[f];if(typeof o!=='function')return;
+    window[f]=function(){var r=o.apply(this,arguments);try{setTimeout(guncelle,0);}catch(e){}return r;};
+  });
 })();
 </script>
 </body>
