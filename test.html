@@ -12468,7 +12468,7 @@ function renderAnasayfa(){
           </div>
           <span class="badge ${bc}" style="flex-shrink:0;white-space:nowrap;font-size:10px;">${dt}</span>
         </div>
-        <div class="yen-kart-bilgi">${(()=>{const _m=manuelHakEtiketi(hesap)?manuelHakEtiketi(hesap).trim().replace(/^\(|\)$/g,''):'';const _d='<span class="bil-hap '+(bitti?'bil-yen-bitti':'bil-yen-son')+'">'+kalanDersMetni(hesap,gh)+'</span>';const _t='<span class="bil-hap">'+bitisCumle(gb,true)+'</span>';return '<div class="bil-satir" style="font-size:11px;"><span class="bil-hap">'+sinif.ad+'</span></div>'+'<div class="bil-satir bil-sar" style="font-size:11px;">'+_d+_t+'</div>';})()}</div>
+        <div class="yen-kart-bilgi">${(()=>{const _m=manuelHakEtiketi(hesap)?manuelHakEtiketi(hesap).trim().replace(/^\(|\)$/g,''):'';const _d='<span class="bil-hap '+(bitti?'bil-yen-bitti':'bil-yen-son')+'">'+kalanDersMetni(hesap,gh)+'</span>';const _t='<span class="bil-hap">'+bitisKisa(gb)+'</span>';return '<div class="bil-satir" style="font-size:11px;"><span class="bil-hap">'+sinif.ad+'</span></div>'+'<div class="bil-satir bil-sar" style="font-size:11px;">'+_d+_t+'</div>';})()}</div>
         <div class="yen-btn-satir">${waBtnPopup(og.tel,og.ad+' '+(og.soyad||''),sinif.ad,dl,dl<=0?'doldu':dl<=3?'yakin':'hatirla')}<button class="btn btn-green btn-sm" onclick="openOdemeModal('${og.id}','${sinif.id}')">＋ ${L3('Ödeme','Payment','Оплата')}</button><button class="btn btn-amber btn-sm" onclick="toggleOgrenciDurum('${og.id}')">⏸ ${L3('Pasife Al','Deactivate','В пассив')}</button><button class="btn btn-cyan btn-sm" onclick="anaKayitDondur('${sinif.id}','${kayit.id}')">${kayit.donduruldu?'▶ '+(L3('Devam','Resume','Возобн.')):'🥶 '+(L3('Dondur','Freeze','Заморозить'))}</button></div>
       </div>`;
     }).join('');
@@ -13155,7 +13155,7 @@ function renderSinifDetay(siId){
     return `<div class="cs-item" onclick="openKayitIslem('${si.id}','${k.id}')" style="cursor:pointer;${donduruldu?'opacity:.65;':''}">
       <div style="flex:1;min-width:0;">
         <div style="font-size:13px;font-weight:500;">${donduruldu?'🥶 ':''}<span class="og-hap og-hap-${og.cinsiyet==='e'?'e':og.cinsiyet==='k'?'k':'yok'}">${og.ad} ${og.soyad||''}</span></div>
-        <div class="bil-satir" style="font-size:11px;">${donduruldu?'<span class="bil-hap">'+t('donduruldu')+'</span><span class="bil-hap">'+hakGoster(h,gh)+' '+t('ders_kaldi')+'</span>':'<span class="bil-hap">'+(k.tip==='paket'?t('paket'):t('tek'))+'</span><span class="bil-hap">'+(hicOdemeYok?t('henuz_odeme_yok'):k.tip==='paket'?bitisCumle(gb):formatDate(gb))+'</span>'}</div>
+        <div class="bil-satir" style="font-size:11px;">${donduruldu?'<span class="bil-hap">'+t('donduruldu')+'</span><span class="bil-hap">'+hakGoster(h,gh)+' '+t('ders_kaldi')+'</span>':'<span class="bil-hap">'+(k.tip==='paket'?t('paket'):t('tek'))+'</span><span class="bil-hap">'+(hicOdemeYok?t('henuz_odeme_yok'):k.tip==='paket'?bitisKisa(gb):formatDate(gb))+'</span>'}</div>
         ${dokum?'<div class="bil-satir" style="font-size:10.5px;"><span class="bil-hap">'+dokum+'</span></div>':''}
       </div>
       <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
@@ -13481,7 +13481,7 @@ function renderOdemeler(){try{setTimeout(odemeSatirSigdir,0);}catch(e){}
         <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
           <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
             <div style="min-width:0;flex:1;"><div class="oc-ad" style="font-size:13px;font-weight:500;"><span class="og-ad-r og-ad-${og.cinsiyet||''}">${og.ad} ${og.soyad||''}</span></div>
-            <div class="bil-satir bil-sar oc-alt" style="font-size:11px;">${k._eski?'<span class="bil-hap">Bu sınıftan ayrılmış · ödeme geçmişi</span>':'<span class="bil-hap">'+(donduruldu?'🥶 '+t('donduruldu'):k.tip==='paket'?t('paket'):t('tek'))+'</span><span class="bil-hap">'+kalanDersMetni(h,gh)+'</span>'+(!donduruldu&&k.tip==='paket'&&h?.bitisTarih?'<span class="bil-hap">'+bitisCumle(h.bitisTarih)+'</span>':'')}</div></div>
+            <div class="bil-satir bil-sar oc-alt" style="font-size:11px;">${k._eski?'<span class="bil-hap">Bu sınıftan ayrılmış · ödeme geçmişi</span>':'<span class="bil-hap">'+(donduruldu?'🥶 '+t('donduruldu'):k.tip==='paket'?t('paket'):t('tek'))+'</span><span class="bil-hap">'+kalanDersMetni(h,gh)+'</span>'+(!donduruldu&&k.tip==='paket'&&h?.bitisTarih?'<span class="bil-hap">'+bitisKisa(h.bitisTarih)+'</span>':'')}</div></div>
           </div>
           <div style="text-align:right;flex-shrink:0;">${statusBadge}<div class="oc-top" style="font-size:11px;color:var(--text2);margin-top:2px;font-weight:600;">${top.toLocaleString(LC())} ₺</div></div>
         </div>
@@ -24391,6 +24391,10 @@ function manuelKisa(h,parantez){
   const w=({en:['package','manual'],ru:['пакет','вручную']})[LANG]||['paket','manuel'];
   const s=Math.max(0,h.hak-m)+' '+w[0]+' + '+m+' '+w[1];
   return parantez?'('+s+')':s;
+}
+function bitisKisa(d){
+  if(!d)return'—';
+  try{const dt=new Date(d+'T00:00:00');return L3('Bitiş','Ends','Окончание')+': '+dt.toLocaleDateString(LC(),{day:'numeric',month:'long'});}catch(e){return d;}
 }
 function kalanDersMetni(h,gh){
   const mk=manuelKisa(h,true);
