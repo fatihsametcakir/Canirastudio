@@ -2919,6 +2919,9 @@ html.sw-aktif,html.sw-aktif body{overflow-x:clip}
 .cs-ust{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
 .cs-sag{display:flex;align-items:center;gap:4px;flex:none}
 </style>
+<style id="baslik-harf-css">
+html:not([lang="ru"]) :is(.badge,.bil-hap,.sd-hap,.oc-tip){text-transform:capitalize}
+</style>
 </head>
 <body>
 <style>#test-rozet{position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:2147483000;background:#e00000;color:#fff;font:700 10px/1 system-ui,sans-serif;letter-spacing:.12em;padding:3px 10px 4px;border-radius:0 0 8px 8px;pointer-events:none;box-shadow:0 2px 6px rgba(0,0,0,.4);}</style>
@@ -13165,7 +13168,7 @@ function renderSinifDetay(siId){
       <div style="flex:1;min-width:0;">
         <div class="cs-ust"><div style="min-width:0;flex:1;font-size:13px;font-weight:500;">${donduruldu?'🥶 ':''}<span class="og-ad-r og-ad-${og.cinsiyet||''}" style="font-weight:600;">${og.ad} ${og.soyad||''}</span></div><span class="cs-sag"><span class="oc-tip" title="${k.tip==='paket'?L3('Paket','Package','Пакет'):L3('Tek ders','Drop-in','Разовое')}">${k.tip==='paket'?L3('P','P','П'):L3('T','D','Р')}</span><span class="badge ${bc}" style="font-size:${hicOdemeYok?'10':'11'}px;">${badgeText}</span></span></div>
         <div class="bil-satir" style="font-size:11px;">${donduruldu?'<span class="bil-hap">'+t('donduruldu')+'</span>':'<span class="bil-hap">'+(hicOdemeYok?t('henuz_odeme_yok'):k.tip==='paket'?bitisKisa(gb):formatDate(gb))+'</span>'}</div>
-        ${(dokum||donduruldu)&&k.tip==='paket'?'<div class="bil-satir" style="font-size:10.5px;"><span class="bil-hap">'+kalanDersMetni(h,gh)+'</span></div>':''}
+        ${manuelKisa(h)&&k.tip==='paket'?'<div class="bil-satir" style="font-size:10.5px;"><span class="bil-hap">'+L3('Ders Detayı','Lesson Breakdown','Состав уроков')+': '+manuelKisa(h)+'</span></div>':''}
       </div>
       <div style="display:flex;align-items:center;flex-shrink:0;">
         <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();openKayitIslem('${si.id}','${k.id}')">⋯</button>
