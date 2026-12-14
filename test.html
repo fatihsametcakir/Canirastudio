@@ -2922,6 +2922,10 @@ html.sw-aktif,html.sw-aktif body{overflow-x:clip}
 <style id="baslik-harf-css">
 html:not([lang="ru"]) :is(.badge,.bil-hap,.sd-hap,.oc-tip){text-transform:capitalize}
 </style>
+<style id="cs-menu-css">
+.cs-item .cs-menu{flex:none;width:28px;height:28px;margin-left:2px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;padding:0;font-size:15px;line-height:1;color:var(--text2);background:color-mix(in srgb,var(--text) 6%,transparent);border:1px solid color-mix(in srgb,var(--text) 22%,transparent);cursor:pointer}
+.cs-item .cs-menu:active{transform:scale(.92)}
+</style>
 </head>
 <body>
 <style>#test-rozet{position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:2147483000;background:#e00000;color:#fff;font:700 10px/1 system-ui,sans-serif;letter-spacing:.12em;padding:3px 10px 4px;border-radius:0 0 8px 8px;pointer-events:none;box-shadow:0 2px 6px rgba(0,0,0,.4);}</style>
@@ -13166,12 +13170,8 @@ function renderSinifDetay(siId){
     const dokum=(!donduruldu&&!hicOdemeYok)?manuelKisa(h):'';
     return `<div class="cs-item" onclick="openKayitIslem('${si.id}','${k.id}')" style="cursor:pointer;${donduruldu?'opacity:.65;':''}">
       <div style="flex:1;min-width:0;">
-        <div class="cs-ust"><div style="min-width:0;flex:1;font-size:13px;font-weight:500;">${donduruldu?'🥶 ':''}<span class="og-ad-r og-ad-${og.cinsiyet||''}" style="font-weight:600;">${og.ad} ${og.soyad||''}</span></div><span class="cs-sag"><span class="oc-tip" title="${k.tip==='paket'?L3('Paket','Package','Пакет'):L3('Tek ders','Drop-in','Разовое')}">${k.tip==='paket'?L3('P','P','П'):L3('T','D','Р')}</span><span class="badge ${bc}" style="font-size:${hicOdemeYok?'10':'11'}px;">${badgeText}</span></span></div>
-        <div class="bil-satir" style="font-size:11px;">${donduruldu?'<span class="bil-hap">'+t('donduruldu')+'</span>':'<span class="bil-hap">'+(hicOdemeYok?t('henuz_odeme_yok'):k.tip==='paket'?bitisKisa(gb):formatDate(gb))+'</span>'}</div>
-        ${manuelKisa(h)&&k.tip==='paket'?'<div class="bil-satir" style="font-size:10.5px;"><span class="bil-hap">'+L3('Ders Detayı','Lesson Breakdown','Состав уроков')+': '+manuelKisa(h)+'</span></div>':''}
-      </div>
-      <div style="display:flex;align-items:center;flex-shrink:0;">
-        <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();openKayitIslem('${si.id}','${k.id}')">⋯</button>
+        <div class="cs-ust"><div style="min-width:0;flex:1;font-size:13px;font-weight:500;">${donduruldu?'🥶 ':''}<span class="og-ad-r og-ad-${og.cinsiyet||''}" style="font-weight:600;">${og.ad} ${og.soyad||''}</span></div><span class="cs-sag"><span class="oc-tip" title="${k.tip==='paket'?L3('Paket','Package','Пакет'):L3('Tek ders','Drop-in','Разовое')}">${k.tip==='paket'?L3('P','P','П'):L3('T','D','Р')}</span><span class="badge ${bc}" style="font-size:${hicOdemeYok?'10':'11'}px;">${badgeText}</span><button class="cs-menu" aria-label="${L3('İşlemler','Actions','Действия')}" onclick="event.stopPropagation();openKayitIslem('${si.id}','${k.id}')">⋯</button></span></div>
+        <div class="bil-satir bil-sar" style="font-size:11px;">${donduruldu?'<span class="bil-hap">'+t('donduruldu')+'</span>':hicOdemeYok?'<span class="bil-hap">'+t('henuz_odeme_yok')+'</span>':k.tip==='paket'?'<span class="bil-hap">'+bitisKisa(gb)+'</span>':(()=>{const _so=S.odemeler.filter(o=>o.ogrenciId===og.id&&o.sinifId===siId&&o.tarih).map(o=>o.tarih).sort().pop();return _so?'<span class="bil-hap">'+L3('Son Ödeme','Last Payment','Последняя оплата')+': '+new Date(_so+'T00:00:00').toLocaleDateString(LC(),{day:'numeric',month:'long'})+'</span>':'';})()}${manuelKisa(h)&&k.tip==='paket'?'<span class="bil-hap">'+L3('Ders Detayı','Lesson Breakdown','Состав уроков')+': '+manuelKisa(h)+'</span>':''}</div>
       </div>
     </div>`;
   }).join(''):'<div style="font-size:13px;color:var(--text3);padding:14px 0;text-align:center;">'+t('empty_ogrenci')+'</div>';

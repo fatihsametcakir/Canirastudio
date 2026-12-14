@@ -12,3 +12,4 @@
 - 99h-odeme-tip-kilidi.py: ödeme ekranında tür öğrencinin kayıt türüne kilitli, hediye dönem/1–3 ders seçimi (test)
 - 99i-sinif-detay-kart.py: sınıf detayı öğrenci kartı Ödemeler düzeninde (P/T + kalan ders sağ üstte) (test)
 - 99j-ders-detayi-buyuk-harf.py: sınıf detayında 'Ders Detayı' hapı, kısa etiketlerde her kelime büyük harfle (test)
+- 99k-sinif-detay-iki-satir.py: sınıf detayı kartı 2 satır, ⋯ sağ üstte, tek derste 'Son Ödeme' (test)
