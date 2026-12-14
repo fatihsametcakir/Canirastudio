@@ -120,6 +120,7 @@ Zamanında ödeme, geç ödeme, yanan ders, hediye dönem + 1–3 hediye ders, d
 Bu bölüm, Claude sohbeti ile Claude Code arasındaki ortak not defteridir. Bir iş başlayınca, test aşamasına geçince, canlıya alınınca ya da ertelenince bu bölümü güncelle ve aynı commit'e dahil et. Commit mesajlarını Türkçe ve ne yapıldığını anlatacak şekilde yaz.
 
 ### Test'te, canlıya geçmedi (Fatih'in onayı bekleniyor)
+- Paket Yenileme öğrenci kartı düzeni (Fatih'in isteği 14 Aralık; yalnızca görünüm; test yaması `98-yen-kart-durum-sag-ust.py`; teknik adı: card header layout / pill/chip): durum rozeti (Paketi bitti / Son ders kaldı) sağ üstte isimle aynı satırda; altında sınıf hapı; manuel hakkı varsa 'N ders kaldı' + yeşil '0 paket + 1 manuel = toplam 1' hapı yan yana, bitiş tarihi altta; yoksa 'N ders kaldı' + bitiş tarihi yan yana (kart kısalır, 165 → 140px). 390px TR/RU koyu+açık kontrol edildi
 - Test tarihi aracı (`tools/test-yamalari/18-test-tarih-ileri.py`): hamburger menüde "🧪 Test tarihi": tarih seç ya da +1/+7 gün, "Gerçek tarih" sıfırlar; `simdikiZaman()` seçili günü döndürür, TEST ORTAMI rozetinde tarih görünür. Canlıya ASLA alınmaz
 - Test önizleme düğmeleri (`tools/test-yamalari/09-test-onizleme.py`): hamburger menüde "🧪 Öğrenci portalı" / "🧪 Eğitmen paneli"; test'te sunucu olmadığından portal ve eğitmen paneli test verisiyle açılır (eğitmen: ilk aktif eğitmen; Gelir sekmesi boş). Canlıya ASLA alınmaz
 

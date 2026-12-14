@@ -2896,6 +2896,11 @@ html.sw-aktif,html.sw-aktif body{overflow-x:clip}
 :root .bil-hap.bil-yen-son{color:var(--amber);background:color-mix(in srgb,var(--amber) 14%,transparent);border-color:color-mix(in srgb,var(--amber) 50%,transparent)}
 .pay-alert .bil-satir{margin-top:4px;flex-wrap:wrap;row-gap:4px}
 </style>
+<style id="yen-kart-duzen-css">
+.pay-alert .yen-kart-bilgi{padding-left:14px;margin:-2px 0 6px}
+.pay-alert .yen-kart-bilgi .bil-satir{flex-wrap:nowrap!important}
+:root .bil-hap.bil-yen-manuel{color:var(--green);background:color-mix(in srgb,var(--green) 12%,transparent);border-color:color-mix(in srgb,var(--green) 45%,transparent)}
+</style>
 </head>
 <body>
 <style>#test-rozet{position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:2147483000;background:#e00000;color:#fff;font:700 10px/1 system-ui,sans-serif;letter-spacing:.12em;padding:3px 10px 4px;border-radius:0 0 8px 8px;pointer-events:none;box-shadow:0 2px 6px rgba(0,0,0,.4);}</style>
@@ -12449,11 +12454,11 @@ function renderAnasayfa(){
         <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:5px;">
           <div style="display:flex;align-items:center;gap:6px;min-width:0;flex:1;">
             <div class="glow-dot ${dc}" style="flex-shrink:0;"></div>
-            <div style="min-width:0;"><div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${og.ad} ${og.soyad||''}</div>
-            <div class="bil-satir" style="font-size:11px;"><span class="bil-hap">${sinif.ad}</span></div><div class="bil-satir" style="font-size:11px;"><span class="bil-hap ${bitti?'bil-yen-bitti':'bil-yen-son'}">${hakGoster(hesap,gh)} ${t('ders_kaldi')}</span><span class="bil-hap">${bitisCumle(gb,true)}</span></div>${manuelHakEtiketi(hesap)?'<div style="font-size:10.5px;color:var(--text3);">'+manuelHakEtiketi(hesap).trim().replace(/^\(|\)$/g,'')+'</div>':''}</div>
+            <div style="min-width:0;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${og.ad} ${og.soyad||''}</div>
           </div>
           <span class="badge ${bc}" style="flex-shrink:0;white-space:nowrap;font-size:10px;">${dt}</span>
         </div>
+        <div class="yen-kart-bilgi">${(()=>{const _m=manuelHakEtiketi(hesap)?manuelHakEtiketi(hesap).trim().replace(/^\(|\)$/g,''):'';const _d='<span class="bil-hap '+(bitti?'bil-yen-bitti':'bil-yen-son')+'">'+hakGoster(hesap,gh)+' '+t('ders_kaldi')+'</span>';const _t='<span class="bil-hap">'+bitisCumle(gb,true)+'</span>';return '<div class="bil-satir" style="font-size:11px;"><span class="bil-hap">'+sinif.ad+'</span></div>'+(_m?'<div class="bil-satir" style="font-size:11px;">'+_d+'<span class="bil-hap bil-yen-manuel">'+_m+'</span></div><div class="bil-satir" style="font-size:11px;">'+_t+'</div>':'<div class="bil-satir" style="font-size:11px;">'+_d+_t+'</div>');})()}</div>
         <div class="yen-btn-satir">${waBtnPopup(og.tel,og.ad+' '+(og.soyad||''),sinif.ad,dl,dl<=0?'doldu':dl<=3?'yakin':'hatirla')}<button class="btn btn-green btn-sm" onclick="openOdemeModal('${og.id}','${sinif.id}')">＋ ${L3('Ödeme','Payment','Оплата')}</button><button class="btn btn-amber btn-sm" onclick="toggleOgrenciDurum('${og.id}')">⏸ ${L3('Pasife Al','Deactivate','В пассив')}</button><button class="btn btn-cyan btn-sm" onclick="anaKayitDondur('${sinif.id}','${kayit.id}')">${kayit.donduruldu?'▶ '+(L3('Devam','Resume','Возобн.')):'🥶 '+(L3('Dondur','Freeze','Заморозить'))}</button></div>
       </div>`;
     }).join('');
