@@ -13468,10 +13468,10 @@ function renderOdemeler(){try{setTimeout(odemeSatirSigdir,0);}catch(e){}
           if(_y&&yenHak(_y)===1)return `<span class="badge badge-amber">${t('son_ders_kaldi')}</span>`;
           return `<span class="badge ${odendi?'badge-green':'badge-red'}">${odendi?t('odendi'):t('bekliyor')}</span>`;})();
       html+=`<div class="odeme-card oc-${k._eski?'eski':donduruldu?'dondu':(kapali&&!odendi)?'kapali':odendi?'odendi':'bekliyor'}" style="${donduruldu?'opacity:.7;':''}">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
           <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
             <div style="min-width:0;flex:1;"><div class="oc-ad" style="font-size:13px;font-weight:500;">${og.ad} ${og.soyad||''}</div>
-            <div class="bil-satir oc-alt" style="font-size:11px;">${k._eski?'<span class="bil-hap">Bu sınıftan ayrılmış · ödeme geçmişi</span>':'<span class="bil-hap">'+(donduruldu?'🥶 '+t('donduruldu'):k.tip==='paket'?t('paket'):t('tek'))+'</span><span class="bil-hap bil-bitis">'+hakGoster(h,gh)+' '+t('ders_kaldi')+(!donduruldu&&k.tip==='paket'&&h?.bitisTarih?' · '+bitisCumle(h.bitisTarih):'')+'</span>'}</div>${manuelHakEtiketi(h)?'<div class="bil-satir" style="font-size:10.5px;"><span class="bil-hap bil-manuel">'+manuelHakEtiketi(h).trim().replace(/^\(|\)$/g,'')+'</span></div>':''}</div>
+            <div class="bil-satir oc-alt" style="font-size:11px;">${k._eski?'<span class="bil-hap">Bu sınıftan ayrılmış · ödeme geçmişi</span>':'<span class="bil-hap">'+(donduruldu?'🥶 '+t('donduruldu'):k.tip==='paket'?t('paket'):t('tek'))+'</span><span class="bil-hap">'+hakGoster(h,gh)+' '+t('ders_kaldi')+(!donduruldu&&k.tip==='paket'&&h?.bitisTarih?' · '+bitisCumle(h.bitisTarih):'')+'</span>'}</div>${manuelHakEtiketi(h)?'<div class="bil-satir" style="font-size:10.5px;"><span class="bil-hap">'+manuelHakEtiketi(h).trim().replace(/^\(|\)$/g,'')+'</span></div>':''}</div>
           </div>
           <div style="text-align:right;flex-shrink:0;">${statusBadge}<div class="oc-top" style="font-size:11px;color:var(--text2);margin-top:2px;font-weight:600;">${top.toLocaleString(LC())} ₺</div></div>
         </div>
@@ -23839,7 +23839,12 @@ html.vt-akt .sg-gir,html.vt-akt .sg-gir *{animation:none!important;opacity:1!imp
     if(obs)obs.takeRecords();
   }
   function zamanla(){if(zt)return;zt=setTimeout(function(){zt=0;hepsi();},150);}
-  obs=new MutationObserver(zamanla);
+  obs=new MutationObserver(function(ms){
+    /* yeni eklenen bilgi satırları boyanmadan önce sığdırılır (titreme olmasın) */
+    for(var i=0;i<ms.length;i++){var a=ms[i].addedNodes;if(!a)continue;for(var j=0;j<a.length;j++){var n=a[j];if(!n||n.nodeType!==1)continue;
+      try{if(n.matches('.bil-satir,.bil-sutun'))sigdir(n);var r=n.querySelectorAll('.bil-satir,.bil-sutun');for(var q=0;q<r.length;q++)sigdir(r[q]);}catch(e){}}}
+    zamanla();
+  });
   obs.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['style','class']});
   window.addEventListener('resize',zamanla);
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(zamanla);
