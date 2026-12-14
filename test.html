@@ -13163,7 +13163,7 @@ function renderSinifDetay(siId){
     const dokum=(!donduruldu&&!hicOdemeYok)?manuelKisa(h):'';
     return `<div class="cs-item" onclick="openKayitIslem('${si.id}','${k.id}')" style="cursor:pointer;${donduruldu?'opacity:.65;':''}">
       <div style="flex:1;min-width:0;">
-        <div class="cs-ust"><div style="min-width:0;flex:1;font-size:13px;font-weight:500;">${donduruldu?'🥶 ':''}<span class="og-hap og-hap-${og.cinsiyet==='e'?'e':og.cinsiyet==='k'?'k':'yok'}">${og.ad} ${og.soyad||''}</span></div><span class="cs-sag"><span class="oc-tip" title="${k.tip==='paket'?L3('Paket','Package','Пакет'):L3('Tek ders','Drop-in','Разовое')}">${k.tip==='paket'?L3('P','P','П'):L3('T','D','Р')}</span><span class="badge ${bc}" style="font-size:${hicOdemeYok?'10':'11'}px;">${badgeText}</span></span></div>
+        <div class="cs-ust"><div style="min-width:0;flex:1;font-size:13px;font-weight:500;">${donduruldu?'🥶 ':''}<span class="og-ad-r og-ad-${og.cinsiyet||''}" style="font-weight:600;">${og.ad} ${og.soyad||''}</span></div><span class="cs-sag"><span class="oc-tip" title="${k.tip==='paket'?L3('Paket','Package','Пакет'):L3('Tek ders','Drop-in','Разовое')}">${k.tip==='paket'?L3('P','P','П'):L3('T','D','Р')}</span><span class="badge ${bc}" style="font-size:${hicOdemeYok?'10':'11'}px;">${badgeText}</span></span></div>
         <div class="bil-satir" style="font-size:11px;">${donduruldu?'<span class="bil-hap">'+t('donduruldu')+'</span>':'<span class="bil-hap">'+(hicOdemeYok?t('henuz_odeme_yok'):k.tip==='paket'?bitisKisa(gb):formatDate(gb))+'</span>'}</div>
         ${(dokum||donduruldu)&&k.tip==='paket'?'<div class="bil-satir" style="font-size:10.5px;"><span class="bil-hap">'+kalanDersMetni(h,gh)+'</span></div>':''}
       </div>
