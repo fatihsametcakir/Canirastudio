@@ -13147,10 +13147,11 @@ function renderSinifDetay(siId){
     const sinifKapali=((S.siniflar.find(x=>x.id===siId)||{}).durum||'aktif')==='pasif';
     const buAyOdendi=S.odemeler.some(o=>o.ogrenciId===og.id&&o.sinifId===siId&&odemeAyiKapsiyorMu(o,bk));
     const hicOdemeYok=!sinifKapali&&!S.odemeler.some(o=>o.ogrenciId===og.id&&o.sinifId===siId); // kapalı sınıfta ödeme beklenmez
-    const odendi=buAyOdendi||(gh>0)||sinifKapali;
-    const dc=sinifKapali?'gd-cyan':donduruldu?'gd-amber':hicOdemeYok?'gd-red':!odendi?'gd-red':dl<=0&&gh===0?'gd-red':dl<=0&&gh>0?'gd-amber':dl<=3?'gd-amber':dl<=7?'gd-cyan':'gd-green';
-    const bc=sinifKapali?'badge-gray':donduruldu?'badge-amber':hicOdemeYok?'badge-red':!odendi?'badge-red':dl<=0&&gh===0?'badge-red':dl<=0&&gh>0?'badge-amber':dl<=3?'badge-amber':dl<=7?'badge-cyan':'badge-green';
-    const badgeText=donduruldu?hakGoster(h,gh)+' '+t('ders'):hicOdemeYok?t('odeme_bekleniyor'):hakGoster(h,gh)+' '+t('ders');
+    const odendi=buAyOdendi||(k.tip==='paket'&&gh>0)||sinifKapali;
+    const dc=(k.tip!=='paket'&&!donduruldu&&!sinifKapali&&S.odemeler.some(o=>o.ogrenciId===og.id&&o.sinifId===siId))?'gd-cyan':sinifKapali?'gd-cyan':donduruldu?'gd-amber':hicOdemeYok?'gd-red':!odendi?'gd-red':dl<=0&&gh===0?'gd-red':dl<=0&&gh>0?'gd-amber':dl<=3?'gd-amber':dl<=7?'gd-cyan':'gd-green';
+    const bc=(k.tip!=='paket'&&!donduruldu&&!sinifKapali&&S.odemeler.some(o=>o.ogrenciId===og.id&&o.sinifId===siId))?'badge-cyan':sinifKapali?'badge-gray':donduruldu?'badge-amber':hicOdemeYok?'badge-red':!odendi?'badge-red':dl<=0&&gh===0?'badge-red':dl<=0&&gh>0?'badge-amber':dl<=3?'badge-amber':dl<=7?'badge-cyan':'badge-green';
+    const badgeText=donduruldu?hakGoster(h,gh)+' '+t('ders'):hicOdemeYok?t('odeme_bekleniyor'):k.tip!=='paket'?L3('Tek ders','Drop-in','Разовое'):hakGoster(h,gh)+' '+t('ders');
+    const _tekD=k.tip!=='paket'&&!donduruldu&&!hicOdemeYok&&!sinifKapali;
     const dokum=(!donduruldu&&!hicOdemeYok)?manuelKisa(h):'';
     return `<div class="cs-item" onclick="openKayitIslem('${si.id}','${k.id}')" style="cursor:pointer;${donduruldu?'opacity:.65;':''}">
       <div style="flex:1;min-width:0;">
@@ -13470,7 +13471,7 @@ function renderOdemeler(){try{setTimeout(odemeSatirSigdir,0);}catch(e){}
       const bAy=ods.some(o=>{const tr=o.tarih;if(!tr)return false;const d=new Date(tr+'T00:00:00');return ayKey(d.getFullYear(),d.getMonth()+1)===bk;});
       const h=k._eski?null:hesaplaKayit(og.id,si.id);const gh=h?h.hak:k.hak;
       // Aktif ders hakkı varsa (paket bu ay içinde geçerliyse) "Ödendi" göster
-      const odendi=bAy||(gh>0);
+      const odendi=bAy||(k.tip==='paket'&&gh>0);
       const statusBadge=k._eski?'<span class="badge badge-gray">Eski kayıt</span>':donduruldu
         ?`<span class="badge badge-amber">🥶 ${t('donduruldu')}</span>`
         :(kapali&&!odendi)?`<span class="badge badge-gray">${t('kapali_kisa')}</span>`
@@ -13481,7 +13482,7 @@ function renderOdemeler(){try{setTimeout(odemeSatirSigdir,0);}catch(e){}
         <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
           <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
             <div style="min-width:0;flex:1;"><div class="oc-ad" style="font-size:13px;font-weight:500;"><span class="og-ad-r og-ad-${og.cinsiyet||''}">${og.ad} ${og.soyad||''}</span></div>
-            <div class="bil-satir bil-sar oc-alt" style="font-size:11px;">${k._eski?'<span class="bil-hap">Bu sınıftan ayrılmış · ödeme geçmişi</span>':'<span class="bil-hap">'+(donduruldu?'🥶 '+t('donduruldu'):k.tip==='paket'?t('paket'):t('tek'))+'</span><span class="bil-hap">'+kalanDersMetni(h,gh)+'</span>'+(!donduruldu&&k.tip==='paket'&&h?.bitisTarih?'<span class="bil-hap">'+bitisKisa(h.bitisTarih)+'</span>':'')}</div></div>
+            <div class="bil-satir bil-sar oc-alt" style="font-size:11px;">${k._eski?'<span class="bil-hap">Bu sınıftan ayrılmış · ödeme geçmişi</span>':'<span class="bil-hap">'+(donduruldu?'🥶 '+t('donduruldu'):k.tip==='paket'?t('paket'):t('tek'))+'</span>'+(k.tip==='paket'||donduruldu?'<span class="bil-hap">'+kalanDersMetni(h,gh)+'</span>':'')+(!donduruldu&&k.tip==='paket'&&h?.bitisTarih?'<span class="bil-hap">'+bitisKisa(h.bitisTarih)+'</span>':'')}</div></div>
           </div>
           <div style="text-align:right;flex-shrink:0;">${statusBadge}<div class="oc-top" style="font-size:11px;color:var(--text2);margin-top:2px;font-weight:600;">${top.toLocaleString(LC())} ₺</div></div>
         </div>

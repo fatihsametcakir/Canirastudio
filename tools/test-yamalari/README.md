@@ -7,3 +7,4 @@
 - 99c-odemeler-hap-sabit.py: Ödemeler kartında nötr haplar, durum rozeti sağ üstte, bilgi hapı titremesi düzeltmesi (test)
 - 99d-kalan-ders-tek-hap.py: 'Kalan ders: N (x paket + y manuel)' tek hap (test)
 - 99e-isim-renk.py: öğrenci adı her yerde cinsiyet renginde, kart başlıklarında hapsız (test)
+- 99f-tek-ders-gosterim.py: tek ders kaydında eski kalan ders sayısı görünmez (test)
