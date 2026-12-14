@@ -10,3 +10,4 @@
 - 99f-tek-ders-gosterim.py: tek ders kaydında eski kalan ders sayısı görünmez (test)
 - 99g-odeme-tip-harf.py: Ödemeler kartında Paket/tek hapı yerine sağ üstte P/T harf hapı (test)
 - 99h-odeme-tip-kilidi.py: ödeme ekranında tür öğrencinin kayıt türüne kilitli, hediye dönem/1–3 ders seçimi (test)
+- 99i-sinif-detay-kart.py: sınıf detayı öğrenci kartı Ödemeler düzeninde (P/T + kalan ders sağ üstte) (test)
