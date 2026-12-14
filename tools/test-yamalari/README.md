@@ -9,3 +9,4 @@
 - 99e-isim-renk.py: öğrenci adı her yerde cinsiyet renginde, kart başlıklarında hapsız (test)
 - 99f-tek-ders-gosterim.py: tek ders kaydında eski kalan ders sayısı görünmez (test)
 - 99g-odeme-tip-harf.py: Ödemeler kartında Paket/tek hapı yerine sağ üstte P/T harf hapı (test)
+- 99h-odeme-tip-kilidi.py: ödeme ekranında tür öğrencinin kayıt türüne kilitli, hediye dönem/1–3 ders seçimi (test)
