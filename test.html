@@ -2911,6 +2911,10 @@ html.sw-aktif,html.sw-aktif body{overflow-x:clip}
 :root:root[data-acik="1"] .og-ad-r.og-ad-e{color:#2f60ad}
 :root:root[data-acik="1"] .og-ad-r.og-ad-k{color:#a8466f}
 </style>
+<style id="oc-tip-css">
+.oc-ust-sag{display:flex;align-items:center;justify-content:flex-end;gap:4px}
+.oc-tip{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:99px;font-size:11px;font-weight:700;line-height:1;color:var(--text2);background:color-mix(in srgb,var(--text) 7%,transparent);border:1px solid color-mix(in srgb,var(--text) 22%,transparent)}
+</style>
 </head>
 <body>
 <style>#test-rozet{position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:2147483000;background:#e00000;color:#fff;font:700 10px/1 system-ui,sans-serif;letter-spacing:.12em;padding:3px 10px 4px;border-radius:0 0 8px 8px;pointer-events:none;box-shadow:0 2px 6px rgba(0,0,0,.4);}</style>
@@ -13482,9 +13486,9 @@ function renderOdemeler(){try{setTimeout(odemeSatirSigdir,0);}catch(e){}
         <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
           <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
             <div style="min-width:0;flex:1;"><div class="oc-ad" style="font-size:13px;font-weight:500;"><span class="og-ad-r og-ad-${og.cinsiyet||''}">${og.ad} ${og.soyad||''}</span></div>
-            <div class="bil-satir bil-sar oc-alt" style="font-size:11px;">${k._eski?'<span class="bil-hap">Bu sınıftan ayrılmış · ödeme geçmişi</span>':'<span class="bil-hap">'+(donduruldu?'🥶 '+t('donduruldu'):k.tip==='paket'?t('paket'):t('tek'))+'</span>'+(k.tip==='paket'||donduruldu?'<span class="bil-hap">'+kalanDersMetni(h,gh)+'</span>':'')+(!donduruldu&&k.tip==='paket'&&h?.bitisTarih?'<span class="bil-hap">'+bitisKisa(h.bitisTarih)+'</span>':'')}</div></div>
+            <div class="bil-satir bil-sar oc-alt" style="font-size:11px;">${k._eski?'<span class="bil-hap">Bu sınıftan ayrılmış · ödeme geçmişi</span>':(donduruldu?'<span class="bil-hap">🥶 '+t('donduruldu')+'</span>':'')+(k.tip==='paket'||donduruldu?'<span class="bil-hap">'+kalanDersMetni(h,gh)+'</span>':'')+(!donduruldu&&k.tip==='paket'&&h?.bitisTarih?'<span class="bil-hap">'+bitisKisa(h.bitisTarih)+'</span>':'')}</div></div>
           </div>
-          <div style="text-align:right;flex-shrink:0;">${statusBadge}<div class="oc-top" style="font-size:11px;color:var(--text2);margin-top:2px;font-weight:600;">${top.toLocaleString(LC())} ₺</div></div>
+          <div style="text-align:right;flex-shrink:0;"><div class="oc-ust-sag">${k._eski?'':`<span class="oc-tip" title="${k.tip==='paket'?L3('Paket','Package','Пакет'):L3('Tek ders','Drop-in','Разовое')}">${k.tip==='paket'?L3('P','P','П'):L3('T','D','Р')}</span>`}${statusBadge}</div><div class="oc-top" style="font-size:11px;color:var(--text2);margin-top:2px;font-weight:600;">${top.toLocaleString(LC())} ₺</div></div>
         </div>
         <div class="oc-aksiyon" style="display:flex;gap:5px;margin-top:9px;flex-wrap:wrap;">
           ${(!donduruldu&&!k._eski)?`<button class="btn btn-accent btn-sm" style="flex:1;" onclick="openOdemeModal('${og.id}','${si.id}')">＋ ${t('odeme_al')}</button>`:''}

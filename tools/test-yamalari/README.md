@@ -8,3 +8,4 @@
 - 99d-kalan-ders-tek-hap.py: 'Kalan ders: N (x paket + y manuel)' tek hap (test)
 - 99e-isim-renk.py: öğrenci adı her yerde cinsiyet renginde, kart başlıklarında hapsız (test)
 - 99f-tek-ders-gosterim.py: tek ders kaydında eski kalan ders sayısı görünmez (test)
+- 99g-odeme-tip-harf.py: Ödemeler kartında Paket/tek hapı yerine sağ üstte P/T harf hapı (test)
