@@ -3642,6 +3642,7 @@ try{
   <div id="std-liste"></div>
   <button class="btn btn-ghost btn-sm" style="width:100%;margin-bottom:14px;" onclick="studyoEkleSatir()">＋ Stüdyo ekle</button>
   <button class="btn btn-accent" style="width:100%;padding:13px;" onclick="studyoKaydet()">Kaydet</button>
+  <div id="std-tehlike"></div>
   <div style="height:1px;background:var(--border2);margin:22px 0 16px;"></div>
   <div style="font-size:12.5px;color:var(--text3);margin:0 0 12px;line-height:1.5;"><b>Özel ders stüdyoları</b> — özel dersleri verdiğiniz, kiraladığınız dış stüdyolar. Hiçbir şubeye bağlı değildir; özel ders planlarken buradan seçilir. Dersi olan stüdyo silinemez, adı değiştirilebilir.</div>
   <div id="oz-std-liste"></div>
@@ -3661,6 +3662,7 @@ try{
   <div id="sube-liste"></div>
   <button class="btn btn-ghost btn-sm" style="width:100%;margin-bottom:14px;" onclick="subeEkleSatir()">＋ Şube ekle</button>
   <button class="btn btn-accent" style="width:100%;padding:13px;" onclick="subeKaydet()">Kaydet</button>
+  <div id="sube-tehlike"></div>
 </div>
 
 <!-- TUTMA ORANI MODAL -->
@@ -5149,6 +5151,7 @@ function studyoRenk(id){let i;if(subeStudyoMu(id)){i=studyoListe().length+subeSt
 function studyoKisa(id){const ad=studyoAd(id);const m=/^Stüdyo\s*(\d+)$/i.exec(ad);if(subeStudyoMu(id))return m?'B'+m[1]:ad.replace(/\s+/g,'').slice(0,3);return m?'S'+m[1]:ad.replace(/\s+/g,'').slice(0,3);}
 /* Şube stüdyoları (Yönetim → Stüdyolar): seansa 'b<id>' olarak yazılır, özel ders stüdyosu sayı kalır */
 function subeStudyolari(){const b=studyoSube();return (b&&Array.isArray(b.studyolar)&&b.studyolar.length)?b.studyolar:[{id:1,ad:'Stüdyo 1'}];}
+function subeStudyolariAktif(){return subeStudyolari().filter(x=>!x.pasif);}
 function subeStudyoMu(id){return /^b\d+$/.test(String(id));}
 function subeStudyoBul(id){const n=String(id).slice(1);return subeStudyolari().find(y=>String(y.id)===n)||null;}
 function studyoTumListe(){return studyoListe().concat(subeStudyolari().map(x=>({id:'b'+x.id,ad:x.ad})));}
@@ -5157,7 +5160,7 @@ function studyoSecenekleri(ilkHepsi){
   const b=studyoSube();
   return (ilkHepsi||'')
     +'<optgroup label="'+esc(L3('Özel Ders Stüdyoları','Private Lesson Studios','Студии частных уроков'))+'">'+studyoListe().map(x=>'<option value="'+x.id+'">'+esc(x.ad)+'</option>').join('')+'</optgroup>'
-    +'<optgroup label="'+esc((b&&b.ad?b.ad+' ':'')+L3('Stüdyoları','Studios','Студии'))+'">'+subeStudyolari().map(x=>'<option value="b'+x.id+'">'+esc(x.ad)+'</option>').join('')+'</optgroup>';
+    +'<optgroup label="'+esc((b&&b.ad?b.ad+' ':'')+L3('Stüdyoları','Studios','Студии'))+'">'+subeStudyolariAktif().map(x=>'<option value="b'+x.id+'">'+esc(x.ad)+'</option>').join('')+'</optgroup>';
 }
 function dpStudyoDeger(){const v=document.getElementById('dp-studyo').value;return subeStudyoMu(v)?v:parseInt(v);}
 let STD_TASLAK=[],STD_SUBE=null;
@@ -5170,7 +5173,7 @@ function studyoSayfaAc(){
 function studyoSubeSec(id){STD_SUBE=id;studyoTaslakYukle();studyoSayfaCiz();}
 function studyoTaslakYukle(){
   const b=SUBE.liste.find(x=>x.id===STD_SUBE);
-  STD_TASLAK=((b&&Array.isArray(b.studyolar)&&b.studyolar.length)?b.studyolar:[{id:1,ad:'Stüdyo 1'}]).map(x=>({id:x.id,ad:x.ad}));
+  STD_TASLAK=((b&&Array.isArray(b.studyolar)&&b.studyolar.length)?b.studyolar:[{id:1,ad:'Stüdyo 1'}]).map(x=>({id:x.id,ad:x.ad,...(x.pasif?{pasif:true}:{})}));
 }
 function studyoSayfaCiz(){
   ozStdCiz();
@@ -5193,13 +5196,15 @@ function studyoSil(i){
   STD_TASLAK.splice(i,1);studyoSayfaCiz();
 }
 async function studyoKaydet(){
-  const liste=STD_TASLAK.map(x=>({id:Number(x.id),ad:(x.ad||'').trim()})).filter(x=>x.ad);
+  const liste=STD_TASLAK.map(x=>({id:Number(x.id),ad:(x.ad||'').trim(),...(x.pasif?{pasif:true}:{})})).filter(x=>x.ad);
   if(!liste.length){showToast('En az bir stüdyo adı gerekli.','error');return;}
   if(new Set(liste.map(x=>x.ad.toLocaleLowerCase('tr-TR'))).size!==liste.length){showToast('Aynı isimde iki stüdyo olamaz.','error');return;}
   let yeni=SUBE.liste.length?SUBE.liste.map(b=>({...b})):[{id:'ana',ad:'Kadıköy'}];
   const b=yeni.find(x=>x.id===STD_SUBE)||yeni[0];
   const eskiB=SUBE.liste.find(x=>x.id===b.id);
   const farklar=listeFarklari((eskiB&&eskiB.studyolar)||STUDYO_VARSAYILAN,liste,'Stüdyo');
+  ((eskiB&&eskiB.studyolar)||[]).forEach(e=>{const y=liste.find(z=>String(z.id)===String(e.id));if(y&&!!e.pasif!==!!y.pasif)farklar.push({ad:'Stüdyo',eski:e.ad+(e.pasif?' ('+L3('pasif','inactive','неактивна')+')':''),yeni:y.ad+' ('+(y.pasif?L3('pasife alındı','deactivated','отключена'):L3('aktif edildi','activated','включена'))+')'});});
+  if(!liste.some(x=>!x.pasif)){showToast(L3('En az bir aktif stüdyo olmalı.','At least one studio must stay active.','Должна остаться хотя бы одна активная студия.'),'error');return;}
   if(!farklar.length){showToast(t('onay_degisiklik_yok'),'error');return;}
   confirm_(onayBaslik('studyo_ayar'),onayAciklama('studyo_ayar'),async()=>{if(await onayIste('studyo_ayar',b.id,b.ad,[],farklar,{subeId:b.id,studyolar:liste})&&PAGE==='studyolar')goBack();});
 }
@@ -24916,13 +24921,15 @@ function testAsOnizle(){try{drawerKapat(true);}catch(e){}AS_TOKEN='test';AS_ILK=
 #pg-doluluk .dl-ay{flex:1;min-width:0;text-align:center;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #pg-doluluk .dl-sube{font-size:11.5px;color:var(--text3);text-align:center;margin:-2px 0 var(--bosluk,4px)}
 #pg-doluluk .dl-kutu{padding:8px 6px 8px}
+#pg-doluluk .dl-scroll{max-height:min(46vh,320px);overflow-y:auto;overscroll-behavior:contain;margin:0 -2px;padding:0 2px}
 #pg-doluluk .dl-grid{display:grid;grid-template-columns:34px repeat(7,minmax(0,1fr));gap:3px 3px}
-#pg-doluluk .dl-gun{text-align:center;font-size:10.5px;line-height:1.15;color:var(--text2);padding:0 0 3px;white-space:nowrap;overflow:hidden}
+#pg-doluluk .dl-ust{position:sticky;top:0;z-index:2;background:var(--surface)}
+#pg-doluluk .dl-gun{text-align:center;font-size:12px;font-weight:600;line-height:1.15;color:var(--text);padding:2px 0 4px;white-space:nowrap;overflow:hidden}
 #pg-doluluk .dl-gun b{display:block;font-size:13px;font-weight:600;color:var(--text)}
 #pg-doluluk .dl-gun.dl-bugun b{color:var(--green)}
 #pg-doluluk .dl-gun.dl-tatil{opacity:.5}
 #pg-doluluk .dl-saat{font-size:10.5px;color:var(--text3);display:flex;align-items:center;justify-content:flex-end;padding-right:3px;white-space:nowrap}
-#pg-doluluk .dl-h{position:relative;box-sizing:border-box;height:34px;border-radius:8px;border:1px dashed color-mix(in srgb,var(--text) 14%,transparent);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--text);cursor:pointer;padding:0;background:transparent;font-family:inherit}
+#pg-doluluk .dl-h{position:relative;box-sizing:border-box;height:30px;border-radius:8px;border:1px dashed color-mix(in srgb,var(--text) 14%,transparent);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--text);cursor:pointer;padding:0;background:transparent;font-family:inherit}
 #pg-doluluk .dl-h.dl-part{border:1px solid color-mix(in srgb,var(--green) 55%,transparent);background:linear-gradient(to top,color-mix(in srgb,var(--green) 38%,transparent) var(--dl-o,50%),transparent var(--dl-o,50%));color:var(--text)}
 #pg-doluluk .dl-h.dl-full{border:1px solid color-mix(in srgb,var(--accent,#c0504d) 65%,transparent);background:color-mix(in srgb,var(--accent,#c0504d) 30%,transparent);color:var(--text)}
 #pg-doluluk .dl-not i.dl-k0{border:1px dashed color-mix(in srgb,var(--text) 30%,transparent)}
@@ -24954,7 +24961,7 @@ function testAsOnizle(){try{drawerKapat(true);}catch(e){}AS_TOKEN='test';AS_ILK=
   var GUNTAM=[['Pazartesi','Monday','Понедельник'],['Salı','Tuesday','Вторник'],['Çarşamba','Wednesday','Среда'],['Perşembe','Thursday','Четверг'],['Cuma','Friday','Пятница'],['Cumartesi','Saturday','Суббота'],['Pazar','Sunday','Воскресенье']];
   function gk(a,i){return L3(a[i][0],a[i][1],a[i][2]);}
   // Sabit haftalık şablon: aktif sınıflar gün+saat; tarih yok. Kapasite = etkin şubedeki stüdyo sayısı.
-  function kapasite(){try{return Math.max(1,subeStudyolari().length);}catch(e){return 1;}}
+  function kapasite(){try{return Math.max(1,(typeof subeStudyolariAktif==='function'?subeStudyolariAktif():subeStudyolari()).length);}catch(e){return 1;}}
   function veri(){
     var o=[];
     (S.siniflar||[]).forEach(function(s){
@@ -24976,8 +24983,8 @@ function testAsOnizle(){try{drawerKapat(true);}catch(e){}AS_TOKEN='test';AS_ILK=
     var h='';
     if(typeof subeAktifMi==='function'&&subeAktifMi()){var b=(SUBE.liste||[]).find(function(x){return x.id===SUBE.aktif;});if(b)h+='<div class="dl-sube">'+esc(b.ad)+'</div>';}
     h+='<div class="dl-sube">'+L3('Kapasite: '+cap+' stüdyo (aynı saatte en fazla '+cap+' sınıf)','Capacity: '+cap+' studio(s) (max '+cap+' classes at once)','Вместимость: '+cap+' студ. (макс. '+cap+' групп одновременно)')+'</div>';
-    h+='<div class="card dl-kutu"><div class="dl-grid"><div></div>';
-    for(var i=0;i<7;i++)h+='<div class="dl-gun">'+esc(gk(GUN,i))+'</div>';
+    h+='<div class="card dl-kutu"><div class="dl-scroll"><div class="dl-grid"><div class="dl-ust"></div>';
+    for(var i=0;i<7;i++)h+='<div class="dl-gun dl-ust">'+esc(gk(GUN,i))+'</div>';
     for(var s=lo;s<=hi;s++){
       h+='<div class="dl-saat">'+hh(s*60)+'</div>';
       for(var g=0;g<7;g++){
@@ -24988,7 +24995,7 @@ function testAsOnizle(){try{drawerKapat(true);}catch(e){}AS_TOKEN='test';AS_ILK=
         h+='<button class="'+cls+'"'+st+' onclick="dlSec('+g+','+s+')" aria-label="'+esc(gk(GUNTAM,g)+' '+hh(s*60))+'">'+(n?(n+'/'+cap):'')+'</button>';
       }
     }
-    h+='</div><div class="dl-not"><span><i class="dl-k0"></i>'+L3('Boş','Free','Свободно')+'</span><span><i class="dl-k1"></i>'+L3('Kısmen dolu','Partly full','Частично')+'</span><span><i class="dl-k2"></i>'+L3('Dolu','Full','Занято')+'</span></div></div>';
+    h+='</div></div><div class="dl-not"><span><i class="dl-k0"></i>'+L3('Boş','Free','Свободно')+'</span><span><i class="dl-k1"></i>'+L3('Kısmen dolu','Partly full','Частично')+'</span><span><i class="dl-k2"></i>'+L3('Dolu','Full','Занято')+'</span></div></div>';
     if(DL.sec){
       var list=O.filter(function(o){return o.gun===DL.sec.g&&cakisir(o,DL.sec.h);}).sort(function(a,b){return a.b-b.b;});
       h+='<div class="card dl-det"><div class="dl-det-b">'+esc(gk(GUNTAM,DL.sec.g))+' · '+hh(DL.sec.h*60)+'–'+hh(DL.sec.h*60+60)+'</div>';
@@ -25007,6 +25014,84 @@ function testAsOnizle(){try{drawerKapat(true);}catch(e){}AS_TOKEN='test';AS_ILK=
   var sp=window.showPage;window.showPage=function(p){var r=sp.apply(this,arguments);if(p==='gelirgider')try{kartEtiket();}catch(e){}return r;};
   window.renderDoluluk=ciz;
 }catch(e){console.error('doluluk',e);}})();
+</script>
+
+<style id="tehlike-css">
+.th-kart{margin-top:22px;border:1px solid color-mix(in srgb,var(--accent) 38%,transparent);border-left:3px solid color-mix(in srgb,var(--accent) 70%,transparent);border-radius:var(--radius-sm,12px);background:color-mix(in srgb,var(--accent) 6%,var(--surface));overflow:hidden}
+.th-bas{display:flex;align-items:center;gap:8px;width:100%;padding:10px 12px;background:none;border:0;color:var(--text);font:inherit;font-size:13.5px;font-weight:600;text-align:left;cursor:pointer}
+.th-bas .th-ad{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:color-mix(in srgb,var(--accent) 85%,var(--text))}
+.th-ok{flex:none;width:var(--ok-boy,28px);height:var(--ok-boy,28px);border-radius:50%;border:1.5px solid color-mix(in srgb,var(--accent) 60%,transparent);color:color-mix(in srgb,var(--accent) 85%,var(--text));display:flex;align-items:center;justify-content:center;font-size:16px;line-height:1;transition:transform .2s}
+.th-kart.th-acik .th-ok{transform:rotate(180deg)}
+.th-ic{display:none;padding:0 12px 10px}
+.th-kart.th-acik .th-ic{display:block}
+.th-not{font-size:11.5px;color:var(--text3);line-height:1.45;margin:0 0 8px}
+.th-satir{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid color-mix(in srgb,var(--text) 12%,transparent)}
+.th-satir .th-isim{flex:1;min-width:0;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.th-sil{flex:none;min-width:64px;height:36px;padding:0 12px;font-size:13px;white-space:nowrap;color:color-mix(in srgb,var(--accent) 90%,var(--text));border-color:color-mix(in srgb,var(--accent) 55%,transparent)}
+</style>
+
+<script id="tehlike-js">
+(function(){try{
+  var TH={sube:false,std:false};
+  function esc(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');}
+  window.tehlikeAc=function(k){TH[k]=!TH[k];var e=document.getElementById(k==='sube'?'sube-tehlike':'std-tehlike');var c=e&&e.querySelector('.th-kart');if(c)c.classList.toggle('th-acik',TH[k]);};
+  function kutu(k,not,satirlar){
+    var h='<div class="th-kart'+(TH[k]?' th-acik':'')+'"><button type="button" class="th-bas" onclick="tehlikeAc(\''+k+'\')"><span class="th-ad">⚠️ '+L3('Tehlikeli İşlemler','Danger Zone','Опасные действия')+'</span><span class="th-ok">⌄</span></button><div class="th-ic"><div class="th-not">'+not+'</div>'+satirlar+'</div></div>';
+    return h;
+  }
+  /* ---------- ŞUBE ---------- */
+  function subeVeriSay(id){
+    var n=0,v=(typeof subeVarsayilanId==='function')?subeVarsayilanId():null,H=(typeof S_RAW!=='undefined'&&S_RAW)?S_RAW:S;
+    ['siniflar','odemeler','ozelSeanslar','ozelPaketler'].forEach(function(k){(H[k]||[]).forEach(function(x){if(((x.subeId||v)===id))n++;});});
+    return n;
+  }
+  function subeTehlikeCiz(){
+    var el=document.getElementById('sube-tehlike');if(!el)return;
+    var kayitli=SUBE_TASLAK.map(function(b,i){return {b:b,i:i};}).filter(function(o){return subeKayitliMi(o.b);});
+    var s=kayitli.map(function(o){return '<div class="th-satir"><span class="th-isim">'+esc(o.b.ad)+(o.b.pasif?' <span style="color:var(--text3);font-size:11.5px">('+L3('Pasif','Inactive','Неактивен')+')</span>':'')+'</span><button type="button" class="btn btn-ghost th-sil" onclick="subeSilTehlike('+o.i+')">'+L3('Sil','Delete','Удалить')+'</button></div>';}).join('');
+    el.innerHTML=kutu('sube',L3('Şube silinirse geri alınamaz. Verisi olan şube silinemez; onun yerine Pasife Al kullan. Silme Kaydet ve onay sonrası geçerli olur.','A deleted branch cannot be restored. A branch with data cannot be deleted; use Deactivate instead. Deleting takes effect after Save and approval.','Удалённый филиал не восстановить. Филиал с данными удалить нельзя, используйте «Отключить». Удаление вступает в силу после сохранения и подтверждения.'),s);
+  }
+  window.subeSilTehlike=function(i){
+    var b=SUBE_TASLAK[i];if(!b)return;
+    if(SUBE_TASLAK.length<=1){showToast(L3('En az bir şube olmalı.','At least one branch must remain.','Должен остаться хотя бы один филиал.'),'error');return;}
+    var n=subeVeriSay(b.id);
+    if(n>0){showToast(L3('Bu şubede '+n+' kayıt var, silinemez. Pasife Al kullan.','This branch has '+n+' record(s) and cannot be deleted. Use Deactivate.','В этом филиале '+n+' записей, удалить нельзя. Используйте «Отключить».'),'error');return;}
+    if(SUBE_TASLAK.filter(function(x,j){return j!==i&&!x.pasif;}).length<1){showToast(L3('En az bir aktif şube olmalı.','At least one branch must stay active.','Должен остаться хотя бы один активный филиал.'),'error');return;}
+    confirm_(L3('Şubeyi sil','Delete branch','Удалить филиал'),L3('"'+b.ad+'" şubesi silinecek. Bu işlem geri alınamaz. Devam edilsin mi?','Branch "'+b.ad+'" will be deleted. This cannot be undone. Continue?','Филиал «'+b.ad+'» будет удалён. Это нельзя отменить. Продолжить?'),function(){SUBE_TASLAK.splice(i,1);subeModalCiz();},false,L3('Sil','Delete','Удалить'));
+  };
+  var _smc=window.subeModalCiz;
+  window.subeModalCiz=function(){_smc.apply(this,arguments);subeTehlikeCiz();};
+  /* ---------- STÜDYO ---------- */
+  function stdKayitli(x){var b=SUBE.liste.find(function(y){return y.id===STD_SUBE;});return !!(b&&Array.isArray(b.studyolar)&&b.studyolar.some(function(y){return String(y.id)===String(x.id);}));}
+  function stdListeCiz(){
+    var el=document.getElementById('std-liste');if(!el)return;
+    el.innerHTML=STD_TASLAK.map(function(x,i){
+      var sag=stdKayitli(x)
+        ?'<button type="button" class="btn btn-ghost sube-pasif-btn'+(x.pasif?' sp-act':'')+'" onclick="studyoPasifDegistir('+i+')">'+(x.pasif?L3('Aktif Et','Activate','Включить'):L3('Pasife Al','Deactivate','Отключить'))+'</button>'
+        :'<button type="button" class="btn btn-ghost" style="flex:0 0 46px;width:46px;padding:0;" onclick="studyoSil('+i+')" aria-label="Sil">✕</button>';
+      return '<div class="sube-satir'+(x.pasif?' sube-pasif':'')+'" style="display:flex;gap:8px;margin-bottom:8px;align-items:center;"><input class="sube-girdi" readonly style="margin-bottom:0;flex:1;min-width:0;" value="'+esc(x.ad)+'" placeholder="Stüdyo adı" oninput="STD_TASLAK['+i+'].ad=this.value"><button type="button" class="btn btn-ghost" style="flex:0 0 46px;width:46px;padding:0;" onclick="adSatirDuzenle(this)" aria-label="Düzenle">✎</button>'+sag+'</div>';
+    }).join('');
+  }
+  function stdTehlikeCiz(){
+    var el=document.getElementById('std-tehlike');if(!el)return;
+    var s=STD_TASLAK.map(function(x,i){return stdKayitli(x)?'<div class="th-satir"><span class="th-isim">'+esc(x.ad)+(x.pasif?' <span style="color:var(--text3);font-size:11.5px">('+L3('Pasif','Inactive','Неактивна')+')</span>':'')+'</span><button type="button" class="btn btn-ghost th-sil" onclick="studyoSilTehlike('+i+')">'+L3('Sil','Delete','Удалить')+'</button></div>':'';}).join('');
+    el.innerHTML=kutu('std',L3('Stüdyo silinirse geri alınamaz. Dersi olan stüdyo silinemez; onun yerine Pasife Al kullan. Silme Kaydet ve onay sonrası geçerli olur.','A deleted studio cannot be restored. A studio with lessons cannot be deleted; use Deactivate instead. Deleting takes effect after Save and approval.','Удалённую студию не восстановить. Студию с занятиями удалить нельзя, используйте «Отключить». Удаление вступает в силу после сохранения и подтверждения.'),s);
+  }
+  window.studyoPasifDegistir=function(i){
+    var x=STD_TASLAK[i];if(!x)return;
+    if(!x.pasif&&STD_TASLAK.filter(function(y){return !y.pasif;}).length<=1){showToast(L3('En az bir aktif stüdyo olmalı.','At least one studio must stay active.','Должна остаться хотя бы одна активная студия.'),'error');return;}
+    if(x.pasif)delete x.pasif;else x.pasif=true;
+    studyoSayfaCiz();
+  };
+  window.studyoSilTehlike=function(i){
+    var x=STD_TASLAK[i];if(!x)return;
+    if(STD_TASLAK.length<=1){showToast(L3('En az bir stüdyo olmalı.','At least one studio must remain.','Должна остаться хотя бы одна студия.'),'error');return;}
+    if(STD_TASLAK.filter(function(y,j){return j!==i&&!y.pasif;}).length<1){showToast(L3('En az bir aktif stüdyo olmalı.','At least one studio must stay active.','Должна остаться хотя бы одна активная студия.'),'error');return;}
+    confirm_(L3('Stüdyoyu sil','Delete studio','Удалить студию'),L3('"'+x.ad+'" stüdyosu silinecek. Bu işlem geri alınamaz. Devam edilsin mi?','Studio "'+x.ad+'" will be deleted. This cannot be undone. Continue?','Студия «'+x.ad+'» будет удалена. Это нельзя отменить. Продолжить?'),function(){studyoSil(i);},false,L3('Sil','Delete','Удалить'));
+  };
+  var _ssc=window.studyoSayfaCiz;
+  window.studyoSayfaCiz=function(){_ssc.apply(this,arguments);stdListeCiz();stdTehlikeCiz();};
+}catch(e){console.error('tehlike',e);}})();
 </script>
 </body>
 </html>

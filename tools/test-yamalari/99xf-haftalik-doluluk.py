@@ -12,13 +12,15 @@ CSS = r"""
 #pg-doluluk .dl-ay{flex:1;min-width:0;text-align:center;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #pg-doluluk .dl-sube{font-size:11.5px;color:var(--text3);text-align:center;margin:-2px 0 var(--bosluk,4px)}
 #pg-doluluk .dl-kutu{padding:8px 6px 8px}
+#pg-doluluk .dl-scroll{max-height:min(46vh,320px);overflow-y:auto;overscroll-behavior:contain;margin:0 -2px;padding:0 2px}
 #pg-doluluk .dl-grid{display:grid;grid-template-columns:34px repeat(7,minmax(0,1fr));gap:3px 3px}
-#pg-doluluk .dl-gun{text-align:center;font-size:10.5px;line-height:1.15;color:var(--text2);padding:0 0 3px;white-space:nowrap;overflow:hidden}
+#pg-doluluk .dl-ust{position:sticky;top:0;z-index:2;background:var(--surface)}
+#pg-doluluk .dl-gun{text-align:center;font-size:12px;font-weight:600;line-height:1.15;color:var(--text);padding:2px 0 4px;white-space:nowrap;overflow:hidden}
 #pg-doluluk .dl-gun b{display:block;font-size:13px;font-weight:600;color:var(--text)}
 #pg-doluluk .dl-gun.dl-bugun b{color:var(--green)}
 #pg-doluluk .dl-gun.dl-tatil{opacity:.5}
 #pg-doluluk .dl-saat{font-size:10.5px;color:var(--text3);display:flex;align-items:center;justify-content:flex-end;padding-right:3px;white-space:nowrap}
-#pg-doluluk .dl-h{position:relative;box-sizing:border-box;height:34px;border-radius:8px;border:1px dashed color-mix(in srgb,var(--text) 14%,transparent);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--text);cursor:pointer;padding:0;background:transparent;font-family:inherit}
+#pg-doluluk .dl-h{position:relative;box-sizing:border-box;height:30px;border-radius:8px;border:1px dashed color-mix(in srgb,var(--text) 14%,transparent);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--text);cursor:pointer;padding:0;background:transparent;font-family:inherit}
 #pg-doluluk .dl-h.dl-part{border:1px solid color-mix(in srgb,var(--green) 55%,transparent);background:linear-gradient(to top,color-mix(in srgb,var(--green) 38%,transparent) var(--dl-o,50%),transparent var(--dl-o,50%));color:var(--text)}
 #pg-doluluk .dl-h.dl-full{border:1px solid color-mix(in srgb,var(--accent,#c0504d) 65%,transparent);background:color-mix(in srgb,var(--accent,#c0504d) 30%,transparent);color:var(--text)}
 #pg-doluluk .dl-not i.dl-k0{border:1px dashed color-mix(in srgb,var(--text) 30%,transparent)}
@@ -61,7 +63,7 @@ JS = r"""
   var GUNTAM=[['Pazartesi','Monday','Понедельник'],['Salı','Tuesday','Вторник'],['Çarşamba','Wednesday','Среда'],['Perşembe','Thursday','Четверг'],['Cuma','Friday','Пятница'],['Cumartesi','Saturday','Суббота'],['Pazar','Sunday','Воскресенье']];
   function gk(a,i){return L3(a[i][0],a[i][1],a[i][2]);}
   // Sabit haftalık şablon: aktif sınıflar gün+saat; tarih yok. Kapasite = etkin şubedeki stüdyo sayısı.
-  function kapasite(){try{return Math.max(1,subeStudyolari().length);}catch(e){return 1;}}
+  function kapasite(){try{return Math.max(1,(typeof subeStudyolariAktif==='function'?subeStudyolariAktif():subeStudyolari()).length);}catch(e){return 1;}}
   function veri(){
     var o=[];
     (S.siniflar||[]).forEach(function(s){
@@ -83,8 +85,8 @@ JS = r"""
     var h='';
     if(typeof subeAktifMi==='function'&&subeAktifMi()){var b=(SUBE.liste||[]).find(function(x){return x.id===SUBE.aktif;});if(b)h+='<div class="dl-sube">'+esc(b.ad)+'</div>';}
     h+='<div class="dl-sube">'+L3('Kapasite: '+cap+' stüdyo (aynı saatte en fazla '+cap+' sınıf)','Capacity: '+cap+' studio(s) (max '+cap+' classes at once)','Вместимость: '+cap+' студ. (макс. '+cap+' групп одновременно)')+'</div>';
-    h+='<div class="card dl-kutu"><div class="dl-grid"><div></div>';
-    for(var i=0;i<7;i++)h+='<div class="dl-gun">'+esc(gk(GUN,i))+'</div>';
+    h+='<div class="card dl-kutu"><div class="dl-scroll"><div class="dl-grid"><div class="dl-ust"></div>';
+    for(var i=0;i<7;i++)h+='<div class="dl-gun dl-ust">'+esc(gk(GUN,i))+'</div>';
     for(var s=lo;s<=hi;s++){
       h+='<div class="dl-saat">'+hh(s*60)+'</div>';
       for(var g=0;g<7;g++){
@@ -95,7 +97,7 @@ JS = r"""
         h+='<button class="'+cls+'"'+st+' onclick="dlSec('+g+','+s+')" aria-label="'+esc(gk(GUNTAM,g)+' '+hh(s*60))+'">'+(n?(n+'/'+cap):'')+'</button>';
       }
     }
-    h+='</div><div class="dl-not"><span><i class="dl-k0"></i>'+L3('Boş','Free','Свободно')+'</span><span><i class="dl-k1"></i>'+L3('Kısmen dolu','Partly full','Частично')+'</span><span><i class="dl-k2"></i>'+L3('Dolu','Full','Занято')+'</span></div></div>';
+    h+='</div></div><div class="dl-not"><span><i class="dl-k0"></i>'+L3('Boş','Free','Свободно')+'</span><span><i class="dl-k1"></i>'+L3('Kısmen dolu','Partly full','Частично')+'</span><span><i class="dl-k2"></i>'+L3('Dolu','Full','Занято')+'</span></div></div>';
     if(DL.sec){
       var list=O.filter(function(o){return o.gun===DL.sec.g&&cakisir(o,DL.sec.h);}).sort(function(a,b){return a.b-b.b;});
       h+='<div class="card dl-det"><div class="dl-det-b">'+esc(gk(GUNTAM,DL.sec.g))+' · '+hh(DL.sec.h*60)+'–'+hh(DL.sec.h*60+60)+'</div>';

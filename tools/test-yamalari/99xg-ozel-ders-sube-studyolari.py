@@ -10,6 +10,7 @@ E1 = """function studyoSecenekleri(ilkHepsi){
 }"""
 Y1 = """/* Şube stüdyoları (Yönetim → Stüdyolar): seansa 'b<id>' olarak yazılır, özel ders stüdyosu sayı kalır */
 function subeStudyolari(){const b=studyoSube();return (b&&Array.isArray(b.studyolar)&&b.studyolar.length)?b.studyolar:[{id:1,ad:'Stüdyo 1'}];}
+function subeStudyolariAktif(){return subeStudyolari().filter(x=>!x.pasif);}
 function subeStudyoMu(id){return /^b\\d+$/.test(String(id));}
 function subeStudyoBul(id){const n=String(id).slice(1);return subeStudyolari().find(y=>String(y.id)===n)||null;}
 function studyoTumListe(){return studyoListe().concat(subeStudyolari().map(x=>({id:'b'+x.id,ad:x.ad})));}
@@ -18,7 +19,7 @@ function studyoSecenekleri(ilkHepsi){
   const b=studyoSube();
   return (ilkHepsi||'')
     +'<optgroup label="'+esc(L3('Özel Ders Stüdyoları','Private Lesson Studios','Студии частных уроков'))+'">'+studyoListe().map(x=>'<option value="'+x.id+'">'+esc(x.ad)+'</option>').join('')+'</optgroup>'
-    +'<optgroup label="'+esc((b&&b.ad?b.ad+' ':'')+L3('Stüdyoları','Studios','Студии'))+'">'+subeStudyolari().map(x=>'<option value="b'+x.id+'">'+esc(x.ad)+'</option>').join('')+'</optgroup>';
+    +'<optgroup label="'+esc((b&&b.ad?b.ad+' ':'')+L3('Stüdyoları','Studios','Студии'))+'">'+subeStudyolariAktif().map(x=>'<option value="b'+x.id+'">'+esc(x.ad)+'</option>').join('')+'</optgroup>';
 }
 function dpStudyoDeger(){const v=document.getElementById('dp-studyo').value;return subeStudyoMu(v)?v:parseInt(v);}"""
 E2 = "function studyoAd(id){const x=studyoListe().find(y=>String(y.id)===String(id));return x?x.ad:'Stüdyo '+id;}"
