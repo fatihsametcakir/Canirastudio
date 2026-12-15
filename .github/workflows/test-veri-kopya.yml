@@ -16,10 +16,8 @@ jobs:
           pip install --quiet google-auth requests
           echo "$SA" > "$RUNNER_TEMP/sa.json"
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
-          export YEDEK_CIKTI="$RUNNER_TEMP/yedek.json"
-          export YEDEK_OZET="$RUNNER_TEMP/ozet.json"
-          python3 tools/yedek.py
+          export KAYNAK_PROJE="$PROJECT_ID"
           python3 tools/test-kopya.py
       - name: Geçici dosyaları sil
         if: always()
-        run: rm -f "$RUNNER_TEMP/sa.json" "$RUNNER_TEMP/yedek.json"
+        run: rm -f "$RUNNER_TEMP/sa.json"

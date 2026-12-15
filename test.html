@@ -4875,7 +4875,7 @@ function docToObj(doc){
   const id=yol[yol.length-1];
   const o={id:atla?id:id.replace(/[<>"'`\\]/g,'_')};
   for(const k in doc.fields||{}){const v=fromFS(doc.fields[k]);o[k]=atla?v:guvenliDeger(v,k);}
-  if(kol==='ogrenciler'&&doc.createTime){const _t=Date.parse(doc.createTime);if(_t)o._ct=_t;} // Son/İlk Eklenen sıralaması için Firestore oluşturma zamanı (veritabanına geri yazılmaz)
+  if(kol==='ogrenciler'&&doc.createTime){const _t=Date.parse(doc.createTime);if(_t)o._ct=_t;} if(kol==='ogrenciler'&&o._ctKopya){const _k=Date.parse(o._ctKopya);if(_k)o._ct=_k;} // Son/İlk Eklenen sıralaması için Firestore oluşturma zamanı (veritabanına geri yazılmaz)
   return o;
 }
 function objToFields(obj){

@@ -4,3 +4,4 @@
 - 38-test-asistan-onizleme.py: test'te asistan ekranını sunucusuz önizleme düğmesi (canlıya ASLA alınmaz)
 - 99o-sinifa-ozel-tatil.py: Tatil Ekle'ye kapsam (tüm sınıflar / seçili sınıflar); hak kuralı, önce test (onay bekliyor)
 - 99p-akis-gun-gezinme.py: Bugünün akışı'nda ‹ › ile Pazar'a kadar gün gezinmesi (onay bekliyor)
+- 99q-kopya-kayit-tarihi.py: test'e kopyalanan öğrencilerde canlıdaki gerçek kayıt tarihini kullanır (canlıya ALINMAZ)
