@@ -6,3 +6,5 @@
 - 99p-akis-gun-gezinme.py: Bugünün akışı'nda ‹ › ile Pazar'a kadar gün gezinmesi (onay bekliyor)
 - 99q-kopya-kayit-tarihi.py: test'e kopyalanan öğrencilerde canlıdaki gerçek kayıt tarihini kullanır (canlıya ALINMAZ)
 - 99r-kayit-tarihi-alani.py: öğrenci kayıt tarihi kendi alanında (kayitTarihi); önce test, sonra canlı + tek seferlik doldurma (onay bekliyor)
+- 99s-ozel-ogrenci-egitmen-filtresi.py: Özel Dersler → Öğrenciler'e 'Tüm eğitmenler' filtresi + kartta eğitmen adı (onay bekliyor)
+- 99t-sinif-gecmisi-zaman-cizelgesi.py: Sınıf Geçmişi zaman çizelgesi + Sınıf/Öğrenci Geçmişi başlığı tek satır (onay bekliyor)

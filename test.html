@@ -3537,6 +3537,7 @@ try{
       <button class="tab-btn" id="ozsek-liste" onclick="ozelSekme('liste')" data-i18n="nav_ogrenciler">Öğrenciler</button>
       <button class="tab-btn active" id="ozsek-takvim" onclick="ozelSekme('takvim')" data-i18n="btn_haftalik_takvim">📅 Haftalık Takvim</button>
     </div>
+    <div id="ozel-og-eg-kutu" style="display:none;margin:0 0 4px;"><select id="ozel-og-egitmen-sel" class="tema-sel" aria-label="Eğitmen" onchange="ozelOgEgitmenSec(this.value)" style="width:100%;min-width:0;"></select></div>
     <div id="ozel-list" style="display:none;"></div>
     <div id="ozel-takvim-blok">
 <div style="display:flex;align-items:center;justify-content:space-between;margin:4px 0 4px;gap:8px;">
@@ -4230,14 +4231,14 @@ try{
 <!-- Öğrenci Geçmişi -->
 <div class="overlay" id="m-ogrenci-gecmisi"><div class="sheet" style="height:calc(var(--vh,1vh)*80);max-height:calc(var(--vh,1vh)*80);display:flex;flex-direction:column;overflow:hidden;">
   <div class="sheet-handle"></div><button class="sheet-close" onclick="closeModal('m-ogrenci-gecmisi')">✕</button>
-  <div class="sheet-title" id="m-ogrenci-gecmisi-title" data-i18n="ogrenci_gecmisi" style="flex-shrink:0;">📜 Öğrenci Geçmişi</div>
+  <div class="sheet-title tek-satir-sigdir" id="m-ogrenci-gecmisi-title" data-i18n="ogrenci_gecmisi" style="flex-shrink:0;text-overflow:clip;">📜 Öğrenci Geçmişi</div>
   <div id="ogrenci-gecmisi-content" style="flex:1;min-height:0;overflow-y:auto;"></div>
 </div></div>
 
 <!-- Sınıf Geçmişi -->
 <div class="overlay" id="m-sinif-gecmisi"><div class="sheet" style="height:calc(var(--vh,1vh)*80);max-height:calc(var(--vh,1vh)*80);display:flex;flex-direction:column;overflow:hidden;">
   <div class="sheet-handle"></div><button class="sheet-close" onclick="closeModal('m-sinif-gecmisi')">✕</button>
-  <div class="sheet-title" id="m-sinif-gecmisi-title" data-i18n="sinif_gecmisi" style="flex-shrink:0;">📜 Sınıf Geçmişi</div>
+  <div class="sheet-title tek-satir-sigdir" id="m-sinif-gecmisi-title" data-i18n="sinif_gecmisi" style="flex-shrink:0;text-overflow:clip;">📜 Sınıf Geçmişi</div>
   <div id="sinif-gecmisi-content" style="flex:1;min-height:0;overflow-y:auto;"></div>
 </div></div>
 <div class="overlay" id="m-yoklama-ogrenci"><div class="sheet">
@@ -11518,6 +11519,7 @@ function ozelSekme(k,haftaSifirla){
   OZEL_SEKME=k;
   const tk=k==='takvim';
   {const es=document.getElementById('ot-egitmen-sel');if(es)es.style.display=tk?'':'none';}
+  {const k=document.getElementById('ozel-og-eg-kutu');if(k&&tk)k.style.display='none';}
   const l=document.getElementById('ozel-list'),b=document.getElementById('ozel-takvim-blok');
   if(l)l.style.display=tk?'none':'';
   if(b)b.style.display=tk?'':'none';
@@ -13250,9 +13252,30 @@ function ozelOgRenk(sira){
   return 'hsl('+Math.round((sira*137.508)%360)+',72%,64%)';
 }
 let OZEL_ARA='';
+let OZEL_OG_EG='hepsi';
+function ozelOgEgitmenIds(og){
+  const pk=S.ozelPaketler.filter(p=>p.ogrenciId===og.id);
+  const akt=pk.filter(p=>ozelPaketKalan(p)>0.0001);
+  const ids=[];(akt.length?akt:pk).forEach(p=>(p.egitmenIds||[]).forEach(id=>{if(!ids.includes(id))ids.push(id);}));
+  return ids;
+}
+function ozelOgEgitmenAdlari(og){
+  return ozelOgEgitmenIds(og).map(id=>(S.egitmenler.find(e=>e.id===id)||{}).ad).filter(Boolean).join(', ');
+}
+function ozelOgEgitmenSec(v){OZEL_OG_EG=v;renderOzel();}
+function ozelOgEgitmenSelKur(){
+  const kutu=document.getElementById('ozel-og-eg-kutu'),es=document.getElementById('ozel-og-egitmen-sel');if(!kutu||!es)return;
+  if(OZEL_OG_EG!=='hepsi'&&!S.egitmenler.some(e=>e.id===OZEL_OG_EG))OZEL_OG_EG='hepsi';
+  const goster=OZEL_SEKME==='liste'&&S.egitmenler.length>=2;
+  kutu.style.display=goster?'':'none';
+  if(!goster)return;
+  es.innerHTML='<option value="hepsi">'+L3('Tüm eğitmenler','All instructors','Все преподаватели')+'</option>'+[...S.egitmenler].sort((a,b)=>(a.ad||'').localeCompare(b.ad||'','tr')).map(e=>`<option value="${e.id}">${e.ad}</option>`).join('');
+  es.value=OZEL_OG_EG;
+}
 function renderOzel(){
   const el=document.getElementById('ozel-list');
   const liste=ozelDersOgrencileri();
+  ozelOgEgitmenSelKur();
   if(!liste.length){el.innerHTML='<div class="empty"><div class="empty-icon">✦</div><div class="empty-text">'+t('ozel_bos')+'<br>'+t('ozel_bos_alt')+'</div>'+bosCta('İlk özel ders öğrencisini ekle','ozelEkleBaslat()')+'</div>';return;}
   // Kayıt sırası: her öğrencinin ilk özel paketinin oluşturulma tarihine göre (en eski önce)
   // reduce kullanılıyor (Math.min(...array) yerine) — çok sayıda paket kaydı olsa bile çökme riski olmasın
@@ -13266,7 +13289,7 @@ function renderOzel(){
   const aktifPaketliMi=og=>S.ozelPaketler.some(p=>p.ogrenciId===og.id&&ozelPaketAktifMi(p));
   const araQ=OZEL_ARA.trim().toLocaleLowerCase('tr'),araRakam=araQ.replace(/\D/g,'');
   const aramaUyar=og=>!araQ||((og.ad||'')+' '+(og.soyad||'')).toLocaleLowerCase('tr').includes(araQ)||(araRakam.length>=3&&String(og.tel||'').replace(/\D/g,'').includes(araRakam));
-  const sirali=[...siraliHepsi.filter(aktifPaketliMi),...siraliHepsi.filter(og=>!aktifPaketliMi(og))].filter(aramaUyar);
+  const sirali=[...siraliHepsi.filter(aktifPaketliMi),...siraliHepsi.filter(og=>!aktifPaketliMi(og))].filter(aramaUyar).filter(og=>OZEL_OG_EG==='hepsi'||ozelOgEgitmenIds(og).includes(OZEL_OG_EG));
   if(!sirali.length){el.innerHTML='<div class="empty"><div class="empty-text">'+t('ogrenci_bulunamadi')+'</div></div>';return;}
   const aktifSayisi=sirali.filter(aktifPaketliMi).length;
   const eksikOgSayi=sirali.filter(og=>S.ozelPaketler.some(p=>p.ogrenciId===og.id&&ozelPaketEksikTutar(p)>0)).length;
@@ -13320,7 +13343,7 @@ function renderOzel(){
       <div class="ozel-og-header" onclick="toggleOzelOgAcik('${og.id}')" style="cursor:pointer;">
         <div style="flex:1;min-width:0;">
           <div class="ozel-og-isim" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${og.ad} ${og.soyad||''}</div>
-          ${!ogAcik?`<div style="font-size:11px;color:var(--text2);margin-top:2px;">${ozetMetin}</div>`:''}
+          ${(()=>{const _ea=S.egitmenler.length>=2?ozelOgEgitmenAdlari(og).split(', ').filter(n=>n&&(ogAcik||!ozetMetin.includes(n))).join(', '):'';if(!_ea)return !ogAcik?`<div style="font-size:11px;color:var(--text2);margin-top:2px;">${ozetMetin}</div>`:'';return `<div style="font-size:11px;color:var(--text2);margin-top:2px;display:flex;gap:4px;min-width:0;">${!ogAcik?`<span style="flex:0 1 auto;white-space:nowrap;">${ozetMetin}</span><span style="flex:none;">·</span>`:''}<span style="flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${_ea}</span></div>`;})()}
           ${eksikSatir}
         </div>
         <button class="btn btn-cyan btn-sm" style="flex:none;padding:5px 9px;font-size:12px;white-space:nowrap;margin-right:6px;" onclick="event.stopPropagation();openOzelPaketModal('${og.id}')">＋ ${t('btn_yeni_paket').replace(/^[+＋]\s*/,'')}</button>
@@ -16064,7 +16087,7 @@ function waKuyrukAtla(){const q=WA_KUYRUK;if(q.i<q.liste.length){q.i++;waKuyrukC
 
 function openOgrenciGecmisi(ogId){
   const og=S.ogrenciler.find(o=>o.id===ogId);if(!og)return;
-  document.getElementById('m-ogrenci-gecmisi-title').textContent='📜 '+og.ad+' '+(og.soyad||'')+' — '+t('gecmis');
+  document.getElementById('m-ogrenci-gecmisi-title').textContent='📜 '+og.ad+' '+(og.soyad||'')+' — '+t('gecmis');setTimeout(()=>{try{odemeSatirSigdir();}catch(e){}},0);
   const olaylar=S.ogrenciGecmisi.filter(g=>g.ogrenciId===ogId).sort((a,b)=>b.tarih.localeCompare(a.tarih)||(b.olusturma||0)-(a.olusturma||0));
   const el=document.getElementById('ogrenci-gecmisi-content');
   if(!olaylar.length){
@@ -16120,7 +16143,7 @@ function openOgrenciGecmisi(ogId){
 
 function openSinifGecmisi(sinifId){
   const si=S.siniflar.find(s=>s.id===sinifId);if(!si)return;
-  document.getElementById('m-sinif-gecmisi-title').textContent='📜 '+si.ad+' — '+t('gecmis');
+  document.getElementById('m-sinif-gecmisi-title').textContent='📜 '+si.ad+' — '+t('gecmis');setTimeout(()=>{try{odemeSatirSigdir();}catch(e){}},0);
   const olaylar=S.sinifGecmisi.filter(g=>g.sinifId===sinifId).sort((a,b)=>b.tarih.localeCompare(a.tarih)||(b.olusturma||0)-(a.olusturma||0));
   const el=document.getElementById('sinif-gecmisi-content');
   if(!olaylar.length){
@@ -16141,11 +16164,13 @@ function openSinifGecmisi(sinifId){
     sinif_birlesti:{ikon:'🔗',renk:'var(--purple)',metin:t('olay_sinif_birlesti')},
     ders_iptal:{ikon:'🚫',renk:'var(--amber)',metin:t('olay_ders_iptal')},
   };
-  el.innerHTML=olaylar.map(g=>{
+  let _zcAy='';
+  el.innerHTML='<div class="zc">'+olaylar.map(g=>{
     const bilgi=olayBilgi[g.olay]||{ikon:'•',renk:'var(--text3)',metin:g.olay};
     const dObj=new Date(g.tarih+'T00:00:00');
+    let _ayBas='';const _ayk=String(g.tarih||'').slice(0,7);if(_ayk!==_zcAy){_zcAy=_ayk;_ayBas='<div class="zc-ay">'+dObj.toLocaleDateString(LC(),{month:'long',year:'numeric'})+'</div>';}
     const degisimVar=g.eskiDeger!=null&&g.yeniDeger!=null;
-    return `<div style="display:flex;align-items:flex-start;gap:10px;padding:10px 4px;border-bottom:1px solid var(--border);">
+    return `${_ayBas}<div class="zc-olay">
       <div style="width:26px;height:26px;border-radius:50%;background:${bilgi.renk}22;color:${bilgi.renk};display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;">${bilgi.ikon}</div>
       <div style="flex:1;min-width:0;">
         <div style="font-size:14px;font-weight:500;color:${bilgi.renk};">${bilgi.metin}</div>
@@ -16155,7 +16180,7 @@ function openSinifGecmisi(sinifId){
         <div style="font-size:11px;color:var(--text3);margin-top:1px;">${dObj.toLocaleDateString(LC(),{day:'numeric',month:'long',year:'numeric'})}${g.olusturma?' · '+new Date(g.olusturma).toLocaleTimeString(LC(),{hour:'2-digit',minute:'2-digit'}):''}${g.kullanici?' · 👤 '+g.kullanici:''}</div>
       </div>
     </div>`;
-  }).join('');
+  }).join('')+'</div>';
   openModal('m-sinif-gecmisi');
 }
 
