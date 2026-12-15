@@ -1,4 +1,4 @@
-"""YALNIZCA TEST: canlıdan kopyalanan öğrencilerin GERÇEK kayıt tarihi (Firestore oluşturma zamanı kopyada değişir).
+"""YALNIZCA TEST (kayitTarihi alanı canlıya geçince gereksiz kalır): canlıdan kopyalanan öğrencilerin GERÇEK kayıt tarihi (Firestore oluşturma zamanı kopyada değişir).
 tools/test-kopya.py her öğrenci belgesine `_ctKopya` (canlıdaki oluşturma zamanı) yazar; burada `_ct` bu alandan okunur.
 Böylece 'Kayıt tarihi' ve Son/İlk Eklenen sıralaması canlıyla birebir aynı olur. Canlıya ALINMAZ."""
 ESKI = "if(kol==='ogrenciler'&&doc.createTime){const _t=Date.parse(doc.createTime);if(_t)o._ct=_t;}"

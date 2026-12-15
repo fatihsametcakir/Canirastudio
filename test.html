@@ -4875,7 +4875,7 @@ function docToObj(doc){
   const id=yol[yol.length-1];
   const o={id:atla?id:id.replace(/[<>"'`\\]/g,'_')};
   for(const k in doc.fields||{}){const v=fromFS(doc.fields[k]);o[k]=atla?v:guvenliDeger(v,k);}
-  if(kol==='ogrenciler'&&doc.createTime){const _t=Date.parse(doc.createTime);if(_t)o._ct=_t;} if(kol==='ogrenciler'&&o._ctKopya){const _k=Date.parse(o._ctKopya);if(_k)o._ct=_k;} // Son/İlk Eklenen sıralaması için Firestore oluşturma zamanı (veritabanına geri yazılmaz)
+  if(kol==='ogrenciler'&&doc.createTime){const _t=Date.parse(doc.createTime);if(_t)o._ct=_t;} if(kol==='ogrenciler'&&o.kayitTarihi){const _k=Date.parse(o.kayitTarihi);if(_k)o._ct=_k;} if(kol==='ogrenciler'&&o._ctKopya){const _k=Date.parse(o._ctKopya);if(_k)o._ct=_k;} // Son/İlk Eklenen sıralaması için Firestore oluşturma zamanı (veritabanına geri yazılmaz)
   return o;
 }
 function objToFields(obj){
@@ -8212,7 +8212,7 @@ async function kayitBasvuruEkle(id){
   const not=['Kayıt formu ('+kayitZamanStr(b.olusturma)+')','Doğum: '+o.dogum,o.eposta?'E-posta: '+o.eposta:'',o.acil?'Acil: '+o.acil:'',b.kucuk&&b.veli?'Veli: '+b.veli.ad+' ('+b.veli.yakinlik+') '+b.veli.tel:''].filter(Boolean).join(' | ');
   const data={ad:o.ad,soyad:o.soyad,cinsiyet:o.cinsiyet==='e'?'e':'k',tel,not,sadeceOzelDers:false,asistan:false,kayitBasvuruId:id};
   try{
-    const r=await db.collection('ogrenciler').add({...data,durum:'aktif'});
+    const r=await db.collection('ogrenciler').add({...data,durum:'aktif',kayitTarihi:new Date().toISOString()});
     S.ogrenciler.push({...data,durum:'aktif',id:r.id,_ct:Date.now()});
     ogrenciOlayEkle(r.id,null,null,'ogrenci_eklendi',null,null,{ozet:(data.ad+' '+(data.soyad||'')).trim()});
     await db.collection('kayit_basvurulari').doc(id).update({durum:'onaylandi',ogrenciId:r.id});
@@ -8379,7 +8379,7 @@ async function saveOgrenci(){
       if(idx>=0)S.ogrenciler[idx]={...S.ogrenciler[idx],...data};
       if(eski)ogrenciBilgiDegisiklikleriGunlukle(EDIT_OG,eski,data);
     } else {
-      const result=await db.collection('ogrenciler').add({...data,durum:'aktif'});
+      const result=await db.collection('ogrenciler').add({...data,durum:'aktif',kayitTarihi:new Date().toISOString()});
       S.ogrenciler.push({...data,durum:'aktif',id:result.id,_ct:Date.now()});
       ogrenciOlayEkle(result.id,null,null,'ogrenci_eklendi',null,null,{ozet:(data.ad+' '+(data.soyad||'')).trim()});
       if(OZEL_PAKET_SONRASI_ACILSIN){

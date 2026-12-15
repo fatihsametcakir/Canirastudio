@@ -5,3 +5,4 @@
 - 99o-sinifa-ozel-tatil.py: Tatil Ekle'ye kapsam (tüm sınıflar / seçili sınıflar); hak kuralı, önce test (onay bekliyor)
 - 99p-akis-gun-gezinme.py: Bugünün akışı'nda ‹ › ile Pazar'a kadar gün gezinmesi (onay bekliyor)
 - 99q-kopya-kayit-tarihi.py: test'e kopyalanan öğrencilerde canlıdaki gerçek kayıt tarihini kullanır (canlıya ALINMAZ)
+- 99r-kayit-tarihi-alani.py: öğrenci kayıt tarihi kendi alanında (kayitTarihi); önce test, sonra canlı + tek seferlik doldurma (onay bekliyor)

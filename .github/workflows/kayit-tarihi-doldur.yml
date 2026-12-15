@@ -1,0 +1,27 @@
+name: Öğrenci Kayıt Tarihlerini Doldur
+
+on:
+  workflow_dispatch:
+    inputs:
+      kuru:
+        description: "1 = yalnızca say (değişiklik yok), 0 = yaz"
+        default: "1"
+
+jobs:
+  doldur:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Kayıt tarihi alanını doldur
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+          KURU: ${{ github.event.inputs.kuru }}
+        run: |
+          pip install --quiet google-auth requests
+          echo "$SA" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          python3 tools/kayit-tarihi-doldur.py
+      - name: Geçici dosyaları sil
+        if: always()
+        run: rm -f "$RUNNER_TEMP/sa.json"
