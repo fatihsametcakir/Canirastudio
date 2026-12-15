@@ -8812,6 +8812,7 @@ function zincirDonemBasi(od,zincirBitis,odemeIlkDers,ogId,siId,gecersizFn,dateSt
   if(pasifAr&&pasifAr.length){const _zb=dateStrFn(zincirBitis),_od=(od&&od.tarih)||'';if(pasifAr.some(a=>pasifUzunMu(a)&&(a[0]>_zb||a[2]||a[1]>=PASIF_ARTI_KURAL_TARIHI)&&_od>=a[1]))return odemeIlkDers;} // paket pasife alınmadan ÖNCE bitmişti, 4 haftadan uzun pasif kaldı: yeni ödeme sıfırdan başlar
   const sn=sonraki();
   if(odemeIlkDers<=sn)return sn;
+  if((od.tarih||'')>='2026-12-16'){const _on=(S.odemeler||[]).filter(x=>x.id!==od.id&&x.ogrenciId===ogId&&x.sinifId===siId&&x.tarih&&x.tarih<(od.tarih||'')).sort((a,b)=>a.tarih.localeCompare(b.tarih)).pop();if(_on&&_on.odTip==='tekders'&&!_on.hediye)return odemeIlkDers;} // tek dersten pakete geçiş: ödeme gününden başlar
   let _pg=0;if(pasifAr&&pasifAr.length){for(let d=new Date(sn.getFullYear(),sn.getMonth(),sn.getDate());d<odemeIlkDers;d.setDate(d.getDate()+1)){if(tarihDondurulmusMu(pasifAr,dateStrFn(d)))_pg++;}} // pasifken geçen günler boşluğa sayılmaz
   if(Math.round((odemeIlkDers-sn)/86400000)-_pg>28)return odemeIlkDers;
   const bas=dateStrFn(zincirBitis),son=od.tarih||'';
@@ -9046,11 +9047,12 @@ function hesaplaKayit(ogId,siId,manuelYok){
   const bitisTarihSonuc=manuelHak>0?dateStr(genisBitis):bitisTarih;
   // Gecikme (borç): paket bitmiş, yeni ödeme girilmemiş ve ders günleri geçmişse kaç ders geçti (hak 0 kalır; ekranlarda −N gösterilir)
   let borc=0;
-  if(kalan===0&&!manuelYok&&(siraliOd[siraliOd.length-1].odTip!=='tekders'||siraliOd[siraliOd.length-1].hediye)){ // son ödemesi tek ders olanlar (geldikçe ödeyenler) gecikmiş sayılmaz
+  if(kalan===0&&!manuelYok&&(siraliOd[siraliOd.length-1].odTip!=='tekders'||siraliOd[siraliOd.length-1].hediye||k.paketeGecis)){ // son ödemesi tek ders olanlar (geldikçe ödeyenler) gecikmiş sayılmaz
     const og0=S.ogrenciler.find(x=>x.id===ogId);
     if(og0&&(og0.durum||'aktif')==='aktif'&&!k.donduruldu&&(si.durum||'aktif')!=='pasif'){
       let tb=new Date(genisBitis.getFullYear(),genisBitis.getMonth(),genisBitis.getDate());
       tb=sinifSonrakiDers(si,tb);
+      if(k.paketeGecis&&siraliOd[siraliOd.length-1].odTip==='tekders'&&!siraliOd[siraliOd.length-1].hediye){while(tb<bugun&&dateStr(tb)<k.paketeGecis)tb=sinifSonrakiDers(si,tb);} // pakete çevrilmeden önceki dersler gecikme sayılmaz
       const _R=(pasifAr.filter(pasifUzunMu).map(a=>a[1]).sort().pop())||'';
       while(tb<bugun&&borc<60){if(!gecersiz(dateStr(tb))&&dateStr(tb)>=_R)borc++;tb=sinifSonrakiDers(si,tb);}
     }
@@ -9930,7 +9932,7 @@ function kayitTipDegistir(){
   confirm_('Kayıt türü değişsin mi?',`${og?og.ad+' '+(og.soyad||''):''} · ${si.ad}\n${k.tip==='paket'?L3('4 Haftalık Paket','4-Week Package','4-недельный пакет'):L3('Tek Ders','Single Lesson','Разовое занятие')} → ${yeni==='paket'?L3('4 Haftalık Paket','4-Week Package','4-недельный пакет'):L3('Tek Ders','Single Lesson','Разовое занятие')}\n\n${L3('Ödemelere dokunulmaz.','Payments are not affected.','Платежи не затрагиваются.')}`,async()=>{
     setSyncing(true);
     try{
-      const kayitlar=si.kayitlar.map(x=>x.id!==CUR_KAYIT?x:{...x,tip:yeni});
+      const kayitlar=si.kayitlar.map(x=>x.id!==CUR_KAYIT?x:{...x,tip:yeni,paketeGecis:(yeni==='paket'?bugunTarih():null)});
       await db.collection('siniflar').doc(CUR_SINIF).update({kayitlar});
       si.kayitlar=kayitlar;
       ogrenciOlayEkle(k.ogrenciId,CUR_SINIF,si.ad,'hak_degisti',null,null,{ozet:'Kayıt türü: '+(yeni==='paket'?'Tek Ders → Paket':'Paket → Tek Ders')});
