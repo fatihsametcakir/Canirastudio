@@ -5892,6 +5892,10 @@ function LC(){return LANG==='en'?'en-US':LANG==='ru'?'ru-RU':'tr-TR';}
 const TX_EKSTRA=[
 [`Pasife alındığı anda ödenmiş dersi (+) kalan pasif öğrenciler. 4 hafta ve daha uzun pasif kalanın hakkı sıfırlanır, listede görünmez. Dersleri pasif süresince donar; aktife alınınca kalan hakla devam eder (bilgi amaçlı).`,`Inactive students who still had paid lessons (+) when deactivated. Remaining lessons are reset after 4 weeks or more inactive, so they are not listed. Lessons stay frozen while inactive and continue when made active again (for information).`,`Неактивные студенты, у которых при отключении остались оплаченные занятия (+). Если неактивность длится 4 недели и более, остаток обнуляется, и они не отображаются. Занятия заморожены на время неактивности и продолжаются после повторной активации (для информации).`],
 /*TX_BEGIN*/
+[`PDF olarak kaydet`,`Save as PDF`,`Сохранить в PDF`],
+[`Hata kaydı yok.`,`No error records.`,`Записей об ошибках нет.`],
+[`Parça parça ödeme için ilk alınan tutarı yaz. Kalanı sonra "`,`For payment in instalments, enter the first amount received. You add the rest later with the "`,`При оплате частями введите первую полученную сумму. Остальное добавите позже кнопкой «`],
+[`Ödemeler" düğmesinden eklersin.`,`Payments" button.`,`Платежи».`],
 [`💰 Raporlar (sekme, ana sayfadaki gelir, pasif öğrenci listesi)`,`💰 Reports (tab, income on home page, inactive students list)`,`💰 Отчёты (вкладка, доход на главной, список неактивных учеников)`],
 [`{} ₺ toplam`,`{} ₺ total`,`{} ₺ всего`],
 [`QR/Şifre`,`QR/Password`,`QR/Пароль`],
@@ -6769,6 +6773,8 @@ function txKur(){
   if(TX.built)return;TX.built=true;if(!TX.rev)TX.rev=new Map();
   const esc=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
   const ekle=(tr,en,ru)=>{
+    // İkon sistemi baştaki emojiyi SVG'ye çeviriyor; ekranda kalan metin emojisiz: emojisiz eşini de sözlüğe ekle
+    try{const ON=/^[^\p{L}\p{N}"'(«{\[]+/u;if(typeof tr==='string'&&ON.test(tr)){const s2=x=>typeof x==='string'?x.replace(ON,''):x;const t2=s2(tr);if(t2&&t2!==tr)ekle(t2,s2(en),s2(ru));}}catch(e){}
     const k=txNorm(tr);if(!k||!/[A-Za-zÇĞİÖŞÜçğıöşü]/.test(k))return;
     [['en',en],['ru',ru]].forEach(([l,v])=>{
       if(v===undefined||v===null)return;
@@ -10676,7 +10682,7 @@ function buildAyGrid(ogId,siId,editId,koru){ // koru: tarih değişince kartlar�
   if(uyariEl)uyariEl.style.display=eskiFormatliUyari?'block':'none';
 }
 function toggleAy(el,k){
-  if(OD_BASKA.has(k)&&!OD_AYLAR.includes(k)){showToast('Bu dönem başka bir ödemede zaten ödenmiş — tekrar seçilemez.','error');return;}
+  if(OD_BASKA.has(k)&&!OD_AYLAR.includes(k)){showToast(L3('Bu dönem başka bir ödemede zaten ödenmiş — tekrar seçilemez.','This period is already paid in another payment — it cannot be selected again.','Этот период уже оплачен другим платежом — выбрать его снова нельзя.'),'error');return;}
   el.classList.toggle('active');if(OD_AYLAR.includes(k))OD_AYLAR=OD_AYLAR.filter(x=>x!==k);else OD_AYLAR.push(k);
   // Düzenlemede seçime göre sonraki dönemlerin tarihleri/numaraları hemen yenilensin
   try{if(EDIT_ODEME){const ogId=document.getElementById('od-ogrenci').value,siId=document.getElementById('od-sinif').value;if(ogId&&siId)buildAyGrid(ogId,siId,EDIT_ODEME,true);}}catch(_){}}
@@ -12802,7 +12808,7 @@ function renderAnasayfa(){
               <div style="min-width:0;flex:1 1 auto;"><div style="font-size:14px;font-weight:600;">${waHtmlEsc((og.ad||'')+' '+(og.soyad||''))}</div>
               <div class="tek-satir-sigdir" style="font-size:12px;color:var(--text3);">${waHtmlEsc(si.ad)}</div></div>
             </div>
-            <span class="badge badge-red" style="flex-shrink:0;white-space:nowrap;">−${borc}</span>
+            <span class="badge badge-red" style="flex-shrink:0;white-space:nowrap;">−${borc} ${t('ders')}</span>
           </div>
           <div class="yen-btn-satir" style="margin-top:6px;">${waBtnPopup(og.tel,(og.ad||'')+' '+(og.soyad||''),si.ad)}<button class="btn btn-amber btn-sm" onclick="toggleOgrenciDurum('${og.id}')">⏸ ${L3('Pasife Al','Deactivate','В пассив')}</button></div>
         </div>`).join('')
@@ -20332,7 +20338,8 @@ window.menuAltYazi=function(){
 };
 function satirYap(b){
   if(b.classList.contains('mn-satir'))return;
-  var m=/^\s*(\S+)\s+([\s\S]*)$/.exec(b.innerHTML);if(!m)return;
+  // Simge çizgisel SVG'ye çevrilmiş olabilir (ikon sistemi): ilk öğe <svg class="ik"> ise onu simge say
+  var m=/^\s*(<svg\b[\s\S]*?<\/svg>)\s*([\s\S]*)$/.exec(b.innerHTML)||/^\s*(\S+)\s+([\s\S]*)$/.exec(b.innerHTML);if(!m)return;
   // Metin zaten çevrilmiş halde okunmuş olabilir (EN/RU): Türkçe asla döndür ki dil değişince çeviri katmanı doğru çevirsin
   try{if(typeof txKur==='function'&&!TX.built)txKur();m[2]=m[2].replace(/(^|>)([^<>]+)(?=<|$)/g,function(a,p,t){var k=TX.rev&&TX.rev.get(txNorm(t.trim()));return k?p+t.replace(t.trim(),k):a;});}catch(e){}
   var oc=b.getAttribute('onclick')||'',key=null;
@@ -24279,6 +24286,74 @@ function kalanDersMetni(h,gh){
   const oSt=window.setOdTip;window.setOdTip=function(){const r=oSt.apply(this,arguments);try{turCiz();}catch(e){}return r;};
 })();
 </script>
+<style id="od-son-not-css">
+#od-son-not{margin-top:5px;font-size:12px;color:var(--text2);display:flex;align-items:center;gap:8px;flex-wrap:wrap;line-height:1.3}
+#od-son-not b{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
+#od-son-not .od-son-kullan{border:1px solid color-mix(in srgb,var(--text) 22%,transparent);background:color-mix(in srgb,var(--text) 6%,transparent);color:var(--text);border-radius:999px;padding:2px 10px;font-size:11.5px;font-family:inherit;cursor:pointer;white-space:nowrap}
+</style>
+<script id="od-son-not-js">
+(function(){
+  function el(i){return document.getElementById(i);}
+  function guncelle(){
+    var n=el('od-son-not');if(!n)return;
+    var gizle=function(){n.style.display='none';n.innerHTML='';};
+    try{
+      if(window.EDIT_ODEME)return gizle();
+      var h=el('od-hediye');if(h&&h.checked)return gizle();
+      var siId=(el('od-sinif')||{}).value,ogId=(el('od-ogrenci')||{}).value;if(!siId||!ogId)return gizle();
+      var tip=(typeof OD_TIP!=='undefined'&&OD_TIP==='tekders')?'tekders':'aylik';
+      var ods=(S.odemeler||[]).filter(function(o){return o.ogrenciId===ogId&&o.sinifId===siId&&!o.hediye&&(o.tutar||0)>0&&o.tarih&&((o.odTip==='tekders'?'tekders':'aylik')===tip);});
+      if(!ods.length)return gizle();
+      ods.sort(function(a,b){return a.tarih<b.tarih?1:a.tarih>b.tarih?-1:0;});
+      var son=ods[0],tu=el('od-tutar'),cur=Number(tu&&tu.value||0);
+      if(Number(son.tutar)===cur)return gizle();
+      var tut=Number(son.tutar).toLocaleString('tr-TR')+' ₺';
+      var tar=new Date(son.tarih+'T00:00:00').toLocaleDateString(LC(),{day:'numeric',month:'long'});
+      n.innerHTML='<span>'+L3('Son ödeme','Last payment','Последняя оплата')+': <b>'+tut+'</b> ('+tar+')</span><button type="button" class="od-son-kullan" data-t="'+son.tutar+'">'+L3('Bunu Kullan','Use This','Использовать')+'</button>';
+      n.style.display='flex';
+    }catch(e){gizle();}
+  }
+  window.odSonNotGuncelle=guncelle;
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.od-son-kullan');if(!b)return;var tu=el('od-tutar');if(tu){tu.value=b.getAttribute('data-t');tu.dispatchEvent(new Event('input',{bubbles:true}));}guncelle();});
+  document.addEventListener('input',function(e){if(e.target&&e.target.id==='od-tutar')guncelle();});
+  ['openOdemeModal','odSinifChange','odOgrenciChange','setOdTip','odHediyeDegisti'].forEach(function(f){
+    var o=window[f];if(typeof o!=='function')return;
+    window[f]=function(){var r=o.apply(this,arguments);try{setTimeout(guncelle,0);}catch(e){}return r;};
+  });
+})();
+</script>
+<style id="kayit-ozet-css">
+.ara-chipler .ara-sk{flex:1 1 100%;border:1px solid var(--border2);background:var(--surface2);border-radius:12px;padding:7px 10px;cursor:pointer;min-width:0}
+</style>
+<script id="kayit-ozet-js">
+/* Kayıt özeti (kart düzeni standardı, Fatih 14 Aralık): sağ üstte P/T harf hapı + renkli kalan ders rozeti, altında Bitiş / Son Ödeme / Ders Detayı hapları.
+   Sınıf detayı kartıyla aynı kurallar; arama sonucu ve Öğrenci Detayı → Sınıflar kullanır. Yalnızca gösterim. */
+function kayitOzet(ogId,siId){
+  var si=S.siniflar.find(function(x){return x.id===siId;});if(!si)return null;
+  var k=(si.kayitlar||[]).find(function(x){return x.ogrenciId===ogId;});if(!k)return null;
+  var h=null;try{h=hesaplaKayit(ogId,siId);}catch(e){}
+  var gh=h?h.hak:k.hak,gb=h?h.bitisTarih:k.bitisTarih;
+  var dl=daysLeft(gb),dond=!!k.donduruldu,paket=k.tip==='paket';
+  var kapali=(si.durum||'aktif')==='pasif';
+  var bk=ayKey(simdikiZaman().getFullYear(),simdikiZaman().getMonth()+1);
+  var ods=S.odemeler.filter(function(o){return o.ogrenciId===ogId&&o.sinifId===siId;});
+  var buAy=ods.some(function(o){return odemeAyiKapsiyorMu(o,bk);});
+  var hic=!kapali&&!ods.length;
+  var odendi=buAy||(paket&&gh>0)||kapali;
+  var bc=(!paket&&!dond&&!kapali&&ods.length)?'badge-cyan':kapali?'badge-gray':dond?'badge-amber':hic?'badge-red':!odendi?'badge-red':dl<=0&&gh===0?'badge-red':dl<=0&&gh>0?'badge-amber':dl<=3?'badge-amber':dl<=7?'badge-cyan':'badge-green';
+  var txt=dond?hakGoster(h,gh)+' '+t('ders'):hic?t('odeme_bekleniyor'):!paket?L3('Tek ders','Drop-in','Разовое'):hakGoster(h,gh)+' '+t('ders');
+  var harf=paket?L3('P','P','П'):L3('T','D','Р');
+  var sag='<span class="cs-sag"><span class="oc-tip" title="'+(paket?L3('Paket','Package','Пакет'):L3('Tek ders','Drop-in','Разовое'))+'">'+harf+'</span><span class="badge '+bc+'" style="font-size:'+(hic?'10':'11')+'px;white-space:nowrap;">'+txt+'</span></span>';
+  var hap=[];
+  if(dond)hap.push(t('donduruldu'));
+  else if(hic)hap.push(t('henuz_odeme_yok'));
+  else if(paket){if(gb)hap.push(bitisKisa(gb));}
+  else{var so=ods.filter(function(o){return o.tarih;}).map(function(o){return o.tarih;}).sort().pop();if(so)hap.push(L3('Son Ödeme','Last Payment','Последняя оплата')+': '+new Date(so+'T00:00:00').toLocaleDateString(LC(),{day:'numeric',month:'long'}));}
+  if(paket&&!hic&&manuelKisa(h))hap.push(L3('Ders Detayı','Lesson Breakdown','Состав уроков')+': '+manuelKisa(h));
+  var alt='<div class="bil-satir bil-sar" style="font-size:11px;margin-top:4px;">'+hap.map(function(x){return '<span class="bil-hap">'+x+'</span>';}).join('')+'</div>';
+  return {sag:sag,alt:alt};
+}
+</script>
 
 <script>
 /* TEST: portal / eğitmen paneli önizleme düğmeleri */
@@ -24451,74 +24526,6 @@ function testAsOnizle(){try{drawerKapat(true);}catch(e){}AS_TOKEN='test';AS_ILK=
   }
   window.addEventListener('load',function(){setTimeout(ekle,800);setTimeout(ekle,3000);});
 })();
-</script>
-<style id="od-son-not-css">
-#od-son-not{margin-top:5px;font-size:12px;color:var(--text2);display:flex;align-items:center;gap:8px;flex-wrap:wrap;line-height:1.3}
-#od-son-not b{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
-#od-son-not .od-son-kullan{border:1px solid color-mix(in srgb,var(--text) 22%,transparent);background:color-mix(in srgb,var(--text) 6%,transparent);color:var(--text);border-radius:999px;padding:2px 10px;font-size:11.5px;font-family:inherit;cursor:pointer;white-space:nowrap}
-</style>
-<script id="od-son-not-js">
-(function(){
-  function el(i){return document.getElementById(i);}
-  function guncelle(){
-    var n=el('od-son-not');if(!n)return;
-    var gizle=function(){n.style.display='none';n.innerHTML='';};
-    try{
-      if(window.EDIT_ODEME)return gizle();
-      var h=el('od-hediye');if(h&&h.checked)return gizle();
-      var siId=(el('od-sinif')||{}).value,ogId=(el('od-ogrenci')||{}).value;if(!siId||!ogId)return gizle();
-      var tip=(typeof OD_TIP!=='undefined'&&OD_TIP==='tekders')?'tekders':'aylik';
-      var ods=(S.odemeler||[]).filter(function(o){return o.ogrenciId===ogId&&o.sinifId===siId&&!o.hediye&&(o.tutar||0)>0&&o.tarih&&((o.odTip==='tekders'?'tekders':'aylik')===tip);});
-      if(!ods.length)return gizle();
-      ods.sort(function(a,b){return a.tarih<b.tarih?1:a.tarih>b.tarih?-1:0;});
-      var son=ods[0],tu=el('od-tutar'),cur=Number(tu&&tu.value||0);
-      if(Number(son.tutar)===cur)return gizle();
-      var tut=Number(son.tutar).toLocaleString('tr-TR')+' ₺';
-      var tar=new Date(son.tarih+'T00:00:00').toLocaleDateString(LC(),{day:'numeric',month:'long'});
-      n.innerHTML='<span>'+L3('Son ödeme','Last payment','Последняя оплата')+': <b>'+tut+'</b> ('+tar+')</span><button type="button" class="od-son-kullan" data-t="'+son.tutar+'">'+L3('Bunu Kullan','Use This','Использовать')+'</button>';
-      n.style.display='flex';
-    }catch(e){gizle();}
-  }
-  window.odSonNotGuncelle=guncelle;
-  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.od-son-kullan');if(!b)return;var tu=el('od-tutar');if(tu){tu.value=b.getAttribute('data-t');tu.dispatchEvent(new Event('input',{bubbles:true}));}guncelle();});
-  document.addEventListener('input',function(e){if(e.target&&e.target.id==='od-tutar')guncelle();});
-  ['openOdemeModal','odSinifChange','odOgrenciChange','setOdTip','odHediyeDegisti'].forEach(function(f){
-    var o=window[f];if(typeof o!=='function')return;
-    window[f]=function(){var r=o.apply(this,arguments);try{setTimeout(guncelle,0);}catch(e){}return r;};
-  });
-})();
-</script>
-<style id="kayit-ozet-css">
-.ara-chipler .ara-sk{flex:1 1 100%;border:1px solid var(--border2);background:var(--surface2);border-radius:12px;padding:7px 10px;cursor:pointer;min-width:0}
-</style>
-<script id="kayit-ozet-js">
-/* Kayıt özeti (kart düzeni standardı, Fatih 14 Aralık): sağ üstte P/T harf hapı + renkli kalan ders rozeti, altında Bitiş / Son Ödeme / Ders Detayı hapları.
-   Sınıf detayı kartıyla aynı kurallar; arama sonucu ve Öğrenci Detayı → Sınıflar kullanır. Yalnızca gösterim. */
-function kayitOzet(ogId,siId){
-  var si=S.siniflar.find(function(x){return x.id===siId;});if(!si)return null;
-  var k=(si.kayitlar||[]).find(function(x){return x.ogrenciId===ogId;});if(!k)return null;
-  var h=null;try{h=hesaplaKayit(ogId,siId);}catch(e){}
-  var gh=h?h.hak:k.hak,gb=h?h.bitisTarih:k.bitisTarih;
-  var dl=daysLeft(gb),dond=!!k.donduruldu,paket=k.tip==='paket';
-  var kapali=(si.durum||'aktif')==='pasif';
-  var bk=ayKey(simdikiZaman().getFullYear(),simdikiZaman().getMonth()+1);
-  var ods=S.odemeler.filter(function(o){return o.ogrenciId===ogId&&o.sinifId===siId;});
-  var buAy=ods.some(function(o){return odemeAyiKapsiyorMu(o,bk);});
-  var hic=!kapali&&!ods.length;
-  var odendi=buAy||(paket&&gh>0)||kapali;
-  var bc=(!paket&&!dond&&!kapali&&ods.length)?'badge-cyan':kapali?'badge-gray':dond?'badge-amber':hic?'badge-red':!odendi?'badge-red':dl<=0&&gh===0?'badge-red':dl<=0&&gh>0?'badge-amber':dl<=3?'badge-amber':dl<=7?'badge-cyan':'badge-green';
-  var txt=dond?hakGoster(h,gh)+' '+t('ders'):hic?t('odeme_bekleniyor'):!paket?L3('Tek ders','Drop-in','Разовое'):hakGoster(h,gh)+' '+t('ders');
-  var harf=paket?L3('P','P','П'):L3('T','D','Р');
-  var sag='<span class="cs-sag"><span class="oc-tip" title="'+(paket?L3('Paket','Package','Пакет'):L3('Tek ders','Drop-in','Разовое'))+'">'+harf+'</span><span class="badge '+bc+'" style="font-size:'+(hic?'10':'11')+'px;white-space:nowrap;">'+txt+'</span></span>';
-  var hap=[];
-  if(dond)hap.push(t('donduruldu'));
-  else if(hic)hap.push(t('henuz_odeme_yok'));
-  else if(paket){if(gb)hap.push(bitisKisa(gb));}
-  else{var so=ods.filter(function(o){return o.tarih;}).map(function(o){return o.tarih;}).sort().pop();if(so)hap.push(L3('Son Ödeme','Last Payment','Последняя оплата')+': '+new Date(so+'T00:00:00').toLocaleDateString(LC(),{day:'numeric',month:'long'}));}
-  if(paket&&!hic&&manuelKisa(h))hap.push(L3('Ders Detayı','Lesson Breakdown','Состав уроков')+': '+manuelKisa(h));
-  var alt='<div class="bil-satir bil-sar" style="font-size:11px;margin-top:4px;">'+hap.map(function(x){return '<span class="bil-hap">'+x+'</span>';}).join('')+'</div>';
-  return {sag:sag,alt:alt};
-}
 </script>
 </body>
 </html>
