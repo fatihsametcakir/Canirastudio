@@ -8,3 +8,4 @@
 - 99r-kayit-tarihi-alani.py: öğrenci kayıt tarihi kendi alanında (kayitTarihi); önce test, sonra canlı + tek seferlik doldurma (onay bekliyor)
 - 99s-ozel-ogrenci-egitmen-filtresi.py: Özel Dersler → Öğrenciler'e 'Tüm eğitmenler' filtresi + kartta eğitmen adı (onay bekliyor)
 - 99t-sinif-gecmisi-zaman-cizelgesi.py: Sınıf Geçmişi zaman çizelgesi + Sınıf/Öğrenci Geçmişi başlığı tek satır (onay bekliyor)
+- 99u-sinif-hafta-sonu-gunu.py: Sınıflar gün butonları/seçicisine Cumartesi-Pazar (yalnızca aktif sınıfı olan günler; hata düzeltmesi, onay bekliyor)

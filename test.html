@@ -13018,7 +13018,8 @@ function renderOgrenciler(){
 
 // Sınıflar sekmesi gün filtresi (varsayılan: Hepsi — en sonda)
 let SINIF_GUN_FILTRE='hepsi';
-const SINIF_GUNLER=['Pazartesi','Salı','Çarşamba','Perşembe','Cuma'];
+const SINIF_GUNLER=['Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi','Pazar'];
+function sinifGorunenGunler(){const hs=['Cumartesi','Pazar'].filter(g=>S.siniflar.some(x=>x.gun===g&&(x.durum||'aktif')!=='pasif'));return SINIF_GUNLER.slice(0,5).concat(hs);}
 const SINIF_GUN_KISA={tr:['Pzt','Sal','Çar','Per','Cum'],en:['Mon','Tue','Wed','Thu','Fri'],ru:['Пн','Вт','Ср','Чт','Пт']};
 let SINIF_EGITMEN_FILTRE='hepsi';
 function setSinifGunFiltre(g){SINIF_GUN_FILTRE=g;renderSiniflar();}
@@ -13042,7 +13043,7 @@ function renderSiniflar(){
     const egOps='<option value="hepsi"'+(SINIF_EGITMEN_FILTRE==='hepsi'?' selected':'')+'>'+(L3('Tüm eğitmenler','All instructors','Все преподаватели'))+'</option>'+
       [...S.egitmenler].sort((a,b)=>(a.ad||'').localeCompare(b.ad||'','tr')).map(e=>`<option value="${e.id}"${SINIF_EGITMEN_FILTRE===e.id?' selected':''}>${e.ad}</option>`).join('');
     const gunOps='<option value="hepsi"'+(SINIF_GUN_FILTRE==='hepsi'?' selected':'')+'>'+(L3('Tüm günler','All days','Все дни'))+'</option>'+
-      SINIF_GUNLER.map(g=>`<option value="${g}"${SINIF_GUN_FILTRE===g?' selected':''}>${g} (${aktifL.filter(s=>s.gun===g).length})</option>`).join('');
+      sinifGorunenGunler().map(g=>`<option value="${g}"${SINIF_GUN_FILTRE===g?' selected':''}>${g} (${aktifL.filter(s=>s.gun===g).length})</option>`).join('');
     chipEl.innerHTML=`<select class="tema-sel" style="${stil}" onchange="setSinifEgitmenFiltre(this.value)" aria-label="Eğitmen">${egOps}</select><select class="tema-sel" style="${stil}" onchange="setSinifGunFiltre(this.value)" aria-label="Gün">${gunOps}</select>`;
   }
   if(SINIF_GUN_FILTRE!=='hepsi'){
@@ -13118,7 +13119,7 @@ function sinifUstDuzenle(){
   const el=document.getElementById('sinif-gun-chips');if(!el)return;
   const sels=el.querySelectorAll('select');if(sels.length<2)return;
   const eg=sels[0];
-  const KIS={Pazartesi:'Pzt',Salı:'Sal',Çarşamba:'Çar',Perşembe:'Per',Cuma:'Cum'};
+  const KIS={Pazartesi:'Pzt',Salı:'Sal',Çarşamba:'Çar',Perşembe:'Per',Cuma:'Cum',Cumartesi:'Cmt',Pazar:'Paz'};
   let liste=S.siniflar.filter(x=>(x.durum||'aktif')!=='pasif');
   if(SINIF_EGITMEN_FILTRE!=='hepsi')liste=liste.filter(x=>x.egitmenId===SINIF_EGITMEN_FILTRE||x.egitmen2Id===SINIF_EGITMEN_FILTRE);
   const say=g=>liste.filter(x=>x.gun===g).length;
@@ -13132,7 +13133,7 @@ function sinifUstDuzenle(){
   r1.appendChild(eg);
   const pill=document.createElement('div');pill.className='sg-sayac';pill.innerHTML='<b>'+sonuc+'</b> '+(L3('sınıf','classes','классов'));r1.appendChild(pill);
   const r2=document.createElement('div');r2.className='sg-r2';
-  r2.innerHTML=chip('hepsi',L3('Tümü','All','Все'),liste.length)+SINIF_GUNLER.map(g=>chip(g,KIS[g],say(g))).join('');
+  r2.innerHTML=chip('hepsi',L3('Tümü','All','Все'),liste.length)+sinifGorunenGunler().map(g=>chip(g,KIS[g],say(g))).join('');
   wrap.appendChild(r1);wrap.appendChild(r2);
   if(filtreli){
     const p=[];if(SINIF_GUN_FILTRE!=='hepsi')p.push(SINIF_GUN_FILTRE);
