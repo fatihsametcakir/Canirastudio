@@ -24076,7 +24076,7 @@ html.vt-akt .sg-gir,html.vt-akt .sg-gir *{animation:none!important;opacity:1!imp
       var b=dk(s.saat);ogeler.push({b:b,e:b==null?null:b+60,saat:s.saat||'–',ad:s.ad,alt:[egAd(s.egitmenId),egAd(s.egitmen2Id)].filter(Boolean).join(' · '),tip:'grup',id:s.id,ipt:(s.iptalTarihleri||[]).indexOf(tarih)>=0});
     });
     (S.ozelSeanslar||[]).filter(function(x){return x.tarih===tarih&&x.saat!=null;}).forEach(function(x){
-      var b=dk(x.saat);ogeler.push({b:b,e:b==null?null:b+Math.round((Number(x.sure)||1)*60),saat:x.saat,ad:kisiAd(x.ogrenciId)||L3('Özel ders','Private lesson','Частное занятие'),alt:egAd(x.egitmenId),tip:'ozel',cin:(function(k){return !k?'':k._egitmen?'eg':k.asistan?'as':(k.cinsiyet||'');})(kisi(x.ogrenciId))});
+      var b=dk(x.saat);ogeler.push({b:b,e:b==null?null:b+Math.round((Number(x.sure)||1)*60),saat:x.saat,ad:kisiAd(x.ogrenciId)||L3('Özel ders','Private lesson','Частное занятие'),alt:[egAd(x.egitmenId),(typeof studyoAd==='function'?studyoAd(x.studyo||1):'')].filter(Boolean).join(' · '),tip:'ozel',cin:(function(k){return !k?'':k._egitmen?'eg':k.asistan?'as':(k.cinsiyet||'');})(kisi(x.ogrenciId))});
     });
     ogeler.sort(function(a,b){return (a.b==null?9999:a.b)-(b.b==null?9999:b.b);});
     var gunAdi=gd.toLocaleDateString(LC(),{weekday:'long'});gunAdi=gunAdi.charAt(0).toLocaleUpperCase(LC())+gunAdi.slice(1);
