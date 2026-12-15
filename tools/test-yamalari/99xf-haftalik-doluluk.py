@@ -12,7 +12,7 @@ CSS = r"""
 #pg-doluluk .dl-ay{flex:1;min-width:0;text-align:center;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #pg-doluluk .dl-sube{font-size:11.5px;color:var(--text3);text-align:center;margin:-2px 0 var(--bosluk,4px)}
 #pg-doluluk .dl-kutu{padding:8px 6px 8px}
-#pg-doluluk .dl-scroll{max-height:min(46vh,320px);overflow-y:auto;overscroll-behavior:contain;margin:0 -2px;padding:0 2px}
+#pg-doluluk .dl-scroll{position:relative;max-height:min(46vh,320px);overflow-y:auto;overscroll-behavior:contain;margin:0 -2px;padding:0 2px}
 #pg-doluluk .dl-grid{display:grid;grid-template-columns:34px repeat(7,minmax(0,1fr));gap:3px 3px}
 #pg-doluluk .dl-ust{position:sticky;top:0;z-index:2;background:var(--surface)}
 #pg-doluluk .dl-gun{text-align:center;font-size:12px;font-weight:600;line-height:1.15;color:var(--text);padding:2px 0 4px;white-space:nowrap;overflow:hidden}
@@ -54,7 +54,7 @@ KART = """      <button class="gg-card" id="gg-doluluk" style="--gg-c:var(--cyan
 JS = r"""
 <script id="doluluk-js">
 (function(){try{
-  var DL={sec:null};
+  var DL={sec:null,ilk:true};
   function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
   function dk(s){var p=String(s||'').split(/[:.]/);var h=parseInt(p[0],10),m=parseInt(p[1]||'0',10);return isNaN(h)?null:h*60+(isNaN(m)?0:m);}
   function hh(m){return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');}
@@ -105,10 +105,19 @@ JS = r"""
       list.forEach(function(o){h+='<div class="dl-sat"><span class="dl-ad">'+esc(o.ad)+(o.alt?'<span class="dl-alt">'+esc(o.alt)+'</span>':'')+'</span><span style="flex:none;font-size:11.5px;color:var(--text3)">'+hh(o.b)+'–'+hh(o.e)+'</span></div>';});
       h+='</div>';
     }else h+='<div class="dl-not" style="justify-content:center;margin-top:8px">'+L3('Ayrıntı için bir saate dokun','Tap a slot for details','Нажмите на слот для подробностей')+'</div>';
+    var _on=el.querySelector('.dl-scroll'),_st=_on?_on.scrollTop:0;
     el.innerHTML=h;
+    var sc=el.querySelector('.dl-scroll');
+    if(sc){
+      if(DL.ilk){ /* ilk açılışta ilk dolu saatten başla (üstte boşsa aşağı kayar; üstte doluysa 0) */
+        DL.ilk=false;
+        var ilkS=null;for(var q=lo;q<=hi&&ilkS==null;q++){for(var w=0;w<7;w++){if(O.some(function(o){return o.gun===w&&cakisir(o,q);})){ilkS=q;break;}}}
+        if(ilkS!=null){var gr=sc.querySelector('.dl-grid'),ust=sc.querySelector('.dl-gun'),hs=gr.querySelectorAll('.dl-saat')[ilkS-lo];if(hs)sc.scrollTop=Math.max(0,hs.offsetTop-ust.offsetHeight-6);}
+      }else sc.scrollTop=_st;
+    }
   }
   window.openDoluluk=function(){
-    DL={sec:null};
+    DL={sec:null,ilk:true};
     openRaporSayfa('doluluk','aylik_gelir_trendi',ciz);
     var e=document.getElementById('topbarPageTitle');if(e){e.textContent=L3('Haftalık Doluluk','Weekly Occupancy','Недельная загрузка');try{topbarBaslikSigdir();}catch(x){}}
   };

@@ -5,4 +5,4 @@
 - 99xe-sube-pasife-al.py: şube silme yerine Pasife Al / Aktif Et (şube seçicide gizlenir, veri durur); onay bekliyor
 - 99xf-haftalik-doluluk.py: Raporlar → Haftalık Doluluk sayfası (onay bekliyor)
 - 99xg-ozel-ders-sube-studyolari.py: özel ders stüdyo seçimine şube stüdyoları (ayrı grup); 99xf ile birlikte kullanılır (onay bekliyor)
-- 99xh-tehlikeli-islemler.py: şube/stüdyo 'Tehlikeli İşlemler' (Sil orada) + stüdyo Pasife Al; 99xe ve 99xg'den sonra uygulanır (onay bekliyor)
+- 99xh-sube-studyo-silme-veri-yonetimi.py: Şube Sil / Stüdyo Sil Veri Yönetimi'nde + stüdyo Pasife Al; 99xe ve 99xg'den sonra uygulanır (onay bekliyor)
