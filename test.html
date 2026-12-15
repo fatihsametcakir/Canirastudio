@@ -24041,6 +24041,13 @@ html.vt-akt .sg-gir,html.vt-akt .sg-gir *{animation:none!important;opacity:1!imp
 #bugun-akis .ba-bitti{opacity:.45}
 #bugun-akis .ba-bos{font-size:12.5px;color:var(--text3);padding:2px 0 4px}
 #bugun-akis .ba-tik{cursor:pointer}
+
+#bugun-akis .ba-bas{display:flex;align-items:center;gap:6px;margin:0 0 4px}
+#bugun-akis .ba-bas .sec-title{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bugun-akis .ba-tarih{font-size:11px;color:var(--text3);white-space:nowrap}
+#bugun-akis .ba-ok{display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;width:var(--ok-boy,28px);height:var(--ok-boy,28px);border-radius:50%;border:1.5px solid color-mix(in srgb,var(--text) 50%,transparent);background:color-mix(in srgb,var(--text) 8%,transparent);color:color-mix(in srgb,var(--text) 70%,transparent);font-size:20px;font-weight:700;line-height:1;padding:0 0 2px;cursor:pointer}
+#bugun-akis .ba-ok[disabled]{opacity:.3;pointer-events:none}
+#bugun-akis .ba-tatil{color:var(--text2);background:color-mix(in srgb,var(--text) 8%,transparent);border:1px solid color-mix(in srgb,var(--text) 25%,transparent)}
 </style>
 <script id="bugun-akis-js">
 (function(){try{
@@ -24049,30 +24056,40 @@ html.vt-akt .sg-gir,html.vt-akt .sg-gir *{animation:none!important;opacity:1!imp
   function egAd(id){var e=(S.egitmenler||[]).find(function(x){return x.id===id;});return e?(e.ad||''):'';}
   function kisi(id){if(typeof seansKisi==='function'){var sk=seansKisi(id);if(sk)return sk;}return (S.ogrenciler||[]).find(function(x){return x.id===id;})||(S.ozelOgrenciler||[]).find(function(x){return x.id===id;})||null;}
   function kisiAd(id){var o=kisi(id);return o?((o.ad||'')+' '+(o.soyad||'')).trim():'';}
+  var OFF=0,BT='';
+  function gunSon(){var d=simdikiZaman().getDay();return d===0?0:7-d;}
+  function ds(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+  window.baGun=function(n){var s=gunSon();OFF=Math.max(0,Math.min(s,OFF+n));ciz();};
   function ciz(){
     var pg=document.getElementById('pg-anasayfa'),st=document.getElementById('anasayfa-stats-row');if(!pg||!st)return;
     var el=document.getElementById('bugun-akis');
     if(!el){el=document.createElement('div');el.id='bugun-akis';el.className='yen-bolum';el.style.margin='0 0 var(--bosluk,4px)';st.insertAdjacentElement('afterend',el);}
-    var now=simdikiZaman(),tarih=bugunTarih(),simdi=now.getHours()*60+now.getMinutes();
-    var gunAd=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'][now.getDay()];
+    var now=simdikiZaman(),bug=ds(now);
+    if(BT!==bug){BT=bug;OFF=0;}
+    var son=gunSon();if(OFF>son)OFF=son;
+    var gd=new Date(now.getFullYear(),now.getMonth(),now.getDate()+OFF);
+    var tarih=ds(gd),gunNo=gd.getDay(),bugunMu=OFF===0;
+    var simdi=now.getHours()*60+now.getMinutes();
     var tatil=(S.tatiller||[]).find(function(t){return t.tarih===tarih;});
     var ogeler=[];
-    if(!tatil)(S.siniflar||[]).filter(function(s){return s.durum!=='pasif'&&s.gun===gunAd;}).forEach(function(s){
-      var b=dk(s.saat);ogeler.push({b:b,e:b==null?null:b+60,saat:s.saat||'–',ad:s.ad,alt:[egAd(s.egitmenId),egAd(s.egitmen2Id)].filter(Boolean).join(' · '),tip:'grup',id:s.id});
+    if(!tatil)(S.siniflar||[]).filter(function(s){return s.durum!=='pasif'&&sinifGunTarihte(s,tarih)===gunNo&&sinifAcikMi(s,tarih);}).forEach(function(s){
+      var b=dk(s.saat);ogeler.push({b:b,e:b==null?null:b+60,saat:s.saat||'–',ad:s.ad,alt:[egAd(s.egitmenId),egAd(s.egitmen2Id)].filter(Boolean).join(' · '),tip:'grup',id:s.id,ipt:(s.iptalTarihleri||[]).indexOf(tarih)>=0});
     });
     (S.ozelSeanslar||[]).filter(function(x){return x.tarih===tarih&&x.saat!=null;}).forEach(function(x){
       var b=dk(x.saat);ogeler.push({b:b,e:b==null?null:b+Math.round((Number(x.sure)||1)*60),saat:x.saat,ad:kisiAd(x.ogrenciId)||L3('Özel ders','Private lesson','Частное занятие'),alt:egAd(x.egitmenId),tip:'ozel',cin:(function(k){return !k?'':k._egitmen?'eg':k.asistan?'as':(k.cinsiyet||'');})(kisi(x.ogrenciId))});
     });
     ogeler.sort(function(a,b){return (a.b==null?9999:a.b)-(b.b==null?9999:b.b);});
-    var sira=ogeler.find(function(o){return o.b!=null&&o.b>simdi;});
-    var h='<div class="sec-header" style="margin:0 0 4px;"><span class="sec-title">'+L3('Bugünün akışı',"Today's schedule",'Расписание на сегодня')+'</span><span style="font-size:11px;color:var(--text3);">'+esc(now.toLocaleDateString(LC(),{day:'numeric',month:'long',weekday:'long'}))+'</span></div>';
-    if(tatil)h+='<div class="ba-bos">🎌 '+esc(t('bu_gun_tatil'))+(tatil.ad?': '+esc(tatil.ad):'')+'</div>';
-    if(!ogeler.length&&!tatil)h+='<div class="ba-bos">'+L3('Bugün ders yok','No lessons today','Сегодня занятий нет')+'</div>';
+    var gunAdi=gd.toLocaleDateString(LC(),{weekday:'long'});gunAdi=gunAdi.charAt(0).toLocaleUpperCase(LC())+gunAdi.slice(1);
+    var baslik=OFF===0?L3('Bugünün akışı',"Today's schedule",'Расписание на сегодня'):OFF===1?L3('Yarının akışı',"Tomorrow's schedule",'Расписание на завтра'):L3(gunAdi+' akışı',gunAdi+"'s schedule",'Расписание: '+gunAdi.toLowerCase());
+    var tar=esc(gd.toLocaleDateString(LC(),{day:'numeric',month:'long'}))+(OFF===0?'':'');
+    var ok=function(n,y,dis){return '<button type="button" class="ba-ok" aria-label="'+(n<0?L3('Önceki gün','Previous day','Предыдущий день'):L3('Sonraki gün','Next day','Следующий день'))+'"'+(dis?' disabled':'')+' onclick="baGun('+n+')">'+y+'</button>';};
+    var h='<div class="ba-bas"><span class="sec-title">'+esc(baslik)+'</span><span class="ba-tarih">'+tar+'</span>'+(son>0?ok(-1,'‹',OFF<=0)+ok(1,'›',OFF>=son):'')+'</div>';
+    if(tatil)h+='<div class="ba-bos">🎌 '+esc(bugunMu?t('bu_gun_tatil'):L3('Tatil','Holiday','Выходной'))+(tatil.ad?': '+esc(tatil.ad):'')+'</div>';
+    if(!ogeler.length&&!tatil)h+='<div class="ba-bos">'+(bugunMu?L3('Bugün ders yok','No lessons today','Сегодня занятий нет'):L3('Bu günde ders yok','No lessons this day','В этот день занятий нет'))+'</div>';
     ogeler.forEach(function(o){
-      var su=o.b!=null&&o.e!=null&&simdi>=o.b&&simdi<o.e,bit=o.e!=null&&simdi>=o.e;
-      var dur=su?'<span class="ba-hap ba-simdi">'+L3('Şimdi','Now','Сейчас')+'</span>':(o===sira?'<span class="ba-hap ba-sira">'+L3('Sıradaki','Next','Далее')+'</span>':'');
-      var tur='<span class="ba-hap '+(o.tip==='grup'?'ba-grup">'+L3('Grup','Group','Группа'):'ba-ozel">'+L3('Özel','Private','Частное'))+'</span>';
-      h+='<div class="ba-satir'+(bit?' ba-bitti':'')+'"'+'><span class="ba-saat">'+esc(o.saat)+'</span><div class="ba-metin"><div class="ba-ad'+(o.tip==='grup'?' ba-ad-grup':o.cin==='eg'?' ba-ad-eg':o.cin==='as'?' ba-ad-as':o.cin==='e'?' ba-ad-e':o.cin==='k'?' ba-ad-k':'')+'">'+esc(o.ad)+'</div>'+(o.alt?'<div class="ba-alt">'+esc(o.alt)+'</div>':'')+'</div>'+tur+'</div>';
+      var bit=bugunMu&&o.e!=null&&simdi>=o.e;
+      var tur=o.ipt?'<span class="ba-hap ba-tatil">'+L3('Tatil','Holiday','Отмена')+'</span>':'<span class="ba-hap '+(o.tip==='grup'?'ba-grup">'+L3('Grup','Group','Группа'):'ba-ozel">'+L3('Özel','Private','Частное'))+'</span>';
+      h+='<div class="ba-satir'+(bit||o.ipt?' ba-bitti':'')+'"'+'><span class="ba-saat">'+esc(o.saat)+'</span><div class="ba-metin"><div class="ba-ad'+(o.tip==='grup'?' ba-ad-grup':o.cin==='eg'?' ba-ad-eg':o.cin==='as'?' ba-ad-as':o.cin==='e'?' ba-ad-e':o.cin==='k'?' ba-ad-k':'')+'">'+esc(o.ad)+'</div>'+(o.alt?'<div class="ba-alt">'+esc(o.alt)+'</div>':'')+'</div>'+tur+'</div>';
     });
     if(el.__h!==h){el.innerHTML=h;el.__h=h;}
   }
@@ -24526,6 +24543,112 @@ function testAsOnizle(){try{drawerKapat(true);}catch(e){}AS_TOKEN='test';AS_ILK=
   }
   window.addEventListener('load',function(){setTimeout(ekle,800);setTimeout(ekle,3000);});
 })();
+</script>
+
+<style id="tatil-kapsam-css">
+#tatil-kapsam .tk-seg{display:flex;gap:4px;margin:2px 0 6px}
+#tatil-kapsam .tk-seg button{flex:1;padding:10px 6px;font-size:13px;font-weight:600;white-space:nowrap;border:1px solid var(--border2);border-radius:12px;background:var(--surface2);color:var(--text2);cursor:pointer}
+#tatil-kapsam .tk-seg button.act{background:var(--green);color:var(--bg);border-color:var(--green)}
+#tatil-kapsam .tk-sinif{display:flex;align-items:center;gap:8px;padding:8px 10px;margin-bottom:4px;border:1px solid var(--border2);border-radius:12px;background:var(--surface2);font-size:13px;cursor:pointer}
+#tatil-kapsam .tk-sinif input{flex-shrink:0}
+#tatil-kapsam .tk-ad{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+#tatil-kapsam .tk-alt{font-size:11.5px;color:var(--text3);white-space:nowrap}
+#tatil-kapsam .tk-bos{font-size:12.5px;color:var(--text3);padding:6px 2px}
+#tatil-kapsam .tk-not{font-size:12px;color:var(--text3);margin:2px 0 8px}
+#tatil-liste .tk-satir{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border)}
+#tatil-liste .tk-satir .tk-bilgi{flex:1;min-width:0}
+#tatil-liste .tk-satir .tk-s{display:inline-block;margin:2px 4px 0 0;padding:2px 9px;border:1px solid var(--border2);border-radius:999px;font-size:11.5px;color:var(--text2)}
+#tatil-liste .tk-satir .tk-s button{background:none;border:none;color:var(--accent);cursor:pointer;font-size:13px;padding:0 0 0 5px}
+</style>
+<script id="tatil-kapsam-js">
+(function(){try{
+  var KAPSAM='tum';
+  function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function egAd(id){var e=(S.egitmenler||[]).find(function(x){return x.id===id;});return e?(e.ad||''):'';}
+  function gunSiniflari(tarih){
+    if(!tarih)return [];
+    var g=new Date(tarih+'T00:00:00').getDay();
+    return (S.siniflar||[]).filter(function(si){return (si.durum||'aktif')!=='pasif'&&sinifGunTarihte(si,tarih)===g&&sinifAcikMi(si,tarih);})
+      .sort(function(a,b){return String(a.saat||'').localeCompare(String(b.saat||''));});
+  }
+  function liste(){
+    var kutu=document.getElementById('tatil-sinif-sec');if(!kutu)return;
+    if(KAPSAM!=='sinif'){kutu.style.display='none';return;}
+    kutu.style.display='block';
+    var tarih=document.getElementById('tatil-tarih').value;
+    var sec={};[].forEach.call(kutu.querySelectorAll('input:checked'),function(x){sec[x.value]=1;});
+    var ss=gunSiniflari(tarih);
+    if(!ss.length){kutu.innerHTML='<div class="tk-bos">'+L3('Bu günde dersi olan sınıf yok.','No classes on this day.','В этот день нет занятий.')+'</div>';return;}
+    kutu.innerHTML=ss.map(function(si){
+      var zaten=(si.iptalTarihleri||[]).indexOf(tarih)>=0;
+      return '<label class="tk-sinif"'+(zaten?' style="opacity:.55"':'')+'><input type="checkbox" value="'+si.id+'"'+(sec[si.id]&&!zaten?' checked':'')+(zaten?' disabled':'')+'/><span class="tk-ad">'+esc(si.ad)+'</span><span class="tk-alt">'+esc((si.saat||'')+(zaten?' · '+L3('Tatil','Holiday','Выходной'):''))+'</span></label>';
+    }).join('');
+  }
+  function kapsamSec(k){
+    KAPSAM=k;
+    [].forEach.call(document.querySelectorAll('#tatil-kapsam .tk-seg button'),function(b){b.classList.toggle('act',b.dataset.k===k);});
+    var n=document.getElementById('tatil-kapsam-not');
+    if(n)n.textContent=k==='sinif'?L3('Yalnızca seçilen sınıfların o günkü dersi tatil olur; paketlerinden düşmez.','Only the selected classes get the day off; their packages are not charged.','Только выбранные группы пропускают этот день; пакеты не списываются.'):L3('Tüm sınıflar için tatil olur.','The day off applies to all classes.','Выходной для всех групп.');
+    liste();
+  }
+  window.tatilKapsamSec=kapsamSec;
+  function kur(){
+    var d=document.getElementById('tatil-tarih');if(!d)return;
+    var k=document.getElementById('tatil-kapsam');if(k)k.remove();
+    k=document.createElement('div');k.id='tatil-kapsam';k.className='field';
+    k.innerHTML='<label>'+L3('Kapsam','Scope','Охват')+'</label><div class="tk-seg"><button type="button" data-k="tum" onclick="tatilKapsamSec(\'tum\')">'+L3('Tüm Sınıflar','All Classes','Все группы')+'</button><button type="button" data-k="sinif" onclick="tatilKapsamSec(\'sinif\')">'+L3('Seçili Sınıflar','Selected Classes','Выбранные группы')+'</button></div><div class="tk-not" id="tatil-kapsam-not"></div><div id="tatil-sinif-sec" style="display:none"></div>';
+    var f=d.closest('.field');f.insertAdjacentElement('afterend',k);
+    d.onchange=d.oninput=function(){liste();};
+    kapsamSec('tum');
+  }
+  var ac0=window.tatilEkleAc;
+  window.tatilEkleAc=function(){ac0.apply(this,arguments);try{kur();}catch(e){}};
+  var ekle0=window.tatilEkle;
+  window.tatilEkle=async function(){
+    if(KAPSAM!=='sinif')return ekle0.apply(this,arguments);
+    var tarih=document.getElementById('tatil-tarih').value;
+    var ad=document.getElementById('tatil-ad').value.trim()||L3('Tatil','Holiday','Выходной');
+    if(!tarih){alert(L3('Tarih seçin.','Select a date.','Выберите дату.'));return;}
+    var ids=[].map.call(document.querySelectorAll('#tatil-sinif-sec input:checked'),function(x){return x.value;});
+    if(!ids.length){showToast(L3('En az bir sınıf seçin','Select at least one class','Выберите хотя бы одну группу'),'error');return;}
+    if((S.tatiller||[]).some(function(t){return t.tarih===tarih;})){alert(L3('Bu tarih zaten genel tatil olarak ekli.','This date is already a general holiday.','Эта дата уже общий выходной.'));return;}
+    setSyncing(true);
+    try{
+      for(var i=0;i<ids.length;i++){
+        var id=ids[i],fresh=await db.collection('siniflar').doc(id).get();
+        if(!fresh.exists)continue;
+        var iptal=Array.from(new Set((fresh.data().iptalTarihleri||[]).concat([tarih]))).sort();
+        await db.collection('siniflar').doc(id).update({iptalTarihleri:iptal});
+        sinifOlayEkle(id,'ders_iptal',null,null,{ozet:formatDate(tarih)+' '+L3('tarihli ders tatil edildi','lesson set as holiday','занятие отменено как выходной')+' ('+ad+')'});
+        var j=S.siniflar.findIndex(function(x){return x.id===id;});
+        if(j>=0)S.siniflar[j]=Object.assign({},S.siniflar[j],{iptalTarihleri:iptal});
+      }
+      _poll('siniflar');
+      closeModal('m-tatil');renderTatilListe();renderAll();
+      showToast(ids.length+' '+L3('sınıf için tatil eklendi','class(es) set as holiday','групп(ы) — выходной')+' ✓','success');
+    }catch(e){alert('Hata: '+e.message);}
+    setSyncing(false);
+  };
+  var rl0=window.renderTatilListe;
+  window.renderTatilListe=function(){
+    rl0.apply(this,arguments);
+    try{
+      var el=document.getElementById('tatil-liste');if(!el)return;
+      var bugun=bugunTarih(),g={};
+      (S.siniflar||[]).forEach(function(si){(si.iptalTarihleri||[]).forEach(function(ts){(g[ts]=g[ts]||[]).push(si);});});
+      var tarihler=Object.keys(g).sort();
+      if(!tarihler.length)return;
+      if(!(S.tatiller||[]).length)el.innerHTML='';
+      var baslik='<div style="font-size:12px;font-weight:700;color:var(--text3);margin:10px 0 2px;">'+L3('Sınıfa Özel Tatiller','Class-Specific Holidays','Выходные для групп')+'</div>';
+      el.insertAdjacentHTML('beforeend',baslik+tarihler.map(function(ts){
+        var d=new Date(ts+'T00:00:00'),gecti=ts<bugun;
+        var fmt=d.toLocaleDateString(LC(),{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+        return '<div class="tk-satir"><div class="tk-bilgi"><div style="font-size:12px;color:var(--text3);'+(gecti?'opacity:.7':'')+'">'+esc(fmt)+(gecti?' · '+t('gecti'):'')+'</div>'
+          +g[ts].map(function(si){return '<span class="tk-s">'+esc(si.ad)+'<button type="button" title="'+L3('Kaldır','Remove','Убрать')+'" onclick="dersIptalKaldir(\''+si.id+'\',\''+ts+'\')">✕</button></span>';}).join('')+'</div></div>';
+      }).join(''));
+    }catch(e){}
+  };
+}catch(e){}})();
 </script>
 </body>
 </html>

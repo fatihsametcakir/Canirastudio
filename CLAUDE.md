@@ -121,6 +121,8 @@ Zamanında ödeme, geç ödeme, yanan ders, hediye dönem + 1–3 hediye ders, d
 Bu bölüm, Claude sohbeti ile Claude Code arasındaki ortak not defteridir. Bir iş başlayınca, test aşamasına geçince, canlıya alınınca ya da ertelenince bu bölümü güncelle ve aynı commit'e dahil et. Commit mesajlarını Türkçe ve ne yapıldığını anlatacak şekilde yaz.
 
 ### Test'te, canlıya geçmedi (Fatih'in onayı bekleniyor)
+- Sınıfa özel tatil (Fatih 15 Aralık; ÖDEME/HAK KURALI olduğu için önce test; yama `tools/test-yamalari/99o-sinifa-ozel-tatil.py`; teknik adı: scoped record / conditional form fields): Tatil Ekle penceresinde 'Kapsam': 'Tüm Sınıflar' (eski genel tatil) ya da 'Seçili Sınıflar' (tarihte dersi olan sınıfların onay kutulu listesi, tatili zaten olan soluk/seçilemez). Sınıfa özel tatil mevcut `iptalTarihleri` alanına yazılır (Sınıf Detayı → Ders İptal ile aynı mekanizma, yeni alan YOK): ders zinciri o tarihi atlar, o günkü ders paketten düşmez, bitiş tarihi 1 hafta uzar, hakediş sonraki derse geçer; `hesap.js` değişmedi. Tatil listesinde 'Sınıfa Özel Tatiller' bölümü sınıf adlarıyla, sınıf bazında ✕ ile kaldırılır (`dersIptalKaldir`). Kayıt sınıf geçmişine 'ders_iptal' olarak yazılır. Doğrulama (headless, sahte db): iki sınıftan yalnız seçilene yazıldı, öğrencinin hakkı 4 → 4, bitiş 5 Ocak → 12 Ocak; TR/RU 390px. Açıklama (tatil adı) yalnızca sınıf geçmişi satırında tutulur
+- Bugünün akışı gün gezinmesi (Fatih 15 Aralık; yalnızca görünüm; yama `99p-akis-gun-gezinme.py`; teknik adı: date stepper / day pager): başlıkta ‹ › (28px yuvarlak çerçeveli) ile yarın, ertesi gün… o haftanın Pazar'ına kadar; başlık 'Bugünün akışı / Yarının akışı / Cuma akışı', sağda tarih; Pazar'da ileri ok yok, gece yarısı bugüne döner. Sınıfa özel tatili olan sınıf soluk + 'Tatil' hapı; genel tatilde not. Sınıf günü artık `sinifGunTarihte`/`sinifAcikMi` ile (Yoklama ekranıyla aynı kural). TR/EN/RU `L3`
 - Test tarihi aracı (`tools/test-yamalari/18-test-tarih-ileri.py`): hamburger menüde "🧪 Test tarihi": tarih seç ya da +1/+7 gün, "Gerçek tarih" sıfırlar; `simdikiZaman()` seçili günü döndürür, TEST ORTAMI rozetinde tarih görünür. Canlıya ASLA alınmaz
 - Test önizleme düğmeleri (`tools/test-yamalari/09-test-onizleme.py`): hamburger menüde "🧪 Öğrenci portalı" / "🧪 Eğitmen paneli"; test'te sunucu olmadığından portal ve eğitmen paneli test verisiyle açılır (eğitmen: ilk aktif eğitmen; Gelir sekmesi boş). Canlıya ASLA alınmaz
 
@@ -349,6 +351,9 @@ Bu bölüm, Claude sohbeti ile Claude Code arasındaki ortak not defteridir. Bir
 - Olası ikinci şube (örn. Ataşehir). Çoklu şube altyapısı var. Eğitmen paneli (sunucu) de şube bazlı: 2+ şube olunca her şube kendi sınıf/ödeme/özel paketleri ve kendi gider ayarlarıyla (`ayarlar/giderAyarlari_<şubeId>`, ilk şube `giderAyarlari`) hesaplanır (`functions/sube-gelir.js`, kontrol: `node tools/sube-gelir-test.js`). Tek şubede hesap değişmez
 
 ### Açık / doğrulanacak
+- YAPILACAK (Fatih 15 Aralık, ona HATIRLAT): tüm tasarımı 'çok şube, çok stüdyo, çok eğitmen' ölçeğine göre gözden geçir (listeler, filtreler, gruplama, seçiciler, kartlar; eğitmen/şube/stüdyo sayısı artınca ekranlar ve hesaplar nasıl davranır). Fatih ürünü geniş ölçekli düşünerek geliştiriyor
+- Özel Dersler → Öğrenciler sekmesine eğitmen filtresi (Fatih 15 Aralık, öneri bekliyor): öneri = 'Tüm eğitmenler' açılır listesi (combo) + çoklu eğitmende kartlarda eğitmen adı; gruplama sonra
+- Canlı veriyi teste kopyalama (Fatih 15 Aralık, karar bekliyor): bkz. sohbet; elle yol = canlıda JSON Yedek İndir → test'te Yedekten Geri Yükle
 - Öğrenci portalının gerçek bir öğrenci girişiyle testi (son bilinen durum: beklemede)
 - Açılış ekranının görsel yenilemesi yapılabilir (tüm öğeler korunur, süre kısaltılmaz)
 
