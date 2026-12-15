@@ -353,7 +353,7 @@ Bu bölüm, Claude sohbeti ile Claude Code arasındaki ortak not defteridir. Bir
 ### Açık / doğrulanacak
 - YAPILACAK (Fatih 15 Aralık, ona HATIRLAT): tüm tasarımı 'çok şube, çok stüdyo, çok eğitmen' ölçeğine göre gözden geçir (listeler, filtreler, gruplama, seçiciler, kartlar; eğitmen/şube/stüdyo sayısı artınca ekranlar ve hesaplar nasıl davranır). Fatih ürünü geniş ölçekli düşünerek geliştiriyor
 - Özel Dersler → Öğrenciler sekmesine eğitmen filtresi (Fatih 15 Aralık, öneri bekliyor): öneri = 'Tüm eğitmenler' açılır listesi (combo) + çoklu eğitmende kartlarda eğitmen adı; gruplama sonra
-- Canlı veriyi teste kopyalama (Fatih 15 Aralık, karar bekliyor): bkz. sohbet; elle yol = canlıda JSON Yedek İndir → test'te Yedekten Geri Yükle
+- Canlı veriyi teste kopyalama (Fatih 15 Aralık, KURULDU ama tek seferlik IAM adımı Fatih'te): `.github/workflows/test-veri-kopya.yml` (elle çalıştır) + `tools/test-kopya.py`; canlıdan okur, test'teki koleksiyonları SİLİP yazar (yoneticiler, asistan_hesaplar, hata_log kopyalanmaz). Gerekli: caniratest projesinde canlı servis hesabına 'Cloud Datastore User' rolü. Henüz denenmedi. Elle yol: JSON Yedek İndir → Yedekten Geri Yükle
 - Öğrenci portalının gerçek bir öğrenci girişiyle testi (son bilinen durum: beklemede)
 - Açılış ekranının görsel yenilemesi yapılabilir (tüm öğeler korunur, süre kısaltılmaz)
 

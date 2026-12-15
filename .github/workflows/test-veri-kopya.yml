@@ -1,0 +1,25 @@
+name: Canlı Veriyi Teste Kopyala
+
+on:
+  workflow_dispatch:   # Yalnızca elle (Actions → Run workflow). Test'teki veri SİLİNİP canlıdan yazılır.
+
+jobs:
+  kopya:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Canlıdan oku, teste yaz
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+        run: |
+          pip install --quiet google-auth requests
+          echo "$SA" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          export YEDEK_CIKTI="$RUNNER_TEMP/yedek.json"
+          export YEDEK_OZET="$RUNNER_TEMP/ozet.json"
+          python3 tools/yedek.py
+          python3 tools/test-kopya.py
+      - name: Geçici dosyaları sil
+        if: always()
+        run: rm -f "$RUNNER_TEMP/sa.json" "$RUNNER_TEMP/yedek.json"
