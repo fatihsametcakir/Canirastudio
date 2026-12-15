@@ -3,3 +3,4 @@
 - 18-test-tarih-ileri.py: test'te sistem tarihini ileri alma aracı (canlıya ASLA alınmaz)
 - 38-test-asistan-onizleme.py: test'te asistan ekranını sunucusuz önizleme düğmesi (canlıya ASLA alınmaz)
 - 99w-ozel-ogrenci-siralama-kurali.py: Özel Dersler → Öğrenciler sırası kurala bağlandı: ödemesi eksik → saati kalan → bitmiş; her grupta A-Z (onay bekliyor)
+- 99xa-kimler-acilinca-kuculmesin.py: Aktif Kişi Sayısı penceresinde 'Kimler?' açılınca pencere küçülmez, aşağı uzar/içinde kayar (onay bekliyor)

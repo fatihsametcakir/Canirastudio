@@ -12376,7 +12376,7 @@ function ogKartBilgiAc(ev){
   const cokluListe=d.coklu.length?d.coklu.map(c=>'<div style="padding:5px 0;border-top:1px solid var(--border);font-size:12.5px;"><b style="font-weight:600;">'+waHtmlEsc(c.ad)+'</b><div style="color:var(--text3);font-size:11.5px;">'+c.siniflar.map(waHtmlEsc).join(' · ')+'</div></div>').join(''):'<div style="font-size:12px;color:var(--text3);">'+T.yok+'</div>';
   const tekListe=d.tekDers.length?d.tekDers.map(c=>'<div style="padding:5px 0;border-top:1px solid var(--border);font-size:12.5px;"><b style="font-weight:600;">'+waHtmlEsc(c.ad)+'</b><div style="color:var(--text3);font-size:11.5px;">'+c.siniflar.map(waHtmlEsc).join(' · ')+'</div></div>').join(''):'<div style="font-size:12px;color:var(--text3);padding:4px 0;">'+T.tekYok+'</div>';
   const dondurListe=d.dondurulmus.length?d.dondurulmus.map(c=>'<div style="padding:5px 0;border-top:1px solid var(--border);font-size:12.5px;"><b style="font-weight:600;">'+waHtmlEsc(c.ad)+'</b><div style="color:var(--text3);font-size:11.5px;">'+c.siniflar.map(waHtmlEsc).join(' · ')+'</div></div>').join(''):'<div style="font-size:12px;color:var(--text3);">'+T.dondurYok+'</div>';
-  ov.innerHTML='<div class="ogb" onclick="event.stopPropagation()" style="background:linear-gradient(160deg,#ff6b6b14,transparent 55%);background-color:var(--surface);border:2px solid #ff6b6bb0;border-radius:var(--radius);padding:14px;width:100%;max-height:calc(100dvh - 24px);overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 30px #ff6b6b30;"><div class="ogb-ic">'
+  ov.innerHTML='<div class="ogb" onclick="event.stopPropagation()" style="background:linear-gradient(160deg,#ff6b6b14,transparent 55%);background-color:var(--surface);border:2px solid #ff6b6bb0;border-radius:var(--radius);padding:14px;width:100%;max-height:calc(100dvh - 24px);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 30px #ff6b6b30;"><div class="ogb-ic">'
     +'<div class="ogb-grid"><div class="ogb-sol">'+'<div style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text2);">'+T.baslik+etiket(T.kisi,'#ff6b6b')+'</div>'
     +'<div style="font-family:Fraunces,serif;font-size:42px;font-weight:600;color:var(--text);line-height:1.1;margin:2px 0;">'+d.toplam+'</div>'
     +'<div style="font-size:11.5px;color:var(--text3);margin-bottom:12px;">'+T.alt+'</div>'
@@ -12399,7 +12399,7 @@ function ogKartBilgiAc(ev){
     +'<div style="font-size:11.5px;color:var(--text3);line-height:1.5;">'+T.dondurNot+'</div></div></div>'
     +'<button class="btn btn-accent" style="width:100%;margin-top:14px;" onclick="document.getElementById(\'og-kart-bilgi\').remove()">'+({tr:'Tamam',en:'OK',ru:'ОК'}[LANG]||'Tamam')+'</button></div></div>';
   document.body.appendChild(ov);
-  ogbSigdir(ov);ov.querySelectorAll('details').forEach(x=>x.addEventListener('toggle',()=>ogbSigdir(ov)));
+  ogbSigdir(ov);ov.querySelectorAll('details').forEach(x=>x.addEventListener('toggle',()=>{if(!x.open)return;const p=ov.querySelector('.ogb');if(!p)return;setTimeout(()=>{const a=x.getBoundingClientRect(),b=p.getBoundingClientRect();if(a.bottom>b.bottom-8)p.scrollBy({top:a.bottom-b.bottom+12,behavior:'smooth'});},30);}));
 }
 function renderAnasayfa(){
   const aktifOgSayisi=S.ogrenciler.filter(ogSayilanAktifMi).length;
