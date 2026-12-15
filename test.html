@@ -13285,14 +13285,14 @@ function renderOzel(){
     if(!paketleri.length)return Infinity;
     return paketleri.reduce((min,p)=>Math.min(min,p.olusturma||0),Infinity);
   };
-  const siraliHepsi=[...liste].sort((a,b)=>ilkPaketZamani(a)-ilkPaketZamani(b));
+  const siraliHepsi=[...liste].sort((a,b)=>(((a.ad||'')+' '+(a.soyad||'')).localeCompare(((b.ad||'')+' '+(b.soyad||'')),'tr')));
   // Aktif (saati kalan) paketi olanlar üstte; olmayanlar ayrı bir başlıkla en altta
   const aktifPaketliMi=og=>S.ozelPaketler.some(p=>p.ogrenciId===og.id&&ozelPaketAktifMi(p));
   const araQ=OZEL_ARA.trim().toLocaleLowerCase('tr'),araRakam=araQ.replace(/\D/g,'');
   const aramaUyar=og=>!araQ||((og.ad||'')+' '+(og.soyad||'')).toLocaleLowerCase('tr').includes(araQ)||(araRakam.length>=3&&String(og.tel||'').replace(/\D/g,'').includes(araRakam));
-  const sirali=[...siraliHepsi.filter(aktifPaketliMi),...siraliHepsi.filter(og=>!aktifPaketliMi(og))].filter(aramaUyar).filter(og=>OZEL_OG_EG==='hepsi'||ozelOgEgitmenIds(og).includes(OZEL_OG_EG));
+  const ogEksikMi=og=>S.ozelPaketler.some(p=>p.ogrenciId===og.id&&ozelPaketEksikTutar(p)>0);const siraTaban=siraliHepsi.filter(aramaUyar).filter(og=>OZEL_OG_EG==='hepsi'||ozelOgEgitmenIds(og).includes(OZEL_OG_EG));const sirali=[...siraTaban.filter(ogEksikMi),...siraTaban.filter(og=>!ogEksikMi(og)&&aktifPaketliMi(og)),...siraTaban.filter(og=>!ogEksikMi(og)&&!aktifPaketliMi(og))];
   if(!sirali.length){el.innerHTML='<div class="empty"><div class="empty-text">'+t('ogrenci_bulunamadi')+'</div></div>';return;}
-  const aktifSayisi=sirali.filter(aktifPaketliMi).length;
+  const aktifSayisi=sirali.findIndex(og=>!ogEksikMi(og)&&!aktifPaketliMi(og));
   const eksikOgSayi=sirali.filter(og=>S.ozelPaketler.some(p=>p.ogrenciId===og.id&&ozelPaketEksikTutar(p)>0)).length;
   const eksikGenel=S.ozelPaketler.reduce((s,p)=>s+ozelPaketEksikTutar(p),0);
   const eksikBand=eksikOgSayi?`<div class="tek-satir-sigdir" style="display:flex;align-items:center;gap:8px;padding:10px 14px;margin-bottom:10px;border-radius:var(--radius-sm);background:var(--accentbg);border:1px solid #ff6b6b50;color:var(--accent);font-size:13px;font-weight:600;">⚠ ${t('x_eksik_band').replace('{n}',eksikOgSayi).replace('{t}',eksikGenel.toLocaleString(LC())+' ₺')}</div>`:'';
