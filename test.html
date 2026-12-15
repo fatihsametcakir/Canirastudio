@@ -8840,7 +8840,7 @@ function guncelDonemOdemesiBul(ogId,siId){
   if(!si)return null;
   const k=(si.kayitlar||[]).find(x=>x.ogrenciId===ogId);
   if(!k)return null;
-  const ods=S.odemeler.filter(o=>o.ogrenciId===ogId&&o.sinifId===siId);
+  const ods=odemelerOgSinif(ogId,siId);
   const bugunStr=(()=>{const d=simdikiZaman();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');})();
   // Önce aylık tip ödemelerde, güncel ayı doğrudan kapsayan var mı bak
   const aylikEslesen=ods.find(o=>o.odTip==='aylik'&&odemeAyiKapsiyorMu(o,bugunStr));
@@ -8975,7 +8975,7 @@ function hesaplaKayit(ogId,siId,manuelYok){
   if(!si)return null;
   const k=(si.kayitlar||[]).find(x=>x.ogrenciId===ogId);
   if(!k)return null;
-  const ods=S.odemeler.filter(o=>o.ogrenciId===ogId&&o.sinifId===siId);
+  const ods=odemelerOgSinif(ogId,siId);
 
   if(k.tip!=='paket')return{hak:k.hak,bitisTarih:k.bitisTarih};
   if(!ods.length)return{hak:0,bitisTarih:k.bitisTarih};
@@ -9120,7 +9120,7 @@ function hesaplaOdemeDersTarihleri(ogId,siId,iadeUygula=true){
 function _hodAsil(ogId,siId,iadeUygula=true){
   const si=S.siniflar.find(s=>s.id===siId);
   if(!si)return[];
-  const ods=S.odemeler.filter(o=>o.ogrenciId===ogId&&o.sinifId===siId);
+  const ods=odemelerOgSinif(ogId,siId);
   const k=(si.kayitlar||[]).find(x=>x.ogrenciId===ogId);
   // Öğrenci bu sınıftan ayrılmış olabilir (sınıf değiştirme/birleştirme sonrası
   // kayıt kaldırılır), ama GEÇMİŞ ödemeleri hâlâ bu sınıfa ait ve hakediş
@@ -9325,7 +9325,7 @@ function sinifGelirAyProrated(si,ayKeyHedef){
   let toplam=0;
   sinifIlgiliOgrenciIdleri(si).forEach(ogId=>{
     const k=(si.kayitlar||[]).find(x=>x.ogrenciId===ogId);
-    const ods=S.odemeler.filter(o=>o.ogrenciId===ogId&&o.sinifId===si.id);
+    const ods=odemelerOgSinif(ogId,si.id);
     const paketMi=k?k.tip==='paket':ods.some(o=>o.paketTipi===true);
     if(!paketMi){
       // Paket dışı (ders bazlı takibi olmayan) kayıtlarda eski davranış:
@@ -9426,20 +9426,52 @@ function pratikKiraAyToplami(ayBasStr){
 // bir sınıfın ilk paketi "takvim ayı sona erdi" diye yapay şekilde bölünmez —
 // sınıfın kendi 1. dönemi, açıldığı günden itibaren tam 4 hafta sürer.
 const DONEM_GUN=28;
+var _RD=0,_ODX=null,_ODX_ARR=null,_ODX_LEN=-1,_SDB_MAP=null;
+function _rdAc(){_RD++;}
+function _rdKapat(){if(--_RD<=0){_RD=0;_ODX=null;_ODX_ARR=null;_SDB_MAP=null;}}
+// Bir öğrencinin bir sınıftaki ödemeleri (S.odemeler sırasıyla). Çizim sürerken dizinden, aksi halde eski yoldan.
+function odemelerOgSinif(ogId,siId){
+  if(_RD>0){
+    const A=S.odemeler||[];
+    if(_ODX===null||_ODX_ARR!==A||_ODX_LEN!==A.length){
+      const m=new Map();
+      for(let i=0;i<A.length;i++){const o=A[i],k=o.ogrenciId+'\u0001'+o.sinifId,g=m.get(k);if(g)g.push(o);else m.set(k,[o]);}
+      _ODX=m;_ODX_ARR=A;_ODX_LEN=A.length;
+    }
+    const g=_ODX.get(ogId+'\u0001'+siId);return g?g.slice():[];
+  }
+  return S.odemeler.filter(o=>o.ogrenciId===ogId&&o.sinifId===siId);
+}
 function sinifDonemBaslangic(si){
   if(si.donemBaslangic)return si.donemBaslangic;
   // Alan boşsa (eski sınıflar), sabit bir tarihe ihtiyaç var — her seferinde
   // "bugün" kullanırsak dönemler her gün kayar. Onun yerine o sınıfın en eski
   // ödeme tarihini kullanıyoruz; hiç ödeme yoksa bugünün tarihine düşüyoruz.
+  if(_RD>0){
+    if(!_SDB_MAP){
+      const m=new Map();
+      (S.odemeler||[]).forEach(o=>{if(o.sinifId&&o.tarih){const c=m.get(o.sinifId);if(c===undefined||o.tarih<c)m.set(o.sinifId,o.tarih);}});
+      _SDB_MAP=m;
+    }
+    const en=_SDB_MAP.get(si.id);
+    if(en!==undefined)return en;
+    return bugunTarih();
+  }
   const ods=S.odemeler.filter(o=>o.sinifId===si.id&&o.tarih);
   if(ods.length){
     return ods.reduce((min,o)=>o.tarih<min?o.tarih:min,ods[0].tarih);
   }
   return bugunTarih();
 }
+const _TMS=new Map();
+function _tarihMs(str){ // 'YYYY-AA-GG' → yerel gece yarısı (ms); saf işlev, kalıcı önbellek
+  let v=_TMS.get(str);
+  if(v===undefined){v=new Date(str+'T00:00:00').getTime();if(_TMS.size>6000)_TMS.clear();_TMS.set(str,v);}
+  return v;
+}
 function sinifDonemIndex(si,tarihStr){
-  const bas=new Date(sinifDonemBaslangic(si)+'T00:00:00');
-  const t=new Date(tarihStr+'T00:00:00');
+  const bas=_tarihMs(sinifDonemBaslangic(si));
+  const t=_tarihMs(tarihStr);
   const gunFarki=Math.floor((t-bas)/864e5);
   return Math.floor(gunFarki/DONEM_GUN);
 }
@@ -9481,7 +9513,7 @@ function sinifGuncelDonemIndex(si){
 function sinifIadeEtkisiDonem(si,donemIdx){
   const kalemler=[];
   sinifIlgiliOgrenciIdleri(si).forEach(ogId=>{
-    const ods=S.odemeler.filter(o=>o.ogrenciId===ogId&&o.sinifId===si.id);
+    const ods=odemelerOgSinif(ogId,si.id);
     if(!ods.some(o=>o.iade))return;
     const k=(si.kayitlar||[]).find(x=>x.ogrenciId===ogId);
     const paketMi=k?k.tip==='paket':ods.some(o=>o.paketTipi===true);
@@ -9508,7 +9540,7 @@ function sinifGelirDonemProrated(si,donemIdx){
   let toplam=0;
   sinifIlgiliOgrenciIdleri(si).forEach(ogId=>{
     const k=(si.kayitlar||[]).find(x=>x.ogrenciId===ogId);
-    const ods=S.odemeler.filter(o=>o.ogrenciId===ogId&&o.sinifId===si.id);
+    const ods=odemelerOgSinif(ogId,si.id);
     const paketMi=k?k.tip==='paket':ods.some(o=>o.paketTipi===true);
     if(!paketMi){
       ods.forEach(o=>{
@@ -9545,7 +9577,7 @@ function sinifGelirAyHaritasi(si){
   };
   sinifIlgiliOgrenciIdleri(si).forEach(ogId=>{
     const k=(si.kayitlar||[]).find(x=>x.ogrenciId===ogId);
-    const ods=S.odemeler.filter(o=>o.ogrenciId===ogId&&o.sinifId===si.id);
+    const ods=odemelerOgSinif(ogId,si.id);
     const paketMi=k?k.tip==='paket':ods.some(o=>o.paketTipi===true);
     if(!paketMi){
       ods.forEach(o=>{if(!o.tarih)return;ekle(o.tarih.slice(0,7),ogId,o,(o.tutar||0)-((o.iade&&o.iade.tutar)||0));});
@@ -10594,7 +10626,7 @@ async function tasiKayitYap(c){
 }
 
 // ── GRUP ÖDEME ─────────────────────────────────────────
-function ogSiOd(ogId,siId){return S.odemeler.filter(o=>o.ogrenciId===ogId&&o.sinifId===siId);}
+function ogSiOd(ogId,siId){return odemelerOgSinif(ogId,siId);}
 function buildAyGrid(ogId,siId,editId,koru){ // koru: tarih değişince kartları yenile, seçili dönemleri koru
   if(!koru){OD_AYLAR=[];OD_ONCEKI=new Set();OD_ESKI_AYLAR=[];}
   const si=S.siniflar.find(s=>s.id===siId);
@@ -24693,6 +24725,18 @@ function testAsOnizle(){try{drawerKapat(true);}catch(e){}AS_TOKEN='test';AS_ILK=
     y.parentNode.parentNode.insertBefore(d,y.parentNode.nextSibling);
   }
   window.addEventListener('load',function(){setTimeout(ekle,800);setTimeout(ekle,3000);});
+})();
+</script>
+<script>
+/* Çizim sırasında dönem/ödeme dizinleri önbelleğe alınır (99xb): tüm render* işlevleri sarılır, derinlik sayacı bitince önbellek silinir */
+(function(){
+  Object.getOwnPropertyNames(window).forEach(function(n){
+    if(!/^render[A-Z]/.test(n))return;
+    var f=window[n];if(typeof f!=='function'||f.__rd)return;
+    var w=function(){_rdAc();try{return f.apply(this,arguments);}finally{_rdKapat();}};
+    w.__rd=1;try{Object.defineProperty(w,'name',{value:n});}catch(e){}
+    window[n]=w;
+  });
 })();
 </script>
 </body>
