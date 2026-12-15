@@ -9061,11 +9061,12 @@ function hesaplaKayit(ogId,siId,manuelYok){
   const bitisTarihSonuc=manuelHak>0?dateStr(genisBitis):bitisTarih;
   // Gecikme (borç): paket bitmiş, yeni ödeme girilmemiş ve ders günleri geçmişse kaç ders geçti (hak 0 kalır; ekranlarda −N gösterilir)
   let borc=0;
-  if(kalan===0&&!manuelYok&&(siraliOd[siraliOd.length-1].odTip!=='tekders'||siraliOd[siraliOd.length-1].hediye)){ // son ödemesi tek ders olanlar (geldikçe ödeyenler) gecikmiş sayılmaz
+  if(kalan===0&&!manuelYok&&(siraliOd[siraliOd.length-1].odTip!=='tekders'||siraliOd[siraliOd.length-1].hediye||k.paketeGecis)){ // son ödemesi tek ders olanlar (geldikçe ödeyenler) gecikmiş sayılmaz
     const og0=S.ogrenciler.find(x=>x.id===ogId);
     if(og0&&(og0.durum||'aktif')==='aktif'&&!k.donduruldu&&(si.durum||'aktif')!=='pasif'){
       let tb=new Date(genisBitis.getFullYear(),genisBitis.getMonth(),genisBitis.getDate());
       tb=sinifSonrakiDers(si,tb);
+      if(k.paketeGecis&&siraliOd[siraliOd.length-1].odTip==='tekders'&&!siraliOd[siraliOd.length-1].hediye){while(tb<bugun&&dateStr(tb)<k.paketeGecis)tb=sinifSonrakiDers(si,tb);} // pakete çevrilmeden önceki dersler gecikme sayılmaz
       const _R=(pasifAr.filter(pasifUzunMu).map(a=>a[1]).sort().pop())||'';
       while(tb<bugun&&borc<60){if(!gecersiz(dateStr(tb))&&dateStr(tb)>=_R)borc++;tb=sinifSonrakiDers(si,tb);}
     }
@@ -9945,7 +9946,7 @@ function kayitTipDegistir(){
   confirm_('Kayıt türü değişsin mi?',`${og?og.ad+' '+(og.soyad||''):''} · ${si.ad}\n${k.tip==='paket'?L3('4 Haftalık Paket','4-Week Package','4-недельный пакет'):L3('Tek Ders','Single Lesson','Разовое занятие')} → ${yeni==='paket'?L3('4 Haftalık Paket','4-Week Package','4-недельный пакет'):L3('Tek Ders','Single Lesson','Разовое занятие')}\n\n${L3('Ödemelere dokunulmaz.','Payments are not affected.','Платежи не затрагиваются.')}`,async()=>{
     setSyncing(true);
     try{
-      const kayitlar=si.kayitlar.map(x=>x.id!==CUR_KAYIT?x:{...x,tip:yeni});
+      const kayitlar=si.kayitlar.map(x=>x.id!==CUR_KAYIT?x:{...x,tip:yeni,paketeGecis:(yeni==='paket'?bugunTarih():null)});
       await db.collection('siniflar').doc(CUR_SINIF).update({kayitlar});
       si.kayitlar=kayitlar;
       ogrenciOlayEkle(k.ogrenciId,CUR_SINIF,si.ad,'hak_degisti',null,null,{ozet:'Kayıt türü: '+(yeni==='paket'?'Tek Ders → Paket':'Paket → Tek Ders')});
