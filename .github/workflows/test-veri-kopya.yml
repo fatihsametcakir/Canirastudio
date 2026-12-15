@@ -17,6 +17,7 @@ jobs:
           echo "$SA" > "$RUNNER_TEMP/sa.json"
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
           export KAYNAK_PROJE="$PROJECT_ID"
+          python3 -c "import json,os;d=json.load(open(os.environ['GOOGLE_APPLICATION_CREDENTIALS']));print('Hesap:',d['client_email'],'Proje:',d['project_id'])"
           python3 tools/test-kopya.py
       - name: Geçici dosyaları sil
         if: always()

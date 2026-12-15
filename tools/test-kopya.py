@@ -71,4 +71,7 @@ def main():
         print(f"  {kol}: {len(silinecek)} silindi, {len(yazilacak)} yazıldı")
     print('Test verisi canlıyla eşitlendi.')
 
-if __name__ == '__main__': main()
+if __name__ == '__main__':
+    try: main()
+    except urllib.error.HTTPError as e:
+        print('HATA', e.code, e.url.split('?')[0]); print(e.read().decode()[:600]); sys.exit(1)
