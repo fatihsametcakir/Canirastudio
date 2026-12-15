@@ -22015,7 +22015,7 @@ function toggleYenBolum(ev){
 <script>
 /* Tema anahtarı: sürüklenebilir; nokta matris ay/güneş ilerlemeye (p: 0 koyu, 1 açık) bağlı dağılır/toplanır */
 (function(){
-var N=13,C=6,TRAVEL=66;
+var N=13,C=6,TRAVEL=72;
 function ay(){var s=[];for(var y=0;y<N;y++)for(var x=0;x<N;x++){var d=Math.hypot(x-C,y-C),k=Math.hypot(x-(C+2.4),y-(C-2.2));if(d<=5.3&&k>4.5)s.push([x,y]);}
   [[10,1],[9,2],[11,2],[10,3],[11,6]].forEach(function(p){if(!s.some(function(q){return q[0]===p[0]&&q[1]===p[1];}))s.push(p);});return s;}
 function gunes(){var s=[],k={};function ekle(x,y){var a=x+','+y;if(!k[a]&&x>=0&&y>=0&&x<N&&y<N){k[a]=1;s.push([x,y]);}}
