@@ -118,7 +118,7 @@ function hesaplaOdemeDersTarihleri(ogId,siId,iadeUygula=true){
 function _hodAsil(ogId,siId,iadeUygula=true){
   const si=S.siniflar.find(s=>s.id===siId);
   if(!si)return[];
-  const ods=S.odemeler.filter(o=>o.ogrenciId===ogId&&o.sinifId===siId);
+  const ods=odemelerOgSinif(ogId,siId);
   const k=(si.kayitlar||[]).find(x=>x.ogrenciId===ogId);
   // Öğrenci bu sınıftan ayrılmış olabilir (sınıf değiştirme/birleştirme sonrası
   // kayıt kaldırılır), ama GEÇMİŞ ödemeleri hâlâ bu sınıfa ait ve hakediş
@@ -239,11 +239,36 @@ function pratikCumartesiSayisi(bas,bitis){
 
 const DONEM_GUN=28;
 
+var _RD=0,_ODX=null,_ODX_ARR=null,_ODX_LEN=-1,_SDB_MAP=null;
+
+function odemelerOgSinif(ogId,siId){
+  if(_RD>0){
+    const A=S.odemeler||[];
+    if(_ODX===null||_ODX_ARR!==A||_ODX_LEN!==A.length){
+      const m=new Map();
+      for(let i=0;i<A.length;i++){const o=A[i],k=o.ogrenciId+'\u0001'+o.sinifId,g=m.get(k);if(g)g.push(o);else m.set(k,[o]);}
+      _ODX=m;_ODX_ARR=A;_ODX_LEN=A.length;
+    }
+    const g=_ODX.get(ogId+'\u0001'+siId);return g?g.slice():[];
+  }
+  return S.odemeler.filter(o=>o.ogrenciId===ogId&&o.sinifId===siId);
+}
+
 function sinifDonemBaslangic(si){
   if(si.donemBaslangic)return si.donemBaslangic;
   // Alan boşsa (eski sınıflar), sabit bir tarihe ihtiyaç var — her seferinde
   // "bugün" kullanırsak dönemler her gün kayar. Onun yerine o sınıfın en eski
   // ödeme tarihini kullanıyoruz; hiç ödeme yoksa bugünün tarihine düşüyoruz.
+  if(_RD>0){
+    if(!_SDB_MAP){
+      const m=new Map();
+      (S.odemeler||[]).forEach(o=>{if(o.sinifId&&o.tarih){const c=m.get(o.sinifId);if(c===undefined||o.tarih<c)m.set(o.sinifId,o.tarih);}});
+      _SDB_MAP=m;
+    }
+    const en=_SDB_MAP.get(si.id);
+    if(en!==undefined)return en;
+    return bugunTarih();
+  }
   const ods=S.odemeler.filter(o=>o.sinifId===si.id&&o.tarih);
   if(ods.length){
     return ods.reduce((min,o)=>o.tarih<min?o.tarih:min,ods[0].tarih);
@@ -251,9 +276,17 @@ function sinifDonemBaslangic(si){
   return bugunTarih();
 }
 
+const _TMS=new Map();
+
+function _tarihMs(str){ // 'YYYY-AA-GG' → yerel gece yarısı (ms); saf işlev, kalıcı önbellek
+  let v=_TMS.get(str);
+  if(v===undefined){v=new Date(str+'T00:00:00').getTime();if(_TMS.size>6000)_TMS.clear();_TMS.set(str,v);}
+  return v;
+}
+
 function sinifDonemIndex(si,tarihStr){
-  const bas=new Date(sinifDonemBaslangic(si)+'T00:00:00');
-  const t=new Date(tarihStr+'T00:00:00');
+  const bas=_tarihMs(sinifDonemBaslangic(si));
+  const t=_tarihMs(tarihStr);
   const gunFarki=Math.floor((t-bas)/864e5);
   return Math.floor(gunFarki/DONEM_GUN);
 }
@@ -274,7 +307,7 @@ function sinifGuncelDonemIndex(si){
 function sinifIadeEtkisiDonem(si,donemIdx){
   const kalemler=[];
   sinifIlgiliOgrenciIdleri(si).forEach(ogId=>{
-    const ods=S.odemeler.filter(o=>o.ogrenciId===ogId&&o.sinifId===si.id);
+    const ods=odemelerOgSinif(ogId,si.id);
     if(!ods.some(o=>o.iade))return;
     const k=(si.kayitlar||[]).find(x=>x.ogrenciId===ogId);
     const paketMi=k?k.tip==='paket':ods.some(o=>o.paketTipi===true);
@@ -301,7 +334,7 @@ function sinifGelirDonemProrated(si,donemIdx){
   let toplam=0;
   sinifIlgiliOgrenciIdleri(si).forEach(ogId=>{
     const k=(si.kayitlar||[]).find(x=>x.ogrenciId===ogId);
-    const ods=S.odemeler.filter(o=>o.ogrenciId===ogId&&o.sinifId===si.id);
+    const ods=odemelerOgSinif(ogId,si.id);
     const paketMi=k?k.tip==='paket':ods.some(o=>o.paketTipi===true);
     if(!paketMi){
       ods.forEach(o=>{

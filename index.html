@@ -908,6 +908,38 @@ select.tema-sel.og-durum-sel{padding:10px 17px 10px 7px!important;font-size:clam
 .nav-item:not(.active) .nav-label{display:block;}
 .nav-label{font-size:10px;opacity:.9;margin-top:1px;}
 .nav-item.active .nav-label{font-size:10.5px;}
+
+/* Eğitmenler: kapalı satırlar (99xc) */
+.egs{border:1px solid var(--border2);border-radius:var(--radius-sm);margin-bottom:var(--bosluk,4px);overflow:hidden;}
+.egs-ust{display:flex;align-items:center;gap:10px;padding:8px 10px;cursor:pointer;min-height:44px;}
+.egs-simge{font-size:18px;flex-shrink:0;width:24px;text-align:center;}
+.egs-metin{flex:1;min-width:0;}
+.egs-ad{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.egs-rol{font-size:11px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.egs-ok{flex-shrink:0;width:var(--ok-boy,28px);height:var(--ok-boy,28px);border-radius:50%;border:1.5px solid color-mix(in srgb,var(--purple) 60%,transparent);display:inline-flex;align-items:center;justify-content:center;color:var(--purple);transition:transform .25s;}
+.egs-ok::after{content:'›';font-size:18px;line-height:1;transform:translateY(-1px);}
+.egs.acik .egs-ok{transform:rotate(90deg);}
+.egs-alt{display:none;gap:8px;padding:0 10px 10px;}
+.egs.acik .egs-alt{display:flex;}
+.egs-alt .btn{flex:1;}
+.egs-grup{font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.08em;margin:10px 0 6px;}
+.egs-grup:first-child{margin-top:0;}
+
+/* Tüm Şubeler raporu (99xd) */
+.ts-nav{display:flex;align-items:center;justify-content:center;gap:10px;margin:4px 0 10px;}
+.ts-nav button{width:38px;height:38px;border-radius:50%;border:1.5px solid #d9ac52a6;background:var(--surface2);color:var(--text);font-size:20px;line-height:1;cursor:pointer;}
+.ts-nav .ts-ay{min-width:170px;text-align:center;font-size:15px;font-weight:600;padding:8px 12px;border:1.5px solid #d9ac52a6;border-radius:var(--radius-sm);background:var(--surface2);}
+.ts-toplam{border:1px solid var(--border2);border-radius:var(--radius);background:var(--surface);padding:14px;margin-bottom:var(--bosluk,4px);}
+.ts-baslik{font-size:12px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;}
+.ts-satir{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:4px 0;font-size:14px;}
+.ts-satir span:first-child{color:var(--text2);white-space:nowrap;}
+.ts-satir b{white-space:nowrap;}
+.ts-sube{border:1px solid var(--border2);border-radius:var(--radius);background:var(--surface);padding:12px 14px;margin-bottom:var(--bosluk,4px);}
+.ts-sube-ad{font-size:15px;font-weight:600;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ts-cubuk{height:6px;border-radius:3px;background:color-mix(in srgb,var(--text) 10%,transparent);margin:8px 0 2px;overflow:hidden;}
+.ts-cubuk i{display:block;height:100%;background:var(--green);border-radius:3px;}
+.ts-pay{font-size:11px;color:var(--text2);}
+.ts-pozitif{color:var(--green);} .ts-negatif{color:var(--accent);}
 </style>
 <style>
 #splash{position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at 50% 38%,#ff6b6b1c,transparent 60%),radial-gradient(ellipse at 50% 100%,#a78bfa1a,transparent 55%),var(--bg);transition:opacity .6s ease;}
@@ -3571,6 +3603,10 @@ try{
         <div class="gg-card-baslik" data-i18n="ogrenci_tutma_orani">Öğrenci Tutma Oranı</div>
         <div class="gg-card-ikon">📉</div>
       </button>
+      <button class="gg-card" id="gg-tum-subeler" style="--gg-c:var(--green);display:none;" onclick="openTumSubeler()">
+        <div class="gg-card-baslik" id="gg-tum-subeler-b">Tüm Şubeler</div>
+        <div class="gg-card-ikon">🏢</div>
+      </button>
       <button class="gg-card" style="--gg-c:var(--amber);" onclick="openPasifOgrRapor()">
         <div class="gg-card-baslik" data-i18n="devamsiz_tab_pasif">Pasif Öğrenciler</div>
         <div class="gg-card-ikon">💤</div>
@@ -3650,6 +3686,10 @@ try{
 </div>
 
 <!-- AYLIK GELİR TRENDİ SAYFASI -->
+<div class="page" id="pg-tum-subeler">
+  <div id="tum-subeler-content"></div>
+</div>
+
 <div class="page" id="pg-gelir-trend">
   <div id="gelir-trend-content2"></div>
 </div>
@@ -7557,7 +7597,7 @@ function renderEgitmenlerSayfa(){
 }
 function openTutmaOrani(){openRaporSayfa('tutma-orani','ogrenci_tutma_orani',renderRetention);}
 function openPasifOgrRapor(){DEVAMSIZ_SECIM=new Set();DEVAMSIZ_ACIK=new Set();openRaporSayfa('pasif-ogr','devamsiz_tab_pasif',renderDevamsizPasif);}
-const RAPOR_SAYFA_ID_LISTESI=['studyolar','subeler','asistanlar','aylik-gelir','gider-rapor','sinif-detaylari','gelir-trend','egitmen-panel','egitmenler','odeme-bilgi-ayar','tutma-orani','pasif-ogr','tel-eksik','ozel-saat','devamsiz','yoklama-log','wa-sablon','hata-log'];
+const RAPOR_SAYFA_ID_LISTESI=['tum-subeler','studyolar','subeler','asistanlar','aylik-gelir','gider-rapor','sinif-detaylari','gelir-trend','egitmen-panel','egitmenler','odeme-bilgi-ayar','tutma-orani','pasif-ogr','tel-eksik','ozel-saat','devamsiz','yoklama-log','wa-sablon','hata-log'];
 function goBack(){
   const donDrawer=_SAYFA_DRAWER;_SAYFA_DRAWER=false;
   let bt=(PAGE==='sinif-detay'||PREV_PAGE==='sinif-detay')?'siniflar':PREV_PAGE; // sınıf detayından geri → her zaman Sınıflar
@@ -8826,7 +8866,7 @@ function guncelDonemOdemesiBul(ogId,siId){
   if(!si)return null;
   const k=(si.kayitlar||[]).find(x=>x.ogrenciId===ogId);
   if(!k)return null;
-  const ods=S.odemeler.filter(o=>o.ogrenciId===ogId&&o.sinifId===siId);
+  const ods=odemelerOgSinif(ogId,siId);
   const bugunStr=(()=>{const d=simdikiZaman();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');})();
   // Önce aylık tip ödemelerde, güncel ayı doğrudan kapsayan var mı bak
   const aylikEslesen=ods.find(o=>o.odTip==='aylik'&&odemeAyiKapsiyorMu(o,bugunStr));
@@ -8961,7 +9001,7 @@ function hesaplaKayit(ogId,siId,manuelYok){
   if(!si)return null;
   const k=(si.kayitlar||[]).find(x=>x.ogrenciId===ogId);
   if(!k)return null;
-  const ods=S.odemeler.filter(o=>o.ogrenciId===ogId&&o.sinifId===siId);
+  const ods=odemelerOgSinif(ogId,siId);
 
   if(k.tip!=='paket')return{hak:k.hak,bitisTarih:k.bitisTarih};
   if(!ods.length)return{hak:0,bitisTarih:k.bitisTarih};
@@ -9106,7 +9146,7 @@ function hesaplaOdemeDersTarihleri(ogId,siId,iadeUygula=true){
 function _hodAsil(ogId,siId,iadeUygula=true){
   const si=S.siniflar.find(s=>s.id===siId);
   if(!si)return[];
-  const ods=S.odemeler.filter(o=>o.ogrenciId===ogId&&o.sinifId===siId);
+  const ods=odemelerOgSinif(ogId,siId);
   const k=(si.kayitlar||[]).find(x=>x.ogrenciId===ogId);
   // Öğrenci bu sınıftan ayrılmış olabilir (sınıf değiştirme/birleştirme sonrası
   // kayıt kaldırılır), ama GEÇMİŞ ödemeleri hâlâ bu sınıfa ait ve hakediş
@@ -9311,7 +9351,7 @@ function sinifGelirAyProrated(si,ayKeyHedef){
   let toplam=0;
   sinifIlgiliOgrenciIdleri(si).forEach(ogId=>{
     const k=(si.kayitlar||[]).find(x=>x.ogrenciId===ogId);
-    const ods=S.odemeler.filter(o=>o.ogrenciId===ogId&&o.sinifId===si.id);
+    const ods=odemelerOgSinif(ogId,si.id);
     const paketMi=k?k.tip==='paket':ods.some(o=>o.paketTipi===true);
     if(!paketMi){
       // Paket dışı (ders bazlı takibi olmayan) kayıtlarda eski davranış:
@@ -9412,20 +9452,52 @@ function pratikKiraAyToplami(ayBasStr){
 // bir sınıfın ilk paketi "takvim ayı sona erdi" diye yapay şekilde bölünmez —
 // sınıfın kendi 1. dönemi, açıldığı günden itibaren tam 4 hafta sürer.
 const DONEM_GUN=28;
+var _RD=0,_ODX=null,_ODX_ARR=null,_ODX_LEN=-1,_SDB_MAP=null;
+function _rdAc(){_RD++;}
+function _rdKapat(){if(--_RD<=0){_RD=0;_ODX=null;_ODX_ARR=null;_SDB_MAP=null;}}
+// Bir öğrencinin bir sınıftaki ödemeleri (S.odemeler sırasıyla). Çizim sürerken dizinden, aksi halde eski yoldan.
+function odemelerOgSinif(ogId,siId){
+  if(_RD>0){
+    const A=S.odemeler||[];
+    if(_ODX===null||_ODX_ARR!==A||_ODX_LEN!==A.length){
+      const m=new Map();
+      for(let i=0;i<A.length;i++){const o=A[i],k=o.ogrenciId+'\u0001'+o.sinifId,g=m.get(k);if(g)g.push(o);else m.set(k,[o]);}
+      _ODX=m;_ODX_ARR=A;_ODX_LEN=A.length;
+    }
+    const g=_ODX.get(ogId+'\u0001'+siId);return g?g.slice():[];
+  }
+  return S.odemeler.filter(o=>o.ogrenciId===ogId&&o.sinifId===siId);
+}
 function sinifDonemBaslangic(si){
   if(si.donemBaslangic)return si.donemBaslangic;
   // Alan boşsa (eski sınıflar), sabit bir tarihe ihtiyaç var — her seferinde
   // "bugün" kullanırsak dönemler her gün kayar. Onun yerine o sınıfın en eski
   // ödeme tarihini kullanıyoruz; hiç ödeme yoksa bugünün tarihine düşüyoruz.
+  if(_RD>0){
+    if(!_SDB_MAP){
+      const m=new Map();
+      (S.odemeler||[]).forEach(o=>{if(o.sinifId&&o.tarih){const c=m.get(o.sinifId);if(c===undefined||o.tarih<c)m.set(o.sinifId,o.tarih);}});
+      _SDB_MAP=m;
+    }
+    const en=_SDB_MAP.get(si.id);
+    if(en!==undefined)return en;
+    return bugunTarih();
+  }
   const ods=S.odemeler.filter(o=>o.sinifId===si.id&&o.tarih);
   if(ods.length){
     return ods.reduce((min,o)=>o.tarih<min?o.tarih:min,ods[0].tarih);
   }
   return bugunTarih();
 }
+const _TMS=new Map();
+function _tarihMs(str){ // 'YYYY-AA-GG' → yerel gece yarısı (ms); saf işlev, kalıcı önbellek
+  let v=_TMS.get(str);
+  if(v===undefined){v=new Date(str+'T00:00:00').getTime();if(_TMS.size>6000)_TMS.clear();_TMS.set(str,v);}
+  return v;
+}
 function sinifDonemIndex(si,tarihStr){
-  const bas=new Date(sinifDonemBaslangic(si)+'T00:00:00');
-  const t=new Date(tarihStr+'T00:00:00');
+  const bas=_tarihMs(sinifDonemBaslangic(si));
+  const t=_tarihMs(tarihStr);
   const gunFarki=Math.floor((t-bas)/864e5);
   return Math.floor(gunFarki/DONEM_GUN);
 }
@@ -9467,7 +9539,7 @@ function sinifGuncelDonemIndex(si){
 function sinifIadeEtkisiDonem(si,donemIdx){
   const kalemler=[];
   sinifIlgiliOgrenciIdleri(si).forEach(ogId=>{
-    const ods=S.odemeler.filter(o=>o.ogrenciId===ogId&&o.sinifId===si.id);
+    const ods=odemelerOgSinif(ogId,si.id);
     if(!ods.some(o=>o.iade))return;
     const k=(si.kayitlar||[]).find(x=>x.ogrenciId===ogId);
     const paketMi=k?k.tip==='paket':ods.some(o=>o.paketTipi===true);
@@ -9494,7 +9566,7 @@ function sinifGelirDonemProrated(si,donemIdx){
   let toplam=0;
   sinifIlgiliOgrenciIdleri(si).forEach(ogId=>{
     const k=(si.kayitlar||[]).find(x=>x.ogrenciId===ogId);
-    const ods=S.odemeler.filter(o=>o.ogrenciId===ogId&&o.sinifId===si.id);
+    const ods=odemelerOgSinif(ogId,si.id);
     const paketMi=k?k.tip==='paket':ods.some(o=>o.paketTipi===true);
     if(!paketMi){
       ods.forEach(o=>{
@@ -9531,7 +9603,7 @@ function sinifGelirAyHaritasi(si){
   };
   sinifIlgiliOgrenciIdleri(si).forEach(ogId=>{
     const k=(si.kayitlar||[]).find(x=>x.ogrenciId===ogId);
-    const ods=S.odemeler.filter(o=>o.ogrenciId===ogId&&o.sinifId===si.id);
+    const ods=odemelerOgSinif(ogId,si.id);
     const paketMi=k?k.tip==='paket':ods.some(o=>o.paketTipi===true);
     if(!paketMi){
       ods.forEach(o=>{if(!o.tarih)return;ekle(o.tarih.slice(0,7),ogId,o,(o.tutar||0)-((o.iade&&o.iade.tutar)||0));});
@@ -10580,7 +10652,7 @@ async function tasiKayitYap(c){
 }
 
 // ── GRUP ÖDEME ─────────────────────────────────────────
-function ogSiOd(ogId,siId){return S.odemeler.filter(o=>o.ogrenciId===ogId&&o.sinifId===siId);}
+function ogSiOd(ogId,siId){return odemelerOgSinif(ogId,siId);}
 function buildAyGrid(ogId,siId,editId,koru){ // koru: tarih değişince kartları yenile, seçili dönemleri koru
   if(!koru){OD_AYLAR=[];OD_ONCEKI=new Set();OD_ESKI_AYLAR=[];}
   const si=S.siniflar.find(s=>s.id===siId);
@@ -12362,7 +12434,7 @@ function ogKartBilgiAc(ev){
   const cokluListe=d.coklu.length?d.coklu.map(c=>'<div style="padding:5px 0;border-top:1px solid var(--border);font-size:12.5px;"><b style="font-weight:600;">'+waHtmlEsc(c.ad)+'</b><div style="color:var(--text3);font-size:11.5px;">'+c.siniflar.map(waHtmlEsc).join(' · ')+'</div></div>').join(''):'<div style="font-size:12px;color:var(--text3);">'+T.yok+'</div>';
   const tekListe=d.tekDers.length?d.tekDers.map(c=>'<div style="padding:5px 0;border-top:1px solid var(--border);font-size:12.5px;"><b style="font-weight:600;">'+waHtmlEsc(c.ad)+'</b><div style="color:var(--text3);font-size:11.5px;">'+c.siniflar.map(waHtmlEsc).join(' · ')+'</div></div>').join(''):'<div style="font-size:12px;color:var(--text3);padding:4px 0;">'+T.tekYok+'</div>';
   const dondurListe=d.dondurulmus.length?d.dondurulmus.map(c=>'<div style="padding:5px 0;border-top:1px solid var(--border);font-size:12.5px;"><b style="font-weight:600;">'+waHtmlEsc(c.ad)+'</b><div style="color:var(--text3);font-size:11.5px;">'+c.siniflar.map(waHtmlEsc).join(' · ')+'</div></div>').join(''):'<div style="font-size:12px;color:var(--text3);">'+T.dondurYok+'</div>';
-  ov.innerHTML='<div class="ogb" onclick="event.stopPropagation()" style="background:linear-gradient(160deg,#ff6b6b14,transparent 55%);background-color:var(--surface);border:2px solid #ff6b6bb0;border-radius:var(--radius);padding:14px;width:100%;max-height:calc(100dvh - 24px);overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 30px #ff6b6b30;"><div class="ogb-ic">'
+  ov.innerHTML='<div class="ogb" onclick="event.stopPropagation()" style="background:linear-gradient(160deg,#ff6b6b14,transparent 55%);background-color:var(--surface);border:2px solid #ff6b6bb0;border-radius:var(--radius);padding:14px;width:100%;max-height:calc(100dvh - 24px);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 30px #ff6b6b30;"><div class="ogb-ic">'
     +'<div class="ogb-grid"><div class="ogb-sol">'+'<div style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text2);">'+T.baslik+etiket(T.kisi,'#ff6b6b')+'</div>'
     +'<div style="font-family:Fraunces,serif;font-size:42px;font-weight:600;color:var(--text);line-height:1.1;margin:2px 0;">'+d.toplam+'</div>'
     +'<div style="font-size:11.5px;color:var(--text3);margin-bottom:12px;">'+T.alt+'</div>'
@@ -12385,7 +12457,7 @@ function ogKartBilgiAc(ev){
     +'<div style="font-size:11.5px;color:var(--text3);line-height:1.5;">'+T.dondurNot+'</div></div></div>'
     +'<button class="btn btn-accent" style="width:100%;margin-top:14px;" onclick="document.getElementById(\'og-kart-bilgi\').remove()">'+({tr:'Tamam',en:'OK',ru:'ОК'}[LANG]||'Tamam')+'</button></div></div>';
   document.body.appendChild(ov);
-  ogbSigdir(ov);ov.querySelectorAll('details').forEach(x=>x.addEventListener('toggle',()=>ogbSigdir(ov)));
+  ogbSigdir(ov);ov.querySelectorAll('details').forEach(x=>x.addEventListener('toggle',()=>{if(!x.open)return;const p=ov.querySelector('.ogb');if(!p)return;setTimeout(()=>{const a=x.getBoundingClientRect(),b=p.getBoundingClientRect();if(a.bottom>b.bottom-8)p.scrollBy({top:a.bottom-b.bottom+12,behavior:'smooth'});},30);}));
 }
 function renderAnasayfa(){
   const aktifOgSayisi=S.ogrenciler.filter(ogSayilanAktifMi).length;
@@ -13273,14 +13345,14 @@ function renderOzel(){
     if(!paketleri.length)return Infinity;
     return paketleri.reduce((min,p)=>Math.min(min,p.olusturma||0),Infinity);
   };
-  const siraliHepsi=[...liste].sort((a,b)=>ilkPaketZamani(a)-ilkPaketZamani(b));
+  const siraliHepsi=[...liste].sort((a,b)=>(((a.ad||'')+' '+(a.soyad||'')).localeCompare(((b.ad||'')+' '+(b.soyad||'')),'tr')));
   // Aktif (saati kalan) paketi olanlar üstte; olmayanlar ayrı bir başlıkla en altta
   const aktifPaketliMi=og=>S.ozelPaketler.some(p=>p.ogrenciId===og.id&&ozelPaketAktifMi(p));
   const araQ=OZEL_ARA.trim().toLocaleLowerCase('tr'),araRakam=araQ.replace(/\D/g,'');
   const aramaUyar=og=>!araQ||((og.ad||'')+' '+(og.soyad||'')).toLocaleLowerCase('tr').includes(araQ)||(araRakam.length>=3&&String(og.tel||'').replace(/\D/g,'').includes(araRakam));
-  const sirali=[...siraliHepsi.filter(aktifPaketliMi),...siraliHepsi.filter(og=>!aktifPaketliMi(og))].filter(aramaUyar).filter(og=>OZEL_OG_EG==='hepsi'||ozelOgEgitmenIds(og).includes(OZEL_OG_EG));
+  const ogEksikMi=og=>S.ozelPaketler.some(p=>p.ogrenciId===og.id&&ozelPaketEksikTutar(p)>0);const siraTaban=siraliHepsi.filter(aramaUyar).filter(og=>OZEL_OG_EG==='hepsi'||ozelOgEgitmenIds(og).includes(OZEL_OG_EG));const sirali=[...siraTaban.filter(ogEksikMi),...siraTaban.filter(og=>!ogEksikMi(og)&&aktifPaketliMi(og)),...siraTaban.filter(og=>!ogEksikMi(og)&&!aktifPaketliMi(og))];
   if(!sirali.length){el.innerHTML='<div class="empty"><div class="empty-text">'+t('ogrenci_bulunamadi')+'</div></div>';return;}
-  const aktifSayisi=sirali.filter(aktifPaketliMi).length;
+  const aktifSayisi=sirali.findIndex(og=>!ogEksikMi(og)&&!aktifPaketliMi(og));
   const eksikOgSayi=sirali.filter(og=>S.ozelPaketler.some(p=>p.ogrenciId===og.id&&ozelPaketEksikTutar(p)>0)).length;
   const eksikGenel=S.ozelPaketler.reduce((s,p)=>s+ozelPaketEksikTutar(p),0);
   const eksikBand=eksikOgSayi?`<div class="tek-satir-sigdir" style="display:flex;align-items:center;gap:8px;padding:10px 14px;margin-bottom:10px;border-radius:var(--radius-sm);background:var(--accentbg);border:1px solid #ff6b6b50;color:var(--accent);font-size:13px;font-weight:600;">⚠ ${t('x_eksik_band').replace('{n}',eksikOgSayi).replace('{t}',eksikGenel.toLocaleString(LC())+' ₺')}</div>`:'';
@@ -16844,23 +16916,48 @@ async function giderAyarlariTazele(force){
   return giderAyarlariniOnbellekleYukle();
 }
 
+const EGL_ACIK=new Set();
+function egNorm(x){return String(x||'').toLocaleLowerCase('tr').replace(/ı/g,'i').replace(/ş/g,'s').replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ö/g,'o').replace(/ç/g,'c');}
+function egSatirHtml(e){
+  const ac=EGL_ACIK.has(e.id);
+  const rol=(e.basEgitmen?t('bas_egitmen'):t('asistan_egitmen'))+(egOzelPayPct(e)!==null?' · '+t('ozel_dersler')+' %'+egOzelPayPct(e):'');
+  return `<div class="egs ${ac?'acik':''}" data-id="${e.id}" style="background:${e.basEgitmen?'var(--purplebg)':'var(--surface2)'};border-color:${e.basEgitmen?'#a78bfa40':'var(--border2)'};">
+    <div class="egs-ust" onclick="egSatirAc('${e.id}')">
+      <div class="egs-simge">${e.basEgitmen?'⭐':'👤'}</div>
+      <div class="egs-metin"><div class="egs-ad">${e.ad}</div><div class="egs-rol">${rol}</div></div>
+      <span class="egs-ok"></span>
+    </div>
+    <div class="egs-alt">
+      <button class="btn btn-sm" style="background:#22d3ee1c;color:var(--cyan);border:1px solid #22d3ee40;" onclick="egitmenDuzenle('${e.id}')">${t('btn_duzenle_kisa')}</button>
+      <button class="btn btn-danger btn-sm" ${YETKI_SAHIP_MI?'':'disabled title="'+t('egf_sil_sahip')+'" style="opacity:.4;cursor:not-allowed;"'} onclick="egitmenSil('${e.id}')">${t('btn_sil')}</button>
+    </div>
+  </div>`;
+}
+function egSatirlarHtml(){
+  const q=egNorm((document.getElementById('eg-liste-ara')||{}).value||'').trim();
+  const hepsi=[...S.egitmenler].sort((x,y)=>(y.basEgitmen?1:0)-(x.basEgitmen?1:0)||(x.ad||'').localeCompare(y.ad||'',LC()));
+  const l=q?hepsi.filter(e=>egNorm(e.ad).includes(q)||String(e.tel||'').replace(/\D/g,'').includes(q.replace(/\D/g,'')||'\u0000')):hepsi;
+  if(!hepsi.length)return '<div style="font-size:13px;color:var(--text2);padding:8px 0 4px;">'+t('henuz_egitmen_yok')+'</div>';
+  if(!l.length)return '<div style="font-size:13px;color:var(--text2);padding:8px 0 4px;">'+L3('Sonuç bulunamadı.','No results found.','Ничего не найдено.')+'</div>';
+  const bas=l.filter(e=>e.basEgitmen),ast=l.filter(e=>!e.basEgitmen);
+  const grup=(b,x)=>(bas.length&&ast.length?`<div class="egs-grup">${b} · ${x.length}</div>`:'')+x.map(egSatirHtml).join('');
+  return grup(L3('Baş Eğitmenler','Head Instructors','Главные тренеры'),bas)+grup(L3('Asistan Eğitmenler','Assistant Instructors','Тренеры-ассистенты'),ast);
+}
+function egSatirAc(id){
+  EGL_ACIK.has(id)?EGL_ACIK.delete(id):EGL_ACIK.add(id);
+  const el=document.querySelector('#eg-satirlar .egs[data-id="'+id+'"]');if(el)el.classList.toggle('acik',EGL_ACIK.has(id));
+}
+function egListeAra(){
+  const el=document.getElementById('eg-satirlar');if(el)el.innerHTML=egSatirlarHtml();
+  toggleClear('eg-liste-ara-clear',(document.getElementById('eg-liste-ara')||{value:''}).value);
+}
 function egitmenKartHtml(){
+  const ara=S.egitmenler.length>=7?`<div class="search-wrap" style="margin-bottom:10px;"><input id="eg-liste-ara" placeholder="${L3('Eğitmen ara...','Search instructors...','Поиск тренера...')}" oninput="egListeAra()" style="width:100%;background:var(--surface2);border:1.5px solid #d9ac52a6;border-radius:var(--radius-sm);padding:11px 38px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;"/><button id="eg-liste-ara-clear" class="search-clear" onclick="clearSearch('eg-liste-ara',egListeAra)">✕</button><span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:15px;color:var(--text3);pointer-events:none;">🔍</span></div>`:'';
   return `
     <div style="margin-bottom:14px;padding:14px;background:linear-gradient(135deg,#a78bfa14,var(--surface2) 60%);border-radius:var(--radius);border:1px solid #a78bfa35;">
-      <div style="font-size:12px;font-weight:600;color:var(--purple);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;">${t('egitmenler')}</div>
-      ${[...S.egitmenler].sort((x,y)=>(y.basEgitmen?1:0)-(x.basEgitmen?1:0)||(x.ad||'').localeCompare(y.ad||'',LC())).map(e=>`
-        <div class="egitmen-pay-kart" style="display:flex;align-items:center;gap:10px;background:${e.basEgitmen?'var(--purplebg)':'var(--surface2)'};border-color:${e.basEgitmen?'#a78bfa40':'var(--border2)'};">
-          <div style="font-size:22px;">${e.basEgitmen?'⭐':'👤'}</div>
-          <div style="flex:1;min-width:0;">
-            <div style="display:flex;flex-wrap:wrap;align-items:baseline;column-gap:6px;row-gap:0;"><span style="font-size:14px;font-weight:600;">${e.ad}</span>
-            <span class="eg-alt-satir" style="font-size:11px;color:var(--text2);">${e.basEgitmen?t('bas_egitmen'):t('asistan_egitmen')}${egOzelPayPct(e)!==null?' · '+t('ozel_dersler')+' %'+egOzelPayPct(e):''}</span></div>
-          </div>
-          <div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0;">
-            <button class="btn btn-sm" style="background:#22d3ee1c;color:var(--cyan);border:1px solid #22d3ee40;" onclick="egitmenDuzenle('${e.id}')">${t('btn_duzenle_kisa')}</button>
-            <button class="btn btn-danger btn-sm" ${YETKI_SAHIP_MI?'':'disabled title="'+t('egf_sil_sahip')+'" style="opacity:.4;cursor:not-allowed;"'} onclick="egitmenSil('${e.id}')">${t('btn_sil')}</button>
-          </div>
-        </div>`).join('')}
-      ${!S.egitmenler.length?'<div style="font-size:13px;color:var(--text2);padding:8px 0 4px;">'+t('henuz_egitmen_yok')+'</div>':''}
+      <div style="font-size:12px;font-weight:600;color:var(--purple);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;">${t('egitmenler')}${S.egitmenler.length>6?' · '+S.egitmenler.length:''}</div>
+      ${ara}
+      <div id="eg-satirlar">${egSatirlarHtml()}</div>
       <button class="btn btn-accent" style="width:100%;margin-top:8px;" onclick="egitmenEkleModal()">＋ ${t('egitmen_ekle')}</button>
     </div>`;
 }
@@ -24507,6 +24604,78 @@ function kayitOzet(ogId,siId){
     (function bekle(){var d=document.getElementById('syncDot');if(d&&d.classList.contains('syncing')&&Date.now()-t0<4000){setTimeout(bekle,150);return;}setTimeout(function(){location.reload();},250);})();
   });
 })();
+</script>
+<script>
+/* Çizim sırasında dönem/ödeme dizinleri önbelleğe alınır (99xb): tüm render* işlevleri sarılır, derinlik sayacı bitince önbellek silinir */
+(function(){
+  Object.getOwnPropertyNames(window).forEach(function(n){
+    if(!/^render[A-Z]/.test(n))return;
+    var f=window[n];if(typeof f!=='function'||f.__rd)return;
+    var w=function(){_rdAc();try{return f.apply(this,arguments);}finally{_rdKapat();}};
+    w.__rd=1;try{Object.defineProperty(w,'name',{value:n});}catch(e){}
+    window[n]=w;
+  });
+})();
+</script>
+<script>
+/* Tüm Şubeler raporu (99xd) */
+let TS_AY=null;
+function tsPara(n){const v=Math.round(n||0);return (v<0?'−':'')+Math.abs(v).toLocaleString(LC())+' ₺';}
+function tsKartGoster(){
+  const k=document.getElementById('gg-tum-subeler');if(!k)return;
+  k.style.display=YETKI_SAHIP_MI?'':'none';
+  const b=document.getElementById('gg-tum-subeler-b');if(b)b.textContent=L3('Tüm Şubeler','All Branches','Все филиалы');
+}
+(function(){const sp=window.showPage;window.showPage=function(p){const r=sp.apply(this,arguments);if(p==='gelirgider')try{tsKartGoster();}catch(e){}return r;};})();
+function openTumSubeler(){
+  if(!YETKI_SAHIP_MI)return;
+  if(!TS_AY){const d=simdikiZaman();TS_AY=ayKey(d.getFullYear(),d.getMonth()+1);}
+  openRaporSayfa('tum-subeler','aylik_gelir_trendi',renderTumSubeler);
+  const e=document.getElementById('topbarPageTitle');if(e){e.textContent=L3('Tüm Şubeler','All Branches','Все филиалы');try{topbarBaslikSigdir();}catch(x){}}
+}
+function tsAyGit(d){const [y,m]=TS_AY.split('-').map(Number);const n=new Date(y,m-1+d,1);TS_AY=ayKey(n.getFullYear(),n.getMonth()+1);renderTumSubeler();}
+function tsGiderAyari(subeId){
+  const ilk=subeVarsayilanId();
+  const id=(!subeId||subeId===ilk)?'giderAyarlari':'giderAyarlari_'+subeId;
+  if(subeAktifMi()&&subeId===SUBE.aktif)return Promise.resolve(GIDER_AYARLARI); // aktif şubenin ayarları zaten yüklü
+  return db.collection('ayarlar').doc(id).get().then(s=>s.exists?s.data():{kira:0,basEgitmenPayPct:30,grupKiraGecmisi:[],pratikKiraGecmisi:[],pratikIptalTarihleri:[],ozelKiraGecmisi:[]});
+}
+// Bir şubenin ayını hesaplar: S'yi geçici olarak o şubeye süzer, o şubenin gider ayarlarını kullanır, sonra eski durumu geri yükler
+function tsSubeAyi(subeId,ga,ay){
+  if(!subeAktifMi())return ayHesapla(ay);
+  const KOL=[...SUBE_KOLEKSIYON,'ogrenciler'],S0={},a0=SUBE.aktif,g0=GIDER_AYARLARI;
+  KOL.forEach(k=>S0[k]=S[k]);
+  const temizle=()=>{try{_SDB_MAP=null;}catch(e){}try{_ODX=null;_ODX_ARR=null;}catch(e){}};
+  try{SUBE.aktif=subeId;subeYenidenUygula();GIDER_AYARLARI=ga;temizle();return ayHesapla(ay);}
+  finally{SUBE.aktif=a0;GIDER_AYARLARI=g0;KOL.forEach(k=>{S[k]=S0[k];});temizle();}
+}
+async function renderTumSubeler(){
+  const el=document.getElementById('tum-subeler-content');if(!el)return;
+  const ay=TS_AY,[y,m]=ay.split('-').map(Number);
+  const etiket=new Date(y,m-1,1).toLocaleDateString(LC(),{month:'long',year:'numeric'});
+  const nav=`<div class="ts-nav"><button onclick="tsAyGit(-1)" aria-label="‹">‹</button><div class="ts-ay">${etiket}</div><button onclick="tsAyGit(1)" aria-label="›">›</button></div>`;
+  el.innerHTML=nav+'<div class="ts-pay" style="text-align:center;padding:14px;">…</div>';
+  const liste=subeAktifMi()?SUBE.liste.map(b=>({id:b.id,ad:b.ad})):[{id:null,ad:(SUBE.liste[0]&&SUBE.liste[0].ad)||L3('Stüdyo','Studio','Студия')}];
+  let satirlar;
+  try{
+    const ga=await Promise.all(liste.map(b=>tsGiderAyari(b.id)));
+    satirlar=liste.map((b,i)=>{const h=tsSubeAyi(b.id,ga[i],ay);return {ad:b.ad,gelir:h.toplamGelir||0,gider:h.toplamGider||0,net:h.net||0};});
+  }catch(e){el.innerHTML=nav+'<div class="ts-pay" style="text-align:center;padding:14px;">'+L3('Hesaplanamadı.','Could not be calculated.','Не удалось рассчитать.')+'</div>';return;}
+  if(TS_AY!==ay)return; // bu arada ay değişti
+  satirlar.sort((a,b)=>b.gelir-a.gelir);
+  const T={gelir:0,gider:0,net:0};satirlar.forEach(s=>{T.gelir+=s.gelir;T.gider+=s.gider;T.net+=s.net;});
+  const sn=n=>n<0?'ts-negatif':'ts-pozitif';
+  const toplam=`<div class="ts-toplam"><div class="ts-baslik">${L3('Toplam','Total','Итого')}${satirlar.length>1?' · '+satirlar.length+' '+L3('şube','branches','филиала'):''}</div>
+    <div class="ts-satir"><span>${L3('Gelir','Income','Доход')}</span><b>${tsPara(T.gelir)}</b></div>
+    <div class="ts-satir"><span>${L3('Gider','Expenses','Расходы')}</span><b>${tsPara(T.gider)}</b></div>
+    <div class="ts-satir"><span>${L3('Net','Net','Чистая')}</span><b class="${sn(T.net)}">${tsPara(T.net)}</b></div></div>`;
+  const sube=s=>{const pay=T.gelir>0?Math.max(0,Math.round(s.gelir/T.gelir*100)):0;return `<div class="ts-sube"><div class="ts-sube-ad">${String(s.ad).replace(/</g,'&lt;')}</div>
+    <div class="ts-satir"><span>${L3('Gelir','Income','Доход')}</span><b>${tsPara(s.gelir)}</b></div>
+    <div class="ts-satir"><span>${L3('Gider','Expenses','Расходы')}</span><b>${tsPara(s.gider)}</b></div>
+    <div class="ts-satir"><span>${L3('Net','Net','Чистая')}</span><b class="${sn(s.net)}">${tsPara(s.net)}</b></div>
+    ${satirlar.length>1?`<div class="ts-cubuk"><i style="width:${pay}%"></i></div><div class="ts-pay">${L3('Toplam gelirin','Share of total income','Доля общего дохода')}: %${pay}</div>`:''}</div>`;};
+  el.innerHTML=nav+toplam+satirlar.map(sube).join('');
+}
 </script>
 </body>
 </html>
