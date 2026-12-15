@@ -9,3 +9,4 @@
 - 99s-ozel-ogrenci-egitmen-filtresi.py: Özel Dersler → Öğrenciler'e 'Tüm eğitmenler' filtresi + kartta eğitmen adı (onay bekliyor)
 - 99t-sinif-gecmisi-zaman-cizelgesi.py: Sınıf Geçmişi zaman çizelgesi + Sınıf/Öğrenci Geçmişi başlığı tek satır (onay bekliyor)
 - 99u-sinif-hafta-sonu-gunu.py: Sınıflar gün butonları/seçicisine Cumartesi-Pazar (yalnızca aktif sınıfı olan günler; hata düzeltmesi, onay bekliyor)
+- 99v-gun-secimi-sayfa-kaymasin.py: gün/sekme seçicisi sürüklenirken sayfa kaymasın (Sınıflar günleri, Yoklama sekmesi, Takvim Haftalık/Aylık; onay bekliyor)

@@ -23985,7 +23985,7 @@ html.vt-akt .sg-gir,html.vt-akt .sg-gir *{animation:none!important;opacity:1!imp
     if(typeof PAGE==='undefined'||ANA.indexOf(PAGE)<0)return;
     if(!app.contains(e.target)||(e.target.closest&&e.target.closest('.bottom-nav')))return;
     var el=e.target;
-    if(el.closest&&el.closest('input:not([type=button]),textarea,select,[contenteditable="true"],canvas,.hafta-gunler,.gelir-chart-wrap,.yatay-kaydirma-alani,.grp-seg,.sg-seg,[class*="seg"]'))return;
+    if(el.closest&&el.closest('input:not([type=button]),textarea,select,[contenteditable="true"],canvas,.hafta-gunler,.sg-r2,#yk-ust-tab,.takvim-mod-row,.gelir-chart-wrap,.yatay-kaydirma-alani,.grp-seg,.sg-seg,[class*="seg"]'))return;
     if(yatayKay(el))return;
     bx=t.clientX;by=t.clientY;bt=Date.now();dx=0;durum=1;izler=[[bt,bx]];
   },{passive:true,capture:true});
