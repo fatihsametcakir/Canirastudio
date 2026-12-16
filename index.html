@@ -3608,7 +3608,7 @@ try{
         <div class="gg-card-baslik" id="gg-doluluk-b">Haftalık Doluluk</div>
         <div class="gg-card-ikon">📅</div>
       </button>
-      <button class="gg-card" id="gg-tum-subeler" style="--gg-c:var(--green);display:none;" onclick="openTumSubeler()">
+      <button class="gg-card ts-gizli" id="gg-tum-subeler" style="--gg-c:var(--green);display:none;" onclick="openTumSubeler()">
         <div class="gg-card-baslik" id="gg-tum-subeler-b">Tüm Şubeler</div>
         <div class="gg-card-ikon">🏢</div>
       </button>
@@ -24675,6 +24675,13 @@ function tsKartGoster(){
   const b=document.getElementById('gg-tum-subeler-b');if(b)b.textContent=L3('Tüm Şubeler','All Branches','Все филиалы');
 }
 (function(){const sp=window.showPage;window.showPage=function(p){const r=sp.apply(this,arguments);if(p==='gelirgider')try{tsKartGoster();}catch(e){}return r;};})();
+/* Kart durumu şube listesi/yetki geç yüklenince de güncellenir (önceden yalnızca sayfa açılırken hesaplanıyordu: bazen görünür bazen gizli kalıyordu) */
+(function(){['subeSecimCiz','yetkiUygula','subeYukle','yetkiYukle'].forEach(function(n){const f=window[n];if(typeof f!=='function'||f.__ts)return;
+  const w=function(){const r=f.apply(this,arguments);try{tsKartGoster();}catch(e){}
+    if(r&&typeof r.then==='function')r.then(function(){try{tsKartGoster();}catch(e){}},function(){});return r;};
+  w.__ts=1;window[n]=w;});
+  try{tsKartGoster();}catch(e){}
+  setInterval(function(){try{tsKartGoster();}catch(e){}},3000);})();
 function openTumSubeler(){
   if(!YETKI_SAHIP_MI||tsSubeSayisi()<2)return;
   if(!TS_AY){const d=simdikiZaman();TS_AY=ayKey(d.getFullYear(),d.getMonth()+1);}
