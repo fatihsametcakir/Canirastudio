@@ -926,6 +926,7 @@ select.tema-sel.og-durum-sel{padding:10px 17px 10px 7px!important;font-size:clam
 .egs-grup:first-child{margin-top:0;}
 
 /* Tüm Şubeler raporu (99xd) */
+:root:root:root:root #pg-gelirgider .gg-card.ts-gizli{display:none!important}
 .ts-nav{display:flex;align-items:center;justify-content:center;gap:10px;margin:4px 0 10px;}
 .ts-nav button{width:38px;height:38px;border-radius:50%;border:1.5px solid #d9ac52a6;background:var(--surface2);color:var(--text);font-size:20px;line-height:1;cursor:pointer;}
 .ts-nav .ts-ay{min-width:170px;text-align:center;font-size:15px;font-weight:600;padding:8px 12px;border:1.5px solid #d9ac52a6;border-radius:var(--radius-sm);background:var(--surface2);}
@@ -24667,14 +24668,15 @@ function kayitOzet(ogId,siId){
 /* Tüm Şubeler raporu (99xd) */
 let TS_AY=null;
 function tsPara(n){const v=Math.round(n||0);return (v<0?'−':'')+Math.abs(v).toLocaleString(LC())+' ₺';}
+function tsSubeSayisi(){try{return (SUBE&&SUBE.liste)?SUBE.liste.length:0;}catch(e){return 0;}}
 function tsKartGoster(){
   const k=document.getElementById('gg-tum-subeler');if(!k)return;
-  k.style.display=YETKI_SAHIP_MI?'':'none';
+  k.classList.toggle('ts-gizli',!(YETKI_SAHIP_MI&&tsSubeSayisi()>1));
   const b=document.getElementById('gg-tum-subeler-b');if(b)b.textContent=L3('Tüm Şubeler','All Branches','Все филиалы');
 }
 (function(){const sp=window.showPage;window.showPage=function(p){const r=sp.apply(this,arguments);if(p==='gelirgider')try{tsKartGoster();}catch(e){}return r;};})();
 function openTumSubeler(){
-  if(!YETKI_SAHIP_MI)return;
+  if(!YETKI_SAHIP_MI||tsSubeSayisi()<2)return;
   if(!TS_AY){const d=simdikiZaman();TS_AY=ayKey(d.getFullYear(),d.getMonth()+1);}
   openRaporSayfa('tum-subeler','aylik_gelir_trendi',renderTumSubeler);
   const e=document.getElementById('topbarPageTitle');if(e){e.textContent=L3('Tüm Şubeler','All Branches','Все филиалы');try{topbarBaslikSigdir();}catch(x){}}
