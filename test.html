@@ -2364,6 +2364,7 @@ select#sube-sel,select#std-sube-sel{border-radius:99px!important;padding:11px 30
 #bildirimler-sayfa-content .bld-ik{flex:none;font-size:16px;display:inline-flex}
 #bildirimler-sayfa-content .bld-ad{flex:1;min-width:0;font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #bildirimler-sayfa-content .bld-tutar{flex:none;font-size:16px;font-weight:800;color:var(--km);white-space:nowrap}
+#bildirimler-sayfa-content .bld-hed{font-size:11.5px;font-weight:700;margin-right:8px;opacity:.9}
 #bildirimler-sayfa-content .bld-haplar{display:flex;flex-wrap:wrap;gap:4px;margin:7px 0 0 24px}
 #bildirimler-sayfa-content .bld-hp{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:10px;font-size:11px;font-weight:600;line-height:1;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;color:var(--text2);background:color-mix(in srgb,var(--text) 7%,transparent);border:1px solid color-mix(in srgb,var(--text) 14%,transparent);text-transform:capitalize}
 #bildirimler-sayfa-content .bld-hp-r{color:var(--km);background:color-mix(in srgb,var(--km) 16%,transparent);border-color:color-mix(in srgb,var(--km) 50%,transparent)}
@@ -19620,16 +19621,17 @@ function bildirimHareketHtml(tab){
     let _h=_od?_hp(_tip,1):_hp(b[1],1);
     if(_od&&g.sinifAdi)_h+=_hp(waHtmlEsc(g.sinifAdi));
     _ch.forEach(c=>{_h+=_hp(waHtmlEsc(c));});
+    let _hedEt='';
     if(g.olay==='odeme_eklendi'){ // hediye ödeme: paket mi (dönem) tek ders mi belirt
       const _o=g.odemeId?(S.odemeler||[]).find(x=>x.id===g.odemeId):null;
       const _hd=_o?!!_o.hediye:(_tutar&&parseFloat(String(_tutar).replace(/[^0-9]/g,''))===0);
       if(_hd){
         const _ders=_o&&_o.odTip==='tekders'?(parseInt(_o.dersSayisiOzel,10)||1):0;
-        _h+=_hp('🎁 '+(_ders?L3('Hediye '+_ders+' Ders','Gift: '+_ders+(_ders>1?' Lessons':' Lesson'),'Подарок: '+_ders+' '+(_ders>1?'урока':'урок')):L3('Hediye Paket','Gift Package','Подарочный пакет')),1);
+        _hedEt='🎁 '+(_ders?L3('Hediye '+_ders+' Ders','Gift: '+_ders+(_ders>1?' Lessons':' Lesson'),'Подарок: '+_ders+' '+(_ders>1?'урока':'урок')):L3('Hediye Paket','Gift Package','Подарочный пакет'));
       }
     }
     if(g.odemeTarih&&g.odemeTarih>bugunTarih())_h+='<span class="bld-hp bld-hp-a">⏳ '+L3('İleri Tarihli','Future-Dated','Будущая дата')+'</span>';
-    return `<div class="portal-not-item${yeni?' bld-yeni':''}" style="cursor:pointer;--k:${b[2]};" onclick="${tik}"><div class="bld-ust"><span class="bld-ik">${b[0]}</span><div class="bld-ad">${waHtmlEsc(ad)}</div>${_tutar?'<div class="bld-tutar">'+waHtmlEsc(_tutar)+'</div>':''}${yeni?'<span class="badge badge-purple" style="font-size:10px;flex:none;">'+t('yeni')+'</span>':''}</div><div class="bld-haplar">${_h}</div><div class="bld-alt">${zaman}${kim?' · '+waHtmlEsc(kim):''}</div></div>`;
+    return `<div class="portal-not-item${yeni?' bld-yeni':''}" style="cursor:pointer;--k:${b[2]};" onclick="${tik}"><div class="bld-ust"><span class="bld-ik">${b[0]}</span><div class="bld-ad">${waHtmlEsc(ad)}</div>${_tutar?'<div class="bld-tutar">'+(_hedEt?'<span class="bld-hed">'+_hedEt+'</span>':'')+waHtmlEsc(_tutar)+'</div>':''}${yeni?'<span class="badge badge-purple" style="font-size:10px;flex:none;">'+t('yeni')+'</span>':''}</div><div class="bld-haplar">${_h}</div><div class="bld-alt">${zaman}${kim?' · '+waHtmlEsc(kim):''}</div></div>`;
   }).join('');
 }
 function odSaltOkunur(on){
