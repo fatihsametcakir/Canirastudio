@@ -2248,6 +2248,12 @@ select#sube-sel,select#std-sube-sel{border-radius:99px!important;padding:11px 30
 :root:root #pg-egitmenler .kart-acc-hazir,:root:root #pg-egitmen-panel .kart-acc-hazir{--k:var(--sade-g);background:color-mix(in srgb,var(--k) 9%,var(--surface))!important;border:1px solid color-mix(in srgb,var(--k) 26%,var(--border2))!important;border-left:4px solid var(--k)!important;border-radius:var(--kart-r)!important;box-shadow:none!important;margin-bottom:var(--bosluk)!important}
 :root:root #pg-egitmenler .kart-acc-baslik,:root:root #pg-egitmen-panel .kart-acc-baslik{--kart-renk:var(--sade-g)!important;color:var(--text)!important;font-weight:600;letter-spacing:.07em;align-items:center;gap:8px;min-height:44px}
 :root:root #pg-egitmenler .kart-acc-baslik::after,:root:root #pg-egitmen-panel .kart-acc-baslik::after{width:24px;height:24px;border:none!important;background:transparent!important;color:var(--text3)!important;margin-left:8px!important}
+/* Parametreler: tüm kart başlıkları aynı hizada (simge · ad solda; varsa değer ve ok sağda; ad tek satır) */
+:root:root:root #pg-egitmen-panel .kart-acc-baslik{justify-content:flex-start;text-align:left}
+:root:root:root #pg-egitmen-panel .kart-acc-baslik .ka-ad{flex:1 1 0;min-width:0;white-space:nowrap;text-align:left}
+:root:root:root #pg-egitmen-panel .kart-acc-baslik::after{margin-left:auto!important}
+:root:root:root #pg-egitmen-panel .kart-acc-baslik:has(.mn-onz)::after{margin-left:8px!important}
+:root:root:root #pg-egitmen-panel .kart-acc-baslik .mn-onz{margin-left:auto;flex:none;white-space:nowrap}
 .mn-onz{margin-left:auto;font-family:Fraunces,serif;font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--text2);white-space:nowrap}
 :root:root #pg-egitmenler .egitmen-pay-kart{background:color-mix(in srgb,var(--sade-g) 8%,var(--surface))!important;border:1px solid var(--border2)!important;box-shadow:none!important}
 /* Veri Kontrolü: renkli kenarlar yerine sade kart */
@@ -17079,7 +17085,7 @@ async function renderEgitmenPanel(){
       <button class="btn btn-accent" style="width:100%;" onclick="ekGiderYeni()">+ Yeni Ek Gider</button>
     </div>
     <div style="margin-bottom:14px;padding:14px;background:linear-gradient(135deg,#34d39914,var(--surface2) 60%);border-radius:var(--radius);border:1px solid #34d39940;">
-      <div style="font-size:12px;font-weight:600;color:var(--green);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;">➕ Ek Gelirler</div>
+      <div style="font-size:12px;font-weight:600;color:var(--green);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg> Ek Gelirler</div>
       <div style="font-size:12px;color:var(--text2);margin-bottom:10px;line-height:1.5;">Ders ödemeleri dışındaki tek seferlik gelirler (bağış, etkinlik, satış vb.). Girildiği tarihin ayının gelirine bir kez eklenir.</div>
       <div id="ga-ek-gelir-liste" style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px;"></div>
       <button class="btn btn-accent" style="width:100%;" onclick="ekGelirYeni()">+ Yeni Ek Gelir</button>
@@ -20655,6 +20661,13 @@ function onizle(){
   pg.querySelectorAll('.kart-acc-baslik').forEach(function(h){
     if(h.querySelector('.mn-onz'))return;var tx=(h.textContent||'').trim();
     eslem.forEach(function(e){var ad=t(e[0]);if(ad&&ad!==e[0]&&tx.indexOf(ad)>-1){var v='';try{v=e[1]();}catch(x){}if(v){var s=document.createElement('span');s.className='mn-onz';s.textContent=v;h.appendChild(s);}}});
+  });
+  pg.querySelectorAll('.kart-acc-baslik').forEach(function(h){
+    if(h.querySelector('.ka-ad'))return; /* ad metnini tek parça kutuya al: sığmazsa punto küçülür, soldan başlar */
+    var _nodes=[].filter.call(h.childNodes,function(n){return n.nodeType===3&&n.textContent.trim();});
+    if(!_nodes.length)return;
+    var sp=document.createElement('span');sp.className='ka-ad tek-satir-sigdir';sp.textContent=_nodes.map(function(n){return n.textContent;}).join('').trim();
+    _nodes[0].parentNode.insertBefore(sp,_nodes[0]);_nodes.forEach(function(n){n.parentNode.removeChild(n);});
   });
 }
 var _rep=window.renderEgitmenPanel;
