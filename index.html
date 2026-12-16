@@ -2347,6 +2347,18 @@ select#sube-sel,select#std-sube-sel{border-radius:99px!important;padding:11px 30
 #bildirimler-sayfa-content .bld-n{min-width:22px;height:22px;padding:0 6px;border-radius:99px;background:var(--b-no);color:#fff;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;line-height:1}
 #bildirimler-sayfa-content .portal-not-item{--km:color-mix(in srgb,var(--k,var(--sade-g)) 56%,var(--sade-g));background:color-mix(in srgb,var(--km) 9%,var(--surface))!important;border:1px solid color-mix(in srgb,var(--km) 26%,var(--border2))!important;border-left:4px solid var(--km)!important;border-radius:var(--kart-r)!important;padding:12px 14px!important;margin-bottom:var(--bosluk)!important;box-shadow:none!important}
 #bildirimler-sayfa-content .portal-not-item.bld-yeni{border-color:color-mix(in srgb,var(--km) 55%,var(--border2))!important;border-left-color:var(--km)!important}
+
+/* Bildirim kartı: bilgiler hap + tutar vurgusu (tek bakışta okunur) */
+#bildirimler-sayfa-content .bld-ust{display:flex;align-items:center;gap:8px}
+#bildirimler-sayfa-content .bld-ik{flex:none;font-size:16px;display:inline-flex}
+#bildirimler-sayfa-content .bld-ad{flex:1;min-width:0;font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bildirimler-sayfa-content .bld-tutar{flex:none;font-size:16px;font-weight:800;color:var(--km);white-space:nowrap}
+#bildirimler-sayfa-content .bld-haplar{display:flex;flex-wrap:wrap;gap:4px;margin:7px 0 0 24px}
+#bildirimler-sayfa-content .bld-hp{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:10px;font-size:11px;font-weight:600;line-height:1;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;color:var(--text2);background:color-mix(in srgb,var(--text) 7%,transparent);border:1px solid color-mix(in srgb,var(--text) 14%,transparent);text-transform:capitalize}
+#bildirimler-sayfa-content .bld-hp-r{color:var(--km);background:color-mix(in srgb,var(--km) 16%,transparent);border-color:color-mix(in srgb,var(--km) 50%,transparent)}
+#bildirimler-sayfa-content .bld-hp-a{color:var(--amber);background:color-mix(in srgb,var(--amber) 14%,transparent);border-color:color-mix(in srgb,var(--amber) 45%,transparent)}
+html[lang="ru"] #bildirimler-sayfa-content .bld-hp{text-transform:none}
+#bildirimler-sayfa-content .bld-alt{font-size:11px;color:var(--text3);margin:6px 0 0 24px}
 #bildirimler-sayfa-content .portal-not-item [style*="font-size:13px"]{font-size:15px!important}
 #bildirimler-sayfa-content .portal-not-item [style*="font-size:13.5px"]{font-size:15.5px!important}
 #bildirimler-sayfa-content .portal-not-item [style*="font-size:12.5px"]{font-size:14px!important;line-height:1.45}
@@ -19587,7 +19599,15 @@ function bildirimHareketHtml(tab){
     const kim=g.kullanici?String(g.kullanici).split('@')[0]:'';
     const zaman=g.olusturma?new Date(g.olusturma).toLocaleString(LC(),{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):'';
     const tik=(g.olay.indexOf('odeme')>=0?'bildirimOdemeAc':'bildirimOgrenciAc')+"('"+g.id+"')";
-    return `<div class="portal-not-item${yeni?' bld-yeni':''}" style="cursor:pointer;--k:${b[2]};" onclick="${tik}"><div style="display:flex;align-items:center;gap:8px;"><span style="font-size:16px;">${b[0]}</span><div style="flex:1;min-width:0;"><div style="font-size:13px;font-weight:600;">${waHtmlEsc(ad)}</div><div style="font-size:12px;color:${b[2]};">${b[1]}${g.sinifAdi?' · '+waHtmlEsc(g.sinifAdi):''}${g.ozet&&g.olay.indexOf('odeme')>=0?' · '+waHtmlEsc(g.ozet):''}${g.odemeTarih&&g.odemeTarih>bugunTarih()?' <span class="badge badge-amber" style="font-size:10px;">⏳ İleri tarihli</span>':''}</div></div>${yeni?'<span class="badge badge-purple" style="font-size:10px;">'+t('yeni')+'</span>':''}</div><div style="font-size:11px;color:var(--text3);margin-top:4px;">${zaman}${kim?' · '+waHtmlEsc(kim):''}</div></div>`;
+    const _od=g.olay.indexOf('odeme')>=0,_ch=(_od&&g.ozet?String(g.ozet).split(' · '):[]).filter(Boolean);
+    const _ti=_ch.findIndex(c=>c.indexOf('₺')>=0),_tutar=_ti>=0?_ch.splice(_ti,1)[0]:'';
+    const _tip=g.olay==='ozel_odeme_eklendi'?L3('Özel Ders','Private','Частный'):L3('Grup Dersi','Group','Группа');
+    const _hp=(m,c)=>'<span class="bld-hp'+(c?' bld-hp-r':'')+'">'+m+'</span>';
+    let _h=_od?_hp(_tip,1):_hp(b[1],1);
+    if(_od&&g.sinifAdi)_h+=_hp(waHtmlEsc(g.sinifAdi));
+    _ch.forEach(c=>{_h+=_hp(waHtmlEsc(c));});
+    if(g.odemeTarih&&g.odemeTarih>bugunTarih())_h+='<span class="bld-hp bld-hp-a">⏳ '+L3('İleri Tarihli','Future-Dated','Будущая дата')+'</span>';
+    return `<div class="portal-not-item${yeni?' bld-yeni':''}" style="cursor:pointer;--k:${b[2]};" onclick="${tik}"><div class="bld-ust"><span class="bld-ik">${b[0]}</span><div class="bld-ad">${waHtmlEsc(ad)}</div>${_tutar?'<div class="bld-tutar">'+waHtmlEsc(_tutar)+'</div>':''}${yeni?'<span class="badge badge-purple" style="font-size:10px;flex:none;">'+t('yeni')+'</span>':''}</div><div class="bld-haplar">${_h}</div><div class="bld-alt">${zaman}${kim?' · '+waHtmlEsc(kim):''}</div></div>`;
   }).join('');
 }
 function odSaltOkunur(on){
