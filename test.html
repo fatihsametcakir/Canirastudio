@@ -19594,7 +19594,7 @@ function bildirimYeniSayi(tab){try{const g=bildirimGoruldu(tab);return bildirimO
 function bildirimHareketHtml(tab){
   const _tm=tab==='tumu',g0=_tm?0:bildirimGoruldu(tab),liste=_tm?bildirimOlaylari('odeme').concat(bildirimOlaylari('ogrenci')).sort((a,b)=>(b.olusturma||0)-(a.olusturma||0)).slice(0,60):bildirimOlaylari(tab);
   if(!liste.length)return '<div class="empty" style="padding:24px 0;"><div class="empty-text">'+t('bld_yok')+'</div></div>';
-  const bilgi={odeme_eklendi:['💳',t('olay_odeme_eklendi'),'var(--green)'],ozel_odeme_eklendi:['💳',t('olay_ozel_odeme_eklendi'),'var(--green)'],ogrenci_eklendi:['🥳',t('olay_ogrenci_eklendi'),'var(--green)'],pasif:['⏸',t('olay_genel_pasif'),'var(--accent)'],dondur:['🥶',t('olay_dondur'),'var(--amber)'],aktif:['✅',t('olay_genel_aktif'),'var(--green)']};
+  const bilgi={odeme_eklendi:['👥',L3('Grup dersi ödemesi eklendi','Group lesson payment added','Платёж за групповое занятие добавлен'),'var(--green)'],ozel_odeme_eklendi:['🎓',t('olay_ozel_odeme_eklendi'),'var(--cyan)'],ogrenci_eklendi:['🥳',t('olay_ogrenci_eklendi'),'var(--green)'],pasif:['⏸',t('olay_genel_pasif'),'var(--accent)'],dondur:['🥶',t('olay_dondur'),'var(--amber)'],aktif:['✅',t('olay_genel_aktif'),'var(--green)']};
   return liste.map(g=>{
     const og=S.ogrenciler.find(o=>o.id===g.ogrenciId),ad=og?(og.ad+' '+(og.soyad||'')).trim():'—';
     const b=bilgi[g.olay]||['•',g.olay,'var(--text3)'],yeni=(g.olusturma||0)>(_tm?bildirimGoruldu(g.olay.indexOf('odeme')>=0?'odeme':'ogrenci'):g0);
@@ -19644,7 +19644,7 @@ function bildirimOzelOdemeAc(g){
   const tl=n=>(Number(n)||0).toLocaleString(LC())+' ₺',yontemAd={nakit:'💵 Nakit',kart:'💳 Kart',havale:'🏦 Havale/EFT'};
   const toplam=Number(paket.tutar)||0,odenen=ozelPaketOdenen(paket),kalan=Math.max(0,toplam-odenen),yuzde=toplam>0?Math.min(100,Math.round(odenen/toplam*100)):100;
   bildirimDetayAc('Özel Ders Ödemesi',
-    bdHero('💳','var(--green)',tl(od.tutar),waHtmlEsc(ad)+' · '+formatDateTamYil(od.tarih))+
+    bdHero('🎓','var(--cyan)',tl(od.tutar),waHtmlEsc(ad)+' · '+formatDateTamYil(od.tarih))+
     '<div class="bd-baslik">Ödeme</div><div class="bd-kart">'+bdBilgi('📅','Tarih',formatDateTamYil(od.tarih))+bdBilgi('💰','Yöntem',yontemAd[od.yontem]||od.yontem||'—')+'</div>'+
     '<div class="bd-baslik">Paket</div><div class="bd-kart"><div style="font-size:14px;font-weight:600;">'+fmtSaat(paket.toplamSaat)+' saatlik paket · '+tl(toplam)+'</div>'+
     '<div class="bd-bar"><div style="width:'+yuzde+'%;"></div></div><div style="display:flex;justify-content:space-between;font-size:12.5px;"><span style="color:var(--green);font-weight:600;">Ödenen '+tl(odenen)+'</span><span style="color:'+(kalan>0?'var(--accent)':'var(--text3)')+';font-weight:600;">Kalan '+tl(kalan)+'</span></div></div>');
