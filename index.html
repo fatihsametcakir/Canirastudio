@@ -11005,22 +11005,28 @@ function openOdemeDetay(ogId,siId){
   const sonTarih=list.map(o=>o.tarih||'').sort().pop();
   const _ilkOdId=([...list].sort((x,y)=>(x.tarih||'').localeCompare(y.tarih||''))[0]||{}).id;
   const ozet='<div class="odg-ozet"><div><div class="odg-et">Toplam ödenen</div><div class="odg-buyuk">'+tl(net)+'</div></div><div style="text-align:right;"><div class="odg-et">'+list.length+' ödeme</div><div class="odg-kucuk">Son: '+(sonTarih?formatDateTamYil(sonTarih):'—')+'</div></div></div>';
-  el.innerHTML=ozet+list.map(od=>{
+  let _zcAy='';
+  const _sirali=[...list].sort((a,b)=>(b.tarih||'').localeCompare(a.tarih||'')||(b.olusturma||0)-(a.olusturma||0));
+  el.innerHTML=ozet+'<div class="zc odz">'+_sirali.map(od=>{
     const _sonrasiYok=!list.some(x=>x.id!==od.id&&((x.olusturma||0)>(od.olusturma||0)||(x.tarih||'')>(od.tarih||'')));
     const tasima=_sonrasiYok&&(((od.not||'').indexOf('Sınıf değişikliği')>=0&&si&&(od.not||'').indexOf('→ '+si.ad)>=0)||(od.id===_ilkOdId&&ogTasinmisMi(ogId,siId)));
     const dn=(od.aylar&&od.aylar.length)?[...new Set(od.aylar.map(a=>ogDonemNoG(a,ogId,siId)))].map(x=>'<span class="gk-donem">'+x+'</span>').join(''):'';
-    const d=(od.tarih||'').split('-');const gun=d[2]?+d[2]:'',ay=d[1]?AY[+d[1]-1]:'',yil=d[0]||'';
-    return '<div class="odeme-gecmis-item gk'+(od.iade?' iade':'')+'">'
-     +'<div class="gk-tarih"><div class="gk-gun">'+gun+'</div><div class="gk-ay">'+ay+'</div><div class="gk-yil">'+yil+'</div></div>'
-     +'<div class="gk-orta"><div class="gk-tutar">'+odTutarMetni(od)+'</div>'
+    const dObj=od.tarih?new Date(od.tarih+'T00:00:00'):null;
+    let _ayBas='';const _ayk=String(od.tarih||'').slice(0,7);
+    if(dObj&&!isNaN(dObj)&&_ayk!==_zcAy){_zcAy=_ayk;_ayBas='<div class="zc-ay">'+dObj.toLocaleDateString(LC(),{month:'long',year:'numeric'})+'</div>';}
+    const renk=od.iade?'var(--amber)':'var(--green)',ikon=od.iade?'↩':'💳';
+    return _ayBas+'<div class="zc-olay">'
+     +'<div style="width:26px;height:26px;border-radius:50%;background:'+renk+'22;color:'+renk+';display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;">'+ikon+'</div>'
+     +'<div class="gk-orta" style="flex:1;min-width:0;"><div class="gk-tutar" style="color:'+renk+'">'+odTutarMetni(od)+'</div>'
      +'<div class="gk-meta"><span>'+(yontemAd[od.yontem]||od.yontem||'—')+'</span>'+dn+'</div>'
-     +(od.iade?'<div class="gk-iade">↩ İade: −'+tl(od.iade.tutar)+' · '+od.iade.ders+' ders · '+formatDate(od.iade.tarih)+'</div>':'')
+     +(od.iade?'<div class="gk-iade">↩ '+L3('İade','Refund','Возврат')+': −'+tl(od.iade.tutar)+' · '+od.iade.ders+' '+t('ders')+' · '+formatDate(od.iade.tarih)+'</div>':'')
      +(od.not?'<div class="gk-not">'+waHtmlEsc(od.not)+'</div>':'')
-     +(tasima?'<button class="btn btn-sm btn-ghost gk-tas" onclick="tasimaBilgiAc(\''+od.id+'\')">ℹ Taşıma bilgisi</button>':'')
+     +(tasima?'<button class="btn btn-sm btn-ghost gk-tas" onclick="tasimaBilgiAc(\''+od.id+'\')">ℹ '+L3('Taşıma bilgisi','Transfer info','Информация о переносе')+'</button>':'')
+     +'<div style="font-size:11px;color:var(--text3);margin-top:3px;">'+formatDateTamYil(od.tarih)+'</div>'
      +'</div>'
      +'<button class="btn btn-ghost gk-duz" aria-label="Düzenle" title="Düzenle" onclick="closeModal(\'m-odeme-detay\');openOdemeModal(\''+ogId+'\',\''+siId+'\',\''+od.id+'\')">✎</button>'
      +'</div>';
-  }).join('');
+  }).join('')+'</div>';
   openModal('m-odeme-detay');
 }
 
@@ -25064,6 +25070,13 @@ async function renderTumSubeler(){
 #cb-ov .cb-dd .cb-ara .search-clear{right:6px;top:50%;transform:translateY(-62%)}
 #cb-ov .cb-dd .cb-ara-ik{position:absolute;left:12px;top:calc(50% - 3px);transform:translateY(-50%);font-size:15px;color:var(--text3);pointer-events:none}
 #cb-ov .cb-dd .cb-ara-bos{padding:14px;text-align:center;font-size:13px;color:var(--text3)}
+</style>
+<style id="odz-css">
+#m-odeme-detay .odz{margin-top:10px}
+#m-odeme-detay .odz .zc-olay{align-items:flex-start}
+#m-odeme-detay .odz .gk-tutar{font-size:19px}
+#m-odeme-detay .odz .gk-duz{flex-shrink:0}
+#m-odeme-detay .odz .gk-tas{min-height:26px!important;line-height:1.2}
 </style>
 </body>
 </html>
