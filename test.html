@@ -25072,12 +25072,11 @@ async function renderTumSubeler(){
     var el=document.getElementById('std-liste');if(!el)return;
     el.innerHTML=STD_TASLAK.map(function(x,i){
       var sag=stdKayitli(x)
-        ?'<button type="button" class="btn btn-ghost sube-pasif-btn'+(x.pasif?' sp-act':'')+'" onclick="studyoPasifDegistir('+i+')">'+(x.pasif?L3('Aktif Et','Activate','Включить'):L3('Pasife Al','Deactivate','Отключить'))+'</button>'+(((typeof YETKI_SAHIP_MI==='undefined'||YETKI_SAHIP_MI)&&STD_SUBE===SUBE.aktif)?'<button type="button" class="btn btn-ghost" style="flex:0 0 46px;width:46px;padding:0;" onclick="studyoKayitliSil(\''+String(x.id).replace(/'/g,"\\'")+'\')" aria-label="'+L3('Sil','Delete','Удалить')+'">✕</button>':'')
+        ?'<button type="button" class="btn btn-ghost sube-pasif-btn'+(x.pasif?' sp-act':'')+'" onclick="studyoPasifDegistir('+i+')">'+(x.pasif?L3('Aktif Et','Activate','Включить'):L3('Pasife Al','Deactivate','Отключить'))+'</button>'
         :'<button type="button" class="btn btn-ghost" style="flex:0 0 46px;width:46px;padding:0;" onclick="studyoSil('+i+')" aria-label="Sil">✕</button>';
       return '<div class="sube-satir'+(x.pasif?' sube-pasif':'')+'" style="display:flex;gap:8px;margin-bottom:8px;align-items:center;"><input class="sube-girdi" readonly style="margin-bottom:0;flex:1;min-width:0;" value="'+esc(x.ad)+'" placeholder="Stüdyo adı" oninput="STD_TASLAK['+i+'].ad=this.value"><button type="button" class="btn btn-ghost" style="flex:0 0 46px;width:46px;padding:0;" onclick="adSatirDuzenle(this)" aria-label="Düzenle">✎</button>'+sag+'</div>';
     }).join('');
   }
-  window.studyoKayitliSil=function(id){if(!sahip())return;TH_TUR='std';thSec(id);};
   window.studyoPasifDegistir=function(i){
     var x=STD_TASLAK[i];if(!x)return;
     if(!x.pasif&&STD_TASLAK.filter(function(y){return !y.pasif;}).length<=1){showToast(L3('En az bir aktif stüdyo olmalı.','At least one studio must stay active.','Должна остаться хотя бы одна активная студия.'),'error');return;}
