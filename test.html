@@ -10020,6 +10020,7 @@ function openKayitIslem(siId,kayitId){
         <span style="font-size:13px;color:var(--text2);"> ders kaldı${manuelHakEtiketi(h,true)}</span>`:`<span style="color:${donduruldu?'var(--amber)':'var(--cyan)'}">${L3('Tek Ders','Drop-in','Разовое занятие')}</span>`}
       </div>
       ${donduruldu?'':k.tip==='paket'?`<div style="font-size:12px;color:var(--text3);">${bitisEtiket(gb)}: ${formatDateUzun(gb)}</div>`:(()=>{const _so=S.odemeler.filter(o=>o.ogrenciId===k.ogrenciId&&o.sinifId===siId&&o.tarih).map(o=>o.tarih).sort().pop();return _so?`<div style="font-size:12px;color:var(--text3);">${L3('Son Ödeme','Last Payment','Последняя оплата')}: ${formatDateUzun(_so)}</div>`:'';})()}
+      <div class="ki-eylem" style="display:flex;gap:8px;margin-top:10px;"><button class="btn btn-amber btn-sm tek-satir-sigdir" id="btn-pasife-al" style="flex:1 1 0;min-width:0;white-space:nowrap;" onclick="kayitOgrenciPasife()">${L3('Pasife Al','Make Inactive','В неактивные')}</button>${dondurBtn}</div>
     </div>
     ${tasHTML}
     <div class="ki-kart" id="ki-hak-kart">
@@ -10040,8 +10041,7 @@ function openKayitIslem(siId,kayitId){
       </div>
       <div class="kt-not">${L3('Kaydırın ya da dokunun; değişiklik onayınızla yapılır.','Swipe or tap; the change is made after you confirm.','Проведите или нажмите; изменение — после подтверждения.')}</div>
     </div>
-    <div class="divider"></div>
-    <div class="ki-eylem" style="display:flex;gap:8px;"><button class="btn btn-amber btn-sm tek-satir-sigdir" id="btn-pasife-al" style="flex:1 1 0;min-width:0;white-space:nowrap;" onclick="kayitOgrenciPasife()">${L3('Pasife Al','Make Inactive','В неактивные')}</button>${dondurBtn}</div>`;
+`;
   const og2=S.ogrenciler.find(o=>o.id===k.ogrenciId);
   const pasifeBtn=document.getElementById('btn-pasife-al');
   if(pasifeBtn&&og2){const aktif=(og2.durum||'aktif')==='aktif';pasifeBtn.textContent=aktif?L3('Pasife Al','Make Inactive','В неактивные'):L3('Aktife Al','Make Active','В активные');pasifeBtn.className='btn '+(aktif?'btn-amber':'btn-green')+' btn-sm tek-satir-sigdir';}
