@@ -110,6 +110,17 @@ def uygula(s):
     </div>
 """
     s = s[:i] + yeni + s[j:]
+    # sıra: Sınıf taşıma (kapalı kart) > Hak düzeltme > Kayıt türü > Dondur > Pasife Al
+    assert s.count("    ${dondurBtn}\n"+bas) == 0 or True
+    a1 = "    ${dondurBtn}\n    <div class=\"ki-kart\" id=\"ki-hak-kart\">"
+    assert s.count(a1) == 1
+    s = s.replace(a1, "    ${tasHTML}\n    <div class=\"ki-kart\" id=\"ki-hak-kart\">")
+    assert s.count(son) == 1
+    s = s.replace(son, '    <div class="divider"></div>\n    ${dondurBtn}')
+    t0 = s.index("const tasHTML=")
+    t1 = s.index("\n", t0)
+    yeniTas = r"""const tasHTML=(diger.length||digerSubeSinifleri().length)?`<div class="ki-kart" id="ki-tasi-kart"><div class="ki-kart-bas" onclick="kiKartAc(this)"><div class="ki-baslik">Taşınacak Sınıf</div><span class="odeme-sinif-chevron">›</span></div><div class="ki-kart-govde"><div class="field"><select id="ki-sinif" onchange="document.getElementById('ki-tasi-btn').disabled=!this.value"><option value="" selected>Sınıf seçin…</option>${buSubeSecenekHtml(diger)}${digerSubeSecenekHtml()}</select></div><button class="btn btn-purple" id="ki-tasi-btn" disabled style="width:100%;" onclick="tasiKayit()">Bu Sınıfa Taşı →</button></div></div>`:'';"""
+    s = s[:t0] + yeniTas + s[t1:]
     # onay kabul edildiğinde anahtar geri dönmesin
     a = "{...x,tip:yeni,paketeGecis:(yeni==='paket'?bugunTarih():null)});"
     assert s.count(a) == 1

@@ -10001,7 +10001,7 @@ function openKayitIslem(siId,kayitId){
   const og=S.ogrenciler.find(o=>o.id===k.ogrenciId);
   document.getElementById('m-kayit-islem-title').textContent=og?og.ad+' '+(og.soyad||''):'İşlemler';
   const diger=S.siniflar.filter(s=>s.id!==siId&&(s.durum||'aktif')!=='pasif');
-  const tasHTML=(diger.length||digerSubeSinifleri().length)?`<div class="field"><label>Taşınacak Sınıf</label><select id="ki-sinif" onchange="document.getElementById('ki-tasi-btn').disabled=!this.value"><option value="" selected>Sınıf seçin…</option>${buSubeSecenekHtml(diger)}${digerSubeSecenekHtml()}</select></div><button class="btn btn-purple" id="ki-tasi-btn" disabled style="width:100%;margin-bottom:10px;" onclick="tasiKayit()">Bu Sınıfa Taşı →</button><div class="divider"></div>`:'';
+  const tasHTML=(diger.length||digerSubeSinifleri().length)?`<div class="ki-kart" id="ki-tasi-kart"><div class="ki-kart-bas" onclick="kiKartAc(this)"><div class="ki-baslik">Taşınacak Sınıf</div><span class="odeme-sinif-chevron">›</span></div><div class="ki-kart-govde"><div class="field"><select id="ki-sinif" onchange="document.getElementById('ki-tasi-btn').disabled=!this.value"><option value="" selected>Sınıf seçin…</option>${buSubeSecenekHtml(diger)}${digerSubeSecenekHtml()}</select></div><button class="btn btn-purple" id="ki-tasi-btn" disabled style="width:100%;" onclick="tasiKayit()">Bu Sınıfa Taşı →</button></div></div>`:'';
   const h=hesaplaKayit(k.ogrenciId,siId);
   const gh=h?h.hak:k.hak,gb=h?h.bitisTarih:k.bitisTarih;
   const donduruldu=!!k.donduruldu;
@@ -10020,7 +10020,7 @@ function openKayitIslem(siId,kayitId){
       </div>
       ${donduruldu?'':k.tip==='paket'?`<div style="font-size:12px;color:var(--text3);">${bitisEtiket(gb)}: ${formatDateUzun(gb)}</div>`:(()=>{const _so=S.odemeler.filter(o=>o.ogrenciId===k.ogrenciId&&o.sinifId===siId&&o.tarih).map(o=>o.tarih).sort().pop();return _so?`<div style="font-size:12px;color:var(--text3);">${L3('Son Ödeme','Last Payment','Последняя оплата')}: ${formatDateUzun(_so)}</div>`:'';})()}
     </div>
-    ${dondurBtn}
+    ${tasHTML}
     <div class="ki-kart" id="ki-hak-kart">
       <div class="ki-kart-bas" onclick="kiKartAc(this)"><div class="ki-baslik">${L3('Hak düzeltme','Adjust lessons','Корректировка уроков')}</div><span class="odeme-sinif-chevron">›</span></div>
       <div class="ki-kart-govde">
@@ -10040,7 +10040,7 @@ function openKayitIslem(siId,kayitId){
       <div class="kt-not">${L3('Kaydırın ya da dokunun; değişiklik onayınızla yapılır.','Swipe or tap; the change is made after you confirm.','Проведите или нажмите; изменение — после подтверждения.')}</div>
     </div>
     <div class="divider"></div>
-    ${tasHTML}
+    ${dondurBtn}
     <button class="btn btn-amber" id="btn-pasife-al" style="width:100%;margin-bottom:8px;" onclick="kayitOgrenciPasife()">⏸ Öğrenciyi Pasife Al</button>`;
   const og2=S.ogrenciler.find(o=>o.id===k.ogrenciId);
   const pasifeBtn=document.getElementById('btn-pasife-al');
