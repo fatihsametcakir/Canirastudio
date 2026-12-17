@@ -4370,10 +4370,10 @@ try{
 </div></div>
 <div class="overlay" id="m-ders-iptal"><div class="confirm-sheet">
   <div class="sheet-handle"></div>
-  <div style="font-size:17px;font-weight:600;margin-bottom:4px;" id="iptal-baslik">🚫 Ders İptal Et</div>
-  <div style="font-size:12.5px;color:var(--text2);margin-bottom:10px;line-height:1.5;">İptal edilen hafta tatil gibi atlanır: öğrencilerin ders zinciri, kalan ders, bitiş tarihi, iade ve eğitmen hakedişi otomatik buna göre hesaplanır. Elle +1 hak vermen gerekmez.</div>
+  <div class="tek-satir-sigdir" style="font-size:20px;font-weight:600;" id="iptal-baslik">🚫 Ders İptal Et</div><div class="tek-satir-sigdir" style="font-size:13px;color:var(--text2);margin:2px 0 8px;" id="iptal-sinif-ad"></div>
+  <div id="iptal-aciklama" style="font-size:12.5px;color:var(--text2);margin-bottom:10px;line-height:1.5;"></div>
   <div id="iptal-icerik" style="max-height:calc(var(--vh,1vh)*52);overflow-y:auto;"></div>
-  <div id="iptal-ozet" style="font-size:12.5px;color:var(--text2);margin:10px 0 0;line-height:1.5;"></div>
+  <div id="iptal-ozet" style="font-size:12.5px;color:var(--text2);margin:8px 0 0;line-height:1.5;"></div>
   <button class="btn btn-accent" style="width:100%;padding:13px;margin-top:10px;" id="iptal-kaydet" onclick="dersIptalKaydet()">İptali Kaydet</button>
   <button class="btn btn-ghost" style="width:100%;padding:13px;margin-top:8px;" onclick="closeModal('m-ders-iptal')">Vazgeç</button>
 </div></div>
@@ -10365,25 +10365,26 @@ function dersIptalCiz(){
   const bugun=bugunTarih();
   const iptalli=new Set(si.iptalTarihleri||[]);
   const tatilli=new Set((S.tatiller||[]).map(t=>t.tarih));
-  document.getElementById('iptal-baslik').textContent='🚫 Ders İptal Et — '+si.ad;
+  document.getElementById('iptal-baslik').textContent='🚫 '+L3('Ders İptal Et','Cancel Lesson','Отменить урок');
+  document.getElementById('iptal-sinif-ad').textContent=si.ad;
+  document.getElementById('iptal-aciklama').textContent=L3('İptal edilen hafta tatil gibi atlanır: öğrencilerin ders zinciri, kalan ders, bitiş tarihi, iade ve eğitmen hakedişi otomatik buna göre hesaplanır.','The cancelled week is skipped like a holiday: students\' lesson chain, remaining lessons, end date, refund and instructor earnings are recalculated automatically.','Отменённая неделя пропускается как праздник: цепочка занятий, остаток, дата окончания, возврат и оплата преподавателя пересчитываются автоматически.');
   const kutu=document.getElementById('iptal-icerik');
   const chip=(ts)=>{
     const gecti=ts<bugun;
     if(iptalli.has(ts))return '';
-    if(tatilli.has(ts))return `<span style="display:inline-block;padding:7px 11px;margin:0 6px 6px 0;border-radius:var(--radius-sm);border:1px dashed var(--border2);font-size:12.5px;color:var(--text3);">${formatDate(ts)} · tatil</span>`;
-    return `<label style="display:inline-flex;align-items:center;gap:6px;padding:7px 11px;margin:0 6px 6px 0;border-radius:var(--radius-sm);border:1px solid var(--border2);font-size:12.5px;cursor:pointer;">
-      <input type="checkbox" class="iptal-tarih" data-tarih="${ts}" onchange="dersIptalOnizle()"/> ${formatDate(ts)}${gecti?' <span style="color:var(--text3);">'+L3('(geçti)','(past)','(прошло)')+'</span>':''}</label>`;
+    if(tatilli.has(ts))return `<div class="ip-hucre ip-tatil"><span class="ip-ad">${formatDate(ts)}</span><span class="ip-etiket">${L3('Tatil','Holiday','Праздник')}</span></div>`;
+    return `<label class="ip-hucre${gecti?' ip-gecti':''}"><input type="checkbox" class="iptal-tarih" data-tarih="${ts}" onchange="dersIptalOnizle()"/><span class="ip-ad">${formatDate(ts)}</span>${gecti?'<span class="ip-etiket">'+L3('Geçti','Past','Прошло')+'</span>':''}</label>`;
   };
-  const mevcut=[...iptalli].sort().map(ts=>`<span style="display:inline-flex;align-items:center;gap:6px;padding:6px 10px;margin:0 6px 6px 0;border-radius:var(--radius-sm);background:var(--surface2);font-size:12.5px;">🚫 ${formatDate(ts)} <button class="btn btn-ghost btn-sm" style="padding:2px 8px;" onclick="dersIptalKaldir('${si.id}','${ts}')">Kaldır</button></span>`).join('');
+  const mevcut=[...iptalli].sort().map(ts=>`<div class="ip-satir ip-var"><span>🚫</span><span class="ip-ad">${formatDate(ts)}</span><button class="btn btn-ghost btn-sm" onclick="dersIptalKaldir('${si.id}','${ts}')">Kaldır</button></div>`).join('');
   // Aynı gün başka sınıflar
   const gunNo=sinifGunNo(si);
   const digerler=S.siniflar.filter(x=>x.id!==si.id&&(x.durum||'aktif')!=='pasif'&&sinifGunNo(x)===gunNo);
-  kutu.innerHTML=`<div style="font-size:13px;font-weight:600;margin:4px 0 6px;">İptal edilecek tarih(ler)</div>
-    <div>${dersIptalAdayTarihleri(si).map(chip).join('')||'<span style="font-size:12.5px;color:var(--text3);">Seçilebilir tarih yok</span>'}</div>
-    ${digerler.length?`<div style="font-size:13px;font-weight:600;margin:10px 0 6px;">Aynı gün diğer sınıflar da iptal olsun mu?</div>
-      <div>${digerler.map(x=>`<label style="display:flex;align-items:center;gap:8px;padding:5px 0;font-size:13px;"><input type="checkbox" class="iptal-sinif" data-sinif="${x.id}" onchange="dersIptalOnizle()"/> ${x.ad} · ${x.saat||''}</label>`).join('')}</div>`:''}
+  kutu.innerHTML=`<div class="ip-bol">İptal edilecek tarih(ler)</div>
+    <div class="ip-izgara">${dersIptalAdayTarihleri(si).map(chip).join('')||`<span style="font-size:12.5px;color:var(--text3);">${L3('Seçilebilir tarih yok','No dates available','Нет доступных дат')}</span>`}</div>
+    ${digerler.length?`<div class="ip-bol">Aynı gün diğer sınıflar da iptal olsun mu?</div>
+      <div class="ip-liste">${digerler.map(x=>`<label class="ip-satir"><input type="checkbox" class="iptal-sinif" data-sinif="${x.id}" onchange="dersIptalOnizle()"/><span class="ip-ad">${x.ad}${x.saat&&String(x.ad).indexOf(String(x.saat).replace(':','.'))<0&&String(x.ad).indexOf(x.saat)<0?' · '+x.saat:''}</span></label>`).join('')}</div>`:''}
     <div id="iptal-telafi"></div>
-    ${mevcut?`<div style="font-size:13px;font-weight:600;margin:12px 0 6px;">İptal edilmiş dersler</div><div>${mevcut}</div>`:''}`;
+    ${mevcut?`<div class="ip-bol">${L3('İptal edilmiş dersler','Cancelled lessons','Отменённые уроки')}</div><div class="ip-liste">${mevcut}</div>`:''}`;
   dersIptalOnizle();
 }
 // Seçili sınıf(lar) ve tarih(ler) için özet + daha önce verilmiş manuel hak listesi
@@ -10392,21 +10393,7 @@ function dersIptalOnizle(){
   const tarihler=[...document.querySelectorAll('.iptal-tarih:checked')].map(x=>x.dataset.tarih);
   const sinifIds=[c.siId,...[...document.querySelectorAll('.iptal-sinif:checked')].map(x=>x.dataset.sinif)];
   const tBox=document.getElementById('iptal-telafi');
-  // Daha önce telafi olarak +hak verilmiş olabilecek öğrenciler
-  const secili=new Set([...document.querySelectorAll('.iptal-dus:checked')].map(x=>x.dataset.sinif+'|'+x.dataset.kayit));
-  let satirlar='';
-  if(tarihler.length){
-    sinifIds.forEach(id=>{
-      const si=S.siniflar.find(x=>x.id===id);if(!si)return;
-      (si.kayitlar||[]).filter(k=>(k.manuelHak||0)>0).forEach(k=>{
-        const og=S.ogrenciler.find(o=>o.id===k.ogrenciId);if(!og)return;
-        const key=si.id+'|'+k.id;
-        satirlar+=`<label style="display:flex;align-items:center;gap:8px;padding:5px 0;font-size:13px;"><input type="checkbox" class="iptal-dus" data-sinif="${si.id}" data-kayit="${k.id}" ${secili.has(key)?'checked':''} onchange="dersIptalOnizle()"/> <span style="flex:1;">${og.ad} ${og.soyad||''} <span style="color:var(--text3);">· ${si.ad}</span></span><span style="color:var(--amber);">+${k.manuelHak} manuel</span></label>`;
-      });
-    });
-  }
-  tBox.innerHTML=satirlar?`<div style="font-size:13px;font-weight:600;margin:12px 0 2px;">Bu iptal için daha önce +hak verdiysen düş</div>
-    <div style="font-size:12px;color:var(--text3);margin-bottom:4px;">İşaretlediğin öğrencilerden her iptal tarihi için 1 manuel hak düşülür (aynı ders iki kez sayılmasın). Gerçek hediye verdiklerini işaretleme.</div>${satirlar}`:'';
+  tBox.innerHTML='';
   // Özet
   let etkilenen=0;
   sinifIds.forEach(id=>{const si=S.siniflar.find(x=>x.id===id);if(si)etkilenen+=(si.kayitlar||[]).filter(k=>{const og=S.ogrenciler.find(o=>o.id===k.ogrenciId);return k.tip==='paket'&&og&&(og.durum||'aktif')!=='pasif'&&S.odemeler.some(o=>o.ogrenciId===k.ogrenciId&&o.sinifId===si.id);}).length;});
@@ -25402,5 +25389,23 @@ function telafiSil(siId,id){
   document.getElementById('tel-kaydet').textContent=L3('Telafiyi Kaydet','Save Make-up','Сохранить отработку');
   document.getElementById('tel-vazgec').textContent=L3('Vazgeç','Cancel','Отмена');};})();
 </script>
+
+<style id="iptal-duzen-css">
+#m-ders-iptal .ip-bol{font-size:13px;font-weight:600;margin:12px 0 6px;}
+#m-ders-iptal .ip-bol:first-child{margin-top:4px;}
+#m-ders-iptal .ip-izgara{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:6px;row-gap:var(--bosluk);}
+#m-ders-iptal .ip-liste{display:flex;flex-direction:column;gap:var(--bosluk);}
+#m-ders-iptal .ip-hucre,#m-ders-iptal .ip-satir{display:flex;align-items:center;gap:10px;min-height:44px;box-sizing:border-box;padding:0 12px;margin:0;border:1px solid var(--border2);border-radius:var(--radius-sm);background:var(--surface2);font-size:13px;line-height:1.25;cursor:pointer;min-width:0;}
+#m-ders-iptal .ip-hucre:has(input:checked),#m-ders-iptal .ip-satir:has(input:checked){border-color:#d9ac52;background:#d9ac5214;}
+#m-ders-iptal .ip-gecti{opacity:.62;}
+#m-ders-iptal .ip-tatil{border-style:dashed;background:transparent;cursor:default;color:var(--text3);}
+#m-ders-iptal .ip-ad{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#m-ders-iptal .ip-etiket{flex-shrink:0;margin-left:auto;font-size:11px;color:var(--text3);white-space:nowrap;}
+#m-ders-iptal .ip-satir.ip-var{cursor:default;}
+#m-ders-iptal .ip-satir .btn{min-height:30px!important;padding:0 12px;margin-left:auto;}
+html:not([lang="tr"]) #m-ders-iptal .ip-izgara .ip-hucre{gap:8px;padding:0 9px;font-size:12px;}
+html:not([lang="tr"]) #m-ders-iptal .ip-izgara .ip-etiket{font-size:10px;}
+#m-ders-iptal #iptal-ozet:not(:empty){padding:10px 12px;border-radius:var(--radius-sm);background:var(--surface2);border:1px solid var(--border);}
+</style>
 </body>
 </html>
