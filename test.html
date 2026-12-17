@@ -13944,7 +13944,7 @@ function renderOgDetay(){
     const odemeler=S.odemeler.filter(o=>o.ogrenciId===og.id).sort((a,b)=>b.olusturma-a.olusturma);
     if(!odemeler.length){html+='<div class="empty" style="padding:24px 0;"><div class="empty-text">'+t('henuz_odeme_kaydi_yok')+'</div></div>';}
     else{
-      html+=odemeler.map(od=>{
+      html+=odemeler.slice(0,OG_ODE_LIM).map(od=>{
         const si=S.siniflar.find(s=>s.id===od.sinifId);
         return `<div class="odeme-gecmis-item" style="cursor:pointer;" onclick="closeModal('m-og-detay');openOdemeModal('${og.id}','${od.sinifId}','${od.id}')">
           <div class="bil-ode-ust">
@@ -13959,6 +13959,7 @@ function renderOgDetay(){
           ${od.not?`<div style="font-size:11px;color:var(--text3);margin-top:3px;">${od.not}</div>`:''}
         </div>`;
       }).join('');
+      if(odemeler.length>OG_ODE_LIM)html+=`<button class="btn btn-sm" style="width:100%;margin-top:4px;" onclick="ogOdeDahaFazla()">${L3('Daha Eski Ödemeler','Older Payments','Более ранние платежи')} (${odemeler.length-OG_ODE_LIM})</button>`;
     }
   } else if(OG_DETAY_TAB==='siniflar'){
     const kayitliSiniflar=S.siniflar.filter(s=>(s.kayitlar||[]).some(k=>k.ogrenciId===og.id));
@@ -25545,6 +25546,16 @@ function ogDetaySinifEkleSec(){
   if(!v){showToast(L3('Önce eklenecek sınıfı seçin','Select a class first','Сначала выберите класс'),'error');return;}
   ogDetaySinifEkle(v);
 }
+</script>
+
+<script>
+/* Ödemeler: 'Daha Eski Ödemeler' */
+var OG_ODE_LIM=5;
+(function(){
+  var _o=window.openOgDetay;window.openOgDetay=function(){OG_ODE_LIM=5;return _o.apply(this,arguments);};
+  var _t=window.ogDetayTab;window.ogDetayTab=function(){OG_ODE_LIM=5;return _t.apply(this,arguments);};
+})();
+function ogOdeDahaFazla(){OG_ODE_LIM+=10;renderOgDetay();}
 </script>
 </body>
 </html>
