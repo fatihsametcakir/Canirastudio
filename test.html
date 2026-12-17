@@ -4004,6 +4004,7 @@ try{
         <button class="btn btn-danger" style="width:100%;margin-bottom:10px;" onclick="veriSilAc('sinif')">🏫 Sınıf Sil</button>
         <button class="btn btn-danger" style="width:100%;margin-bottom:10px;" onclick="subeSilAc()">🏢 Şube Sil</button>
         <button class="btn btn-danger" style="width:100%;margin-bottom:10px;" onclick="studyoSilAc()">🎭 Stüdyo Sil</button>
+        <button class="btn btn-danger" style="width:100%;margin-bottom:10px;" onclick="ozStudyoSilAc()">🎓 Özel Ders Stüdyosu Sil</button>
       </div>
     </div>
 
@@ -6504,6 +6505,7 @@ const TX_EKSTRA=[
 [`👤 Öğrenci Sil`,`👤 Delete Student`,`👤 Удалить ученика`],
 [`🏢 Şube Sil`,`🏢 Delete Branch`,`🏢 Удалить филиал`],
 [`🎭 Stüdyo Sil`,`🎭 Delete Studio`,`🎭 Удалить студию`],
+[`🎓 Özel Ders Stüdyosu Sil`,`🎓 Delete Private Lesson Studio`,`🎓 Удалить студию частных уроков`],
 [`👤 Öğrenci ekle/düzenle/sil, sınıfa kaydet, dondur, hak ekle, portal şifre sıfırla`,`👤 Add/edit/delete students, enroll in class, freeze, add credits, reset portal password`,`👤 Добавление/изменение/удаление учеников, запись в класс, заморозка, добавление уроков, сброс пароля портала`],
 [`💬 WhatsApp Şablonları`,`💬 WhatsApp Templates`,`💬 Шаблоны WhatsApp`],
 [`💰 Ödemeler`,`💰 Payments`,`💰 Платежи`],
@@ -25040,11 +25042,21 @@ async function renderTumSubeler(){
     if(L.filter(function(y){return String(y.id)!==String(x.id)&&!y.pasif;}).length<1)return L3('En az bir aktif stüdyo olmalı.','At least one studio must stay active.','Должна остаться хотя бы одна активная студия.');
     return '';
   }
+  function ozNeden(x){
+    var L=studyoListe();
+    if(L.length<=1)return L3('En az bir özel ders stüdyosu olmalı.','At least one private lesson studio must remain.','Должна остаться хотя бы одна студия частных уроков.');
+    var H=(typeof S_RAW!=='undefined'&&S_RAW.ozelSeanslar)?S_RAW.ozelSeanslar:S.ozelSeanslar;
+    var n=(H||[]).filter(function(se){return String(se.studyo||1)===String(x.id);}).length;
+    if(n>0)return L3('Bu stüdyoda '+n+' özel ders kaydı var, silinemez. Adını değiştirebilirsin.','This studio has '+n+' private lesson record(s) and cannot be deleted. You can rename it.','В этой студии '+n+' записей частных уроков, удалить нельзя. Можно переименовать.');
+    return '';
+  }
+  function ozKullanan(x){var H=(typeof S_RAW!=='undefined'&&S_RAW.ozelSeanslar)?S_RAW.ozelSeanslar:S.ozelSeanslar;return (H||[]).filter(function(se){return String(se.studyo||1)===String(x.id);}).length;}
+  window.ozStudyoSilAc=function(){ac('ozstd',L3('Özel Ders Stüdyosu Sil','Delete Private Lesson Studio','Удалить студию частных уроков'),L3('Silinen stüdyo geri alınamaz. Dersi olan stüdyo silinemez. İşlem başka bir yöneticinin onayına gider.','A deleted studio cannot be restored. A studio with lessons cannot be deleted. The request goes to another manager for approval.','Удалённую студию не восстановить. Студию с занятиями удалить нельзя. Запрос уйдёт на подтверждение другому руководителю.'));};
   window.studyoSilAc=function(){var b=studyoSube();ac('std',L3('Stüdyo Sil','Delete Studio','Удалить студию')+(SUBE.liste.length>1&&b?' · '+b.ad:''),L3('Silinen stüdyo geri alınamaz. Dersi olan stüdyo silinemez; onun yerine Stüdyolar sayfasında Pasife Al kullan. İşlem başka bir yöneticinin onayına gider.','A deleted studio cannot be restored. A studio with lessons cannot be deleted; use Deactivate on the Studios page. The request goes to another manager for approval.','Удалённую студию не восстановить. Студию с занятиями удалить нельзя, используйте «Отключить». Запрос уйдёт на подтверждение другому руководителю.'));};
   function ciz(){
     var el=document.getElementById('th-liste');
     var pas=L3('Pasif','Inactive','Неактивно');
-    var items=(TH_TUR==='sube'?SUBE.liste.map(function(b){return {id:b.id,ad:b.ad,pasif:b.pasif,neden:subeNeden(b),alt:subeVeriSay(b.id)+' '+L3('kayıt','records','записей')};}):stdListe().map(function(x){return {id:x.id,ad:x.ad,pasif:x.pasif,neden:stdNeden(x),alt:stdKullanan(x)+' '+L3('özel ders','private lessons','частных уроков')};}));
+    var items=(TH_TUR==='ozstd'?studyoListe().map(function(x){return {id:x.id,ad:x.ad,neden:ozNeden(x),alt:ozKullanan(x)+' '+L3('özel ders','private lessons','частных уроков')};}):TH_TUR==='sube'?SUBE.liste.map(function(b){return {id:b.id,ad:b.ad,pasif:b.pasif,neden:subeNeden(b),alt:subeVeriSay(b.id)+' '+L3('kayıt','records','записей')};}):stdListe().map(function(x){return {id:x.id,ad:x.ad,pasif:x.pasif,neden:stdNeden(x),alt:stdKullanan(x)+' '+L3('özel ders','private lessons','частных уроков')};}));
     el.innerHTML=items.length?items.map(function(o){return '<div class="th-satir'+(o.neden?' th-kilit':'')+'" onclick="thSec(\''+String(o.id).replace(/'/g,"\\'")+'\')"><b>'+esc(o.ad)+(o.pasif?' ('+pas+')':'')+'</b><span>'+(o.neden?'🔒 '+esc(o.neden):esc(o.alt))+'</span></div>';}).join(''):'<div class="th-yok">—</div>';
   }
   window.thSec=function(id){
@@ -25054,6 +25066,14 @@ async function renderTumSubeler(){
       confirm_(L3('Şubeyi sil','Delete branch','Удалить филиал'),L3('"'+b.ad+'" şubesi silinecek. Bu işlem geri alınamaz. Devam edilsin mi?','Branch "'+b.ad+'" will be deleted. This cannot be undone. Continue?','Филиал «'+b.ad+'» будет удалён. Это нельзя отменить. Продолжить?'),async function(){
         var liste=SUBE.liste.filter(function(x){return x.id!==b.id;}).map(function(x){return Object.assign({},x);});
         var ok=await onayIste('sube_ayar','subeler',t('onay_i_sube_ayar'),[],listeFarklari(SUBE.liste,liste,'Şube'),{liste:liste});
+        if(ok)closeModal('m-th-sec');
+      },false,L3('Sil','Delete','Удалить'));
+    }else if(TH_TUR==='ozstd'){
+      var OL=studyoListe(),ox=OL.find(function(y){return String(y.id)===String(id);});if(!ox)return;
+      var ond=ozNeden(ox);if(ond){showToast(ond,'error');return;}
+      confirm_(L3('Stüdyoyu sil','Delete studio','Удалить студию'),L3('"'+ox.ad+'" özel ders stüdyosu silinecek. Bu işlem geri alınamaz. Devam edilsin mi?','Private lesson studio "'+ox.ad+'" will be deleted. This cannot be undone. Continue?','Студия частных уроков «'+ox.ad+'» будет удалена. Это нельзя отменить. Продолжить?'),async function(){
+        var yeni=OL.filter(function(y){return String(y.id)!==String(ox.id);}).map(function(y){return Object.assign({},y);});
+        var ok=await onayIste('ozel_studyo_ayar','ozel',t('onay_i_ozel_studyo_ayar'),[],listeFarklari(OL,yeni,'Özel ders stüdyosu'),{liste:yeni});
         if(ok)closeModal('m-th-sec');
       },false,L3('Sil','Delete','Удалить'));
     }else{
@@ -25083,6 +25103,16 @@ async function renderTumSubeler(){
     if(x.pasif)delete x.pasif;else x.pasif=true;
     studyoSayfaCiz();
   };
+  function ozListeCiz(){
+    var el=document.getElementById('oz-std-liste');if(!el)return;
+    el.innerHTML=OZ_STD_TASLAK.map(function(x,i){
+      var kayitli=studyoListe().some(function(y){return String(y.id)===String(x.id);});
+      var e=esc(x.ad);
+      return '<div style="display:flex;gap:8px;margin-bottom:8px;"><input class="sube-girdi" readonly style="margin-bottom:0;flex:1;min-width:0;" value="'+e+'" placeholder="Stüdyo adı" oninput="OZ_STD_TASLAK['+i+'].ad=this.value"><button type="button" class="btn btn-ghost" style="flex:0 0 46px;width:46px;padding:0;" onclick="adSatirDuzenle(this)" aria-label="Düzenle">✎</button>'+(kayitli?'':'<button type="button" class="btn btn-ghost" style="flex:0 0 46px;width:46px;padding:0;" onclick="ozStdSil('+i+')" aria-label="Sil">✕</button>')+'</div>';
+    }).join('');
+  }
+  var _osc=window.ozStdCiz;
+  window.ozStdCiz=function(){_osc.apply(this,arguments);ozListeCiz();};
   var _ssc=window.studyoSayfaCiz;
   window.studyoSayfaCiz=function(){_ssc.apply(this,arguments);stdListeCiz();};
 }catch(e){console.error('tehlike',e);}})();
