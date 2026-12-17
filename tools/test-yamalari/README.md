@@ -4,3 +4,4 @@
 - 38-test-asistan-onizleme.py: test'te asistan ekranını sunucusuz önizleme düğmesi (canlıya ASLA alınmaz)
 - 99xs-baska-sinifa-ekle-secici.py: Öğrenci Detayı → Başka Sınıfa Ekle, çerçeveli kartta çoklu seçimli combo + onay penceresi (Fatih'in onayı bekleniyor)
 - 99xt-odeme-listesi-daha-eski.py: Öğrenci Detayı → Ödemeler 'Daha Fazla Göster' sayfalama (3 kayıt) (Fatih'in onayı bekleniyor)
+99xu-kayit-islem-pasif-dondur-ayni.py: Kayıt İşlemleri → Pasife Al / Dondur düğmeleri Öğrenci Detayı kartıyla aynı (yan yana, amber + cyan)

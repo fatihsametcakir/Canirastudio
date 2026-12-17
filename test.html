@@ -10007,9 +10007,8 @@ function openKayitIslem(siId,kayitId){
   const h=hesaplaKayit(k.ogrenciId,siId);
   const gh=h?h.hak:k.hak,gb=h?h.bitisTarih:k.bitisTarih;
   const donduruldu=!!k.donduruldu;
-  const dondurBtn=donduruldu
-    ?`<button class="btn btn-green" style="width:100%;margin-bottom:10px;" onclick="toggleDondur()">▶ Devam Ettir</button>`
-    :`<button class="btn" style="width:100%;margin-bottom:10px;background:linear-gradient(135deg,#3b82f6,#1d4ed8);border-color:#60a5fa;color:#fff;font-weight:600;" onclick="toggleDondur()">🥶 Dondur (Ara Ver)</button>`;
+  const _kiPasifMi=((S.ogrenciler.find(o=>o.id===k.ogrenciId)||{}).durum||'aktif')==='pasif';
+  const dondurBtn=(_kiPasifMi&&!donduruldu)?'':`<button class="btn ${donduruldu?'btn-green':'btn-cyan'} btn-sm" style="flex:1 1 0;min-width:0;white-space:nowrap;" onclick="toggleDondur()">${donduruldu?L3('▶ Çöz','▶ Unfreeze','▶ Разморозить'):L3('🥶 Dondur','🥶 Freeze','🥶 Заморозить')}</button>`;
   document.getElementById('m-kayit-islem-content').innerHTML=`
     <div class="grad-card ${donduruldu?'gc-amber':'gc-cyan'}" style="margin-bottom:14px;">
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
@@ -10042,11 +10041,10 @@ function openKayitIslem(siId,kayitId){
       <div class="kt-not">${L3('Kaydırın ya da dokunun; değişiklik onayınızla yapılır.','Swipe or tap; the change is made after you confirm.','Проведите или нажмите; изменение — после подтверждения.')}</div>
     </div>
     <div class="divider"></div>
-    ${dondurBtn}
-    <button class="btn btn-amber" id="btn-pasife-al" style="width:100%;margin-bottom:8px;" onclick="kayitOgrenciPasife()">⏸ Öğrenciyi Pasife Al</button>`;
+    <div class="ki-eylem" style="display:flex;gap:8px;"><button class="btn btn-amber btn-sm tek-satir-sigdir" id="btn-pasife-al" style="flex:1 1 0;min-width:0;white-space:nowrap;" onclick="kayitOgrenciPasife()">${L3('Pasife Al','Make Inactive','В неактивные')}</button>${dondurBtn}</div>`;
   const og2=S.ogrenciler.find(o=>o.id===k.ogrenciId);
   const pasifeBtn=document.getElementById('btn-pasife-al');
-  if(pasifeBtn&&og2){const aktif=(og2.durum||'aktif')==='aktif';pasifeBtn.textContent=aktif?'⏸ Öğrenciyi Pasife Al':'✓ Öğrenciyi Aktife Al';pasifeBtn.className='btn '+(aktif?'btn-amber':'btn-green')+' btn-sm';pasifeBtn.style.width='100%';pasifeBtn.style.marginBottom='8px';}
+  if(pasifeBtn&&og2){const aktif=(og2.durum||'aktif')==='aktif';pasifeBtn.textContent=aktif?L3('Pasife Al','Make Inactive','В неактивные'):L3('Aktife Al','Make Active','В активные');pasifeBtn.className='btn '+(aktif?'btn-amber':'btn-green')+' btn-sm tek-satir-sigdir';}
   openModal('m-kayit-islem');
 }
 
