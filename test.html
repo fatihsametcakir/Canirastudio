@@ -11591,14 +11591,14 @@ function ozelKalanSaatMetni(paketler){
     const ids=[...(p.egitmenIds||[])].sort();
     const adlar=ids.map(id=>{const e=S.egitmenler.find(x=>x.id===id);return e?e.ad:null;}).filter(Boolean);
     const key=ids.join('|');
-    const g=gruplar.get(key)||{ad:adlar.join(' & '),saat:0};
-    g.saat+=ozelPaketKalan(p);
+    const g=gruplar.get(key)||{ad:adlar.join(' & '),saat:0,top:0};
+    g.saat+=ozelPaketKalan(p);g.top+=Number(p.toplamSaat)||0;
     gruplar.set(key,g);
   });
   if(!gruplar.size)return null;
-  const liste=[...gruplar.values()].map(g=>({ad:g.ad,saat:Math.round(g.saat*10)/10}));
-  if(liste.length===1&&!liste[0].ad)return fmtSaat(liste[0].saat)+' '+t('saat_kaldi');
-  return liste.map(g=>(g.ad||'—')+': '+fmtSaat(g.saat)+' '+t('saat_kaldi')).join(' · ');
+  const liste=[...gruplar.values()].map(g=>({ad:g.ad,saat:Math.round(g.saat*10)/10,top:Math.round(g.top*10)/10}));
+  if(liste.length===1&&!liste[0].ad)return fmtSaat(liste[0].saat)+' / '+fmtSaat(liste[0].top)+' '+t('saat_kaldi');
+  return liste.map(g=>(g.ad||'—')+': '+fmtSaat(g.saat)+' / '+fmtSaat(g.top)+' '+t('saat_kaldi')).join(' · ');
 }
 // Bir dersin belirli pakete düşen saati (ders listesinde göstermek için)
 function ozelDersPaketSaati(seans,paketId){
