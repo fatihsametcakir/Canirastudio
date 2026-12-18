@@ -21436,7 +21436,8 @@ function renderVideolar(){
       const cak=(data.aylar||[]).filter(a=>var_.has(a));
       if(cak.length){try{_poll('odemeler');}catch(e){}return engel(cak.map(a=>ogDonemNo(a,ogId,siId)).join(', ')+' başka bir ödemede zaten yazılı (az önce başka bir cihazdan girilmiş olabilir). Liste yenilendi, kontrol edin.');}
     }
-    const ayni=taze.find(o=>o.tarih===data.tarih&&Number(o.tutar)===Number(data.tutar));
+    const hedTur=x=>(x.hediye||Number(x.tutar)===0)?('h:'+(x.dersSayisiOzel!=null?x.dersSayisiOzel:'')+':'+(x.aylar||[]).join(',')):'';
+    const ayni=taze.find(o=>o.tarih===data.tarih&&Number(o.tutar)===Number(data.tutar)&&hedTur(o)===hedTur(data));
     if(ayni){try{_poll('odemeler');}catch(e){}return engel(`Bu öğrencinin bu sınıf için ${tarihY(data.tarih)} tarihinde ${tl(data.tutar)} ödemesi zaten var${S.odemeler.some(o=>o.id===ayni.id)?'':' (az önce başka bir cihazdan girilmiş)'}. Aynı ödeme ikinci kez girilemez; farklı tutar alındıysa mevcut ödemeyi düzenleyin.`);}
     return true;
   });
