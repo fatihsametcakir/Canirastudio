@@ -311,12 +311,13 @@ async function egitmenVeri(req, res, ot) {
   const E = ot.egitmenId;
   const egDoc = await db.collection('egitmenler').doc(E).get();
   if (!egDoc.exists) return hata(res, 404, 'Eğitmen kaydı bulunamadı.');
-  const [siniflarSnap, ogSnap, paketSnap, seansSnap, egSnap, gecSnap, gelir] = await Promise.all([
+  const [siniflarSnap, ogSnap, paketSnap, seansSnap, egSnap, gecSnap, gelir, tatSnap] = await Promise.all([
     db.collection('siniflar').get(), db.collection('ogrenciler').get(), db.collection('ozelPaketler').get(),
     db.collection('ozelSeanslar').where('egitmenId', '==', E).get(), db.collection('egitmenler').get(),
     db.collection('ogrenciGecmisi').where('olay', '==', 'cikis').get(),
-    gelirBul(E),
+    gelirBul(E), db.collection('tatiller').get(),
   ]);
+  const tatilEsik = tarihEkle(trBugun(), -7); // panelde yalnızca yakın geçmiş ve gelecek tatil/telafi gösterilir
   const egAd = {}; egSnap.docs.forEach((d) => { egAd[d.id] = d.data().ad || ''; });
   const egMap = {}; egSnap.docs.forEach((d) => { egMap[d.id] = { id: d.id, ...d.data() }; });
   const ogMap = {}; ogSnap.docs.forEach((d) => { ogMap[d.id] = { id: d.id, ...d.data() }; });
@@ -334,6 +335,9 @@ async function egitmenVeri(req, res, ot) {
       egitmenId: s.egitmenId || null, egitmen2Id: s.egitmen2Id || null,
       egitmenAdlari: [s.egitmenId, s.egitmen2Id].filter(Boolean).map((i) => egAd[i]).filter(Boolean),
       ogrenciIdler: [...new Set(kayitlar.map((k) => k.ogrenciId))],
+      // Sınıfa özel ders iptali (tatil) ve telafi dersleri: yalnızca gösterim, eğitmen hak edişini etkilemez
+      iptalTarihleri: (s.iptalTarihleri || []).filter((t) => t >= tatilEsik),
+      telafiler: (s.telafiler || []).filter((x) => x && x.tarih >= tatilEsik).map((x) => ({ id: x.id || '', tarih: x.tarih, saat: x.saat || '', tur: x.tur || 'ayri' })),
     };
   });
   // Sınıftan ayrılmış (pasif) öğrenciler: çıkış günlüğünden
@@ -386,7 +390,8 @@ async function egitmenVeri(req, res, ot) {
     const bugun = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0');
     gelirDurumlu = { ...gelir, siniflar: odemeDurumEkle(gelir.siniflar, E, !!egBilgi.basEgitmen, gd, bugun) };
   } catch (e) { console.error('odemeDurumEkle', e); }
-  res.json({ egitmen: { id: E, ad: egBilgi.ad || '', basEgitmen: !!egBilgi.basEgitmen }, siniflar, ogrenciler, paketler, seanslar, ozelOgrenciler, gelir: gelirDurumlu, ozelGelir });
+  const tatiller = tatSnap.docs.map((d) => d.data()).filter((t) => t.tarih && t.tarih >= tatilEsik).map((t) => ({ tarih: t.tarih, ad: t.ad || '' })).sort((a, b) => a.tarih.localeCompare(b.tarih));
+  res.json({ egitmen: { id: E, ad: egBilgi.ad || '', basEgitmen: !!egBilgi.basEgitmen }, siniflar, ogrenciler, paketler, seanslar, ozelOgrenciler, gelir: gelirDurumlu, ozelGelir, tatiller });
 }
 
 async function egitmenSifre(req, res, ot) {
