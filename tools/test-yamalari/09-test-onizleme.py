@@ -19,10 +19,12 @@ function testEgOnizle(){
   var ozP=(S.ozelPaketler||[]).filter(function(p){return (p.egitmenIds||[]).indexOf(eg.id)>=0&&(S.ogrenciler||[]).some(function(o){return o.id===p.ogrenciId;});})
     .map(function(p){return {id:p.id,ogrenciId:p.ogrenciId,toplamSaat:p.toplamSaat||0,yapilanSaat:p.yapilanSaat||0,tarih:p.tarih||'',aktif:ozelPaketAktifMi(p)};});
   var ozS=(S.ozelSeanslar||[]).filter(function(x){return x.egitmenId===eg.id&&(S.ogrenciler||[]).some(function(o){return o.id===x.ogrenciId;});})
-    .map(function(x){return {id:x.id,ogrenciId:x.ogrenciId,paketId:x.paketId||null,tarih:x.tarih,saat:x.saat,sure:x.sure||1,dusuldu:!!x.dusuldu};});
+    .map(function(x){return {id:x.id,ogrenciId:x.ogrenciId,paketId:x.paketId||null,tarih:x.tarih,saat:x.saat,sure:x.sure||1,dusuldu:!!x.dusuldu,studyo:x.studyo||1};});
+  var ozDolu=(S.ozelSeanslar||[]).filter(function(x){return x.egitmenId!==eg.id&&x.tarih&&x.saat;}).map(function(x){return {tarih:x.tarih,saat:x.saat,sure:x.sure||1,studyo:x.studyo||1};});
+  var ozStd=studyoListe().map(function(x){return {id:String(x.id),ad:x.ad,grup:''};}).concat(subeStudyolariAktif().map(function(x){return {id:'b'+x.id,ad:x.ad,grup:(studyoSube()||{}).ad||''};}));
   var ozIds={};ozP.forEach(function(p){ozIds[p.ogrenciId]=1;});ozS.forEach(function(x){ozIds[x.ogrenciId]=1;});
   var ozO=Object.keys(ozIds).map(function(id){return ogV((S.ogrenciler||[]).find(function(o){return o.id===id;}));});
-  egVeriYerlestir({egitmen:{id:eg.id,ad:eg.ad,basEgitmen:!!eg.basEgitmen},siniflar:siniflar,ogrenciler:ogr,paketler:ozP,seanslar:ozS,ozelOgrenciler:ozO,gelir:testEgGelir(eg),ozelGelir:testEgOzelGelir(eg),tatiller:(S.tatiller||[]).map(function(t){return {tarih:t.tarih,ad:t.ad||''};})});
+  egVeriYerlestir({egitmen:{id:eg.id,ad:eg.ad,basEgitmen:!!eg.basEgitmen},siniflar:siniflar,ogrenciler:ogr,paketler:ozP,seanslar:ozS,studyolar:ozStd,doluSeanslar:ozDolu,ozelOgrenciler:ozO,gelir:testEgGelir(eg),ozelGelir:testEgOzelGelir(eg),tatiller:(S.tatiller||[]).map(function(t){return {tarih:t.tarih,ad:t.ad||''};})});
   try{drawerKapat(true);}catch(e){}
   document.body.classList.add('portal-modu');
   document.getElementById('egitmen-screen').style.display='flex';

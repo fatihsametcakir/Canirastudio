@@ -311,11 +311,13 @@ async function egitmenVeri(req, res, ot) {
   const E = ot.egitmenId;
   const egDoc = await db.collection('egitmenler').doc(E).get();
   if (!egDoc.exists) return hata(res, 404, 'Eğitmen kaydı bulunamadı.');
-  const [siniflarSnap, ogSnap, paketSnap, seansSnap, egSnap, gecSnap, gelir, tatSnap] = await Promise.all([
+  const [siniflarSnap, ogSnap, paketSnap, seansSnap, egSnap, gecSnap, gelir, tatSnap, studyoSnap, subeSnap, tumSeansSnap] = await Promise.all([
     db.collection('siniflar').get(), db.collection('ogrenciler').get(), db.collection('ozelPaketler').get(),
     db.collection('ozelSeanslar').where('egitmenId', '==', E).get(), db.collection('egitmenler').get(),
     db.collection('ogrenciGecmisi').where('olay', '==', 'cikis').get(),
     gelirBul(E), db.collection('tatiller').get(),
+    db.collection('ayarlar').doc('ozelStudyolar').get(), db.collection('ayarlar').doc('subeler').get(),
+    db.collection('ozelSeanslar').where('tarih', '>=', tarihEkle(trBugun(), -7)).get(),
   ]);
   const tatilEsik = tarihEkle(trBugun(), -7); // panelde yalnızca yakın geçmiş ve gelecek tatil/telafi gösterilir
   const egAd = {}; egSnap.docs.forEach((d) => { egAd[d.id] = d.data().ad || ''; });
@@ -349,7 +351,17 @@ async function egitmenVeri(req, res, ot) {
   const paketler = paketSnap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((p) => (p.egitmenIds || []).includes(E) && ogMap[p.ogrenciId])
     .map((p) => ({ id: p.id, ogrenciId: p.ogrenciId, toplamSaat: p.toplamSaat || 0, yapilanSaat: p.yapilanSaat || 0, tarih: p.tarih || '', aktif: paketAktif(p) }));
   const seanslar = seansSnap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((x) => ogMap[x.ogrenciId])
-    .map((x) => ({ id: x.id, ogrenciId: x.ogrenciId, paketId: x.paketId || null, tarih: x.tarih, saat: x.saat, sure: x.sure || 1, dusuldu: !!x.dusuldu }));
+    .map((x) => ({ id: x.id, ogrenciId: x.ogrenciId, paketId: x.paketId || null, tarih: x.tarih, saat: x.saat, sure: x.sure || 1, dusuldu: !!x.dusuldu, studyo: x.studyo || 1 }));
+  // Başka eğitmenlerin dersleri: YALNIZCA dolu saat bilgisi (kim/öğrenci/eğitmen adı yok): tarih, saat, süre, stüdyo
+  const doluSeanslar = tumSeansSnap.docs.map((d) => d.data()).filter((x) => x.egitmenId !== E && x.tarih && x.saat)
+    .map((x) => ({ tarih: x.tarih, saat: x.saat, sure: x.sure || 1, studyo: x.studyo || 1 }));
+  const ozelStd = studyoSnap.exists && Array.isArray(studyoSnap.data().liste) ? studyoSnap.data().liste.filter((x) => x && x.ad) : null;
+  const studyolar = (ozelStd && ozelStd.length ? ozelStd : [{ id: 1, ad: 'Stüdyo 1' }, { id: 2, ad: 'Stüdyo 2' }, { id: 3, ad: 'Stüdyo 3' }])
+    .map((x) => ({ id: String(x.id), ad: String(x.ad), grup: '' }));
+  ((subeSnap.exists && subeSnap.data().liste) || []).filter((b) => b && !b.pasif).slice(0, 1).forEach((b) => {
+    (Array.isArray(b.studyolar) && b.studyolar.length ? b.studyolar : [{ id: 1, ad: 'Stüdyo 1' }]).filter((x) => x && x.ad && !x.pasif)
+      .forEach((x) => studyolar.push({ id: 'b' + x.id, ad: String(x.ad), grup: String(b.ad || '') }));
+  });
   const ozelOgIdler = new Set([...paketler.map((p) => p.ogrenciId), ...seanslar.map((x) => x.ogrenciId)]);
   const ozelOgrenciler = [...ozelOgIdler].map((id) => ogGoster(ogMap[id]));
     // Özel ders payı (komisyon): yalnızca bu eğitmenin KENDİ paketleri, ödeme tarihine göre aylık. Başka eğitmenin verisi yok.
@@ -391,7 +403,7 @@ async function egitmenVeri(req, res, ot) {
     gelirDurumlu = { ...gelir, siniflar: odemeDurumEkle(gelir.siniflar, E, !!egBilgi.basEgitmen, gd, bugun) };
   } catch (e) { console.error('odemeDurumEkle', e); }
   const tatiller = tatSnap.docs.map((d) => d.data()).filter((t) => t.tarih && t.tarih >= tatilEsik).map((t) => ({ tarih: t.tarih, ad: t.ad || '' })).sort((a, b) => a.tarih.localeCompare(b.tarih));
-  res.json({ egitmen: { id: E, ad: egBilgi.ad || '', basEgitmen: !!egBilgi.basEgitmen }, siniflar, ogrenciler, paketler, seanslar, ozelOgrenciler, gelir: gelirDurumlu, ozelGelir, tatiller });
+  res.json({ egitmen: { id: E, ad: egBilgi.ad || '', basEgitmen: !!egBilgi.basEgitmen }, siniflar, ogrenciler, paketler, seanslar, ozelOgrenciler, gelir: gelirDurumlu, ozelGelir, tatiller, studyolar, doluSeanslar });
 }
 
 async function egitmenSifre(req, res, ot) {
@@ -423,19 +435,28 @@ function planAlanlari(b) {
   if (!(sure >= 0.5 && sure <= 4) || (sure * 2) % 1 !== 0) return { hata: 'Süre 0,5 ile 4 saat arasında, yarım saat adımlarıyla olmalı.' };
   const bugun = new Date(Date.now() + 3 * 3600 * 1000).toISOString().slice(0, 10);
   if (tarih < bugun) return { hata: 'Geçmiş bir tarihe ders planlanamaz.' };
-  return { tarih, saat, sure };
+  // Eski istemci stüdyo göndermez: yönetici tarafındaki gibi Stüdyo 1 sayılır
+  const studyo = String(b.studyo === undefined || b.studyo === null || b.studyo === '' ? (b.studyo === '' ? '' : '1') : b.studyo);
+  if (!/^(b?\d{1,3})$/.test(studyo)) return { hata: 'Stüdyo seçin.' };
+  return { tarih, saat, sure, studyo: studyo[0] === 'b' ? studyo : Number(studyo) };
 }
 const dk = (saat) => Number(saat.slice(0, 2)) * 60 + Number(saat.slice(3));
-async function cakisma(E, tarih, saat, sure, haricId) {
-  const s = await db.collection('ozelSeanslar').where('egitmenId', '==', E).get();
+// Çakışma: (1) eğitmenin kendi başka dersi, (2) aynı gün aynı stüdyoda (hangi eğitmen olursa olsun) saat aralığı kesişen ders
+async function cakisma(E, tarih, saat, sure, haricId, studyo) {
+  const s = await db.collection('ozelSeanslar').where('tarih', '==', tarih).get();
   const a1 = dk(saat), a2 = a1 + sure * 60;
-  return s.docs.some((d) => {
-    if (d.id === haricId) return false;
-    const x = d.data(); if (x.tarih !== tarih || !x.saat) return false;
+  let kendi = false, studyoDolu = false;
+  s.docs.forEach((d) => {
+    if (d.id === haricId) return;
+    const x = d.data(); if (!x.saat) return;
     const b1 = dk(x.saat), b2 = b1 + (x.sure || 1) * 60;
-    return a1 < b2 && b1 < a2;
+    if (!(a1 < b2 && b1 < a2)) return;
+    if (x.egitmenId === E) kendi = true;
+    if (String(x.studyo || 1) === String(studyo)) studyoDolu = true;
   });
+  return kendi ? 'kendi' : (studyoDolu ? 'studyo' : null);
 }
+const cakismaMesaj = (c) => (c === 'studyo' ? 'Bu saatte seçtiğiniz stüdyo dolu. Başka bir stüdyo ya da saat seçin.' : 'Bu saatte başka bir dersiniz var.');
 async function egitmenPlanla(req, res, ot) {
   if (ot.ilkGiris) return hata(res, 403, 'Önce şifrenizi değiştirin.');
   const E = ot.egitmenId, b = req.body;
@@ -446,9 +467,9 @@ async function egitmenPlanla(req, res, ot) {
     .sort((a, c) => (a.tarih || '').localeCompare(c.tarih || '') || (a.olusturma || 0) - (c.olusturma || 0));
   const paket = paketler[0];
   if (!paket) return hata(res, 400, 'Bu öğrencinin sizinle aktif bir özel ders paketi yok.');
-  if (await cakisma(E, f.tarih, f.saat, f.sure, null)) return hata(res, 409, 'Bu saatte başka bir dersiniz var.');
+  { const c = await cakisma(E, f.tarih, f.saat, f.sure, null, f.studyo); if (c) return hata(res, 409, cakismaMesaj(c)); }
   const ref = await db.collection('ozelSeanslar').add({
-    ogrenciId, egitmenId: E, paketId: paket.id, tarih: f.tarih, saat: f.saat, sure: f.sure,
+    ogrenciId, egitmenId: E, paketId: paket.id, tarih: f.tarih, saat: f.saat, sure: f.sure, studyo: f.studyo,
     dusuldu: false, olusturma: Date.now(), kaynak: 'takvim', planlayan: 'egitmen',
   });
   res.json({ ok: true, id: ref.id });
@@ -464,8 +485,8 @@ async function egitmenPlanDuzenle(req, res, ot) {
   if (ot.ilkGiris) return hata(res, 403, 'Önce şifrenizi değiştirin.');
   const s = await benimPlanSeansi(req, res, ot); if (!s) return;
   const f = planAlanlari(req.body); if (f.hata) return hata(res, 400, f.hata);
-  if (await cakisma(ot.egitmenId, f.tarih, f.saat, f.sure, s.ref.id)) return hata(res, 409, 'Bu saatte başka bir dersiniz var.');
-  await s.ref.update({ tarih: f.tarih, saat: f.saat, sure: f.sure });
+  { const c = await cakisma(ot.egitmenId, f.tarih, f.saat, f.sure, s.ref.id, f.studyo); if (c) return hata(res, 409, cakismaMesaj(c)); }
+  await s.ref.update({ tarih: f.tarih, saat: f.saat, sure: f.sure, studyo: f.studyo });
   res.json({ ok: true });
 }
 async function egitmenPlanSil(req, res, ot) {
