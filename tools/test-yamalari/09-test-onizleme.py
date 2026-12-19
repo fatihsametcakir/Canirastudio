@@ -14,7 +14,15 @@ function testEgOnizle(){
     return {id:s.id,ad:s.ad,gun:s.gun,saat:s.saat,durum:s.durum||'aktif',paket:s.paket,tekders:s.tekders,egitmenId:s.egitmenId||null,egitmen2Id:s.egitmen2Id||null,
       egitmenAdlari:[s.egitmenId,s.egitmen2Id].filter(Boolean).map(function(i){return egAd[i];}).filter(Boolean),ogrenciIdler:ks.map(function(k){return k.ogrenciId;}),iptalTarihleri:(s.iptalTarihleri||[]).slice(),telafiler:(s.telafiler||[]).map(function(x){return {id:x.id,tarih:x.tarih,saat:x.saat||'',tur:x.tur||'ayri'};})};});
   var ogr=(S.ogrenciler||[]).filter(function(o){return ogS[o.id];}).map(function(o){return Object.assign({},o,{siniflar:ogS[o.id]});});
-  egVeriYerlestir({egitmen:{id:eg.id,ad:eg.ad,basEgitmen:!!eg.basEgitmen},siniflar:siniflar,ogrenciler:ogr,paketler:[],seanslar:[],ozelOgrenciler:[],gelir:testEgGelir(eg),ozelGelir:testEgOzelGelir(eg),tatiller:(S.tatiller||[]).map(function(t){return {tarih:t.tarih,ad:t.ad||''};})});
+  // Sunucudaki egitmenVeri ile aynı süzme: yalnızca bu eğitmenin paketleri/dersleri, ücret alanı yok
+  var ogV=function(o){return {id:o.id,ad:o.ad||'',soyad:o.soyad||'',cinsiyet:o.cinsiyet||'',tel:String(o.tel||'').replace(/\D/g,''),durum:o.durum||'aktif',asistan:!!o.asistan};};
+  var ozP=(S.ozelPaketler||[]).filter(function(p){return (p.egitmenIds||[]).indexOf(eg.id)>=0&&(S.ogrenciler||[]).some(function(o){return o.id===p.ogrenciId;});})
+    .map(function(p){return {id:p.id,ogrenciId:p.ogrenciId,toplamSaat:p.toplamSaat||0,yapilanSaat:p.yapilanSaat||0,tarih:p.tarih||'',aktif:ozelPaketAktifMi(p)};});
+  var ozS=(S.ozelSeanslar||[]).filter(function(x){return x.egitmenId===eg.id&&(S.ogrenciler||[]).some(function(o){return o.id===x.ogrenciId;});})
+    .map(function(x){return {id:x.id,ogrenciId:x.ogrenciId,paketId:x.paketId||null,tarih:x.tarih,saat:x.saat,sure:x.sure||1,dusuldu:!!x.dusuldu};});
+  var ozIds={};ozP.forEach(function(p){ozIds[p.ogrenciId]=1;});ozS.forEach(function(x){ozIds[x.ogrenciId]=1;});
+  var ozO=Object.keys(ozIds).map(function(id){return ogV((S.ogrenciler||[]).find(function(o){return o.id===id;}));});
+  egVeriYerlestir({egitmen:{id:eg.id,ad:eg.ad,basEgitmen:!!eg.basEgitmen},siniflar:siniflar,ogrenciler:ogr,paketler:ozP,seanslar:ozS,ozelOgrenciler:ozO,gelir:testEgGelir(eg),ozelGelir:testEgOzelGelir(eg),tatiller:(S.tatiller||[]).map(function(t){return {tarih:t.tarih,ad:t.ad||''};})});
   try{drawerKapat(true);}catch(e){}
   document.body.classList.add('portal-modu');
   document.getElementById('egitmen-screen').style.display='flex';
