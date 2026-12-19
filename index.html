@@ -7202,11 +7202,11 @@ function dpEgitmenCombo(secili){
   el.innerHTML='<option value="">'+t('secin')+'</option>'+S.egitmenler.filter(e=>e.id!==seciliEg).map(e=>`<option value="eg:${e.id}" ${('eg:'+e.id)===secili?'selected':''}>${e.ad} ★</option>`).join('');
   dpOgrenciKilit();
 }
-// Ders alan kişi eğitmenlerden seçildiyse öğrenci seçimi pasif olur
+// Ders alan kişi öğrenci listesinden seçildiyse 'Eğitmen ★' pasif olur, eğitmenlerden seçildiyse öğrenci pasif olur
 function dpOgrenciKilit(){
   const og=document.getElementById('dp-ogrenci'),ge=document.getElementById('dp-ogrenci-eg');if(!og||!ge)return;
-  og.disabled=!!ge.value;
-  og.style.opacity=ge.value?'.45':'';
+  og.disabled=!!ge.value;ge.disabled=!!og.value; // ikisinden biri seçiliyse diğeri pasif, seçim kalkınca tekrar açılır
+  og.style.opacity=ge.value?'.45':'';ge.style.opacity=og.value?'.45':'';
 }
 function dpKisiId(){return document.getElementById('dp-ogrenci').value||document.getElementById('dp-ogrenci-eg').value;}
 function dpKisiSecildi(kaynak){
