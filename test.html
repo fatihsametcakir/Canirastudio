@@ -25704,9 +25704,8 @@ function testAsOnizle(){try{drawerKapat(true);}catch(e){}AS_TOKEN='test';AS_ILK=
       if(!t.tarih||t.tarih<bug||t.tarih>son)return;
       var dow=new Date(t.tarih+'T00:00:00').getDay();
       var etk=aktif.filter(function(si){try{return sinifGunTarihte(si,t.tarih)===dow;}catch(e){return false;}});
-      if(!etk.length)return;
       genel[t.tarih]=etk.map(function(s){return s.id;});
-      var sinif=(aktif.length>1&&etk.length===aktif.length)?L3('Tüm Sınıflar','All Classes','Все классы'):etk.map(function(s){return s.ad;}).join(', ');
+      var sinif=!etk.length?L3('Ders Günü Değil','Not a Class Day','Не день занятий'):(aktif.length>1&&etk.length===aktif.length)?L3('Tüm Sınıflar','All Classes','Все классы'):etk.map(function(s){return s.ad;}).join(', ');
       out.push({tarih:t.tarih,tip:'tatil',ad:t.ad||'',sinif:sinif,saat:''});
     });
     aktif.forEach(function(si){
