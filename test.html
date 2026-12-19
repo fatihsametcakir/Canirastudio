@@ -7212,13 +7212,22 @@ function seansKisi(id){
 }
 function dpEgitmenCombo(secili){
   const el=document.getElementById('dp-ogrenci-eg');if(!el)return;
-  el.innerHTML='<option value="">'+t('secin')+'</option>'+S.egitmenler.map(e=>`<option value="eg:${e.id}" ${('eg:'+e.id)===secili?'selected':''}>${e.ad} ★</option>`).join('');
+  const seciliEg=(document.getElementById('dp-egitmen-select')||{}).value||''; // dersi veren eğitmen, ders alan listesinde çıkmaz
+  el.innerHTML='<option value="">'+t('secin')+'</option>'+S.egitmenler.filter(e=>e.id!==seciliEg).map(e=>`<option value="eg:${e.id}" ${('eg:'+e.id)===secili?'selected':''}>${e.ad} ★</option>`).join('');
+  dpOgrenciKilit();
+}
+// Ders alan kişi eğitmenlerden seçildiyse öğrenci seçimi pasif olur
+function dpOgrenciKilit(){
+  const og=document.getElementById('dp-ogrenci'),ge=document.getElementById('dp-ogrenci-eg');if(!og||!ge)return;
+  og.disabled=!!ge.value;
+  og.style.opacity=ge.value?'.45':'';
 }
 function dpKisiId(){return document.getElementById('dp-ogrenci').value||document.getElementById('dp-ogrenci-eg').value;}
 function dpKisiSecildi(kaynak){
   // iki combodan biri seçilince diğeri boşalır
   if(kaynak==='o'&&document.getElementById('dp-ogrenci').value)document.getElementById('dp-ogrenci-eg').value='';
   if(kaynak==='e'&&document.getElementById('dp-ogrenci-eg').value)document.getElementById('dp-ogrenci').value='';
+  dpOgrenciKilit();
   dpOgrenciChange();
 }
 function ogSayilanAktifMi(o){return !!o&&(o.durum||'aktif')==='aktif'&&!o.asistan;}
@@ -11953,6 +11962,7 @@ function dpEgitmenSecildi(){
   dpOgrenciListele(document.getElementById('dp-ogrenci').value); // listede kalmayan öğrenci seçimden düşer
   const ge=document.getElementById('dp-ogrenci-eg');
   if(egId&&ge&&ge.value==='eg:'+egId)ge.value=''; // eğitmen kendi kendine ders veremez
+  dpEgitmenCombo(ge?ge.value:'');
   dpOgrenciChange();
 }
 function dpOgrenciChange(){
@@ -11975,6 +11985,7 @@ function dpOgrenciChange(){
     else yeni='';
   }else if(og&&asistanMi&&S.egitmenler.length===1)yeni=S.egitmenler.filter(e=>'eg:'+e.id!==ogId)[0]?.id||'';
   sel.value=[...sel.options].some(o=>o.value===yeni)?yeni:'';
+  dpEgitmenCombo(document.getElementById('dp-ogrenci-eg').value); // seçilen eğitmen ders alan listesinden düşer
   const paketVarMi=!!paket||asistanMi;
   uyari.style.display=(og&&!paket&&!asistanMi)?'block':'none';
   const saveBtn=document.getElementById('btn-save-dp');
