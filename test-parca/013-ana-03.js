@@ -4840,6 +4840,18 @@ function otKaydirIpucu(kap){
   if(!kap._ipucuDinle){kap._ipucuDinle=true;kap.addEventListener('scroll',()=>otKaydirIpucu(kap),{passive:true});}
   ip.style.display='none'; // ipucu yazısı kaldırıldı (altındaki tablolar yer değiştiriyordu)
 }
+// 'Bugün' düğmesi: bugünün haftasındaysak takvim yeniden çizilmez, yalnızca bugünün sütununa kaydırılır; başka haftadaysak o haftaya dönülür (yeniden çizim)
+function otBugunGit(){
+  const bu=otGetMonday(simdikiZaman());
+  const kap=document.querySelector('#ozel-takvim-blok .yatay-kaydirma-alani');
+  const h=document.querySelectorAll('#ot-grid .ot-gun-header')[(simdikiZaman().getDay()+6)%7];
+  if(OZEL_SEKME==='takvim'&&OT_WEEK_START.getTime()===bu.getTime()&&kap&&h){
+    const x=Math.max(0,h.offsetLeft-44);
+    try{kap.scrollTo({left:x,behavior:'smooth'});}catch(e){kap.scrollLeft=x;}
+    return;
+  }
+  ozelSekme('takvim',true);
+}
 function otBugunuGoster(){
   const kap=document.querySelector('#ozel-takvim-blok .yatay-kaydirma-alani');
   if(!kap)return;
