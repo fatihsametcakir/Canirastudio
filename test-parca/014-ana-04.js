@@ -1060,7 +1060,7 @@ function yetkiUygula(){
   Object.entries(map).forEach(([k,sel])=>{const e=document.querySelector(sel);if(e)e.classList.toggle('yetki-gizli',gizli.has(k));});
   {const yl=document.getElementById('drawerBtnYoklamaLog');if(yl)yl.classList.toggle('yetki-gizli',gizli.has('yoklama'));}
   {const kf=document.getElementById('drawerBtnKayitTaslak');if(kf)kf.classList.toggle('yetki-gizli',gizli.has('kayitformu'));}
-  {const om=document.getElementById('drawerBtnOgrMesaj');if(om)om.classList.toggle('yetki-gizli',gizli.has('ogrmesaj'));}
+  {const om=document.querySelector('[data-yetki="ogrmesaj"]');if(om)om.classList.toggle('yetki-gizli',gizli.has('ogrmesaj'));}
   const acc={tema:'acc-tema',guvenlik:'acc-guvenlik',yedek:'acc-yedek',excel:'acc-excel',pwa:'acc-pwa',birlestir:'acc-birlestir',veri:'acc-veri'};
   Object.entries(acc).forEach(([k,id])=>{const h=document.querySelector(`.acc-head[onclick*="'${id}'"]`)||document.getElementById('arr-'+id);const e=h&&h.closest('.acc-item');if(e)e.classList.toggle('yetki-gizli',gizli.has(k));}); // tam ekran satırlarda (Güvenlik/Yedekleme/Veri) onclick artık accToggle değil: ok simgesinin kimliğinden bulunur
   {const te=document.getElementById('acc-tehlike-item');if(te)te.classList.toggle('yetki-gizli',gizli.has('veri'));} // Tehlikeli işlemler, Veri Yönetimi ile aynı yetkiye bağlı

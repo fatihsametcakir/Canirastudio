@@ -17,10 +17,10 @@ def uygula(s):
     s = _de(s, "{const yl=document.getElementById('drawerBtnYoklamaLog');if(yl)yl.classList.toggle('yetki-gizli',gizli.has('yoklama'));}",
                "{const yl=document.getElementById('drawerBtnYoklamaLog');if(yl)yl.classList.toggle('yetki-gizli',gizli.has('yoklama'));}\n"
                "  {const kf=document.getElementById('drawerBtnKayitTaslak');if(kf)kf.classList.toggle('yetki-gizli',gizli.has('kayitformu'));}\n"
-               "  {const om=document.getElementById('drawerBtnOgrMesaj');if(om)om.classList.toggle('yetki-gizli',gizli.has('ogrmesaj'));}")
-    # Öğrenci Mesajları düğmesine kimlik ver
+               "  {const om=document.querySelector('[data-yetki=\"ogrmesaj\"]');if(om)om.classList.toggle('yetki-gizli',gizli.has('ogrmesaj'));}")
+    # Öğrenci Mesajları düğmesine işaret ver (data-yetki; kimlik atamak Rusça menü sığdırıcısında pırpır doğuruyordu)
     s = _de(s, "y.removeAttribute('id');y.setAttribute('onclick','yonetimSayfaAc(ogrMesajSayfaAc)');",
-               "y.id='drawerBtnOgrMesaj';y.setAttribute('onclick','yonetimSayfaAc(ogrMesajSayfaAc)');")
+               "y.setAttribute('data-yetki','ogrmesaj');y.setAttribute('onclick','yonetimSayfaAc(ogrMesajSayfaAc)');")
     # 3) Çeviriler (TR/EN/RU)
     eski = "[`💰 Raporlar (sekme, ana sayfadaki gelir, pasif öğrenci listesi)`,"
     yeni = ("[`💰 Raporlar ve Yönetim bölümü (rapor sekmesi, ana sayfadaki gelir, pasif öğrenci listesi, Eğitmenler, Parametreler, Şubeler, Stüdyolar)`,"
