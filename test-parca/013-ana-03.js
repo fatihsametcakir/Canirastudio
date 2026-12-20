@@ -170,7 +170,7 @@ function cycleLang(){
   localStorage.setItem('appLang',LANG);
   applyLang();
 }
-let OG_EGITMEN='hepsi', OG_SINIF='hepsi';
+let OG_EGITMEN='hepsi', OG_SINIF='hepsi';var OG_DANS='hepsi';
 let OG_CINSIYET='hepsi', OG_FILTER='aktif', OG_GRUPLU=true, OG_SIRALAMA='ad', OG_AD_TERS=false, ODEME_TAB='odemeler';
 let OD_AYLAR=[], OD_ONCEKI=new Set(), OD_ESKI_AYLAR=[], OD_BASKA=new Set();
 let ODEME_ACIK=new Set(), GELIR_ACIK=new Set();
@@ -906,15 +906,16 @@ function setOgrenciFilter(f){OG_FILTER=f;OG_CINSIYET='hepsi';renderOgrenciler();
 function setOgDurumSel(d,c){OG_FILTER=d;OG_CINSIYET=c;renderOgrenciler();}
 function setOgDurum(d){OG_FILTER=d;renderOgrenciler();}
 function setOgCinsiyet(c){OG_CINSIYET=c;renderOgrenciler();}
-function ogFiltreTemizle(){OG_FILTER='aktif';OG_CINSIYET='hepsi';OG_EGITMEN='hepsi';OG_SINIF='hepsi';renderOgrenciler();}
+function ogFiltreTemizle(){OG_FILTER='aktif';OG_CINSIYET='hepsi';OG_EGITMEN='hepsi';OG_SINIF='hepsi';OG_DANS='hepsi';renderOgrenciler();}
 function ogOzetYaz(adet){
   const kutu=document.getElementById('og-ozet'),mt=document.getElementById('og-ozet-metin');if(!kutu||!mt)return;
-  const varsayilan=OG_FILTER==='aktif'&&OG_CINSIYET==='hepsi'&&OG_EGITMEN==='hepsi'&&OG_SINIF==='hepsi';
+  const varsayilan=OG_FILTER==='aktif'&&OG_CINSIYET==='hepsi'&&OG_EGITMEN==='hepsi'&&OG_SINIF==='hepsi'&&OG_DANS==='hepsi';
   if(varsayilan){kutu.style.display='none';return;}
   const p=[{aktif:t('filter_aktif'),pasif:t('og_seg_pasif')||t('filter_pasif'),dondu:t('donuk_kisa'),hepsi:t('tumu')||'Tümü'}[OG_FILTER]];
   if(OG_CINSIYET!=='hepsi')p.push(OG_CINSIYET==='k'?t('ot_kadin'):t('ot_erkek'));
   if(OG_EGITMEN!=='hepsi'){const e=S.egitmenler.find(x=>x.id===OG_EGITMEN);if(e)p.push(e.ad);}
   if(OG_SINIF!=='hepsi')p.push(OG_SINIF);
+  if(OG_DANS!=='hepsi'&&typeof dansAd==='function')p.push(dansAdCevir(dansAd(OG_DANS)));
   mt.innerHTML=p.join(' · ')+' → <b style="color:var(--green);">'+adet+' '+t('og_adet_sfx')+'</b>';
   kutu.style.display='flex';
 }
@@ -6159,8 +6160,9 @@ function ogFiltreKutulari(){
     return '<optgroup label="'+(L3('Açık sınıflar','Active classes','Активные группы'))+'">'+ac.map(opt).join('')+'</optgroup><optgroup label="'+(L3('Kapalı sınıflar','Closed classes','Закрытые группы'))+'">'+kp.map(opt).join('')+'</optgroup>';})();
   ss.value=OG_SINIF;
   ss.style.setProperty('background-color',OG_GRUPLU?'var(--greenbg)':'var(--surface2)','important');ss.style.setProperty('color',OG_GRUPLU?'var(--green)':'var(--text)','important');
+  if(typeof ogDansKutu==='function')ogDansKutu();
 }
-function ogSinifUygun(si){return (OG_SINIF==='hepsi'||si.ad===OG_SINIF)&&(OG_EGITMEN==='hepsi'||si.egitmenId===OG_EGITMEN||si.egitmen2Id===OG_EGITMEN);}
+function ogSinifUygun(si){return (OG_DANS==='hepsi'||(typeof dansTuruId==='function'&&dansTuruId(si)===OG_DANS))&&(OG_SINIF==='hepsi'||si.ad===OG_SINIF)&&(OG_EGITMEN==='hepsi'||si.egitmenId===OG_EGITMEN||si.egitmen2Id===OG_EGITMEN);}
 function renderOgrenciler(){
   const el=document.getElementById('ogrenci-list');
   ogFiltreKutulari();
@@ -6182,7 +6184,7 @@ function renderOgrenciler(){
   if(OG_CINSIYET!=='hepsi')liste=liste.filter(o=>o.cinsiyet===OG_CINSIYET);
   if(!arama)liste=liste.filter(o=>!o.asistan); // asistanlar yalnız aramada görünür (aktif/pasif/tümü listelerinde yok)
   if(arama)liste=liste.filter(o=>(o.ad+' '+(o.soyad||'')+' '+(o.tel||'')).toLowerCase().includes(arama));
-  if(OG_EGITMEN!=='hepsi'||OG_SINIF!=='hepsi'){ // eğitmen / sınıf seçimi: yalnız o sınıflardaki (eğitmen seçiliyse özel dersi de olan) öğrenciler
+  if(OG_EGITMEN!=='hepsi'||OG_SINIF!=='hepsi'||OG_DANS!=='hepsi'){ // eğitmen / sınıf / dans türü seçimi: yalnız o sınıflardaki (eğitmen seçiliyse özel dersi de olan) öğrenciler
     liste=liste.filter(o=>S.siniflar.some(si=>ogSinifUygun(si)&&(si.kayitlar||[]).some(k=>k.ogrenciId===o.id))||(OG_SINIF==='hepsi'&&OG_EGITMEN!=='hepsi'&&S.ozelPaketler.some(p=>p.ogrenciId===o.id&&(p.egitmenIds||[]).includes(OG_EGITMEN))));
   }
   ogOzetYaz(liste.length);
