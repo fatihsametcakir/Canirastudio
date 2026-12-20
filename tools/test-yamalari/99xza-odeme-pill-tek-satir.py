@@ -1,24 +1,34 @@
 """YALNIZCA TEST (Fatih onaylayınca canlıya alınır, sonra bu dosya silinir): Ödemeler öğrenci kartında bilgi hapları tek satır.
-Fatih 20 Aralık 13:33 (ekran görüntüsüyle): 'Kalan Ders / Bitiş üstte tek satırda, Ada'da iki satıra çıkıyor; manuel dersi olunca iki satır olsun, diğerlerinde tek satır.'
-Sebep: haplar sol sütunda, sağ sütun (P + durum rozeti + tutar) rozet uzunluğuna göre genişliyor ('Son Ders Kaldı' > 'Paketi Bitti') ve sol sütun daralınca ikinci hap alta düşüyordu.
-Çözüm: manuel hakkı YOKSA hap satırı sol sütundan çıkıp kartın tam genişliğinde (isim satırının altında) tek satır olur; manuel hakkı VARSA eski yerinde kalır (sarabilir).
-Yalnızca görünüm; hesap/hak DEĞİŞMEZ. Teknik adı: layout / full-width row (responsive wrap).
+Fatih 20 Aralık 13:33 (ekran görüntüsüyle): 'Ada'da Kalan Ders / Bitiş iki satıra çıkıyor, diğerlerinde tek satır; manuel dersi olunca iki satır olsun, diğerlerinde tek satır.'
+13:47 düzeltme: sığan kartlarda (Ömer) satır, tutarın solundaki boşlukta (üst satırda) KALIR; yalnızca sığmayıp alta düşenler tam genişliğe alınır.
+Sebep: haplar sol sütunda, sağ sütun (P + durum rozeti + tutar) rozet uzunluğuna göre genişliyor ('Son Ders Kaldı' > 'Paketi Bitti'); sol sütun daralınca ikinci hap alta düşüyordu.
+Çözüm: çizimden sonra ölçülür; manuel/hediye dökümü OLMAYAN ('(' içermeyen) kartta hap satırı iki satıra düştüyse isim satırının altına, kartın tam genişliğine tek satır olarak taşınır (nowrap). Sığanlar ve manuel/hediye dökümlü kartlar aynen.
+Yalnızca görünüm; hesap/hak DEĞİŞMEZ. Teknik adı: layout / conditional reflow (fit-to-width fallback).
 """
-BAS = '<div class="bil-satir bil-sar oc-alt" style="font-size:11px;">'
+JS = r"""
+<style id="oc-alt-tam-css">.oc-alt-tam{max-width:100%;flex-wrap:nowrap!important}.oc-alt-tam>.bil-hap{min-width:0}</style>
+<script>
+/* TEST: Ödemeler kartı hap satırı: sığmayan (iki satıra düşen) satırı tam genişliğe al */
+(function(){
+  function yerles(){
+    document.querySelectorAll('.odeme-card .oc-alt').forEach(function(row){
+      if(row.classList.contains('oc-alt-tam'))return;
+      var card=row.closest('.odeme-card');if(!card||!row.offsetParent)return;
+      var haps=row.querySelectorAll('.bil-hap');if(haps.length<2)return;
+      if(haps[0].textContent.indexOf('(')>=0)return;          /* manuel/hediye dökümü: eski düzen */
+      var tops={};haps.forEach(function(h){tops[Math.round(h.getBoundingClientRect().top)]=1;});
+      if(Object.keys(tops).length<2)return;                    /* zaten tek satır */
+      var ust=card.firstElementChild;if(!ust)return;
+      row.classList.add('oc-alt-tam');row.style.marginTop='4px';
+      ust.parentNode.insertBefore(row,ust.nextSibling);
+    });
+  }
+  function sar(ad,gec){var o=window[ad];if(typeof o!=='function')return;window[ad]=function(){var r=o.apply(this,arguments);try{if(gec)setTimeout(yerles,gec);else yerles();}catch(e){}return r;};}
+  sar('renderOdemeler');sar('toggleOdemeSinif',60);
+  try{yerles();}catch(e){}
+})();
+</script>
+"""
 def uygula(s):
-    i = s.index(BAS)
-    j = s.index("</div></div>\n          </div>", i)          # hap satırı + sol sütun kapanışı
-    satir = s[i:j] + "</div>"                                    # hap satırı (tam)
-    # sol sütun: yalnızca manuel varsa
-    yeni_sol = "${_ocMan?`" + satir + "`:''}</div>"
-    s = s[:i] + yeni_sol + s[j+len("</div></div>"):]
-    # sağ blok kapandıktan sonra başlık satırı biter; hap satırını tam genişlikte ekle
-    k = s.index('<div class="oc-aksiyon"', i)
-    ek = "${_ocMan?'':`" + satir.replace('class="bil-satir bil-sar oc-alt" style="font-size:11px;"', 'class="bil-satir oc-alt oc-alt-tam" style="font-size:11px;flex-wrap:nowrap!important;margin-top:4px;"') + "`}\n        "
-    s = s[:k] + ek + s[k:]
-    # değişken: kayıt başında hesaplanır
-    a = s.index("html+=`<div class=\"odeme-card oc-${")
-    s = s[:a] + "const _ocMan=!!(h&&!donduruldu&&k.tip==='paket'&&manuelKisa(h));\n      " + s[a:]
-    css = '<style id="oc-alt-tam-css">.oc-alt-tam{max-width:100%}.oc-alt-tam>.bil-hap{min-width:0}</style>\n'
-    b = s.rindex('</body>')
-    return s[:b] + css + s[b:]
+    i = s.rindex('</body>')
+    return s[:i] + JS + s[i:]
