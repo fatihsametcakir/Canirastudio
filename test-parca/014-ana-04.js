@@ -956,8 +956,8 @@ const YETKI_LISTE=[
   {k:'takvim',ad:'📅 Takvim'},{k:'yoklama',ad:'✓ Yoklama'},{k:'videolar',ad:'🎬 Ders Videoları'},
   {k:'devamsiz',ad:'🚩 Devamsız Öğrenciler'},{k:'wasablon',ad:'💬 WhatsApp Şablonları'},{k:'yarisma',ad:'🏆 Yarışma'},
   {k:'tema',ad:'🎨 Tema'},{k:'guvenlik',ad:'🔒 Güvenlik'},{k:'yedek',ad:'💾 Yedekleme'},{k:'excel',ad:'📊 Excel\'e Aktar'},
-  {k:'pwa',ad:'📱 Uygulamayı Yükle'},{k:'birlestir',ad:'🔗 Öğrenci Birleştirme'},{k:'veri',ad:'🗑 Veri Yönetimi'},
-  {k:'gelirgider',ad:'💰 Raporlar (sekme, ana sayfadaki gelir, pasif öğrenci listesi)'},
+  {k:'pwa',ad:'📱 Uygulamayı Yükle'},{k:'birlestir',ad:'🔗 Öğrenci Birleştirme'},{k:'veri',ad:'🗑 Veri Yönetimi (Tehlikeli İşlemler dahil)'},{k:'kayitformu',ad:'📝 Kayıt Formu'},{k:'ogrmesaj',ad:'✉️ Öğrenci Mesajları'},
+  {k:'gelirgider',ad:'💰 Raporlar ve Yönetim bölümü (rapor sekmesi, ana sayfadaki gelir, pasif öğrenci listesi, Eğitmenler, Parametreler, Şubeler, Stüdyolar)'},
 ];
 const YETKI_VARSAYILAN_GIZLI=['guvenlik','yedek','veri','birlestir'];
 let YETKI_GIZLI=new Set();let YETKI_SAHIP_MI=false;let YETKI_EPOSTA='';
@@ -966,7 +966,7 @@ let YETKI_GIZLI=new Set();let YETKI_SAHIP_MI=false;let YETKI_EPOSTA='';
 // Boş liste = salt okunur. Sahip her zaman yazabilir. Tüm yazmalar db katmanından geçtiği için tek noktada denetlenir.
 const YAZMA_KATEGORILER=[
   {k:'ogrenci',ad:'👤 Öğrenci ekle/düzenle/sil, sınıfa kaydet, dondur, hak ekle, portal şifre sıfırla'},
-  {k:'sinif',ad:'🎵 Sınıf oluştur/düzenle/birleştir/kapat/sil, tatiller, ders iptali'},
+  {k:'sinif',ad:'🎵 Sınıf oluştur/düzenle/kapat/sil, tatiller, ders iptali'},
   {k:'odeme',ad:'💳 Ödeme gir/düzenle/sil, iade'},
   {k:'yoklama',ad:'✓ Yoklama al/düzenle'},
   {k:'ozel',ad:'⭐ Özel ders paketleri ve seansları'},
@@ -1059,6 +1059,8 @@ function yetkiUygula(){
   const map={takvim:'#drawerBtnTakvim',yoklama:'#drawerBtnYoklama',videolar:'#drawerBtnVideolar',devamsiz:'#yk-tab-devamsiz',wasablon:'#drawerBtnWaSablon',yarisma:'#drawerBtnYarisma'};
   Object.entries(map).forEach(([k,sel])=>{const e=document.querySelector(sel);if(e)e.classList.toggle('yetki-gizli',gizli.has(k));});
   {const yl=document.getElementById('drawerBtnYoklamaLog');if(yl)yl.classList.toggle('yetki-gizli',gizli.has('yoklama'));}
+  {const kf=document.getElementById('drawerBtnKayitTaslak');if(kf)kf.classList.toggle('yetki-gizli',gizli.has('kayitformu'));}
+  {const om=document.getElementById('drawerBtnOgrMesaj');if(om)om.classList.toggle('yetki-gizli',gizli.has('ogrmesaj'));}
   const acc={tema:'acc-tema',guvenlik:'acc-guvenlik',yedek:'acc-yedek',excel:'acc-excel',pwa:'acc-pwa',birlestir:'acc-birlestir',veri:'acc-veri'};
   Object.entries(acc).forEach(([k,id])=>{const h=document.querySelector(`.acc-head[onclick*="'${id}'"]`)||document.getElementById('arr-'+id);const e=h&&h.closest('.acc-item');if(e)e.classList.toggle('yetki-gizli',gizli.has(k));}); // tam ekran satırlarda (Güvenlik/Yedekleme/Veri) onclick artık accToggle değil: ok simgesinin kimliğinden bulunur
   {const te=document.getElementById('acc-tehlike-item');if(te)te.classList.toggle('yetki-gizli',gizli.has('veri'));} // Tehlikeli işlemler, Veri Yönetimi ile aynı yetkiye bağlı

@@ -64,7 +64,7 @@ window.ogrMesajOkundu=async function(id){
 };
 document.addEventListener('DOMContentLoaded',function(){
   var b=document.getElementById('drawerBtnWaSablon');if(!b||!b.parentNode)return;
-  var y=b.cloneNode(true);y.removeAttribute('id');y.setAttribute('onclick','yonetimSayfaAc(ogrMesajSayfaAc)');y.innerHTML='✉️ <span>Öğrenci Mesajları</span>';
+  var y=b.cloneNode(true);y.id='drawerBtnOgrMesaj';y.setAttribute('onclick','yonetimSayfaAc(ogrMesajSayfaAc)');y.innerHTML='✉️ <span>Öğrenci Mesajları</span>';
   b.parentNode.insertBefore(y,b.nextSibling);
 });
 })();
