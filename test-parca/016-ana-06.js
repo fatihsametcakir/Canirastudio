@@ -1,4 +1,39 @@
 
+// egitmenler koleksiyonu: {ad, basEgitmen:bool}
+// gider_ayarlari dokümanı: {kira, basEgitmenPayPct}
+// Sınıf → egitmenId alanı
+
+// Gider ayarları artık tek çatı altında: ayarlar/giderAyarlari
+// (Eskiden ayrı bir "gider_ayarlari" koleksiyonundaydı — geriye dönük uyumluluk için oradan da okunur)
+
+function giderDocId(){return (subeAktifMi()&&SUBE.aktif!==subeVarsayilanId())?'giderAyarlari_'+SUBE.aktif:'giderAyarlari';}
+function giderSubeYenile(){GIDER_AYARLARI_YUKLENDI=false;GIDER_AYARLARI={kira:0,basEgitmenPayPct:30,grupKiraGecmisi:[],pratikKiraGecmisi:[],pratikIptalTarihleri:[],ozelKiraGecmisi:[]};
+  try{raporSayfaYenile();}catch(e){}
+  giderAyarlariniOnbellekleYukle().then(()=>{try{renderAll();}catch(e){}try{raporSayfaYenile();}catch(e){}});}
+// Açık rapor/yönetim sayfasını (Parametreler, Gider Raporu, Tutma Oranı vb.) şube değişince yeniden çizer
+function raporSayfaYenile(){
+  const f={'egitmen-panel':'renderEgitmenPanel','gider-rapor':'renderGiderRapor','sinif-detaylari':'renderGiderRapor','aylik-gelir':'renderGelir','gelir-trend':'renderGelirTrend','egitmenler':'renderEgitmenlerSayfa','tutma-orani':'renderRetention','pasif-ogr':'renderDevamsizPasif','tel-eksik':'renderTelEksik','ozel-saat':'renderOzelSaatDenetim'}[PAGE];
+  if(f&&typeof window[f]==='function')window[f]();
+}
+async function giderAyarlariniYukle(){
+  try{
+    const yeniSnap=await db.collection('ayarlar').doc(giderDocId()).get();
+    if(yeniSnap.exists)return yeniSnap.data();
+    if(giderDocId()!=='giderAyarlari')return {kira:0,basEgitmenPayPct:30,grupKiraGecmisi:[],pratikKiraGecmisi:[],pratikIptalTarihleri:[],ozelKiraGecmisi:[]}; // yeni şube: kendi boş ayarları
+    // Yeni yerde yok — eski koleksiyonda var mı bak, varsa yeni yere taşı
+    const eskiSnap=await db.collection('gider_ayarlari').doc('ayarlar').get();
+    if(eskiSnap.exists){
+      const veri=eskiSnap.data();
+      try{await db.collection('ayarlar').doc('giderAyarlari').set(veri);}catch(e){}
+      return veri;
+    }
+    return {kira:0,basEgitmenPayPct:30,grupKiraGecmisi:[],pratikKiraGecmisi:[],pratikIptalTarihleri:[],ozelKiraGecmisi:[]};
+  }catch(e){
+    // Okuma başarısız oldu (yetki/ağ): varsayılan boş ayarlar DÖNDÜRÜLMEZ — aksi halde kira 0 görünür
+    // ve yanlışlıkla bu boş değerler kaydedilebilir. Hata yukarı iletilir, eski önbellek korunur.
+    throw e;
+  }
+}
 
 // ── EK GİDERLER ───────────────────────────────────────────────────────────────
 function ekGiderlerListe(){return (GIDER_AYARLARI&&GIDER_AYARLARI.ekGiderler)||[];}

@@ -1,4 +1,63 @@
 
+// Telefonun koyu/açık ayarı değişince ('Sistem' seçiliyse) tema da değişsin
+try{window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(AKTİF_TEMA==='sistem')temaUygula('sistem');});}catch(e){}
+
+function githubTokenSifirla(){
+  sifreliOnayAc('GitHub token sıfırla','Devam etmek için şifrenizi girmeniz gerekmektedir.',()=>githubTokenSifirlaGercek(),{ikon:'🔑',btn:'Sıfırla',satirlar:[{t:'Bu cihazda kayıtlı GitHub token ve depo bilgisi silinir. Bir sonraki elle yedeklemede yeniden sorulur.'}]});
+}
+function githubTokenSifirlaGercek(){
+  localStorage.removeItem('gh_token');
+  localStorage.removeItem('gh_repo');
+  showToast('GitHub bilgileri temizlendi. Bir sonraki yedeklemede tekrar sorulacak.');
+}
+
+async function githubYedekTetikle(){
+  // Token localStorage'dan al, yoksa sor
+  let token=localStorage.getItem('gh_token');
+  let repo=localStorage.getItem('gh_repo');
+
+  if(!token||!repo){
+    token=await girdiAsync('GitHub Personal Access Token girin:\n(github.com → Settings → Developer settings → Personal access tokens → Fine-grained → repo:actions:write yetkisi)','ghp_…','GitHub Token');
+    if(!token)return;
+    repo=await girdiAsync('GitHub repo adı girin (kullaniciad/repo-adi formatında):\nÖrnek: tihsametcakir/dans-studio','kullaniciad/repo-adi','GitHub Repo');
+    if(!repo)return;
+    localStorage.setItem('gh_token',token);
+    localStorage.setItem('gh_repo',repo);
+  }
+
+  const btn=document.getElementById('gh-backup-btn');
+  const org=btn.textContent;
+  btn.textContent='⏳ Tetikleniyor...';btn.disabled=true;
+
+  try{
+    const res=await fetch(`https://api.github.com/repos/${repo}/actions/workflows/backup.yml/dispatches`,{
+      method:'POST',
+      headers:{
+        'Authorization':'token '+token,
+        'Accept':'application/vnd.github.v3+json',
+        'Content-Type':'application/json'
+      },
+      body:JSON.stringify({ref:'main'})
+    });
+    if(res.status===204){
+      btn.textContent='✓ Tetiklendi!';
+      btn.style.color='var(--green)';
+      setTimeout(()=>{btn.textContent=org;btn.style.color='';btn.disabled=false;},3000);
+    } else {
+      const err=await res.json().catch(()=>({}));
+      if(res.status===401){
+        localStorage.removeItem('gh_token');
+        alert('Token geçersiz. Bir sonraki denemede tekrar sorulacak.');
+      } else {
+        alert('Hata ('+res.status+'): '+(err.message||'Bilinmeyen hata'));
+      }
+      btn.textContent=org;btn.disabled=false;
+    }
+  }catch(e){
+    alert('Bağlantı hatası: '+e.message);
+    btn.textContent=org;btn.disabled=false;
+  }
+}
 // ── EXCEL EXPORT ───────────────────────────────────────
 const TX_EXCEL={
 en:{Ad:'First Name',Soyad:'Last Name',Telefon:'Phone',Durum:'Status',Cinsiyet:'Gender',Aktif:'Active',Pasif:'Inactive',Kadın:'Female',Erkek:'Male',Gün:'Day',Ay:'Month',Tarih:'Date',Not:'Note',Saat:'Hours',Sınıf:'Class',Öğrenci:'Student',Detay:'Details',Yöntem:'Method','Kapsanan Aylar':'Covered Months','Kayıtlı Sınıflar':'Enrolled Classes','Paket (₺)':'Package (₺)','Tutar (₺)':'Amount (₺)','Ödenen (₺)':'Paid (₺)',Öğrenciler:'Students',Sınıflar:'Classes',Ödemeler:'Payments','Özel Dersler':'Private Lessons','Gelir Özeti':'Income Summary'},
@@ -2009,39 +2068,4 @@ function renderPortalTakvim(el,og){
   });
 
   el.innerHTML=html;
-}
-// egitmenler koleksiyonu: {ad, basEgitmen:bool}
-// gider_ayarlari dokümanı: {kira, basEgitmenPayPct}
-// Sınıf → egitmenId alanı
-
-// Gider ayarları artık tek çatı altında: ayarlar/giderAyarlari
-// (Eskiden ayrı bir "gider_ayarlari" koleksiyonundaydı — geriye dönük uyumluluk için oradan da okunur)
-
-function giderDocId(){return (subeAktifMi()&&SUBE.aktif!==subeVarsayilanId())?'giderAyarlari_'+SUBE.aktif:'giderAyarlari';}
-function giderSubeYenile(){GIDER_AYARLARI_YUKLENDI=false;GIDER_AYARLARI={kira:0,basEgitmenPayPct:30,grupKiraGecmisi:[],pratikKiraGecmisi:[],pratikIptalTarihleri:[],ozelKiraGecmisi:[]};
-  try{raporSayfaYenile();}catch(e){}
-  giderAyarlariniOnbellekleYukle().then(()=>{try{renderAll();}catch(e){}try{raporSayfaYenile();}catch(e){}});}
-// Açık rapor/yönetim sayfasını (Parametreler, Gider Raporu, Tutma Oranı vb.) şube değişince yeniden çizer
-function raporSayfaYenile(){
-  const f={'egitmen-panel':'renderEgitmenPanel','gider-rapor':'renderGiderRapor','sinif-detaylari':'renderGiderRapor','aylik-gelir':'renderGelir','gelir-trend':'renderGelirTrend','egitmenler':'renderEgitmenlerSayfa','tutma-orani':'renderRetention','pasif-ogr':'renderDevamsizPasif','tel-eksik':'renderTelEksik','ozel-saat':'renderOzelSaatDenetim'}[PAGE];
-  if(f&&typeof window[f]==='function')window[f]();
-}
-async function giderAyarlariniYukle(){
-  try{
-    const yeniSnap=await db.collection('ayarlar').doc(giderDocId()).get();
-    if(yeniSnap.exists)return yeniSnap.data();
-    if(giderDocId()!=='giderAyarlari')return {kira:0,basEgitmenPayPct:30,grupKiraGecmisi:[],pratikKiraGecmisi:[],pratikIptalTarihleri:[],ozelKiraGecmisi:[]}; // yeni şube: kendi boş ayarları
-    // Yeni yerde yok — eski koleksiyonda var mı bak, varsa yeni yere taşı
-    const eskiSnap=await db.collection('gider_ayarlari').doc('ayarlar').get();
-    if(eskiSnap.exists){
-      const veri=eskiSnap.data();
-      try{await db.collection('ayarlar').doc('giderAyarlari').set(veri);}catch(e){}
-      return veri;
-    }
-    return {kira:0,basEgitmenPayPct:30,grupKiraGecmisi:[],pratikKiraGecmisi:[],pratikIptalTarihleri:[],ozelKiraGecmisi:[]};
-  }catch(e){
-    // Okuma başarısız oldu (yetki/ağ): varsayılan boş ayarlar DÖNDÜRÜLMEZ — aksi halde kira 0 görünür
-    // ve yanlışlıkla bu boş değerler kaydedilebilir. Hata yukarı iletilir, eski önbellek korunur.
-    throw e;
-  }
 }

@@ -1218,6 +1218,34 @@ async function kullaniciListele(){
     </div>`).join(''):'<div style="font-size:12px;color:var(--text3);">Henüz ek kullanıcı yok.</div>';
   }catch(e){kutu.innerHTML='<div style="font-size:12px;color:var(--accent);">Liste alınamadı: '+waHtmlEsc(e.message)+'</div>';}
 }
+
+/* Hamburger bölümleri tam ekran sayfa (Yedekleme / Veri Yönetimi / Tehlikeli İşlemler) */
+var ACC_SAYFA={yedek:['acc-yedek','acc_yedek',null],veri:['acc-veri','acc_veri',null],tehlike:['acc-tehlike',null,['Tehlikeli İşlemler','Danger Zone','Опасные действия']]};
+function accSayfaYerlestir(k){
+  var c=ACC_SAYFA[k],b=document.getElementById(c[0]),pg=document.getElementById('pg-'+k);
+  if(!b||!pg)return;
+  if(b.parentElement!==pg){b.__yer=b.parentElement;b.__sonra=b.nextSibling;pg.appendChild(b);}
+  b.classList.add('open');
+  if(k==='yedek'&&typeof yedekDurumYukle==='function')yedekDurumYukle();
+}
+function accSayfaAc(k){
+  var c=ACC_SAYFA[k];
+  openRaporSayfa(k,c[1]||'acc_veri',function(){accSayfaYerlestir(k);});
+  if(c[2])setTopbar(true,L3(c[2][0],c[2][1],c[2][2]));
+}
+function yedekSayfaAc(){accSayfaAc('yedek');}
+function veriSayfaAc(){accSayfaAc('veri');}
+function tehlikeSayfaAc(){accSayfaAc('tehlike');}
+(function(){
+  Object.keys(ACC_SAYFA).forEach(function(k){
+    var pg=document.getElementById('pg-'+k);if(!pg)return;
+    new MutationObserver(function(){
+      if(pg.classList.contains('active'))return;
+      var b=document.getElementById(ACC_SAYFA[k][0]);
+      if(b&&b.parentElement===pg&&b.__yer){b.classList.remove('open');b.__yer.insertBefore(b,b.__sonra&&b.__sonra.parentNode===b.__yer?b.__sonra:null);}
+    }).observe(pg,{attributes:true,attributeFilter:['class']});
+  });
+})();
 function guvenlikSayfaAc(){openRaporSayfa('guvenlik','acc_guvenlik',function(){try{benimAdimiDoldur();}catch(e){}try{kullaniciListele();}catch(e){}});}
 function kullaniciEkleAc(ac){
   const f=document.getElementById('ku-form'),b=document.getElementById('ku-ac-btn');if(!f||!b)return;
@@ -1390,63 +1418,4 @@ function renderTemaGrid(){
       <div class="tema-kart-adi" style="color:${o.renk};">${o.ad}</div>
     </div>
   `).join('');
-}
-// Telefonun koyu/açık ayarı değişince ('Sistem' seçiliyse) tema da değişsin
-try{window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(AKTİF_TEMA==='sistem')temaUygula('sistem');});}catch(e){}
-
-function githubTokenSifirla(){
-  sifreliOnayAc('GitHub token sıfırla','Devam etmek için şifrenizi girmeniz gerekmektedir.',()=>githubTokenSifirlaGercek(),{ikon:'🔑',btn:'Sıfırla',satirlar:[{t:'Bu cihazda kayıtlı GitHub token ve depo bilgisi silinir. Bir sonraki elle yedeklemede yeniden sorulur.'}]});
-}
-function githubTokenSifirlaGercek(){
-  localStorage.removeItem('gh_token');
-  localStorage.removeItem('gh_repo');
-  showToast('GitHub bilgileri temizlendi. Bir sonraki yedeklemede tekrar sorulacak.');
-}
-
-async function githubYedekTetikle(){
-  // Token localStorage'dan al, yoksa sor
-  let token=localStorage.getItem('gh_token');
-  let repo=localStorage.getItem('gh_repo');
-
-  if(!token||!repo){
-    token=await girdiAsync('GitHub Personal Access Token girin:\n(github.com → Settings → Developer settings → Personal access tokens → Fine-grained → repo:actions:write yetkisi)','ghp_…','GitHub Token');
-    if(!token)return;
-    repo=await girdiAsync('GitHub repo adı girin (kullaniciad/repo-adi formatında):\nÖrnek: tihsametcakir/dans-studio','kullaniciad/repo-adi','GitHub Repo');
-    if(!repo)return;
-    localStorage.setItem('gh_token',token);
-    localStorage.setItem('gh_repo',repo);
-  }
-
-  const btn=document.getElementById('gh-backup-btn');
-  const org=btn.textContent;
-  btn.textContent='⏳ Tetikleniyor...';btn.disabled=true;
-
-  try{
-    const res=await fetch(`https://api.github.com/repos/${repo}/actions/workflows/backup.yml/dispatches`,{
-      method:'POST',
-      headers:{
-        'Authorization':'token '+token,
-        'Accept':'application/vnd.github.v3+json',
-        'Content-Type':'application/json'
-      },
-      body:JSON.stringify({ref:'main'})
-    });
-    if(res.status===204){
-      btn.textContent='✓ Tetiklendi!';
-      btn.style.color='var(--green)';
-      setTimeout(()=>{btn.textContent=org;btn.style.color='';btn.disabled=false;},3000);
-    } else {
-      const err=await res.json().catch(()=>({}));
-      if(res.status===401){
-        localStorage.removeItem('gh_token');
-        alert('Token geçersiz. Bir sonraki denemede tekrar sorulacak.');
-      } else {
-        alert('Hata ('+res.status+'): '+(err.message||'Bilinmeyen hata'));
-      }
-      btn.textContent=org;btn.disabled=false;
-    }
-  }catch(e){
-    alert('Bağlantı hatası: '+e.message);
-    btn.textContent=org;btn.disabled=false;
-  }
 }

@@ -69,7 +69,7 @@ function duzenle(){
   ['drawerBtnKayitTaslak','drawerBtnYarisma'].forEach(function(id){var b=$(id);if(b)hizli2.appendChild(b);});
   // Tehlikeli işlemler bölümü
   var teh=document.createElement('div');teh.className='acc-item';teh.id='acc-tehlike-item';
-  teh.innerHTML='<div class="acc-head" onclick="accToggle(\'acc-tehlike\')"><div class="acc-title"><span class="acc-icon">⚠️</span> <span data-mk="t_tehlike"></span></div><span class="acc-arrow" id="arr-acc-tehlike">›</span></div><div class="acc-body" id="acc-tehlike"></div>';
+  teh.innerHTML='<div class="acc-head" onclick="yonetimSayfaAc(tehlikeSayfaAc)"><div class="acc-title"><span class="acc-icon">⚠️</span> <span data-mk="t_tehlike"></span></div><span class="acc-arrow" id="arr-acc-tehlike">›</span></div><div class="acc-body" id="acc-tehlike"></div>';
   var tb=teh.querySelector('#acc-tehlike');
   [].slice.call(document.querySelectorAll('#acc-veri .btn-danger')).forEach(function(b){tb.appendChild(b);});
   var par=function(id){var e=$(id);return e?e.parentElement:null;};
