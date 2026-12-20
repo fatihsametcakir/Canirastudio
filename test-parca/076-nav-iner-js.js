@@ -10,6 +10,7 @@
       var tam=Math.max(0,Math.round((innerHeight-PEEK)-(r.top-bos)));
       n.classList.toggle('nv-anim',!!anim);
       n.style.setProperty('--nv-ty',(P<=0.001?0:Math.round(tam*P))+'px');
+      n.style.opacity=P<=0.001?'':String(Math.max(0,1-P*1.15).toFixed(3));
       n.classList.toggle('nv-gizli',P>0.8);
     });
   }

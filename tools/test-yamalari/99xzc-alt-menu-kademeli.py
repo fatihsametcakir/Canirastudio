@@ -1,7 +1,7 @@
 """YALNIZCA TEST (Fatih onaylayınca canlıya alınır, sonra bu dosya silinir): Alt menü kaydırınca kademeli iner/çıkar.
 Fatih 20 Aralık 14:04: 'Header gibi navigation bar da yavaşça gizlensin, yavaşça gösterilsin. Şu an birden geliyor, birden gidiyor.'
 Eski: 8px eşikte tek hamlede iner/çıkar (300 ms geçiş). Yeni: inme miktarı kaydırma miktarına bağlı (parmağı izler): aşağı kaydırdıkça (≈100px'te tam) iner, yukarı kaydırdıkça (≈100px'te tam) çıkar; sayfa başına (40px) gelince/sekme değişince tam çıkar (yumuşak geçişle).
-Yalnızca görünüm; hesap/veri DEĞİŞMEZ. Teknik adı: scroll-linked (gesture-driven) hide/reveal, progressive translate (üst çubuktaki headroom ile aynı desen)."""
+Yalnızca görünüm; hesap/veri DEĞİŞMEZ. Teknik adı: scroll-linked (gesture-driven) hide/reveal, progressive translate + opacity fade (üst çubuktaki headroom ile aynı desen; Fatih 14:09: header gibi soluklaşarak yok olsun, solukluktan netliğe gelsin)."""
 def uygula(s):
     a = s.index('<script id="nav-iner-js">')
     css0 = '.bottom-nav{translate:0 var(--nv-ty,0px);transition:translate .3s cubic-bezier(.2,.7,.2,1)}'
@@ -18,6 +18,7 @@ def uygula(s):
       var tam=Math.max(0,Math.round((innerHeight-PEEK)-(r.top-bos)));
       n.classList.toggle('nv-anim',!!anim);
       n.style.setProperty('--nv-ty',(P<=0.001?0:Math.round(tam*P))+'px');
+      n.style.opacity=P<=0.001?'':String(Math.max(0,1-P*1.15).toFixed(3));
       n.classList.toggle('nv-gizli',P>0.8);
     });
   }
