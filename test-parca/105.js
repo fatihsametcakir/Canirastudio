@@ -22,6 +22,6 @@
     });
   }
   function sar(ad,gec){var o=window[ad];if(typeof o!=='function')return;window[ad]=function(){var r=o.apply(this,arguments);try{if(gec)setTimeout(yerles,gec);else yerles();}catch(e){}return r;};}
-  sar('renderOdemeler');sar('toggleOdemeSinif',60);
+  sar('renderOdemeler');sar('toggleOdemeSinif',0);
   try{yerles();}catch(e){}
 })();

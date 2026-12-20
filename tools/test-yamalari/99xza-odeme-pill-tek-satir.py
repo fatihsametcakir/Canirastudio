@@ -6,7 +6,7 @@ Sebep: haplar sol sütunda, sağ sütun (P + durum rozeti + tutar) rozet uzunlu�
 Yalnızca görünüm; hesap/hak DEĞİŞMEZ. Teknik adı: layout / conditional reflow (fit-to-width fallback).
 """
 JS = r"""
-<style id="oc-alt-tam-css">.oc-alt-tam{max-width:100%;flex-wrap:nowrap!important}.oc-alt-tam>.bil-hap{min-width:0}</style>
+<style id="oc-alt-tam-css">.oc-alt-tam{max-width:100%;flex-wrap:nowrap!important}.oc-alt-tam>.bil-hap{min-width:0}.odeme-card .oc-aksiyon .btn{white-space:nowrap!important;overflow:hidden;height:35px;min-height:35px}</style>
 <script>
 /* TEST: Ödemeler kartı hap satırı: sığmayan (iki satıra düşen) satırı tam genişliğe al */
 (function(){
@@ -31,7 +31,7 @@ JS = r"""
     });
   }
   function sar(ad,gec){var o=window[ad];if(typeof o!=='function')return;window[ad]=function(){var r=o.apply(this,arguments);try{if(gec)setTimeout(yerles,gec);else yerles();}catch(e){}return r;};}
-  sar('renderOdemeler');sar('toggleOdemeSinif',60);
+  sar('renderOdemeler');sar('toggleOdemeSinif',0);
   try{yerles();}catch(e){}
 })();
 </script>

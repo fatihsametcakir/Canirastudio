@@ -12,11 +12,27 @@
   function yenile(){
     raf=0;
     var y=window.pageYOffset||document.documentElement.scrollTop||0;
-    uygula(document.querySelector('.topbar'),y);
+    vTop=adim(vTop,y,'t');uygula2(document.querySelector('.topbar'),vTop);
     ['portal-screen','egitmen-screen'].forEach(function(id){
       var sc=document.getElementById(id);if(!sc)return;
-      uygula(sc.querySelector('.portal-header'),sc.scrollTop||0);
+      var k=sc.scrollTop||0;var h=sc.querySelector('.portal-header');
+      V[id]=adim(V[id]==null?1:V[id],k,id);uygula2(h,V[id]);
     });
+  }
+  var vTop=1,V={},SON={};
+  function adim(v,y,an){
+    var son=SON[an];SON[an]=y;
+    if(y<=E0)return 1;
+    if(son==null)return Math.min(v,oran(y));
+    var d=y-son;
+    return Math.max(0,Math.min(1,v-d/(E1-E0)));
+  }
+  function uygula2(el,v){
+    if(!el)return;
+    if(v>=0.999){el.style.opacity='';el.style.translate='';el.style.pointerEvents='';return;}
+    el.style.opacity=v.toFixed(3);
+    el.style.translate='0 '+(-10*(1-v)).toFixed(1)+'px';
+    el.style.pointerEvents=v<0.2?'none':'';
   }
   function iste(){if(!raf)raf=requestAnimationFrame(yenile);}
   // Kaydırma olayı kabarcıklanmaz: kaydırılan kutular (portal/eğitmen) için yakalama aşamasında dinle
