@@ -13111,17 +13111,15 @@ function renderOgrenciler(){
     if(!p){
       const _kk=S.siniflar.filter(x=>(x.durum||'aktif')!=='pasif').map(x=>(x.kayitlar||[]).find(k=>k.ogrenciId===og.id)).filter(Boolean);
       if(_kk.length){const _hd=_kk.every(k=>k.donduruldu);const _tt=_hd?L3('Çöz','Unfreeze','Разморозить'):L3('Dondur','Freeze','Заморозить');
-        dondurDugme=`<button class="btn ${_hd?'btn-green':'btn-cyan'} btn-sm" style="padding:4px 8px;font-size:13px;line-height:1;" title="${_tt}" aria-label="${_tt}" onclick="ogDetayDondur('${og.id}')">${_hd?'▶':'🥶'}</button>`;}
+        dondurDugme=`<button class="btn ${_hd?'btn-green':'btn-cyan'} btn-sm" style="padding:4px 8px;font-size:11px;min-width:46px;height:25px;box-sizing:border-box;" title="${_tt}" aria-label="${_tt}" onclick="ogDetayDondur('${og.id}')">${_hd?'▶':'🥶'}</button>`;}
     }
     return `<div class="student-item${p?' pasif':''}${renk?' og-satir':''}"${renk?` style="--sr:${renk};"`:''}>
       <div class="student-info" onclick="openOgDetay('${og.id}')">
         <div class="student-name"><span class="og-hap og-hap-${og.cinsiyet==='e'?'e':og.cinsiyet==='k'?'k':'yok'}">${og.ad} ${og.soyad||''}</span>${pasifBadge}${notIcon}</div>${snSpan}
       </div>
       <div class="student-actions">
-        <button class="btn btn-ghost btn-sm" style="padding:4px 8px;font-size:15px;line-height:1;font-weight:700;" title="${t('btn_detay')}" aria-label="${t('btn_detay')}" onclick="openOgDetay('${og.id}')">⋯</button>
-        <button class="btn btn-ghost btn-sm" style="padding:4px 8px;font-size:13px;line-height:1;" title="${t('btn_duzenle_kisa')}" aria-label="${t('btn_duzenle_kisa')}" onclick="openOgrenciModal('${og.id}')">✏️</button>
         ${dondurDugme}
-        <button class="btn ${p?'btn-amber':'btn-green'} btn-sm" style="padding:4px 8px;font-size:11px;" onclick="toggleOgrenciDurum('${og.id}')">${p?t('filter_pasif'):t('filter_aktif')}</button>
+        <button class="btn ${p?'btn-amber':'btn-green'} btn-sm" style="padding:4px 8px;font-size:11px;min-width:46px;height:25px;box-sizing:border-box;" onclick="toggleOgrenciDurum('${og.id}')">${p?t('filter_pasif'):t('filter_aktif')}</button>
       </div>
     </div>`;
   }
@@ -13964,7 +13962,10 @@ function renderOgDetay(){
     <div class="og-ust-kart" style="background:var(--surface2);border-radius:var(--radius-sm);padding:12px;margin-bottom:14px;">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
         <div style="flex:1;min-width:0;">
-          <div style="font-size:15px;font-weight:600;">${og.ad} ${og.soyad||''}</div>
+          <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+            <div class="tek-satir-sigdir" style="flex:0 1 auto;min-width:0;font-size:15px;font-weight:600;line-height:1.3;">${og.ad} ${og.soyad||''}</div>
+            <button class="btn btn-ghost btn-sm" title="${t('btn_duzenle_kisa')}" style="flex:none;width:28px;height:28px;min-height:0;padding:0;border-radius:50%;font-size:13px;line-height:1;" onclick="closeModal('m-og-detay');openOgrenciModal('${og.id}')">✏️</button>
+          </div>
           <div class="bil-sutun" style="font-size:12px;"><span class="bil-hap">${og.tel||t('telefon_yok')}</span>
           ${og._ct?`<span class="bil-hap">${L3('Kayıt tarihi','Registered','Дата регистрации')}: ${new Date(og._ct).toLocaleDateString(LC(),{day:'numeric',month:'long',year:'numeric'})}</span>`:''}
           ${_durumSatirlari}</div>
@@ -14098,6 +14099,7 @@ function renderOgDetay(){
     </div>`;
   }
   el.innerHTML=html;
+  try{odemeSatirSigdir();}catch(e){}
 
   // QR sekmesi açıksa canvas oluştur
   if(OG_DETAY_TAB==='qr'){
@@ -21229,6 +21231,14 @@ function sdEgitmenUygula(){
     return '';
   }
   window.cbKapat=function(){if(ov){ov.remove();ov=null;}window.CB_ACIK=false;};
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#langBtn,#langBtnPortal,#langBtnEg,#langBtnAs,#langBtnLogin');if(!b)return;e.preventDefault();e.stopImmediatePropagation();window.dilCombo(b);},true);
+  window.dilCombo=function(btn){
+    var D=['tr','en','ru'],AD=['Türkçe','English','Русский'];
+    var sahte={options:AD.map(function(a){return {textContent:a};}),selectedIndex:Math.max(0,D.indexOf(LANG)),
+      getBoundingClientRect:function(){return btn.getBoundingClientRect();},
+      dispatchEvent:function(e){if(e.type==='change'){var y=D[sahte.selectedIndex];if(y&&y!==LANG){LANG=y;localStorage.setItem('appLang',LANG);applyLang();}}return true;}};
+    acCombo(sahte);
+  };
   function sec(sel,idx){
     sel.selectedIndex=idx;
     try{sel.dispatchEvent(new Event('input',{bubbles:true}));}catch(e){}
@@ -22681,7 +22691,6 @@ function yeni(b,y){
 }
 ['langBtn','langBtnPortal','langBtnEg','langBtnAs','langBtnLogin'].forEach(function(id){
   var b=document.getElementById(id);if(!b)return;b.__lt=b.textContent;
-  b.addEventListener('click',function(){baslat(b,b.textContent);},true);
   new MutationObserver(function(){
     var y=b.textContent;if(y===b.__lt)return;var e=b.__lt;b.__lt=y;
     try{if(!b.__lm)baslat(b,e);yeni(b,y);}catch(x){bitir(b);}
