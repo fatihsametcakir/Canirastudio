@@ -883,7 +883,7 @@ const ONAY_TURLER=[
   {k:'ogrenci_pasif',ad:'Öğrenciyi pasife alma'},{k:'sinif_cikar',ad:'Öğrenciyi sınıftan çıkarma'},{k:'ogrenci_tasi',ad:'Öğrenci taşıma'},
   {k:'sinif_duzenle',ad:'Sınıf düzenleme'},{k:'sinif_kapat',ad:'Sınıf kapatma / yeniden açma'},
   {k:'gider_ayar',ad:'Kira / gider ayarları'},{k:'egitmen_duzenle',ad:'Eğitmen düzenleme'},
-  {k:'sube_ayar',ad:'Şube ayarları'},{k:'studyo_ayar',ad:'Stüdyo ayarları'},{k:'ozel_studyo_ayar',ad:'Özel stüdyo ayarları'}
+  {k:'sube_ayar',ad:'Şube ayarları'},{k:'studyo_ayar',ad:'Stüdyo ayarları'},{k:'ozel_studyo_ayar',ad:'Özel stüdyo ayarları'},{k:'dans_ayar',ad:'Dans türü ayarları'}
 ];
 function onayAyarYetkili(){try{return onayKendiEposta()===ONAY_AYAR_EPOSTA;}catch(e){return false;}}
 let _ONAYSIZ=0;

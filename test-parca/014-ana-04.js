@@ -7,9 +7,10 @@ function sinifUstDuzenle(){
   const KIS={Pazartesi:'Pzt',Salı:'Sal',Çarşamba:'Çar',Perşembe:'Per',Cuma:'Cum',Cumartesi:'Cmt',Pazar:'Paz'};
   let liste=S.siniflar.filter(x=>(x.durum||'aktif')!=='pasif');
   if(SINIF_EGITMEN_FILTRE!=='hepsi')liste=liste.filter(x=>x.egitmenId===SINIF_EGITMEN_FILTRE||x.egitmen2Id===SINIF_EGITMEN_FILTRE);
+  if(SINIF_DANS_FILTRE!=='hepsi')liste=liste.filter(x=>dansTuruId(x)===SINIF_DANS_FILTRE);
   const say=g=>liste.filter(x=>x.gun===g).length;
   const sonuc=document.querySelectorAll('#sinif-list .sinif-karti').length;
-  const filtreli=SINIF_GUN_FILTRE!=='hepsi'||SINIF_EGITMEN_FILTRE!=='hepsi';
+  const filtreli=SINIF_GUN_FILTRE!=='hepsi'||SINIF_EGITMEN_FILTRE!=='hepsi'||SINIF_DANS_FILTRE!=='hepsi';
   const chip=(g,et,n)=>'<button type="button" class="sg-chip'+(SINIF_GUN_FILTRE===g?' act':'')+(n===0&&g!=='hepsi'?' bos':'')+'" onclick="setSinifGunFiltre(\''+g+'\')"><span>'+et+'</span><b>'+n+'</b></button>';
   const wrap=document.createElement('div');wrap.className='sg-kutu';
   const r1=document.createElement('div');r1.className='sg-r1';
@@ -19,12 +20,13 @@ function sinifUstDuzenle(){
   const pill=document.createElement('div');pill.className='sg-sayac';pill.innerHTML='<b>'+sonuc+'</b> '+(L3('sınıf','classes','классов'));r1.appendChild(pill);
   const r2=document.createElement('div');r2.className='sg-r2';
   r2.innerHTML=chip('hepsi',L3('Tümü','All','Все'),liste.length)+sinifGorunenGunler().map(g=>chip(g,KIS[g],say(g))).join('');
-  wrap.appendChild(r1);wrap.appendChild(r2);
+  wrap.appendChild(r1);DANS_SATIR(wrap);wrap.appendChild(r2);
   if(filtreli){
     const p=[];if(SINIF_GUN_FILTRE!=='hepsi')p.push(SINIF_GUN_FILTRE);
     if(SINIF_EGITMEN_FILTRE!=='hepsi'){const e=S.egitmenler.find(x=>x.id===SINIF_EGITMEN_FILTRE);if(e)p.push(e.ad);}
+    if(SINIF_DANS_FILTRE!=='hepsi')p.push(dansAdCevir(dansAd(SINIF_DANS_FILTRE)));
     const r3=document.createElement('div');r3.className='sg-r3';
-    r3.innerHTML='<span>'+p.join(' · ')+' → <b>'+sonuc+' '+(L3('sınıf','classes','классов'))+'</b></span><button type="button" class="btn btn-ghost btn-sm" onclick="SINIF_GUN_FILTRE=\'hepsi\';SINIF_EGITMEN_FILTRE=\'hepsi\';renderSiniflar()">'+t('temizle_btn')+'</button>';
+    r3.innerHTML='<span>'+p.join(' · ')+' → <b>'+sonuc+' '+(L3('sınıf','classes','классов'))+'</b></span><button type="button" class="btn btn-ghost btn-sm" onclick="SINIF_GUN_FILTRE=\'hepsi\';SINIF_EGITMEN_FILTRE=\'hepsi\';SINIF_DANS_FILTRE=\'hepsi\';renderSiniflar()">'+t('temizle_btn')+'</button>';
     wrap.appendChild(r3);
   }
   el.innerHTML='';el.style.display='block';el.appendChild(wrap);

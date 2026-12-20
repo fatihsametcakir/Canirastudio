@@ -1,0 +1,10 @@
+
+#m-pasif-uyari{z-index:10000;}
+#m-pasif-uyari .pu-sheet{border:1.5px solid color-mix(in srgb,var(--amber) 70%,transparent);}
+#m-pasif-uyari .pu-hero{display:flex;align-items:center;gap:12px;margin-bottom:12px;}
+#m-pasif-uyari .pu-ikon{flex:0 0 auto;width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;background:color-mix(in srgb,var(--amber) 20%,transparent);border:1.5px solid color-mix(in srgb,var(--amber) 55%,transparent);}
+#m-pasif-uyari .pu-baslik{font-family:Fraunces,serif;font-size:19px;font-weight:600;line-height:1.2;color:var(--amber);}
+#m-pasif-uyari .pu-metin{font-size:14px;color:var(--text2);line-height:1.55;margin-bottom:14px;}
+#m-pasif-uyari .pu-hak{font-size:12.5px;color:var(--text3);margin:-6px 0 14px;line-height:1.5;}
+#m-pasif-uyari .pu-btnler{display:flex;flex-direction:column;gap:var(--bosluk,4px);}
+#m-pasif-uyari .pu-btnler .btn{width:100%;padding:13px;white-space:nowrap;}

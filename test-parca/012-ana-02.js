@@ -148,6 +148,9 @@ function LC(){return LANG==='en'?'en-US':LANG==='ru'?'ru-RU':'tr-TR';}
 const TX_EKSTRA=[
 [`Pasife alındığı anda ödenmiş dersi (+) kalan pasif öğrenciler. 4 hafta ve daha uzun pasif kalanın hakkı sıfırlanır, listede görünmez. Dersleri pasif süresince donar; aktife alınınca kalan hakla devam eder (bilgi amaçlı).`,`Inactive students who still had paid lessons (+) when deactivated. Remaining lessons are reset after 4 weeks or more inactive, so they are not listed. Lessons stay frozen while inactive and continue when made active again (for information).`,`Неактивные студенты, у которых при отключении остались оплаченные занятия (+). Если неактивность длится 4 недели и более, остаток обнуляется, и они не отображаются. Занятия заморожены на время неактивности и продолжаются после повторной активации (для информации).`],
 /*TX_BEGIN*/
+[`Dans Türü`,`Dance Type`,`Тип танца`],
+[`Dans Türüne Göre Gelir`,`Income by Dance Type`,`Доход по типам танца`],
+[`Dans türü ayarları`,`Dance type settings`,`Настройки типов танца`],
 [`PDF olarak kaydet`,`Save as PDF`,`Сохранить в PDF`],
 [`Telafi Dersi`,`Make-up Lesson`,`Отработка`],
 [`Hata kaydı yok.`,`No error records.`,`Записей об ошибках нет.`],

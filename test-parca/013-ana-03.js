@@ -811,7 +811,7 @@ function renderEgitmenlerSayfa(){
 }
 function openTutmaOrani(){openRaporSayfa('tutma-orani','ogrenci_tutma_orani',renderRetention);}
 function openPasifOgrRapor(){DEVAMSIZ_SECIM=new Set();DEVAMSIZ_ACIK=new Set();openRaporSayfa('pasif-ogr','devamsiz_tab_pasif',renderDevamsizPasif);}
-const RAPOR_SAYFA_ID_LISTESI=['doluluk','tum-subeler','studyolar','subeler','asistanlar','aylik-gelir','gider-rapor','sinif-detaylari','gelir-trend','egitmen-panel','egitmenler','odeme-bilgi-ayar','tutma-orani','pasif-ogr','tel-eksik','ozel-saat','devamsiz','yoklama-log','wa-sablon','hata-log'];
+const RAPOR_SAYFA_ID_LISTESI=['doluluk','dans-gelir','tum-subeler','studyolar','subeler','asistanlar','aylik-gelir','gider-rapor','sinif-detaylari','gelir-trend','egitmen-panel','egitmenler','odeme-bilgi-ayar','tutma-orani','pasif-ogr','tel-eksik','ozel-saat','devamsiz','yoklama-log','wa-sablon','hata-log'];
 function goBack(){
   const donDrawer=_SAYFA_DRAWER;_SAYFA_DRAWER=false;
   let bt=(PAGE==='sinif-detay'||PREV_PAGE==='sinif-detay')?'siniflar':PREV_PAGE; // sınıf detayından geri → her zaman Sınıflar
@@ -1724,7 +1724,7 @@ function openSinifModal(id){
 }
 async function saveSinif(){
   const ad=document.getElementById('si-ad').value.trim();
-  {const eksik=[];if(!ad)eksik.push('si-ad');if(!document.getElementById('si-saat').value)eksik.push('si-saat');if(!document.getElementById('si-egitmen').value)eksik.push('si-egitmen');if(!document.getElementById('si-gun').value)eksik.push('si-gun');
+  {const eksik=[];if(!document.getElementById('si-dans').value)eksik.push('si-dans');if(!ad)eksik.push('si-ad');if(!document.getElementById('si-saat').value)eksik.push('si-saat');if(!document.getElementById('si-egitmen').value)eksik.push('si-egitmen');if(!document.getElementById('si-gun').value)eksik.push('si-gun');
    let _msj;
    if(!EDIT_SINIF){ // yeni sınıf: açılış tarihi ve dönem başlangıcı zorunlu (asistan ödemeleri bu tarihlerden hesaplanır)
      if(!document.getElementById('si-acilis').value)eksik.push('si-acilis');
@@ -1736,13 +1736,13 @@ async function saveSinif(){
   // panelindeki ortak "Grup Dersleri Kirası" geçmişinden geliyor. Burada göndermediğimiz
   // için .update() eski (varsa) legacy si.kira değerine dokunmaz, sadece bu formdan
   // kaldırılmış olur — sinifKiraTarihte() hâlâ varsa onu geçersiz kılma olarak kullanır.
-  const data={ad,gun:document.getElementById('si-gun').value,saat:document.getElementById('si-saat').value,paket:parseFloat(document.getElementById('si-paket').value)||0,tekders:parseFloat(document.getElementById('si-tekders').value)||0,asistanPct:parseFloat(document.getElementById('si-asistan-pct').value)||0,egitmenId:document.getElementById('si-egitmen').value||null,egitmen2Id:document.getElementById('si-egitmen2').value||null,asistan2Pct:parseFloat(document.getElementById('si-asistan2-pct').value)||0,donemBaslangic:document.getElementById('si-donem-baslangic').value||bugunTarih(),acilisTarihi:document.getElementById('si-acilis').value||null};
+  const data={ad,dansTuru:document.getElementById('si-dans').value,gun:document.getElementById('si-gun').value,saat:document.getElementById('si-saat').value,paket:parseFloat(document.getElementById('si-paket').value)||0,tekders:parseFloat(document.getElementById('si-tekders').value)||0,asistanPct:parseFloat(document.getElementById('si-asistan-pct').value)||0,egitmenId:document.getElementById('si-egitmen').value||null,egitmen2Id:document.getElementById('si-egitmen2').value||null,asistan2Pct:parseFloat(document.getElementById('si-asistan2-pct').value)||0,donemBaslangic:document.getElementById('si-donem-baslangic').value||bugunTarih(),acilisTarihi:document.getElementById('si-acilis').value||null};
   try{
     if(EDIT_SINIF){
       // Sınıf düzenleme doğrudan uygulanmaz: başka bir yöneticinin onayına gider
       const sid=EDIT_SINIF,eski=S.siniflar.find(s=>s.id===sid);
       if(eski&&eski.gun&&data.gun&&eski.gun!==data.gun)data.gunGecmisi=[...(eski.gunGecmisi||[]),{gun:eski.gun,bitis:bugunTarih()}]; // ders günü geçmişi: bu tarihe kadar eski günde
-      const farklar=eski?sinifFarklar(eski,data):[];
+      const farklar=eski?sinifFarklar({...eski,dansTuru:dansTuruId(eski)},data):[];
       btn.disabled=false;setSyncing(false);
       if(!farklar.length){showToast(t('onay_degisiklik_yok'),'error');return;}
       confirm_(onayBaslik('sinif_duzenle'),onayAciklama('sinif_duzenle'),async()=>{if(await onayIste('sinif_duzenle',sid,eski.ad,[],farklar,{id:sid,data}))closeModal('m-sinif');});
@@ -1754,7 +1754,7 @@ async function saveSinif(){
   }catch(e){alert('Hata: '+e.message);}
   btn.disabled=false;setSyncing(false);
 }
-const SINIF_ALAN=[['ad','Ad',v=>v||'—'],['gun','Gün',v=>v||'—'],['saat','Saat',v=>v||'—'],['paket','Paket ücreti',v=>(Number(v)||0).toLocaleString(LC())+' ₺'],['tekders','Tek ders ücreti',v=>(Number(v)||0).toLocaleString(LC())+' ₺'],['asistanPct','Asistan %',v=>'%'+(Number(v)||0)],['egitmenId','Eğitmen',v=>v?((S.egitmenler.find(e=>e.id===v)||{}).ad||'?'):'—'],['egitmen2Id','2. eğitmen',v=>v?((S.egitmenler.find(e=>e.id===v)||{}).ad||'?'):'—'],['asistan2Pct','2. asistan %',v=>'%'+(Number(v)||0)],['donemBaslangic','Dönem başlangıcı',v=>v?formatDate(v):'—'],['acilisTarihi','Açılış tarihi',v=>v?formatDate(v):'—']];
+const SINIF_ALAN=[['dansTuru','Dans türü',v=>v?dansAdCevir(dansAd(v)):'—'],['ad','Ad',v=>v||'—'],['gun','Gün',v=>v||'—'],['saat','Saat',v=>v||'—'],['paket','Paket ücreti',v=>(Number(v)||0).toLocaleString(LC())+' ₺'],['tekders','Tek ders ücreti',v=>(Number(v)||0).toLocaleString(LC())+' ₺'],['asistanPct','Asistan %',v=>'%'+(Number(v)||0)],['egitmenId','Eğitmen',v=>v?((S.egitmenler.find(e=>e.id===v)||{}).ad||'?'):'—'],['egitmen2Id','2. eğitmen',v=>v?((S.egitmenler.find(e=>e.id===v)||{}).ad||'?'):'—'],['asistan2Pct','2. asistan %',v=>'%'+(Number(v)||0)],['donemBaslangic','Dönem başlangıcı',v=>v?formatDate(v):'—'],['acilisTarihi','Açılış tarihi',v=>v?formatDate(v):'—']];
 function sinifFarklar(eski,yeni){
   const r=[];
   for(const [k,ad,f] of SINIF_ALAN){const a=eski[k]??(typeof yeni[k]==='number'?0:null),b=yeni[k]??(typeof yeni[k]==='number'?0:null);if(String(a??'')!==String(b??''))r.push({ad,eski:f(eski[k]),yeni:f(yeni[k])});}
@@ -6357,6 +6357,7 @@ function renderSiniflar(){
   // Eğitmen ve gün seçim kutuları (gün sayıları: aktif sınıf adedi, arama + eğitmen filtresi uygulanmış)
   if(SINIF_EGITMEN_FILTRE!=='hepsi'&&!S.egitmenler.some(e=>e.id===SINIF_EGITMEN_FILTRE))SINIF_EGITMEN_FILTRE='hepsi';
   if(SINIF_EGITMEN_FILTRE!=='hepsi')liste=liste.filter(s=>s.egitmenId===SINIF_EGITMEN_FILTRE||s.egitmen2Id===SINIF_EGITMEN_FILTRE);
+  if(!dansFiltreGoster())SINIF_DANS_FILTRE='hepsi';if(SINIF_DANS_FILTRE!=='hepsi')liste=liste.filter(s=>dansTuruId(s)===SINIF_DANS_FILTRE);
   const chipEl=document.getElementById('sinif-gun-chips');
   if(chipEl){
     const aktifL=liste.filter(s=>(s.durum||'aktif')!=='pasif');
@@ -6375,7 +6376,7 @@ function renderSiniflar(){
   const pasifler=liste.filter(s=>s.durum==='pasif');
 
   if(!liste.length){
-    el.innerHTML='<div class="empty"><div class="empty-icon">◈</div><div class="empty-text">'+(arama?t('no_result'):(SINIF_GUN_FILTRE!=='hepsi'?t('bu_gun_ders_yok'):SINIF_EGITMEN_FILTRE!=='hepsi'?t('no_result'):t('empty_sinif')))+'</div>'+((!arama&&SINIF_GUN_FILTRE==='hepsi'&&SINIF_EGITMEN_FILTRE==='hepsi'&&!S.siniflar.length)?bosCta('İlk sınıfı oluştur','openSinifModal()'):'')+'</div>';
+    el.innerHTML='<div class="empty"><div class="empty-icon">◈</div><div class="empty-text">'+(arama?t('no_result'):(SINIF_GUN_FILTRE!=='hepsi'?t('bu_gun_ders_yok'):(SINIF_EGITMEN_FILTRE!=='hepsi'||SINIF_DANS_FILTRE!=='hepsi')?t('no_result'):t('empty_sinif')))+'</div>'+((!arama&&SINIF_GUN_FILTRE==='hepsi'&&SINIF_EGITMEN_FILTRE==='hepsi'&&!S.siniflar.length)?bosCta('İlk sınıfı oluştur','openSinifModal()'):'')+'</div>';
     try{sinifUstDuzenle();}catch(e){}   /* o günde sınıf yoksa da gün/eğitmen satırı sabit kalır (açılır liste kalmasın) */
     return;
   }

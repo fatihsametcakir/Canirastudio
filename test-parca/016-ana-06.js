@@ -343,6 +343,13 @@ async function renderEgitmenPanel(){
       <div style="font-size:12px;color:var(--text2);margin-bottom:10px;line-height:1.5;">Ders ödemeleri dışındaki tek seferlik gelirler (bağış, etkinlik, satış vb.). Girildiği tarihin ayının gelirine bir kez eklenir.</div>
       <div id="ga-ek-gelir-liste" style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px;"></div>
       <button class="btn btn-accent" style="width:100%;" onclick="ekGelirYeni()">+ Yeni Ek Gelir</button>
+    </div>
+    <div style="margin-bottom:14px;padding:14px;background:linear-gradient(135deg,#a78bfa14,var(--surface2) 60%);border-radius:var(--radius);border:1px solid #a78bfa40;">
+      <div style="font-size:12px;font-weight:600;color:var(--purple);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;">🎭 ${L3('Dans Türleri','Dance Types','Типы танца')}</div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:10px;line-height:1.5;">${L3('Stüdyoda verilen dans türleri (Bachata, Salsa, Reggaeton…). Yeni sınıf açarken seçilir; Sınıflar sekmesinde süzülür, Raporlar\'da gelir türe göre görünür.','Dance types taught at the studio (Bachata, Salsa, Reggaeton…). Chosen when a class is created; filters the Classes tab and splits income in Reports.','Типы танца в студии (Бачата, Сальса, Реггетон…). Выбирается при создании класса; фильтр во вкладке «Классы», доход по типам в отчётах.')}</div>
+      <div id="dans-liste" style="margin-bottom:10px;"></div>
+      <button class="btn btn-ghost" style="width:100%;margin-bottom:8px;" onclick="dansEkle()">${L3('+ Yeni Dans Türü','+ New Dance Type','+ Новый тип танца')}</button>
+      <button class="btn btn-accent" style="width:100%;" onclick="dansKaydet()">${t('btn_kaydet')}</button>
     </div>`;
 
   el.innerHTML=html;
@@ -352,6 +359,7 @@ async function renderEgitmenPanel(){
   renderGaPratikIptalListe();
   renderEkGiderListe();
   renderEkGelirListe();
+  dansTaslakYukle();dansCiz();
   kartAkordeon('egitmen-panel');
 }
 async function tumLegacyKiralariTemizle(){
