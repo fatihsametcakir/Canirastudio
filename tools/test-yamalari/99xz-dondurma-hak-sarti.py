@@ -4,7 +4,7 @@ Fatih 20 Aralık: 'Öğrencinin en az 1 dersi varsa dondurma butonları aktif; 0
 Kural (kayıt bazında): paket kaydında kalan ders >= 1 ise Dondur serbest; kalan ders 0 ya da eksi (−N, ödeme bekliyor) ise Dondur kapalı (soluk; basınca uyarı toast'ı).
 KIRMIZI ÇİZGİ: zaten dondurulmuş kayıtlar aynen durur; ÇÖZ her zaman serbest. Tek ders kaydı kuraldan etkilenmez (paket hakkı yok).
 Teknik adı: business rule / guard clause (precondition) + disabled state.
-Girişler: Kayıt İşlemleri penceresi, Öğrenci Detayı, Öğrenciler listesi satırı, çoklu sınıf seçici, anaKayitDondur (hepsi toggleDondur / ogDetayDondurKayit üzerinden)."""
+Girişler: Kayıt İşlemleri penceresi, Öğrenci Detayı, Öğrenciler listesi satırı, çoklu sınıf seçici, Ana Sayfa Paket Yenileme ve Bekleyen Ödeme kartları (anaKayitDondur; onay penceresi açılmadan ÖNCE denetlenir)."""
 JS = r"""
 <style id="dondur-hak-sarti-css">
 /* Dondur kapalı: soluk ama basılabilir (basınca neden dondurulamadığını söyleyen toast) */
@@ -44,6 +44,12 @@ JS = r"""
     if(k&&!k.donduruldu&&!window.dondurulabilirMi(k.ogrenciId,siId)){uyari();return;}
     return _k.apply(this,arguments);
   };
+  var _a=window.anaKayitDondur;
+  window.anaKayitDondur=function(siId,kayitId){
+    var si=S.siniflar.find(function(x){return x.id===siId;});var k=si&&(si.kayitlar||[]).find(function(x){return x.id===kayitId;});
+    if(k&&!k.donduruldu&&!window.dondurulabilirMi(k.ogrenciId,siId)){uyari();return;}
+    return _a.apply(this,arguments);
+  };
   var _o=window.ogDetayDondur;
   window.ogDetayDondur=function(ogId){
     if(window.ogDondurDurum(ogId)==='kapali'){uyari();return;}
@@ -65,6 +71,11 @@ JS = r"""
     document.querySelectorAll('button[onclick^="ogDetayDondur(\'"]').forEach(function(b){
       var m=/ogDetayDondur\('([^']+)'\)/.exec(b.getAttribute('onclick')||'');if(!m)return;
       isle(b,window.ogDondurDurum(m[1])==='kapali');
+    });
+    document.querySelectorAll('button[onclick^="anaKayitDondur("]').forEach(function(b){
+      var m=/anaKayitDondur\('([^']+)','([^']+)'\)/.exec(b.getAttribute('onclick')||'');if(!m)return;
+      var si=S.siniflar.find(function(x){return x.id===m[1];});var k=si&&(si.kayitlar||[]).find(function(x){return x.id===m[2];});
+      isle(b,!!k&&!k.donduruldu&&!window.dondurulabilirMi(k.ogrenciId,m[1]));
     });
     document.querySelectorAll('#dondur-sec-liste button[onclick*="ogDetayDondurKayit"]').forEach(function(b){
       var m=/ogDetayDondurKayit\('([^']+)','([^']+)'\)/.exec(b.getAttribute('onclick')||'');if(!m)return;
