@@ -6229,8 +6229,6 @@ function renderOgrenciler(){
         <div class="student-name"><span class="og-hap og-hap-${og.cinsiyet==='e'?'e':og.cinsiyet==='k'?'k':'yok'}">${og.ad} ${og.soyad||''}</span>${pasifBadge}${notIcon}</div>${snSpan}
       </div>
       <div class="student-actions">
-        <button class="btn btn-ghost btn-sm" style="padding:4px 8px;font-size:15px;line-height:1;font-weight:700;" title="${t('btn_detay')}" aria-label="${t('btn_detay')}" onclick="openOgDetay('${og.id}')">⋯</button>
-        <button class="btn btn-ghost btn-sm" style="padding:4px 8px;font-size:13px;line-height:1;" title="${t('btn_duzenle_kisa')}" aria-label="${t('btn_duzenle_kisa')}" onclick="openOgrenciModal('${og.id}')">✏️</button>
         ${dondurDugme}
         <button class="btn ${p?'btn-amber':'btn-green'} btn-sm" style="padding:4px 8px;font-size:11px;" onclick="toggleOgrenciDurum('${og.id}')">${p?t('filter_pasif'):t('filter_aktif')}</button>
       </div>

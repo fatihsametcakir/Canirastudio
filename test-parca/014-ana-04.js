@@ -634,7 +634,10 @@ function renderOgDetay(){
           ${og._ct?`<span class="bil-hap">${L3('Kayıt tarihi','Registered','Дата регистрации')}: ${new Date(og._ct).toLocaleDateString(LC(),{day:'numeric',month:'long',year:'numeric'})}</span>`:''}
           ${_durumSatirlari}</div>
         </div>
-        <button class="btn btn-ghost btn-sm" style="flex-shrink:0;" onclick="openOgrenciGecmisi('${og.id}')">📜 ${t('gecmis')}</button>
+        <div style="display:flex;gap:var(--bosluk,4px);flex-shrink:0;">
+          <button class="btn btn-ghost btn-sm" style="flex-shrink:0;" onclick="closeModal('m-og-detay');openOgrenciModal('${og.id}')">✏️ ${t('btn_duzenle_kisa')}</button>
+          <button class="btn btn-ghost btn-sm" style="flex-shrink:0;" onclick="openOgrenciGecmisi('${og.id}')">📜 ${t('gecmis')}</button>
+        </div>
       </div>
       ${og.not?`<div style="font-size:13px;color:var(--amber);background:var(--amberbg);border-radius:6px;padding:8px 10px;border:1px solid #fbbf2430;">📝 ${og.not}</div>`:''}
       <div class="og-eylem-satir" style="display:flex;gap:var(--bosluk,4px);margin-top:8px;">${_eylem}</div>
