@@ -16,7 +16,7 @@ def uygula(s):
     # 2) detay üst kart: Geçmiş + Düzenle yan yana
     s = _de(s, """        <button class="btn btn-ghost btn-sm" style="flex-shrink:0;" onclick="openOgrenciGecmisi('${og.id}')">📜 ${t('gecmis')}</button>""",
 """        <div style="display:flex;gap:var(--bosluk,4px);flex-shrink:0;">
-          <button class="btn btn-ghost btn-sm" style="flex-shrink:0;" onclick="closeModal('m-og-detay');openOgrenciModal('${og.id}')">✏️ ${t('btn_duzenle_kisa')}</button>
-          <button class="btn btn-ghost btn-sm" style="flex-shrink:0;" onclick="openOgrenciGecmisi('${og.id}')">📜 ${t('gecmis')}</button>
+          <button class="btn btn-ghost btn-sm" style="flex-shrink:0;padding-left:8px;padding-right:8px;" onclick="closeModal('m-og-detay');openOgrenciModal('${og.id}')">✏️ ${t('btn_duzenle_kisa')}</button>
+          <button class="btn btn-ghost btn-sm" style="flex-shrink:0;padding-left:8px;padding-right:8px;" onclick="openOgrenciGecmisi('${og.id}')">📜 ${t('gecmis')}</button>
         </div>""")
     return s

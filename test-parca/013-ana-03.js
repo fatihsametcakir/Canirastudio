@@ -6222,7 +6222,7 @@ function renderOgrenciler(){
     if(!p){
       const _kk=S.siniflar.filter(x=>(x.durum||'aktif')!=='pasif').map(x=>(x.kayitlar||[]).find(k=>k.ogrenciId===og.id)).filter(Boolean);
       if(_kk.length){const _hd=_kk.every(k=>k.donduruldu);const _tt=_hd?L3('Çöz','Unfreeze','Разморозить'):L3('Dondur','Freeze','Заморозить');
-        dondurDugme=`<button class="btn ${_hd?'btn-green':'btn-cyan'} btn-sm" style="padding:4px 8px;font-size:13px;line-height:1;" title="${_tt}" aria-label="${_tt}" onclick="ogDetayDondur('${og.id}')">${_hd?'▶':'🥶'}</button>`;}
+        dondurDugme=`<button class="btn ${_hd?'btn-green':'btn-cyan'} btn-sm" style="padding:4px 8px;font-size:11px;min-width:46px;height:25px;box-sizing:border-box;" title="${_tt}" aria-label="${_tt}" onclick="ogDetayDondur('${og.id}')">${_hd?'▶':'🥶'}</button>`;}
     }
     return `<div class="student-item${p?' pasif':''}${renk?' og-satir':''}"${renk?` style="--sr:${renk};"`:''}>
       <div class="student-info" onclick="openOgDetay('${og.id}')">
@@ -6230,7 +6230,7 @@ function renderOgrenciler(){
       </div>
       <div class="student-actions">
         ${dondurDugme}
-        <button class="btn ${p?'btn-amber':'btn-green'} btn-sm" style="padding:4px 8px;font-size:11px;" onclick="toggleOgrenciDurum('${og.id}')">${p?t('filter_pasif'):t('filter_aktif')}</button>
+        <button class="btn ${p?'btn-amber':'btn-green'} btn-sm" style="padding:4px 8px;font-size:11px;min-width:46px;height:25px;box-sizing:border-box;" onclick="toggleOgrenciDurum('${og.id}')">${p?t('filter_pasif'):t('filter_aktif')}</button>
       </div>
     </div>`;
   }

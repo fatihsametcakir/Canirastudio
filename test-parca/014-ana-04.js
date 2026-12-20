@@ -635,8 +635,8 @@ function renderOgDetay(){
           ${_durumSatirlari}</div>
         </div>
         <div style="display:flex;gap:var(--bosluk,4px);flex-shrink:0;">
-          <button class="btn btn-ghost btn-sm" style="flex-shrink:0;" onclick="closeModal('m-og-detay');openOgrenciModal('${og.id}')">✏️ ${t('btn_duzenle_kisa')}</button>
-          <button class="btn btn-ghost btn-sm" style="flex-shrink:0;" onclick="openOgrenciGecmisi('${og.id}')">📜 ${t('gecmis')}</button>
+          <button class="btn btn-ghost btn-sm" style="flex-shrink:0;padding-left:8px;padding-right:8px;" onclick="closeModal('m-og-detay');openOgrenciModal('${og.id}')">✏️ ${t('btn_duzenle_kisa')}</button>
+          <button class="btn btn-ghost btn-sm" style="flex-shrink:0;padding-left:8px;padding-right:8px;" onclick="openOgrenciGecmisi('${og.id}')">📜 ${t('gecmis')}</button>
         </div>
       </div>
       ${og.not?`<div style="font-size:13px;color:var(--amber);background:var(--amberbg);border-radius:6px;padding:8px 10px;border:1px solid #fbbf2430;">📝 ${og.not}</div>`:''}

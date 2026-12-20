@@ -187,7 +187,6 @@ function yeni(b,y){
 }
 ['langBtn','langBtnPortal','langBtnEg','langBtnAs','langBtnLogin'].forEach(function(id){
   var b=document.getElementById(id);if(!b)return;b.__lt=b.textContent;
-  b.addEventListener('click',function(){baslat(b,b.textContent);},true);
   new MutationObserver(function(){
     var y=b.textContent;if(y===b.__lt)return;var e=b.__lt;b.__lt=y;
     try{if(!b.__lm)baslat(b,e);yeni(b,y);}catch(x){bitir(b);}

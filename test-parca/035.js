@@ -11,6 +11,14 @@
     return '';
   }
   window.cbKapat=function(){if(ov){ov.remove();ov=null;}window.CB_ACIK=false;};
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#langBtn,#langBtnPortal,#langBtnEg,#langBtnAs,#langBtnLogin');if(!b)return;e.preventDefault();e.stopImmediatePropagation();window.dilCombo(b);},true);
+  window.dilCombo=function(btn){
+    var D=['tr','en','ru'],AD=['Türkçe','English','Русский'];
+    var sahte={options:AD.map(function(a){return {textContent:a};}),selectedIndex:Math.max(0,D.indexOf(LANG)),
+      getBoundingClientRect:function(){return btn.getBoundingClientRect();},
+      dispatchEvent:function(e){if(e.type==='change'){var y=D[sahte.selectedIndex];if(y&&y!==LANG){LANG=y;localStorage.setItem('appLang',LANG);applyLang();}}return true;}};
+    acCombo(sahte);
+  };
   function sec(sel,idx){
     sel.selectedIndex=idx;
     try{sel.dispatchEvent(new Event('input',{bubbles:true}));}catch(e){}
