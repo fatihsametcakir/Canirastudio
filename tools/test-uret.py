@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """index.html'den TEST ortamı sayfasını (test.html) üretir.
-Kullanım:  python3 tools/test-uret.py [kaynak.html]   (varsayılan: index.html)
+Kullanım:  python3 tools/test-uret.py [kaynak.html] [--tek]   (varsayılan: index.html; --tek = bölme yok)
 
 Test sayfası canlı veritabanına ASLA dokunmaz:
   - Firestore projesi  : caniratest (canlı: canirinastudio)
@@ -11,7 +11,9 @@ Test sayfası canlı veritabanına ASLA dokunmaz:
 """
 import re, sys, pathlib
 KOK = pathlib.Path(__file__).resolve().parent.parent
-kaynak = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else KOK / 'index.html'
+_arg = [a for a in sys.argv[1:] if not a.startswith('--')]
+TEK = '--tek' in sys.argv   # --tek: bölme aşamasını atla (karşılaştırma için tek dosyalık test.html)
+kaynak = pathlib.Path(_arg[0]) if _arg else KOK / 'index.html'
 s = kaynak.read_text(encoding='utf-8')
 
 def degistir(eski, yeni, adet=1):
@@ -61,3 +63,13 @@ if kalan:
     sys.exit('HATA: canlı proje adı hâlâ geçiyor:\n' + '\n'.join(kalan))
 (KOK / 'test.html').write_text(s, encoding='utf-8')
 print('test.html üretildi:', len(s), 'bayt, kaynak:', kaynak)
+
+# Mekanik bölme (yalnızca test): satır içi script/stil blokları test-parca/ klasörüne çıkarılır (tools/bol.js)
+if not TEK:
+    import subprocess
+    r = subprocess.run(['node', str(KOK / 'tools' / 'bol.js'), str(KOK / 'test.html')], capture_output=True, text=True)
+    print(r.stdout.strip())
+    if r.returncode != 0:
+        sys.exit('HATA: bölme başarısız:\n' + r.stderr)
+else:
+    import shutil; shutil.rmtree(KOK / 'test-parca', ignore_errors=True)

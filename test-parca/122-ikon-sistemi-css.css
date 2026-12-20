@@ -1,0 +1,6 @@
+
+.ik{width:1.08em;height:1.08em;vertical-align:-.17em;flex:none;display:inline-block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;color:#d9ac52}
+:root[data-acik="1"] .ik{color:#9a6f1c}
+:is(button,.btn,.badge,.bil-hap,.ba-hap,.sd-hap,[class*="badge"],[class*="hap"],[class*="pill"],[class*="chip"],[style*="color:"],.pay-alert,.toast,.empty-icon,a) > .ik,
+:is(button,.btn,.badge,[class*="badge"],[class*="hap"],[class*="chip"],.toast) .ik{color:currentColor!important}
+.empty-icon .ik{width:28px;height:28px;stroke-width:1.5}
