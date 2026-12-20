@@ -149,6 +149,7 @@ const TX_EKSTRA=[
 [`Pasife alındığı anda ödenmiş dersi (+) kalan pasif öğrenciler. 4 hafta ve daha uzun pasif kalanın hakkı sıfırlanır, listede görünmez. Dersleri pasif süresince donar; aktife alınınca kalan hakla devam eder (bilgi amaçlı).`,`Inactive students who still had paid lessons (+) when deactivated. Remaining lessons are reset after 4 weeks or more inactive, so they are not listed. Lessons stay frozen while inactive and continue when made active again (for information).`,`Неактивные студенты, у которых при отключении остались оплаченные занятия (+). Если неактивность длится 4 недели и более, остаток обнуляется, и они не отображаются. Занятия заморожены на время неактивности и продолжаются после повторной активации (для информации).`],
 /*TX_BEGIN*/
 [`PDF olarak kaydet`,`Save as PDF`,`Сохранить в PDF`],
+[`Telafi Dersi`,`Make-up Lesson`,`Отработка`],
 [`Hata kaydı yok.`,`No error records.`,`Записей об ошибках нет.`],
 [`Parça parça ödeme için ilk alınan tutarı yaz. Kalanı sonra "`,`For payment in instalments, enter the first amount received. You add the rest later with the "`,`При оплате частями введите первую полученную сумму. Остальное добавите позже кнопкой «`],
 [`Ödemeler" düğmesinden eklersin.`,`Payments" button.`,`Платежи».`],
