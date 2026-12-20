@@ -1,4 +1,20 @@
 
+
+// ── EK GİDERLER ───────────────────────────────────────────────────────────────
+function ekGiderlerListe(){return (GIDER_AYARLARI&&GIDER_AYARLARI.ekGiderler)||[];}
+// Bir ek giderin verilen ayda ('YYYY-MM') geçerli aylık tutarı: tarihi o aya (ya da öncesine) denk gelen son kayıt
+function ekGiderTutarAyda(g,ay){
+  let tutar=0;
+  (g.gecmis||[]).slice().sort((a,b)=>(a.tarih||'').localeCompare(b.tarih||'')).forEach(x=>{if((x.tarih||'').slice(0,7)<=ay)tutar=Number(x.tutar)||0;});
+  return tutar;
+}
+function ekGiderAyToplami(ay){
+  const liste=ekGiderlerListe().map(g=>({id:g.id,ad:g.ad,tutar:ekGiderTutarAyda(g,ay)}));
+  return {liste,toplam:liste.reduce((s,x)=>s+x.tutar,0)};
+}
+function ekGiderBuAy(){const s=simdikiZaman();return ayKey(s.getFullYear(),s.getMonth()+1);}
+// Düşmeye başlamış gider (bugüne kadarki herhangi bir ayda tutarı > 0 olmuş) silinemez; tutar kaydı da, başladıysa silinemez
+function ekGiderBaslamisMi(g){const buAy=ekGiderBuAy();return (g.gecmis||[]).some(x=>(Number(x.tutar)||0)>0&&(x.tarih||'').slice(0,7)<=buAy);}
 function renderEkGiderListe(){
   const el=document.getElementById('ga-ek-gider-liste');if(!el)return;
   const liste=ekGiderlerListe();

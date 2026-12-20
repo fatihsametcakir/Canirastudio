@@ -3470,7 +3470,7 @@ async function sinifSilCekirdek(id){
 let _IPTAL_CTX=null;
 function dersIptalAc(siId){
   const si=S.siniflar.find(x=>x.id===siId);
-  if(!si)return;
+  if(!si||si.durum==='pasif')return;
   if(sinifGunNo(si)<0){showToast('Sınıfın ders günü belirlenemedi','error');return;}
   _IPTAL_CTX={siId};
   dersIptalCiz();

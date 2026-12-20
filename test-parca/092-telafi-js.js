@@ -5,7 +5,7 @@ function telafiHm(s){const p=String(s||'').split(':');return {h:parseInt(p[0],10
 function telafiSaatArti(s,dk){const x=telafiHm(s);let t=x.h*60+x.m+dk;t=((t%1440)+1440)%1440;return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');}
 function telafiGunAd(ts){try{const g=new Date(ts+'T00:00:00').toLocaleDateString(LC(),{weekday:'long'});return g.charAt(0).toLocaleUpperCase(LC())+g.slice(1);}catch(e){return '';}}
 function telafiAc(siId){
-  const si=S.siniflar.find(x=>x.id===siId);if(!si)return;
+  const si=S.siniflar.find(x=>x.id===siId);if(!si||si.durum==='pasif')return;
   if(sinifGunNo(si)<0){showToast(L3('Sınıfın ders günü belirlenemedi','The class day could not be determined','Не удалось определить день занятия'),'error');return;}
   _TEL={siId,tur:'ayri'};
   telafiCiz();openModal('m-telafi');

@@ -69,8 +69,8 @@ function renderSinifDetay(siId){
 </div>
 <div id="sd-diger" style="display:${si.durum==='pasif'?'block':'none'};margin-bottom:10px;"><div style="display:flex;flex-direction:column;gap:var(--bosluk,4px);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:6px;background:var(--surface2);">
   <button class="btn ${si.durum==='pasif'?'btn-green':'btn-amber'} btn-sm" onclick="sinifDurumToggle('${si.id}')">${si.durum==='pasif'?'✓ '+t('sinifi_ac'):'🔒 '+t('sinifi_kapat')}</button>
-  <button class="btn btn-ghost btn-sm" onclick="dersIptalAc('${si.id}')">🚫 Ders İptal</button>
-  <button class="btn btn-ghost btn-sm" onclick="telafiAc('${si.id}')">⏱ ${L3('Telafi Dersi','Make-up Lesson','Отработка')}</button>
+  <button class="btn btn-ghost btn-sm" ${si.durum==='pasif'?'disabled style="opacity:.4;pointer-events:none;"':''} onclick="dersIptalAc('${si.id}')">🚫 Ders İptal</button>
+  <button class="btn btn-ghost btn-sm" ${si.durum==='pasif'?'disabled style="opacity:.4;pointer-events:none;"':''} onclick="telafiAc('${si.id}')">⏱ ${L3('Telafi Dersi','Make-up Lesson','Отработка')}</button>
   <button class="btn btn-ghost btn-sm" onclick="openSinifGecmisi('${si.id}')">📜 ${t('gecmis')}</button>
 </div></div>
 <div style="height:4px;"></div>
@@ -1443,7 +1443,3 @@ async function githubYedekTetikle(){
     btn.textContent=org;btn.disabled=false;
   }
 }
-// ── EXCEL EXPORT ───────────────────────────────────────
-const TX_EXCEL={
-en:{Ad:'First Name',Soyad:'Last Name',Telefon:'Phone',Durum:'Status',Cinsiyet:'Gender',Aktif:'Active',Pasif:'Inactive',Kadın:'Female',Erkek:'Male',Gün:'Day',Ay:'Month',Tarih:'Date',Not:'Note',Saat:'Hours',Sınıf:'Class',Öğrenci:'Student',Detay:'Details',Yöntem:'Method','Kapsanan Aylar':'Covered Months','Kayıtlı Sınıflar':'Enrolled Classes','Paket (₺)':'Package (₺)','Tutar (₺)':'Amount (₺)','Ödenen (₺)':'Paid (₺)',Öğrenciler:'Students',Sınıflar:'Classes',Ödemeler:'Payments','Özel Dersler':'Private Lessons','Gelir Özeti':'Income Summary'},
-ru:{Ad:'Имя',Soyad:'Фамилия',Telefon:'Телефон',Durum:'Статус',Cinsiyet:'Пол',Aktif:'Активен',Pasif:'Неактивен',Kadın:'Женский',Erkek:'Мужской',Gün:'День',Ay:'Месяц',Tarih:'Дата',Not:'Заметка',Saat:'Часы',Sınıf:'Класс',Öğrenci:'Ученик',Detay:'Детали',Yöntem:'Способ','Kapsanan Aylar':'Охваченные месяцы','Kayıtlı Sınıflar':'Классы','Paket (₺)':'Пакет (₺)','Tutar (₺)':'Сумма (₺)','Ödenen (₺)':'Оплачено (₺)',Öğrenciler:'Ученики',Sınıflar:'Классы',Ödemeler:'Платежи','Özel Dersler':'Частные уроки','Gelir Özeti':'Сводка доходов'}};

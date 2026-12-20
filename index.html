@@ -10354,7 +10354,7 @@ async function sinifSilCekirdek(id){
 let _IPTAL_CTX=null;
 function dersIptalAc(siId){
   const si=S.siniflar.find(x=>x.id===siId);
-  if(!si)return;
+  if(!si||si.durum==='pasif')return;
   if(sinifGunNo(si)<0){showToast('Sınıfın ders günü belirlenemedi','error');return;}
   _IPTAL_CTX={siId};
   dersIptalCiz();
@@ -13390,8 +13390,8 @@ function renderSinifDetay(siId){
 </div>
 <div id="sd-diger" style="display:${si.durum==='pasif'?'block':'none'};margin-bottom:10px;"><div style="display:flex;flex-direction:column;gap:var(--bosluk,4px);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:6px;background:var(--surface2);">
   <button class="btn ${si.durum==='pasif'?'btn-green':'btn-amber'} btn-sm" onclick="sinifDurumToggle('${si.id}')">${si.durum==='pasif'?'✓ '+t('sinifi_ac'):'🔒 '+t('sinifi_kapat')}</button>
-  <button class="btn btn-ghost btn-sm" onclick="dersIptalAc('${si.id}')">🚫 Ders İptal</button>
-  <button class="btn btn-ghost btn-sm" onclick="telafiAc('${si.id}')">⏱ ${L3('Telafi Dersi','Make-up Lesson','Отработка')}</button>
+  <button class="btn btn-ghost btn-sm" ${si.durum==='pasif'?'disabled style="opacity:.4;pointer-events:none;"':''} onclick="dersIptalAc('${si.id}')">🚫 Ders İptal</button>
+  <button class="btn btn-ghost btn-sm" ${si.durum==='pasif'?'disabled style="opacity:.4;pointer-events:none;"':''} onclick="telafiAc('${si.id}')">⏱ ${L3('Telafi Dersi','Make-up Lesson','Отработка')}</button>
   <button class="btn btn-ghost btn-sm" onclick="openSinifGecmisi('${si.id}')">📜 ${t('gecmis')}</button>
 </div></div>
 <div style="height:4px;"></div>
@@ -25244,7 +25244,7 @@ function telafiHm(s){const p=String(s||'').split(':');return {h:parseInt(p[0],10
 function telafiSaatArti(s,dk){const x=telafiHm(s);let t=x.h*60+x.m+dk;t=((t%1440)+1440)%1440;return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');}
 function telafiGunAd(ts){try{const g=new Date(ts+'T00:00:00').toLocaleDateString(LC(),{weekday:'long'});return g.charAt(0).toLocaleUpperCase(LC())+g.slice(1);}catch(e){return '';}}
 function telafiAc(siId){
-  const si=S.siniflar.find(x=>x.id===siId);if(!si)return;
+  const si=S.siniflar.find(x=>x.id===siId);if(!si||si.durum==='pasif')return;
   if(sinifGunNo(si)<0){showToast(L3('Sınıfın ders günü belirlenemedi','The class day could not be determined','Не удалось определить день занятия'),'error');return;}
   _TEL={siId,tur:'ayri'};
   telafiCiz();openModal('m-telafi');
