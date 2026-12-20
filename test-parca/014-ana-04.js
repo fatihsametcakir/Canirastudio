@@ -629,15 +629,15 @@ function renderOgDetay(){
     <div class="og-ust-kart" style="background:var(--surface2);border-radius:var(--radius-sm);padding:12px;margin-bottom:14px;">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
         <div style="flex:1;min-width:0;">
-          <div style="font-size:15px;font-weight:600;">${og.ad} ${og.soyad||''}</div>
+          <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+            <div class="tek-satir-sigdir" style="flex:0 1 auto;min-width:0;font-size:15px;font-weight:600;line-height:1.3;">${og.ad} ${og.soyad||''}</div>
+            <button class="btn btn-ghost btn-sm" title="${t('btn_duzenle_kisa')}" style="flex:none;width:28px;height:28px;min-height:0;padding:0;border-radius:50%;font-size:13px;line-height:1;" onclick="closeModal('m-og-detay');openOgrenciModal('${og.id}')">✏️</button>
+          </div>
           <div class="bil-sutun" style="font-size:12px;"><span class="bil-hap">${og.tel||t('telefon_yok')}</span>
           ${og._ct?`<span class="bil-hap">${L3('Kayıt tarihi','Registered','Дата регистрации')}: ${new Date(og._ct).toLocaleDateString(LC(),{day:'numeric',month:'long',year:'numeric'})}</span>`:''}
           ${_durumSatirlari}</div>
         </div>
-        <div style="display:flex;gap:var(--bosluk,4px);flex-shrink:0;">
-          <button class="btn btn-ghost btn-sm" style="flex-shrink:0;padding-left:8px;padding-right:8px;" onclick="closeModal('m-og-detay');openOgrenciModal('${og.id}')">✏️ ${t('btn_duzenle_kisa')}</button>
-          <button class="btn btn-ghost btn-sm" style="flex-shrink:0;padding-left:8px;padding-right:8px;" onclick="openOgrenciGecmisi('${og.id}')">📜 ${t('gecmis')}</button>
-        </div>
+        <button class="btn btn-ghost btn-sm" style="flex-shrink:0;" onclick="openOgrenciGecmisi('${og.id}')">📜 ${t('gecmis')}</button>
       </div>
       ${og.not?`<div style="font-size:13px;color:var(--amber);background:var(--amberbg);border-radius:6px;padding:8px 10px;border:1px solid #fbbf2430;">📝 ${og.not}</div>`:''}
       <div class="og-eylem-satir" style="display:flex;gap:var(--bosluk,4px);margin-top:8px;">${_eylem}</div>
@@ -766,6 +766,7 @@ function renderOgDetay(){
     </div>`;
   }
   el.innerHTML=html;
+  try{odemeSatirSigdir();}catch(e){}
 
   // QR sekmesi açıksa canvas oluştur
   if(OG_DETAY_TAB==='qr'){
