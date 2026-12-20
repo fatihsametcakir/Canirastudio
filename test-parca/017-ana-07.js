@@ -930,6 +930,8 @@ function onayAyarAc(){
     }).join('');
   })();
 }
+// cssText'i baştan yazmak dokunma alanı betiğinin eklediği 'position:relative' ve --dkx/--dky'yi siliyordu: görünmez dokunma alanı (.dk::after) tüm pencereye yayılıp sonraki dokunuşları bu düğmeye çeviriyordu (Fatih 20 Aralık 15:13)
+function onayBtnStilYaz(btn,acik){var p=btn.style.position,x=btn.style.getPropertyValue('--dkx'),y=btn.style.getPropertyValue('--dky');btn.style.cssText=onayAyarStil(acik);if(p)btn.style.position=p;if(x)btn.style.setProperty('--dkx',x);if(y)btn.style.setProperty('--dky',y);}
 function onayAyarStil(acik){return 'width:80px;min-width:0;padding:3px 4px;font-size:11.5px;'+(acik?'background:var(--greenbg);color:var(--green);border:1px solid #34d39950;':'background:#ef444422;color:var(--red);border:1px solid #ef444450;');}
 async function onayAyarTumu(acik){
   if(!onayAyarYetkili())return;
@@ -942,7 +944,7 @@ async function onayAyarTumu(acik){
       ONAY_KAPALI_ONBELLEK=kapali;
       document.querySelectorAll('.onay-ayar-btn').forEach(btn=>{
         btn.dataset.acik=acik?'1':'0';btn.textContent=acik?'Onay AÇIK':'Onay KAPALI';
-        btn.style.cssText=onayAyarStil(acik);
+        onayBtnStilYaz(btn,acik);
       });
       showToast(acik?'Tüm onaylar açıldı':'Tüm onaylar kapatıldı','success');
     }catch(e){showToast('Kaydedilemedi: '+e.message,'error');}
@@ -972,7 +974,7 @@ async function onayAyarUygula(btn,k,yeniAcik){
     ONAY_KAPALI_ONBELLEK=kapali;
     btn.dataset.acik=yeniAcik?'1':'0';
     btn.textContent=yeniAcik?'Onay AÇIK':'Onay KAPALI';
-    btn.style.cssText=onayAyarStil(yeniAcik);
+    onayBtnStilYaz(btn,yeniAcik);
     showToast(yeniAcik?'Onay açıldı':'Onay kapatıldı — bu işlem artık hemen uygulanır','success');
   }catch(e){showToast('Kaydedilemedi: '+e.message,'error');}
   btn.disabled=false;

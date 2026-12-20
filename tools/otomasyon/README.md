@@ -13,3 +13,5 @@ GitHub'da `.github/workflows/test.yml` her push'ta aynısını (`--uretim` ile) 
 Sınırlar: gerçek Firestore/Cloud Function yok (sahte veri); ekran görüntüsü/renk/his denetlenmez; gerçek canlı veriyle karşılaştırma yok.
 
 - `standart.js`: arayüz standartlarından ölçülebilenleri (ok 28px, alt menü binmesi, ay kısaltma, rozet baş harfi, öğe binmesi) tarar; taban `standart-taban.json`; `node tools/otomasyon/standart.js --liste [--hizli]`
+
+- `onay-ayar.js`: Onay Ayarları'nda satır değişince dokunuşların kendi düğmesine gittiğini denetler (görünmez dokunma alanı sızıntısı).

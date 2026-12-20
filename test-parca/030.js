@@ -5,6 +5,8 @@ var isl=new WeakSet(),RAPOR=[];
 function ekran(e){var o=e.closest('.overlay[id],.page[id],.topbar,.bottom-nav');return o?(o.id||o.className):'?';}
 function ad(e){return (e.id?'#'+e.id:'')+(e.className&&typeof e.className==='string'?'.'+e.className.trim().split(/\s+/).slice(0,2).join('.'):'')||e.tagName.toLowerCase();}
 function tara(){
+  /* koruma: başka kod satır içi stili (cssText) baştan yazıp 'position'ı silerse görünmez alan en yakın konumlu atayı (pencereyi) kaplar; burada onarılır */
+  [].forEach.call(document.querySelectorAll('.dk'),function(e){if(getComputedStyle(e).position==='static'){e.style.position='relative';}});
   var liste=[].slice.call(document.querySelectorAll(SEC)).filter(function(e){return e.tagName!=='INPUT';});
   var rects=liste.map(function(e){return e.getBoundingClientRect();});
   liste.forEach(function(e,i){
