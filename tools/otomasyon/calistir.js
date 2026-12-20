@@ -55,6 +55,7 @@ const komut = (c, a, o = {}) => { const r = spawnSync(c, a, { cwd: KOK, encoding
   }
   await adim('mevcut hakların değişmediği (altın örnek + canlı=test)', async () => { const r = await require('./altin').kos(); return { hatalar: r.hatalar, bilgi: r.bilgi, ozet: r.toplam + ' kombinasyon' }; });
   await adim('duman: tüm sayfa/pencere, TR/EN/RU, koyu/açık, 390px taşma', async () => { const r = await require('./duman').kos({ hizli: has('--hizli') }); return { hatalar: r.hatalar, bilgi: r.bilgi, ozet: r.adim + ' ekran' }; });
+  await adim('standart denetimi: ok 28px, alt menü binmesi, ay kısaltma, rozet baş harfi, üst üste binme', async () => { const r = await require('./standart').kos({ hizli: has('--hizli') }); return { hatalar: r.hatalar, bilgi: r.bilgi, ozet: r.adim + ' ekran, ' + r.toplam + ' bulgu' }; });
   if (has('--ceviri')) {
     await adim('çeviri taraması EN (Türkçe kalan metin)', () => {
       const r = komut('node', ['tools/ceviri-tara.js', 'en'], { timeout: 1500000 });

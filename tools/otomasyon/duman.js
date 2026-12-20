@@ -105,7 +105,7 @@ async function kos({ dosya = 'test.html', tabaniYaz = false, hizli = false } = {
   const bilgi = []; const duzelen = [...taban].filter(k => !bulgu.has(k)); if (duzelen.length) bilgi.push(`  ℹ tabandaki ${duzelen.length} bulgu artık yok (düzelmiş): tabanı yenile: node tools/otomasyon/duman.js --tabani-yaz`);
   return { adim, hatalar, bilgi, toplam: yeni.length, taban: taban.size };
 }
-module.exports = { kos };
+module.exports = { kos, veriKur };
 if (require.main === module) {
   const a = process.argv.slice(2);
   kos({ dosya: a.find(x => x.endsWith('.html')) || 'test.html', tabaniYaz: a.includes('--tabani-yaz'), hizli: a.includes('--hizli') }).then(r => {
