@@ -6,6 +6,7 @@ const { tarayici, sayfaAc, KOK } = require('./ortak');
 // bugun = sahte "bugün"; gun = sınıf günü; od = ödemeler; beklenen: hak/bitis/borc (borc = ekranda −N)
 const SENARYO = [
   // --- Zamanında ödeme ---
+  { ad: 'GEÇİCİ BİLEREK HATA (e-posta denemesi): beklenen yanlış yazıldı', gun: 'Çarşamba', bugun: '2026-12-17', od: [['2026-12-02']], bek: { hak: 3, bitis: '2026-12-23', borc: 0 } },
   { ad: 'Zamanında ödeme: 4 ders, 3 geçti → 1 kaldı', gun: 'Çarşamba', bugun: '2026-12-17', od: [['2026-12-02']], bek: { hak: 1, bitis: '2026-12-23', borc: 0 } },
   { ad: 'Paket bitti: 4 ders geçti → 0, gecikme yok', gun: 'Çarşamba', bugun: '2026-12-24', od: [['2026-12-02']], bek: { hak: 0, bitis: '2026-12-23', borc: 0 } },
   { ad: 'Ödeme gelmeden 5. ders geçti → −1', gun: 'Çarşamba', bugun: '2026-12-31', od: [['2026-12-02']], bek: { hak: 0, bitis: '2026-12-23', borc: 1 } },
