@@ -24,7 +24,7 @@
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Fraunces:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,600&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="test-parca/110.css?v=7a3d7230">
-<link rel="stylesheet" href="test-parca/111.css?v=a491a269">
+<link rel="stylesheet" href="test-parca/111.css?v=bad66c81">
 <script src="test-parca/004.js?v=a6ef8af5"></script>
 
 <link rel="stylesheet" href="test-parca/112-asistan-paneli-css.css?v=361bf731" id="asistan-paneli-css">
@@ -677,6 +677,37 @@ try{
   <button class="btn btn-accent" style="width:100%;padding:13px;margin-top:8px;" onclick="asHesapForm()" id="as-ekle-btn">＋ Asistan ekle</button>
 </div>
 
+<div class="page" id="pg-guvenlik">
+  <div class="card" style="padding:14px;">
+        <div style="font-size:14px;font-weight:600;margin-bottom:4px;">🔑 Şifrem</div>
+        <div style="font-size:12px;color:var(--text3);margin-bottom:10px;line-height:1.5;">Giriş yaptığın e-posta adresine şifre sıfırlama bağlantısı gönderilir. Bağlantıdan yeni şifreni belirleyebilirsin.</div>
+        <button class="btn btn-accent" style="width:100%;margin-bottom:6px;" onclick="kendiSifremiSifirla()">Şifremi sıfırla (e-posta gönder)</button>
+  </div>
+  <div class="card" style="padding:14px;">
+        <div style="font-size:14px;font-weight:600;margin-bottom:4px;">👤 Adım</div>
+        <div style="font-size:12px;color:var(--text3);margin-bottom:8px;line-height:1.5;">Üst çubukta, uygulama adının altında görünür.</div>
+        <div style="display:flex;gap:6px;"><input id="ben-ad" type="text" placeholder="Adın" style="flex:1;min-width:0;" maxlength="40"/><button class="btn btn-purple btn-sm" id="ben-ad-btn" onclick="benimAdimiKaydet()">Kaydet</button></div>
+        <div id="ben-ad-not" style="font-size:11px;color:var(--text3);margin-top:5px;"></div>
+  </div>
+  <div class="card" style="padding:14px;">
+        <div style="font-size:14px;font-weight:600;margin-bottom:4px;">👥 Kullanıcılar</div>
+        <div style="font-size:12px;color:var(--text3);margin-bottom:10px;line-height:1.5;">Uygulamayı kullanan kişiler. Yeni kullanıcı eklenince e-posta ve şifresiyle giriş yapabilir; kaldırılınca erişimi hemen kapanır.</div>
+        <div id="kullanici-liste" style="margin-bottom:12px;"></div>
+        <div id="kullanici-ekle-alan">
+          <button class="btn btn-purple" id="ku-ac-btn" style="width:100%;" onclick="kullaniciEkleAc()">+ Kullanıcı Ekle</button>
+          <div id="ku-form" style="display:none;">
+            <div class="field"><label>Ad</label><input id="ku-ad" type="text" placeholder="Örn. Irina"/></div>
+            <div class="field"><label>E-posta</label><input id="ku-email" type="email" placeholder="kisi@ornek.com" autocomplete="off"/></div>
+            <div class="field"><label>Geçici şifre</label><input id="ku-sifre" type="text" placeholder="En az 6 karakter" autocomplete="off"/></div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-ghost" style="flex:1;" onclick="kullaniciEkleAc(false)">İptal</button>
+              <button class="btn btn-purple" style="flex:2;" onclick="kullaniciEkle()">Kullanıcıyı Kaydet</button>
+            </div>
+          </div>
+        </div>
+  </div>
+</div>
+
 <div class="page" id="pg-subeler">
   <div style="font-size:17px;font-weight:700;color:var(--text);margin:2px 0 6px;letter-spacing:.02em;">Şubeler</div>
   <div style="font-size:12.5px;color:var(--text3);margin:4px 0 14px;line-height:1.5;">İkinci şubeyi eklediğinde menüde, stüdyo adının altında şube seçici belirir. Mevcut tüm kayıtlar listedeki ilk şubeye ait kalır. Eğitmenler ve öğrenci kartları ortaktır.</div>
@@ -877,36 +908,11 @@ try{
 
     <!-- Güvenlik -->
     <div class="acc-item" style="--item-color:var(--accent);">
-      <div class="acc-head" onclick="accToggle('acc-guvenlik')">
+      <div class="acc-head" onclick="yonetimSayfaAc(guvenlikSayfaAc)">
         <div class="acc-title"><span class="acc-icon">🔒</span> <span data-i18n="acc_guvenlik">Güvenlik</span></div>
         <span class="acc-arrow" id="arr-acc-guvenlik">›</span>
       </div>
-      <div class="acc-body" id="acc-guvenlik">
-        <div style="font-size:14px;font-weight:600;margin-bottom:4px;">🔑 Şifrem</div>
-        <div style="font-size:12px;color:var(--text3);margin-bottom:10px;line-height:1.5;">Giriş yaptığın e-posta adresine şifre sıfırlama bağlantısı gönderilir. Bağlantıdan yeni şifreni belirleyebilirsin.</div>
-        <button class="btn btn-accent" style="width:100%;margin-bottom:6px;" onclick="kendiSifremiSifirla()">Şifremi sıfırla (e-posta gönder)</button>
-        <div style="height:1px;background:var(--border2);margin:14px 0;"></div>
-        <div style="font-size:14px;font-weight:600;margin-bottom:4px;">👤 Adım</div>
-        <div style="font-size:12px;color:var(--text3);margin-bottom:8px;line-height:1.5;">Üst çubukta, uygulama adının altında görünür.</div>
-        <div style="display:flex;gap:6px;"><input id="ben-ad" type="text" placeholder="Adın" style="flex:1;min-width:0;" maxlength="40"/><button class="btn btn-purple btn-sm" id="ben-ad-btn" onclick="benimAdimiKaydet()">Kaydet</button></div>
-        <div id="ben-ad-not" style="font-size:11px;color:var(--text3);margin-top:5px;"></div>
-        <div style="height:1px;background:var(--border2);margin:14px 0;"></div>
-        <div style="font-size:14px;font-weight:600;margin-bottom:4px;">👥 Kullanıcılar</div>
-        <div style="font-size:12px;color:var(--text3);margin-bottom:10px;line-height:1.5;">Uygulamayı kullanan kişiler. Yeni kullanıcı eklenince e-posta ve şifresiyle giriş yapabilir; kaldırılınca erişimi hemen kapanır.</div>
-        <div id="kullanici-liste" style="margin-bottom:12px;"></div>
-        <div id="kullanici-ekle-alan">
-          <button class="btn btn-purple" id="ku-ac-btn" style="width:100%;" onclick="kullaniciEkleAc()">+ Kullanıcı Ekle</button>
-          <div id="ku-form" style="display:none;">
-            <div class="field"><label>Ad</label><input id="ku-ad" type="text" placeholder="Örn. Irina"/></div>
-            <div class="field"><label>E-posta</label><input id="ku-email" type="email" placeholder="kisi@ornek.com" autocomplete="off"/></div>
-            <div class="field"><label>Geçici şifre</label><input id="ku-sifre" type="text" placeholder="En az 6 karakter" autocomplete="off"/></div>
-            <div style="display:flex;gap:8px;">
-              <button class="btn btn-ghost" style="flex:1;" onclick="kullaniciEkleAc(false)">İptal</button>
-              <button class="btn btn-purple" style="flex:2;" onclick="kullaniciEkle()">Kullanıcıyı Kaydet</button>
-            </div>
-          </div>
-        </div>
-      </div>
+      <div class="acc-body" id="acc-guvenlik"></div>
     </div>
 
     <!-- Ödeme Bilgileri -->
@@ -1536,8 +1542,8 @@ try{
 <script src="test-parca/010-asistan-paneli.js?v=15399e1d" id="asistan-paneli"></script>
 <script src="test-parca/011-ana-01.js?v=3caf175a"></script>
 <script src="test-parca/012-ana-02.js?v=a569a0f0"></script>
-<script src="test-parca/013-ana-03.js?v=f2461d8b"></script>
-<script src="test-parca/014-ana-04.js?v=e2e2ff23"></script>
+<script src="test-parca/013-ana-03.js?v=a4fc3c90"></script>
+<script src="test-parca/014-ana-04.js?v=ef2f3257"></script>
 <script src="test-parca/015-ana-05.js?v=d9e573d0"></script>
 <script src="test-parca/016-ana-06.js?v=9945e762"></script>
 <script src="test-parca/017-ana-07.js?v=fd25c142"></script>

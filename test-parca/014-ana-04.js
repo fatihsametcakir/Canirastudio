@@ -1204,18 +1204,21 @@ async function kullaniciListele(){
     const liste=await fsTumBelgeler('yoneticiler');
     window._kullaniciListesi=liste;
     kutu.innerHTML=liste.length?liste.map(k=>`<div style="padding:9px 10px;margin-bottom:6px;background:var(--surface2);border:1px solid var(--border2);border-radius:10px;">
-      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <div style="flex:1;min-width:140px;"><div style="font-size:13px;font-weight:600;">${waHtmlEsc(k.ad||'—')}</div><div style="font-size:11px;color:var(--text3);overflow:hidden;text-overflow:ellipsis;">${waHtmlEsc(k.email||'')}</div></div>
-        <button class="btn btn-ghost btn-sm" onclick="kullaniciAdDuzenle('${k.id}')">✎ Ad</button>
-        <button class="btn btn-purple btn-sm" onclick="yetkiPanelAc('${k.id}')">Yetkiler</button>
-        <button class="btn btn-ghost btn-sm" onclick="kullaniciSifreSifirla('${k.id}')">Şifre e-postası</button>
-        <button class="btn btn-danger btn-sm" onclick="kullaniciKaldir('${k.id}')">Kaldır</button>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div style="flex:1;min-width:0;"><div class="tek-satir-sigdir" style="font-size:14px;font-weight:600;line-height:1.3;">${waHtmlEsc(k.ad||'—')}</div><div class="tek-satir-sigdir" style="font-size:11px;color:var(--text3);line-height:1.3;">${waHtmlEsc(k.email||'')}</div></div>
+        <button class="btn btn-ghost btn-sm" title="${t('btn_duzenle_kisa')}" style="flex:none;width:28px;height:28px;min-height:0;padding:0;border-radius:50%;font-size:13px;line-height:1;" onclick="kullaniciAdDuzenle('${k.id}')">✏️</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:8px;">
+        <button class="btn btn-purple btn-sm" style="grid-column:1/-1;width:100%;min-height:0;height:36px;padding:0 8px;font-size:13px;" onclick="yetkiPanelAc('${k.id}')">Yetkiler</button>
+        <button class="btn btn-ghost btn-sm" style="width:100%;min-height:0;height:36px;padding:0 6px;font-size:12px;white-space:nowrap;overflow:hidden;" onclick="kullaniciSifreSifirla('${k.id}')"><span class="tek-satir-sigdir">Şifre e-postası</span></button>
+        <button class="btn btn-danger btn-sm" style="width:100%;min-height:0;height:36px;padding:0 6px;font-size:12px;white-space:nowrap;overflow:hidden;" onclick="kullaniciKaldir('${k.id}')"><span class="tek-satir-sigdir">Kaldır</span></button>
       </div>
       <div id="ad-duzen-${k.id}"></div>
       <div id="yetki-panel-${k.id}"></div>
     </div>`).join(''):'<div style="font-size:12px;color:var(--text3);">Henüz ek kullanıcı yok.</div>';
   }catch(e){kutu.innerHTML='<div style="font-size:12px;color:var(--accent);">Liste alınamadı: '+waHtmlEsc(e.message)+'</div>';}
 }
+function guvenlikSayfaAc(){openRaporSayfa('guvenlik','acc_guvenlik',function(){try{benimAdimiDoldur();}catch(e){}try{kullaniciListele();}catch(e){}});}
 function kullaniciEkleAc(ac){
   const f=document.getElementById('ku-form'),b=document.getElementById('ku-ac-btn');if(!f||!b)return;
   if(ac===undefined)ac=f.style.display==='none';
