@@ -2,7 +2,7 @@
 derived from history (event log)).
 Kapalı sınıfın detayında (Sınıf Detayı) 'Eski Öğrenciler' kartı: öğrenci geçmişindeki 'cikis' kayıtlarından türetilir (kapanış öncesi
 sınıftan çıkarılan/taşınan/pasife alınan öğrenciler); sınıf numarası yoksa sınıf adı eşleşmesine bakılır. Ödemesi olup çıkış kaydı
-olmayan öğrenci 'Çıkış Kaydı Yok' notuyla eklenir. Satıra basınca Öğrenci Detayı açılır. Hiçbir veri yazılmaz."""
+olmayan öğrenci 'Çıkış Kaydı Yok' notuyla eklenir. Satırlar yalnızca bilgidir, tıklanmaz (Fatih 20 Aralık 17:56). Hiçbir veri yazılmaz."""
 
 JS = r"""
 <script id="kapali-sinif-eski-og">
@@ -56,7 +56,7 @@ JS = r"""
     var satirlar=l.length?l.map(function(x){
       var og=x.og,nm=((og.ad||'')+' '+(og.soyad||'')).trim();
       var alt=x.tarih?tarihUzun(x.tarih):(x.sonOdeme?(L3('Son ödeme: ','Last payment: ','Посл. оплата: ')+tarihUzun(x.sonOdeme)):'');
-      return '<div class="eski-og-satir" onclick="openOgDetay(\''+og.id+'\')" style="display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--border2);cursor:pointer;">'
+      return '<div class="eski-og-satir" style="display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--border2);">'
         +'<div style="min-width:0;flex:1;"><div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><span class="og-ad-r og-ad-'+(og.cinsiyet||'')+'">'+esc(nm)+'</span></div>'
         +(alt?'<div style="font-size:11px;color:var(--text3);margin-top:2px;white-space:nowrap;">'+esc(alt)+'</div>':'')+'</div>'
         +'<span class="bil-hap" style="flex:none;">'+esc(NEDEN[x.neden]())+'</span></div>';

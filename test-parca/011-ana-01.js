@@ -224,7 +224,7 @@ let S={ogrenciler:[],siniflar:[],odemeler:[],ozelOgrenciler:[],ozelPaketler:[],y
 const SUBE_KOLEKSIYON=['siniflar','odemeler','ozelPaketler','ozelSeanslar','yoklamalar','videoSiniflar'];
 class OnayGecersiz extends Error{}
 const ONAY_ISLEM={}; // onaylanınca çalışacak işlemler (ayrıntı: ÖDEME ONAY SİSTEMİ bölümü)
-let SUBE={liste:[],aktif:null}; const S_RAW={};
+let SUBE={liste:[],aktif:null}; const S_RAW={}; const S_IMZA={}; /* son gelen verinin imzası: bellekteki nesneler yerinde değişse de aynı veri ekranı yeniden çizmez (pırpır) */
 function subeAktifMi(){return SUBE.liste.length>=2&&!!SUBE.aktif;}
 function subeVarsayilanId(){return SUBE.liste[0]?SUBE.liste[0].id:null;}
 function subeKayitUygun(r){return (r.subeId||subeVarsayilanId())===SUBE.aktif;}

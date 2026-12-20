@@ -6,7 +6,7 @@ function tsSubeSayisi(){try{return (SUBE&&SUBE.liste)?SUBE.liste.length:0;}catch
 function tsKartGoster(){
   const k=document.getElementById('gg-tum-subeler');if(!k)return;
   k.classList.toggle('ts-gizli',!(YETKI_SAHIP_MI&&tsSubeSayisi()>1));
-  const b=document.getElementById('gg-tum-subeler-b');if(b)b.textContent=L3('Tüm Şubeler','All Branches','Все филиалы');
+  const b=document.getElementById('gg-tum-subeler-b');const _m=L3('Tüm Şubeler','All Branches','Все филиалы');if(b&&b.textContent!==_m)b.textContent=_m;
 }
 (function(){const sp=window.showPage;window.showPage=function(p){const r=sp.apply(this,arguments);if(p==='gelirgider')try{tsKartGoster();}catch(e){}return r;};})();
 /* Kart durumu şube listesi/yetki geç yüklenince de güncellenir (önceden yalnızca sayfa açılırken hesaplanıyordu: bazen görünür bazen gizli kalıyordu) */

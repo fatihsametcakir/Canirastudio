@@ -49,7 +49,7 @@
     var satirlar=l.length?l.map(function(x){
       var og=x.og,nm=((og.ad||'')+' '+(og.soyad||'')).trim();
       var alt=x.tarih?tarihUzun(x.tarih):(x.sonOdeme?(L3('Son ödeme: ','Last payment: ','Посл. оплата: ')+tarihUzun(x.sonOdeme)):'');
-      return '<div class="eski-og-satir" onclick="openOgDetay(\''+og.id+'\')" style="display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--border2);cursor:pointer;">'
+      return '<div class="eski-og-satir" style="display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--border2);">'
         +'<div style="min-width:0;flex:1;"><div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><span class="og-ad-r og-ad-'+(og.cinsiyet||'')+'">'+esc(nm)+'</span></div>'
         +(alt?'<div style="font-size:11px;color:var(--text3);margin-top:2px;white-space:nowrap;">'+esc(alt)+'</div>':'')+'</div>'
         +'<span class="bil-hap" style="flex:none;">'+esc(NEDEN[x.neden]())+'</span></div>';

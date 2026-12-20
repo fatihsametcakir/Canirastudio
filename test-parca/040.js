@@ -3,6 +3,7 @@
 (function(){
   function sig(e){
     if(!e||!e.offsetParent)return;
+    var _k=e.textContent+'|'+e.parentElement.clientWidth+'|'+innerWidth+'|'+(document.fonts?document.fonts.status:'');if(e.__dk===_k)return;e.__dk=_k;
     e.style.whiteSpace='nowrap';e.style.overflow='hidden';if(e.style.fontSize)e.style.fontSize='';
     var f0=parseFloat(getComputedStyle(e).fontSize)||14,f=f0,g=0,kap=e.parentElement;
     function tasar(){return e.scrollWidth>e.clientWidth+0.5;}

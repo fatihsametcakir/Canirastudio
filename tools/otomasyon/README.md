@@ -15,3 +15,5 @@ Sınırlar: gerçek Firestore/Cloud Function yok (sahte veri); ekran görüntüs
 - `standart.js`: arayüz standartlarından ölçülebilenleri (ok 28px, alt menü binmesi, ay kısaltma, rozet baş harfi, öğe binmesi) tarar; taban `standart-taban.json`; `node tools/otomasyon/standart.js --liste [--hizli]`
 
 - `onay-ayar.js`: Onay Ayarları'nda satır değişince dokunuşların kendi düğmesine gittiğini denetler (görünmez dokunma alanı sızıntısı).
+
+- `pirpir.js` (Fatih 20 Aralık 17:57: 'pırpır edecek hiçbir şey yapma'): animasyonlar AÇIK, sahte canlı veri akışıyla (A) aynı veri tekrar gelince (bellek nesneleri yerinde değişmiş olsa bile) ekran yeniden çizilmez, (B) durağan ekranda (TR + RU, kullanıcı dokunmadan) 0 DOM değişimi, (C) sayfa açılırken düğmede renk/zemin geçişi (transition) yok. Eski sürümde 6 bulgu yakalar, yenide 0. Yeni zamanlayıcı/rozet/sığdırıcı eklenince bu test kırılırsa o kod 'değer aynıysa yazma' kuralına uydurulur.

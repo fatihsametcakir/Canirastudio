@@ -74,7 +74,7 @@ function renderSinifDetay(siId){
   <button class="btn btn-ghost btn-sm" onclick="openSinifGecmisi('${si.id}')">📜 ${t('gecmis')}</button>
 </div></div>
 <div style="height:4px;"></div>
-<div class="card" style="padding:8px;">${kHTML}</div>`;
+${String(kHTML).replace(/\s+/g,'')?`<div class="card" style="padding:8px;">${kHTML}</div>`:''}`;
   try{odemeSatirSigdir();}catch(e){}
 }
 

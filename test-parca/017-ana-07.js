@@ -1286,7 +1286,7 @@ function bildirimOgrenciAc(gid){
 }
 function notifBadgeGuncelle(){
   const sayi=_NOTIF_N+_NOTIF_B+_NOTIF_O+bildirimYeniSayi('odeme')+bildirimYeniSayi('ogrenci'),badge=document.getElementById('notif-badge');
-  if(badge){badge.style.display=sayi>0?'flex':'none';badge.textContent=sayi>9?'9+':sayi;}
+  if(badge){const _bd=sayi>0?'flex':'none',_bt=String(sayi>9?'9+':sayi);if(badge.style.display!==_bd)badge.style.display=_bd;if(badge.textContent!==_bt)badge.textContent=_bt;}
   const _nb=document.getElementById('notif-btn');if(_nb)_nb.classList.toggle('notif-yanip',sayi>0);
 }
 

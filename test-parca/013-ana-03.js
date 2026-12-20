@@ -597,7 +597,7 @@ function startListeners(){
     db.collection(col).onSnapshot(
       snap=>{
         const yeni=snap.docs.map(d=>{const obj=d.data?d.data():{...d};return{...obj,id:d.id};});
-        if(done[doneKey]&&JSON.stringify(S_RAW[key]!==undefined?S_RAW[key]:S[key])===JSON.stringify(yeni)){return;} // yoklamada veri aynıysa ekranı yeniden çizme (titreme/kaydırma sıfırlanması olmasın)
+        const _imza=JSON.stringify(yeni);if(done[doneKey]&&S_IMZA[key]===_imza){return;} S_IMZA[key]=_imza; // yoklamada veri aynıysa ekranı yeniden çizme (titreme/kaydırma sıfırlanması olmasın)
         const ilkGelis=!done[doneKey];
         S_RAW[key]=yeni;S[key]=subeSuz(key,yeni);if(key==='siniflar')subeYenidenUygula();done[doneKey]=true;check();if(ilkGelis)renderAll();else renderAllSonra();},
       err=>{console.warn(col,err);done[doneKey]=true;check();}

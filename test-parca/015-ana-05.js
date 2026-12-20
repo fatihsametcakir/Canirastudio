@@ -708,7 +708,7 @@ function hataRozetGuncelle(){
   const txt=n>99?'99+':String(n);
   ['hata-badge','hata-badge-acc','hata-badge-btn'].forEach(id=>{
     const el=document.getElementById(id);if(!el)return;
-    el.textContent=txt;el.style.display=n?'':'none';if(id==='hata-badge'&&n)el.style.display='flex';
+    const _d=n?(id==='hata-badge'?'flex':''):'none';if(el.textContent!==txt)el.textContent=txt;if(el.style.display!==_d)el.style.display=_d;
   });
 }
 setInterval(hataRozetGuncelle,3000);

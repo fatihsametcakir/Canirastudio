@@ -306,7 +306,7 @@ html,body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-seri
 .btn-purple{background:#a78bfa22;color:var(--purple);border:1px solid #a78bfa50;box-shadow:0 2px 8px -3px #a78bfa40;}
 .btn-amber{background:var(--amberbg);color:var(--amber);border:1px solid #fbbf2430;}
 .btn-cyan{background:#22d3ee22;color:var(--cyan);border:1px solid #22d3ee50;box-shadow:0 2px 8px -3px #22d3ee40;}
-.btn-sm{padding:6px 12px;font-size:12px;border-radius:8px;transition:background .25s,color .25s,border-color .25s,box-shadow .25s,opacity .15s,transform .15s;}
+.btn-sm{padding:6px 12px;font-size:12px;border-radius:8px;transition:opacity .15s,transform .15s;}
 .fab{position:fixed;bottom:88px;right:max(16px,calc(50vw - 224px));width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--btn1,#ff6b6b),var(--btn2,#ff4757));color:#fff;font-size:22px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 24px #ff6b6b50;z-index:99;transition:transform .15s;}
 .fab:active{transform:scale(.9);}
 .avatar{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex-shrink:0;}
@@ -5045,7 +5045,7 @@ let S={ogrenciler:[],siniflar:[],odemeler:[],ozelOgrenciler:[],ozelPaketler:[],y
 const SUBE_KOLEKSIYON=['siniflar','odemeler','ozelPaketler','ozelSeanslar','yoklamalar','videoSiniflar'];
 class OnayGecersiz extends Error{}
 const ONAY_ISLEM={}; // onaylanınca çalışacak işlemler (ayrıntı: ÖDEME ONAY SİSTEMİ bölümü)
-let SUBE={liste:[],aktif:null}; const S_RAW={};
+let SUBE={liste:[],aktif:null}; const S_RAW={}; const S_IMZA={}; /* son gelen verinin imzası: bellekteki nesneler yerinde değişse de aynı veri ekranı yeniden çizmez (pırpır) */
 function subeAktifMi(){return SUBE.liste.length>=2&&!!SUBE.aktif;}
 function subeVarsayilanId(){return SUBE.liste[0]?SUBE.liste[0].id:null;}
 function subeKayitUygun(r){return (r.subeId||subeVarsayilanId())===SUBE.aktif;}
@@ -7481,7 +7481,7 @@ function startListeners(){
     db.collection(col).onSnapshot(
       snap=>{
         const yeni=snap.docs.map(d=>{const obj=d.data?d.data():{...d};return{...obj,id:d.id};});
-        if(done[doneKey]&&JSON.stringify(S_RAW[key]!==undefined?S_RAW[key]:S[key])===JSON.stringify(yeni)){return;} // yoklamada veri aynıysa ekranı yeniden çizme (titreme/kaydırma sıfırlanması olmasın)
+        const _imza=JSON.stringify(yeni);if(done[doneKey]&&S_IMZA[key]===_imza){return;} S_IMZA[key]=_imza; // yoklamada veri aynıysa ekranı yeniden çizme (titreme/kaydırma sıfırlanması olmasın)
         const ilkGelis=!done[doneKey];
         S_RAW[key]=yeni;S[key]=subeSuz(key,yeni);if(key==='siniflar')subeYenidenUygula();done[doneKey]=true;check();if(ilkGelis)renderAll();else renderAllSonra();},
       err=>{console.warn(col,err);done[doneKey]=true;check();}
@@ -13395,7 +13395,7 @@ function renderSinifDetay(siId){
   <button class="btn btn-ghost btn-sm" onclick="openSinifGecmisi('${si.id}')">📜 ${t('gecmis')}</button>
 </div></div>
 <div style="height:4px;"></div>
-<div class="card" style="padding:8px;">${kHTML}</div>`;
+${String(kHTML).replace(/\s+/g,'')?`<div class="card" style="padding:8px;">${kHTML}</div>`:''}`;
   try{odemeSatirSigdir();}catch(e){}
 }
 
@@ -15473,7 +15473,7 @@ function hataRozetGuncelle(){
   const txt=n>99?'99+':String(n);
   ['hata-badge','hata-badge-acc','hata-badge-btn'].forEach(id=>{
     const el=document.getElementById(id);if(!el)return;
-    el.textContent=txt;el.style.display=n?'':'none';if(id==='hata-badge'&&n)el.style.display='flex';
+    const _d=n?(id==='hata-badge'?'flex':''):'none';if(el.textContent!==txt)el.textContent=txt;if(el.style.display!==_d)el.style.display=_d;
   });
 }
 setInterval(hataRozetGuncelle,3000);
@@ -19833,7 +19833,7 @@ function bildirimOgrenciAc(gid){
 }
 function notifBadgeGuncelle(){
   const sayi=_NOTIF_N+_NOTIF_B+_NOTIF_O+bildirimYeniSayi('odeme')+bildirimYeniSayi('ogrenci'),badge=document.getElementById('notif-badge');
-  if(badge){badge.style.display=sayi>0?'flex':'none';badge.textContent=sayi>9?'9+':sayi;}
+  if(badge){const _bd=sayi>0?'flex':'none',_bt=String(sayi>9?'9+':sayi);if(badge.style.display!==_bd)badge.style.display=_bd;if(badge.textContent!==_bt)badge.textContent=_bt;}
   const _nb=document.getElementById('notif-btn');if(_nb)_nb.classList.toggle('notif-yanip',sayi>0);
 }
 
@@ -21829,6 +21829,7 @@ function renderVideolar(){
 (function(){
   function sig(e){
     if(!e||!e.offsetParent)return;
+    var _k=e.textContent+'|'+e.parentElement.clientWidth+'|'+innerWidth+'|'+(document.fonts?document.fonts.status:'');if(e.__dk===_k)return;e.__dk=_k;
     e.style.whiteSpace='nowrap';e.style.overflow='hidden';if(e.style.fontSize)e.style.fontSize='';
     var f0=parseFloat(getComputedStyle(e).fontSize)||14,f=f0,g=0,kap=e.parentElement;
     function tasar(){return e.scrollWidth>e.clientWidth+0.5;}
@@ -23917,7 +23918,7 @@ html.ka-ust #topbarSub{pointer-events:none}
 }
 /* (2) başlıklar */
 :root:root .sheet-title{font-family:'Cormorant Garamond','Fraunces',serif;font-weight:600;font-size:25px;line-height:1.1;letter-spacing:.01em}
-:root:root .sinif-detay-adi{font-family:'Cormorant Garamond','Fraunces',serif;font-weight:600;font-size:27px;line-height:1.1;letter-spacing:.01em;white-space:nowrap;overflow:hidden;max-width:100%}
+:root:root .sinif-detay-adi{font-family:'Cormorant Garamond','Fraunces',serif;font-weight:600;font-size:27px;line-height:1.3;padding-bottom:3px;letter-spacing:.01em;white-space:nowrap;overflow:hidden;max-width:100%}
 :root:root .gg-card-baslik,:root:root .odeme-sinif-adi,:root:root .takvim-ders-ad{font-family:'Cormorant Garamond','Fraunces',serif;font-weight:600;font-size:18px;letter-spacing:.01em}
 /* (3) ₺ işareti */
 .para-b{font-size:.6em;font-weight:500;opacity:.62;margin-left:.04em;letter-spacing:0}
@@ -24870,7 +24871,7 @@ function tsSubeSayisi(){try{return (SUBE&&SUBE.liste)?SUBE.liste.length:0;}catch
 function tsKartGoster(){
   const k=document.getElementById('gg-tum-subeler');if(!k)return;
   k.classList.toggle('ts-gizli',!(YETKI_SAHIP_MI&&tsSubeSayisi()>1));
-  const b=document.getElementById('gg-tum-subeler-b');if(b)b.textContent=L3('Tüm Şubeler','All Branches','Все филиалы');
+  const b=document.getElementById('gg-tum-subeler-b');const _m=L3('Tüm Şubeler','All Branches','Все филиалы');if(b&&b.textContent!==_m)b.textContent=_m;
 }
 (function(){const sp=window.showPage;window.showPage=function(p){const r=sp.apply(this,arguments);if(p==='gelirgider')try{tsKartGoster();}catch(e){}return r;};})();
 /* Kart durumu şube listesi/yetki geç yüklenince de güncellenir (önceden yalnızca sayfa açılırken hesaplanıyordu: bazen görünür bazen gizli kalıyordu) */
