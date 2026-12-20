@@ -388,10 +388,28 @@ body:has(.tema-dd)::before{content:'';position:fixed;inset:0;z-index:99999;backg
    ayrı bir Firebase projesi kullanacak şekilde tasarlandı.
    Kurulum talimatları için sohbetteki mesajıma bak.
    Firebase konsolundan aldığın bilgileri aşağıya yapıştır: */
-const CONFIG = {
+/* TEST ANAHTARI: adres ?proje=test içeriyorsa stüdyo TEST veritabanına (caniratest) bağlanır; yoksa eski yarışma projesi.
+   (Tek veritabanına geçiş: önce test'te denenir, onaydan sonra varsayılan canirinastudio olur.) */
+const TEST_MOD = /[?&]proje=test(&|$)/.test(location.search);
+const TM = TEST_MOD ? "&proje=test" : "";
+const CONFIG = TEST_MOD ? {
+  apiKey: "AIzaSyBRiPIkZfgrZ7OiKNrZ8y3QrMHi763I7B8",
+  projectId: "caniratest"
+} : {
   apiKey: "AIzaSyAjokbemkbr7o-2UEk_2ICAioSKmpq9d6o",
   projectId: "bachata-jj"
 };
+if(TEST_MOD){
+  /* test.html ile aynı ayrım: depolama anahtarları 'test_' önekli (köprü verisi test.html'in yazdığıyla eşleşir) */
+  (function(){var P='test_';
+  ['localStorage','sessionStorage'].forEach(function(n){try{var S=window[n];if(!S)return;
+  var g=S.getItem.bind(S),st=S.setItem.bind(S),r=S.removeItem.bind(S);
+  Object.defineProperty(S,'getItem',{value:function(k){return g(P+k);}});
+  Object.defineProperty(S,'setItem',{value:function(k,v){return st(P+k,v);}});
+  Object.defineProperty(S,'removeItem',{value:function(k){return r(P+k);}});
+  }catch(e){}});})();
+  try{document.title='TEST · '+document.title;}catch(e){}
+}
 /* ====================================================== */
 
 const CONFIGURED = CONFIG.apiKey !== "YOUR_API_KEY" && CONFIG.projectId !== "YOUR_PROJECT_ID";
@@ -831,7 +849,7 @@ function screenConfigWarning(){
 
 function goAdmin(){ state.role="admin"; screenAdminHome(); }
 function goJurySelect(){ state.role="jury"; screenJuryPickCompetition(); }
-function goHome(){ state.role=null; state.compId=null; history.replaceState(history.state,"",location.pathname); screenHome(); }
+function goHome(){ state.role=null; state.compId=null; history.replaceState(history.state,"",location.pathname+(TEST_MOD?"?proje=test":"")); screenHome(); }
 
 /* ================= ADMIN ================= */
 async function screenAdminHome(){
@@ -1288,7 +1306,7 @@ async function screenAdminCompetition(compId){
     return { ...j, bitirdi: p ? !!p.bitirdi : false, kayitVar: !!p };
   });
   const bitirenSayi = juriDurum.filter(j=>j.bitirdi).length;
-  const link = `${location.origin}${location.pathname}?j=${compId}`;
+  const link = `${location.origin}${location.pathname}?j=${compId}${TM}`;
 
   render(`
     <div class="backbar"><button class="back-btn" onclick="screenAdminHome()">‹ Yarışmalar</button></div>
@@ -1605,7 +1623,7 @@ async function screenJuryPickCompetition(){
       <div class="eyebrow">Jüri Paneli</div>
       <h2 class="title">Aktif Yarışmayı Seç</h2>
       ${comps.length ? comps.map(c=>`
-        <div class="hist-item" onclick="location.search='?j=${c.id}'">
+        <div class="hist-item" onclick="location.search='?j=${c.id}${TM}'">
           <div><div class="h-name">${esc(c.isim)}</div><div class="h-date">${fmtDate(c.tarih)}</div></div>
           <span class="chip wait">Aktif</span>
         </div>

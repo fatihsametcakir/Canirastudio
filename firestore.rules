@@ -191,6 +191,16 @@ service cloud.firestore {
       allow delete: if sahip();
     }
 
+    // ───────── Jack & Jill yarışması (yarisma.html) ─────────
+    // Jüri QR ile giriş yapmadan puan girer; eski bachata-jj projesindeki erişimle AYNI (herkese açık). Yalnızca bu iki yol.
+    // Not: bu bölüm girişsiz yazmaya izin verir; bu yüzden "güvenli" sayılmaz, yalnızca eski davranışı korur.
+    match /yarismalar/{id} {
+      allow read, write: if true;
+      match /puanlar/{pid} {
+        allow read, write: if true;
+      }
+    }
+
     // Yukarıda yazmayan her şey kapalı (varsayılan red)
   }
 }

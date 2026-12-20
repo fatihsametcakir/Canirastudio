@@ -101,6 +101,18 @@ def main():
             yedek[kol] = []
             okunamayan.append(f"{kol}: {e}")
             if kol in ZORUNLU: hatalar.append(f"{kol}: {e}")
+    # Jack & Jill: yarismalar + alt koleksiyonu puanlar (yarismalar_puanlar, her kayıtta yarismaId)
+    try:
+        yedek['yarismalar'] = koleksiyon_cek('yarismalar', token)
+        yedek['yarismalar_puanlar'] = []
+        for y in yedek['yarismalar']:
+            for pz in koleksiyon_cek(f"yarismalar/{y['id']}/puanlar", token):
+                pz['yarismaId'] = y['id']; yedek['yarismalar_puanlar'].append(pz)
+        print(f"  yarismalar: {len(yedek['yarismalar'])} kayıt, puanlar: {len(yedek['yarismalar_puanlar'])}")
+    except Exception as e:
+        print(f"  HATA yarismalar: {e}")
+        yedek['yarismalar'] = []; yedek['yarismalar_puanlar'] = []
+        okunamayan.append(f"yarismalar: {e}")
     for kol in ZORUNLU:
         if not yedek.get(kol) and not any(h.startswith(kol) for h in hatalar):
             hatalar.append(f"{kol}: 0 kayıt döndü")
@@ -110,7 +122,7 @@ def main():
     with open(cikti, 'w', encoding='utf-8') as f:
         json.dump(yedek, f, ensure_ascii=False)
     print(f"Yedek hazır: {cikti}")
-    sayilar = {k: len(yedek[k]) for k in KOLEKSIYONLAR}
+    sayilar = {k: len(yedek[k]) for k in KOLEKSIYONLAR + ['yarismalar', 'yarismalar_puanlar']}
     uyarilar = ['Okunamayan koleksiyon — ' + x for x in okunamayan]
     uyarilar += ['Kayıt sayısı düştü — ' + x for x in ozet_isle(sayilar, datetime.datetime.utcnow().strftime('%Y-%m-%d'))]
     if uyarilar:

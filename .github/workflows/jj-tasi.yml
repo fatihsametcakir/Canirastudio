@@ -1,0 +1,30 @@
+name: Jack & Jill Verisini Taşı
+
+# Eski yarışma projesindeki (bachata-jj) yarışma + puan verisini stüdyo veritabanına KOPYALAR (kaynak silinmez/değişmez).
+# Yalnızca elle: Actions → Run workflow. Hedef: caniratest (deneme) ya da canirinastudio (gerçek geçiş).
+on:
+  workflow_dispatch:
+    inputs:
+      hedef:
+        description: 'Hedef proje (caniratest veya canirinastudio)'
+        required: true
+        default: 'caniratest'
+
+jobs:
+  tasi:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Kopyala
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          HEDEF_PROJE: ${{ github.event.inputs.hedef }}
+        run: |
+          case "$HEDEF_PROJE" in caniratest|canirinastudio) ;; *) echo "Geçersiz hedef"; exit 1;; esac
+          pip install --quiet google-auth requests
+          echo "$SA" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          python3 tools/jj-tasi.py
+      - name: Geçici dosyaları sil
+        if: always()
+        run: rm -f "$RUNNER_TEMP/sa.json"

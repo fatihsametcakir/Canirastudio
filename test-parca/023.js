@@ -134,9 +134,6 @@ function onizle(){
   var bugun=bugunTarih(),L=LC(),sa=L3('sa','h','ч');
   var para=function(n){return (n||0).toLocaleString(L)+' ₺';};
   var eslem=[
-    ['x_grup_kira_baslik',function(){return para(sinifKiraTarihte({},bugun));}],
-    ['ozel_ders_studyo_kirasi',function(){return para(ozelStudyoKiraTarihte(bugun));}],
-    ['x_pratik_kira_baslik',function(){var p=pratikKiraTarihte(bugun);return p.saat+' '+sa+' · '+para(p.saatlikUcret)+'/'+sa;}],
     ['x_pratik_yok_baslik',function(){var n=((GIDER_AYARLARI&&GIDER_AYARLARI.pratikIptalTarihleri)||[]).length;return n?String(n):'';}]
   ];
   pg.querySelectorAll('.kart-acc-baslik').forEach(function(h){
