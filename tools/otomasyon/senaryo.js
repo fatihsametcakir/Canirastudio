@@ -39,6 +39,15 @@ const SENARYO = [
   { ad: 'İade: hiç ders yapılmadı → ödemenin tamamı (4000)', gun: 'Çarşamba', bugun: '2026-12-01', od: [['2026-12-02', { tutar: 4000 }]], iade: { toplam: 4000, kalan: 4 } },
   { ad: 'İade: 2 ders kaldı → 2000', gun: 'Çarşamba', bugun: '2026-12-10', od: [['2026-12-02', { tutar: 4000 }]], iade: { toplam: 2000, kalan: 2 } },
   { ad: 'İade: 1 ders kaldı → 1000', gun: 'Çarşamba', bugun: '2026-12-17', od: [['2026-12-02', { tutar: 4000 }]], iade: { toplam: 1000, kalan: 1 } },
+  // --- Dondurma hak şartı (Fatih 20 Aralık): kalan ders >= 1 ise dondurulabilir; 0 / −N ise dondurulamaz ---
+  { ad: 'Dondurma: 3 ders kaldı → serbest', gun: 'Çarşamba', bugun: '2026-12-03', od: [['2026-12-02']], bek: { hak: 3 }, dondur: true },
+  { ad: 'Dondurma: 1 ders kaldı → serbest', gun: 'Çarşamba', bugun: '2026-12-17', od: [['2026-12-02']], bek: { hak: 1 }, dondur: true },
+  { ad: 'Dondurma: 0 ders (paket bitti) → kapalı', gun: 'Çarşamba', bugun: '2026-12-24', od: [['2026-12-02']], bek: { hak: 0 }, dondur: false },
+  { ad: 'Dondurma: −1 (ödeme bekliyor) → kapalı', gun: 'Çarşamba', bugun: '2026-12-31', od: [['2026-12-02']], bek: { hak: 0, borc: 1 }, dondur: false },
+  { ad: 'Dondurma: −3 (ödeme bekliyor) → kapalı', gun: 'Çarşamba', bugun: '2026-12-17', od: [['2026-11-04']], bek: { hak: 0, borc: 3 }, dondur: false },
+  { ad: 'Dondurma: hiç ödemesi yok → kapalı', gun: 'Çarşamba', bugun: '2026-12-17', od: [], bek: {}, dondur: false },
+  { ad: 'Dondurma: zaten dondurulmuş kayıt (−1 olsa da) → Çöz serbest', gun: 'Çarşamba', bugun: '2026-12-31', od: [['2026-12-02']], kayit: { donduruldu: true }, bek: {}, dondur: true },
+  { ad: 'Dondurma: tek ders kaydı kuraldan etkilenmez → serbest', gun: 'Çarşamba', bugun: '2026-12-24', od: [['2026-12-02']], kayit: { tip: 'tekders' }, bek: {}, dondur: true },
 ];
 
 // Sayfa içinde çalışır: senaryoyu kurar, hesaplar
@@ -56,7 +65,8 @@ function sayfadaCalistir(s) {
     zincirDevam: true, olusturma: ds(tarih).getTime() + i, aylar: [tarih.slice(0, 7)], ...(ek || {}) }));
   if (s.iade) { const pl = ogrenciIadeHesapla('o1'); return { toplam: pl.toplam, kalan: pl.siniflar[0] && pl.siniflar[0].kalanDers }; }
   const h = hesaplaKayit('o1', 's1');
-  return h ? { hak: h.hak, bitis: h.bitisTarih, borc: h.borc || 0, hediye: h.hediye } : null;
+  const dondur = typeof dondurulabilirMi === 'function' ? dondurulabilirMi('o1', 's1') : undefined; // canlıda henüz yok (undefined → denetlenmez)
+  return h ? { hak: h.hak, bitis: h.bitisTarih, borc: h.borc || 0, hediye: h.hediye, dondur } : (dondur !== undefined ? { dondur } : null);
 }
 
 async function kos(dosya) {
@@ -66,6 +76,7 @@ async function kos(dosya) {
     let sonuc; try { sonuc = await p.evaluate(sayfadaCalistir, s); } catch (e) { sonuc = { hataMesaji: String(e.message).slice(0, 120) }; }
     const bek = s.iade || s.bek;
     const farklar = !sonuc ? ['sonuç yok'] : Object.keys(bek).filter(k => sonuc[k] !== bek[k]).map(k => `${k}: beklenen ${bek[k]}, gelen ${sonuc[k]}`);
+    if (s.dondur != null && sonuc && sonuc.dondur !== undefined && sonuc.dondur !== s.dondur) farklar.push(`dondurulabilir: beklenen ${s.dondur}, gelen ${sonuc.dondur}`);
     if (s.hediye != null && sonuc && sonuc.hediye !== s.hediye) farklar.push(`hediye: beklenen ${s.hediye}, gelen ${sonuc.hediye}`);
     if (farklar.length) hatalar.push(`  ✗ ${s.ad}\n      ${farklar.join('; ')}`); else gecen++;
   }
