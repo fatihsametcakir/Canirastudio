@@ -241,6 +241,10 @@ html,body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-seri
 .overlay{position:fixed;inset:0;background:#00000095;z-index:400;display:none;align-items:flex-end;justify-content:center;backdrop-filter:blur(4px);}
 #m-confirm{z-index:9999;backdrop-filter:none;background:#000000cc;}
 .overlay.open{display:flex;}
+/* Pencere/menü açıkken arkadaki sayfa kaymaz (scroll lock / scroll chaining); pencerenin içi kendi içinde kayar */
+html:has(.overlay.open,.drawer-overlay.open),body:has(.overlay.open,.drawer-overlay.open){overflow:hidden!important;overscroll-behavior:none;}
+body:has(.overlay.open,.drawer-overlay.open) :is(#portal-screen,#egitmen-screen,.portal-body){overflow:hidden!important;}
+.overlay>.sheet{overscroll-behavior:contain;}
 .yetki-gizli{display:none!important;}
 /* Portal ekranı (z-index 9000) açıkken pencereler onun önünde görünsün */
 body.portal-modu .overlay{z-index:9500;}
