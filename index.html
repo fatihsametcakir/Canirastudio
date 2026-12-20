@@ -3503,6 +3503,7 @@ try{
       <select id="og-egitmen-sel" class="tema-sel" aria-label="Eğitmen" onchange="setOgEgitmen(this.value)" style="flex:1 1 0;min-width:0;"></select>
       <select id="og-sinif-sel" class="tema-sel" aria-label="Sınıf" onchange="setOgSinif(this.value)" style="flex:1 1 0;min-width:0;"></select>
     </div>
+    <div id="og-dans-kutu" style="display:none;margin-bottom:10px;"><select id="og-dans-sel" class="tema-sel" aria-label="Dans türü" onchange="setOgDans(this.value)" style="width:100%;min-width:0;"></select></div>
     <div id="og-ozet" style="display:none;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;font-size:12px;color:var(--text2);"><span id="og-ozet-metin" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span><button type="button" class="btn btn-ghost btn-sm" style="flex-shrink:0;padding:3px 10px;font-size:11.5px;border-radius:99px;" onclick="ogFiltreTemizle()" id="og-ozet-temizle"></button></div>
     <div id="og-siralama-row" style="display:none;gap:5px;margin-bottom:10px;flex-wrap:nowrap;">
       <button class="btn btn-sm sir-act" id="sir-ad" onclick="setOgSiralama('ad')" style="font-size:11px;flex:1 1 0;min-width:0;padding:6px 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--greenbg);color:var(--green);border:1px solid #34d39966;box-shadow:0 3px 10px -3px #34d39970;">A-Z ↓</button>
@@ -7054,7 +7055,7 @@ function cycleLang(){
   localStorage.setItem('appLang',LANG);
   applyLang();
 }
-let OG_EGITMEN='hepsi', OG_SINIF='hepsi';
+let OG_EGITMEN='hepsi', OG_SINIF='hepsi';var OG_DANS='hepsi';
 let OG_CINSIYET='hepsi', OG_FILTER='aktif', OG_GRUPLU=true, OG_SIRALAMA='ad', OG_AD_TERS=false, ODEME_TAB='odemeler';
 let OD_AYLAR=[], OD_ONCEKI=new Set(), OD_ESKI_AYLAR=[], OD_BASKA=new Set();
 let ODEME_ACIK=new Set(), GELIR_ACIK=new Set();
@@ -7790,15 +7791,16 @@ function setOgrenciFilter(f){OG_FILTER=f;OG_CINSIYET='hepsi';renderOgrenciler();
 function setOgDurumSel(d,c){OG_FILTER=d;OG_CINSIYET=c;renderOgrenciler();}
 function setOgDurum(d){OG_FILTER=d;renderOgrenciler();}
 function setOgCinsiyet(c){OG_CINSIYET=c;renderOgrenciler();}
-function ogFiltreTemizle(){OG_FILTER='aktif';OG_CINSIYET='hepsi';OG_EGITMEN='hepsi';OG_SINIF='hepsi';renderOgrenciler();}
+function ogFiltreTemizle(){OG_FILTER='aktif';OG_CINSIYET='hepsi';OG_EGITMEN='hepsi';OG_SINIF='hepsi';OG_DANS='hepsi';renderOgrenciler();}
 function ogOzetYaz(adet){
   const kutu=document.getElementById('og-ozet'),mt=document.getElementById('og-ozet-metin');if(!kutu||!mt)return;
-  const varsayilan=OG_FILTER==='aktif'&&OG_CINSIYET==='hepsi'&&OG_EGITMEN==='hepsi'&&OG_SINIF==='hepsi';
+  const varsayilan=OG_FILTER==='aktif'&&OG_CINSIYET==='hepsi'&&OG_EGITMEN==='hepsi'&&OG_SINIF==='hepsi'&&OG_DANS==='hepsi';
   if(varsayilan){kutu.style.display='none';return;}
   const p=[{aktif:t('filter_aktif'),pasif:t('og_seg_pasif')||t('filter_pasif'),dondu:t('donuk_kisa'),hepsi:t('tumu')||'Tümü'}[OG_FILTER]];
   if(OG_CINSIYET!=='hepsi')p.push(OG_CINSIYET==='k'?t('ot_kadin'):t('ot_erkek'));
   if(OG_EGITMEN!=='hepsi'){const e=S.egitmenler.find(x=>x.id===OG_EGITMEN);if(e)p.push(e.ad);}
   if(OG_SINIF!=='hepsi')p.push(OG_SINIF);
+  if(OG_DANS!=='hepsi'&&typeof dansAd==='function')p.push(dansAdCevir(dansAd(OG_DANS)));
   mt.innerHTML=p.join(' · ')+' → <b style="color:var(--green);">'+adet+' '+t('og_adet_sfx')+'</b>';
   kutu.style.display='flex';
 }
@@ -13043,13 +13045,21 @@ function ogFiltreKutulari(){
     return '<optgroup label="'+(L3('Açık sınıflar','Active classes','Активные группы'))+'">'+ac.map(opt).join('')+'</optgroup><optgroup label="'+(L3('Kapalı sınıflar','Closed classes','Закрытые группы'))+'">'+kp.map(opt).join('')+'</optgroup>';})();
   ss.value=OG_SINIF;
   ss.style.setProperty('background-color',OG_GRUPLU?'var(--greenbg)':'var(--surface2)','important');ss.style.setProperty('color',OG_GRUPLU?'var(--green)':'var(--text)','important');
+  if(typeof ogDansKutu==='function')ogDansKutu();
 }
-function ogSinifUygun(si){return (OG_SINIF==='hepsi'||si.ad===OG_SINIF)&&(OG_EGITMEN==='hepsi'||si.egitmenId===OG_EGITMEN||si.egitmen2Id===OG_EGITMEN);}
+function ogSinifUygun(si){return (OG_DANS==='hepsi'||(typeof dansTuruId==='function'&&dansTuruId(si)===OG_DANS))&&(OG_SINIF==='hepsi'||si.ad===OG_SINIF)&&(OG_EGITMEN==='hepsi'||si.egitmenId===OG_EGITMEN||si.egitmen2Id===OG_EGITMEN);}
 function renderOgrenciler(){
   const el=document.getElementById('ogrenci-list');
   ogFiltreKutulari();
   // Filtre düğmelerindeki adetler (asistanlar listede görünmediği için sayılmaz)
-  {const sayilan=S.ogrenciler.filter(o=>!o.asistan);
+  {const _ar=((document.getElementById('og-arama')||{}).value||'').toLowerCase().trim();
+   const _secim=(OG_EGITMEN!=='hepsi'||OG_SINIF!=='hepsi'||OG_DANS!=='hepsi');
+   const _uygun=o=>{ // listeyle aynı süzgeçler (durum düğmesi hariç)
+     if(OG_CINSIYET!=='hepsi'&&o.cinsiyet!==OG_CINSIYET)return false;
+     if(_ar&&!(o.ad+' '+(o.soyad||'')+' '+(o.tel||'')).toLowerCase().includes(_ar))return false;
+     if(_secim&&!(S.siniflar.some(si=>ogSinifUygun(si)&&(si.kayitlar||[]).some(k=>k.ogrenciId===o.id))||(OG_SINIF==='hepsi'&&OG_DANS==='hepsi'&&OG_EGITMEN!=='hepsi'&&S.ozelPaketler.some(p=>p.ogrenciId===o.id&&(p.egitmenIds||[]).includes(OG_EGITMEN)))))return false;
+     return true;};
+   const sayilan=S.ogrenciler.filter(o=>!o.asistan&&_uygun(o));
    const adet={aktif:sayilan.filter(o=>(o.durum||'aktif')==='aktif').length,pasif:sayilan.filter(o=>o.durum==='pasif').length,dondu:sayilan.filter(ogDonukMu).length,hepsi:sayilan.length};
    const ad={aktif:t('filter_aktif'),pasif:t('og_seg_pasif')||t('filter_pasif'),dondu:t('donuk_kisa'),hepsi:t('tumu')||'Tümü'};
    document.querySelectorAll('#og-seg-durum button').forEach(b=>{const k=b.dataset.k;b.innerHTML=ad[k]+' <span class="n">'+adet[k]+'</span>';b.classList.toggle('act',OG_FILTER===k);b.setAttribute('aria-pressed',OG_FILTER===k?'true':'false');});
@@ -13066,8 +13076,8 @@ function renderOgrenciler(){
   if(OG_CINSIYET!=='hepsi')liste=liste.filter(o=>o.cinsiyet===OG_CINSIYET);
   if(!arama)liste=liste.filter(o=>!o.asistan); // asistanlar yalnız aramada görünür (aktif/pasif/tümü listelerinde yok)
   if(arama)liste=liste.filter(o=>(o.ad+' '+(o.soyad||'')+' '+(o.tel||'')).toLowerCase().includes(arama));
-  if(OG_EGITMEN!=='hepsi'||OG_SINIF!=='hepsi'){ // eğitmen / sınıf seçimi: yalnız o sınıflardaki (eğitmen seçiliyse özel dersi de olan) öğrenciler
-    liste=liste.filter(o=>S.siniflar.some(si=>ogSinifUygun(si)&&(si.kayitlar||[]).some(k=>k.ogrenciId===o.id))||(OG_SINIF==='hepsi'&&OG_EGITMEN!=='hepsi'&&S.ozelPaketler.some(p=>p.ogrenciId===o.id&&(p.egitmenIds||[]).includes(OG_EGITMEN))));
+  if(OG_EGITMEN!=='hepsi'||OG_SINIF!=='hepsi'||OG_DANS!=='hepsi'){ // eğitmen / sınıf / dans türü seçimi: yalnız o sınıflardaki (eğitmen seçiliyse özel dersi de olan) öğrenciler
+    liste=liste.filter(o=>S.siniflar.some(si=>ogSinifUygun(si)&&(si.kayitlar||[]).some(k=>k.ogrenciId===o.id))||(OG_SINIF==='hepsi'&&OG_DANS==='hepsi'&&OG_EGITMEN!=='hepsi'&&S.ozelPaketler.some(p=>p.ogrenciId===o.id&&(p.egitmenIds||[]).includes(OG_EGITMEN))));
   }
   ogOzetYaz(liste.length);
   if(!liste.length){el.innerHTML='<div class="empty"><div class="empty-icon">♟</div><div class="empty-text">'+(arama?t('no_result'):OG_FILTER==='pasif'?t('empty_ogrenci_pasif'):OG_FILTER==='dondu'?'Dondurulmuş öğrenci yok':t('empty_ogrenci'))+'</div>'+((!arama&&OG_FILTER!=='pasif'&&!S.ogrenciler.length)?bosCta('İlk öğrenciyi ekle','openOgrenciModal()'):'')+'</div>';return;}
@@ -26201,6 +26211,41 @@ function renderDansGelir(){
       var pn=document.getElementById('sd-diger');if(pn)pn.remove();
     }catch(e){}
     return r;
+  };
+})();
+</script>
+
+<script id="ogrenci-dans-filtresi">
+/* Öğrenciler: dans türü süzgeci (99xzg) */
+(function(){
+  function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
+  /* Kayıtlı öğrencisi olan açık sınıfların dans türleri */
+  function turler(){
+    var kul={};
+    S.siniflar.forEach(function(x){
+      if((x.durum||'aktif')==='pasif')return;
+      if(!(x.kayitlar||[]).length)return;
+      kul[dansTuruId(x)]=1;
+    });
+    return kul;
+  }
+  window.ogDansGoster=function(){return Object.keys(turler()).length>1;};
+  window.setOgDans=function(v){OG_DANS=v;renderOgrenciler();};
+  window.ogDansKutu=function(){
+    var kutu=document.getElementById('og-dans-kutu'),ds=document.getElementById('og-dans-sel');
+    if(!kutu||!ds)return;
+    var goster=window.ogDansGoster();
+    if(!goster)OG_DANS='hepsi';
+    var kul=turler();
+    if(OG_DANS!=='hepsi'&&!kul[OG_DANS])OG_DANS='hepsi';
+    var html='<option value="hepsi">'+esc(L3('Tüm dans türleri','All dance types','Все типы танца'))+'</option>'+
+      dansListe().filter(function(d){return kul[d.id];}).map(function(d){return '<option value="'+esc(d.id)+'">'+esc(dansAdCevir(d.ad))+'</option>';}).join('');
+    if(ds.__html!==html){ds.innerHTML=html;ds.__html=html;}
+    if(ds.value!==OG_DANS)ds.value=OG_DANS;
+    var act=OG_DANS!=='hepsi';
+    if(ds.classList.contains('og-durum-act')!==act)ds.classList.toggle('og-durum-act',act);
+    var d=goster?'block':'none';
+    if(kutu.style.display!==d)kutu.style.display=d;
   };
 })();
 </script>
