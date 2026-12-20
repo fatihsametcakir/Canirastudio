@@ -6167,7 +6167,14 @@ function renderOgrenciler(){
   const el=document.getElementById('ogrenci-list');
   ogFiltreKutulari();
   // Filtre düğmelerindeki adetler (asistanlar listede görünmediği için sayılmaz)
-  {const sayilan=S.ogrenciler.filter(o=>!o.asistan);
+  {const _ar=((document.getElementById('og-arama')||{}).value||'').toLowerCase().trim();
+   const _secim=(OG_EGITMEN!=='hepsi'||OG_SINIF!=='hepsi'||OG_DANS!=='hepsi');
+   const _uygun=o=>{ // listeyle aynı süzgeçler (durum düğmesi hariç)
+     if(OG_CINSIYET!=='hepsi'&&o.cinsiyet!==OG_CINSIYET)return false;
+     if(_ar&&!(o.ad+' '+(o.soyad||'')+' '+(o.tel||'')).toLowerCase().includes(_ar))return false;
+     if(_secim&&!(S.siniflar.some(si=>ogSinifUygun(si)&&(si.kayitlar||[]).some(k=>k.ogrenciId===o.id))||(OG_SINIF==='hepsi'&&OG_DANS==='hepsi'&&OG_EGITMEN!=='hepsi'&&S.ozelPaketler.some(p=>p.ogrenciId===o.id&&(p.egitmenIds||[]).includes(OG_EGITMEN)))))return false;
+     return true;};
+   const sayilan=S.ogrenciler.filter(o=>!o.asistan&&_uygun(o));
    const adet={aktif:sayilan.filter(o=>(o.durum||'aktif')==='aktif').length,pasif:sayilan.filter(o=>o.durum==='pasif').length,dondu:sayilan.filter(ogDonukMu).length,hepsi:sayilan.length};
    const ad={aktif:t('filter_aktif'),pasif:t('og_seg_pasif')||t('filter_pasif'),dondu:t('donuk_kisa'),hepsi:t('tumu')||'Tümü'};
    document.querySelectorAll('#og-seg-durum button').forEach(b=>{const k=b.dataset.k;b.innerHTML=ad[k]+' <span class="n">'+adet[k]+'</span>';b.classList.toggle('act',OG_FILTER===k);b.setAttribute('aria-pressed',OG_FILTER===k?'true':'false');});
@@ -6185,7 +6192,7 @@ function renderOgrenciler(){
   if(!arama)liste=liste.filter(o=>!o.asistan); // asistanlar yalnız aramada görünür (aktif/pasif/tümü listelerinde yok)
   if(arama)liste=liste.filter(o=>(o.ad+' '+(o.soyad||'')+' '+(o.tel||'')).toLowerCase().includes(arama));
   if(OG_EGITMEN!=='hepsi'||OG_SINIF!=='hepsi'||OG_DANS!=='hepsi'){ // eğitmen / sınıf / dans türü seçimi: yalnız o sınıflardaki (eğitmen seçiliyse özel dersi de olan) öğrenciler
-    liste=liste.filter(o=>S.siniflar.some(si=>ogSinifUygun(si)&&(si.kayitlar||[]).some(k=>k.ogrenciId===o.id))||(OG_SINIF==='hepsi'&&OG_EGITMEN!=='hepsi'&&S.ozelPaketler.some(p=>p.ogrenciId===o.id&&(p.egitmenIds||[]).includes(OG_EGITMEN))));
+    liste=liste.filter(o=>S.siniflar.some(si=>ogSinifUygun(si)&&(si.kayitlar||[]).some(k=>k.ogrenciId===o.id))||(OG_SINIF==='hepsi'&&OG_DANS==='hepsi'&&OG_EGITMEN!=='hepsi'&&S.ozelPaketler.some(p=>p.ogrenciId===o.id&&(p.egitmenIds||[]).includes(OG_EGITMEN))));
   }
   ogOzetYaz(liste.length);
   if(!liste.length){el.innerHTML='<div class="empty"><div class="empty-icon">♟</div><div class="empty-text">'+(arama?t('no_result'):OG_FILTER==='pasif'?t('empty_ogrenci_pasif'):OG_FILTER==='dondu'?'Dondurulmuş öğrenci yok':t('empty_ogrenci'))+'</div>'+((!arama&&OG_FILTER!=='pasif'&&!S.ogrenciler.length)?bosCta('İlk öğrenciyi ekle','openOgrenciModal()'):'')+'</div>';return;}
