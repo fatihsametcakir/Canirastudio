@@ -1,4 +1,8 @@
 
+// ── EXCEL EXPORT ───────────────────────────────────────
+const TX_EXCEL={
+en:{Ad:'First Name',Soyad:'Last Name',Telefon:'Phone',Durum:'Status',Cinsiyet:'Gender',Aktif:'Active',Pasif:'Inactive',Kadın:'Female',Erkek:'Male',Gün:'Day',Ay:'Month',Tarih:'Date',Not:'Note',Saat:'Hours',Sınıf:'Class',Öğrenci:'Student',Detay:'Details',Yöntem:'Method','Kapsanan Aylar':'Covered Months','Kayıtlı Sınıflar':'Enrolled Classes','Paket (₺)':'Package (₺)','Tutar (₺)':'Amount (₺)','Ödenen (₺)':'Paid (₺)',Öğrenciler:'Students',Sınıflar:'Classes',Ödemeler:'Payments','Özel Dersler':'Private Lessons','Gelir Özeti':'Income Summary'},
+ru:{Ad:'Имя',Soyad:'Фамилия',Telefon:'Телефон',Durum:'Статус',Cinsiyet:'Пол',Aktif:'Активен',Pasif:'Неактивен',Kadın:'Женский',Erkek:'Мужской',Gün:'День',Ay:'Месяц',Tarih:'Дата',Not:'Заметка',Saat:'Часы',Sınıf:'Класс',Öğrenci:'Ученик',Detay:'Детали',Yöntem:'Способ','Kapsanan Aylar':'Охваченные месяцы','Kayıtlı Sınıflar':'Классы','Paket (₺)':'Пакет (₺)','Tutar (₺)':'Сумма (₺)','Ödenen (₺)':'Оплачено (₺)',Öğrenciler:'Ученики',Sınıflar:'Классы',Ödemeler:'Платежи','Özel Dersler':'Частные уроки','Gelir Özeti':'Сводка доходов'}};
 function excelIndir(){
   sifreliOnayAc('Excel indirme','Devam etmek için şifrenizi girmeniz gerekmektedir.',()=>excelIndirGercek(),{ikon:'📊',btn:'Excel İndir',satirlar:[{t:'Dosya öğrenci, ödeme ve gelir bilgilerini içerir. Güvenli bir yerde saklayın, kimseyle paylaşmayın.'}]});
 }
@@ -2041,19 +2045,3 @@ async function giderAyarlariniYukle(){
     throw e;
   }
 }
-
-// ── EK GİDERLER ───────────────────────────────────────────────────────────────
-function ekGiderlerListe(){return (GIDER_AYARLARI&&GIDER_AYARLARI.ekGiderler)||[];}
-// Bir ek giderin verilen ayda ('YYYY-MM') geçerli aylık tutarı: tarihi o aya (ya da öncesine) denk gelen son kayıt
-function ekGiderTutarAyda(g,ay){
-  let tutar=0;
-  (g.gecmis||[]).slice().sort((a,b)=>(a.tarih||'').localeCompare(b.tarih||'')).forEach(x=>{if((x.tarih||'').slice(0,7)<=ay)tutar=Number(x.tutar)||0;});
-  return tutar;
-}
-function ekGiderAyToplami(ay){
-  const liste=ekGiderlerListe().map(g=>({id:g.id,ad:g.ad,tutar:ekGiderTutarAyda(g,ay)}));
-  return {liste,toplam:liste.reduce((s,x)=>s+x.tutar,0)};
-}
-function ekGiderBuAy(){const s=simdikiZaman();return ayKey(s.getFullYear(),s.getMonth()+1);}
-// Düşmeye başlamış gider (bugüne kadarki herhangi bir ayda tutarı > 0 olmuş) silinemez; tutar kaydı da, başladıysa silinemez
-function ekGiderBaslamisMi(g){const buAy=ekGiderBuAy();return (g.gecmis||[]).some(x=>(Number(x.tutar)||0)>0&&(x.tarih||'').slice(0,7)<=buAy);}
