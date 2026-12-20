@@ -64,7 +64,8 @@
       var el=document.getElementById('sinif-detay-content');if(!el)return r;
       var eskiK=el.querySelector('.eski-og-kart');if(eskiK)eskiK.remove();
       var si=S.siniflar.find(function(x){return x.id===siId;});
-      if(si&&si.durum==='pasif')el.insertAdjacentHTML('beforeend',kartHtml(si));
+      /* Kapalı sınıfta her zaman; aktif sınıfta yalnızca eski öğrenci varsa (Fatih 20 Aralık 21:20). Sınıfa geri dönen öğrenci 'simdi' kümesinde olduğundan listeden düşer */
+      if(si&&(si.durum==='pasif'||window.sinifEskiOgrenciler(si).length))el.insertAdjacentHTML('beforeend',kartHtml(si));
     }catch(e){}
     return r;
   };

@@ -2,7 +2,7 @@
 derived from history (event log)).
 Kapalı sınıfın detayında (Sınıf Detayı) 'Eski Öğrenciler' kartı: öğrenci geçmişindeki 'cikis' kayıtlarından türetilir (kapanış öncesi
 sınıftan çıkarılan/taşınan/pasife alınan öğrenciler); sınıf numarası yoksa sınıf adı eşleşmesine bakılır. Ödemesi olup çıkış kaydı
-olmayan öğrenci 'Çıkış Kaydı Yok' notuyla eklenir. Satırlar yalnızca bilgidir, tıklanmaz (Fatih 20 Aralık 17:56). Hiçbir veri yazılmaz."""
+olmayan öğrenci 'Çıkış Kaydı Yok' notuyla eklenir. Aktif sınıfta da öğrenci listesinin en altında görünür (yalnızca eski öğrenci varsa; sınıfa geri dönen öğrenci listeden düşer). Satırlar yalnızca bilgidir, tıklanmaz (Fatih 20 Aralık 17:56). Hiçbir veri yazılmaz."""
 
 JS = r"""
 <script id="kapali-sinif-eski-og">
@@ -71,7 +71,8 @@ JS = r"""
       var el=document.getElementById('sinif-detay-content');if(!el)return r;
       var eskiK=el.querySelector('.eski-og-kart');if(eskiK)eskiK.remove();
       var si=S.siniflar.find(function(x){return x.id===siId;});
-      if(si&&si.durum==='pasif')el.insertAdjacentHTML('beforeend',kartHtml(si));
+      /* Kapalı sınıfta her zaman; aktif sınıfta yalnızca eski öğrenci varsa (Fatih 20 Aralık 21:20). Sınıfa geri dönen öğrenci 'simdi' kümesinde olduğundan listeden düşer */
+      if(si&&(si.durum==='pasif'||window.sinifEskiOgrenciler(si).length))el.insertAdjacentHTML('beforeend',kartHtml(si));
     }catch(e){}
     return r;
   };
