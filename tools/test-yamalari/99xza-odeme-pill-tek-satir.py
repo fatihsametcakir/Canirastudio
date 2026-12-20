@@ -18,6 +18,13 @@ JS = r"""
       if(haps[0].textContent.indexOf('(')>=0)return;          /* manuel/hediye dökümü: eski düzen */
       var tops={};haps.forEach(function(h){tops[Math.round(h.getBoundingClientRect().top)]=1;});
       if(Object.keys(tops).length<2)return;                    /* zaten tek satır */
+      /* önce yerinde küçült: tutarın solundaki boşluğa sığana kadar (en çok %78'e) */
+      row.style.setProperty('flex-wrap','nowrap','important');row.style.zoom='';
+      var cw=row.clientWidth,sw=row.scrollWidth;
+      if(sw<=cw+1)return;
+      var z=cw/sw;
+      if(z>=0.78){row.style.zoom=String(Math.floor(z*100)/100);if(row.scrollWidth<=row.clientWidth+1)return;}
+      row.style.zoom='';row.style.removeProperty('flex-wrap');
       var ust=card.firstElementChild;if(!ust)return;
       row.classList.add('oc-alt-tam');row.style.marginTop='4px';
       ust.parentNode.insertBefore(row,ust.nextSibling);
