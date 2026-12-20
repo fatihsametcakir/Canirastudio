@@ -388,16 +388,16 @@ body:has(.tema-dd)::before{content:'';position:fixed;inset:0;z-index:99999;backg
    ayrı bir Firebase projesi kullanacak şekilde tasarlandı.
    Kurulum talimatları için sohbetteki mesajıma bak.
    Firebase konsolundan aldığın bilgileri aşağıya yapıştır: */
-/* TEST ANAHTARI: adres ?proje=test içeriyorsa stüdyo TEST veritabanına (caniratest) bağlanır; yoksa eski yarışma projesi.
-   (Tek veritabanına geçiş: önce test'te denenir, onaydan sonra varsayılan canirinastudio olur.) */
+/* TEST ANAHTARI: adres ?proje=test içeriyorsa TEST veritabanına (caniratest) bağlanır; yoksa stüdyonun CANLI veritabanına (canirinastudio).
+   Tek veritabanına geçildi (21 Aralık): eski yarışma projesi (bachata-jj) artık kullanılmaz, yalnızca yedek olarak durur. */
 const TEST_MOD = /[?&]proje=test(&|$)/.test(location.search);
 const TM = TEST_MOD ? "&proje=test" : "";
 const CONFIG = TEST_MOD ? {
   apiKey: "AIzaSyBRiPIkZfgrZ7OiKNrZ8y3QrMHi763I7B8",
   projectId: "caniratest"
 } : {
-  apiKey: "AIzaSyAjokbemkbr7o-2UEk_2ICAioSKmpq9d6o",
-  projectId: "bachata-jj"
+  apiKey: "AIzaSyCzk-_5P70Xd6wBgOVZwkfQO8zn6_Vk2gY",
+  projectId: "canirinastudio"
 };
 if(TEST_MOD){
   /* test.html ile aynı ayrım: depolama anahtarları 'test_' önekli (köprü verisi test.html'in yazdığıyla eşleşir) */
