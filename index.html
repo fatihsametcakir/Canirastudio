@@ -19454,6 +19454,7 @@ function onayAyarAc(){
     }).join('');
   })();
 }
+function onayAyarStil(acik){return 'width:80px;min-width:0;padding:3px 4px;font-size:11.5px;'+(acik?'background:var(--greenbg);color:var(--green);border:1px solid #34d39950;':'background:#ef444422;color:var(--red);border:1px solid #ef444450;');}
 async function onayAyarTumu(acik){
   if(!onayAyarYetkili())return;
   const mesaj=acik?'Tüm işlemlerde onay AÇILSIN mı? (hepsi yeniden başka yöneticinin onayına gider)':'Tüm işlemlerde onay KAPATILSIN mı? (ödeme silme, taşıma, sınıf kapatma dahil hepsi onaysız, hemen uygulanır)';
@@ -19465,7 +19466,7 @@ async function onayAyarTumu(acik){
       ONAY_KAPALI_ONBELLEK=kapali;
       document.querySelectorAll('.onay-ayar-btn').forEach(btn=>{
         btn.dataset.acik=acik?'1':'0';btn.textContent=acik?'Onay AÇIK':'Onay KAPALI';
-        btn.style.cssText='min-width:74px;padding:3px 8px;font-size:11.5px;'+(acik?'background:var(--greenbg);color:var(--green);border:1px solid #34d39950;':'background:#ef444422;color:var(--red);border:1px solid #ef444450;');
+        btn.style.cssText=onayAyarStil(acik);
       });
       showToast(acik?'Tüm onaylar açıldı':'Tüm onaylar kapatıldı','success');
     }catch(e){showToast('Kaydedilemedi: '+e.message,'error');}
@@ -19482,6 +19483,10 @@ async function onayAyarDegistir(btn){
     if(ev&&ev.isTrusted&&typeof ev.clientX==='number'&&(ev.clientX||ev.clientY)){const r=btn.getBoundingClientRect();if(ev.clientX<r.left-1||ev.clientX>r.right+1||ev.clientY<r.top-1||ev.clientY>r.bottom+1)return;}
   }catch(_){}
   const k=btn.dataset.k,yeniAcik=btn.dataset.acik!=='1';
+  const satirAd=((btn.parentElement.firstElementChild||{}).textContent||'').trim();
+  confirm_(yeniAcik?L3('Onay Açılsın mı?','Turn Approval On?','Включить подтверждение?'):L3('Onay Kapatılsın mı?','Turn Approval Off?','Отключить подтверждение?'),satirAd+': '+(yeniAcik?L3('bu işlem başka yöneticinin onayına gidecek.','this action will need another manager\'s approval.','это действие потребует подтверждения другого администратора.'):L3('bu işlem artık onaysız, hemen uygulanacak.','this action will now apply immediately, without approval.','это действие будет применяться сразу, без подтверждения.')),function(){return onayAyarUygula(btn,k,yeniAcik);});
+}
+async function onayAyarUygula(btn,k,yeniAcik){
   btn.disabled=true;
   try{
     const d=await db.collection('ayarlar').doc('onayAyarlari').get();
@@ -19491,7 +19496,7 @@ async function onayAyarDegistir(btn){
     ONAY_KAPALI_ONBELLEK=kapali;
     btn.dataset.acik=yeniAcik?'1':'0';
     btn.textContent=yeniAcik?'Onay AÇIK':'Onay KAPALI';
-    btn.style.cssText='min-width:74px;padding:3px 8px;font-size:11.5px;'+(yeniAcik?'background:var(--greenbg);color:var(--green);border:1px solid #34d39950;':'background:#ef444422;color:var(--red);border:1px solid #ef444450;');
+    btn.style.cssText=onayAyarStil(yeniAcik);
     showToast(yeniAcik?'Onay açıldı':'Onay kapatıldı — bu işlem artık hemen uygulanır','success');
   }catch(e){showToast('Kaydedilemedi: '+e.message,'error');}
   btn.disabled=false;
