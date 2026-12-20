@@ -1,0 +1,68 @@
+// Tek komutla tüm otomatik testler:  node tools/otomasyon/calistir.js [--hizli] [--uretim] [--ceviri]
+//   --hizli   duman testi yalnızca TR/koyu (≈10 sn); varsayılan tam (3 dil × koyu/açık, ≈1 dk)
+//   --uretim  önce `python3 tools/test-uret.py` çalıştırır, test.html/test-parca git'teki halinden farklıysa HATA verir (CI'da kullanılır)
+//   --ceviri  EN çeviri taramasını da çalıştırır (≈8 dk; Türkçe kalan metin olursa HATA)
+// Çıkış kodu: 0 = hepsi geçti, 1 = en az bir kontrol başarısız.
+const fs = require('fs'); const path = require('path'); const vm = require('vm');
+const { execFileSync, spawnSync } = require('child_process');
+const KOK = path.resolve(__dirname, '..', '..');
+const arg = process.argv.slice(2); const has = a => arg.includes(a);
+const sonuc = [];
+
+async function adim(ad, fn) {
+  const t0 = Date.now(); let hatalar = []; let bilgi = [];
+  try { const r = await fn(); hatalar = r.hatalar || []; bilgi = r.bilgi || []; if (r.ozet) ad += ' — ' + r.ozet; }
+  catch (e) { hatalar = ['  ✗ test çalışırken istisna: ' + String(e.message || e).split('\n')[0]]; }
+  const sn = ((Date.now() - t0) / 1000).toFixed(1);
+  sonuc.push({ ad, ok: !hatalar.length, sn });
+  console.log(`${hatalar.length ? '✗' : '✓'} ${ad} (${sn} sn)`);
+  hatalar.concat(bilgi).forEach(h => console.log(h));
+}
+const komut = (c, a, o = {}) => { const r = spawnSync(c, a, { cwd: KOK, encoding: 'utf8', ...o }); return { kod: r.status, cikti: ((r.stdout || '') + (r.stderr || '')).trim() }; };
+
+(async () => {
+  if (has('--uretim')) {
+    await adim('test.html üretimi güncel mi (test-uret.py → git farkı yok)', () => {
+      const u = komut('python3', ['tools/test-uret.py']);
+      if (u.kod !== 0) return { hatalar: ['  ✗ üretim başarısız:\n' + u.cikti.split('\n').slice(-6).join('\n')] };
+      const g = komut('git', ['status', '--porcelain', '--', 'test.html', 'test-parca']);
+      return { hatalar: g.cikti ? ['  ✗ test.html/test-parca üretimden farklı (üretip commit etmek gerekir):\n' + g.cikti.split('\n').slice(0, 6).join('\n')] : [] };
+    });
+  }
+  await adim('JS sözdizimi (index.html + test-parca/*.js)', () => {
+    const hatalar = []; let n = 0;
+    const html = fs.readFileSync(path.join(KOK, 'index.html'), 'utf8');
+    for (const m of html.matchAll(/<script(\s[^>]*)?>([\s\S]*?)<\/script>/g)) {
+      const at = m[1] || ''; if (/\ssrc=|type=["']?(module|application\/json|importmap)/.test(at) || !m[2].trim()) continue;
+      n++; try { new vm.Script(m[2]); } catch (e) { hatalar.push('  ✗ index.html script #' + n + ': ' + e.message); }
+    }
+    const pd = path.join(KOK, 'test-parca');
+    if (fs.existsSync(pd)) for (const f of fs.readdirSync(pd).filter(x => x.endsWith('.js'))) {
+      n++; try { new vm.Script(fs.readFileSync(path.join(pd, f), 'utf8'), { filename: f }); } catch (e) { hatalar.push('  ✗ test-parca/' + f + ': ' + e.message); }
+    }
+    for (const f of ['sw.js', 'functions/index.js', 'functions/hesap.js', 'functions/eg-odeme.js']) {
+      if (!fs.existsSync(path.join(KOK, f))) continue; n++;
+      try { new vm.Script(fs.readFileSync(path.join(KOK, f), 'utf8').replace(/^#!.*/, ''), { filename: f }); } catch (e) { if (!/import|export|await/.test(e.message)) hatalar.push('  ✗ ' + f + ': ' + e.message); }
+    }
+    return { hatalar, ozet: n + ' dosya/blok' };
+  });
+  for (const t of ['eg-odeme-test.js', 'sube-gelir-test.js', 'asistan-test.js']) {
+    await adim('sunucu/hesap birim testi: ' + t, () => { const r = komut('node', ['tools/' + t]); return { hatalar: r.kod === 0 ? [] : ['  ✗ ' + r.cikti.split('\n').slice(-5).join('\n    ')] }; });
+  }
+  const senaryo = require('./senaryo');
+  for (const d of ['test.html', 'index.html']) {
+    await adim(`ödeme/hak senaryoları [${d}]`, async () => { const r = await senaryo.kos(d); return { hatalar: r.hatalar, ozet: `${r.gecen}/${r.toplam}` }; });
+  }
+  await adim('mevcut hakların değişmediği (altın örnek + canlı=test)', async () => { const r = await require('./altin').kos(); return { hatalar: r.hatalar, bilgi: r.bilgi, ozet: r.toplam + ' kombinasyon' }; });
+  await adim('duman: tüm sayfa/pencere, TR/EN/RU, koyu/açık, 390px taşma', async () => { const r = await require('./duman').kos({ hizli: has('--hizli') }); return { hatalar: r.hatalar, bilgi: r.bilgi, ozet: r.adim + ' ekran' }; });
+  if (has('--ceviri')) {
+    await adim('çeviri taraması EN (Türkçe kalan metin)', () => {
+      const r = komut('node', ['tools/ceviri-tara.js', 'en'], { timeout: 1500000 });
+      let kalan = []; try { kalan = JSON.parse(fs.readFileSync('/tmp/cr-en.json', 'utf8')).map(x => x[0]).filter(x => x !== 'Net'); } catch (e) { return { hatalar: ['  ✗ tarama çıktısı okunamadı: ' + r.cikti.slice(-200)] }; }
+      return { hatalar: kalan.length ? ['  ✗ EN\'de Türkçe kalan ' + kalan.length + ' metin: ' + kalan.slice(0, 8).join(' | ')] : [] };
+    });
+  }
+  const kotu = sonuc.filter(s => !s.ok);
+  console.log('\n' + (kotu.length ? `✗ ${kotu.length}/${sonuc.length} kontrol BAŞARISIZ` : `✓ ${sonuc.length}/${sonuc.length} kontrol geçti`) + ` (toplam ${sonuc.reduce((a, s) => a + +s.sn, 0).toFixed(0)} sn)`);
+  process.exit(kotu.length ? 1 : 0);
+})();

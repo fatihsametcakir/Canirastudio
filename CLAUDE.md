@@ -117,6 +117,11 @@ Zamanında ödeme, geç ödeme, yanan ders, hediye dönem + 1–3 hediye ders, d
 - Türkçe esastır. EN/RU çeviriler içe aktarılabilir JSON olarak verilir. Ücretli çeviri API'si yok
 - kayit.html'deki kurallar ve foto/video onay metni avukattan geldi; anlamı değiştirilmez
 
+## Otomatik test paketi (`tools/otomasyon/`, Fatih 20 Aralık)
+- Fatih her şeyi elle test etmek istemiyor. Her değişiklikten sonra (özellikle ödeme/hak/dönem/kira/eğitmen payı) `node tools/otomasyon/calistir.js` (hızlı: `--hizli`) çalıştırılır; hepsi geçmeden iş bitmiş sayılmaz. GitHub'da `.github/workflows/test.yml` her push'ta aynısını çalıştırır (hata olursa Fatih e-posta alır; ona "testleri çalıştır" demesi gerekmez). Önkoşul: `cd tools && npm i --no-save acorn acorn-walk playwright`
+- İçerik: (1) `senaryo.js` ödeme/hak kurallarını rakamlı senaryolarla denetler (test.html VE index.html'de aynı sonuç); yeni/değişen kural olunca buraya senaryo eklenir, beklenen değer KURALDAN elle türetilir, kodun çıktısı kopyalanmaz. (2) `altin.js`: 588 kombinasyonda canlı = kayıtlı altın örnek, test = canlı (eski ödemelerde birebir = kırmızı çizgi); canlıda hesap bilerek değişince `node tools/otomasyon/altin.js --guncelle`. (3) `duman.js`: tüm sayfa/pencere/portal/eğitmen sekmesi TR/EN/RU × koyu/açık 390px'te JS hatası, taşma, kırpılan yazı; taban (`duman-taban.json`) boş, her bulgu başarısızlık. (4) sözdizimi, `eg-odeme-test`, `sube-gelir-test`, `asistan-test`, `--uretim` (test.html güncel mi), `--ceviri` (EN tarama, ≈8 dk)
+- Sınır: gerçek Firestore/Cloud Function yok (sahte veri), ekran görüntüsü/his/renk denetlenmez, gerçek canlı veriyle karşılaştırma yok. Yeni bir hata sonradan bulunursa önce onu yakalayan senaryo eklenir, sonra düzeltilir
+
 ## Devam eden işler
 Bu bölüm, Claude sohbeti ile Claude Code arasındaki ortak not defteridir. Bir iş başlayınca, test aşamasına geçince, canlıya alınınca ya da ertelenince bu bölümü güncelle ve aynı commit'e dahil et. Commit mesajlarını Türkçe ve ne yapıldığını anlatacak şekilde yaz.
 

@@ -1,0 +1,42 @@
+name: Otomatik Testler
+
+# index.html, test ortamı ya da sunucu hesabı değişince tüm ödeme/hak senaryoları, "mevcut haklar değişmedi" karşılaştırması
+# ve sayfa duman testi çalışır. Başarısız olursa GitHub e-posta ile bildirir. Yerelde: node tools/otomasyon/calistir.js
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'test.html'
+      - 'test-parca/**'
+      - 'sw.js'
+      - 'functions/**'
+      - 'tools/**'
+      - '.github/workflows/test.yml'
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      ceviri:
+        description: 'EN çeviri taramasını da çalıştır (≈8 dk)'
+        type: boolean
+        default: false
+
+concurrency:
+  group: otomatik-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Bağımlılıkları kur (acorn + tarayıcı)
+        run: |
+          cd tools && npm install --no-save --no-audit --no-fund acorn acorn-walk playwright
+          npx playwright install --with-deps chromium
+      - name: Testleri çalıştır
+        run: node tools/otomasyon/calistir.js --uretim ${{ inputs.ceviri && '--ceviri' || '' }}
