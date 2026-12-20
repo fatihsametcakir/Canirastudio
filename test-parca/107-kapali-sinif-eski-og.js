@@ -54,9 +54,23 @@
         +(alt?'<div style="font-size:11px;color:var(--text3);margin-top:2px;white-space:nowrap;">'+esc(alt)+'</div>':'')+'</div>'
         +'<span class="bil-hap" style="flex:none;">'+esc(NEDEN[x.neden]())+'</span></div>';
     }).join(''):'<div style="font-size:13px;color:var(--text3);padding:10px 0 2px;text-align:center;border-top:1px solid var(--border2);">'+esc(L3('Kayıtlı eski öğrenci bulunamadı','No former students found','Бывших учеников не найдено'))+'</div>';
-    return '<div class="card eski-og-kart" style="padding:10px 14px;margin-top:var(--bosluk,4px);">'
-      +'<div style="font-size:13px;font-weight:700;margin-bottom:8px;">🎓 '+esc(L3('Eski Öğrenciler','Former Students','Бывшие ученики'))+' · '+l.length+'</div>'+satirlar+'</div>';
+    var acik=!!window.__eskiOgAcik[si.id];
+    var oc='color-mix(in srgb,var(--text) 50%,transparent)';
+    return '<div class="card eski-og-kart" data-si="'+esc(si.id)+'" style="padding:10px 14px;margin-top:var(--bosluk,4px);">'
+      +'<div class="eski-og-bas" onclick="eskiOgAcKapat(this)" style="display:flex;align-items:center;gap:8px;cursor:pointer;">'
+      +'<div style="font-size:13px;font-weight:700;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">🎓 '+esc(L3('Eski Öğrenciler','Former Students','Бывшие ученики'))+' · '+l.length+'</div>'
+      +'<span class="eski-og-ok" style="display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;width:var(--ok-boy,28px);height:var(--ok-boy,28px);border-radius:50%;border:1.5px solid '+oc+';background:color-mix(in srgb,var(--text) 8%,transparent);color:var(--text2);font-size:20px;font-weight:700;line-height:1;padding:0 0 2px;transform:rotate('+(acik?180:0)+'deg);">⌄</span></div>'
+      +'<div class="eski-og-govde" style="display:'+(acik?'block':'none')+';margin-top:8px;">'+satirlar+'</div></div>';
   }
+  window.__eskiOgAcik=window.__eskiOgAcik||{};
+  window.eskiOgAcKapat=function(bas){
+    var k=bas.closest('.eski-og-kart');if(!k)return;
+    var g=k.querySelector('.eski-og-govde'),ok=k.querySelector('.eski-og-ok');
+    var ac=g.style.display==='none';
+    g.style.display=ac?'block':'none';
+    ok.style.transform='rotate('+(ac?180:0)+'deg)';
+    window.__eskiOgAcik[k.getAttribute('data-si')]=ac;
+  };
   var o=window.renderSinifDetay;
   window.renderSinifDetay=function(siId){
     var r=o.apply(this,arguments);
