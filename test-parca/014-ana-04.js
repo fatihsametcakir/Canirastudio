@@ -20,7 +20,7 @@ function sinifUstDuzenle(){
   const pill=document.createElement('div');pill.className='sg-sayac';pill.innerHTML='<b>'+sonuc+'</b> '+(L3('sınıf','classes','классов'));r1.appendChild(pill);
   const r2=document.createElement('div');r2.className='sg-r2';
   r2.innerHTML=chip('hepsi',L3('Tümü','All','Все'),liste.length)+sinifGorunenGunler().map(g=>chip(g,KIS[g],say(g))).join('');
-  wrap.appendChild(r1);DANS_SATIR(wrap);wrap.appendChild(r2);
+  wrap.appendChild(r1);if(typeof DANS_SATIR==='function')DANS_SATIR(wrap);wrap.appendChild(r2);
   if(filtreli){
     const p=[];if(SINIF_GUN_FILTRE!=='hepsi')p.push(SINIF_GUN_FILTRE);
     if(SINIF_EGITMEN_FILTRE!=='hepsi'){const e=S.egitmenler.find(x=>x.id===SINIF_EGITMEN_FILTRE);if(e)p.push(e.ad);}

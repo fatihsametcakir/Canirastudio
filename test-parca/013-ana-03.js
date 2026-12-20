@@ -6342,7 +6342,7 @@ let SINIF_GUN_FILTRE='hepsi';
 const SINIF_GUNLER=['Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi','Pazar'];
 function sinifGorunenGunler(){const hs=['Cumartesi','Pazar'].filter(g=>S.siniflar.some(x=>x.gun===g&&(x.durum||'aktif')!=='pasif'));return SINIF_GUNLER.slice(0,5).concat(hs);}
 const SINIF_GUN_KISA={tr:['Pzt','Sal','Çar','Per','Cum'],en:['Mon','Tue','Wed','Thu','Fri'],ru:['Пн','Вт','Ср','Чт','Пт']};
-let SINIF_EGITMEN_FILTRE='hepsi';
+let SINIF_EGITMEN_FILTRE='hepsi';var SINIF_DANS_FILTRE='hepsi';
 function setSinifGunFiltre(g){SINIF_GUN_FILTRE=g;renderSiniflar();}
 function setSinifEgitmenFiltre(g){SINIF_EGITMEN_FILTRE=g;renderSiniflar();}
 function saatSiraDegeri(s){const m=String(s||'').match(/(\d{1,2})[:.](\d{2})/);return m?(+m[1])*60+(+m[2]):9999;}
@@ -6357,7 +6357,7 @@ function renderSiniflar(){
   // Eğitmen ve gün seçim kutuları (gün sayıları: aktif sınıf adedi, arama + eğitmen filtresi uygulanmış)
   if(SINIF_EGITMEN_FILTRE!=='hepsi'&&!S.egitmenler.some(e=>e.id===SINIF_EGITMEN_FILTRE))SINIF_EGITMEN_FILTRE='hepsi';
   if(SINIF_EGITMEN_FILTRE!=='hepsi')liste=liste.filter(s=>s.egitmenId===SINIF_EGITMEN_FILTRE||s.egitmen2Id===SINIF_EGITMEN_FILTRE);
-  if(!dansFiltreGoster())SINIF_DANS_FILTRE='hepsi';if(SINIF_DANS_FILTRE!=='hepsi')liste=liste.filter(s=>dansTuruId(s)===SINIF_DANS_FILTRE);
+  if(!(typeof dansFiltreGoster==='function'&&dansFiltreGoster()))SINIF_DANS_FILTRE='hepsi';if(SINIF_DANS_FILTRE!=='hepsi')liste=liste.filter(s=>dansTuruId(s)===SINIF_DANS_FILTRE);
   const chipEl=document.getElementById('sinif-gun-chips');
   if(chipEl){
     const aktifL=liste.filter(s=>(s.durum||'aktif')!=='pasif');

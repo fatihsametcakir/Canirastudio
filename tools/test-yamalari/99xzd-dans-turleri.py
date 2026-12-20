@@ -165,15 +165,16 @@ def uygula(s):
     s = _bir(s, "const SINIF_ALAN=[['ad','Ad',v=>v||'—'],", "const SINIF_ALAN=[['dansTuru','Dans türü',v=>v?dansAdCevir(dansAd(v)):'—'],['ad','Ad',v=>v||'—'],")
     # 2) Onay türü listesi
     s = _bir(s, "{k:'ozel_studyo_ayar',ad:'Özel stüdyo ayarları'}", "{k:'ozel_studyo_ayar',ad:'Özel stüdyo ayarları'},{k:'dans_ayar',ad:'Dans türü ayarları'}")
-    # 3) Sınıflar süzgeci
+    # 3) Sınıflar süzgeci (değişken ana betikte erken tanımlı: geç yüklenen betik yüzünden ReferenceError olmasın)
+    s = _bir(s, "let SINIF_EGITMEN_FILTRE='hepsi';", "let SINIF_EGITMEN_FILTRE='hepsi';var SINIF_DANS_FILTRE='hepsi';")
     s = _bir(s, "if(SINIF_EGITMEN_FILTRE!=='hepsi')liste=liste.filter(s=>s.egitmenId===SINIF_EGITMEN_FILTRE||s.egitmen2Id===SINIF_EGITMEN_FILTRE);",
              "if(SINIF_EGITMEN_FILTRE!=='hepsi')liste=liste.filter(s=>s.egitmenId===SINIF_EGITMEN_FILTRE||s.egitmen2Id===SINIF_EGITMEN_FILTRE);\n"
-             "  if(!dansFiltreGoster())SINIF_DANS_FILTRE='hepsi';if(SINIF_DANS_FILTRE!=='hepsi')liste=liste.filter(s=>dansTuruId(s)===SINIF_DANS_FILTRE);")
+             "  if(!(typeof dansFiltreGoster==='function'&&dansFiltreGoster()))SINIF_DANS_FILTRE='hepsi';if(SINIF_DANS_FILTRE!=='hepsi')liste=liste.filter(s=>dansTuruId(s)===SINIF_DANS_FILTRE);")
     s = _bir(s, "if(SINIF_EGITMEN_FILTRE!=='hepsi')liste=liste.filter(x=>x.egitmenId===SINIF_EGITMEN_FILTRE||x.egitmen2Id===SINIF_EGITMEN_FILTRE);",
              "if(SINIF_EGITMEN_FILTRE!=='hepsi')liste=liste.filter(x=>x.egitmenId===SINIF_EGITMEN_FILTRE||x.egitmen2Id===SINIF_EGITMEN_FILTRE);\n"
              "  if(SINIF_DANS_FILTRE!=='hepsi')liste=liste.filter(x=>dansTuruId(x)===SINIF_DANS_FILTRE);")
     s = _bir(s, "const filtreli=SINIF_GUN_FILTRE!=='hepsi'||SINIF_EGITMEN_FILTRE!=='hepsi';", "const filtreli=SINIF_GUN_FILTRE!=='hepsi'||SINIF_EGITMEN_FILTRE!=='hepsi'||SINIF_DANS_FILTRE!=='hepsi';")
-    s = _bir(s, "wrap.appendChild(r1);wrap.appendChild(r2);", "wrap.appendChild(r1);DANS_SATIR(wrap);wrap.appendChild(r2);")
+    s = _bir(s, "wrap.appendChild(r1);wrap.appendChild(r2);", "wrap.appendChild(r1);if(typeof DANS_SATIR==='function')DANS_SATIR(wrap);wrap.appendChild(r2);")
     s = _bir(s, "if(SINIF_EGITMEN_FILTRE!=='hepsi'){const e=S.egitmenler.find(x=>x.id===SINIF_EGITMEN_FILTRE);if(e)p.push(e.ad);}",
              "if(SINIF_EGITMEN_FILTRE!=='hepsi'){const e=S.egitmenler.find(x=>x.id===SINIF_EGITMEN_FILTRE);if(e)p.push(e.ad);}\n    if(SINIF_DANS_FILTRE!=='hepsi')p.push(dansAdCevir(dansAd(SINIF_DANS_FILTRE)));")
     s = _bir(s, r"SINIF_GUN_FILTRE=\'hepsi\';SINIF_EGITMEN_FILTRE=\'hepsi\';renderSiniflar()",
