@@ -2,14 +2,13 @@
 /* Kutulara sığdırma: gerçek yazı tipiyle ölçüp, yazı kutuya sığana kadar küçültür.
    Kıpırdama olmasın diye: yalnız metin/genişlik gerçekten değişince yeniden hesaplar, aksi halde dokunmaz. */
 (function(){
-  var cv=document.createElement('canvas').getContext('2d'),bekle=false,SEC='select.tema-sel,#btn-tumunu,#pg-ozel .tab-row .tab-btn,.drawer-hizli .dh-tx';
+  var cv=document.createElement('canvas').getContext('2d'),bekle=false,SEC='select.tema-sel,#btn-tumunu,#pg-ozel .tab-row .tab-btn';
   function sigdir(el){
     try{
       if(!el.offsetWidth)return;
       var sel=el.tagName==='SELECT';
       var metin=sel?(el.options[el.selectedIndex]?el.options[el.selectedIndex].text:''):el.textContent.trim();
       if(!metin)return;
-      if(el.classList.contains('dh-tx'))metin=metin.split(/\s+/).sort(function(a,b){return b.length-a.length;})[0]; // çok satırlı: en uzun kelime sığsın
       var anahtar=metin+'|'+innerWidth;
       if(el.__sg===anahtar)return; // değişmedi: dokunma
       var cs=getComputedStyle(el);

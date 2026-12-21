@@ -3,14 +3,15 @@
 (function(){
   function sig(e){
     if(!e.offsetParent)return;
-    e.style.whiteSpace='nowrap';
     if(e.dataset.f0===undefined)e.dataset.f0=e.style.fontSize||'';
-    e.style.fontSize=e.dataset.f0;
-    var f=parseFloat(getComputedStyle(e).fontSize)||24,g=0;
+    var cur=parseFloat(getComputedStyle(e).fontSize)||24;
+    if(!e.__fb||e.style.fontSize===e.dataset.f0)e.__fb=cur;
     var kart=e.parentElement,cs=getComputedStyle(kart);
     function kul(){return kart.clientWidth-(parseFloat(cs.paddingLeft)||0)-(parseFloat(cs.paddingRight)||0);}
     function gen(){var r=document.createRange();r.selectNodeContents(e);return r.getBoundingClientRect().width;}
-    while(gen()>kul()+0.5&&f>10&&g++<40){f-=1;e.style.fontSize=f+'px';}
+    // Denemeden hesaplar; yalnız sonuç değişirse yazar (pırpır yasağı)
+    var w=gen()*e.__fb/cur,yer=kul(),yaz=w>yer+0.5&&yer>0?Math.max(10,Math.floor(e.__fb*yer/w))+'px':e.dataset.f0;
+    if(e.style.fontSize!==yaz)e.style.fontSize=yaz;
   }
   function hepsi(){document.querySelectorAll('.stat-card .stat-val').forEach(sig);}
   var t=null;

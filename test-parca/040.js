@@ -4,10 +4,11 @@
   function sig(e){
     if(!e||!e.offsetParent)return;
     var _k=e.textContent+'|'+e.parentElement.clientWidth+'|'+innerWidth+'|'+(document.fonts?document.fonts.status:'');if(e.__dk===_k)return;e.__dk=_k;
-    e.style.whiteSpace='nowrap';e.style.overflow='hidden';if(e.style.fontSize)e.style.fontSize='';
-    var f0=parseFloat(getComputedStyle(e).fontSize)||14,f=f0,g=0,kap=e.parentElement;
-    function tasar(){return e.scrollWidth>e.clientWidth+0.5;}
-    while(tasar()&&f>8&&g++<30){f-=0.5;e.style.fontSize=f+'px';}
+    // Denemeden hesaplar (genişlik puntoyla orantılı); yalnız sonuç değişirse yazar (pırpır yasağı)
+    var cur=parseFloat(getComputedStyle(e).fontSize)||14;if(!e.style.fontSize||!e.__f0)e.__f0=cur;
+    var r=document.createRange();r.selectNodeContents(e);var w=r.getBoundingClientRect().width*e.__f0/cur,yer=e.clientWidth;
+    var f=w>yer+0.5?Math.max(8,Math.floor(e.__f0*yer/w*2)/2):0,yaz=f?f+'px':'';
+    if(e.style.fontSize!==yaz)e.style.fontSize=yaz;
   }
   function hepsi(){document.querySelectorAll('#drawer .drawer-btn .dh-tx').forEach(sig);}
   window.__drawerSigdir=hepsi;

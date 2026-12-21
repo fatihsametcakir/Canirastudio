@@ -97,7 +97,7 @@ html,body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-seri
 .s4{background:linear-gradient(135deg,#fbbf2422,#fbbf2408);border:1px solid #fbbf2435;}
 .s4:active{box-shadow:0 6px 18px -4px #fbbf2460;}
 .stat-label{font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.07em;margin-bottom:4px;}
-.stat-val{font-family:'Fraunces',serif;font-size:26px;font-weight:600;line-height:1;}
+.stat-val{white-space:nowrap;font-family:'Fraunces',serif;font-size:26px;font-weight:600;line-height:1;}
 .s1 .stat-val{color:var(--accent);text-shadow:0 0 16px #ff6b6b40;}
 .s2 .stat-val{color:var(--purple);text-shadow:0 0 16px #a78bfa40;}
 .s3 .stat-val{color:var(--cyan);text-shadow:0 0 16px #22d3ee40;}
@@ -519,7 +519,7 @@ body.portal-modu .overlay{z-index:9500;}
 .drawer-hizli{grid-auto-rows:44px;}
 .drawer .drawer-hizli .drawer-btn{justify-content:flex-start!important;text-align:left!important;gap:8px;}
 .drawer-hizli .dh-ik{flex:none;width:20px;text-align:center;}
-.drawer-hizli .dh-tx{flex:1;min-width:0;text-align:left;}
+.drawer-hizli .dh-tx{flex:1;min-width:0;text-align:left;white-space:nowrap;overflow:hidden;}
 .drawer .drawer-hizli .drawer-btn{height:44px;min-height:44px!important;padding:4px 8px!important;font-size:12px;line-height:1.15;box-sizing:border-box;overflow:hidden;}
 .drawer-hizli .drawer-btn{width:auto!important;margin:0!important;padding:9px 8px;gap:6px;justify-content:center;text-align:center;font-size:12.5px;line-height:1.2;min-height:42px;}
 .drawer-hizli .drawer-btn:last-child:nth-child(odd){grid-column:1/-1;}

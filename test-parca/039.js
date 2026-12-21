@@ -102,7 +102,8 @@
     if(q&&q[2]&&(q[1]||q[3])&&TRK_REV[q[2]]!==undefined&&!TRK_BEL[q[2]])return v.replace(tv,q[1]+TRK_REV[q[2]]+q[3]);
     return null;
   }
-  function trkGorunen(){var n=0,a=document.body.getElementsByTagName('*');for(var i=0;i<a.length;i++)if(a[i].offsetParent!==null)n++;return n+'|'+document.body.textContent.length+'|'+document.body.scrollHeight;}
+  // Yalnızca GÖRÜNEN öğeler ve yazıları: gizli ekrandaki 'Yükleniyor…' ya da sayan özet rakamı görünen ekranı yeniden sığdırmasın (pırpır yasağı)
+  function trkGorunen(){var n=0,u=0,a=document.body.getElementsByTagName('*');for(var i=0;i<a.length;i++){var e=a[i];if(!e.offsetParent||e.classList.contains('stat-val')||e.classList.contains('para-b'))continue;n++;for(var c=e.firstChild;c;c=c.nextSibling)if(c.nodeType===3)u+=c.nodeValue.trim().length;}return n+'|'+u+'|'+document.body.scrollHeight;}
   window.__trkSifirla=function(){TRK_IMZA='';};
   function trKilit(){
     var imza=LANG+'|'+innerWidth+'|'+trkGorunen(),kopuk=false;
@@ -114,7 +115,7 @@
     var tum=document.body.querySelectorAll('*'),C=[];
     for(var i=0;i<tum.length;i++){
       var el=tum[i];
-      if(YOK.test(el.tagName)||el.closest('svg,#toast-container,.toast'))continue;
+      if(YOK.test(el.tagName)||el.closest('svg,#toast-container,.toast,.drawer-hizli,.stat-val'))continue;
       if(!oz(el)||!(el.offsetWidth||el.offsetHeight))continue;
       var m=(el.textContent||'').replace(/\s+/g,' ').trim();
       if(!m||m.length>600)continue;
@@ -165,7 +166,7 @@
     var adaylar=[],tum=document.body.querySelectorAll('*');
     for(var i=0;i<tum.length;i++){
       var el=tum[i];
-      if(YOK.test(el.tagName)||el.closest('svg'))continue;
+      if(YOK.test(el.tagName)||el.closest('svg,.drawer-hizli,.stat-val'))continue;
       if(el.__trk||el.closest('[data-trk]'))continue;
       if(el.__ds&&el.__dk&&el.__dk.split('|')[0]===(el.textContent||'').replace(/\s+/g,' ').trim()&&el.__dk.indexOf('|'+innerWidth+'|'+LANG+'|')>0&&el.__fg===FG)continue; // zaten sığdırıldı
       if(!oz(el))continue;
@@ -200,6 +201,8 @@
         if(h)sp(c,'line-height',h+'px',1);
       });
     });
+    // İmza, sığdırma BİTTİKTEN sonra alınır: kendi yaptığımız boy değişikliği 'ekran değişti' sayılıp her şey ikinci kez sığdırılmasın (pırpır yasağı)
+    if(TRK_IMZA)TRK_IMZA=LANG+'|'+innerWidth+'|'+trkGorunen();
   }
   function planla(){if(!bekle){bekle=true;requestAnimationFrame(hepsi);}}
   window.__dilSigdir=hepsi;
