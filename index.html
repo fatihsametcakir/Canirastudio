@@ -6034,6 +6034,9 @@ const TX_EKSTRA=[
 [`💃 Raporlar → Dans Türüne Göre Gelir`,`💃 Reports → Income by Dance Type`,`💃 Отчёты → Доход по видам танца`],
 [`💤 Raporlar → Pasif Öğrenciler`,`💤 Reports → Inactive Students`,`💤 Отчёты → Неактивные ученики`],
 [`📵 Raporlar → Numarası Eksik Öğrenciler`,`📵 Reports → Students Missing a Number`,`📵 Отчёты → Ученики без номера`],
+[`🎬 Ders Videoları (menü)`,`🎬 Lesson Videos (menu)`,`🎬 Видеоуроки (меню)`],
+[`🚩 Yoklama → Devamsız sekmesi`,`🚩 Attendance → Absent tab`,`🚩 Посещаемость → вкладка «Отсутствующие»`],
+[`🎬 Ders videoları ekle/düzenle`,`🎬 Add/edit lesson videos`,`🎬 Добавление/изменение видеоуроков`],
 [`💰 Raporlar ve Yönetim bölümü (rapor sekmesi, ana sayfadaki gelir, pasif öğrenci listesi, Eğitmenler, Parametreler, Şubeler, Stüdyolar)`,`💰 Reports and Management section (reports tab, income on home page, inactive students list, Instructors, Parameters, Branches, Studios)`,`💰 Отчёты и раздел «Управление» (вкладка отчётов, доход на главной, список неактивных учеников, преподаватели, параметры, филиалы, студии)`],
 [`🗑 Veri Yönetimi (Tehlikeli İşlemler dahil)`,`🗑 Data Management (incl. Danger Zone)`,`🗑 Управление данными (включая опасные действия)`],
 [`📝 Kayıt Formu`,`📝 Registration Form`,`📝 Регистрация`],
@@ -14323,10 +14326,10 @@ function cikisYap(){
 // NOT: Bu, arayüz düzeyinde gizlemedir; veritabanı kuralları tüm yöneticilere açıktır.
 const YETKI_SAHIP='fatihsametcakir@gmail.com';
 const YETKI_LISTE=[
-  {k:'takvim',ad:'📅 Takvim'},{k:'yoklama',ad:'✓ Yoklama'},{k:'videolar',ad:'🎬 Ders Videoları'},
-  {k:'devamsiz',ad:'🚩 Devamsız Öğrenciler'},{k:'wasablon',ad:'💬 WhatsApp Şablonları'},{k:'yarisma',ad:'🏆 Yarışma'},
+  {k:'takvim',ad:'📅 Takvim'},{k:'yoklama',ad:'✓ Yoklama'},{k:'videolar',ad:'🎬 Ders Videoları (menü)'},
+  {k:'devamsiz',ad:'🚩 Yoklama → Devamsız sekmesi'},{k:'wasablon',ad:'💬 WhatsApp Şablonları'},{k:'yarisma',ad:'🏆 Yarışma'},
   {k:'tema',ad:'🎨 Tema'},{k:'guvenlik',ad:'🔒 Güvenlik'},{k:'yedek',ad:'💾 Yedekleme'},{k:'excel',ad:'📊 Excel\'e Aktar'},
-  {k:'pwa',ad:'📱 Uygulamayı Yükle'},{k:'birlestir',ad:'🔗 Öğrenci Birleştirme'},{k:'veri',ad:'🗑 Veri Yönetimi (Tehlikeli İşlemler dahil)'},{k:'kayitformu',ad:'📝 Kayıt Formu'},{k:'ogrmesaj',ad:'✉️ Öğrenci Mesajları'},
+  {k:'pwa',ad:'📱 Uygulamayı Yükle'},{k:'veri',ad:'🗑 Veri Yönetimi (Tehlikeli İşlemler dahil)'},{k:'kayitformu',ad:'📝 Kayıt Formu'},{k:'ogrmesaj',ad:'✉️ Öğrenci Mesajları'},
   {k:'gelirgider',ad:'💰 Raporlar ve Yönetim bölümü (rapor sekmesi, ana sayfadaki gelir, pasif öğrenci listesi, Eğitmenler, Parametreler, Şubeler, Stüdyolar)'},{k:'rp_aylik',ad:'📊 Raporlar → Aylık Gelir'},{k:'rp_gider',ad:'💰 Raporlar → Gider Raporu'},{k:'rp_sinif',ad:'🎓 Raporlar → Sınıf Detayları'},{k:'rp_trend',ad:'📈 Raporlar → Aylık Gelir Trendi'},{k:'rp_tutma',ad:'📉 Raporlar → Öğrenci Tutma Oranı'},{k:'rp_doluluk',ad:'📅 Raporlar → Haftalık Doluluk'},{k:'rp_dans',ad:'💃 Raporlar → Dans Türüne Göre Gelir'},{k:'rp_pasif',ad:'💤 Raporlar → Pasif Öğrenciler'},{k:'rp_telek',ad:'📵 Raporlar → Numarası Eksik Öğrenciler'},
 ];
 const YETKI_VARSAYILAN_GIZLI=['guvenlik','yedek','veri','birlestir'];
@@ -14340,7 +14343,7 @@ const YAZMA_KATEGORILER=[
   {k:'odeme',ad:'💳 Ödeme gir/düzenle/sil, iade'},
   {k:'yoklama',ad:'✓ Yoklama al/düzenle'},
   {k:'ozel',ad:'⭐ Özel ders paketleri ve seansları'},
-  {k:'video',ad:'🎬 Ders videoları'},
+  {k:'video',ad:'🎬 Ders videoları ekle/düzenle'},
   {k:'ayar',ad:'⚙ Ayarlar: eğitmenler, kira/gider, WhatsApp şablonları, ödeme bilgileri'},
 ];
 const YAZMA_HARITA={ogrenciler:'ogrenci',ogrenci_hesaplar:'ogrenci',egitmen_hesaplar:'ayar',portal_oturum:'ogrenci',portal_kilit:'ogrenci',
@@ -14505,6 +14508,7 @@ function yetkiPanelAc(id){
 async function yetkiKaydet(id){
   const kutu=document.getElementById('yetki-panel-'+id);if(!kutu)return;
   const gizli=[...kutu.querySelectorAll('input[data-yk]')].filter(c=>!c.checked).map(c=>c.dataset.yk);
+  {const _k=(window._kullaniciListesi||[]).find(x=>x.id===id);const _o=(_k&&Array.isArray(_k.gizli))?_k.gizli:YETKI_VARSAYILAN_GIZLI;if(_o.includes('birlestir')&&!gizli.includes('birlestir'))gizli.push('birlestir');}
   const yazma=[...kutu.querySelectorAll('input[data-yz]')].filter(c=>c.checked).map(c=>c.dataset.yz);
   setSyncing(true);
   try{
