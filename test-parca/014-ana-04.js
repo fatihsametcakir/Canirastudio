@@ -643,8 +643,8 @@ function renderOgDetay(){
       <div class="og-eylem-satir" style="display:flex;gap:var(--bosluk,4px);margin-top:8px;">${_eylem}</div>
     </div>
     <div style="display:flex;gap:6px;margin-bottom:4px;">
-      <span class="badge badge-green">${siniflar.map(s=>s.ad).join(', ')||t('sinifsiz')}</span>
-      <span class="badge badge-cyan">${toplamOdeme.toLocaleString(LC())} ₺ ${t('toplam')}</span>
+      <span class="badge badge-green" style="justify-content:center;text-align:center;">${siniflar.map(s=>s.ad).join(', ')||t('sinifsiz')}</span>
+      <span class="badge badge-cyan" style="justify-content:center;text-align:center;">${toplamOdeme.toLocaleString(LC())} ₺ ${t('toplam')}</span>
     </div>
     <div class="detay-tab-row" style="margin-top:14px;">
       <div class="detay-tab${OG_DETAY_TAB==='odemeler'?' active':''}" onclick="ogDetayTab('odemeler')">${t('nav_odemeler')}</div>
