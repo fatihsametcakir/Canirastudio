@@ -46,7 +46,7 @@ const komut = (c, a, o = {}) => { const r = spawnSync(c, a, { cwd: KOK, encoding
     }
     return { hatalar, ozet: n + ' dosya/blok' };
   });
-  for (const t of ['eg-odeme-test.js', 'sube-gelir-test.js', 'asistan-test.js']) {
+  for (const t of ['eg-odeme-test.js', 'sube-gelir-test.js', 'asistan-test.js', 'ogrenci-yoklama-test.js']) {
     await adim('sunucu/hesap birim testi: ' + t, () => { const r = komut('node', ['tools/' + t]); return { hatalar: r.kod === 0 ? [] : ['  ✗ ' + r.cikti.split('\n').slice(-5).join('\n    ')] }; });
   }
   const senaryo = require('./senaryo');

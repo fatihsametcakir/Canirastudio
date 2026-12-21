@@ -705,7 +705,7 @@ function yoklamaGoster(sinifId,tarih){
   document.getElementById('m-kayit-islem-title').textContent=si.ad+' — '+dObj.toLocaleDateString(LC(),{day:'numeric',month:'long'});
   document.getElementById('m-kayit-islem-content').innerHTML=`
     <div style="font-size:12px;color:var(--text3);margin-bottom:12px;">${t('yoklama_alindi_aciklama')}</div>
-    ${(()=>{const ky=S.yoklamalar.filter(y=>y.sinifId===sinifId&&y.tarih===tarih&&y.kaydedenAd).sort((a,b)=>(a.olusturma||0)-(b.olusturma||0)).pop();return ky?`<div style="font-size:11.5px;color:var(--text2);margin:-6px 0 12px;">📝 ${ky.kaydeden==='egitmen'?'Eğitmen':'Yönetici'}: ${ky.kaydedenAd}</div>`:'';})()}
+    ${(()=>{const ky=S.yoklamalar.filter(y=>y.sinifId===sinifId&&y.tarih===tarih&&y.kaydedenAd).sort((a,b)=>(a.olusturma||0)-(b.olusturma||0)).pop();return ky?`<div style="font-size:11.5px;color:var(--text2);margin:-6px 0 12px;">📝 ${ky.kaydeden==='egitmen'?'Eğitmen':ky.kaydeden==='asistan'?t('as_tab'):ky.kaydeden==='ogrenci'?L3('Öğrenci','Student','Ученик'):'Yönetici'}: ${ky.kaydedenAd}</div>`:'';})()}
     <div>
       ${aktifOgList.map(og=>{
         const geldi=gelenler.has(og.id);
@@ -836,7 +836,7 @@ function yoklamaSekme(k){
 }
 async function yoklamaLogAc(){
   YLOG_FILTRE='hepsi';
-  ['hepsi','egitmen','yonetici','asistan'].forEach(k=>document.getElementById('ylog-f-'+k).classList.toggle('active',k==='hepsi'));
+  ['hepsi','egitmen','yonetici','asistan','ogrenci'].forEach(k=>document.getElementById('ylog-f-'+k).classList.toggle('active',k==='hepsi'));
   document.getElementById('ylog-content').innerHTML='<div style="padding:30px 0;text-align:center;color:var(--text3);">…</div>';
   try{
     const snap=await db.collection('yoklama_log').get();
@@ -846,7 +846,7 @@ async function yoklamaLogAc(){
 }
 function yoklamaLogFiltre(k){
   YLOG_FILTRE=k;
-  ['hepsi','egitmen','yonetici','asistan'].forEach(x=>document.getElementById('ylog-f-'+x).classList.toggle('active',x===k));
+  ['hepsi','egitmen','yonetici','asistan','ogrenci'].forEach(x=>document.getElementById('ylog-f-'+x).classList.toggle('active',x===k));
   yoklamaLogCiz();
 }
 function yoklamaLogCiz(){
@@ -856,14 +856,14 @@ function yoklamaLogCiz(){
   if(!liste.length){el.innerHTML='<div class="empty" style="padding:30px 0;"><div class="empty-text">Henüz günlük kaydı yok. Bu özellikten sonra kaydedilen yoklamalar burada görünür.</div></div>';return;}
   const esc=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   el.innerHTML=liste.map(l=>{
-    const eg=l.kaydeden==='egitmen',asi=l.kaydeden==='asistan';
-    const renk=eg?'var(--cyan,#22d3ee)':asi?'var(--green,#34d399)':'var(--purple)';
+    const eg=l.kaydeden==='egitmen',asi=l.kaydeden==='asistan',ogr=l.kaydeden==='ogrenci';
+    const renk=eg?'var(--cyan,#22d3ee)':asi?'var(--green,#34d399)':ogr?'var(--amber)':'var(--purple)';
     let tarih='';try{tarih=new Date(l.tarih+'T00:00:00').toLocaleDateString(LC(),{weekday:'long',day:'numeric',month:'long'});}catch(e){tarih=l.tarih||'';}
     let zaman='';try{zaman=new Date(l.zaman).toLocaleString(LC(),{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});}catch(e){}
     const ozet=l.ilk?'İlk kez alındı':((l.ekle?'+'+l.ekle+' geldi':'')+(l.ekle&&l.cikar?' · ':'')+(l.cikar?'−'+l.cikar+' kaldırıldı':'')||'Değişiklik');
     return `<div style="padding:11px 12px;margin-bottom:8px;border-radius:var(--radius-sm);background:var(--surface2);border-left:3px solid ${renk};">
       <div style="display:flex;align-items:center;gap:8px;"><div class="tek-satir-sigdir" style="flex:1;min-width:0;font-weight:600;font-size:14px;">${esc(l.sinifAdi||'Sınıf')}</div>
-        <span class="badge ${eg?'badge-cyan':asi?'badge-green':'badge-purple'}">${eg?'Eğitmen':asi?t('as_tab'):'Yönetici'}</span></div>
+        <span class="badge ${eg?'badge-cyan':asi?'badge-green':ogr?'badge-amber':'badge-purple'}">${eg?'Eğitmen':asi?t('as_tab'):ogr?L3('Öğrenci','Student','Ученик'):'Yönetici'}</span></div>
       <div class="tek-satir-sigdir" style="font-size:12.5px;color:var(--text);margin-top:4px;font-weight:600;">📅 ${esc(tarih)}</div>
       <div style="font-size:12px;color:var(--text2);margin-top:2px;">${esc(l.kaydedenAd||'—')} · ${esc(zaman)}</div>
       <div style="font-size:12px;color:var(--text3);margin-top:2px;">${esc(ozet)} · toplam ${l.gelenSayisi||0} kişi geldi</div></div>`;

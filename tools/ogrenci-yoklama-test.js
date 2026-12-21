@@ -1,0 +1,120 @@
+// Kontrol: node tools/ogrenci-yoklama-test.js — öğrencinin kendi yoklaması (o_yoklama) sunucu kuralları (sahte Firestore, ağ gerekmez)
+// Beklenen değerler KURALDAN türetilir: yalnız oturumdaki öğrenci, yalnız bugün, yalnız kayıtlı+aktif+dondurulmamış, ders saatinden 60 dk önce - 120 dk sonra, ikinci okutma yeni kayıt açmaz.
+const assert = require('assert');
+const crypto = require('crypto');
+const Module = require('module');
+
+// ── Bellek içi sahte Firestore ──
+const DB = {};
+let oto = 0;
+const kol = (n) => (DB[n] = DB[n] || {});
+function snapDoc(c, id) { const v = kol(c)[id]; return { id, exists: v !== undefined, data: () => (v === undefined ? undefined : JSON.parse(JSON.stringify(v))), ref: docRef(c, id) }; }
+function docRef(c, id) {
+  return {
+    get: async () => snapDoc(c, id),
+    set: async (v) => { kol(c)[id] = JSON.parse(JSON.stringify(v)); },
+    create: async (v) => { if (kol(c)[id] !== undefined) { const e = new Error('ALREADY_EXISTS'); e.code = 6; throw e; } kol(c)[id] = JSON.parse(JSON.stringify(v)); },
+    update: async (v) => { kol(c)[id] = Object.assign(kol(c)[id] || {}, v); },
+    delete: async () => { delete kol(c)[id]; },
+  };
+}
+function sorgu(c, filtreler, lim) {
+  const q = {
+    where: (f, op, v) => sorgu(c, filtreler.concat([[f, v]]), lim),
+    limit: (n) => sorgu(c, filtreler, n),
+    get: async () => {
+      let ids = Object.keys(kol(c)).filter((id) => filtreler.every(([f, v]) => kol(c)[id][f] === v));
+      if (lim) ids = ids.slice(0, lim);
+      const docs = ids.map((id) => snapDoc(c, id));
+      return { docs, empty: docs.length === 0 };
+    },
+  };
+  return q;
+}
+const fakeDb = {
+  collection: (c) => Object.assign(sorgu(c, [], 0), { doc: (id) => docRef(c, id || 'oto' + (++oto)), add: async (v) => { const id = 'oto' + (++oto); kol(c)[id] = JSON.parse(JSON.stringify(v)); return { id }; } }),
+  batch: () => { const is = []; return { set: (r, v) => is.push(() => r.set(v)), delete: (r) => is.push(() => r.delete()), commit: async () => { for (const f of is) await f(); } }; },
+  runTransaction: async (fn) => fn({ get: (r) => r.get(), set: (r, v) => r.set(v) }),
+};
+const orig = Module._load;
+Module._load = function (req, ...a) {
+  if (req === 'firebase-admin') return { initializeApp() {}, firestore: () => fakeDb };
+  if (req === 'firebase-functions/v2/https') return { onRequest: (o, h) => h };
+  return orig.call(this, req, ...a);
+};
+const { portal } = require('../functions/index.js');
+
+async function cagir(govde, ip) {
+  let kod = 200, cevap;
+  const res = { status(k) { kod = k; return this; }, json(v) { cevap = v; return this; } };
+  await portal({ method: 'POST', body: govde, ip: ip || '1.1.1.1', headers: {} }, res);
+  return { kod, v: cevap };
+}
+
+
+const trSimdi = new Date(Date.now() + 3 * 3600 * 1000);
+const trBugun = trSimdi.toISOString().slice(0, 10);
+const dk = trSimdi.getUTCHours() * 60 + trSimdi.getUTCMinutes();
+const saatYaz = (m) => { m = ((m % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+const GUN = ['pazar', 'pazartesi', 'sali', 'carsamba', 'persembe', 'cuma', 'cumartesi'];
+const g0 = new Date(trBugun + 'T00:00:00Z').getUTCDay();
+const kay = (id) => ({ ogrenciId: id });
+const tokenYap = (ogId, ilk) => { const t = (ogId + 'x'.repeat(64)).slice(0, 64); kol('portal_oturum')[crypto.createHash('sha256').update(t).digest('hex')] = { ogrenciId: ogId, ilkGiris: !!ilk, exp: Date.now() + 1e6 }; return t; };
+
+kol('ogrenciler').o1 = { ad: 'Ali', soyad: 'Veli', durum: 'aktif' };
+kol('ogrenciler').o2 = { ad: 'Ayşe', soyad: 'Kaya', durum: 'aktif' };
+kol('ogrenciler').o3 = { ad: 'Pasif', soyad: 'Kişi', durum: 'pasif' };
+kol('ogrenciler').o4 = { ad: 'Donuk', soyad: 'Kişi', durum: 'aktif' };
+kol('ogrenciler').o5 = { ad: 'Kayıtsız', soyad: 'Kişi', durum: 'aktif' };
+const sinif = (ad, gun, saat, ek) => Object.assign({ ad, gun, saat, egitmenId: 'e1', durum: 'aktif', kayitlar: [kay('o1'), kay('o2'), kay('o3'), kay('o4')] }, ek || {});
+kol('siniflar').s1 = sinif('Şimdi', GUN[g0], saatYaz(dk + 10));          // pencerede
+kol('siniflar').s2 = sinif('Başka gün', GUN[(g0 + 2) % 7], saatYaz(dk + 10));
+kol('siniflar').s3 = sinif('Pasif sınıf', GUN[g0], saatYaz(dk + 10), { durum: 'pasif' });
+kol('siniflar').s4 = sinif('Çok erken', GUN[g0], saatYaz(dk + 300));    // 5 saat sonra: pencere açılmadı
+kol('siniflar').s5 = sinif('Çok geç', GUN[g0], saatYaz(dk - 300));      // 5 saat önce başladı: pencere kapandı
+kol('ogrenciGecmisi').g1 = { ogrenciId: 'o3', olay: 'pasif', tarih: '2020-01-01' };
+kol('ogrenciGecmisi').g2 = { ogrenciId: 'o4', sinifId: 's1', olay: 'dondur', tarih: '2020-01-01' };
+const yoklamaSayi = () => Object.keys(kol('yoklamalar')).length;
+
+(async () => {
+  const t1 = tokenYap('o1');
+  // 1) Normal okutma
+  let r = await cagir({ islem: 'o_yoklama', token: t1, sinifId: 's1', ogrenciId: 'o2', tarih: '2020-01-01' }); // istemci kimlik/tarih gönderemez
+  assert.strictEqual(r.kod, 200); assert.strictEqual(r.v.zatenVar, false); assert.strictEqual(r.v.sinifAdi, 'Şimdi');
+  const yk = Object.values(kol('yoklamalar'));
+  assert.strictEqual(yk.length, 1);
+  assert.deepStrictEqual([yk[0].ogrenciId, yk[0].tarih, yk[0].kaydeden, yk[0].kaydedenAd, yk[0].sinifId], ['o1', trBugun, 'ogrenci', 'Ali Veli', 's1']);
+  const log = Object.values(kol('yoklama_log'));
+  assert.strictEqual(log.length, 1); assert.strictEqual(log[0].kaydeden, 'ogrenci'); assert.strictEqual(log[0].ekle, 1);
+  // 2) Aynı gün ikinci okutma yeni kayıt açmaz
+  r = await cagir({ islem: 'o_yoklama', token: t1, sinifId: 's1' });
+  assert.strictEqual(r.kod, 200); assert.strictEqual(r.v.zatenVar, true); assert.strictEqual(yoklamaSayi(), 1);
+  // 3) Reddedilenler: yoklama sayısı değişmez
+  assert.strictEqual((await cagir({ islem: 'o_yoklama', token: t1, sinifId: 's2' })).kod, 400);    // bugün ders günü değil
+  assert.strictEqual((await cagir({ islem: 'o_yoklama', token: t1, sinifId: 's3' })).kod, 404);    // pasif sınıf
+  assert.strictEqual((await cagir({ islem: 'o_yoklama', token: t1, sinifId: 'yok' })).kod, 404);   // olmayan sınıf
+  r = await cagir({ islem: 'o_yoklama', token: t1, sinifId: 's4' }); assert.strictEqual(r.kod, 400); assert.ok(/saat/.test(r.v.hata)); // çok erken
+  r = await cagir({ islem: 'o_yoklama', token: t1, sinifId: 's5' }); assert.strictEqual(r.kod, 400); assert.ok(/saat/.test(r.v.hata)); // çok geç
+  assert.strictEqual((await cagir({ islem: 'o_yoklama', token: tokenYap('o5'), sinifId: 's1' })).kod, 403);   // sınıfa kayıtlı değil
+  assert.strictEqual((await cagir({ islem: 'o_yoklama', token: tokenYap('o3'), sinifId: 's1' })).kod, 403);   // pasif öğrenci
+  assert.strictEqual((await cagir({ islem: 'o_yoklama', token: tokenYap('o4'), sinifId: 's1' })).kod, 403);   // dondurulmuş kayıt
+  assert.strictEqual((await cagir({ islem: 'o_yoklama', token: tokenYap('o2', true), sinifId: 's1' })).kod, 403); // şifresini hâlâ değiştirmemiş
+  assert.strictEqual(yoklamaSayi(), 1);
+  // 4) Tatil ve sınıf iptali
+  kol('tatiller').t1 = { tarih: trBugun };
+  assert.strictEqual((await cagir({ islem: 'o_yoklama', token: tokenYap('o2'), sinifId: 's1' })).kod, 400);
+  delete kol('tatiller').t1;
+  kol('siniflar').s1.iptalTarihleri = [trBugun];
+  assert.strictEqual((await cagir({ islem: 'o_yoklama', token: tokenYap('o2'), sinifId: 's1' })).kod, 400);
+  delete kol('siniflar').s1.iptalTarihleri;
+  assert.strictEqual(yoklamaSayi(), 1);
+  // 5) İkinci öğrenci kendi adına ayrı kayıt açar
+  r = await cagir({ islem: 'o_yoklama', token: tokenYap('o2'), sinifId: 's1' });
+  assert.strictEqual(r.kod, 200); assert.strictEqual(yoklamaSayi(), 2);
+  assert.ok(Object.values(kol('yoklamalar')).every((y) => y.kaydeden === 'ogrenci'));
+  // 6) Oturumsuz / başka rol
+  assert.strictEqual((await cagir({ islem: 'o_yoklama', sinifId: 's1' })).kod, 401);
+  kol('portal_oturum')[crypto.createHash('sha256').update('e'.repeat(64)).digest('hex')] = { egitmenId: 'e1', exp: Date.now() + 1e6 };
+  assert.strictEqual((await cagir({ islem: 'o_yoklama', token: 'e'.repeat(64), sinifId: 's1' })).kod, 403);   // eğitmen oturumu öğrenci işlemi yapamaz
+  console.log('ogrenci-yoklama: tüm kontroller geçti');
+})().catch((e) => { console.error(e); process.exit(1); });

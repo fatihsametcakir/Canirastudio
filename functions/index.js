@@ -693,6 +693,46 @@ async function asistanKaydet(req, res, ot) {
 }
 
 
+// ════════════════════════════════════════════════════════════════════
+// Öğrencinin kendi yoklaması (portal → kamera → sınıf QR'ı)
+//   o_yoklama: öğrenci portalda giriş yapmıştır (oturum = kimlik); sınıf QR'ını okutunca yalnızca KENDİ adına, yalnızca BUGÜN
+//   için yoklama yazar. Tarihi ve öğrenciyi sunucu belirler (istemci sinifId dışında bir şey gönderemez).
+//   Denetimler: sınıf aktif, bugün ders günü (tatil/iptal değil), öğrenci sınıfa kayıtlı ve o gün aktif/dondurulmamış,
+//   ders saatinden 1 saat önce ile 2 saat sonra arasında. Aynı gün ikinci okutma yeni kayıt açmaz (idempotent).
+// ════════════════════════════════════════════════════════════════════
+const YOKLAMA_ONCE_DK = 60, YOKLAMA_SONRA_DK = 120;
+async function ogrenciYoklama(req, res, ot) {
+  if (ot.ilkGiris) return hata(res, 403, 'Önce şifrenizi değiştirin.');
+  const ogId = ot.ogrenciId;
+  const tarih = trBugun();
+  const B = await yoklamaBaglam(null, req.body.sinifId, true); if (B.hata) return hata(res, 404, B.hata);
+  if (!yoklamaTarihiGecerli(B, tarih)) return hata(res, 400, 'Bugün bu sınıfın dersi yok.');
+  const og = B.ogMap[ogId];
+  if (!og) return hata(res, 404, 'Kayıt bulunamadı.');
+  const kayitli = (B.si.kayitlar || []).some((k) => k.ogrenciId === ogId);
+  const bizimki = B.yoklamalar.filter((y) => y.tarih === tarih && y.ogrenciId === ogId);
+  if (bizimki.length) return res.json({ ok: true, zatenVar: true, sinifAdi: B.si.ad || '', saat: B.si.saat || '' });
+  if (!kayitli || !yoklamaOgrenciIdleri(B, tarih).has(ogId)) return hata(res, 403, 'Bu sınıfa kayıtlı görünmüyorsunuz.');
+  const m = /^(\d{1,2}):(\d{2})/.exec(String(B.si.saat || ''));
+  if (m) {
+    const t = new Date(Date.now() + 3 * 3600 * 1000), simdi = t.getUTCHours() * 60 + t.getUTCMinutes(), bas = (+m[1]) * 60 + (+m[2]);
+    if (simdi < bas - YOKLAMA_ONCE_DK || simdi > bas + YOKLAMA_SONRA_DK) return hata(res, 400, 'Yoklama, ders saatinden 1 saat önce açılır ve 2 saat sonra kapanır.');
+  }
+  const ad = ((og.ad || '') + ' ' + (og.soyad || '')).trim();
+  const bugunSayi = B.yoklamalar.filter((y) => y.tarih === tarih).length;
+  // Sabit belge numarası: çift dokunuş / iki cihaz aynı öğrenci için ikinci kayıt açamaz
+  const docRef = db.collection('yoklamalar').doc('oy_' + B.si.id + '_' + tarih + '_' + ogId);
+  try {
+    await docRef.create({ sinifId: B.si.id, ogrenciId: ogId, tarih, olusturma: Date.now(), kaydeden: 'ogrenci', kaydedenAd: ad, kaydedenId: ogId });
+  } catch (e) {
+    if (e && (e.code === 6 || /ALREADY_EXISTS/.test(String(e.message)))) return res.json({ ok: true, zatenVar: true, sinifAdi: B.si.ad || '', saat: B.si.saat || '' });
+    throw e;
+  }
+  await db.collection('yoklama_log').add({ sinifId: B.si.id, sinifAdi: B.si.ad || '', tarih, kaydeden: 'ogrenci', kaydedenAd: ad, kaydedenId: ogId, ekle: 1, cikar: 0, gelenSayisi: bugunSayi + 1, ilk: bugunSayi === 0, zaman: Date.now() });
+  res.json({ ok: true, zatenVar: false, sinifAdi: B.si.ad || '', saat: B.si.saat || '' });
+}
+
+
 exports.portal = onRequest({ region: 'europe-west1', cors: true, maxInstances: 10, timeoutSeconds: 30 }, async (req, res) => {
   try {
     if (req.method !== 'POST') return hata(res, 405, 'Yalnızca POST.');
@@ -713,6 +753,7 @@ exports.portal = onRequest({ region: 'europe-west1', cors: true, maxInstances: 1
     if (b.islem === 'veri') return await veri(req, res, ot);
     if (b.islem === 'sifre') return await sifreDegistir(req, res, ot);
     if (b.islem === 'not') return await notGonder(req, res, ot);
+    if (b.islem === 'o_yoklama') return await ogrenciYoklama(req, res, ot);
     if (b.islem === 'cikis') { await ot.ref.delete(); return res.json({ ok: true }); }
     return hata(res, 400, 'Bilinmeyen işlem.');
   } catch (e) {
