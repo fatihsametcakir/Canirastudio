@@ -1,24 +1,4 @@
 
-
-function renderTemaGrid(){
-  const grid=document.getElementById('tema-grid');
-  if(!grid)return;
-  const K=TEMALAR.varsayilan,A=TEMALAR.white;
-  const secenekler=[
-    {key:'sistem',ad:t('tema_sistem'),bg:'var(--surface2)',renk:'var(--text)',vurgu:'var(--accent)',dots:[K.bg,K.accent,A.bg]},
-    {key:'varsayilan',ad:t('tema_koyu'),bg:K.surface,renk:K.text,vurgu:K.accent,dots:K.renkler.slice(0,3)},
-    {key:'white',ad:t('tema_acik'),bg:A.surface,renk:A.text,vurgu:A.accent,dots:A.renkler.slice(0,3)}
-  ];
-  grid.innerHTML=secenekler.map(o=>`
-    <div class="tema-kart${AKTİF_TEMA===o.key?' aktif':''}" onclick="temaUygula('${o.key}')"
-      style="background:${o.bg};border-color:${AKTİF_TEMA===o.key?o.vurgu:'transparent'};">
-      <div class="tema-renkler">
-        ${o.dots.map(r=>`<div class="tema-renk-dot" style="background:${r};border:1px solid #ffffff22;"></div>`).join('')}
-      </div>
-      <div class="tema-kart-adi" style="color:${o.renk};">${o.ad}</div>
-    </div>
-  `).join('');
-}
 // Telefonun koyu/açık ayarı değişince ('Sistem' seçiliyse) tema da değişsin
 try{window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(AKTİF_TEMA==='sistem')temaUygula('sistem');});}catch(e){}
 

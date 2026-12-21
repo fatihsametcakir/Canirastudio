@@ -650,7 +650,7 @@ function renderOgDetay(){
       <div class="detay-tab${OG_DETAY_TAB==='odemeler'?' active':''}" onclick="ogDetayTab('odemeler')">${t('nav_odemeler')}</div>
       <div class="detay-tab${OG_DETAY_TAB==='siniflar'?' active':''}" onclick="ogDetayTab('siniflar')">${t('nav_siniflar')}</div>
       <div class="detay-tab${OG_DETAY_TAB==='yoklama'?' active':''}" onclick="ogDetayTab('yoklama')">✓ ${t('nav_yoklama')}</div>
-      <div class="detay-tab${OG_DETAY_TAB==='qr'?' active':''}" onclick="ogDetayTab('qr')">${t('qr_sifre').replace(/\s*&\s*/,'/')}</div>
+      <div class="detay-tab${OG_DETAY_TAB==='qr'?' active':''}" onclick="ogDetayTab('qr')">${L3('Şifre','Password','Пароль')}</div>
     </div>`;
 
   if(OG_DETAY_TAB==='odemeler'){
@@ -749,17 +749,7 @@ function renderOgDetay(){
       });
     }
   } else if(OG_DETAY_TAB==='qr'){
-    const qrUrl=location.href.split('?')[0]+'?ogQR='+og.id;
-    html+=`<div style="text-align:center;padding:16px 0 10px;">
-      <div style="font-size:13px;color:var(--text2);margin-bottom:14px;line-height:1.5;">
-        ${t('qr_kod_ozel_1')} <strong style="color:var(--text);">${og.ad}</strong>${t('qr_kod_ozel_2')}<br>
-        ${t('qr_kod_ozel_3')}
-      </div>
-      <div id="og-qr-wrap" style="background:#fff;border-radius:12px;padding:12px;display:inline-block;margin-bottom:14px;"></div>
-      <div class="og-cerceve" style="font-size:11px;color:var(--text3);word-break:break-all;background:var(--surface2);border-radius:8px;padding:8px 10px;">${qrUrl}</div>
-    </div>
-    <div style="height:1px;background:var(--border);margin:16px 0;"></div>
-    <div style="margin-bottom:6px;">
+    html+=`    <div style="margin-bottom:6px;">
       <div style="font-size:13px;font-weight:600;margin-bottom:4px;">${t('portal_sifresi')}</div>
       <div style="font-size:12px;color:var(--text3);margin-bottom:12px;line-height:1.5;">${t('sifre_sifirla_aciklama')}</div>
       <button class="btn" style="width:100%;padding:12px;background:var(--amberbg);color:var(--amber);border:1px solid #fbbf2440;" onclick="adminSifreSifirla('${og.id}','${og.ad} ${og.soyad||''}')">🔑 ${t('sifreyi_sifirla')}</button>
@@ -767,21 +757,6 @@ function renderOgDetay(){
   }
   el.innerHTML=html;
   try{odemeSatirSigdir();}catch(e){}
-
-  // QR sekmesi açıksa canvas oluştur
-  if(OG_DETAY_TAB==='qr'){
-    const wrap=document.getElementById('og-qr-wrap');
-    if(wrap&&typeof QRCode!=='undefined'){
-      try{
-        new QRCode(wrap,{
-          text:location.href.split('?')[0]+'?ogQR='+og.id,
-          width:200,height:200,
-          colorDark:'#000000',colorLight:'#ffffff',
-          correctLevel:QRCode.CorrectLevel.M
-        });
-      }catch(e){wrap.innerHTML='<span style="font-size:12px;color:red;">'+t('qr_olusturulamadi')+'</span>';}
-    }
-  }
 }
 
 
@@ -1404,4 +1379,24 @@ function temaUygula(secim){
   // Tema grid'ini güncelle
   const grid=document.getElementById('tema-grid');
   if(grid)renderTemaGrid();
+}
+
+function renderTemaGrid(){
+  const grid=document.getElementById('tema-grid');
+  if(!grid)return;
+  const K=TEMALAR.varsayilan,A=TEMALAR.white;
+  const secenekler=[
+    {key:'sistem',ad:t('tema_sistem'),bg:'var(--surface2)',renk:'var(--text)',vurgu:'var(--accent)',dots:[K.bg,K.accent,A.bg]},
+    {key:'varsayilan',ad:t('tema_koyu'),bg:K.surface,renk:K.text,vurgu:K.accent,dots:K.renkler.slice(0,3)},
+    {key:'white',ad:t('tema_acik'),bg:A.surface,renk:A.text,vurgu:A.accent,dots:A.renkler.slice(0,3)}
+  ];
+  grid.innerHTML=secenekler.map(o=>`
+    <div class="tema-kart${AKTİF_TEMA===o.key?' aktif':''}" onclick="temaUygula('${o.key}')"
+      style="background:${o.bg};border-color:${AKTİF_TEMA===o.key?o.vurgu:'transparent'};">
+      <div class="tema-renkler">
+        ${o.dots.map(r=>`<div class="tema-renk-dot" style="background:${r};border:1px solid #ffffff22;"></div>`).join('')}
+      </div>
+      <div class="tema-kart-adi" style="color:${o.renk};">${o.ad}</div>
+    </div>
+  `).join('');
 }
