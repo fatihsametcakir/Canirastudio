@@ -957,7 +957,7 @@ const YETKI_LISTE=[
   {k:'devamsiz',ad:'🚩 Devamsız Öğrenciler'},{k:'wasablon',ad:'💬 WhatsApp Şablonları'},{k:'yarisma',ad:'🏆 Yarışma'},
   {k:'tema',ad:'🎨 Tema'},{k:'guvenlik',ad:'🔒 Güvenlik'},{k:'yedek',ad:'💾 Yedekleme'},{k:'excel',ad:'📊 Excel\'e Aktar'},
   {k:'pwa',ad:'📱 Uygulamayı Yükle'},{k:'birlestir',ad:'🔗 Öğrenci Birleştirme'},{k:'veri',ad:'🗑 Veri Yönetimi (Tehlikeli İşlemler dahil)'},{k:'kayitformu',ad:'📝 Kayıt Formu'},{k:'ogrmesaj',ad:'✉️ Öğrenci Mesajları'},
-  {k:'gelirgider',ad:'💰 Raporlar ve Yönetim bölümü (rapor sekmesi, ana sayfadaki gelir, pasif öğrenci listesi, Eğitmenler, Parametreler, Şubeler, Stüdyolar)'},
+  {k:'gelirgider',ad:'💰 Raporlar ve Yönetim bölümü (rapor sekmesi, ana sayfadaki gelir, pasif öğrenci listesi, Eğitmenler, Parametreler, Şubeler, Stüdyolar)'},{k:'rp_aylik',ad:'📊 Raporlar → Aylık Gelir'},{k:'rp_gider',ad:'💰 Raporlar → Gider Raporu'},{k:'rp_sinif',ad:'🎓 Raporlar → Sınıf Detayları'},{k:'rp_trend',ad:'📈 Raporlar → Aylık Gelir Trendi'},{k:'rp_tutma',ad:'📉 Raporlar → Öğrenci Tutma Oranı'},{k:'rp_doluluk',ad:'📅 Raporlar → Haftalık Doluluk'},{k:'rp_dans',ad:'💃 Raporlar → Dans Türüne Göre Gelir'},{k:'rp_pasif',ad:'💤 Raporlar → Pasif Öğrenciler'},{k:'rp_telek',ad:'📵 Raporlar → Numarası Eksik Öğrenciler'},
 ];
 const YETKI_VARSAYILAN_GIZLI=['guvenlik','yedek','veri','birlestir'];
 let YETKI_GIZLI=new Set();let YETKI_SAHIP_MI=false;let YETKI_EPOSTA='';
@@ -1065,6 +1065,7 @@ function yetkiUygula(){
   Object.entries(acc).forEach(([k,id])=>{const h=document.querySelector(`.acc-head[onclick*="'${id}'"]`)||document.getElementById('arr-'+id);const e=h&&h.closest('.acc-item');if(e)e.classList.toggle('yetki-gizli',gizli.has(k));}); // tam ekran satırlarda (Güvenlik/Yedekleme/Veri) onclick artık accToggle değil: ok simgesinin kimliğinden bulunur
   {const te=document.getElementById('acc-tehlike-item');if(te)te.classList.toggle('yetki-gizli',gizli.has('veri'));} // Tehlikeli işlemler, Veri Yönetimi ile aynı yetkiye bağlı
   const gg=gizli.has('gelirgider');
+  document.querySelectorAll('#pg-gelirgider .gg-card[data-yetki]').forEach(e=>e.classList.toggle('yetki-gizli',gizli.has(e.getAttribute('data-yetki'))));
   {const ye=document.getElementById('acc-yonetim-item');if(ye)ye.classList.toggle('yetki-gizli',gg);}
   document.querySelectorAll('.nav-item.c-gg').forEach(e=>e.classList.toggle('yetki-gizli',gg));
   const hs=document.getElementById('st-odeme');const hk=hs&&hs.closest('.stat-card');if(hk)hk.classList.toggle('yetki-gizli',gg);
@@ -1078,6 +1079,8 @@ function yetkiUygula(){
     r.style.color=salt?'var(--amber)':'var(--text3)';}
   // Gizli bir sayfadaysa ana sayfaya dön
   if(gg&&['gelirgider','aylik-gelir','gider-rapor','sinif-detaylari','gelir-trend','egitmen-panel','egitmenler','odeme-bilgi-ayar','tutma-orani','pasif-ogr','tel-eksik'].includes(PAGE)){goTo('anasayfa',document.querySelector('.nav-item'));}
+  else if(!gg){const _rp={'aylik-gelir':'rp_aylik','gider-rapor':'rp_gider','sinif-detaylari':'rp_sinif','gelir-trend':'rp_trend','tutma-orani':'rp_tutma','doluluk':'rp_doluluk','dans-gelir':'rp_dans','pasif-ogr':'rp_pasif','tel-eksik':'rp_telek'};
+    if(_rp[PAGE]&&gizli.has(_rp[PAGE])){goTo('gelirgider',document.querySelector('.nav-item.c-gg'));}}
 }
 async function yetkiYukle(){
   try{
@@ -1400,24 +1403,4 @@ function temaUygula(secim){
   // Tema grid'ini güncelle
   const grid=document.getElementById('tema-grid');
   if(grid)renderTemaGrid();
-}
-
-function renderTemaGrid(){
-  const grid=document.getElementById('tema-grid');
-  if(!grid)return;
-  const K=TEMALAR.varsayilan,A=TEMALAR.white;
-  const secenekler=[
-    {key:'sistem',ad:t('tema_sistem'),bg:'var(--surface2)',renk:'var(--text)',vurgu:'var(--accent)',dots:[K.bg,K.accent,A.bg]},
-    {key:'varsayilan',ad:t('tema_koyu'),bg:K.surface,renk:K.text,vurgu:K.accent,dots:K.renkler.slice(0,3)},
-    {key:'white',ad:t('tema_acik'),bg:A.surface,renk:A.text,vurgu:A.accent,dots:A.renkler.slice(0,3)}
-  ];
-  grid.innerHTML=secenekler.map(o=>`
-    <div class="tema-kart${AKTİF_TEMA===o.key?' aktif':''}" onclick="temaUygula('${o.key}')"
-      style="background:${o.bg};border-color:${AKTİF_TEMA===o.key?o.vurgu:'transparent'};">
-      <div class="tema-renkler">
-        ${o.dots.map(r=>`<div class="tema-renk-dot" style="background:${r};border:1px solid #ffffff22;"></div>`).join('')}
-      </div>
-      <div class="tema-kart-adi" style="color:${o.renk};">${o.ad}</div>
-    </div>
-  `).join('');
 }

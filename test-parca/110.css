@@ -745,7 +745,7 @@ select.tema-sel.og-durum-sel{padding:10px 17px 10px 7px!important;font-size:clam
 .egs-grup:first-child{margin-top:0;}
 
 /* Tüm Şubeler raporu (99xd) */
-:root:root:root:root #pg-gelirgider .gg-card.ts-gizli{display:none!important}
+:root:root:root:root #pg-gelirgider .gg-card.ts-gizli,:root:root:root:root #pg-gelirgider .gg-card.yetki-gizli{display:none!important}
 .ts-nav{display:flex;align-items:center;justify-content:center;gap:10px;margin:4px 0 10px;}
 .ts-nav button{width:38px;height:38px;border-radius:50%;border:1.5px solid #d9ac52a6;background:var(--surface2);color:var(--text);font-size:20px;line-height:1;cursor:pointer;}
 .ts-nav .ts-ay{min-width:170px;text-align:center;font-size:15px;font-weight:600;padding:8px 12px;border:1.5px solid #d9ac52a6;border-radius:var(--radius-sm);background:var(--surface2);}

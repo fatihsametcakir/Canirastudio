@@ -23,7 +23,7 @@
 <link rel="icon" href="./icon-192-v3.png">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Fraunces:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,600&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="test-parca/110.css?v=7a3d7230">
+<link rel="stylesheet" href="test-parca/110.css?v=10326bb0">
 <link rel="stylesheet" href="test-parca/111.css?v=8f2b120d">
 <script src="test-parca/004.js?v=a6ef8af5"></script>
 
@@ -614,32 +614,32 @@ try{
       <div class="stat-card s2"><div class="stat-label" id="gg-lbl-net">Net Kâr</div><div class="stat-val" id="gg-st-net">0</div></div>
     </div>
     <div class="gg-grid">
-      <button class="gg-card" style="--gg-c:var(--green);" onclick="openAylikGelir()">
+      <button data-yetki="rp_aylik" class="gg-card" style="--gg-c:var(--green);" onclick="openAylikGelir()">
         <div class="gg-card-baslik" data-i18n="aylik_gelir">Aylık Gelir</div>
         <div class="gg-card-ikon">📊</div>
       </button>
-      <button class="gg-card" style="--gg-c:var(--accent);" onclick="openGiderRaporu()">
+      <button data-yetki="rp_gider" class="gg-card" style="--gg-c:var(--accent);" onclick="openGiderRaporu()">
         <div class="gg-card-baslik" data-i18n="gider_raporu">Gider Raporu</div>
         <div class="gg-card-ikon">💰</div>
       </button>
-      <button class="gg-card gg-sinif" style="--gg-c:var(--purple);position:relative;" onclick="openSinifDetaylari()">
+      <button data-yetki="rp_sinif" class="gg-card gg-sinif" style="--gg-c:var(--purple);position:relative;" onclick="openSinifDetaylari()">
         <div class="gg-card-baslik"><span data-i18n="sinif_detaylari">Sınıf Detayları</span></div>
         <div class="gg-card-ikon">🎓</div>
         <div class="eg-uyari-alan" role="button" tabindex="0" onclick="egBekleyenPopupAc(event)"><span class="eg-rozet"></span><div class="eg-metin"><div class="eg-alt" data-i18n="eg_ucret_var">Ödenmemiş eğitmen ücreti var</div></div></div>
       </button>
-      <button class="gg-card" style="--gg-c:var(--cyan);" onclick="openAylikGelirTrend()">
+      <button data-yetki="rp_trend" class="gg-card" style="--gg-c:var(--cyan);" onclick="openAylikGelirTrend()">
         <div class="gg-card-baslik" data-i18n="aylik_gelir_trendi">Aylık Gelir Trendi</div>
         <div class="gg-card-ikon">📈</div>
       </button>
-      <button class="gg-card" style="--gg-c:#3b82f6;" onclick="openTutmaOrani()">
+      <button data-yetki="rp_tutma" class="gg-card" style="--gg-c:#3b82f6;" onclick="openTutmaOrani()">
         <div class="gg-card-baslik" data-i18n="ogrenci_tutma_orani">Öğrenci Tutma Oranı</div>
         <div class="gg-card-ikon">📉</div>
       </button>
-      <button class="gg-card" id="gg-doluluk" style="--gg-c:var(--cyan,#22d3ee);" onclick="openDoluluk()">
+      <button data-yetki="rp_doluluk" class="gg-card" id="gg-doluluk" style="--gg-c:var(--cyan,#22d3ee);" onclick="openDoluluk()">
         <div class="gg-card-baslik" id="gg-doluluk-b">Haftalık Doluluk</div>
         <div class="gg-card-ikon">📅</div>
       </button>
-      <button class="gg-card" id="gg-dans-gelir" style="--gg-c:var(--purple);" onclick="openDansGelir()">
+      <button data-yetki="rp_dans" class="gg-card" id="gg-dans-gelir" style="--gg-c:var(--purple);" onclick="openDansGelir()">
         <div class="gg-card-baslik" id="gg-dans-gelir-b">Dans Türüne Göre Gelir</div>
         <div class="gg-card-ikon">💃</div>
       </button>
@@ -647,11 +647,11 @@ try{
         <div class="gg-card-baslik" id="gg-tum-subeler-b">Tüm Şubeler</div>
         <div class="gg-card-ikon">🏢</div>
       </button>
-      <button class="gg-card" style="--gg-c:var(--amber);" onclick="openPasifOgrRapor()">
+      <button data-yetki="rp_pasif" class="gg-card" style="--gg-c:var(--amber);" onclick="openPasifOgrRapor()">
         <div class="gg-card-baslik" data-i18n="devamsiz_tab_pasif">Pasif Öğrenciler</div>
         <div class="gg-card-ikon">💤</div>
       </button>
-      <button class="gg-card" style="--gg-c:var(--cyan);" onclick="openTelEksikRapor()">
+      <button data-yetki="rp_telek" class="gg-card" style="--gg-c:var(--cyan);" onclick="openTelEksikRapor()">
         <div class="gg-card-baslik" data-i18n="tel_eksik_btn">Numarası Eksik Öğrenciler</div>
         <div class="gg-card-ikon">📵</div>
       </button>
@@ -1546,10 +1546,10 @@ try{
 
 <script src="test-parca/010-asistan-paneli.js?v=15399e1d" id="asistan-paneli"></script>
 <script src="test-parca/011-ana-01.js?v=3caf175a"></script>
-<script src="test-parca/012-ana-02.js?v=c222b4a5"></script>
+<script src="test-parca/012-ana-02.js?v=aaf575f4"></script>
 <script src="test-parca/013-ana-03.js?v=f6707b6c"></script>
-<script src="test-parca/014-ana-04.js?v=6d049a1b"></script>
-<script src="test-parca/015-ana-05.js?v=d51b7979"></script>
+<script src="test-parca/014-ana-04.js?v=f481ea2c"></script>
+<script src="test-parca/015-ana-05.js?v=2ecb5cd2"></script>
 <script src="test-parca/016-ana-06.js?v=c4f17c6c"></script>
 <script src="test-parca/017-ana-07.js?v=fd25c142"></script>
 <script src="test-parca/018-ana-08.js?v=4efe2238"></script>
