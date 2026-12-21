@@ -6157,6 +6157,7 @@ function renderAnasayfa(){
 }
 
 // Aktif öğrenci, açık bir sınıfta dondurulmuş kaydı varsa true (🥶 filtresi ve liste simgesi)
+function ogAcikKayitlar(ogId){const r=[];S.siniflar.forEach(si=>{if((si.durum||'aktif')==='pasif')return;const k=(si.kayitlar||[]).find(x=>x.ogrenciId===ogId);if(k)r.push({si,k});});return r;}
 function ogDonukMu(og){return (og.durum||'aktif')==='aktif'&&S.siniflar.some(si=>(si.durum||'aktif')!=='pasif'&&(si.kayitlar||[]).some(k=>k.ogrenciId===og.id&&k.donduruldu));}
 function ogFiltreKutulari(){
   const es=document.getElementById('og-egitmen-sel'),ss=document.getElementById('og-sinif-sel');if(!es||!ss)return;
@@ -6212,7 +6213,8 @@ function renderOgrenciler(){
   const gruplar={};const sinifsizlar=[];const sadeceOzel=[];const asistanlar=[];
   liste.forEach(og=>{
     if(og.asistan){if(arama)asistanlar.push(og);return;} // asistanlar listeyi kalabalıklaştırmaz; yalnız aramada görünür
-    const adlar=siniflari(og.id);
+    let adlar=siniflari(og.id);
+    if(OG_GRUPLU&&OG_FILTER==='dondu'){const _d=adlar.filter(ad=>ogAcikKayitlar(og.id).some(x=>x.k.donduruldu&&x.si.ad===ad));if(_d.length)adlar=_d;}
     if(!adlar.length){
       if(ozelDersPaketiVarMi(og.id))sadeceOzel.push(og);
       else sinifsizlar.push(og);
@@ -6227,7 +6229,11 @@ function renderOgrenciler(){
     const snKisa=sn?sn.split(',')[0].trim():'';
     const snSpan=goster&&snKisa?'<div style="font-size:10px;color:var(--text3);font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px;">'+snKisa+(sinifKapaliMi(snKisa)?' 🔒 '+t('kapali_sinif_etiket'):'')+'</div>':'';
     const pasifBadge=p?'<span class="badge badge-gray" style="font-size:9px;padding:1px 5px;">'+t('filter_pasif')+'</span>':'';
-    const donduIcon=(!p&&ogDonukMu(og))?' <span title="'+t('donduruldu')+'">🥶</span>':'';
+    const _ak=p?[]:ogAcikKayitlar(og.id);
+    const _buSinif=!goster&&sn; // sınıf grubunun içindeki satır: yalnızca O sınıftaki kayda bakılır
+    const donuk=_ak.some(x=>x.k.donduruldu&&(!_buSinif||x.si.ad===sn));
+    const karma=donuk&&!_buSinif&&_ak.some(x=>!x.k.donduruldu); // düz liste: bir sınıfı donuk, bir sınıfı açık
+    const donduIcon=(donuk?' <span title="'+t('donduruldu')+'">🥶</span>':'')+(karma?`<button type="button" class="donuk-i" aria-label="${L3('Dondurma bilgisi','Freeze details','О заморозке')}" onclick="event.stopPropagation();donukBilgiAc('${og.id}')">i</button>`:'');
     const notIcon=(og.not?' 📝':'')+donduIcon;
     // Dondur / Çöz: yalnızca aktif öğrencide ve açık sınıf kaydı varsa; birden çok sınıfta sınıf seçici (ogDetayDondur)
     let dondurDugme='';
@@ -6238,7 +6244,7 @@ function renderOgrenciler(){
     }
     return `<div class="student-item${p?' pasif':''}${renk?' og-satir':''}"${renk?` style="--sr:${renk};"`:''}>
       <div class="student-info" onclick="openOgDetay('${og.id}')">
-        <div class="student-name"><span class="og-hap og-hap-${og.cinsiyet==='e'?'e':og.cinsiyet==='k'?'k':'yok'}">${og.ad} ${og.soyad||''}</span>${pasifBadge}${notIcon}</div>${snSpan}
+        <div class="student-name${karma?' donuk-karma':''}"><span class="og-hap og-hap-${og.cinsiyet==='e'?'e':og.cinsiyet==='k'?'k':'yok'}">${og.ad} ${og.soyad||''}</span>${pasifBadge}${notIcon}</div>${snSpan}
       </div>
       <div class="student-actions">
         ${dondurDugme}

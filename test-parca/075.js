@@ -1,34 +1,47 @@
 
-/* bilgi haplari: yazı sığmazsa satırın puntosu birlikte küçülür (en çok %72'ye kadar), hap içinde "…" kalmaz */
+/* sınıf kartı <-> sınıf detayı ortak öğe geçişi */
 (function(){
-  var obs,zt=0;
-  function kesik(row){var h=row.querySelectorAll('.bil-hap');for(var i=0;i<h.length;i++){if(h[i].scrollWidth>h[i].clientWidth+1)return true;}return false;}
-  function sigdir(row){
-    if(!row.offsetParent)return;
-    if(row.__fs===undefined)row.__fs=parseFloat(getComputedStyle(row).fontSize)||11;
-    var fs=row.__fs,alt=Math.max(8,fs*.72);
-    row.style.setProperty('font-size',fs+'px','important');
-    while(fs>alt&&kesik(row)){fs-=.5;row.style.setProperty('font-size',fs+'px','important');}
+  if(typeof document.startViewTransition!=='function')return;
+  var AZALT=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var KAYNAK=null,KT=0;
+  document.addEventListener('click',function(e){
+    KAYNAK=e.target&&e.target.closest?e.target.closest('[onclick*="openSinifDetay("]'):null;
+    clearTimeout(KT);KT=setTimeout(function(){KAYNAK=null;},400);
+  },true);
+  function bitir(adlar){adlar.forEach(function(e){if(e&&e.style)e.style.viewTransitionName='';});document.documentElement.classList.remove('vt-akt');}
+  function gec(guncelle,once,sonra){
+    var adlar=[];
+    try{
+      if(once){once.style.viewTransitionName='sinif-kart';adlar.push(once);}
+      document.documentElement.classList.add('vt-akt');
+      var vt=document.startViewTransition(function(){
+        guncelle();
+        var h=sonra();if(h){h.style.viewTransitionName='sinif-kart';adlar.push(h);}
+      });
+      var son=function(){bitir(adlar);};
+      vt.finished.then(son,son);
+    }catch(e){bitir(adlar);guncelle();}
   }
-  function hepsi(){
-    try{document.querySelectorAll('.bil-satir,.bil-sutun').forEach(sigdir);}catch(e){}
-    try{document.querySelectorAll('.sinif-detay-adi').forEach(function(el){
-      if(!el.offsetParent)return;
-      if(el.__fs===undefined)el.__fs=parseFloat(getComputedStyle(el).fontSize)||27;
-      var fs=el.__fs,alt=fs*.6;el.style.fontSize=fs+'px';
-      while(fs>alt&&el.scrollWidth>el.clientWidth+1){fs-=.5;el.style.fontSize=fs+'px';}
-    });}catch(e){}
-    if(obs)obs.takeRecords();
+  var asil=window.openSinifDetay;
+  if(typeof asil==='function'){
+    window.openSinifDetay=function(id){
+      var kaynak=KAYNAK;KAYNAK=null;var ben=this,arg=arguments;
+      var masaustu=false;try{masaustu=typeof MASAUSTU==='function'&&MASAUSTU()&&PAGE==='siniflar';}catch(e){}
+      if(!kaynak||AZALT||masaustu)return asil.apply(ben,arg);
+      gec(function(){asil.apply(ben,arg);},kaynak,function(){return document.querySelector('#sinif-detay-content .sinif-detay-header');});
+    };
   }
-  function zamanla(){if(zt)return;zt=setTimeout(function(){zt=0;hepsi();},150);}
-  obs=new MutationObserver(function(ms){
-    /* yeni eklenen bilgi satırları boyanmadan önce sığdırılır (titreme olmasın) */
-    for(var i=0;i<ms.length;i++){var a=ms[i].addedNodes;if(!a)continue;for(var j=0;j<a.length;j++){var n=a[j];if(!n||n.nodeType!==1)continue;
-      try{if(n.matches('.bil-satir,.bil-sutun'))sigdir(n);var r=n.querySelectorAll('.bil-satir,.bil-sutun');for(var q=0;q<r.length;q++)sigdir(r[q]);}catch(e){}}}
-    zamanla();
-  });
-  obs.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['style','class']});
-  window.addEventListener('resize',zamanla);
-  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(zamanla);
-  window.addEventListener('load',function(){setTimeout(zamanla,500);});
+  var geri=window.goBack;
+  if(typeof geri==='function'){
+    window.goBack=function(){
+      var ben=this,arg=arguments,id=null,baslik=null;
+      try{if(!AZALT&&PAGE==='sinif-detay'){id=CUR_SINIF;baslik=document.querySelector('#sinif-detay-content .sinif-detay-header');}}catch(e){}
+      if(!id||!baslik)return geri.apply(ben,arg);
+      gec(function(){geri.apply(ben,arg);},baslik,function(){
+        var k=document.querySelector('[onclick*="openSinifDetay(\''+id+'\')"]');
+        if(!k)return null;var r=k.getBoundingClientRect();
+        return (r.height>0&&r.bottom>0&&r.top<innerHeight)?k:null;
+      });
+    };
+  }
 })();
