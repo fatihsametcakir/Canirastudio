@@ -58,7 +58,7 @@ const komut = (c, a, o = {}) => { const r = spawnSync(c, a, { cwd: KOK, encoding
   await adim('standart denetimi: ok 28px, alt menü binmesi, ay kısaltma, rozet baş harfi, üst üste binme', async () => { const r = await require('./standart').kos({ hizli: has('--hizli') }); return { hatalar: r.hatalar, bilgi: r.bilgi, ozet: r.adim + ' ekran, ' + r.toplam + ' bulgu' }; });
   await adim('pırpır testi: aynı veri ekranı çizmez, durağan ekranda 0 değişim, açılışta düğme renk geçişi yok', async () => { const r = await require('./pirpir').kos({ hizli: has('--hizli') }); return { hatalar: r.hatalar, ozet: r.ozet }; });
   await adim('Onay Ayarları: satır değişince dokunuşlar kendi düğmesine gider', async () => { const r = await require('./onay-ayar').kos(); return { hatalar: r.hatalar, ozet: r.ozet }; });
-  await adim('dondurulmuş öğrencide Pasife Al düğmesi soluk', async () => { const r = await require('./donuk-pasif').kos(); return { hatalar: r.hatalar, ozet: r.ozet }; });
+  for (const d of ['test.html', 'index.html']) await adim(`dondurulmuş öğrencide Pasife Al düğmesi soluk [${d}]`, async () => { const r = await require('./donuk-pasif').kos({ dosya: d }); return { hatalar: r.hatalar, ozet: r.ozet }; });
   if (has('--ceviri')) {
     await adim('çeviri taraması EN (Türkçe kalan metin)', () => {
       const r = komut('node', ['tools/ceviri-tara.js', 'en'], { timeout: 1500000 });
