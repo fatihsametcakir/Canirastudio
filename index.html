@@ -930,7 +930,7 @@ select.tema-sel.og-durum-sel{padding:10px 17px 10px 7px!important;font-size:clam
 .egs-grup:first-child{margin-top:0;}
 
 /* Tüm Şubeler raporu (99xd) */
-:root:root:root:root #pg-gelirgider .gg-card.ts-gizli{display:none!important}
+:root:root:root:root #pg-gelirgider .gg-card.ts-gizli,:root:root:root:root #pg-gelirgider .gg-card.yetki-gizli{display:none!important}
 .ts-nav{display:flex;align-items:center;justify-content:center;gap:10px;margin:4px 0 10px;}
 .ts-nav button{width:38px;height:38px;border-radius:50%;border:1.5px solid #d9ac52a6;background:var(--surface2);color:var(--text);font-size:20px;line-height:1;cursor:pointer;}
 .ts-nav .ts-ay{min-width:170px;text-align:center;font-size:15px;font-weight:600;padding:8px 12px;border:1.5px solid #d9ac52a6;border-radius:var(--radius-sm);background:var(--surface2);}
@@ -3607,32 +3607,32 @@ try{
       <div class="stat-card s2"><div class="stat-label" id="gg-lbl-net">Net Kâr</div><div class="stat-val" id="gg-st-net">0</div></div>
     </div>
     <div class="gg-grid">
-      <button class="gg-card" style="--gg-c:var(--green);" onclick="openAylikGelir()">
+      <button data-yetki="rp_aylik" class="gg-card" style="--gg-c:var(--green);" onclick="openAylikGelir()">
         <div class="gg-card-baslik" data-i18n="aylik_gelir">Aylık Gelir</div>
         <div class="gg-card-ikon">📊</div>
       </button>
-      <button class="gg-card" style="--gg-c:var(--accent);" onclick="openGiderRaporu()">
+      <button data-yetki="rp_gider" class="gg-card" style="--gg-c:var(--accent);" onclick="openGiderRaporu()">
         <div class="gg-card-baslik" data-i18n="gider_raporu">Gider Raporu</div>
         <div class="gg-card-ikon">💰</div>
       </button>
-      <button class="gg-card gg-sinif" style="--gg-c:var(--purple);position:relative;" onclick="openSinifDetaylari()">
+      <button data-yetki="rp_sinif" class="gg-card gg-sinif" style="--gg-c:var(--purple);position:relative;" onclick="openSinifDetaylari()">
         <div class="gg-card-baslik"><span data-i18n="sinif_detaylari">Sınıf Detayları</span></div>
         <div class="gg-card-ikon">🎓</div>
         <div class="eg-uyari-alan" role="button" tabindex="0" onclick="egBekleyenPopupAc(event)"><span class="eg-rozet"></span><div class="eg-metin"><div class="eg-alt" data-i18n="eg_ucret_var">Ödenmemiş eğitmen ücreti var</div></div></div>
       </button>
-      <button class="gg-card" style="--gg-c:var(--cyan);" onclick="openAylikGelirTrend()">
+      <button data-yetki="rp_trend" class="gg-card" style="--gg-c:var(--cyan);" onclick="openAylikGelirTrend()">
         <div class="gg-card-baslik" data-i18n="aylik_gelir_trendi">Aylık Gelir Trendi</div>
         <div class="gg-card-ikon">📈</div>
       </button>
-      <button class="gg-card" style="--gg-c:#3b82f6;" onclick="openTutmaOrani()">
+      <button data-yetki="rp_tutma" class="gg-card" style="--gg-c:#3b82f6;" onclick="openTutmaOrani()">
         <div class="gg-card-baslik" data-i18n="ogrenci_tutma_orani">Öğrenci Tutma Oranı</div>
         <div class="gg-card-ikon">📉</div>
       </button>
-      <button class="gg-card" id="gg-doluluk" style="--gg-c:var(--cyan,#22d3ee);" onclick="openDoluluk()">
+      <button data-yetki="rp_doluluk" class="gg-card" id="gg-doluluk" style="--gg-c:var(--cyan,#22d3ee);" onclick="openDoluluk()">
         <div class="gg-card-baslik" id="gg-doluluk-b">Haftalık Doluluk</div>
         <div class="gg-card-ikon">📅</div>
       </button>
-      <button class="gg-card" id="gg-dans-gelir" style="--gg-c:var(--purple);" onclick="openDansGelir()">
+      <button data-yetki="rp_dans" class="gg-card" id="gg-dans-gelir" style="--gg-c:var(--purple);" onclick="openDansGelir()">
         <div class="gg-card-baslik" id="gg-dans-gelir-b">Dans Türüne Göre Gelir</div>
         <div class="gg-card-ikon">💃</div>
       </button>
@@ -3640,11 +3640,11 @@ try{
         <div class="gg-card-baslik" id="gg-tum-subeler-b">Tüm Şubeler</div>
         <div class="gg-card-ikon">🏢</div>
       </button>
-      <button class="gg-card" style="--gg-c:var(--amber);" onclick="openPasifOgrRapor()">
+      <button data-yetki="rp_pasif" class="gg-card" style="--gg-c:var(--amber);" onclick="openPasifOgrRapor()">
         <div class="gg-card-baslik" data-i18n="devamsiz_tab_pasif">Pasif Öğrenciler</div>
         <div class="gg-card-ikon">💤</div>
       </button>
-      <button class="gg-card" style="--gg-c:var(--cyan);" onclick="openTelEksikRapor()">
+      <button data-yetki="rp_telek" class="gg-card" style="--gg-c:var(--cyan);" onclick="openTelEksikRapor()">
         <div class="gg-card-baslik" data-i18n="tel_eksik_btn">Numarası Eksik Öğrenciler</div>
         <div class="gg-card-ikon">📵</div>
       </button>
@@ -6025,6 +6025,20 @@ const TX_EKSTRA=[
 [`Hata kaydı yok.`,`No error records.`,`Записей об ошибках нет.`],
 [`Parça parça ödeme için ilk alınan tutarı yaz. Kalanı sonra "`,`For payment in instalments, enter the first amount received. You add the rest later with the "`,`При оплате частями введите первую полученную сумму. Остальное добавите позже кнопкой «`],
 [`Ödemeler" düğmesinden eklersin.`,`Payments" button.`,`Платежи».`],
+[`📊 Raporlar → Aylık Gelir`,`📊 Reports → Monthly Income`,`📊 Отчёты → Доход за месяц`],
+[`💰 Raporlar → Gider Raporu`,`💰 Reports → Expense Report`,`💰 Отчёты → Отчёт о расходах`],
+[`🎓 Raporlar → Sınıf Detayları`,`🎓 Reports → Class Details`,`🎓 Отчёты → Детали групп`],
+[`📈 Raporlar → Aylık Gelir Trendi`,`📈 Reports → Monthly Income Trend`,`📈 Отчёты → Динамика дохода`],
+[`📉 Raporlar → Öğrenci Tutma Oranı`,`📉 Reports → Student Retention Rate`,`📉 Отчёты → Удержание учеников`],
+[`📅 Raporlar → Haftalık Doluluk`,`📅 Reports → Weekly Occupancy`,`📅 Отчёты → Недельная загрузка`],
+[`💃 Raporlar → Dans Türüne Göre Gelir`,`💃 Reports → Income by Dance Type`,`💃 Отчёты → Доход по видам танца`],
+[`💤 Raporlar → Pasif Öğrenciler`,`💤 Reports → Inactive Students`,`💤 Отчёты → Неактивные ученики`],
+[`📵 Raporlar → Numarası Eksik Öğrenciler`,`📵 Reports → Students Missing a Number`,`📵 Отчёты → Ученики без номера`],
+[`💰 Raporlar ve Yönetim bölümü (rapor sekmesi, ana sayfadaki gelir, pasif öğrenci listesi, Eğitmenler, Parametreler, Şubeler, Stüdyolar)`,`💰 Reports and Management section (reports tab, income on home page, inactive students list, Instructors, Parameters, Branches, Studios)`,`💰 Отчёты и раздел «Управление» (вкладка отчётов, доход на главной, список неактивных учеников, преподаватели, параметры, филиалы, студии)`],
+[`🗑 Veri Yönetimi (Tehlikeli İşlemler dahil)`,`🗑 Data Management (incl. Danger Zone)`,`🗑 Управление данными (включая опасные действия)`],
+[`📝 Kayıt Formu`,`📝 Registration Form`,`📝 Регистрация`],
+[`✉️ Öğrenci Mesajları`,`✉️ Student Messages`,`✉️ Сообщения учеников`],
+[`🎵 Sınıf oluştur/düzenle/kapat/sil, tatiller, ders iptali`,`🎵 Create/edit/close/delete classes, holidays, lesson cancellation`,`🎵 Создание/изменение/закрытие/удаление классов, выходные, отмена уроков`],
 [`💰 Raporlar (sekme, ana sayfadaki gelir, pasif öğrenci listesi)`,`💰 Reports (tab, income on home page, inactive students list)`,`💰 Отчёты (вкладка, доход на главной, список неактивных учеников)`],
 [`{} ₺ toplam`,`{} ₺ total`,`{} ₺ всего`],
 [`QR/Şifre`,`QR/Password`,`QR/Пароль`],
@@ -14312,8 +14326,8 @@ const YETKI_LISTE=[
   {k:'takvim',ad:'📅 Takvim'},{k:'yoklama',ad:'✓ Yoklama'},{k:'videolar',ad:'🎬 Ders Videoları'},
   {k:'devamsiz',ad:'🚩 Devamsız Öğrenciler'},{k:'wasablon',ad:'💬 WhatsApp Şablonları'},{k:'yarisma',ad:'🏆 Yarışma'},
   {k:'tema',ad:'🎨 Tema'},{k:'guvenlik',ad:'🔒 Güvenlik'},{k:'yedek',ad:'💾 Yedekleme'},{k:'excel',ad:'📊 Excel\'e Aktar'},
-  {k:'pwa',ad:'📱 Uygulamayı Yükle'},{k:'birlestir',ad:'🔗 Öğrenci Birleştirme'},{k:'veri',ad:'🗑 Veri Yönetimi'},
-  {k:'gelirgider',ad:'💰 Raporlar (sekme, ana sayfadaki gelir, pasif öğrenci listesi)'},
+  {k:'pwa',ad:'📱 Uygulamayı Yükle'},{k:'birlestir',ad:'🔗 Öğrenci Birleştirme'},{k:'veri',ad:'🗑 Veri Yönetimi (Tehlikeli İşlemler dahil)'},{k:'kayitformu',ad:'📝 Kayıt Formu'},{k:'ogrmesaj',ad:'✉️ Öğrenci Mesajları'},
+  {k:'gelirgider',ad:'💰 Raporlar ve Yönetim bölümü (rapor sekmesi, ana sayfadaki gelir, pasif öğrenci listesi, Eğitmenler, Parametreler, Şubeler, Stüdyolar)'},{k:'rp_aylik',ad:'📊 Raporlar → Aylık Gelir'},{k:'rp_gider',ad:'💰 Raporlar → Gider Raporu'},{k:'rp_sinif',ad:'🎓 Raporlar → Sınıf Detayları'},{k:'rp_trend',ad:'📈 Raporlar → Aylık Gelir Trendi'},{k:'rp_tutma',ad:'📉 Raporlar → Öğrenci Tutma Oranı'},{k:'rp_doluluk',ad:'📅 Raporlar → Haftalık Doluluk'},{k:'rp_dans',ad:'💃 Raporlar → Dans Türüne Göre Gelir'},{k:'rp_pasif',ad:'💤 Raporlar → Pasif Öğrenciler'},{k:'rp_telek',ad:'📵 Raporlar → Numarası Eksik Öğrenciler'},
 ];
 const YETKI_VARSAYILAN_GIZLI=['guvenlik','yedek','veri','birlestir'];
 let YETKI_GIZLI=new Set();let YETKI_SAHIP_MI=false;let YETKI_EPOSTA='';
@@ -14322,7 +14336,7 @@ let YETKI_GIZLI=new Set();let YETKI_SAHIP_MI=false;let YETKI_EPOSTA='';
 // Boş liste = salt okunur. Sahip her zaman yazabilir. Tüm yazmalar db katmanından geçtiği için tek noktada denetlenir.
 const YAZMA_KATEGORILER=[
   {k:'ogrenci',ad:'👤 Öğrenci ekle/düzenle/sil, sınıfa kaydet, dondur, hak ekle, portal şifre sıfırla'},
-  {k:'sinif',ad:'🎵 Sınıf oluştur/düzenle/birleştir/kapat/sil, tatiller, ders iptali'},
+  {k:'sinif',ad:'🎵 Sınıf oluştur/düzenle/kapat/sil, tatiller, ders iptali'},
   {k:'odeme',ad:'💳 Ödeme gir/düzenle/sil, iade'},
   {k:'yoklama',ad:'✓ Yoklama al/düzenle'},
   {k:'ozel',ad:'⭐ Özel ders paketleri ve seansları'},
@@ -14415,10 +14429,13 @@ function yetkiUygula(){
   const map={takvim:'#drawerBtnTakvim',yoklama:'#drawerBtnYoklama',videolar:'#drawerBtnVideolar',devamsiz:'#yk-tab-devamsiz',wasablon:'#drawerBtnWaSablon',yarisma:'#drawerBtnYarisma'};
   Object.entries(map).forEach(([k,sel])=>{const e=document.querySelector(sel);if(e)e.classList.toggle('yetki-gizli',gizli.has(k));});
   {const yl=document.getElementById('drawerBtnYoklamaLog');if(yl)yl.classList.toggle('yetki-gizli',gizli.has('yoklama'));}
+  {const kf=document.getElementById('drawerBtnKayitTaslak');if(kf)kf.classList.toggle('yetki-gizli',gizli.has('kayitformu'));}
+  {const om=document.querySelector('[data-yetki="ogrmesaj"]');if(om)om.classList.toggle('yetki-gizli',gizli.has('ogrmesaj'));}
   const acc={tema:'acc-tema',guvenlik:'acc-guvenlik',yedek:'acc-yedek',excel:'acc-excel',pwa:'acc-pwa',birlestir:'acc-birlestir',veri:'acc-veri'};
   Object.entries(acc).forEach(([k,id])=>{const h=document.querySelector(`.acc-head[onclick*="'${id}'"]`)||document.getElementById('arr-'+id);const e=h&&h.closest('.acc-item');if(e)e.classList.toggle('yetki-gizli',gizli.has(k));}); // tam ekran satırlarda (Güvenlik/Yedekleme/Veri) onclick artık accToggle değil: ok simgesinin kimliğinden bulunur
   {const te=document.getElementById('acc-tehlike-item');if(te)te.classList.toggle('yetki-gizli',gizli.has('veri'));} // Tehlikeli işlemler, Veri Yönetimi ile aynı yetkiye bağlı
   const gg=gizli.has('gelirgider');
+  document.querySelectorAll('#pg-gelirgider .gg-card[data-yetki]').forEach(e=>e.classList.toggle('yetki-gizli',gizli.has(e.getAttribute('data-yetki'))));
   {const ye=document.getElementById('acc-yonetim-item');if(ye)ye.classList.toggle('yetki-gizli',gg);}
   document.querySelectorAll('.nav-item.c-gg').forEach(e=>e.classList.toggle('yetki-gizli',gg));
   const hs=document.getElementById('st-odeme');const hk=hs&&hs.closest('.stat-card');if(hk)hk.classList.toggle('yetki-gizli',gg);
@@ -14432,6 +14449,8 @@ function yetkiUygula(){
     r.style.color=salt?'var(--amber)':'var(--text3)';}
   // Gizli bir sayfadaysa ana sayfaya dön
   if(gg&&['gelirgider','aylik-gelir','gider-rapor','sinif-detaylari','gelir-trend','egitmen-panel','egitmenler','odeme-bilgi-ayar','tutma-orani','pasif-ogr','tel-eksik'].includes(PAGE)){goTo('anasayfa',document.querySelector('.nav-item'));}
+  else if(!gg){const _rp={'aylik-gelir':'rp_aylik','gider-rapor':'rp_gider','sinif-detaylari':'rp_sinif','gelir-trend':'rp_trend','tutma-orani':'rp_tutma','doluluk':'rp_doluluk','dans-gelir':'rp_dans','pasif-ogr':'rp_pasif','tel-eksik':'rp_telek'};
+    if(_rp[PAGE]&&gizli.has(_rp[PAGE])){goTo('gelirgider',document.querySelector('.nav-item.c-gg'));}}
 }
 async function yetkiYukle(){
   try{
@@ -21151,7 +21170,7 @@ window.ogrMesajOkundu=async function(id){
 };
 document.addEventListener('DOMContentLoaded',function(){
   var b=document.getElementById('drawerBtnWaSablon');if(!b||!b.parentNode)return;
-  var y=b.cloneNode(true);y.removeAttribute('id');y.setAttribute('onclick','yonetimSayfaAc(ogrMesajSayfaAc)');y.innerHTML='✉️ <span>Öğrenci Mesajları</span>';
+  var y=b.cloneNode(true);y.setAttribute('data-yetki','ogrmesaj');y.setAttribute('onclick','yonetimSayfaAc(ogrMesajSayfaAc)');y.innerHTML='✉️ <span>Öğrenci Mesajları</span>';
   b.parentNode.insertBefore(y,b.nextSibling);
 });
 })();
