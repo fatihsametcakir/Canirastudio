@@ -475,7 +475,7 @@ function demoOgrenciSec(ogId){
   document.getElementById('login-screen').style.display='none';
   const ps=document.getElementById('portal-screen');ps.style.display='flex';
   document.getElementById('portal-ad').textContent=t('merhaba')+', '+og.ad+' '+(og.soyad||'')+' 👋';
-  document.getElementById('portal-siniflar').textContent=ogId?siniflar.map(s=>s.ad).join(' · '):t('portal_demo');
+  document.getElementById('portal-siniflar').textContent=ogId?(og.tel||''):t('portal_demo');
   portalTab('bilgiler');
 }
 async function portalLoginDene(){
@@ -514,7 +514,7 @@ function portalAc(){
   if(!og)return;
   const siniflar=S.siniflar.filter(s=>(s.kayitlar||[]).some(k=>k.ogrenciId===og.id));
   document.getElementById('portal-ad').textContent=t('merhaba')+', '+og.ad+' '+( og.soyad||'')+'!';
-  document.getElementById('portal-siniflar').textContent=siniflar.length?siniflar.map(s=>s.ad).join(' · '):t('portal_henuz_sinif_yok');
+  document.getElementById('portal-siniflar').textContent=og.tel||'';
   document.getElementById('portal-screen').style.display='flex';
   portalTab('bilgiler');
   if(!PORTAL_TOKEN)portalIlkGirisSifreDegistirKontrol(og); // yalnız yönetici demo modunda
@@ -575,20 +575,9 @@ function renderPortalBilgiler(el,og){
     return {si,kayit};
   });
 
-  const cinsiyet=og.cinsiyet==='e'?t('erkek'):og.cinsiyet==='k'?t('kadin'):'—';
-  const durum=(og.durum||'aktif')==='aktif'?t('filter_aktif'):t('filter_pasif');
 
   let html=`
-    <div class="portal-card" style="background:linear-gradient(135deg,#a78bfa18,#a78bfa08);border-color:#a78bfa30;margin-bottom:14px;">
-      <div style="display:flex;align-items:center;gap:14px;">
-        <div>
-          <div style="font-family:Fraunces,serif;font-size:20px;font-weight:600;">${og.ad} ${og.soyad||''}</div>
-          <div style="font-size:12px;color:var(--text3);margin-top:2px;">${cinsiyet} · <span style="color:${durum===t('filter_aktif')?'var(--green)':'var(--text3)'};">${durum}</span></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="portal-card" style="margin-bottom:12px;">
+    <div class="portal-card" style="margin-bottom:var(--bosluk,4px);">
       <div style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px;">${t('iletisim')}</div>
       <div style="display:flex;flex-direction:column;gap:10px;">
         <div style="display:flex;align-items:center;gap:10px;">
@@ -603,7 +592,7 @@ function renderPortalBilgiler(el,og){
 
   // Kayıtlı sınıflar
   if(siniflar.length){
-    html+=`<div class="portal-card" style="margin-bottom:12px;">
+    html+=`<div class="portal-card" style="margin-bottom:var(--bosluk,4px);">
       <div style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px;">${t('kayitli_siniflar')}</div>
       ${kayitDetaylari.map(({si,kayit},idx)=>{
         const renk=RENK_BAR[idx%RENK_BAR.length];
@@ -622,14 +611,14 @@ function renderPortalBilgiler(el,og){
       }).join('')}
     </div>`;
   } else {
-    html+=`<div class="portal-card" style="margin-bottom:12px;text-align:center;padding:24px;">
+    html+=`<div class="portal-card" style="margin-bottom:var(--bosluk,4px);text-align:center;padding:24px;">
       <div style="font-size:13px;color:var(--text3);">${t('henuz_sinif_kaydi_yok')}</div>
     </div>`;
   }
 
   // Not varsa göster
   if(og.not){
-    html+=`<div class="portal-card" style="margin-bottom:12px;background:var(--amberbg);border-color:#fbbf2430;">
+    html+=`<div class="portal-card" style="margin-bottom:var(--bosluk,4px);background:var(--amberbg);border-color:#fbbf2430;">
       <div style="font-size:11px;font-weight:600;color:var(--amber);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;">${t('ogretmen_notu')}</div>
       <div style="font-size:13px;color:var(--text2);line-height:1.5;">${og.not}</div>
     </div>`;

@@ -33,6 +33,14 @@ async function kos({ dosya = 'test.html' } = {}) {
       }, [dil, tema]);
       s.forEach(x => hatalar.push(`  ✗ ${dil}/${tema}: ${x}`));
     }
+    // Üst bölüm (Fatih 22 Aralık 01:57): ad kartı yok, selamlamanın altında sınıf değil telefon (yoksa boş)
+    const u = await p.evaluate(() => {
+      const h = [], alt = () => document.getElementById('portal-siniflar').textContent, ic = document.getElementById('portal-icerik');
+      for (const ac of ['portalAc', 'demoOgrenciSec']) { if (typeof window[ac] !== 'function') continue; PORTAL_OG_ID = 'o1'; ac === 'portalAc' ? portalAc() : demoOgrenciSec('o1'); if (alt() !== '5551112233') h.push(ac + ' alt satır: ' + alt()); if (ic.textContent.includes('Ad o1')) h.push('ad kartı duruyor'); if (!ic.textContent.includes('Sınıf car')) h.push('Kayıtlı Sınıflar kayboldu'); }
+      const o = S.ogrenciler.find(x => x.id === 'o1'), y = o.tel; o.tel = ''; PORTAL_OG_ID = 'o1'; portalAc(); if (alt() !== '') h.push('telefonsuz satır: ' + alt()); o.tel = y; return h;
+    });
+    u.forEach(x => hatalar.push('  ✗ üst bölüm: ' + x));
+    if (process.env.GORUNTU) for (const [d, t] of [['tr', 'varsayilan'], ['ru', 'white'], ['en', 'varsayilan']]) { await p.evaluate(([d, t]) => { LANG = d; applyLang(); temaUygula(t); PORTAL_OG_ID = 'o1'; portalAc(); document.querySelectorAll('#portal-screen,#portal-screen *').forEach(e => { if (e.scrollTop) e.scrollTop = 0; }); }, [d, t]); await p.waitForTimeout(1500); await p.screenshot({ path: `${process.env.GORUNTU}/p-${d}.png` }); }
     const m = await p.evaluate(() => __metin); if (m.length && !(m[0].endsWith('?ogQR=o1') && m.length === 2)) hatalar.push('  ✗ QR içeriği: ' + m.join(' , '));
     const r = await p.evaluate(async () => { LANG = 'tr'; const o = {}; for (const i of ['o1', 'o2', 'o3', 'o4']) { __yaz.length = 0; await ogrenciQRYoklama(i); o[i] = __yaz.slice(); } S.tatiller = [{ id: 't', tarih: '2026-12-23' }]; __yaz.length = 0; await ogrenciQRYoklama('o1'); o.tatil = __yaz.slice(); S.siniflar[1].telafiler = [{ tarih: '2026-12-23' }]; __yaz.length = 0; await ogrenciQRYoklama('o2'); o.telafi = __yaz.slice(); return o; });
     const bek = { o1: ['yoklamalar:car:o1:2026-12-23'], o2: [], o3: [], o4: [], tatil: [], telafi: ['yoklamalar:per:o2:2026-12-23'] }; // o2 yarın dersli, o3 donuk, o4 pasif
