@@ -68,15 +68,29 @@ function portalQrTara(){
     new MutationObserver(function(){if(!m.classList.contains('open')&&(PQ.akim||PQ.tim))pqDurdur();}).observe(m,{attributes:true,attributeFilter:['class']});}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',izle);else izle();
 })();
-(function(){ // Katılım sekmesinin tepesine kart: tek innerHTML yazımı (aynı içerikse yeniden çizilmez)
-  var _o=renderPortalYoklama;
-  renderPortalYoklama=function(el,og){
+var OG_QR_KAYIT={}; // öğrenci başına bir kez üretilir (yeniden çizimde aynı görüntü: kıpırdama yok)
+function ogrenciQrGorsel(ogId){ // yönetici 'QR Tara' ekranının okuduğu bağlantı: ?ogQR=<öğrenci>
+  if(OG_QR_KAYIT[ogId])return OG_QR_KAYIT[ogId];
+  try{
+    var d=document.createElement('div');
+    new QRCode(d,{text:location.href.split(/[?#]/)[0]+'?ogQR='+encodeURIComponent(ogId),width:600,height:600,colorDark:'#000000',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
+    var c=d.querySelector('canvas');return c?(OG_QR_KAYIT[ogId]=c.toDataURL('image/png')):'';
+  }catch(e){return '';}
+}
+(function(){ // Ana sayfanın (Bilgilerim) en altı: öğrencinin QR'ı, altında kamera kartı; tek innerHTML yazımı (aynı içerikse yeniden çizilmez)
+  var _o=renderPortalBilgiler;
+  renderPortalBilgiler=function(el,og){
     var tmp=document.createElement('div');_o(tmp,og);
     var kayitli=S.siniflar.some(function(s){return (s.kayitlar||[]).some(function(k){return k.ogrenciId===og.id;});});
+    var src=ogrenciQrGorsel(og.id);
+    var qr='<div class="portal-card" style="margin:var(--bosluk,4px) 0;text-align:center;">'
+      +'<div style="font-family:Fraunces,serif;font-size:16px;font-weight:600;margin-bottom:4px;">'+L3('QR Kodun','Your QR Code','Твой QR-код')+'</div>'
+      +'<div style="font-size:12.5px;color:var(--text2);line-height:1.45;margin-bottom:12px;">'+L3('Derse geldiğinde bu kodu görevliye göster; okutunca yoklaman alınır.','Show this code to the staff when you arrive; your attendance is recorded once it is scanned.','Покажи этот код сотруднику, когда придёшь: после сканирования посещение отметится.')+'</div>'
+      +(src?'<img class="og-qr-img" alt="QR" src="'+src+'" style="display:block;width:200px;height:200px;box-sizing:content-box;margin:0 auto;padding:14px;background:#fff;border-radius:12px;">':'<div style="font-size:12.5px;color:var(--accent);">'+t('qr_olusturulamadi')+'</div>')+'</div>';
     var kart=!kayitli?'':'<div class="portal-card" style="margin-bottom:var(--bosluk,4px);">'
       +'<div style="font-family:Fraunces,serif;font-size:16px;font-weight:600;margin-bottom:4px;">'+L3('Yoklamaya Katıl','Join Attendance','Отметиться на занятии')+'</div>'
       +'<div style="font-size:12.5px;color:var(--text2);line-height:1.45;margin-bottom:12px;">'+L3('Ders başladığında sınıftaki QR kodu kameranla okut; yoklaman otomatik alınır.','When class starts, scan the QR code in the room with your camera; your attendance is recorded automatically.','Когда занятие начнётся, отсканируйте QR-код в зале камерой: посещаемость отметится автоматически.')+'</div>'
       +'<button class="btn" style="width:100%;padding:13px;background:var(--purplebg);color:var(--purple);border:1px solid #a78bfa40;" onclick="portalYoklamaAc()">📷 '+L3('QR Kodu Okut','Scan QR Code','Сканировать QR-код')+'</button></div>';
-    el.innerHTML=kart+tmp.innerHTML;
+    el.innerHTML=tmp.innerHTML+qr+kart;
   };
 })();

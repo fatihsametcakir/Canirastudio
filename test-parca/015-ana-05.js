@@ -1159,14 +1159,22 @@ async function ogrenciQRYoklama(ogrenciId){
   const og=S.ogrenciler.find(o=>o.id===ogrenciId);
   if(!og){alert('Öğrenci bulunamadı.');return;}
 
-  // Öğrencinin kayıtlı olduğu aktif sınıflar
-  const siniflar=S.siniflar.filter(si=>(si.kayitlar||[]).some(k=>k.ogrenciId===ogrenciId));
-  if(!siniflar.length){
+  const kayitliSiniflar=S.siniflar.filter(si=>(si.durum||'aktif')!=='pasif'&&(si.kayitlar||[]).some(k=>k.ogrenciId===ogrenciId));
+  if(!kayitliSiniflar.length){
     alert(og.ad+' henüz bir sınıfa kayıtlı değil.');
     return;
   }
 
   const tarih=bugunTarih();
+  if((og.durum||'aktif')==='pasif'){showToast(og.ad+': '+L3('öğrenci pasif, yoklama alınmadı','inactive student, attendance not recorded','ученик неактивен, посещение не отмечено'),'error');return;}
+  // Yalnızca BUGÜN dersi olan sınıflar (tatil/iptal değil, kayıt dondurulmamış; telafi günü dahil)
+  const _tatil=(S.tatiller||[]).some(x=>x.tarih===tarih),_gun=new Date(tarih+'T00:00:00').getDay();
+  const siniflar=kayitliSiniflar.filter(si=>!(si.kayitlar||[]).some(k=>k.ogrenciId===ogrenciId&&k.donduruldu)&&sinifAcikMi(si,tarih)&&
+    ((si.telafiler||[]).some(x=>x.tarih===tarih)||(!_tatil&&!(si.iptalTarihleri||[]).includes(tarih)&&sinifGunTarihte(si,tarih)===_gun)));
+  if(!siniflar.length){
+    showToast(og.ad+': '+L3('bugün dersi yok, yoklama alınmadı','no lesson today, attendance not recorded','сегодня нет занятия, посещение не отмечено'),'error');
+    return;
+  }
   const zatenKayitliSiniflar=siniflar.filter(si=>
     S.yoklamalar.find(y=>y.sinifId===si.id&&y.ogrenciId===ogrenciId&&y.tarih===tarih)
   );
