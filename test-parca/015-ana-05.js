@@ -1175,34 +1175,81 @@ async function ogrenciQRYoklama(ogrenciId){
     showToast(og.ad+': '+L3('bugün dersi yok, yoklama alınmadı','no lesson today, attendance not recorded','сегодня нет занятия, посещение не отмечено'),'error');
     return;
   }
-  const zatenKayitliSiniflar=siniflar.filter(si=>
-    S.yoklamalar.find(y=>y.sinifId===si.id&&y.ogrenciId===ogrenciId&&y.tarih===tarih)
-  );
-
-  // Hepsi zaten kayıtlıysa bildir
-  if(zatenKayitliSiniflar.length===siniflar.length){
-    const sinifAdlari=siniflar.map(s=>s.ad).join(', ');
-    alert('✓ '+og.ad+' bugün zaten kaydedildi.\n('+sinifAdlari+')');
+  const alindi=si=>S.yoklamalar.some(y=>y.sinifId===si.id&&y.ogrenciId===ogrenciId&&y.tarih===tarih);
+  if(siniflar.every(alindi)){
+    showToast('✓ '+og.ad+': '+L3('yoklaması zaten alınmış','attendance already recorded','посещение уже отмечено'));
     return;
   }
+  // Bugün tek dersi varsa doğrudan kaydet; birden fazlaysa görevli seçer
+  if(siniflar.length===1){await ogrenciQRYaz(og,siniflar,tarih);return;}
+  dersSecAc(og,siniflar.map(si=>({si,saat:bugunkuDersSaati(si,tarih),alindi:alindi(si)})),tarih);
+}
 
-  // Kayıt olmayan sınıflara ekle
-  const kaydedilecekler=siniflar.filter(si=>
-    !S.yoklamalar.find(y=>y.sinifId===si.id&&y.ogrenciId===ogrenciId&&y.tarih===tarih)
-  );
+// Ayrı güne konan telafide telafinin saati, diğerinde sınıfın saati
+function bugunkuDersSaati(si,tarih){
+  const x=(si.telafiler||[]).find(x=>x.tarih===tarih&&x.tur!=='blok');
+  return String((x&&x.saat)||si.saat||'');
+}
 
+let DERS_SEC=null;
+function dersSecAc(og,dersler,tarih){
+  const dk=s=>{const m=/^(\d{1,2})[:.](\d{2})/.exec(s);return m?+m[1]*60+ +m[2]:null;};
+  const n=simdikiZaman(),simdi=n.getHours()*60+n.getMinutes();
+  dersler.sort((a,b)=>(dk(a.saat)??9999)-(dk(b.saat)??9999));
+  // Saati en yakın ders hazır seçili (eşitse sonraki); onun yoklaması alınmışsa hiçbiri seçili gelmez
+  let yakin=null,fark=Infinity;
+  dersler.forEach(d=>{const m=dk(d.saat);if(m===null)return;const f=Math.abs(m-simdi);if(f<=fark){fark=f;yakin=d;}});
+  const ilk=yakin&&!yakin.alindi?yakin.si.id:null;
+  DERS_SEC={og,tarih,dersler,sec:new Set(ilk?[ilk]:[]),mesgul:false};
+  const esc=x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  document.getElementById('ders-sec-baslik').textContent=L3('Hangi Ders?','Which Class?','Какое занятие?');
+  document.getElementById('ders-sec-aciklama').innerHTML='<strong style="color:var(--text);">'+esc(og.ad+' '+(og.soyad||''))+'</strong> · '+L3('bugün birden fazla dersi var. Katıldığı dersi seçin.','has more than one class today. Select the class attended.','сегодня несколько занятий. Выберите посещённое.');
+  document.getElementById('ders-sec-liste').innerHTML=dersler.map((d,i)=>'<button type="button" class="dsc-satir" data-i="'+i+'" '+(d.alindi?'disabled':'onclick="dersSecDegis('+i+')"')+'>'
+    +'<span class="dsc-saat">'+esc(d.saat||'–')+'</span><span class="dsc-ad">'+esc(d.si.ad)+'</span>'
+    +(d.alindi?'<span class="dsc-alindi">✓ '+L3('Alındı','Recorded','Отмечено')+'</span>':'<span class="dsc-kutu">✓</span>')+'</button>').join('');
+  dersSecGoster();
+  openModal('m-ders-sec');
+}
+function dersSecDegis(i){
+  if(!DERS_SEC||DERS_SEC.mesgul)return;
+  const id=DERS_SEC.dersler[i].si.id;
+  if(!DERS_SEC.sec.delete(id))DERS_SEC.sec.add(id);
+  dersSecGoster();
+}
+function dersSecGoster(){
+  const D=DERS_SEC;
+  document.querySelectorAll('#ders-sec-liste .dsc-satir').forEach((b,i)=>{const s=D.sec.has(D.dersler[i].si.id);b.classList.toggle('sec',s);b.setAttribute('aria-pressed',s?'true':'false');});
+  const k=document.getElementById('ders-sec-kaydet');
+  k.disabled=!D.sec.size;
+  k.textContent=L3('Yoklamayı Kaydet','Save Attendance','Сохранить посещение')+(D.sec.size>1?' ('+D.sec.size+')':'');
+}
+async function dersSecKaydet(){
+  const D=DERS_SEC;
+  if(!D||D.mesgul||!D.sec.size)return;
+  D.mesgul=true;
+  const ok=await ogrenciQRYaz(D.og,D.dersler.filter(d=>D.sec.has(d.si.id)).map(d=>d.si),D.tarih);
+  D.mesgul=false;
+  if(ok)closeModal('m-ders-sec');
+}
+async function ogrenciQRYaz(og,siniflar,tarih){
+  // Pencere açıkken başka yoldan alınmış olabilir: yazmadan önce tekrar bak
+  const yaz=siniflar.filter(si=>!S.yoklamalar.some(y=>y.sinifId===si.id&&y.ogrenciId===og.id&&y.tarih===tarih));
+  let ok=true;
   setSyncing(true);
   try{
-    await Promise.all(kaydedilecekler.map(si=>
-      db.collection('yoklamalar').add({sinifId:si.id,ogrenciId,tarih,olusturma:Date.now()})
-    ));
-    const sinifAdlari=kaydedilecekler.map(s=>s.ad).join(', ');
-    // Kısa toast bildirimi
-    toastGoster('✓ '+og.ad+' — '+sinifAdlari);
+    await Promise.all(yaz.map(async si=>{
+      const y={sinifId:si.id,ogrenciId:og.id,tarih,olusturma:Date.now()};
+      const r=await db.collection('yoklamalar').add(y);
+      S.yoklamalar.push(Object.assign({id:r&&r.id},y)); // art arda okutmada ikinci kez yazılmasın
+    }));
+    try{_poll('yoklamalar');}catch(e){}
+    showToast('✓ '+og.ad+' — '+siniflar.map(s=>s.ad).join(', '));
   }catch(e){
-    alert('Kayıt hatası: '+e.message);
+    ok=false;
+    showToast(L3('Yoklama kaydedilemedi','Attendance could not be saved','Не удалось сохранить посещение')+': '+e.message,'error');
   }
   setSyncing(false);
+  return ok;
 }
 
 function adminSifreSifirla(ogId, ad){
@@ -2009,71 +2056,6 @@ function renderTakvimGunDetay(){
   if(!gecmis){
     html+=`<button class="btn btn-cyan" style="width:100%;margin-top:4px;" onclick="goTo('yoklama',null)">✓ Yoklama Sayfasına Git</button>`;
   }
-
-  el.innerHTML=html;
-}
-
-// ── PORTAL TAKVİM ─────────────────────────────────────
-function renderPortalTakvim(el,og){
-  const siniflar=S.siniflar.filter(si=>(si.kayitlar||[]).some(k=>k.ogrenciId===og.id)&&(si.durum||'aktif')!=='pasif');
-
-  if(!siniflar.length){
-    el.innerHTML='<div class="empty" style="padding:32px 0;"><div class="empty-text">'+t('kayitli_sinif_yok')+'</div></div>';
-    return;
-  }
-
-  // Önümüzdeki 4 hafta
-  const bugun=simdikiZaman();
-  const gun=bugun.getDay();
-  const pztFark=gun===0?-6:1-gun;
-  const pzt=new Date(bugun);pzt.setDate(bugun.getDate()+pztFark);
-
-  const haftalar=[];
-  for(let h=0;h<4;h++){
-    const gunler=[];
-    for(let g=0;g<7;g++){
-      const d=new Date(pzt);d.setDate(pzt.getDate()+h*7+g);
-      const tarih=otTarihStr(d);
-      const gunDers=siniflar.filter(si=>sinifGunNo(si)===d.getDay());
-      if(gunDers.length)gunler.push({tarih,d,dersler:gunDers});
-    }
-    if(gunler.length)haftalar.push(gunler);
-  }
-
-  let html='';
-  haftalar.forEach((gunler,hi)=>{
-    const basTarih=new Date(gunler[0].tarih+'T00:00:00');
-    const bitTarih=new Date(gunler[gunler.length-1].tarih+'T00:00:00');
-    const haftaLabel=hi===0?t('bu_hafta'):
-      basTarih.toLocaleDateString(LC(),{day:'numeric',month:'long'})+
-      ' – '+bitTarih.toLocaleDateString(LC(),{day:'numeric',month:'long'});
-
-    html+=`<div class="portal-card" style="margin-bottom:10px;">
-      <div style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;">${haftaLabel}</div>`;
-
-    gunler.forEach(({tarih,d,dersler})=>{
-      const tarihFmt=d.toLocaleDateString(LC(),{weekday:'long',day:'numeric',month:'long'});
-      const gecmis=tarih<bugunTarih();
-      const isBugun=tarih===bugunTarih();
-
-      dersler.forEach((si,i)=>{
-        const origIdx=S.siniflar.indexOf(si);
-        const renk=RENK_BAR[origIdx%RENK_BAR.length];
-        const geldiMi=S.yoklamalar.some(y=>y.sinifId===si.id&&y.ogrenciId===og.id&&y.tarih===tarih);
-
-        html+=`<div class="portal-ders-item">
-          <div style="width:4px;height:40px;border-radius:2px;background:${renk};box-shadow:0 0 6px ${renk};flex-shrink:0;"></div>
-          <div style="flex:1;min-width:0;">
-            <div style="font-size:13px;font-weight:600;">${si.ad}</div>
-            <div style="font-size:11px;color:var(--text3);">${i===0?tarihFmt:''} · ${si.saat}</div>
-          </div>
-          ${gecmis||isBugun?`<span class="badge ${geldiMi?'badge-green':'badge-gray'}" style="font-size:10px;">${geldiMi?'✓ '+t('katildim'):'—'}</span>`:`<span class="badge badge-cyan" style="font-size:10px;">${t('gelecek')}</span>`}
-        </div>`;
-      });
-    });
-
-    html+='</div>';
-  });
 
   el.innerHTML=html;
 }

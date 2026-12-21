@@ -37,9 +37,37 @@ async function kos({ dosya = 'test.html' } = {}) {
     const r = await p.evaluate(async () => { LANG = 'tr'; const o = {}; for (const i of ['o1', 'o2', 'o3', 'o4']) { __yaz.length = 0; await ogrenciQRYoklama(i); o[i] = __yaz.slice(); } S.tatiller = [{ id: 't', tarih: '2026-12-23' }]; __yaz.length = 0; await ogrenciQRYoklama('o1'); o.tatil = __yaz.slice(); S.siniflar[1].telafiler = [{ tarih: '2026-12-23' }]; __yaz.length = 0; await ogrenciQRYoklama('o2'); o.telafi = __yaz.slice(); return o; });
     const bek = { o1: ['yoklamalar:car:o1:2026-12-23'], o2: [], o3: [], o4: [], tatil: [], telafi: ['yoklamalar:per:o2:2026-12-23'] }; // o2 yarın dersli, o3 donuk, o4 pasif
     for (const k in bek) if (JSON.stringify(r[k]) !== JSON.stringify(bek[k])) hatalar.push(`  ✗ yönetici okutması ${k}: beklenen ${bek[k]}, gelen ${r[k]}`);
+    // Aynı gün iki ders: okutunca pencere, yalnız seçilene yazılır (Fatih 22 Aralık 01:54)
+    for (const [dil, tema] of [['tr', 'varsayilan'], ['ru', 'white'], ['en', 'varsayilan']]) {
+      const h = await p.evaluate(async ([d, t]) => {
+        const h = [], bekle = ms => new Promise(r => setTimeout(r, ms)), M = document.getElementById('m-ders-sec');
+        LANG = d; applyLang(); temaUygula(t); document.body.classList.remove('portal-modu'); document.getElementById('portal-screen').style.display = 'none'; document.getElementById('app').style.display = 'block';
+        S.tatiller = []; S.yoklamalar = []; __yaz.length = 0;
+        const si = (id, saat, ek) => ({ id, ad: 'Can & Ira Uzun İsimli Çarşamba ' + saat, gun: 'Çarşamba', saat, durum: 'aktif', kayitlar: [{ id: 'k', ogrenciId: 'o1', tip: 'paket' }], ...ek });
+        S.siniflar = [si('b', '20:00'), si('a', '19:00'), { ...si('p', '21:00'), gun: 'Perşembe' }];
+        const _s = window.simdikiZaman; const saatKur = (x, y) => { window.simdikiZaman = () => new Date(2026, 11, 23, x, y); };
+        const sec = () => [...M.querySelectorAll('.dsc-satir')].map(e => (e.disabled ? 'A' : e.classList.contains('sec') ? '1' : '0')).join('');
+        const bek = (ad, g, b) => { if (JSON.stringify(g) !== JSON.stringify(b)) h.push(ad + ': beklenen ' + JSON.stringify(b) + ', gelen ' + JSON.stringify(g)); };
+        try {
+          saatKur(19, 5); await ogrenciQRYoklama('o1'); await bekle(700);
+          bek('pencere açık', M.classList.contains('open'), true); bek('seçmeden yazılmaz', __yaz.slice(), []); bek('19:05 seçimi (saat sırası)', sec(), '10');
+          const sh = M.querySelector('.sheet').getBoundingClientRect(); M.querySelectorAll('.dsc-satir>*,#ders-sec-kaydet,#ders-sec-baslik').forEach(e => { const r = e.getBoundingClientRect(); if (r.right > sh.right || r.left < sh.left) h.push('taşma ' + e.className); });
+          M.querySelector('[data-i="0"]').click(); bek('seçim yokken Kaydet kapalı', document.getElementById('ders-sec-kaydet').disabled, true);
+          M.querySelector('[data-i="0"]').click(); dersSecKaydet(); await dersSecKaydet(); await bekle(900);
+          bek('yalnız seçilen, bir kez', __yaz.slice(), ['yoklamalar:a:o1:2026-12-23']); bek('pencere kapandı', M.classList.contains('open'), false);
+          __yaz.length = 0; await ogrenciQRYoklama('o1'); await bekle(500); bek('yakın ders alınmışsa seçim boş', sec(), 'A0'); closeModal('m-ders-sec'); await bekle(500); bek('kapatınca yazılmaz', __yaz.slice(), []);
+          saatKur(19, 55); await ogrenciQRYoklama('o1'); await bekle(300); bek('19:55 seçimi', sec(), 'A1'); await dersSecKaydet(); await bekle(900); bek('ikinci ders', __yaz.slice(), ['yoklamalar:b:o1:2026-12-23']);
+          __yaz.length = 0; await ogrenciQRYoklama('o1'); bek('hepsi alınmış: pencere yok, yazma yok', [M.classList.contains('open'), __yaz.length], [false, 0]);
+          S.yoklamalar = []; await ogrenciQRYoklama('o1'); await bekle(300); M.querySelector('[data-i="0"]').click(); await dersSecKaydet(); await bekle(900); bek('ikisi birden', __yaz.slice().sort(), ['yoklamalar:a:o1:2026-12-23', 'yoklamalar:b:o1:2026-12-23']);
+        } finally { window.simdikiZaman = _s; }
+        return h;
+      }, [dil, tema]);
+      h.forEach(x => hatalar.push(`  ✗ iki ders ${dil}: ${x}`));
+      if (process.env.GORUNTU) { await p.evaluate(async () => { S.yoklamalar = [{ id: 'x', sinifId: 'a', ogrenciId: 'o1', tarih: '2026-12-23' }]; S.siniflar.push({ ...S.siniflar[0], id: 'c', ad: 'Ira Ladies', saat: '21:00' }); await ogrenciQRYoklama('o1'); if (!DERS_SEC.sec.size) dersSecDegis(1); }); await p.waitForTimeout(900); await p.screenshot({ path: `${process.env.GORUNTU}/${dil}.png` }); await p.evaluate(() => closeModal('m-ders-sec')); await p.waitForTimeout(500); }
+    }
     if (p.hatalar.length) hatalar.push('  ✗ sayfa hatası: ' + p.hatalar[0]);
   } finally { await b.close(); }
-  return { hatalar, ozet: 'QR + kamera sırası, yalnız bugünkü sınıf' };
+  return { hatalar, ozet: 'QR + kamera sırası, yalnız bugünkü sınıf, iki derste seçim' };
 }
 module.exports = { kos };
 if (require.main === module) kos({ dosya: process.argv[2] || 'test.html' }).then(r => { console.log(r.hatalar.length ? r.hatalar.join('\n') : 'tamam'); process.exit(r.hatalar.length ? 1 : 0); });
