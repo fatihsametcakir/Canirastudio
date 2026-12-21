@@ -21,13 +21,16 @@ function onay(sw,orig){
   try{kayitTipDegistir();}catch(e){ob.disconnect();sw._bekle=false;anim(sw,orig);}
 }
 function bitir(sw,tgt){
-  var orig=+sw.dataset.p;
+  if(sw.classList.contains('kt-kilit')){kayitTurKilitUyari();return;}
+  var orig=+sw.dataset.p;if(sw._p==null)sw._p=orig;
   if(tgt===orig){anim(sw,orig);return;}
   anim(sw,tgt,function(){onay(sw,orig);});
 }
 var kok=document.getElementById('m-kayit-islem-content');if(!kok)return;
+kok.addEventListener('click',function(e){var sw=e.target.closest&&e.target.closest('.kt-sw.kt-kilit');if(sw)kayitTurKilitUyari();});
 kok.addEventListener('pointerdown',function(e){
-  var sw=e.target.closest&&e.target.closest('.kt-sw');if(!sw||sw._bekle||e.button>0)return;
+  var sw=e.target.closest&&e.target.closest('.kt-sw');if(!sw||sw._bekle||e.button>0||sw.classList.contains('kt-kilit'))return;
+  if(sw._p==null)sw._p=+sw.dataset.p;
   sw._id=(sw._id||0)+1;
   var W=sw.clientWidth/2-1;sw._d={x0:e.clientX,p0:sw._p||0,W:W,moved:false,lx:e.clientX,lt:performance.now(),v:0};
   try{sw.setPointerCapture(e.pointerId);}catch(x){}

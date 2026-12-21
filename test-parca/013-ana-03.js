@@ -3130,6 +3130,7 @@ function openKayitIslem(siId,kayitId){
   const tasHTML=(diger.length||digerSubeSinifleri().length)?`<div class="ki-kart" id="ki-tasi-kart"><div class="ki-kart-bas" onclick="kiKartAc(this)"><div class="ki-baslik">Taşınacak Sınıf</div><span class="odeme-sinif-chevron">›</span></div><div class="ki-kart-govde"><div class="field"><select id="ki-sinif" onchange="document.getElementById('ki-tasi-btn').disabled=!this.value"><option value="" selected>Sınıf seçin…</option>${buSubeSecenekHtml(diger)}${digerSubeSecenekHtml()}</select></div><button class="btn btn-purple" id="ki-tasi-btn" disabled style="width:100%;" onclick="tasiKayit()">Bu Sınıfa Taşı →</button></div></div>`:'';
   const h=hesaplaKayit(k.ogrenciId,siId);
   const gh=h?h.hak:k.hak,gb=h?h.bitisTarih:k.bitisTarih;
+  const turKilit=kayitTurKilitli(k.ogrenciId,siId);
   const donduruldu=!!k.donduruldu;
   const _kiPasifMi=((S.ogrenciler.find(o=>o.id===k.ogrenciId)||{}).durum||'aktif')==='pasif';
   const dondurBtn=(_kiPasifMi&&!donduruldu)?'':`<button class="btn ${donduruldu?'btn-green':'btn-cyan'} btn-sm" style="flex:1 1 0;min-width:0;white-space:nowrap;" onclick="toggleDondur()">${donduruldu?L3('▶ Çöz','▶ Unfreeze','▶ Разморозить'):L3('🥶 Dondur','🥶 Freeze','🥶 Заморозить')}</button>`;
@@ -3159,11 +3160,11 @@ function openKayitIslem(siId,kayitId){
     </div>
     <div class="ki-kart">
       <div class="ki-baslik">${L3('Kayıt türü','Enrollment type','Тип записи')}</div>
-      <div class="kt-sw${k.tip==='paket'?'':' kt-tek'}" id="kt-sw" role="switch" tabindex="0" aria-checked="${k.tip==='paket'?'false':'true'}" data-p="${k.tip==='paket'?0:1}" data-a="${L3('4 Haftalık Paket','4-Week Package','4-недельный пакет')}" data-b="${L3('Tek Ders','Single Lesson','Разовое занятие')}" style="--p:${k.tip==='paket'?0:1}">
+      <div class="kt-sw${k.tip==='paket'?'':' kt-tek'}${turKilit?' kt-kilit':''}" id="kt-sw" role="switch" aria-disabled="${turKilit}" tabindex="0" aria-checked="${k.tip==='paket'?'false':'true'}" data-p="${k.tip==='paket'?0:1}" data-a="${L3('4 Haftalık Paket','4-Week Package','4-недельный пакет')}" data-b="${L3('Tek Ders','Single Lesson','Разовое занятие')}" style="--p:${k.tip==='paket'?0:1}">
         <span class="kt-l a">${L3('4 Haftalık Paket','4-Week Package','4-недельный пакет')}</span><span class="kt-l b">${L3('Tek Ders','Single Lesson','Разовое занятие')}</span>
         <span class="kt-knob"><span class="kt-ktxt">${k.tip==='paket'?L3('4 Haftalık Paket','4-Week Package','4-недельный пакет'):L3('Tek Ders','Single Lesson','Разовое занятие')}</span></span>
       </div>
-      <div class="kt-not">${L3('Kaydırın ya da dokunun; değişiklik onayınızla yapılır.','Swipe or tap; the change is made after you confirm.','Проведите или нажмите; изменение — после подтверждения.')}</div>
+      <div class="kt-not">${turKilit?L3('Paketinde ders hakkı var. Tür, dersler bitince değiştirilebilir.','The package still has lessons. The type can be changed once they are used.','В пакете ещё есть занятия. Тип можно изменить, когда они закончатся.'):L3('Kaydırın ya da dokunun; değişiklik onayınızla yapılır.','Swipe or tap; the change is made after you confirm.','Проведите или нажмите; изменение — после подтверждения.')}</div>
     </div>
 `;
   const og2=S.ogrenciler.find(o=>o.id===k.ogrenciId);
@@ -3243,8 +3244,15 @@ function anaKayitDondur(siId,kayitId){
   });
 }
 // Kayıt türünü (4 haftalık paket ↔ tek ders) değiştirir. Tek ders kayıtları ana sayfada "bekleyen ödeme" sayılmaz. Ödeme/hak verisine dokunmaz.
+function kayitTurKilitli(ogId,siId){ // paketinde ders hakkı varken tür değişmez; 0/eksi ve tek ders serbest
+  const si=S.siniflar.find(s=>s.id===siId),k=si&&(si.kayitlar||[]).find(x=>x.ogrenciId===ogId);
+  if(!k||k.tip!=='paket')return false;
+  const h=hesaplaKayit(ogId,siId);return !!h&&(h.hak||0)>=1;
+}
+function kayitTurKilitUyari(){showToast(L3('Paketinde dersi var: kayıt türü değiştirilemez.','Package has lessons left: type can’t be changed.','В пакете есть занятия: тип изменить нельзя.'),'error');}
 function kayitTipDegistir(){
   const si=S.siniflar.find(s=>s.id===CUR_SINIF);const k=si&&(si.kayitlar||[]).find(x=>x.id===CUR_KAYIT);if(!k)return;
+  if(kayitTurKilitli(k.ogrenciId,CUR_SINIF)){kayitTurKilitUyari();return;}
   const yeni=k.tip==='paket'?'tekders':'paket';
   const og=S.ogrenciler.find(o=>o.id===k.ogrenciId);
   confirm_('Kayıt türü değişsin mi?',`${og?og.ad+' '+(og.soyad||''):''} · ${si.ad}\n${k.tip==='paket'?L3('4 Haftalık Paket','4-Week Package','4-недельный пакет'):L3('Tek Ders','Single Lesson','Разовое занятие')} → ${yeni==='paket'?L3('4 Haftalık Paket','4-Week Package','4-недельный пакет'):L3('Tek Ders','Single Lesson','Разовое занятие')}\n\n${L3('Ödemelere dokunulmaz.','Payments are not affected.','Платежи не затрагиваются.')}`,async()=>{window.__ktOk=1;
