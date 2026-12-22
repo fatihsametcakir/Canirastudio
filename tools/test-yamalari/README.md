@@ -7,3 +7,4 @@
 - 99xzz-ana-sayfa-ru-etiket.py: Ana Sayfa 'Aktif Sınıf' başlığı EN/RU'da 'Bugün' yazısının üstüne binmesin (yalnızca punto)
 - 99xzz-portal-ogrenci-qr.py: öğrenci portalı ana sayfasının en altında öğrencinin QR kodu + altında kamera kartı (Katılım'dan taşındı); yönetici okutunca yalnız bugün dersi olan sınıfa yoklama, birden fazla ders varsa 'Hangi Ders?' seçimi
 - 99xzz-portal-ust-sade.py: öğrenci portalı ana ekranında ad ve İletişim kartları kalktı, selamlamanın altında sınıf yerine telefon
+- 99xzz-portal-ust-sifre.py: öğrenci portalında Şifre Değiştir düğmesi selamlamanın sağına küçük düğme olarak alındı

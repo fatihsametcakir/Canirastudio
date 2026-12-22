@@ -19,10 +19,15 @@ async function kos({ dosya = 'test.html' } = {}) {
     for (const [dil, tema] of [['tr', 'varsayilan'], ['tr', 'white'], ['en', 'white'], ['ru', 'varsayilan']]) {
       const s = await p.evaluate(async ([d, t]) => {
         LANG = d; applyLang(); temaUygula(t); PORTAL_OG_ID = 'o1'; portalTab('bilgiler'); await new Promise(r => setTimeout(r, 1300)); const h = [];
-        const el = document.getElementById('portal-icerik'), img = el.querySelector('.og-qr-img'), btn = el.querySelector('button[onclick="portalYoklamaAc()"]'), sif = el.querySelector('button[onclick="portalSifreDegistirModal()"]');
+        const el = document.getElementById('portal-icerik'), img = el.querySelector('.og-qr-img'), btn = el.querySelector('button[onclick="portalYoklamaAc()"]'), sif = document.querySelector('#portal-hos-geldin button[onclick="portalSifreDegistirModal()"]');
         if (!img || !btn || !sif) return ['QR ya da kamera düğmesi yok'];
         const y = e => e.getBoundingClientRect().top; if (!(y(sif) < y(img) && y(img) < y(btn))) h.push('sıra yanlış');
-        if (img.getBoundingClientRect().width !== 228) h.push('QR boyu ' + img.getBoundingClientRect().width);
+        if (el.querySelector('button[onclick="portalSifreDegistirModal()"]')) h.push('Şifre düğmesi sayfada da duruyor');
+        for (const [ad, en] of [['Ali', 1], ['Murat Erkan', 1], ['Murat Erkan Karahasanoğlu', 2]]) { // kısa ad tam boy, uzun ad küçülür; tek satır, düğmeye binmez (Fatih 22 Aralık 09:14)
+          const o = S.ogrenciler[0], y0 = o.ad; o.ad = ad; o.soyad = ''; portalAc(); await new Promise(r => setTimeout(r, 300)); const A = document.getElementById('portal-ad'), rr = document.createRange(); rr.selectNodeContents(A); const m = rr.getBoundingClientRect(), b = sif.getBoundingClientRect(), f = parseFloat(getComputedStyle(A).fontSize);
+          if (m.right > b.left - 4 || b.right > 390 - 12 || b.height !== 32 || m.height > f * 1.45 * en || f < 14 || (ad === 'Ali' && LANG !== 'ru' && f !== 21)) h.push('selamlama/şifre düğmesi: ' + ad + ' ' + [f, m.right, b.left, b.right, b.height, m.height].join(' ')); o.ad = y0; }
+        portalAc(); await new Promise(r => setTimeout(r, 300));
+        if (el.querySelector('.og-qr-img').getBoundingClientRect().width !== 228) h.push('QR boyu ' + img.getBoundingClientRect().width);
         const src = img.src; renderPortalIcerik(); if (el.querySelector('.og-qr-img').src !== src) h.push('yeniden çizimde QR değişti');
         let k = el; while (k && k.scrollHeight <= k.clientHeight + 1) k = k.parentElement; if (k) k.scrollTop = 1e6; await new Promise(r => setTimeout(r, 200));
         const son = el.querySelector('button[onclick="portalYoklamaAc()"]').getBoundingClientRect(), nav = document.getElementById('portal-nav').getBoundingClientRect(); if (son.bottom > nav.top) h.push('düğme alt menünün arkasında: ' + son.bottom + ' > ' + nav.top);

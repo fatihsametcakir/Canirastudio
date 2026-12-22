@@ -115,7 +115,7 @@
     var tum=document.body.querySelectorAll('*'),C=[];
     for(var i=0;i<tum.length;i++){
       var el=tum[i];
-      if(YOK.test(el.tagName)||el.closest('svg,#toast-container,.toast,.drawer-hizli,.stat-val'))continue;
+      if(YOK.test(el.tagName)||el.closest('svg,#toast-container,.toast,.drawer-hizli,.stat-val,#portal-hos-geldin'))continue;
       if(!oz(el)||!(el.offsetWidth||el.offsetHeight))continue;
       var m=(el.textContent||'').replace(/\s+/g,' ').trim();
       if(!m||m.length>600)continue;
@@ -166,7 +166,7 @@
     var adaylar=[],tum=document.body.querySelectorAll('*');
     for(var i=0;i<tum.length;i++){
       var el=tum[i];
-      if(YOK.test(el.tagName)||el.closest('svg,.drawer-hizli,.stat-val'))continue;
+      if(YOK.test(el.tagName)||el.closest('svg,.drawer-hizli,.stat-val,#portal-hos-geldin'))continue;
       if(el.__trk||el.closest('[data-trk]'))continue;
       if(el.__ds&&el.__dk&&el.__dk.split('|')[0]===(el.textContent||'').replace(/\s+/g,' ').trim()&&el.__dk.indexOf('|'+innerWidth+'|'+LANG+'|')>0&&el.__fg===FG)continue; // zaten sığdırıldı
       if(!oz(el))continue;

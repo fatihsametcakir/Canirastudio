@@ -447,7 +447,7 @@ function portalIlkGirisAc(ad){
   document.getElementById('portal-siniflar').textContent='';
   // Şifre belirlenmeden veri gösterilmez; pencere kapatılsa bile ekranda belirgin bir düğme kalır
   document.getElementById('portal-icerik').innerHTML='<div class="portal-card" style="text-align:center;padding:28px 18px;"><div style="font-size:34px;margin-bottom:8px;">🔑</div><div style="font-size:15px;font-weight:600;margin-bottom:6px;">'+t('portal_devam_sifre')+'</div><div style="font-size:13px;color:var(--text3);margin-bottom:16px;line-height:1.5;">'+t('portal_devam_aciklama')+'</div><button class="btn" style="width:100%;padding:13px;background:var(--purplebg);color:var(--purple);border:1px solid #a78bfa40;" onclick="portalSifreDegistirModal(true)">'+t('sifre_belirle')+'</button></div>';
-  document.querySelectorAll('.portal-tab-row,#portal-nav').forEach(e=>e.style.display='none');
+  document.querySelectorAll('.portal-tab-row,#portal-nav,#portal-sifre-btn').forEach(e=>e.style.display='none');
   portalSifreDegistirModal(true);
 }
 setInterval(()=>{ // açık portalda veriyi tazele
@@ -612,7 +612,6 @@ function renderPortalBilgiler(el,og){
     </div>`;
   }
 
-  html+=`<button class="btn" style="width:100%;padding:12px;background:#22d3ee1c;color:var(--cyan);border:1px solid #22d3ee40;" onclick="portalSifreDegistirModal()">🔑 ${t('sifre_degistir')}</button>`;
 
   el.innerHTML=html;
 }
@@ -780,7 +779,7 @@ async function portalSifreKaydet(ilkGiris){
       await portalApi('sifre',{yeni,eski:document.getElementById('ps-eski')?.value||''});
       closeModal('m-kayit-islem');
       toastGoster('✓ '+t('sifre_guncellendi'));
-      if(ilkGiris){document.querySelectorAll('.portal-tab-row,#portal-nav').forEach(e=>e.style.display='');const r=await portalVeriYukle();PORTAL_OG_ID=S.ogrenciler[0].id;portalAc();}
+      if(ilkGiris){document.querySelectorAll('.portal-tab-row,#portal-nav,#portal-sifre-btn').forEach(e=>e.style.display='');const r=await portalVeriYukle();PORTAL_OG_ID=S.ogrenciler[0].id;portalAc();}
       return;
     }
     // Yönetici demo modu (gerçek öğrenci hesabı değiştirilmez)
@@ -1360,17 +1359,18 @@ applyLang();
 giderAyarlariniOnbellekleYukle();
 waSablonYukle();
 temaUygula(AKTİF_TEMA); // Kayıtlı temayı uygula
-if(asistanLoginKontrol()){
-  asistanBaslat();
-} else if(egitmenLoginKontrol()){
-  egitmenBaslat();
-} else if(portalLoginKontrol()){
-  // Öğrenci oturumu aktif — yalnızca kendi verisini sunucudan al, sonra portalı aç
-  portalOturumBaslat();
-} else if(loginKontrol()){
-  startListeners();
-  urlYoklamaKontrol();
-}
+// Oturum denetimi hemen yapılır (giriş ekranı görünüp kaybolmasın); veri ve ekran çizimi ise sayfadaki BÜTÜN betikler
+// yüklendikten sonra başlar: yavaş ağda veri erken gelip aşağıda tanımlı işlevler yokken çizim yapılırsa 'x is not defined' oluyordu
+(function(){
+  const hazirOlunca=f=>{if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',f);else f();};
+  if(asistanLoginKontrol())hazirOlunca(asistanBaslat);
+  else if(egitmenLoginKontrol())hazirOlunca(egitmenBaslat);
+  else if(portalLoginKontrol())hazirOlunca(portalOturumBaslat); // yalnızca kendi verisini sunucudan alır, sonra portalı açar
+  else if(loginKontrol()){
+    document.getElementById('loading').style.display='flex';document.getElementById('app').style.display='none';
+    const basla=startListeners;hazirOlunca(()=>{basla();urlYoklamaKontrol();});
+  }
+})();
 // Özel ders saat düşme kontrolünü sayfa görünümünden bağımsız, düzenli aralıklarla da çalıştır
 setInterval(()=>{if(!PORTAL_OG_ID&&!_paused&&typeof S!=='undefined'&&S.ozelSeanslar)otOtoDusKontrol();},20000);
 

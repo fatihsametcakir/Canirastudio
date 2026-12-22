@@ -205,7 +205,7 @@ html,body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-seri
 @keyframes spin{to{transform:rotate(360deg);}}
 .app{max-width:480px;margin:0 auto;min-height:calc(var(--vh,1vh)*100);display:flex;flex-direction:column;padding-bottom:140px;padding-top:calc(70px + env(safe-area-inset-top));}
 .topbar{padding:0 8px 0 10px;min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:8px;position:fixed;top:max(10px,calc(env(safe-area-inset-top) + 4px));left:50%;transform:translateX(-50%);width:calc(100% - 20px);max-width:456px;z-index:200;background:color-mix(in srgb,var(--surface) 38%,transparent);border:1.5px solid color-mix(in srgb,var(--text) 34%,transparent);border-radius:999px;box-shadow:0 0 0 5px color-mix(in srgb,var(--bg) 55%,transparent),0 14px 34px -8px rgba(0,0,0,.85),0 2px 10px -2px rgba(0,0,0,.5),inset 0 1px 0 color-mix(in srgb,var(--text) 14%,transparent);backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);}
-.topbar-left{display:flex;align-items:center;gap:8px;min-width:0;flex:1;overflow:hidden;}
+.topbar-left{display:flex;align-items:center;gap:8px;min-width:0;flex:1;overflow-x:clip;overflow-y:visible;} /* yalnız yatay kırpılır: hamburgerdeki rozet üstten kesilmesin */
 .back-btn{width:36px;height:36px;border-radius:50%;background:var(--purplebg);border:1px solid #a78bfa35;color:var(--purple);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:transform .2s cubic-bezier(.34,1.56,.64,1);}
 .back-btn:active{transform:scale(.9);}
 .topbar-title{font-family:'Cormorant Garamond','Fraunces',serif;font-size:17px;font-weight:600;line-height:1.02;letter-spacing:.03em;white-space:nowrap;}
@@ -20030,17 +20030,18 @@ applyLang();
 giderAyarlariniOnbellekleYukle();
 waSablonYukle();
 temaUygula(AKTİF_TEMA); // Kayıtlı temayı uygula
-if(asistanLoginKontrol()){
-  asistanBaslat();
-} else if(egitmenLoginKontrol()){
-  egitmenBaslat();
-} else if(portalLoginKontrol()){
-  // Öğrenci oturumu aktif — yalnızca kendi verisini sunucudan al, sonra portalı aç
-  portalOturumBaslat();
-} else if(loginKontrol()){
-  startListeners();
-  urlYoklamaKontrol();
-}
+// Oturum denetimi hemen yapılır (giriş ekranı görünüp kaybolmasın); veri ve ekran çizimi ise sayfadaki BÜTÜN betikler
+// yüklendikten sonra başlar: yavaş ağda veri erken gelip aşağıda tanımlı işlevler yokken çizim yapılırsa 'x is not defined' oluyordu
+(function(){
+  const hazirOlunca=f=>{if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',f);else f();};
+  if(asistanLoginKontrol())hazirOlunca(asistanBaslat);
+  else if(egitmenLoginKontrol())hazirOlunca(egitmenBaslat);
+  else if(portalLoginKontrol())hazirOlunca(portalOturumBaslat); // yalnızca kendi verisini sunucudan alır, sonra portalı açar
+  else if(loginKontrol()){
+    document.getElementById('loading').style.display='flex';document.getElementById('app').style.display='none';
+    const basla=startListeners;hazirOlunca(()=>{basla();urlYoklamaKontrol();});
+  }
+})();
 // Özel ders saat düşme kontrolünü sayfa görünümünden bağımsız, düzenli aralıklarla da çalıştır
 setInterval(()=>{if(!PORTAL_OG_ID&&!_paused&&typeof S!=='undefined'&&S.ozelSeanslar)otOtoDusKontrol();},20000);
 
