@@ -29,7 +29,8 @@ async function kos({ dosya = 'test.html' } = {}) {
         if (typeof sinifHaftaMetni === 'function') { S.siniflar[0].acilisTarihi = '2025-12-30'; S.siniflar[0].seviye = 'ileri'; S.siniflar[1].acilisTarihi = '2099-01-01'; renderSiniflar();
           const kb = i => document.querySelector(`.sinif-karti[onclick="openSinifDetay('s${i}')"]`), x = kb(0).querySelector('.sinif-hafta'), n = sinifAcilisBilgisi(S.siniflar[0]).hafta;
           bek('hafta', x && x.textContent, '(' + L3(n + ' Hafta', n + ' Weeks', n + ' нед.') + ')'); bek('açılmamış sınıfta hafta yok', !!kb(1).querySelector('.sinif-hafta'), false);
-          if (x && x.getBoundingClientRect().right > kb(0).getBoundingClientRect().right - 6) h.push('hafta karttan taşıyor'); }
+          if (x && x.getBoundingClientRect().right > kb(0).getBoundingClientRect().right - 6) h.push('hafta karttan taşıyor');
+          const sv = kb(0).querySelector('.sv-hap'); if (x && sv && Math.abs(x.getBoundingClientRect().right - sv.getBoundingClientRect().right) > 1) h.push('hafta sağa yaslı değil (seviye hapıyla aynı hizada olmalı)'); }
         bek('seçenekler', [...sec().options].map(o => o.value), ['hepsi', 'baslangic', 'baslangic_orta', 'orta', 'orta_ileri', 'ileri', 'yok']);
         await ku('orta'); bek('Orta', kart(), 1); await ku('yok'); bek('boş', kart(), 5);
         setSinifGunFiltre('Salı'); bek('boş + Salı', kart(), 1); document.querySelector('.sg-r3 button').click(); bek('Temizle', [kart(), SINIF_SEVIYE_FILTRE], [10, 'hepsi']);
