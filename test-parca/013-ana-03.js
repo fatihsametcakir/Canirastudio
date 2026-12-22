@@ -1759,10 +1759,12 @@ async function saveSinif(){
   }catch(e){alert('Hata: '+e.message);}
   btn.disabled=false;setSyncing(false);
 }
-function seviyeListe(){return [['baslangic',L3('Başlangıç','Beginner','Начальный')],['baslangic_orta',L3('Başlangıç Orta','Lower Intermediate','Базовый')],['orta',L3('Orta','Intermediate','Средний')],['orta_ileri',L3('Orta İleri','Upper Intermediate','Средний+')],['ileri',L3('İleri','Advanced','Продвинутый')]];}
+function seviyeListe(){return [['baslangic',L3('Başlangıç','Beginner','Начальный')],['baslangic_orta',L3('Başlangıç Orta','Lower Intermediate','Базовый')],['orta',L3('Orta','Intermediate','Средний')],['orta_ileri',L3('Orta İleri','Upper Intermediate','Средний+')],['ileri',L3('İleri','Advanced','Высокий')]];}
 const SEVIYE_TR={baslangic:'Başlangıç',baslangic_orta:'Başlangıç Orta',orta:'Orta',orta_ileri:'Orta İleri',ileri:'İleri'};
 function seviyeAd(v){const x=seviyeListe().find(a=>a[0]===v);return x?x[1]:'';}
 function seviyeCubuk(v){const n=seviyeListe().findIndex(a=>a[0]===v)+1;return '<span class="sv-cb" aria-hidden="true">'+[4,5.5,7,8.5,10].map((h,i)=>'<i'+(i<n?' class="on"':'')+' style="height:'+h+'px"></i>').join('')+'</span>';}
+function sinifHaftaMetni(si){try{const b=sinifAcilisBilgisi(si);if(!b||b.durum==='yok'||b.durum==='gelecek'||!(parseInt(b.hafta,10)>0))return '';
+  const n=parseInt(b.hafta,10);return '('+L3(n+' Hafta',n+(n===1?' Week':' Weeks'),n+' нед.')+')';}catch(e){return '';}}
 function seviyeHap(si){const a=seviyeAd(si.seviye);return a?'<span class="sv-hap">'+seviyeCubuk(si.seviye)+'<span>'+a+'</span></span>':'';}
 var SINIF_SEVIYE_FILTRE='hepsi';
 function setSinifSeviyeFiltre(g){SINIF_SEVIYE_FILTRE=g;renderSiniflar();}
@@ -6462,7 +6464,7 @@ function renderSiniflar(){
       ${seviyeHap(si)}<div class="sinif-karti-ust" style="padding:5px 12px;">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <div style="min-width:0;flex:1;">
-            <div style="font-family:Fraunces,serif;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${si.ad}${pasif?' <span style="font-size:11px;font-family:DM Sans,sans-serif;color:var(--text3);font-weight:400;">('+t('kapali_kisa')+')</span>':''}</div>
+            <div style="display:flex;align-items:baseline;gap:6px;min-width:0;margin-right:-42px;"><div style="min-width:0;font-family:Fraunces,serif;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${si.ad}${pasif?' <span style="font-size:11px;font-family:DM Sans,sans-serif;color:var(--text3);font-weight:400;">('+t('kapali_kisa')+')</span>':''}</div>${(h=>h?'<span class="sinif-hafta" style="flex:none;font-size:12px;color:var(--text2);white-space:nowrap;">'+h+'</span>':'')(sinifHaftaMetni(si))}</div>
             <div style="font-size:11px;color:var(--text3);margin-top:1px;">${si.gun} · ${si.saat}</div>
           </div>
         </div>

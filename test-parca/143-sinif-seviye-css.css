@@ -6,3 +6,4 @@
 .sinif-karti{position:relative}
 .sinif-karti>.sv-hap{position:absolute;right:10px;bottom:4px;max-width:46%}
 html:is([lang="ru"],[lang="en"]) .sinif-karti>.sv-hap{font-size:10px;padding:0 7px}
+html:is([lang="ru"],[lang="en"]) .sinif-karti>.sv-hap .sv-cb{display:none}
