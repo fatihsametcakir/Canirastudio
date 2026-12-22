@@ -15,7 +15,7 @@
       if(once){once.style.viewTransitionName='sinif-kart';adlar.push(once);}
       document.documentElement.classList.add('vt-akt');
       var vt=document.startViewTransition(function(){
-        guncelle();
+        window.__vtGecis=true;try{guncelle();}finally{window.__vtGecis=false;}
         var h=sonra();if(h){h.style.viewTransitionName='sinif-kart';adlar.push(h);}
       });
       var son=function(){bitir(adlar);};

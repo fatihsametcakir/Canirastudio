@@ -109,7 +109,7 @@
       return r;
     };
   }
-  sar2('openSinifDetay',function(){return document.getElementById('pg-sinif-detay');},function(){return !(window.MASAUSTU&&MASAUSTU()&&window.PAGE==='siniflar');});
+  sar2('openSinifDetay',function(){return document.getElementById('pg-sinif-detay');},function(){return !window.__vtGecis&&!(window.MASAUSTU&&MASAUSTU()&&window.PAGE==='siniflar');}); /* __vtGecis: kart→detay dönüşümü zaten giriş animasyonu; ikinci giriş, görünen listeyi gizleyip yeniden getiriyordu */
   sar2('ozelSekme',function(k){return document.getElementById(k==='takvim'?'ozel-takvim-blok':'ozel-list');},function(){return performance.now()-OZ<500;});
   var D=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');
   if(!D||!D.set)return;
