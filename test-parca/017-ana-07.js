@@ -1,5 +1,222 @@
 
 
+function renderGelirTrend(){
+  const el=document.getElementById('gelir-trend-content2')||document.getElementById('gelir-trend-content');
+  if(!el)return;
+
+  // Son 12 aya ait geliri hesapla
+  const simdi=simdikiZaman();
+  const aylar=[];
+  const _ayB=ayBilgiHazirla();
+  for(let i=11;i>=0;i--){
+    const d=new Date(simdi.getFullYear(),simdi.getMonth()-i-12*(window.GT_OFS||0),1);
+    const key=ayKey(d.getFullYear(),d.getMonth()+1);
+    const label=d.toLocaleDateString(LC(),{month:'long',year:'2-digit'});
+    const ayBasStr=key+'-01';
+
+    const odemelerBuAy=S.odemeler.filter(o=>{
+      const t=o.tarih;if(!t)return false;
+      return ayKey(new Date(t+'T00:00:00').getFullYear(),new Date(t+'T00:00:00').getMonth()+1)===key;
+    });
+    const paketlerBuAy=ozelGelirKalemleri().filter(p=>{
+      if(!p.tarih)return false;
+      const pd=new Date(p.tarih+'T00:00:00');
+      return ayKey(pd.getFullYear(),pd.getMonth()+1)===key;
+    });
+
+    // Eğitmen + ders türüne göre kırılım
+    const kategoriler={};
+    const kategoriyeEkle=(k,tip,tutar)=>{
+      if(!kategoriler[k])kategoriler[k]={grup:0,ozel:0};
+      kategoriler[k][tip]+=tutar;
+    };
+    const hs=ayHesapla(key,_ayB);
+    hs.siniflar.forEach(d=>{if(d.sinifGelir!==0)kategoriyeEkle(egitmenKategoriKey([d.si.egitmenId,d.si.egitmen2Id]),'grup',d.sinifGelir);});
+    paketlerBuAy.forEach(p=>{
+      const k=egitmenKategoriKey(p.egitmenIds||[]);
+      kategoriyeEkle(k,'ozel',p.tutar||0);
+    });
+
+    // Bu ay YAPILAN iadeler gelirden düşer (ilgili eğitmen kategorisine eksi olarak yazılır)
+    const iadelerBuAy=S.odemeler.filter(o=>{const t=o.iade&&o.iade.tarih;if(!t)return false;const d=new Date(t+'T00:00:00');return ayKey(d.getFullYear(),d.getMonth()+1)===key;});
+    // (iade, iade edildiği ayın sınıf gelirinden zaten düşüldü)
+    const grup=hs.grupGelir;
+    const ozel=hs.ozelGelir;
+    const net=hs.net;
+    // İade satırları (aynı öğrenci + sınıf + gün birleştirilir)
+    const iadeSatirMap={};
+    iadelerBuAy.forEach(o=>{
+      const anahtar=o.ogrenciId+'|'+o.sinifId+'|'+o.iade.tarih;
+      if(!iadeSatirMap[anahtar]){
+        const og=S.ogrenciler.find(x=>x.id===o.ogrenciId),si=S.siniflar.find(x=>x.id===o.sinifId);
+        iadeSatirMap[anahtar]={tarih:o.iade.tarih,ogrenci:og?((og.ad||'')+' '+(og.soyad||'')).trim():'(silinmiş öğrenci)',sinif:si?si.ad:'(silinmiş sınıf)',tutar:0,ders:0};
+      }
+      iadeSatirMap[anahtar].tutar+=o.iade.tutar||0;
+      iadeSatirMap[anahtar].ders+=o.iade.ders||0;
+    });
+    const iadeSatirlari=Object.values(iadeSatirMap).sort((a,b)=>b.tarih.localeCompare(a.tarih));
+    aylar.push({key,label,toplam:grup+ozel,grup,ozel,net:Math.max(0,net),kategoriler,iadeler:iadeSatirlari,iadeToplam:odemelerIadeToplami(iadelerBuAy)});
+  }
+
+  // Tüm kategori key'lerini topla, sabit bir sıraya diz: eğitmenler (S.egitmenler sırasıyla), sonra ikili dersler, sonra atanmamış
+  const tumKategoriler=new Set();
+  aylar.forEach(a=>Object.keys(a.kategoriler).forEach(k=>tumKategoriler.add(k)));
+  const tekliSira=S.egitmenler.map(e=>e.id).filter(id=>tumKategoriler.has(id));
+  const ikiliSira=[...tumKategoriler].filter(k=>k!=='atanmamis'&&k.includes('+')).sort((a,b)=>kategoriBilgisi(a).ad.localeCompare(kategoriBilgisi(b).ad,'tr'));
+  const kategoriSirasi=[...tekliSira,...ikiliSira,...(tumKategoriler.has('atanmamis')?['atanmamis']:[])];
+
+  // Sadece toplamı 0'dan büyük olan kategori+tür kombinasyonları için lejant girdisi
+  const segmentler=[];
+  kategoriSirasi.forEach(k=>{
+    const bilgi=kategoriBilgisi(k);
+    ['grup','ozel'].forEach(tip=>{
+      const toplamBu=aylar.reduce((s,a)=>s+((a.kategoriler[k]||{})[tip]||0),0);
+      if(toplamBu>0)segmentler.push({key:k,tip,ad:bilgi.ad,renk:bilgi.renk,desenRenkleri:bilgi.desenRenkleri,patternId:bilgi.patternId});
+    });
+  });
+
+  // Çift eğitmenli kategoriler için çapraz çizgili SVG pattern tanımları (her biri sadece bir kez)
+  let patternDefs='';
+  const tanimlananPatternler=new Set();
+  segmentler.filter(s=>s.patternId&&!tanimlananPatternler.has(s.patternId)).forEach(s=>{
+    tanimlananPatternler.add(s.patternId);
+    const [c1,c2]=s.desenRenkleri;
+    patternDefs+=`<pattern id="${s.patternId}" width="7" height="7" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+      <rect width="7" height="7" fill="${c1}"/>
+      <rect width="3.5" height="7" fill="${c2}"/>
+    </pattern>`;
+  });
+
+  const maxVal=Math.max(...aylar.map(a=>a.toplam),1);
+  const minVal=0;
+
+  // Yığın (stacked) bar + net gelir çizgisi
+  const W=Math.max(300,aylar.length*52);
+  const H=150;
+  const PAD={top:14,right:16,bottom:36,left:46};
+  const cW=W-PAD.left-PAD.right;
+  const cH=H-PAD.top-PAD.bottom;
+  const slot=cW/aylar.length;
+  const barW=Math.max(6,slot*0.6);
+
+  const xCenter=i=>PAD.left+slot*i+slot/2;
+  const yPos=v=>PAD.top+cH-(((v-minVal)/(maxVal-minVal))*cH);
+
+  const netPts=aylar.map((a,i)=>`${xCenter(i).toFixed(1)},${yPos(a.net).toFixed(1)}`).join(' ');
+
+  // Y grid lines (4 adet)
+  let gridLines='';
+  for(let g=0;g<=3;g++){
+    const val=Math.round((maxVal/3)*g);
+    const y=yPos(val);
+    const label=val>=1000?(val/1000).toFixed(val%1000===0?0:1)+'K':val;
+    gridLines+=`<line x1="${PAD.left}" y1="${y}" x2="${W-PAD.right}" y2="${y}" stroke="var(--border2)" stroke-dasharray="3,3"/>
+    <text x="${PAD.left-6}" y="${y+4}" text-anchor="end" font-size="9" fill="var(--text2)">${label}</text>`;
+  }
+
+  // Yığın barlar + toplam etiketleri + x label
+  let barsSvg='',toplamLabels='',xlabels='',netDots='';
+  const buAyKey=ayKey(simdi.getFullYear(),simdi.getMonth()+1);
+  aylar.forEach((a,i)=>{
+    const x=xCenter(i)-barW/2;
+    const isThis=a.key===buAyKey;
+    let yCursor=PAD.top+cH;
+    kategoriSirasi.forEach(k=>{
+      const bilgi=kategoriBilgisi(k);
+      ['grup','ozel'].forEach(tip=>{
+        const val=(a.kategoriler[k]||{})[tip]||0;
+        if(val<=0)return;
+        const hgt=(val/maxVal)*cH;
+        const yTop=yCursor-hgt;
+        const dolgu=bilgi.renk||`url(#${bilgi.patternId})`;
+        barsSvg+=`<rect x="${x.toFixed(1)}" y="${yTop.toFixed(1)}" width="${barW.toFixed(1)}" height="${hgt.toFixed(1)}" fill="${dolgu}" opacity="${tip==='ozel'?0.55:0.95}" rx="2"/>`;
+        yCursor=yTop;
+      });
+    });
+    if(a.toplam>0){
+      const lbl=a.toplam>=1000?(a.toplam/1000).toFixed(1)+'K':a.toplam;
+      toplamLabels+=`<text x="${xCenter(i).toFixed(1)}" y="${(yPos(a.toplam)-6).toFixed(1)}" text-anchor="middle" font-size="9" fill="var(--text2)">${lbl}</text>`;
+    }
+    const netR=isThis?5:3.5;
+    netDots+=`<circle cx="${xCenter(i).toFixed(1)}" cy="${yPos(a.net).toFixed(1)}" r="${netR}" fill="var(--cyan)" stroke="var(--bg)" stroke-width="2"/>`;
+    {
+      xlabels+=`<text x="${xCenter(i).toFixed(1)}" y="${H-PAD.bottom+14}" text-anchor="middle" font-size="9" fill="${isThis?'var(--cyan)':'var(--text2)'}" font-weight="${isThis?'600':'400'}">${a.label}</text>`;
+    }
+  });
+
+  // Toplam ve ortalama
+  const toplamToplam=aylar.reduce((s,a)=>s+a.toplam,0);
+  const aylikOrtalama=Math.round(toplamToplam/aylar.filter(a=>a.toplam>0).length)||0;
+  const toplamNet=aylar.reduce((s,a)=>s+(a.net||0),0);
+  const aylikOrtalamaNet=Math.round(toplamNet/aylar.filter(a=>a.toplam>0).length)||0;
+  const buAy=aylar.find(a=>a.key===buAyKey);
+
+  const legendHtml=segmentler.map(s=>{
+    const swatchBg=s.renk?`background:${s.renk};`:`background:linear-gradient(135deg,${s.desenRenkleri[0]} 50%,${s.desenRenkleri[1]} 50%);`;
+    return `<span style="display:flex;align-items:center;gap:4px;color:var(--text2);"><span style="display:inline-block;width:10px;height:10px;${swatchBg}opacity:${s.tip==='ozel'?0.55:0.95};border-radius:2px;"></span>${s.ad} · ${s.tip==='grup'?t('grup'):t('x_ozel')}</span>`;
+  }).join('')
+    +`<span style="display:flex;align-items:center;gap:4px;color:var(--text2);"><span style="display:inline-block;width:16px;height:2px;background:var(--cyan);border-radius:1px;"></span>${t('net_gelir')}</span>`;
+
+  let html=`
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px;margin-bottom:12px;">
+      <div style="min-width:0;background:var(--surface2);border-radius:var(--radius-sm);padding:10px 12px;">
+        <div style="font-size:10px;color:var(--text2);margin-bottom:2px;">${t('bu_ay_brut')}</div>
+        <div style="font-size:15px;font-weight:700;white-space:nowrap;color:var(--text);">${(buAy?.toplam||0).toLocaleString(LC())} ₺</div>
+        ${buAy&&buAy.iadeToplam>0?`<div style="font-size:10px;color:var(--amber);margin-top:2px;">↩ −${buAy.iadeToplam.toLocaleString(LC())} ₺ iade düşüldü</div>`:''}
+      </div>
+      <div style="min-width:0;background:var(--surface2);border-radius:var(--radius-sm);padding:10px 12px;">
+        <div style="font-size:10px;color:var(--text2);margin-bottom:2px;">${t('bu_ay_net')}</div>
+        <div style="font-size:15px;font-weight:700;white-space:nowrap;color:var(--cyan);">${(buAy?.net||0).toLocaleString(LC())} ₺</div>
+      </div>
+      <div style="min-width:0;background:var(--surface2);border-radius:var(--radius-sm);padding:10px 12px;">
+        <div style="font-size:10px;color:var(--text2);margin-bottom:2px;">${t('aylik_ort')}</div>
+        <div style="font-size:15px;font-weight:700;white-space:nowrap;color:var(--text);">${aylikOrtalama.toLocaleString(LC())} ₺</div>
+      </div>
+      <div style="min-width:0;background:var(--surface2);border-radius:var(--radius-sm);padding:10px 12px;">
+        <div style="font-size:10px;color:var(--text2);margin-bottom:2px;">${t('aylik_ort_net')}</div>
+        <div style="font-size:15px;font-weight:700;white-space:nowrap;color:var(--cyan);">${aylikOrtalamaNet.toLocaleString(LC())} ₺</div>
+      </div>
+      <div style="min-width:0;background:var(--surface2);border-radius:var(--radius-sm);padding:10px 12px;">
+        <div style="font-size:10px;color:var(--text2);margin-bottom:2px;">${t('ay_12_top')}</div>
+        <div style="font-size:15px;font-weight:700;white-space:nowrap;color:var(--text);">${toplamToplam.toLocaleString(LC())} ₺</div>
+      </div>
+      <div style="min-width:0;background:var(--surface2);border-radius:var(--radius-sm);padding:10px 12px;">
+        <div style="font-size:10px;color:var(--text2);margin-bottom:2px;">${t('ay_12_top_net')}</div>
+        <div style="font-size:15px;font-weight:700;white-space:nowrap;color:var(--cyan);">${toplamNet.toLocaleString(LC())} ₺</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;margin-bottom:8px;font-size:11px;flex-wrap:wrap;">${legendHtml}</div>
+    <div class="gelir-chart-wrap">
+      <svg class="gelir-chart-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+        <defs>${patternDefs}</defs>
+        ${gridLines}
+        ${barsSvg}
+        <polyline points="${netPts}" fill="none" stroke="var(--cyan)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+        ${netDots}
+        ${toplamLabels}
+        ${xlabels}
+      </svg>
+    </div>
+    <div style="font-size:11px;color:var(--text2);margin-top:8px;text-align:center;">${t('son_12_ay_grup_ozel')}</div>`;
+
+  // İade detayı: iadenin YAPILDIĞI aya göre, ay ay (en yeni üstte)
+  const iadeAylari=[...aylar].reverse().filter(a=>a.iadeler&&a.iadeler.length);
+  if(iadeAylari.length){
+    html+=`<div style="margin-top:16px;"><div style="font-size:13px;font-weight:600;margin-bottom:8px;">${t('x_iade_baslik')}</div>`
+      +iadeAylari.map(a=>`<div style="border:1px solid var(--border2);border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:8px;">
+        <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;"><span>${a.label}</span><span style="color:var(--amber);">−${a.iadeToplam.toLocaleString(LC())} ₺</span></div>
+        ${a.iadeler.map(x=>`<div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--text2);padding:3px 0;"><span>${formatDate(x.tarih)} · ${x.ogrenci} · ${x.sinif} · ${x.ders} ${t('ders')}</span><span style="white-space:nowrap;">−${x.tutar.toLocaleString(LC())} ₺</span></div>`).join('')}
+      </div>`).join('')
+      +`<div style="font-size:11px;color:var(--text3);">${t('x_iade_not')}</div></div>`;
+  }
+
+  const _oncekiKap=el.querySelector('.gelir-chart-wrap');const _oncekiSl=_oncekiKap?_oncekiKap.scrollLeft:0;
+  el.innerHTML=html;
+  // Güncel ay (en sağdaki sütun) kaydırmadan görünsün; kullanıcı kaydırdıysa konumu korunur
+  const _kap=el.querySelector('.gelir-chart-wrap');
+  if(_kap){const _git=()=>{_kap.scrollLeft=_oncekiSl>0?_oncekiSl:_kap.scrollWidth;};_git();requestAnimationFrame(_git);setTimeout(_git,120);}
+}
+
 
 // Sunucu (Türkçe) hata mesajlarını seçili dile çevirir
 const SRV_MESAJLAR={'Telefon ve şifre zorunludur.':'tel_sifre_zorunlu','Telefon numarası veya şifre hatalı.':'srv_hatali_giris','Oturum süresi doldu. Lütfen tekrar giriş yapın.':'srv_oturum','Kayıt bulunamadı.':'srv_kayit_yok','Eğitmen kaydı bulunamadı.':'srv_kayit_yok','Yeni şifre en az 6 karakter olmalı.':'en_az_6_uyari','Mevcut şifre hatalı.':'srv_eski_hatali','Yeni şifre telefon numaranızın son 4 hanesi olamaz.':'srv_son4','Önce şifrenizi değiştirin.':'srv_once_sifre','Mesaj boş olamaz.':'srv_mesaj_bos','Bugün için mesaj sınırına ulaştınız.':'srv_mesaj_limit','Yetkisiz.':'srv_yetkisiz','Sunucu hatası. Lütfen tekrar deneyin.':'srv_sunucu','Geçersiz istek.':'srv_sunucu','Bilinmeyen işlem.':'srv_sunucu','Yalnızca POST.':'srv_sunucu','Tarih ve saat geçerli olmalı.':'srv_tarih_saat','Süre 0,5 ile 4 saat arasında, yarım saat adımlarıyla olmalı.':'srv_sure','Geçmiş bir tarihe ders planlanamaz.':'srv_gecmis','Bu öğrencinin sizinle aktif bir özel ders paketi yok.':'srv_paket_yok','Bu saatte başka bir dersiniz var.':'srv_cakisma','Ders bulunamadı.':'srv_ders_yok','Paketten düşülmüş ders değiştirilemez.':'srv_dusulmus'};
@@ -1353,264 +1570,3 @@ function notiOkundu(id,el){
     setTimeout(()=>{try{el.scrollIntoView({block:'center',behavior:'smooth'});}catch(_){}},350);
   });
 })();
-
-// Başlangıç
-applyLang();
-giderAyarlariniOnbellekleYukle();
-waSablonYukle();
-temaUygula(AKTİF_TEMA); // Kayıtlı temayı uygula
-// Oturum denetimi hemen yapılır (giriş ekranı görünüp kaybolmasın); veri ve ekran çizimi ise sayfadaki BÜTÜN betikler
-// yüklendikten sonra başlar: yavaş ağda veri erken gelip aşağıda tanımlı işlevler yokken çizim yapılırsa 'x is not defined' oluyordu
-(function(){
-  const hazirOlunca=f=>{if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',f);else f();};
-  if(asistanLoginKontrol())hazirOlunca(asistanBaslat);
-  else if(egitmenLoginKontrol())hazirOlunca(egitmenBaslat);
-  else if(portalLoginKontrol())hazirOlunca(portalOturumBaslat); // yalnızca kendi verisini sunucudan alır, sonra portalı açar
-  else if(loginKontrol()){
-    document.getElementById('loading').style.display='flex';document.getElementById('app').style.display='none';
-    const basla=startListeners;hazirOlunca(()=>{basla();urlYoklamaKontrol();});
-  }
-})();
-// Özel ders saat düşme kontrolünü sayfa görünümünden bağımsız, düzenli aralıklarla da çalıştır
-setInterval(()=>{if(!PORTAL_OG_ID&&!_paused&&typeof S!=='undefined'&&S.ozelSeanslar)otOtoDusKontrol();},20000);
-
-// ── PWA KURULUM ────────────────────────────────────────
-// Android Chrome'da "Ana ekrana ekle" banner'ı yakala
-let pwaInstallPrompt=null;
-window.addEventListener('beforeinstallprompt',e=>{
-  e.preventDefault();
-  pwaInstallPrompt=e;
-  // Ayarlar sayfasında buton göster
-  const btn=document.getElementById('pwa-install-btn');
-  if(btn)btn.style.display='flex';
-});
-window.addEventListener('appinstalled',()=>{
-  pwaInstallPrompt=null;
-  const btn=document.getElementById('pwa-install-btn');
-  if(btn)btn.style.display='none';
-});
-function pwaKur(){
-  if(pwaInstallPrompt){pwaInstallPrompt.prompt();}
-}
-
-// Service Worker — offline cache
-if('serviceWorker' in navigator){
-  /* test ortamı: service worker kaydedilmez */
-}
-
-let SO_MUSAIT=[],SO_SECILEN=[];
-// ── ORTAK TAŞIMA MANTIĞI ───────────────────────────────
-// Hem "Öğrenciler > detay > Sınıfa ekle" hem de "Sınıf > öğrenci > Taşı"
-// aynı akışı kullanır: öğrenci eski sınıftan çıkarılır, kaydı yeni sınıfa
-// kopyalanır, ödemeler verilmiş/verilmemiş derslere göre eski ve yeni sınıfa
-// (eski ve yeni eğitmene) bölünür.
-let _TASI_CTX=null;
-const TASI_UYARI_METNI=' zaten başka bir sınıfta kayıtlı. Taşırsan kalan dersler ve ödemenin o kısmı yeni sınıfa (yeni eğitmene) geçer; verilmiş derslerin payı eski sınıfta kalır.';
-// Öğrenci bu sınıfa başka bir sınıftan taşınmış mı? (aynı gün başka sınıftan çıkış + bu sınıfa giriş kaydı; eski kayıtlarda giriş kaydı yoksa çıkış yeter)
-function ogTasinmisMi(ogId,siId){
-  try{
-    const g=(S.ogrenciGecmisi||[]).filter(e=>e.ogrenciId===ogId);
-    const cik=g.filter(e=>e.olay==='cikis'&&e.sinifId&&e.sinifId!==siId);
-    if(!cik.length)return false;
-    const gir=g.filter(e=>e.olay==='giris'&&e.sinifId===siId);
-    return gir.length?gir.some(e=>cik.some(c=>c.tarih===e.tarih)):false;
-  }catch(e){return false;}
-}
-function tuAdimlar(){return '<div class="tu-adim"><div><b>1.</b> Yeni sınıftaki kalan ders sayısını kontrol edin.</div><div><b>2.</b> Yanlışsa ödemeyi düzenleyip ödeme tarihini güncelleyin.</div></div>';}
-function tuKiyas(solEt,solSayi,solSinif,sagEt,sagSayi,sagSinif){
-  return '<div class="tu-kiyas"><div class="tu-kart"><div class="tu-et">'+solEt+'</div><div class="tu-sayi">'+solSayi+'</div><div class="tu-ders">ders</div><div class="tu-sinif">'+waHtmlEsc(solSinif)+'</div></div>'
-    +'<div class="tu-ok">→</div><div class="tu-kart yeni"><div class="tu-et">'+sagEt+'</div><div class="tu-sayi">'+sagSayi+'</div><div class="tu-ders">ders</div><div class="tu-sinif">'+waHtmlEsc(sagSinif)+'</div></div></div>';
-}
-function tuGoster(renk,ikon,baslik,alt,govde){
-  const sh=document.getElementById('tu-sheet');sh.style.setProperty('--tu-c',renk);
-  document.getElementById('tu-icerik').innerHTML='<div class="tu-hero"><div class="tu-ikon">'+ikon+'</div><div style="min-width:0;"><div class="tu-baslik">'+baslik+'</div><div class="tu-alt">'+alt+'</div></div></div>'+govde;
-  openModal('m-tasima-uyari');
-}
-function tasimaUyariAc(ogAd,eskiAd,yeniAd,eskiHak,yeniHak){
-  const fark=eskiHak!==yeniHak,d=yeniHak-eskiHak;
-  tuGoster(fark?'#ff4d4d':'#d9ac52',fark?'⚠':'🔎',fark?'Kalan ders sayısı değişti':'Ders sayısını kontrol edin',waHtmlEsc(ogAd),
-    tuKiyas('Taşımadan önce',eskiHak,eskiAd,'Şimdi',yeniHak,yeniAd)
-    +'<div class="tu-fark">'+(fark?(d>0?'+':'−')+Math.abs(d)+' ders fark var':'Kalan ders sayısı aynı ✓')+'</div>'+tuAdimlar());
-}
-// Yeni sınıftaki taşınmış ödemenin ℹ düğmesi: uyarıyı tekrar gösterir (veriye dokunmaz)
-function tasimaBilgiAc(odId){
-  const od=S.odemeler.find(o=>o.id===odId);if(!od)return;
-  const og=S.ogrenciler.find(o=>o.id===od.ogrenciId),si=S.siniflar.find(s=>s.id===od.sinifId);
-  let h=null;try{h=hesaplaKayit(od.ogrenciId,od.sinifId);}catch(e){}
-  tuGoster('#d9ac52','ℹ','Taşınmış ödeme',waHtmlEsc(og?(og.ad+' '+(og.soyad||'')).trim():''),
-    tuKiyas('Taşımayla geçen',od.dersSayisiOzel!=null?od.dersSayisiOzel:'—',si?si.ad:'','Şu an kalan',h?hakGoster(h,h.hak):'—',si?si.ad:'')
-    +(od.not?'<div style="font-size:12px;color:var(--text3);margin-bottom:10px;line-height:1.4;">'+waHtmlEsc(od.not)+'</div>':'')+tuAdimlar());
-}
-async function ogrenciSinifTasiOrtak(ogId,eskiSiId,yeniSiId,eskiKayitId,ek){
-  const eski=S.siniflar.find(s=>s.id===eskiSiId);
-  const yeni=sinifBulTum(yeniSiId);
-  const _subeArasi=SUBE.liste.length>=2&&!!eski&&!!yeni&&sinifSubeIdsi(eski)!==sinifSubeIdsi(yeni);
-  const eskiKayit=eski&&(eski.kayitlar||[]).find(k=>eskiKayitId?k.id===eskiKayitId:k.ogrenciId===ogId);
-  if(!eski||!yeni||!eskiKayit)throw new Error('Eski sınıf kaydı bulunamadı');
-  let _eskiHak=null;try{const _h0=hesaplaKayit(ogId,eskiSiId);_eskiHak=_h0?_h0.hak:null;}catch(e){}
-  // Yerel S, ödeme bölme bitene kadar eski durumda kalır (bölme fonksiyonu
-  // eski sınıftaki kaydı oradan okur).
-  const freshHedef=await db.collection('siniflar').doc(yeniSiId).get();
-  const hedefKayitlar=freshHedef.exists?(freshHedef.data().kayitlar||[]):(yeni.kayitlar||[]);
-  const eskiKalan=(eski.kayitlar||[]).filter(k=>k.id!==eskiKayit.id);
-  // Öğrenci hedef sınıfta zaten kayıtlıysa İKİNCİ kayıt açılmaz (tekrarlı kayıt hak/ödeme hesabını bozuyordu);
-  // eski kaydın manuel hakkı mevcut kayda eklenir.
-  const hedefYeni=hedefKayitlar.some(k=>k.ogrenciId===eskiKayit.ogrenciId)
-    ?hedefKayitlar.map(k=>k.ogrenciId===eskiKayit.ogrenciId?{...k,manuelHak:(k.manuelHak||0)+(eskiKayit.manuelHak||0),manuelGecmis:[...(k.manuelGecmis||[]),...(eskiKayit.manuelGecmis||[])]}:k)
-    :[...hedefKayitlar,{...eskiKayit,id:'k'+Date.now()}];
-  await db.collection('siniflar').doc(eskiSiId).update({kayitlar:eskiKalan});
-  await db.collection('siniflar').doc(yeniSiId).update({kayitlar:hedefYeni});
-  await ogrenciOlayEkle(ogId,eskiSiId,eski.ad,'cikis',null,null,ek);
-  await ogrenciOlayEkle(ogId,yeniSiId,yeni.ad,'giris',null,null,ek);
-  // Dondurulmuş öğrenci taşınıyorsa dondurma yeni sınıfta da sürsün: dondurma tarihçesi
-  // sınıfa bağlı tutulduğundan yeni sınıfa taşıma gününden geçerli bir 'dondur' olayı yazılır
-  // (yoksa kayıt "donduruldu" görünür ama dersler saymaya devam eder).
-  if(eskiKayit.donduruldu&&!hedefKayitlar.some(k=>k.ogrenciId===eskiKayit.ogrenciId)){
-    await ogrenciOlayEkle(ogId,yeniSiId,yeni.ad,'dondur',null,null,ek);
-  }
-  const bolSonuc=await ogrenciSinifDegistirOdemeleriBol(ogId,eskiSiId,yeniSiId,bugunTarih());
-  if(_subeArasi){ // öğrenci kartı ortak kalır; hedef şube de kartın şubeleri arasına eklenir
-    try{const og0=S.ogrenciler.find(o=>o.id===ogId);const hs=sinifSubeIdsi(yeni);
-      if(og0&&Array.isArray(og0.subeIds)&&!og0.subeIds.includes(hs)){const ni=[...og0.subeIds,hs];await db.collection('ogrenciler').doc(ogId).update({subeIds:ni});og0.subeIds=ni;
-        const ro=((S_RAW&&S_RAW.ogrenciler)||[]).find(o=>o.id===ogId);if(ro)ro.subeIds=ni;}
-    }catch(e){console.warn('subeIds güncellenemedi',e);}
-  }
-  const iE=S.siniflar.findIndex(x=>x.id===eskiSiId);
-  if(iE>=0)S.siniflar[iE]={...S.siniflar[iE],kayitlar:eskiKalan};
-  const iH=S.siniflar.findIndex(x=>x.id===yeniSiId);
-  if(iH>=0)S.siniflar[iH]={...S.siniflar[iH],kayitlar:hedefYeni};
-  _poll('siniflar');_poll('odemeler');
-  const tasindiMi=bolSonuc.tasinanTam+bolSonuc.bolunen>0;
-  showToast(tasindiMi?'Öğrenci taşındı, kalan ders hakkı da yeni sınıfa geçti ✓':'Öğrenci taşındı ✓','success');
-  try{ // taşıma sonrası uyarı: yeni sınıftaki kalan ders sayısını kontrol ettirir (veriye dokunmaz)
-    if(tasindiMi&&_eskiHak!==null){const _h1=hesaplaKayit(ogId,yeniSiId);if(_h1){const _og=S.ogrenciler.find(o=>o.id===ogId);tasimaUyariAc(_og?(_og.ad+' '+(_og.soyad||'')).trim():'',eski.ad,yeni.ad,_eskiHak,_h1.hak);}}
-  }catch(e){}
-}
-// Taşıma onay penceresi. ekSecenegi=true ise (öğrenci detayı) "Ek sınıf olarak
-// ekle" seçeneği de gösterilir; sınıf içi taşımada gösterilmez.
-function tasimaOnayAc(ctx,mevcutlar,ekSecenegi){
-  _TASI_CTX=ctx;
-  const og=S.ogrenciler.find(o=>o.id===ctx.ogId);
-  const hedef=sinifBulTum(ctx.hedefId);
-  const _farkliSube=SUBE.liste.length>=2&&hedef&&sinifSubeIdsi(hedef)!==SUBE.aktif;
-  document.getElementById('og-ekle-sec-baslik').textContent=(hedef?hedef.ad:'')+(_farkliSube?' ('+subeAdiSinif(hedef)+' şubesi)':'')+(ekSecenegi?' sınıfına ekle':' sınıfına taşı');
-  document.getElementById('og-ekle-sec-desc').textContent=txCevir(((og&&og.ad)||'Öğrenci')+TASI_UYARI_METNI)+(_farkliSube?'\n\n⚠ FARKLI ŞUBE: öğrenci '+subeAdiSinif(hedef)+' şubesindeki sınıfa geçecek. Verilmiş dersler bu şubede kalır, kalan dersler ve ödemenin kalan kısmı '+subeAdiSinif(hedef)+' şubesine geçer.':'')+'\n\n'+onayAciklama('ogrenci_tasi');
-  document.getElementById('og-ekle-sec-btns').innerHTML=mevcutlar.map(m=>`<button class="btn btn-accent" style="width:100%;padding:13px;" onclick="tasimaOnayKabul('${m.id}')">${m.ad} sınıfından taşı</button>`).join('')
-    +(ekSecenegi?`<button class="btn btn-ghost" style="width:100%;padding:13px;border:1px solid var(--border2);" onclick="tasimaOnayKabul(null)">Ek sınıf olarak ekle (ödemeler değişmez)</button>`:'');
-  openModal('m-og-ekle-sec');
-}
-function tasimaOnayKabul(eskiSiId){
-  closeModal('m-og-ekle-sec');
-  const c=_TASI_CTX;_TASI_CTX=null;
-  if(!c)return;
-  if(c.kaynak==='sinif')tasiKayitYap(c);
-  else ogDetaySinifEkleYap(c.hedefId,eskiSiId||null);
-}
-// Öğrenci detayından sınıfa ekleme. Öğrenci başka bir sınıfta zaten kayıtlıysa
-// bunun TAŞIMA mı yoksa EK SINIF mı olduğu sorulur. Taşıma seçilirse sınıf
-// içindeki "Taşı" ile birebir aynı akış çalışır. Ek sınıf seçilirse hiçbir
-// ödeme değişmez.
-function ogDetaySinifEkle(siId){
-  const og=S.ogrenciler.find(o=>o.id===CUR_OG_DETAY);
-  if(!og)return;
-  if((og.durum||'aktif')!=='aktif'){showToast('Önce öğrenciyi aktif edin','error');return;}
-  const si=S.siniflar.find(s=>s.id===siId);
-  if(!si)return;
-  const mevcutlar=S.siniflar.filter(s=>s.id!==siId&&(s.kayitlar||[]).some(k=>k.ogrenciId===og.id));
-  if(!mevcutlar.length){ogDetaySinifEkleYap(siId,null);return;}
-  tasimaOnayAc({kaynak:'detay',ogId:og.id,hedefId:siId},mevcutlar,true);
-}
-async function ogDetaySinifEkleYap(siId,tasinacakSiId){
-  const og=S.ogrenciler.find(o=>o.id===CUR_OG_DETAY);
-  if(!og)return;
-  const si=S.siniflar.find(s=>s.id===siId);
-  if(!si)return;
-  setSyncing(true);
-  try{
-    if(!tasinacakSiId){
-      const bas=bugunTarih();
-      const bit=addDays(bas,28);
-      const yeniKayit={id:'k'+Date.now(),ogrenciId:og.id,tip:'paket',hak:4,basTarih:bas,bitisTarih:bit};
-      const fresh=await db.collection('siniflar').doc(siId).get();
-      const mevcutKayitlar=fresh.exists?(fresh.data().kayitlar||[]):(si.kayitlar||[]);
-      const kayitlar=mevcutKayitlar.some(k=>k.ogrenciId===og.id)?mevcutKayitlar:[...mevcutKayitlar,yeniKayit];
-      await db.collection('siniflar').doc(siId).update({kayitlar});
-      const idx=S.siniflar.findIndex(s=>s.id===siId);
-      if(idx>=0)S.siniflar[idx]={...S.siniflar[idx],kayitlar};
-      _poll('siniflar');renderAll();renderOgDetay();
-      showToast(si.ad+' sınıfına eklendi ✓','success');
-    } else {
-      await ogrenciTasiOnayaGonder(og.id,tasinacakSiId,siId,null);
-    }
-  }catch(e){alert('Hata: '+e.message);}
-  setSyncing(false);
-}
-function ogDetaySinifTasi(siId){
-  const og=S.ogrenciler.find(o=>o.id===CUR_OG_DETAY);if(!og)return;
-  if((og.durum||'aktif')!=='aktif'){showToast('Önce öğrenciyi aktif edin','error');return;}
-  const hId=(document.getElementById('ogt-sel-'+siId)||{}).value;
-  if(!hId){showToast('Önce taşınacak sınıfı seçin','error');return;}
-  const si=S.siniflar.find(s=>s.id===siId);if(!si)return;
-  tasimaOnayAc({kaynak:'detay',ogId:og.id,hedefId:hId},[si],false);
-}
-async function ogDetaySinifSil(siId,kayitId){
-  const si=S.siniflar.find(s=>s.id===siId);
-  const k=si&&(si.kayitlar||[]).find(x=>x.id===kayitId);
-  if(!k)return;
-  confirm_('Sınıftan Çıkar',onayMesaji(sinifCikarUyariMetni(k.ogrenciId,siId),'sinif_cikar'),()=>sinifCikarOnayaGonder(siId,k));
-}
-function soAra(q){
-  const liste=document.getElementById('so-liste');
-  const filtre=q.trim().toLowerCase();
-  const secilenIds=new Set(SO_SECILEN.map(o=>o.id));
-  const sonuc=(filtre?SO_MUSAIT.filter(o=>(o.ad+' '+(o.soyad||'')).toLowerCase().includes(filtre)):SO_MUSAIT).filter(o=>!secilenIds.has(o.id));
-  if(!sonuc.length){liste.innerHTML='<div style="padding:10px;text-align:center;font-size:13px;color:var(--text3);">'+(SO_MUSAIT.length?'Bulunamadı':'Eklenebilir öğrenci yok')+'</div>';return;}
-  liste.innerHTML=sonuc.map(o=>`<div onclick="soSec('${o.id}','${(o.ad+' '+(o.soyad||'')).replace(/'/g,"\'")}')" style="padding:9px 12px;border-radius:6px;cursor:pointer;font-size:14px;" onmouseover="this.style.background='var(--surface3)'" onmouseout="this.style.background=''">${o.ad} ${o.soyad||''}</div>`).join('');
-}
-function soSec(id,ad){
-  if(SO_SECILEN.find(o=>o.id===id))return;
-  SO_SECILEN.push({id,ad});
-  document.getElementById('so-search').value='';
-  soChipsRender();soAra('');
-}
-function soChipSil(id){SO_SECILEN=SO_SECILEN.filter(o=>o.id!==id);soChipsRender();soAra(document.getElementById('so-search').value);}
-function soChipsRender(){
-  const el=document.getElementById('so-chips');
-  if(!SO_SECILEN.length){el.style.display='none';el.innerHTML='';return;}
-  el.style.display='flex';
-  el.innerHTML=SO_SECILEN.map(o=>`<div style="display:inline-flex;align-items:center;gap:5px;background:var(--purplebg);border:1px solid #a78bfa40;border-radius:20px;padding:4px 10px;font-size:13px;font-weight:600;color:var(--purple);">${o.ad}<button onclick="soChipSil('${o.id}')" style="background:none;border:none;color:var(--purple);cursor:pointer;font-size:14px;padding:0 0 0 2px;">✕</button></div>`).join('');
-}
-function tatilEkleAc(){document.getElementById('tatil-tarih').value=bugunTarih();document.getElementById('tatil-ad').value='';openModal('m-tatil');}
-async function tatilEkle(){
-  const tarih=document.getElementById('tatil-tarih').value;
-  const ad=document.getElementById('tatil-ad').value.trim();
-  if(!tarih){alert('Tarih seçin.');return;}
-  if(S.tatiller.find(t=>t.tarih===tarih)){alert('Bu tarih zaten ekli.');return;}
-  setSyncing(true);
-  try{
-    const result=await db.collection('tatiller').add({tarih,ad:ad||'Tatil',olusturma:Date.now()});
-    S.tatiller.push({tarih,ad:ad||'Tatil',id:result.id});
-    document.getElementById('tatil-tarih').value='';
-    document.getElementById('tatil-ad').value='';
-    closeModal('m-tatil');renderTatilListe();renderAll();
-  }catch(e){alert('Hata: '+e.message);}
-  setSyncing(false);
-}
-function renderTatilListe(){
-  const el=document.getElementById('tatil-liste');
-  if(!el)return;
-  const sirali=[...S.tatiller].sort((a,b)=>a.tarih.localeCompare(b.tarih));
-  if(!sirali.length){el.innerHTML='<div style="font-size:13px;color:var(--text3);text-align:center;padding:8px;">'+t('tatil_gunu_eklenmedi')+'</div>';return;}
-  el.innerHTML=sirali.map(tt=>{
-    const d=new Date(tt.tarih+'T00:00:00');
-    const fmt=d.toLocaleDateString(LC(),{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-    const gecti=d<simdikiZaman();
-    return `<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);">
-      <div style="flex:1;">
-        <div style="font-size:13px;font-weight:600;${gecti?'color:var(--text3)':''}">${tt.ad}</div>
-        <div style="font-size:11px;color:var(--text3);">${fmt}${gecti?' · '+t('gecti'):''}</div>
-      </div>
-      <button onclick="tatilSil('${tt.id}')" style="background:none;border:none;color:var(--accent);cursor:pointer;font-size:18px;padding:4px;">✕</button>
-    </div>`;
-  }).join('');
-}

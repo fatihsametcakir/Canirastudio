@@ -1729,7 +1729,7 @@ function openSinifModal(id){
 }
 async function saveSinif(){
   const ad=document.getElementById('si-ad').value.trim();
-  {const eksik=[];if(!document.getElementById('si-dans').value)eksik.push('si-dans');if(!ad)eksik.push('si-ad');if(!document.getElementById('si-saat').value)eksik.push('si-saat');if(!document.getElementById('si-egitmen').value)eksik.push('si-egitmen');if(!document.getElementById('si-gun').value)eksik.push('si-gun');
+  {const eksik=[];if(!document.getElementById('si-dans').value)eksik.push('si-dans');if(!document.getElementById('si-seviye').value&&(!EDIT_SINIF||seviyeAd((S.siniflar.find(s=>s.id===EDIT_SINIF)||{}).seviye)))eksik.push('si-seviye');if(!ad)eksik.push('si-ad');if(!document.getElementById('si-saat').value)eksik.push('si-saat');if(!document.getElementById('si-egitmen').value)eksik.push('si-egitmen');if(!document.getElementById('si-gun').value)eksik.push('si-gun');
    let _msj;
    if(!EDIT_SINIF){ // yeni sınıf: açılış tarihi ve dönem başlangıcı zorunlu (asistan ödemeleri bu tarihlerden hesaplanır)
      if(!document.getElementById('si-acilis').value)eksik.push('si-acilis');
@@ -1741,7 +1741,7 @@ async function saveSinif(){
   // panelindeki ortak "Grup Dersleri Kirası" geçmişinden geliyor. Burada göndermediğimiz
   // için .update() eski (varsa) legacy si.kira değerine dokunmaz, sadece bu formdan
   // kaldırılmış olur — sinifKiraTarihte() hâlâ varsa onu geçersiz kılma olarak kullanır.
-  const data={ad,dansTuru:document.getElementById('si-dans').value,gun:document.getElementById('si-gun').value,saat:document.getElementById('si-saat').value,paket:parseFloat(document.getElementById('si-paket').value)||0,tekders:parseFloat(document.getElementById('si-tekders').value)||0,asistanPct:parseFloat(document.getElementById('si-asistan-pct').value)||0,egitmenId:document.getElementById('si-egitmen').value||null,egitmen2Id:document.getElementById('si-egitmen2').value||null,asistan2Pct:parseFloat(document.getElementById('si-asistan2-pct').value)||0,donemBaslangic:document.getElementById('si-donem-baslangic').value||bugunTarih(),acilisTarihi:document.getElementById('si-acilis').value||null};
+  const data={ad,dansTuru:document.getElementById('si-dans').value,seviye:document.getElementById('si-seviye').value,gun:document.getElementById('si-gun').value,saat:document.getElementById('si-saat').value,paket:parseFloat(document.getElementById('si-paket').value)||0,tekders:parseFloat(document.getElementById('si-tekders').value)||0,asistanPct:parseFloat(document.getElementById('si-asistan-pct').value)||0,egitmenId:document.getElementById('si-egitmen').value||null,egitmen2Id:document.getElementById('si-egitmen2').value||null,asistan2Pct:parseFloat(document.getElementById('si-asistan2-pct').value)||0,donemBaslangic:document.getElementById('si-donem-baslangic').value||bugunTarih(),acilisTarihi:document.getElementById('si-acilis').value||null};
   try{
     if(EDIT_SINIF){
       // Sınıf düzenleme doğrudan uygulanmaz: başka bir yöneticinin onayına gider
@@ -1759,7 +1759,24 @@ async function saveSinif(){
   }catch(e){alert('Hata: '+e.message);}
   btn.disabled=false;setSyncing(false);
 }
-const SINIF_ALAN=[['dansTuru','Dans türü',v=>v?dansAdCevir(dansAd(v)):'—'],['ad','Ad',v=>v||'—'],['gun','Gün',v=>v||'—'],['saat','Saat',v=>v||'—'],['paket','Paket ücreti',v=>(Number(v)||0).toLocaleString(LC())+' ₺'],['tekders','Tek ders ücreti',v=>(Number(v)||0).toLocaleString(LC())+' ₺'],['asistanPct','Asistan %',v=>'%'+(Number(v)||0)],['egitmenId','Eğitmen',v=>v?((S.egitmenler.find(e=>e.id===v)||{}).ad||'?'):'—'],['egitmen2Id','2. eğitmen',v=>v?((S.egitmenler.find(e=>e.id===v)||{}).ad||'?'):'—'],['asistan2Pct','2. asistan %',v=>'%'+(Number(v)||0)],['donemBaslangic','Dönem başlangıcı',v=>v?formatDate(v):'—'],['acilisTarihi','Açılış tarihi',v=>v?formatDate(v):'—']];
+function seviyeListe(){return [['baslangic',L3('Başlangıç','Beginner','Начальный')],['baslangic_orta',L3('Başlangıç Orta','Lower Intermediate','Базовый')],['orta',L3('Orta','Intermediate','Средний')],['orta_ileri',L3('Orta İleri','Upper Intermediate','Средний+')],['ileri',L3('İleri','Advanced','Продвинутый')]];}
+const SEVIYE_TR={baslangic:'Başlangıç',baslangic_orta:'Başlangıç Orta',orta:'Orta',orta_ileri:'Orta İleri',ileri:'İleri'};
+function seviyeAd(v){const x=seviyeListe().find(a=>a[0]===v);return x?x[1]:'';}
+function seviyeCubuk(v){const n=seviyeListe().findIndex(a=>a[0]===v)+1;return '<span class="sv-cb" aria-hidden="true">'+[4,5.5,7,8.5,10].map((h,i)=>'<i'+(i<n?' class="on"':'')+' style="height:'+h+'px"></i>').join('')+'</span>';}
+function seviyeHap(si){const a=seviyeAd(si.seviye);return a?'<span class="sv-hap">'+seviyeCubuk(si.seviye)+'<span>'+a+'</span></span>':'';}
+var SINIF_SEVIYE_FILTRE='hepsi';
+function setSinifSeviyeFiltre(g){SINIF_SEVIYE_FILTRE=g;renderSiniflar();}
+function seviyeUygun(s){return SINIF_SEVIYE_FILTRE==='hepsi'||(SINIF_SEVIYE_FILTRE==='yok'?!seviyeAd(s.seviye):s.seviye===SINIF_SEVIYE_FILTRE);}
+/* 'Seviyesi Boş' seçeneği yalnızca seviyesi girilmemiş sınıf varken çıkar */
+function seviyeSecici(){
+  const bos=S.siniflar.some(x=>!seviyeAd(x.seviye)),d=document.createElement('select');
+  d.className='tema-sel';d.setAttribute('aria-label',L3('Sınıf Seviyesi','Class Level','Уровень группы'));d.style.flex='1 1 0';d.style.minWidth='0';
+  d.innerHTML='<option value="hepsi">'+L3('Tüm seviyeler','All levels','Все уровни')+'</option>'+seviyeListe().map(a=>'<option value="'+a[0]+'"'+(SINIF_SEVIYE_FILTRE===a[0]?' selected':'')+'>'+a[1]+'</option>').join('')+(bos?'<option value="yok"'+(SINIF_SEVIYE_FILTRE==='yok'?' selected':'')+'>'+L3('Seviyesi Boş','No Level Set','Без уровня')+'</option>':'');
+  if(SINIF_SEVIYE_FILTRE!=='hepsi')d.classList.add('og-durum-act');
+  d.onchange=function(){setSinifSeviyeFiltre(this.value);};
+  return d;
+}
+const SINIF_ALAN=[['seviye','Sınıf Seviyesi',v=>seviyeAd(v)||'—'],['dansTuru','Dans türü',v=>v?dansAdCevir(dansAd(v)):'—'],['ad','Ad',v=>v||'—'],['gun','Gün',v=>v||'—'],['saat','Saat',v=>v||'—'],['paket','Paket ücreti',v=>(Number(v)||0).toLocaleString(LC())+' ₺'],['tekders','Tek ders ücreti',v=>(Number(v)||0).toLocaleString(LC())+' ₺'],['asistanPct','Asistan %',v=>'%'+(Number(v)||0)],['egitmenId','Eğitmen',v=>v?((S.egitmenler.find(e=>e.id===v)||{}).ad||'?'):'—'],['egitmen2Id','2. eğitmen',v=>v?((S.egitmenler.find(e=>e.id===v)||{}).ad||'?'):'—'],['asistan2Pct','2. asistan %',v=>'%'+(Number(v)||0)],['donemBaslangic','Dönem başlangıcı',v=>v?formatDate(v):'—'],['acilisTarihi','Açılış tarihi',v=>v?formatDate(v):'—']];
 function sinifFarklar(eski,yeni){
   const r=[];
   for(const [k,ad,f] of SINIF_ALAN){const a=eski[k]??(typeof yeni[k]==='number'?0:null),b=yeni[k]??(typeof yeni[k]==='number'?0:null);if(String(a??'')!==String(b??''))r.push({ad,eski:f(eski[k]),yeni:f(yeni[k])});}
@@ -1790,6 +1807,7 @@ async function sinifDegisiklikleriGunlukle(sinifId,eski,yeni,ek){
   const egAd=id=>id?(S.egitmenler.find(e=>e.id===id)?.ad||'—'):'—';
   const alanlar=[
     {key:'ad',olay:'ad_degisti',fmt:v=>v},
+    {key:'seviye',olay:'seviye_degisti',fmt:v=>SEVIYE_TR[v]||'—'},
     {key:'gun',olay:'gun_degisti',fmt:v=>v},
     {key:'saat',olay:'saat_degisti',fmt:v=>v},
     {key:'egitmenId',olay:'egitmen_degisti',fmt:v=>egAd(v)},
@@ -6395,6 +6413,7 @@ function renderSiniflar(){
   if(SINIF_EGITMEN_FILTRE!=='hepsi'&&!S.egitmenler.some(e=>e.id===SINIF_EGITMEN_FILTRE))SINIF_EGITMEN_FILTRE='hepsi';
   if(SINIF_EGITMEN_FILTRE!=='hepsi')liste=liste.filter(s=>s.egitmenId===SINIF_EGITMEN_FILTRE||s.egitmen2Id===SINIF_EGITMEN_FILTRE);
   if(!(typeof dansFiltreGoster==='function'&&dansFiltreGoster()))SINIF_DANS_FILTRE='hepsi';if(SINIF_DANS_FILTRE!=='hepsi')liste=liste.filter(s=>dansTuruId(s)===SINIF_DANS_FILTRE);
+  if(SINIF_SEVIYE_FILTRE==='yok'&&!S.siniflar.some(x=>!seviyeAd(x.seviye)))SINIF_SEVIYE_FILTRE='hepsi';liste=liste.filter(seviyeUygun);
   const chipEl=document.getElementById('sinif-gun-chips');
   if(chipEl){
     const aktifL=liste.filter(s=>(s.durum||'aktif')!=='pasif');
@@ -6413,7 +6432,7 @@ function renderSiniflar(){
   const pasifler=liste.filter(s=>s.durum==='pasif');
 
   if(!liste.length){
-    el.innerHTML='<div class="empty"><div class="empty-icon">◈</div><div class="empty-text">'+(arama?t('no_result'):(SINIF_GUN_FILTRE!=='hepsi'?t('bu_gun_ders_yok'):(SINIF_EGITMEN_FILTRE!=='hepsi'||SINIF_DANS_FILTRE!=='hepsi')?t('no_result'):t('empty_sinif')))+'</div>'+((!arama&&SINIF_GUN_FILTRE==='hepsi'&&SINIF_EGITMEN_FILTRE==='hepsi'&&!S.siniflar.length)?bosCta('İlk sınıfı oluştur','openSinifModal()'):'')+'</div>';
+    el.innerHTML='<div class="empty"><div class="empty-icon">◈</div><div class="empty-text">'+(arama?t('no_result'):(SINIF_GUN_FILTRE!=='hepsi'?t('bu_gun_ders_yok'):(SINIF_EGITMEN_FILTRE!=='hepsi'||SINIF_DANS_FILTRE!=='hepsi'||SINIF_SEVIYE_FILTRE!=='hepsi')?t('no_result'):t('empty_sinif')))+'</div>'+((!arama&&SINIF_GUN_FILTRE==='hepsi'&&SINIF_EGITMEN_FILTRE==='hepsi'&&!S.siniflar.length)?bosCta('İlk sınıfı oluştur','openSinifModal()'):'')+'</div>';
     try{sinifUstDuzenle();}catch(e){}   /* o günde sınıf yoksa da gün/eğitmen satırı sabit kalır (açılır liste kalmasın) */
     return;
   }
@@ -6440,7 +6459,7 @@ function renderSiniflar(){
     const kartRenk=pasif?'var(--border2)':RENK_BAR[origIdx%RENK_BAR.length];
     return `<div class="sinif-karti" onclick="openSinifDetay('${si.id}')" style="${pasif?'opacity:.55;':''}--card-color:${kartRenk};">
       <div class="sinif-karti-renk-bar" style="background:${kartRenk};${pasif?'':`box-shadow:0 0 8px ${kartRenk};`}"></div>
-      <div class="sinif-karti-ust" style="padding:5px 12px;">
+      ${seviyeHap(si)}<div class="sinif-karti-ust" style="padding:5px 12px;">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <div style="min-width:0;flex:1;">
             <div style="font-family:Fraunces,serif;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${si.ad}${pasif?' <span style="font-size:11px;font-family:DM Sans,sans-serif;color:var(--text3);font-weight:400;">('+t('kapali_kisa')+')</span>':''}</div>
@@ -6449,7 +6468,6 @@ function renderSiniflar(){
         </div>
         <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;">
           <span class="badge ${pasif?'badge-gray':aktifSayi>0?'badge-green':'badge-gray'}" style="font-size:10px;">${aktifSayi} ${t('badge_aktif')}${cinsBadge}</span>
-
         </div>
       </div>
     </div>`;

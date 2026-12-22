@@ -84,6 +84,9 @@ function DANS_SATIR(wrap){
     try{
       var sel=document.getElementById('si-dans');
       sel.innerHTML='<option value="">'+t('secin')+'</option>'+dansListe().map(function(d){return '<option value="'+dansEsc(d.id)+'">'+dansEsc(dansAdCevir(d.ad))+'</option>';}).join('');
+      var sv=document.getElementById('si-seviye'),svs=id?S.siniflar.find(function(s){return s.id===id;}):null;
+      sv.innerHTML='<option value="">'+t('secin')+'</option>'+seviyeListe().map(function(a){return '<option value="'+a[0]+'">'+a[1]+'</option>';}).join('');
+      sv.value=(svs&&seviyeAd(svs.seviye))?svs.seviye:'';
       if(id){var si=S.siniflar.find(function(s){return s.id===id;});sel.value=si?dansTuruId(si):'';}
       else sel.value=(dansListe().length===1)?dansListe()[0].id:'';
     }catch(e){}

@@ -146,6 +146,9 @@ function LC(){return LANG==='en'?'en-US':LANG==='ru'?'ru-RU':'tr-TR';}
    1) TRANSLATIONS sözlüğündeki değerler otomatik eşlenir.  2) TX_EKSTRA: [tr,en,ru] — {} boşlukları değişkenleri (sayı/ad) temsil eder,
    çeviride sıra değişirse {1},{2} yazılır.  3) Tam eşleşme yoksa metin parçaları (kısa ifadeler) tek tek çevrilir. */
 const TX_EKSTRA=[
+[`Sınıf Seviyesi`,`Class Level`,`Уровень группы`],
+[`Başlangıç Orta`,`Lower Intermediate`,`Базовый`],
+[`Orta İleri`,`Upper Intermediate`,`Средний+`],
 [`Pasife alındığı anda ödenmiş dersi (+) kalan pasif öğrenciler. 4 hafta ve daha uzun pasif kalanın hakkı sıfırlanır, listede görünmez. Dersleri pasif süresince donar; aktife alınınca kalan hakla devam eder (bilgi amaçlı).`,`Inactive students who still had paid lessons (+) when deactivated. Remaining lessons are reset after 4 weeks or more inactive, so they are not listed. Lessons stay frozen while inactive and continue when made active again (for information).`,`Неактивные студенты, у которых при отключении остались оплаченные занятия (+). Если неактивность длится 4 недели и более, остаток обнуляется, и они не отображаются. Занятия заморожены на время неактивности и продолжаются после повторной активации (для информации).`],
 /*TX_BEGIN*/
 [`Dans Türü`,`Dance Type`,`Тип танца`],

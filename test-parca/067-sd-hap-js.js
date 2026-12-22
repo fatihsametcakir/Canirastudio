@@ -13,6 +13,7 @@
       var hp=function(ic,c){return '<span class="sd-hap'+(c?' '+c:'')+'">'+ic+'</span>';};
       var a=[];
       a.push(hp(esc((si.gun||'')+(si.saat?' · '+si.saat:'')),'sd-g'));
+      if(seviyeAd(si.seviye))a.push(hp(esc(seviyeAd(si.seviye)),'sd-g'));
       a.push(hp('<b>'+tl(si.paket)+' ₺</b> '+esc(t('paket'))));
       a.push(hp('<b>'+tl(si.tekders)+' ₺</b> '+esc(t('tek'))));
       var ab=sinifAcilisBilgisi(si);

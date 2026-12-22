@@ -8,15 +8,16 @@ function sinifUstDuzenle(){
   let liste=S.siniflar.filter(x=>(x.durum||'aktif')!=='pasif');
   if(SINIF_EGITMEN_FILTRE!=='hepsi')liste=liste.filter(x=>x.egitmenId===SINIF_EGITMEN_FILTRE||x.egitmen2Id===SINIF_EGITMEN_FILTRE);
   if(SINIF_DANS_FILTRE!=='hepsi')liste=liste.filter(x=>dansTuruId(x)===SINIF_DANS_FILTRE);
+  liste=liste.filter(seviyeUygun);
   const say=g=>liste.filter(x=>x.gun===g).length;
   const sonuc=document.querySelectorAll('#sinif-list .sinif-karti').length;
-  const filtreli=SINIF_GUN_FILTRE!=='hepsi'||SINIF_EGITMEN_FILTRE!=='hepsi'||SINIF_DANS_FILTRE!=='hepsi';
+  const filtreli=SINIF_GUN_FILTRE!=='hepsi'||SINIF_EGITMEN_FILTRE!=='hepsi'||SINIF_DANS_FILTRE!=='hepsi'||SINIF_SEVIYE_FILTRE!=='hepsi';
   const chip=(g,et,n)=>'<button type="button" class="sg-chip'+(SINIF_GUN_FILTRE===g?' act':'')+(n===0&&g!=='hepsi'?' bos':'')+'" onclick="setSinifGunFiltre(\''+g+'\')"><span>'+et+'</span><b>'+n+'</b></button>';
   const wrap=document.createElement('div');wrap.className='sg-kutu';
   const r1=document.createElement('div');r1.className='sg-r1';
   eg.removeAttribute('style');eg.style.flex='1 1 0';eg.style.minWidth='0';
   if(SINIF_EGITMEN_FILTRE!=='hepsi')eg.classList.add('og-durum-act');
-  r1.appendChild(eg);
+  r1.appendChild(eg);r1.appendChild(seviyeSecici());
   const pill=document.createElement('div');pill.className='sg-sayac';pill.innerHTML='<b>'+sonuc+'</b> '+(L3('sınıf','classes','классов'));r1.appendChild(pill);
   const r2=document.createElement('div');r2.className='sg-r2';
   r2.innerHTML=chip('hepsi',L3('Tümü','All','Все'),liste.length)+sinifGorunenGunler().map(g=>chip(g,KIS[g],say(g))).join('');
@@ -25,8 +26,9 @@ function sinifUstDuzenle(){
     const p=[];if(SINIF_GUN_FILTRE!=='hepsi')p.push(SINIF_GUN_FILTRE);
     if(SINIF_EGITMEN_FILTRE!=='hepsi'){const e=S.egitmenler.find(x=>x.id===SINIF_EGITMEN_FILTRE);if(e)p.push(e.ad);}
     if(SINIF_DANS_FILTRE!=='hepsi')p.push(dansAdCevir(dansAd(SINIF_DANS_FILTRE)));
+    if(SINIF_SEVIYE_FILTRE!=='hepsi')p.push(SINIF_SEVIYE_FILTRE==='yok'?L3('Seviyesi Boş','No Level Set','Без уровня'):seviyeAd(SINIF_SEVIYE_FILTRE));
     const r3=document.createElement('div');r3.className='sg-r3';
-    r3.innerHTML='<span>'+p.join(' · ')+' → <b>'+sonuc+' '+(L3('sınıf','classes','классов'))+'</b></span><button type="button" class="btn btn-ghost btn-sm" onclick="SINIF_GUN_FILTRE=\'hepsi\';SINIF_EGITMEN_FILTRE=\'hepsi\';SINIF_DANS_FILTRE=\'hepsi\';renderSiniflar()">'+t('temizle_btn')+'</button>';
+    r3.innerHTML='<span>'+p.join(' · ')+' → <b>'+sonuc+' '+(L3('sınıf','classes','классов'))+'</b></span><button type="button" class="btn btn-ghost btn-sm" onclick="SINIF_GUN_FILTRE=\'hepsi\';SINIF_EGITMEN_FILTRE=\'hepsi\';SINIF_DANS_FILTRE=\'hepsi\';SINIF_SEVIYE_FILTRE=\'hepsi\';renderSiniflar()">'+t('temizle_btn')+'</button>';
     wrap.appendChild(r3);
   }
   el.innerHTML='';el.style.display='block';el.appendChild(wrap);
@@ -1379,24 +1381,4 @@ function temaUygula(secim){
   // Tema grid'ini güncelle
   const grid=document.getElementById('tema-grid');
   if(grid)renderTemaGrid();
-}
-
-function renderTemaGrid(){
-  const grid=document.getElementById('tema-grid');
-  if(!grid)return;
-  const K=TEMALAR.varsayilan,A=TEMALAR.white;
-  const secenekler=[
-    {key:'sistem',ad:t('tema_sistem'),bg:'var(--surface2)',renk:'var(--text)',vurgu:'var(--accent)',dots:[K.bg,K.accent,A.bg]},
-    {key:'varsayilan',ad:t('tema_koyu'),bg:K.surface,renk:K.text,vurgu:K.accent,dots:K.renkler.slice(0,3)},
-    {key:'white',ad:t('tema_acik'),bg:A.surface,renk:A.text,vurgu:A.accent,dots:A.renkler.slice(0,3)}
-  ];
-  grid.innerHTML=secenekler.map(o=>`
-    <div class="tema-kart${AKTİF_TEMA===o.key?' aktif':''}" onclick="temaUygula('${o.key}')"
-      style="background:${o.bg};border-color:${AKTİF_TEMA===o.key?o.vurgu:'transparent'};">
-      <div class="tema-renkler">
-        ${o.dots.map(r=>`<div class="tema-renk-dot" style="background:${r};border:1px solid #ffffff22;"></div>`).join('')}
-      </div>
-      <div class="tema-kart-adi" style="color:${o.renk};">${o.ad}</div>
-    </div>
-  `).join('');
 }

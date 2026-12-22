@@ -1,4 +1,24 @@
 
+
+function renderTemaGrid(){
+  const grid=document.getElementById('tema-grid');
+  if(!grid)return;
+  const K=TEMALAR.varsayilan,A=TEMALAR.white;
+  const secenekler=[
+    {key:'sistem',ad:t('tema_sistem'),bg:'var(--surface2)',renk:'var(--text)',vurgu:'var(--accent)',dots:[K.bg,K.accent,A.bg]},
+    {key:'varsayilan',ad:t('tema_koyu'),bg:K.surface,renk:K.text,vurgu:K.accent,dots:K.renkler.slice(0,3)},
+    {key:'white',ad:t('tema_acik'),bg:A.surface,renk:A.text,vurgu:A.accent,dots:A.renkler.slice(0,3)}
+  ];
+  grid.innerHTML=secenekler.map(o=>`
+    <div class="tema-kart${AKTİF_TEMA===o.key?' aktif':''}" onclick="temaUygula('${o.key}')"
+      style="background:${o.bg};border-color:${AKTİF_TEMA===o.key?o.vurgu:'transparent'};">
+      <div class="tema-renkler">
+        ${o.dots.map(r=>`<div class="tema-renk-dot" style="background:${r};border:1px solid #ffffff22;"></div>`).join('')}
+      </div>
+      <div class="tema-kart-adi" style="color:${o.renk};">${o.ad}</div>
+    </div>
+  `).join('');
+}
 // Telefonun koyu/açık ayarı değişince ('Sistem' seçiliyse) tema da değişsin
 try{window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(AKTİF_TEMA==='sistem')temaUygula('sistem');});}catch(e){}
 
@@ -1718,6 +1738,7 @@ function openSinifGecmisi(sinifId){
   }
   const olayBilgi={
     ad_degisti:{ikon:'✎',renk:'var(--cyan)',metin:t('olay_ad_degisti')},
+    seviye_degisti:{ikon:'📊',renk:'var(--cyan)',metin:L3('Sınıf seviyesi değişti','Class level changed','Уровень группы изменён')},
     gun_degisti:{ikon:'📅',renk:'var(--cyan)',metin:t('olay_gun_degisti')},
     saat_degisti:{ikon:'🕐',renk:'var(--cyan)',metin:t('olay_saat_degisti')},
     egitmen_degisti:{ikon:'👤',renk:'var(--purple)',metin:t('olay_egitmen_degisti')},
@@ -1997,65 +2018,4 @@ function renderTakvimAy(){
   </div>
   <div id="takvim-gun-detay" style="margin-top:14px;"></div>`;
   return html;
-}
-
-function takGunSec(tarih){
-  TAK_SEL_GUN=tarih;
-  // Hafta modunda, seçilen gün hafta offset'ini güncelle
-  if(TAK_MOD==='hafta'){
-    const sel=new Date(tarih+'T00:00:00');
-    const bugun=simdikiZaman();
-    const gun=bugun.getDay();
-    const pztFark=gun===0?-6:1-gun;
-    const bugunPzt=new Date(bugun);
-    bugunPzt.setDate(bugun.getDate()+pztFark);
-    bugunPzt.setHours(0,0,0,0);const diff=Math.floor(Math.round((sel-bugunPzt)/86400000)/7); /* saat farkı yüzünden bu haftanın Pazartesi'si önceki hafta sayılıyordu */
-    TAK_HAFTA_OFFSET=diff;
-  }
-  renderTakvim();
-}
-
-function renderTakvimGunDetay(){
-  const el=document.getElementById('takvim-gun-detay');
-  if(!el)return;
-  const tarih=TAK_SEL_GUN;
-  if(!tarih)return;
-
-  const d=new Date(tarih+'T00:00:00');
-  const tarihFmt=d.toLocaleDateString(LC(),{weekday:'long',day:'numeric',month:'long'});
-  const bugun=bugunTarih();
-  const gecmis=tarih<bugun;
-
-  const dersler=gunDersleri(tarih);
-
-  let html=`<div style="font-size:12px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;">${tarihFmt}</div>`;
-
-  if(!dersler.length){
-    html+=`<div style="text-align:center;padding:24px 16px;color:var(--text3);font-size:14px;">${t('bu_gun_ders_yok')}</div>`;
-    el.innerHTML=html;
-    return;
-  }
-
-  dersler.forEach((si,i)=>{
-    const origIdx=S.siniflar.indexOf(si);
-    const renk=RENK_BAR[origIdx%RENK_BAR.length];
-    const aktifOgList=yoklamaOgrenciListesi(si,tarih);
-    const gelenler=S.yoklamalar.filter(y=>y.sinifId===si.id&&y.tarih===tarih);
-    const yoklamaYapildi=gelenler.length>0;
-    const egitmen=S.egitmenler.find(e=>e.id===si.egitmenId);
-
-    const durumRozet=(gecmis||tarih===bugun)?`<span class="badge ${yoklamaYapildi?'badge-green':'badge-gray'}">${yoklamaYapildi?`✓ ${gelenler.length} ${L3('katıldı','attended','пришли')}`:t('yoklama_henuz_alinmadi')}</span>`:'';
-    html+=`<div class="yk-kart" style="--kc:${renk};" onclick="yoklamaAlBaslat('${si.id}','${tarih}')">
-      <div class="yk-ust"><div class="yk-ad tek-satir-sigdir">${si.ad}</div><span class="chev-btn" style="--kart-renk:var(--k)">›</span></div>
-      <div class="yk-orta"><span class="yk-saat">${si.saat}</span><span class="yk-say">${egitmen?egitmen.ad+' · ':''}${aktifOgList.length} ${t('lbl_ogrenci_kucuk')}</span>${durumRozet}</div>
-      ${yoklamaYapildi?`<div class="yk-alt"><button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();yoklamaAlBaslat('${si.id}','${tarih}',true)">✎ ${t('duzenle')}</button></div>`:''}
-    </div>`;
-  });
-
-  // Bugün veya gelecekse yoklama butonu
-  if(!gecmis){
-    html+=`<button class="btn btn-cyan" style="width:100%;margin-top:4px;" onclick="goTo('yoklama',null)">✓ Yoklama Sayfasına Git</button>`;
-  }
-
-  el.innerHTML=html;
 }
