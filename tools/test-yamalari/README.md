@@ -7,4 +7,4 @@
 - 99y-sinif-seviyesi.py: sınıf seviyesi (form, kart, detay, süzgeç)
 - 99ya-ozel-kart-acilis.py: özel ders kartı/paketi yumuşak açılış
 - 99yb-guvenlik-tek-kart.py: Güvenlik'te şifre sıfırlama Adım kartının içinde
-- 99yc-form-sikistir.py: sınıf/öğrenci formu iki sütun, açıklamalar 'i' düğmesinde (99y'den sonra)
+- 99yc-form-sikistir.py: sınıf/öğrenci formu iki sütun, tarihler alt alta ve notları açık (99y'den sonra)

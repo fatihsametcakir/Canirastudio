@@ -1,5 +1,6 @@
 """Sınıf ve öğrenci formu sıkıştırıldı (Fatih 22 Aralık 13:15/13:16: 'en az scroll'la görelim'). Yalnızca yerleşim: kısa alanlar yan yana iki
-sütun, kutular 40px, uzun açıklamalar etiketin yanındaki 'i' düğmesinde. 99y'den (seviye alanı) SONRA uygulanır."""
+sütun, kutular 40px, pay oranı açıklaması etiketin yanındaki 'i' düğmesinde;
+dönem başlangıcı ve açılış tarihi tam genişlikte alt alta, notları hep açık (Fatih 13:38). 99y'den (seviye alanı) SONRA uygulanır."""
 def _de(s, eski, yeni):
     assert s.count(eski) == 1, (s.count(eski), eski[:90])
     return s.replace(eski, yeni)
@@ -33,7 +34,7 @@ JS = """<script id="form-sikistir-js">
 /* Sınıf / öğrenci formu: iki sütun + açıklamalar 'i' düğmesinde */
 (function(){
   function alan(id){var e=document.getElementById(id);return e?e.closest('.sheet>.field'):null;}
-  [['si-dans',1],['si-seviye'],['si-egitmen',1],['si-asistan-pct'],['si-egitmen2'],['si-asistan2-pct'],['si-gun',1],['si-saat'],['si-paket',1],['si-tekders'],['si-donem-baslangic',1],['si-acilis'],['og-ad',1],['og-soyad']].forEach(function(a){
+  [['si-dans',1],['si-seviye'],['si-egitmen',1],['si-asistan-pct'],['si-egitmen2'],['si-asistan2-pct'],['si-gun',1],['si-saat'],['si-paket',1],['si-tekders'],['og-ad',1],['og-soyad']].forEach(function(a){
     var f=alan(a[0]);if(!f)return;f.classList.add('fs-y');if(a[1])f.classList.add('fs-bas');
     var l=f.querySelector('label'),ac=f.querySelector('div[style*="font-size:11px"]');
     if(!l||!ac)return;
@@ -48,7 +49,7 @@ JS = """<script id="form-sikistir-js">
   function sigdir(m){
     var L=[].map.call(m.querySelectorAll('.sheet>.field>label'),function(l){
       if(!l.offsetParent)return null;var ad=l.querySelector('.fs-ad')||l,r=document.createRange();r.selectNodeContents(ad);
-      var su=parseFloat(getComputedStyle(ad).fontSize)||12,yer=l.clientWidth-(ad===l?0:22);
+      var su=parseFloat(getComputedStyle(ad).fontSize)||12,yer=l.clientWidth-(ad===l?0:24);
       return {ad:ad,su:su,fs:Math.max(8.5,Math.min(12,Math.floor(12*yer/(r.getBoundingClientRect().width*12/su)*4)/4))};});
     L.forEach(function(x){if(x&&Math.abs(x.fs-x.su)>.1)x.ad.style.setProperty('font-size',x.fs+'px','important');});
   }
