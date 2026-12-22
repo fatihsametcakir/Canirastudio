@@ -2,7 +2,7 @@
 (function(){
   if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   if(!Element.prototype.animate)return;
-  var CHEV='[class*="chev"],[id*="chev"]',ACN=0,BM0='',BMK=false,BMT=0,TIK=-1e9,SURE=340,ADIM=38,PENCERE=700,YT=0,YDUR=false;
+  var CHEV='[class*="chev"],[id*="chev"]',ACN=0,BM0='',BMK=false,BMT=0,TIK=-1e9,TIKOC='',SURE=340,ADIM=38,PENCERE=700,YT=0,YDUR=false;
   function bmBirak(){clearTimeout(BMT);ACN=0;if(BMK){BMK=false;document.body.style.minHeight=BM0;}}
   ['touchstart','wheel','mousedown','keydown'].forEach(function(n){window.addEventListener(n,function(){YDUR=true;},{passive:true,capture:true});}); /* kullanıcı dokununca/kaydırınca otomatik kaydırma durur */
   function sicak(){return performance.now()-TIK<PENCERE;}
@@ -10,7 +10,7 @@
     if(!ev.isTrusted)return;
     var t=ev.target&&ev.target.closest?ev.target.closest('[onclick]'):null;
     if(!t)return;
-    if(t.matches(CHEV)||t.querySelector(CHEV))TIK=performance.now();
+    if(t.matches(CHEV)||t.querySelector(CHEV)){TIK=performance.now();TIKOC=t.getAttribute('onclick');}
   },true);
   function norm(h){return h.replace(/(class="[^"]*?)\s*\b(open|acik|aktif)\b/g,'$1').replace(/transform:\s*rotate\([^)]*\);?/g,'').replace(/\s+"/g,'"');}
   function pxd(v){return parseFloat(v)||0;}
@@ -115,12 +115,16 @@
   if(!D||!D.set)return;
   Object.defineProperty(Element.prototype,'innerHTML',{configurable:true,enumerable:D.enumerable,get:D.get,set:function(v){
     var c=this,izle=sicak()&&c.closest&&c.closest('.page')&&!c.closest('.modal,.sheet,.sheet-overlay');
-    var m=null;
-    if(izle){try{if(D.get.call(c).length>200)m=sayac(c);}catch(e){m=null;}}
+    var m=null,h0=0;
+    if(izle){try{if(D.get.call(c).length>200){m=sayac(c);h0=c.getBoundingClientRect().height;}}catch(e){m=null;}}
     D.set.call(c,v);
+    if(m&&c.getBoundingClientRect().height<h0-8)m=null; /* liste kısaldı = kart KAPANDI: açılış animasyonu ve ona kaydırma yok (üstteki açık karta sıçrıyordu) */
     if(m){try{
       var out=[],k=c.children;
       for(var i=0;i<k.length;i++)yeniler(k[i],m,out);
+      /* yalnızca dokunulan kart canlanır; baştan çizilen listede önceden açık olan kartlar 'yeni' sanılmasın */
+      var bs=TIKOC?[].slice.call(c.querySelectorAll('[onclick]')).filter(function(x){return x.getAttribute('onclick')===TIKOC;})[0]:null;
+      if(bs&&bs.parentElement){var oz=out.filter(function(o){return bs.parentElement.contains(o)||o.contains(bs);});if(oz.length)out=oz;}
       if(out.length&&out.length<=8)requestAnimationFrame(function(){out.forEach(ac);});
     }catch(e){}}
   }});
