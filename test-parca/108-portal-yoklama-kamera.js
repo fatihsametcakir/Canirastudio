@@ -77,20 +77,21 @@ function ogrenciQrGorsel(ogId){ // yönetici 'QR Tara' ekranının okuduğu bağ
     var c=d.querySelector('canvas');return c?(OG_QR_KAYIT[ogId]=c.toDataURL('image/png')):'';
   }catch(e){return '';}
 }
-(function(){ // Ana sayfanın (Bilgilerim) en altı: öğrencinin QR'ı, altında kamera kartı; tek innerHTML yazımı (aynı içerikse yeniden çizilmez)
+(function(){ // Bilgilerim: Kayıtlı Sınıflar'ın altında tek kart, kamera düğmesi + öğrencinin QR'ı; tek innerHTML yazımı (aynı içerikse yeniden çizilmez)
   var _o=renderPortalBilgiler;
   renderPortalBilgiler=function(el,og){
     var tmp=document.createElement('div');_o(tmp,og);
     var kayitli=S.siniflar.some(function(s){return (s.kayitlar||[]).some(function(k){return k.ogrenciId===og.id;});});
     var src=ogrenciQrGorsel(og.id);
-    var qr='<div class="portal-card" style="margin:var(--bosluk,4px) 0;text-align:center;">'
-      +'<div style="font-family:Fraunces,serif;font-size:16px;font-weight:600;margin-bottom:4px;">'+L3('QR Kodun','Your QR Code','Твой QR-код')+'</div>'
-      +'<div style="font-size:12.5px;color:var(--text2);line-height:1.45;margin-bottom:12px;">'+L3('Derse geldiğinde bu kodu görevliye göster; okutunca yoklaman alınır.','Show this code to the staff when you arrive; your attendance is recorded once it is scanned.','Покажи этот код сотруднику, когда придёшь: после сканирования посещение отметится.')+'</div>'
-      +(src?'<img class="og-qr-img" alt="QR" src="'+src+'" style="display:block;width:200px;height:200px;box-sizing:content-box;margin:0 auto;padding:14px;background:#fff;border-radius:12px;">':'<div style="font-size:12.5px;color:var(--accent);">'+t('qr_olusturulamadi')+'</div>')+'</div>';
-    var kart=!kayitli?'':'<div class="portal-card" style="margin-bottom:var(--bosluk,4px);">'
+    var kart='<div class="portal-card" id="portal-yoklama-kart" style="margin-bottom:var(--bosluk,4px);">'
       +'<div style="font-family:Fraunces,serif;font-size:16px;font-weight:600;margin-bottom:4px;">'+L3('Yoklamaya Katıl','Join Attendance','Отметиться на занятии')+'</div>'
-      +'<div style="font-size:12.5px;color:var(--text2);line-height:1.45;margin-bottom:12px;">'+L3('Ders başladığında sınıftaki QR kodu kameranla okut; yoklaman otomatik alınır.','When class starts, scan the QR code in the room with your camera; your attendance is recorded automatically.','Когда занятие начнётся, отсканируйте QR-код в зале камерой: посещаемость отметится автоматически.')+'</div>'
-      +'<button class="btn" style="width:100%;padding:13px;background:var(--purplebg);color:var(--purple);border:1px solid #a78bfa40;" onclick="portalYoklamaAc()">📷 '+L3('QR Kodu Okut','Scan QR Code','Сканировать QR-код')+'</button></div>';
-    el.innerHTML=tmp.innerHTML+qr+kart;
+      +'<div style="font-size:12.5px;color:var(--text2);line-height:1.45;margin-bottom:12px;">'+(kayitli
+        ?L3('Derse geldiğinde kameranı açıp sınıftaki QR kodu okutabilir ya da aşağıdaki kendi kodunu görevliye gösterebilirsin.','When you arrive, you can scan the QR code in the room with your camera or show your own code below to the staff.','Придя на занятие, отсканируйте камерой QR-код в зале или покажите сотруднику свой код ниже.')
+        :L3('Derse geldiğinde aşağıdaki kodunu görevliye gösterebilirsin.','When you arrive, you can show your code below to the staff.','Придя на занятие, покажите сотруднику свой код ниже.'))+'</div>'
+      +(kayitli?'<button class="btn" style="width:100%;padding:13px;margin-bottom:12px;background:var(--purplebg);color:var(--purple);border:1px solid #a78bfa40;" onclick="portalYoklamaAc()">📷 '+L3('QR Kodu Okut','Scan QR Code','Сканировать QR-код')+'</button>':'')
+      +(src?'<img class="og-qr-img" alt="QR" src="'+src+'" style="display:block;width:200px;height:200px;box-sizing:content-box;margin:0 auto;padding:14px;background:#fff;border-radius:12px;">':'<div style="font-size:12.5px;color:var(--accent);text-align:center;">'+t('qr_olusturulamadi')+'</div>')+'</div>';
+    var ilk=tmp.querySelector('.portal-card'); // Kayıtlı Sınıflar kartı (öğretmen notu bunun altında kalır)
+    if(ilk)ilk.insertAdjacentHTML('afterend',kart);else tmp.insertAdjacentHTML('beforeend',kart);
+    el.innerHTML=tmp.innerHTML;
   };
 })();

@@ -1,4 +1,4 @@
-// Portal ana sayfası (Fatih 22 Aralık): en altta öğrencinin QR'ı, onun altında kamera düğmesi; Katılım sekmesinde kart yok.
+// Portal ana sayfası (Fatih 22 Aralık): Kayıtlı Sınıflar'ın hemen altında tek kart, kamera düğmesi + altında öğrencinin QR'ı; Katılım sekmesinde kart yok.
 // Yönetici öğrenci QR'ını okutunca yoklama yalnızca bugün dersi olan sınıfa yazılır. (QR kütüphanesi ağdan geldiği için burada yerine sahte çizici konur.)
 const { tarayici, sayfaAc, bugunKur } = require('./ortak');
 async function kos({ dosya = 'test.html' } = {}) {
@@ -9,7 +9,7 @@ async function kos({ dosya = 'test.html' } = {}) {
       window.__metin = []; if (typeof QRCode === 'undefined') { window.QRCode = function (d, o) { __metin.push(o.text); const c = document.createElement('canvas'); c.width = c.height = 60; c.getContext('2d').fillRect(0, 0, 30, 30); d.appendChild(c); }; QRCode.CorrectLevel = { M: 0 }; }
       const K = (o, d) => ({ id: 'k' + o, ogrenciId: o, tip: 'paket', donduruldu: d });
       const og = (id, durum = 'aktif') => ({ id, ad: 'Ad ' + id, soyad: 'T', tel: '5551112233', durum });
-      S.ogrenciler = [og('o1'), og('o2'), og('o3'), og('o4', 'pasif'), og('o5')]; S.odemeler = []; S.yoklamalar = []; S.tatiller = []; S.ogrenciGecmisi = [];
+      S.ogrenciler = [og('o1'), og('o2'), og('o3'), og('o4', 'pasif'), og('o5')]; S.ogrenciler[0].not = 'Deneme notu'; S.odemeler = []; S.yoklamalar = []; S.tatiller = []; S.ogrenciGecmisi = [];
       const si = (id, gun, kayitlar, ek) => ({ id, ad: 'Sınıf ' + id, gun, saat: '20:00', durum: 'aktif', kayitlar, ...ek });
       S.siniflar = [si('car', 'Çarşamba', [K('o1'), K('o3', true), K('o4')]), si('per', 'Perşembe', [K('o1'), K('o2')]), si('kapali', 'Çarşamba', [K('o1')], { durum: 'pasif' })]; // o5 sınıfsız
       window.__yaz = []; window.__u = []; window.showToast = m => __u.push(m); window.toastGoster = m => __u.push(m); window.alert = m => __u.push(m);
@@ -21,7 +21,7 @@ async function kos({ dosya = 'test.html' } = {}) {
         LANG = d; applyLang(); temaUygula(t); PORTAL_OG_ID = 'o1'; portalTab('bilgiler'); await new Promise(r => setTimeout(r, 1300)); const h = [];
         const el = document.getElementById('portal-icerik'), img = el.querySelector('.og-qr-img'), btn = el.querySelector('button[onclick="portalYoklamaAc()"]'), sif = document.querySelector('#portal-hos-geldin button[onclick="portalSifreDegistirModal()"]');
         if (!img || !btn || !sif) return ['QR ya da kamera düğmesi yok'];
-        const y = e => e.getBoundingClientRect().top; if (!(y(sif) < y(img) && y(img) < y(btn))) h.push('sıra yanlış');
+        const y = e => e.getBoundingClientRect().top; if (!(y(sif) < y(btn) && y(btn) < y(img))) h.push('sıra yanlış'); const KK = [...el.querySelectorAll('.portal-card')]; if (KK.length !== 3 || !KK[0].textContent.includes('Sınıf car') || !KK[1].contains(img) || !KK[1].contains(btn) || !KK[2].textContent.includes('Deneme notu')) h.push('kart düzeni yanlış: ' + KK.length);
         if (el.querySelector('button[onclick="portalSifreDegistirModal()"]')) h.push('Şifre düğmesi sayfada da duruyor');
         for (const [ad, en] of [['Ali', 1], ['Murat Erkan', 1], ['Murat Erkan Karahasanoğlu', 2]]) { // kısa ad tam boy, uzun ad küçülür; tek satır, düğmeye binmez (Fatih 22 Aralık 09:14)
           const o = S.ogrenciler[0], y0 = o.ad; o.ad = ad; o.soyad = ''; portalAc(); await new Promise(r => setTimeout(r, 300)); const A = document.getElementById('portal-ad'), rr = document.createRange(); rr.selectNodeContents(A); const m = rr.getBoundingClientRect(), b = sif.getBoundingClientRect(), f = parseFloat(getComputedStyle(A).fontSize);
@@ -30,7 +30,7 @@ async function kos({ dosya = 'test.html' } = {}) {
         if (el.querySelector('.og-qr-img').getBoundingClientRect().width !== 228) h.push('QR boyu ' + img.getBoundingClientRect().width);
         const src = img.src; renderPortalIcerik(); if (el.querySelector('.og-qr-img').src !== src) h.push('yeniden çizimde QR değişti');
         let k = el; while (k && k.scrollHeight <= k.clientHeight + 1) k = k.parentElement; if (k) k.scrollTop = 1e6; await new Promise(r => setTimeout(r, 200));
-        const son = el.querySelector('button[onclick="portalYoklamaAc()"]').getBoundingClientRect(), nav = document.getElementById('portal-nav').getBoundingClientRect(); if (son.bottom > nav.top) h.push('düğme alt menünün arkasında: ' + son.bottom + ' > ' + nav.top);
+        const son = el.lastElementChild.getBoundingClientRect(), nav = document.getElementById('portal-nav').getBoundingClientRect(); if (son.bottom > nav.top) h.push('kart alt menünün arkasında: ' + son.bottom + ' > ' + nav.top);
         el.querySelectorAll('.portal-card,.portal-card div,button').forEach(e => { if (e.getBoundingClientRect().right > 390 || e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflow === 'hidden') h.push('taşma'); });
         portalTab('yoklama'); if (el.querySelector('button[onclick="portalYoklamaAc()"]')) h.push('Katılım sekmesinde kart duruyor');
         PORTAL_OG_ID = 'o5'; portalTab('bilgiler'); if (!el.querySelector('.og-qr-img') || el.querySelector('button[onclick="portalYoklamaAc()"]')) h.push('sınıfsız öğrencide QR olmalı, kamera olmamalı');
