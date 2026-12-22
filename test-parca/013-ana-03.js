@@ -1202,7 +1202,7 @@ function kayitCeviriDeger(dil,a,trDeger){
   if(dv&&dtr===trDeger)return {m:dv,k:dtr};
   return {m:'',k:''};
 }
-function kayitDilSec(d){KAYIT_DIL=d;KAYIT_DILLER.forEach(([k])=>{const p=document.getElementById('kf-pane-'+k),b=document.getElementById('kf-tab-'+k);if(p)p.style.display=k===d?'block':'none';if(b)b.classList.toggle('btn-accent',k===d);});}
+function kayitDilSec(d){KAYIT_DIL=d;KAYIT_DILLER.forEach(([k])=>{const p=document.getElementById('kf-pane-'+k),b=document.getElementById('kf-tab-'+k);if(p)p.style.display=k===d?'block':'none';if(b){b.classList.toggle('btn-accent',k===d);b.classList.toggle('b-ok',k===d);b.classList.toggle('b-nt',k!==d);}});} /* b-ok/b-nt: ortak düğme rengi; yalnız btn-accent değişince seçili düğme eski renginde kalıyordu */
 function kayitCevirePaneHtml(dil,m){
   const tr=kayitTrAnahtar(m);KAYIT_CEVIRI_YUKLU[dil]={};
   const bolumler=[['Aydınlatma metni',['ayd_baslik','ayd_metin']],...(m.rizalar||[]).map(r=>['Açık rıza: '+r.id,['r_'+r.id+'_baslik','r_'+r.id+'_metin','r_'+r.id+'_kutu']]),['Stüdyo kuralları',['kur_baslik','kur_metin']],['Veli/vasi beyanı',['veli_metin']]];
