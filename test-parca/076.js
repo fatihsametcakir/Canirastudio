@@ -14,14 +14,18 @@
     var k=L;while((k=k.filter(function(x){return x.fs>x.alt&&kesik(x.r);})).length)k.forEach(function(x){x.fs-=.5;yaz(x);});
     L.forEach(function(x){x.r.__bd=damga(x.r);});
   }
+  /* Sınıf adı: punto deneme yapılmadan hesaplanır (metnin doğal eni ölçülür), yalnızca sonuç değişirse yazılır: ekranda büyüyüp küçülme yok */
+  function adSigdir(el){
+    if(!el.offsetParent||!el.clientWidth)return;
+    var su=parseFloat(getComputedStyle(el).fontSize)||27;if(el.__fs===undefined)el.__fs=su;
+    var r=document.createRange();r.selectNodeContents(el);
+    var taban=el.__fs,dogal=r.getBoundingClientRect().width*taban/su,en=el.clientWidth-1;
+    var fs=dogal<=en?taban:Math.max(taban*.6,Math.floor(taban*en/dogal*2)/2);
+    if(Math.abs(fs-su)>.1)el.style.fontSize=fs+'px';
+  }
   function hepsi(){
     try{sigdir(document.querySelectorAll('.bil-satir,.bil-sutun'));}catch(e){}
-    try{document.querySelectorAll('.sinif-detay-adi').forEach(function(el){
-      if(!el.offsetParent)return;
-      if(el.__fs===undefined)el.__fs=parseFloat(getComputedStyle(el).fontSize)||27;
-      var fs=el.__fs,alt=fs*.6;el.style.fontSize=fs+'px';
-      while(fs>alt&&el.scrollWidth>el.clientWidth+1){fs-=.5;el.style.fontSize=fs+'px';}
-    });}catch(e){}
+    try{document.querySelectorAll('.sinif-detay-adi').forEach(adSigdir);}catch(e){}
     if(obs)obs.takeRecords();
   }
   function zamanla(){if(zt)return;zt=setTimeout(function(){zt=0;hepsi();},150);}
@@ -29,7 +33,8 @@
     /* yeni eklenen bilgi satırları boyanmadan önce sığdırılır (titreme olmasın) */
     var yeni=new Set();
     for(var i=0;i<ms.length;i++){var a=ms[i].addedNodes;if(!a)continue;for(var j=0;j<a.length;j++){var n=a[j];if(!n||n.nodeType!==1)continue;
-      if(n.matches('.bil-satir,.bil-sutun'))yeni.add(n);n.querySelectorAll('.bil-satir,.bil-sutun').forEach(function(q){yeni.add(q);});}}
+      if(n.matches('.bil-satir,.bil-sutun'))yeni.add(n);n.querySelectorAll('.bil-satir,.bil-sutun').forEach(function(q){yeni.add(q);});
+      try{if(n.matches('.sinif-detay-adi'))adSigdir(n);else n.querySelectorAll('.sinif-detay-adi').forEach(adSigdir);}catch(e){}}}
     if(yeni.size)try{sigdir(Array.from(yeni));}catch(e){}
     zamanla();
   });

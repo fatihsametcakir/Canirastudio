@@ -7801,10 +7801,10 @@ function setTopbar(d,t=''){
   document.getElementById('topbar-brand').style.display=d?'none':'block';
   document.getElementById('topbar-page-name').style.display=d?'block':'none';
   if(d)document.getElementById('topbarPageTitle').textContent=t;
-  if(d)topbarBaslikSigdir();
   // Sağ taraf (Canlı + Ayarlar) sadece ana sayfalarda görünsün
   const sagTaraf=document.getElementById('topbar-sag');
   if(sagTaraf)sagTaraf.style.display=d?'none':'flex';
+  if(d)topbarBaslikSigdir(); /* düğmeler gizlendikten sonra: önce dar alana göre küçülüp sonra büyüyordu */
 }
 function fabAction(){if(PAGE==='ogrenciler')openOgrenciModal();else if(PAGE==='siniflar')openSinifModal();else if(PAGE==='sinif-detay')openSinifOgrenci(CUR_SINIF);else if(PAGE==='ozel')ozelEkleBaslat();else if(PAGE==='odemeler')openOdemeModal();else openOgrenciModal();}
 
@@ -24381,7 +24381,7 @@ html.ka-ust #topbarSub{pointer-events:none}
 <style id="ortak-oge-gecisi">
 html.vt-akt .sg-gir,html.vt-akt .sg-gir *{animation:none!important;opacity:1!important}
 ::view-transition-group(sinif-kart){animation-duration:380ms;animation-timing-function:cubic-bezier(.22,.8,.24,1)}
-::view-transition-old(sinif-kart),::view-transition-new(sinif-kart){width:100%;height:100%;object-fit:cover;object-position:top left}
+::view-transition-old(sinif-kart),::view-transition-new(sinif-kart){width:100%;height:100%;object-fit:none;object-position:top left;overflow:clip} /* none: dönüşürken yazı esnemez (cover yazıyı büyütüp küçültüyordu) */
 ::view-transition-old(root),::view-transition-new(root){animation-duration:240ms}
 @media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 </style>
@@ -24466,14 +24466,18 @@ html.vt-akt .sg-gir,html.vt-akt .sg-gir *{animation:none!important;opacity:1!imp
     var k=L;while((k=k.filter(function(x){return x.fs>x.alt&&kesik(x.r);})).length)k.forEach(function(x){x.fs-=.5;yaz(x);});
     L.forEach(function(x){x.r.__bd=damga(x.r);});
   }
+  /* Sınıf adı: punto deneme yapılmadan hesaplanır (metnin doğal eni ölçülür), yalnızca sonuç değişirse yazılır: ekranda büyüyüp küçülme yok */
+  function adSigdir(el){
+    if(!el.offsetParent||!el.clientWidth)return;
+    var su=parseFloat(getComputedStyle(el).fontSize)||27;if(el.__fs===undefined)el.__fs=su;
+    var r=document.createRange();r.selectNodeContents(el);
+    var taban=el.__fs,dogal=r.getBoundingClientRect().width*taban/su,en=el.clientWidth-1;
+    var fs=dogal<=en?taban:Math.max(taban*.6,Math.floor(taban*en/dogal*2)/2);
+    if(Math.abs(fs-su)>.1)el.style.fontSize=fs+'px';
+  }
   function hepsi(){
     try{sigdir(document.querySelectorAll('.bil-satir,.bil-sutun'));}catch(e){}
-    try{document.querySelectorAll('.sinif-detay-adi').forEach(function(el){
-      if(!el.offsetParent)return;
-      if(el.__fs===undefined)el.__fs=parseFloat(getComputedStyle(el).fontSize)||27;
-      var fs=el.__fs,alt=fs*.6;el.style.fontSize=fs+'px';
-      while(fs>alt&&el.scrollWidth>el.clientWidth+1){fs-=.5;el.style.fontSize=fs+'px';}
-    });}catch(e){}
+    try{document.querySelectorAll('.sinif-detay-adi').forEach(adSigdir);}catch(e){}
     if(obs)obs.takeRecords();
   }
   function zamanla(){if(zt)return;zt=setTimeout(function(){zt=0;hepsi();},150);}
@@ -24481,7 +24485,8 @@ html.vt-akt .sg-gir,html.vt-akt .sg-gir *{animation:none!important;opacity:1!imp
     /* yeni eklenen bilgi satırları boyanmadan önce sığdırılır (titreme olmasın) */
     var yeni=new Set();
     for(var i=0;i<ms.length;i++){var a=ms[i].addedNodes;if(!a)continue;for(var j=0;j<a.length;j++){var n=a[j];if(!n||n.nodeType!==1)continue;
-      if(n.matches('.bil-satir,.bil-sutun'))yeni.add(n);n.querySelectorAll('.bil-satir,.bil-sutun').forEach(function(q){yeni.add(q);});}}
+      if(n.matches('.bil-satir,.bil-sutun'))yeni.add(n);n.querySelectorAll('.bil-satir,.bil-sutun').forEach(function(q){yeni.add(q);});
+      try{if(n.matches('.sinif-detay-adi'))adSigdir(n);else n.querySelectorAll('.sinif-detay-adi').forEach(adSigdir);}catch(e){}}}
     if(yeni.size)try{sigdir(Array.from(yeni));}catch(e){}
     zamanla();
   });

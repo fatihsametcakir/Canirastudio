@@ -844,10 +844,10 @@ function setTopbar(d,t=''){
   document.getElementById('topbar-brand').style.display=d?'none':'block';
   document.getElementById('topbar-page-name').style.display=d?'block':'none';
   if(d)document.getElementById('topbarPageTitle').textContent=t;
-  if(d)topbarBaslikSigdir();
   // Sağ taraf (Canlı + Ayarlar) sadece ana sayfalarda görünsün
   const sagTaraf=document.getElementById('topbar-sag');
   if(sagTaraf)sagTaraf.style.display=d?'none':'flex';
+  if(d)topbarBaslikSigdir(); /* düğmeler gizlendikten sonra: önce dar alana göre küçülüp sonra büyüyordu */
 }
 function fabAction(){if(PAGE==='ogrenciler')openOgrenciModal();else if(PAGE==='siniflar')openSinifModal();else if(PAGE==='sinif-detay')openSinifOgrenci(CUR_SINIF);else if(PAGE==='ozel')ozelEkleBaslat();else if(PAGE==='odemeler')openOdemeModal();else openOgrenciModal();}
 
