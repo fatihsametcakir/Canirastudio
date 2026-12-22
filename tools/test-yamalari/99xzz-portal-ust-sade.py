@@ -1,4 +1,4 @@
-"""Öğrenci portalı ana ekranı sadeleşti (Fatih 22 Aralık 01:57): ad/cinsiyet/durum kartı kalktı, 'Merhaba, Ad'ın altında
+"""Öğrenci portalı ana ekranı sadeleşti (Fatih 22 Aralık 01:57): ad/cinsiyet/durum kartı ve İletişim kartı kalktı, 'Merhaba, Ad'ın altında
 sınıf adı yerine telefon (yoksa satır boş), kartlar arası 4px. Teknik adı: redundant information removal / information hierarchy."""
 
 def _de(s, eski, yeni):
@@ -13,8 +13,8 @@ def uygula(s):
     b = s.index("async function renderPortalOdemeler(", a)
     f = s[a:b]
     i = f.index('    <div class="portal-card" style="background:linear-gradient(135deg,#a78bfa18')
-    j = f.index('    <div class="portal-card" style="margin-bottom:12px;">', i)
-    f = f[:i] + f[j:]
+    j = f.index("`;\n\n  // Kayıtlı sınıflar", i)  # İletişim kartı da kalkar (telefon üstte yazıyor; Fatih 22 Aralık 09:11)
+    f = f[:i].rstrip('\n') + f[j:]
     f = _de(f, """  const cinsiyet=og.cinsiyet==='e'?t('erkek'):og.cinsiyet==='k'?t('kadin'):'—';
   const durum=(og.durum||'aktif')==='aktif'?t('filter_aktif'):t('filter_pasif');
 """, "")

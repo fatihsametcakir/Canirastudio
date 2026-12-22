@@ -576,19 +576,7 @@ function renderPortalBilgiler(el,og){
   });
 
 
-  let html=`
-    <div class="portal-card" style="margin-bottom:var(--bosluk,4px);">
-      <div style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px;">${t('iletisim')}</div>
-      <div style="display:flex;flex-direction:column;gap:10px;">
-        <div style="display:flex;align-items:center;gap:10px;">
-          <span style="font-size:18px;">📞</span>
-          <div>
-            <div style="font-size:11px;color:var(--text3);margin-bottom:1px;">${t('lbl_telefon')}</div>
-            <div style="font-size:14px;font-weight:500;">${og.tel||'—'}</div>
-          </div>
-        </div>
-      </div>
-    </div>`;
+  let html=``;
 
   // Kayıtlı sınıflar
   if(siniflar.length){

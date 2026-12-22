@@ -36,7 +36,7 @@ async function kos({ dosya = 'test.html' } = {}) {
     // Üst bölüm (Fatih 22 Aralık 01:57): ad kartı yok, selamlamanın altında sınıf değil telefon (yoksa boş)
     const u = await p.evaluate(() => {
       const h = [], alt = () => document.getElementById('portal-siniflar').textContent, ic = document.getElementById('portal-icerik');
-      for (const ac of ['portalAc', 'demoOgrenciSec']) { if (typeof window[ac] !== 'function') continue; PORTAL_OG_ID = 'o1'; ac === 'portalAc' ? portalAc() : demoOgrenciSec('o1'); if (alt() !== '5551112233') h.push(ac + ' alt satır: ' + alt()); if (ic.textContent.includes('Ad o1')) h.push('ad kartı duruyor'); if (!ic.textContent.includes('Sınıf car')) h.push('Kayıtlı Sınıflar kayboldu'); }
+      for (const ac of ['portalAc', 'demoOgrenciSec']) { if (typeof window[ac] !== 'function') continue; PORTAL_OG_ID = 'o1'; ac === 'portalAc' ? portalAc() : demoOgrenciSec('o1'); if (alt() !== '5551112233') h.push(ac + ' alt satır: ' + alt()); if (ic.textContent.includes('Ad o1')) h.push('ad kartı duruyor'); if (ic.textContent.includes(t('iletisim')) || ic.textContent.includes('5551112233')) h.push('İletişim kartı duruyor'); if (!ic.textContent.includes('Sınıf car')) h.push('Kayıtlı Sınıflar kayboldu'); }
       const o = S.ogrenciler.find(x => x.id === 'o1'), y = o.tel; o.tel = ''; PORTAL_OG_ID = 'o1'; portalAc(); if (alt() !== '') h.push('telefonsuz satır: ' + alt()); o.tel = y; return h;
     });
     u.forEach(x => hatalar.push('  ✗ üst bölüm: ' + x));
