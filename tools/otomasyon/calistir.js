@@ -62,6 +62,7 @@ const komut = (c, a, o = {}) => { const r = spawnSync(c, a, { cwd: KOK, encoding
   for (const d of ['test.html', 'index.html']) await adim(`dondurma işareti sınıf bazında + bilgi penceresi [${d}]`, async () => { const r = await require('./donuk-sinif').kos({ dosya: d }); return { hatalar: r.hatalar, ozet: r.ozet }; });
   for (const d of ['test.html', 'index.html']) await adim(`kayıt türü kilidi: paketinde dersi olanda anahtar kapalı [${d}]`, async () => { const r = await require('./tur-kilit').kos({ dosya: d }); return { hatalar: r.hatalar, ozet: r.ozet }; });
   for (const d of ['test.html', 'index.html']) await adim(`portal ana sayfası: öğrenci QR kodu + kamera düğmesi, yönetici okutması yalnız bugünkü sınıf [${d}]`, async () => { const r = await require('./portal-qr').kos({ dosya: d }); return { hatalar: r.hatalar, ozet: r.ozet }; });
+  for (const d of ['test.html', 'index.html']) await adim(`hız: RU/EN'de kart açınca ekran donmaz [${d}]`, async () => { const r = await require('./hiz').kos({ dosya: d }); return { hatalar: r.hatalar, ozet: r.ozet }; });
   for (const d of ['test.html', 'index.html']) await adim(`açılış: veri betiklerden önce çizilmez, hamburger rozeti kesilmez [${d}]`, async () => { const r = await require('./acilis').kos({ dosya: d }); return { hatalar: r.hatalar, ozet: r.ozet }; });
   if (has('--ceviri')) {
     await adim('çeviri taraması EN (Türkçe kalan metin)', () => {
