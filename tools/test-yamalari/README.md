@@ -5,3 +5,5 @@
 - 99xzo-test-yarisma-test-db.py: test.html'den Jack & Jill test veritabanına bağlanır (yarisma.html?proje=test; canlıya ASLA gitmez)
 - 99xzv-test-portal-yoklama-yerel.py: YALNIZCA TEST, canlıya ASLA gitmez: test'te sunucu olmadığından portal önizlemesinde `o_yoklama` isteğinin yerel karşılığı (`PORTAL_YOKLAMA_YEREL`)
 - 99y-sinif-seviyesi.py: sınıf seviyesi (form, kart, detay, süzgeç)
+- 99ya-ozel-kart-acilis.py: özel ders kartı/paketi yumuşak açılış
+- 99yb-guvenlik-tek-kart.py: Güvenlik'te şifre sıfırlama Adım kartının içinde
