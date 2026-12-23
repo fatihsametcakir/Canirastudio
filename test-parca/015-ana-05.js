@@ -1681,7 +1681,7 @@ function manuelGecmisTopla(ogId,olaylar){
   const kl=[];sl.forEach(si=>{const k=(si.kayitlar||[]).find(x=>x.ogrenciId===ogId);if(k)kl.push([si,k]);});
   const log=olaylar.filter(g=>{const m=manuelOlay(g);return m&&(m.tur==='ekle'||m.tur==='cikar');}),kul=new Set(),ek=[];
   kl.forEach(([si,k])=>(k.manuelGecmis||[]).forEach(e=>{
-    if(!e.adet)return;
+    if(!e.adet||e.tur==='kullanildi')return;
     const z=e.zaman||0,b=log.find(g=>!kul.has(g)&&manuelOlay(g).adet===e.adet&&(z?Math.abs((g.olusturma||0)-z)<120000:g.tarih===e.tarih));
     if(b){kul.add(b);return;}
     const t=e.tarih||(z?bugunTarihDe(new Date(z)):'');if(!t)return;
@@ -1692,7 +1692,8 @@ function manuelGecmisTopla(ogId,olaylar){
     ek.push({ogrenciId:ogId,sinifId:_sid,sinifAdi:_sad,olay:'hak_degisti',tarih:t,olusturma:z||null,kullanici:e.ekleyen||null,manuel:{tur:e.adet>0?'ekle':'cikar',adet:e.adet}});
   }));
   const hepsi=[...log,...ek],top=kl.reduce((n,x)=>n+Math.max(0,x[1].manuelHak||0),0);
-  const cikan=olaylar.reduce((n,g)=>n+((g.manuel&&g.manuel.tur==='sil')?g.manuel.adet:0),0);
+  const kulT=kl.reduce((n,x)=>n+(x[1].manuelGecmis||[]).reduce((a,e)=>a+(e.tur==='kullanildi'?-(e.adet||0):0),0),0);
+  const cikan=kulT+olaylar.reduce((n,g)=>n+((g.manuel&&g.manuel.tur==='sil')?g.manuel.adet:0),0);
   const kayitsiz=Math.max(0,top-Math.max(0,hepsi.reduce((n,g)=>n+manuelOlay(g).adet,0)-cikan));
   const sinif={};hepsi.forEach(g=>{const c=g.sinifId||g.sinifAdi||'?';const o=sinif[c]=sinif[c]||{ad:'',n:0};const si=sl.find(x=>x.id===g.sinifId);o.ad=(si&&si.ad)||g.sinifAdi||'?';o.n+=manuelOlay(g).adet;});
   return{ek,kayitsiz,kayitsizSinif:kl.filter(x=>x[1].manuelHak>0).map(x=>x[0].ad).join(', '),siniflar:Object.keys(sinif).map(c=>sinif[c]).filter(x=>x.n)};

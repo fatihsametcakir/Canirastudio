@@ -125,9 +125,13 @@ async function ogrenciSinifTasiOrtak(ogId,eskiSiId,yeniSiId,eskiKayitId,ek){
   const eski=S.siniflar.find(s=>s.id===eskiSiId);
   const yeni=sinifBulTum(yeniSiId);
   const _subeArasi=SUBE.liste.length>=2&&!!eski&&!!yeni&&sinifSubeIdsi(eski)!==sinifSubeIdsi(yeni);
-  const eskiKayit=eski&&(eski.kayitlar||[]).find(k=>eskiKayitId?k.id===eskiKayitId:k.ogrenciId===ogId);
+  let eskiKayit=eski&&(eski.kayitlar||[]).find(k=>eskiKayitId?k.id===eskiKayitId:k.ogrenciId===ogId);
   if(!eski||!yeni||!eskiKayit)throw new Error('Eski sınıf kaydı bulunamadı');
-  let _eskiHak=null;try{const _h0=hesaplaKayit(ogId,eskiSiId);_eskiHak=_h0?_h0.hak:null;}catch(e){}
+  let _eskiHak=null;try{const _h0=hesaplaKayit(ogId,eskiSiId);_eskiHak=_h0?_h0.hak:null;
+    if(eskiKayit.tip==='paket'&&eskiKayit.manuelHak>0&&_h0&&_h0.manuel>=0&&_h0.manuel<eskiKayit.manuelHak){ // günü geçmiş manueller yeni sınıfta yeniden canlanmasın
+      const _kul=eskiKayit.manuelHak-_h0.manuel;
+      eskiKayit={...eskiKayit,manuelHak:_h0.manuel,manuelGecmis:[...(eskiKayit.manuelGecmis||[]),{tur:'kullanildi',adet:-_kul,tarih:bugunTarih(),zaman:Date.now(),sinifId:eskiSiId,sinifAdi:eski.ad}]};
+    }}catch(e){}
   // Yerel S, ödeme bölme bitene kadar eski durumda kalır (bölme fonksiyonu
   // eski sınıftaki kaydı oradan okur).
   const freshHedef=await db.collection('siniflar').doc(yeniSiId).get();
