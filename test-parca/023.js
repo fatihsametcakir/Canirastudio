@@ -86,7 +86,7 @@ function duzenle(){
 }
 window.menuRozetle=function(){
   try{
-    var r=veriKontrolHesapla(),K=['manuelHak','ozelDusmeyen','ozelDusumEksik','tekrarKayit','tekrarDonem','hakSifir','cakisma','zincirFark','ilkOdemeGun','tasinmisDonuk','egTutar','ayniAd','kayitsizOdeme','odemesizKayit'];
+    var r=veriKontrolHesapla(),K=['manuelGeri','manuelHak','ozelDusmeyen','ozelDusumEksik','tekrarKayit','tekrarDonem','hakSifir','cakisma','zincirFark','ilkOdemeGun','tasinmisDonuk','egTutar','ayniAd','kayitsizOdeme','odemesizKayit'];
     var n=0;K.forEach(function(k){n+=((r&&r[k])||[]).length;});DIN.veriN=n;
     var c=document.getElementById('mn-veri-roz');if(c){c.textContent=n;c.style.display=n>0?'inline-flex':'none';}
   }catch(e){}
