@@ -23475,8 +23475,9 @@ html.sg-ilk .page.active>*{opacity:0!important}
       ov.animate([{opacity:0},{opacity:1}],{duration:200,easing:'ease-out'});
       panel.animate([{opacity:0,transform:'translateY(-18px) scale(.97)'},{opacity:1,transform:'none'}],{duration:300,easing:EAS});
       var kids=[].slice.call(panel.children).filter(function(k){var r=k.getBoundingClientRect();return r.height>2&&r.width>2;});
-      kids.slice(0,12).forEach(function(k,i){
-        k.animate([{opacity:0,transform:'translateY(-8px)'},{opacity:1,transform:'none'}],{duration:260,delay:80+i*35,easing:EAS,fill:'backwards'});
+      var ad=Math.min(35,455/Math.max(1,kids.length-1)); /* HEPSİ sırayla: sınırın dışında kalan satır baştan görünüyordu; çok satırda aralık kısalır, toplam süre aynı */
+      kids.forEach(function(k,i){
+        k.animate([{opacity:0,transform:'translateY(-8px)'},{opacity:1,transform:'none'}],{duration:260,delay:80+i*ad,easing:EAS,fill:'backwards'});
       });
     }catch(e){}
   }
