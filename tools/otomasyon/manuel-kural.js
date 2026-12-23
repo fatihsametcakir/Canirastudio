@@ -55,6 +55,20 @@ async function kos({ dosya = 'test.html' } = {}) {
         const bek1 = Math.max(0, a2.hak + ders - a2.borc), bek2 = a2.hak + ders; if (c.hak !== bek1 && !(a2.borc >= 4 && c.hak === bek2)) H.push(`  ✗ denge #${i}: manuel ${m}, gün ${bugun}, ders ${ders}, tatil ${tatil}: önce ${JSON.stringify(a2)} sonra ${JSON.stringify(c)}`);
         S.odemeler.pop(); if (JSON.stringify(h()) !== JSON.stringify(a2)) H.push('  ✗ silince geri dönmedi #' + i);
       }
+      // 10) 23 Aralık'ta raporla elle düzeltilen durumlar: eski (alansız) ödemeler + boşluk + elle düşme. Kural şu anki hakkı değiştirmez;
+      //     sonraki ödeme tam ödenen kadar ekler, düşülen ya da geçmiş manuel geri gelmez.
+      const e2 = (t, d) => ({ tarih: t, dersSayisiOzel: d, zincirDevam: false });
+      for (const [ad, od, m, dus, bekHak] of [
+        ['Nihal (hepsi düşüldü)', [eski, e2('2026-12-10', 12)], 5, 5, [11, 0]], ['Nihal (1 geri verilirse)', [eski, e2('2026-12-10', 12)], 5, 4, [12, 1]],
+        ['Akın', [e2('2026-09-02', 4), e2('2026-12-02', 4)], 2, 2, [1, 0]], ['Volkan (yalnız manuel, 1 düşüldü)', [eski], 6, 1, [0, 0]]]) {
+        bugun = '2026-12-23'; kur({ od, manuel: m }); for (let i = 0; i < dus; i++) man(-1); esit(ad + ': şu an', [h().hak, h().m], bekHak);
+        for (const g of [0, 7, 21, 35, 70]) { bugun = art('2026-12-23', g); const o = h(); ode(bugun, 4); const c = h(); n++; if (c.hak > o.hak + 4 || (o.borc === 0 && c.hak !== o.hak + 4)) H.push(`  ✗ ${ad} +${g} gün: ${JSON.stringify(o)} → ${JSON.stringify(c)}`); S.odemeler.pop(); }
+      }
+      for (let i = 0; i < 1500; i++) {
+        const m = rnd(9), dus = rnd(m + 1); bugun = '2026-12-23'; kur({ od: [e2('2026-08-05', 4), e2(art('2026-09-02', rnd(60)), 4), e2(art('2026-11-04', rnd(40)), [4, 8, 12][rnd(3)])], manuel: m }); for (let q = 0; q < dus; q++) man(-1);
+        bugun = art('2026-12-23', rnd(120)); const o = h(); ode(bugun, 4); const c = h(); n++;
+        if (c.hak !== Math.max(0, o.hak + 4 - o.borc) && !(o.borc >= 4 && c.hak === o.hak + 4)) H.push(`  ✗ eski ödemeli denge #${i}: ${JSON.stringify(o)} → ${JSON.stringify(c)}`); S.odemeler.pop(); if (JSON.stringify(h()) !== JSON.stringify(o)) H.push('  ✗ geri dönmedi');
+      }
       return { H, n };
     });
     hatalar.push(...r.H.slice(0, 12)); sayi = r.n;
