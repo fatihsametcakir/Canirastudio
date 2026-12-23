@@ -12406,20 +12406,24 @@ function ogbSigdir(ov){
 // Günü geçtiği halde yeni ödemeyle geri gelen manuel dersler (yalnızca RAPOR; hak hesabını değiştirmez).
 // İki ücretli paket arasında kalan geçmiş ders günleri manuel derslerin kullanıldığı günlerdir; hesap ise manuelleri hep son paketin arkasına koyar.
 function manuelGeriGelen(ogId,si,k){
-  if(k.tip!=='paket'||!(k.manuelHak>0))return null;
+  if(k.tip!=='paket'||!(k.manuelHak>0||(k.manuelGecmis||[]).length))return null;
   const dg=hesaplaOdemeDersTarihleri(ogId,si.id).filter(x=>x.tarihler&&x.tarihler.length);
   if(dg.length<2)return null;
   const bugun=bugunTarih(),pasifAr=ogrenciPasifAraliklari(ogId)||[],donuk=ogrenciDonukAraliklariniHesapla(ogId,si.id);
   const tatil=new Set([...(S.tatiller||[]).map(t=>t.tarih),...(si.iptalTarihleri||[])]);
   let kes='';pasifAr.forEach(a=>{if(pasifUzunMu(a)&&a[1]>=PASIF_ARTI_KURAL_TARIHI&&a[1]>kes)kes=a[1];});
-  const eff=kes?pasifArtiManuel(k,kes):k.manuelHak;if(!(eff>0))return null;
+  const kalanM=Math.max(0,kes?pasifArtiManuel(k,kes):(k.manuelHak||0));
   // Giriş kayıtları: öğrenci geçmişi ya da kayıttaki manuelGecmis (hangisi daha doluysa)
   const gun=z=>z?bugunTarihDe(new Date(z)):'';
   const a1=(S.ogrenciGecmisi||[]).filter(e=>e.ogrenciId===ogId&&e.sinifId===si.id&&e.olay==='hak_degisti'&&/ders hakkı \(manuel\)/.test(e.ozet||'')).map(e=>({adet:parseInt(e.ozet,10)||0,tarih:e.tarih||gun(e.olusturma),zaman:e.olusturma||0,kim:e.kullanici||''}));
   const a2=(k.manuelGecmis||[]).map(e=>({adet:e.adet||0,tarih:e.tarih||gun(e.zaman),zaman:e.zaman||0,kim:e.ekleyen||''}));
   const giris=(a1.length>=a2.length?a1:a2).sort((x,y)=>(x.zaman||0)-(y.zaman||0));
-  let birim=[];giris.forEach(e=>{for(let i=0;i<e.adet;i++)birim.push(e.tarih||'');for(let i=0;i>e.adet;i--)birim.pop();});
-  const kayitsiz=Math.max(0,k.manuelHak-birim.length);
+  // Boşluğu kapatan ödemeden SONRA elle düşülenler düzeltme sayılır: fazla dersten mahsup edilir
+  let kapanis='';for(let i=1;i<dg.length;i++){const a=dg[i-1].tarihler,b=dg[i].tarihler[0],od=dg[i].od;if(bugunTarihDe(sinifSonrakiDers(si,new Date(a[a.length-1]+'T00:00:00')))<b){kapanis=od.tarih||'';break;}}
+  let duzeltme=0,yeniDuzeltme=0,birim=[];
+  giris.forEach(e=>{if(e.adet<0&&kapanis&&e.tarih>=kapanis){duzeltme-=e.adet;if(e.tarih>='2026-12-23')yeniDuzeltme-=e.adet;return;}for(let i=0;i<e.adet;i++)birim.push(e.tarih||'');for(let i=0;i>e.adet;i--)birim.pop();});
+  const eff=kalanM+duzeltme;if(!(eff>0))return null;
+  const kayitsiz=Math.max(0,eff-birim.length);
   if(kes)birim=birim.filter(d=>d>=kes);
   while(birim.length>eff)birim.shift();
   while(birim.length<eff)birim.unshift('');
@@ -12434,9 +12438,10 @@ function manuelGeriGelen(ogId,si,k){
   }
   if(!gunler.length)return null;
   const h=hesaplaKayit(ogId,si.id),asil=k.manuelHak;let y;
-  try{k.manuelHak=eff-gunler.length;y=hesaplaKayit(ogId,si.id);}finally{k.manuelHak=asil;}
+  const fazla=gunler.length-duzeltme;if(!fazla||(fazla<0&&!yeniDuzeltme))return null;
+  try{k.manuelHak=Math.max(0,kalanM-fazla);y=hesaplaKayit(ogId,si.id);}finally{k.manuelHak=asil;}
   const net=x=>x.hak>0?x.hak:-(x.borc||0);
-  return{h,y,simdi:net(h),olmasi:net(y),gunler,giris,kayitsiz};
+  return{h,y,simdi:net(h),olmasi:net(y),gunler,giris,kayitsiz,duzeltme};
 }
 function manuelGeriMetin(x){
   const yaz=(h,n)=>{const m=h.manuel>0?h.manuel:0,p=Math.max(0,(h.hak||0)-m);const d=(p&&m)||m?' ('+p+' '+L3('paket','package','пакет')+' + '+m+' '+L3('manuel','manual','вручную')+')':'';return String(n).replace('-','−')+d;};
@@ -12444,7 +12449,8 @@ function manuelGeriMetin(x){
   const gl=Object.keys(g).filter(a=>g[a]).map(a=>{const i=a.indexOf('|'),t=a.slice(0,i),kim=a.slice(i+1);return (g[a]>0?'+':'−')+Math.abs(g[a])+' · '+(t?formatDateTamYil(t):L3('tarih yok','no date','без даты'))+' · '+(kim||L3('giren kayıtlı değil','user not recorded','автор не записан'));});
   if(x.kayitsiz)gl.push(x.kayitsiz+' '+L3('manuel dersin giriş kaydı yok','manual lessons have no entry record','ручных уроков без записи о вводе'));
   return L3('Şu an: ','Now: ','Сейчас: ')+yaz(x.h,x.simdi)+'\n'+L3('Olması gereken: ','Should be: ','Должно быть: ')+yaz(x.y,x.olmasi)+'\n'
-    +L3('Fazla görünen: ','Shown in excess: ','Лишние: ')+(x.simdi-x.olmasi)+'\n'
+    +(x.simdi<x.olmasi?L3('ELLE FAZLA DÜŞÜLMÜŞ, eksik: ','REMOVED TOO MANY by hand, missing: ','СНЯТО ЛИШНЕЕ вручную, не хватает: ')+(x.olmasi-x.simdi):L3('Fazla görünen: ','Shown in excess: ','Лишние: ')+(x.simdi-x.olmasi))+'\n'
+    +(x.duzeltme?L3('Elle düşülen: ','Removed by hand: ','Снято вручную: ')+x.duzeltme+'\n':'')
     +L3('Günü geçen manuel dersler: ','Manual lessons already passed: ','Прошедшие ручные уроки: ')+x.gunler.map(formatDateTamYil).join(', ')+'\n'
     +L3('Manuel girişler: ','Manual entries: ','Ввод вручную: ')+gl.join(' ; ');
 }
@@ -12462,7 +12468,7 @@ function veriKontrolHesapla(){
       r.manuelGeri.push({fark:x.simdi-x.olmasi,ad:ogAd(k.ogrenciId),sinif:si.ad+((o.durum||'aktif')!=='aktif'?' · '+L3('Pasif','Inactive','Неактивен'):''),not:manuelGeriMetin(x)});
     });
   });
-  r.manuelGeri.sort((a,b)=>b.fark-a.fark||a.ad.localeCompare(b.ad,'tr'));
+  r.manuelGeri.sort((a,b)=>(a.fark<0)-(b.fark<0)?(b.fark<0)-(a.fark<0):b.fark-a.fark||a.ad.localeCompare(b.ad,'tr'));
   // Grup dersi manuel (+) haklar: her kayıt için manuel hakkın durumu
   S.siniflar.forEach(si=>{
     if((si.durum||'aktif')==='pasif')return;
@@ -12737,7 +12743,7 @@ function veriKontrolAc(){
   const mevcut=document.getElementById('veri-kontrol');if(mevcut)mevcut.remove();
   const r=veriKontrolHesapla();
   const bolumler=[
-    ['manuelGeri',L3('Yeni ödemeyle geri gelen manuel dersler','Manual lessons restored by a new payment','Ручные уроки, вернувшиеся с новой оплатой'),L3('Paketi bittikten sonra günü geçen manuel dersler, yeni ödeme girilince yeniden kullanılabilir görünüyor. Haklar değiştirilmedi, yalnızca rapor.','Manual lessons whose dates passed after the package ended show as available again once a new payment is entered. Nothing was changed, report only.','Ручные уроки, прошедшие после окончания пакета, снова доступны после новой оплаты. Ничего не изменено, только отчёт.'),'var(--accent)'],
+    ['manuelGeri',L3('Yeni ödemeyle geri gelen manuel dersler','Manual lessons restored by a new payment','Ручные уроки, вернувшиеся с новой оплатой'),L3('Paketi bittikten sonra günü geçen manuel dersler, yeni ödeme girilince yeniden kullanılabilir görünüyor. Haklar değiştirilmedi, yalnızca rapor. Elle düştükleriniz hesaba katılır; fazla düşülen varsa ayrıca yazar.','Manual lessons whose dates passed after the package ended show as available again once a new payment is entered. Nothing was changed, report only. Manual corrections are taken into account; over-removals are shown too.','Ручные уроки, прошедшие после окончания пакета, снова доступны после новой оплаты. Ничего не изменено, только отчёт. Ручные исправления учтены; лишние снятия тоже показаны.'),'var(--accent)'],
     ['manuelHak','Grup dersi: manuel (+) haklar','Manuel hakkı olup hesaba katılmayan öğrenciler (paket tipi değil ya da hiç ödemesi yok).','var(--purple)'],
     ['ozelDusmeyen','Özel ders: saati geçmiş ama düşülmemiş','Ders saati geçti, paketten saat düşülmedi (ödeme bu yüzden istenmiyor olabilir).','var(--accent)'],
     ['ozelDusumEksik','Özel ders: düşüldü ama paket eksik işlenmiş','Ders "düşüldü" görünüyor ama paketten eksik/hiç saat düşülmemiş.','var(--amber)'],
