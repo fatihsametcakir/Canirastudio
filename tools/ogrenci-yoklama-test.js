@@ -1,5 +1,8 @@
 // Kontrol: node tools/ogrenci-yoklama-test.js — öğrencinin kendi yoklaması (o_yoklama) sunucu kuralları (sahte Firestore, ağ gerekmez)
 // Beklenen değerler KURALDAN türetilir: yalnız oturumdaki öğrenci, yalnız bugün, yalnız kayıtlı+aktif+dondurulmamış, ders saatinden 60 dk önce - 120 dk sonra, ikinci okutma yeni kayıt açmaz.
+// Saat sabit: bugün 14:00 (Türkiye). Gerçek saatle, gece yarısına yakın 'dersten 10 dk önce' sınıfı ertesi güne taşıyordu.
+{ const G = Date, tr = new G(G.now() + 3 * 36e5), fark = G.UTC(tr.getUTCFullYear(), tr.getUTCMonth(), tr.getUTCDate(), 11) - G.now();
+  global.Date = class extends G { constructor(...a) { if (a.length) super(...a); else super(G.now() + fark); } static now() { return G.now() + fark; } }; }
 const assert = require('assert');
 const crypto = require('crypto');
 const Module = require('module');
