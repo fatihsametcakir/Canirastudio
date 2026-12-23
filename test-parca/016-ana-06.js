@@ -1012,14 +1012,14 @@ function giderSinifDonemIdx(si){
   if(GIDER_DONEM_IDX[si.id]!=null)return GIDER_DONEM_IDX[si.id];
   const simdi=simdikiZaman();
   const guncelAy=simdi.getFullYear()+'-'+String(simdi.getMonth()+1).padStart(2,'0');
-  if(!GIDER_AY||GIDER_AY===guncelAy)return sinifGuncelDonemIndex(si);
+  if(!GIDER_AY||GIDER_AY===guncelAy)return egGuncelDonemIndex(si);
   const [y,m]=GIDER_AY.split('-').map(Number);
   const son=new Date(y,m,0);
   const str=son.getFullYear()+'-'+String(son.getMonth()+1).padStart(2,'0')+'-'+String(son.getDate()).padStart(2,'0');
   // Dönemler 28 gün olduğu için ay sonu çoğu zaman bir SONRAKİ ayda biten dönemin içine düşer
   // (Kasım ve Aralık aynı dönemi gösterirdi). Bu yüzden seçilen ayda BİTEN dönem alınır.
-  let i=Math.max(0,sinifDonemIndex(si,str));
-  const ar=sinifDonemAraligi(si,i);
+  let i=Math.max(0,egDonemIndex(si,str));
+  const ar=egDonemAraligi(si,i);
   if(i>0&&ar.bitis>son)i--;
   return i;
 }
@@ -1041,7 +1041,7 @@ function sinifDonemPayHesapla(si,donemIdx,aktifSinifSayisi){
   // Eğitmen payı hesaplaması, TAKVİM AYINA göre değil sınıfın KENDİ döneminin
   // (Dönem Başlangıç Tarihi'nden itibaren 4 haftalık bloklar) hangi bloğu
   // gösteriliyorsa ona göre, o dönemde GERÇEKTEN verilen derslere göre yapılır.
-  const donemAralik=sinifDonemAraligi(si,donemIdx);
+  const donemAralik=egDonemAraligi(si,donemIdx);
   const sinifGelir=sinifGelirDonemProrated(si,donemIdx);
   // Kira da o dönemde GEÇERLİ OLAN tutar üzerinden hesaplanır (kira geçmişi
   // varsa) — kira sonradan artmışsa eski dönemler eski tutarla hesaplanır.
@@ -1157,7 +1157,7 @@ function egOdemeBekleyenler(){
   const bugun=bugunTarih();
   const aktifler=S.siniflar.filter(si=>(si.durum||'aktif')!=='pasif');
   aktifler.forEach(si=>{
-    let guncel;try{guncel=sinifGuncelDonemIndex(si);}catch(e){return;}
+    let guncel;try{guncel=egGuncelDonemIndex(si);}catch(e){return;}
     for(let idx=0;idx<guncel;idx++){
       let d;try{d=sinifDonemPayHesapla(si,idx,aktifler.length);}catch(e){continue;}
       if(!d)continue;

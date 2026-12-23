@@ -1723,9 +1723,30 @@ function openSinifModal(id){
     const legacyBox=document.getElementById('si-legacy-kira-box');
     if(legacyBox)legacyBox.style.display='none';
   }
+  kaymaFormKur(id?S.siniflar.find(s=>s.id===id):null);
   guncelleSinifAlani();
   guncelleSinif2Alani();
   openModal('m-sinif');
+}
+// 'Yeni Gündeki İlk Ders' alanı: yalnızca düzenlemede; formda gün değiştirilince yeni gündeki ilk ders kendiliğinden yazılır
+function kaymaFormKur(si){
+  const al=document.getElementById('si-kayma-alan'),el=document.getElementById('si-kayma'),g=document.getElementById('si-gun');
+  const son=si?((si.donemGunKayma||[]).slice(-1)[0]||''):'';
+  el.value=son;al.style.display=si?'':'none';
+  g.onchange=!si?null:()=>{
+    if(!g.value||g.value===si.gun){el.value=son;return;}
+    const sg=sinifGunSegmentleri({gun:g.value,gunGecmisi:[...(si.gunGecmisi||[]),{gun:si.gun,bitis:bugunTarih()}]});
+    el.value=_gunStr(sg[sg.length-1].bas);
+  };
+}
+// Formdaki tarihe göre yeni liste; hatalıysa {hata}
+function kaymaFormOku(si,gun){
+  const v=document.getElementById('si-kayma').value,L=(si.donemGunKayma||[]).slice(),son=L[L.length-1]||'';
+  if(gun!==si.gun){if(!v||v===son)return{liste:L};}
+  else{if(v===son)return{liste:L};L.pop();if(!v)return{liste:L};}
+  if(new Date(v+'T00:00:00').getDay()!==sinifGunNo({gun}))return{hata:L3('Bu tarih sınıfın ders gününe denk gelmiyor','This date is not the class day','Эта дата не совпадает с днём занятий')};
+  if(v<=sinifDonemBaslangic(si)||(L.length&&v<=L[L.length-1]))return{hata:L3('Tarih dönem başlangıcından sonra olmalı','The date must be after the period start','Дата должна быть позже начала периода')};
+  L.push(v);return{liste:L};
 }
 async function saveSinif(){
   const ad=document.getElementById('si-ad').value.trim();
@@ -1747,6 +1768,11 @@ async function saveSinif(){
       // Sınıf düzenleme doğrudan uygulanmaz: başka bir yöneticinin onayına gider
       const sid=EDIT_SINIF,eski=S.siniflar.find(s=>s.id===sid);
       if(eski&&eski.gun&&data.gun&&eski.gun!==data.gun)data.gunGecmisi=[...(eski.gunGecmisi||[]),{gun:eski.gun,bitis:bugunTarih()}]; // ders günü geçmişi: bu tarihe kadar eski günde
+      if(eski){
+        const _k=kaymaFormOku(eski,data.gun);
+        if(_k.hata){btn.disabled=false;setSyncing(false);eksikGoster('m-sinif',['si-kayma'],_k.hata);return;}
+        if(String(_k.liste)!==String(eski.donemGunKayma||[]))data.donemGunKayma=_k.liste;
+      }
       const farklar=eski?sinifFarklar({...eski,dansTuru:dansTuruId(eski)},data):[];
       btn.disabled=false;setSyncing(false);
       if(!farklar.length){showToast(t('onay_degisiklik_yok'),'error');return;}
@@ -1778,10 +1804,10 @@ function seviyeSecici(){
   d.onchange=function(){setSinifSeviyeFiltre(this.value);};
   return d;
 }
-const SINIF_ALAN=[['seviye','Sınıf Seviyesi',v=>seviyeAd(v)||'—'],['dansTuru','Dans türü',v=>v?dansAdCevir(dansAd(v)):'—'],['ad','Ad',v=>v||'—'],['gun','Gün',v=>v||'—'],['saat','Saat',v=>v||'—'],['paket','Paket ücreti',v=>(Number(v)||0).toLocaleString(LC())+' ₺'],['tekders','Tek ders ücreti',v=>(Number(v)||0).toLocaleString(LC())+' ₺'],['asistanPct','Asistan %',v=>'%'+(Number(v)||0)],['egitmenId','Eğitmen',v=>v?((S.egitmenler.find(e=>e.id===v)||{}).ad||'?'):'—'],['egitmen2Id','2. eğitmen',v=>v?((S.egitmenler.find(e=>e.id===v)||{}).ad||'?'):'—'],['asistan2Pct','2. asistan %',v=>'%'+(Number(v)||0)],['donemBaslangic','Dönem başlangıcı',v=>v?formatDate(v):'—'],['acilisTarihi','Açılış tarihi',v=>v?formatDate(v):'—']];
+const SINIF_ALAN=[['seviye','Sınıf Seviyesi',v=>seviyeAd(v)||'—'],['dansTuru','Dans türü',v=>v?dansAdCevir(dansAd(v)):'—'],['ad','Ad',v=>v||'—'],['gun','Gün',v=>v||'—'],['saat','Saat',v=>v||'—'],['paket','Paket ücreti',v=>(Number(v)||0).toLocaleString(LC())+' ₺'],['tekders','Tek ders ücreti',v=>(Number(v)||0).toLocaleString(LC())+' ₺'],['asistanPct','Asistan %',v=>'%'+(Number(v)||0)],['egitmenId','Eğitmen',v=>v?((S.egitmenler.find(e=>e.id===v)||{}).ad||'?'):'—'],['egitmen2Id','2. eğitmen',v=>v?((S.egitmenler.find(e=>e.id===v)||{}).ad||'?'):'—'],['asistan2Pct','2. asistan %',v=>'%'+(Number(v)||0)],['donemBaslangic','Dönem başlangıcı',v=>v?formatDate(v):'—'],['acilisTarihi','Açılış tarihi',v=>v?formatDate(v):'—'],['donemGunKayma','Yeni gündeki ilk ders',v=>v&&v.length?formatDate(v[v.length-1]):'—']];
 function sinifFarklar(eski,yeni){
   const r=[];
-  for(const [k,ad,f] of SINIF_ALAN){const a=eski[k]??(typeof yeni[k]==='number'?0:null),b=yeni[k]??(typeof yeni[k]==='number'?0:null);if(String(a??'')!==String(b??''))r.push({ad,eski:f(eski[k]),yeni:f(yeni[k])});}
+  for(const [k,ad,f] of SINIF_ALAN){if(k==='donemGunKayma'&&!(k in yeni))continue;const a=eski[k]??(typeof yeni[k]==='number'?0:null),b=yeni[k]??(typeof yeni[k]==='number'?0:null);if(String(a??'')!==String(b??''))r.push({ad,eski:f(eski[k]),yeni:f(yeni[k])});}
   return r;
 }
 ONAY_ISLEM.sinif_duzenle=async(a,ek)=>{
@@ -1811,6 +1837,7 @@ async function sinifDegisiklikleriGunlukle(sinifId,eski,yeni,ek){
     {key:'ad',olay:'ad_degisti',fmt:v=>v},
     {key:'seviye',olay:'seviye_degisti',fmt:v=>SEVIYE_TR[v]||'—'},
     {key:'gun',olay:'gun_degisti',fmt:v=>v},
+    {key:'donemGunKayma',olay:'donem_kayma',fmt:v=>v&&v.length?formatDate(v[v.length-1]):'—'},
     {key:'saat',olay:'saat_degisti',fmt:v=>v},
     {key:'egitmenId',olay:'egitmen_degisti',fmt:v=>egAd(v)},
     {key:'paket',olay:'paket_ucreti_degisti',fmt:v=>(v||0).toLocaleString(LC())+' ₺'},
@@ -1819,7 +1846,7 @@ async function sinifDegisiklikleriGunlukle(sinifId,eski,yeni,ek){
   for(const a of alanlar){
     const eskiDeger=eski[a.key]??(a.key==='ad'?'':0);
     const yeniDeger=yeni[a.key]??(a.key==='ad'?'':0);
-    if(String(eskiDeger)===String(yeniDeger))continue;
+    if(String(eskiDeger)===String(yeniDeger)||(a.key==='donemGunKayma'&&!('donemGunKayma' in yeni)))continue;
     await sinifOlayEkle(sinifId,a.olay,a.fmt(eskiDeger),a.fmt(yeniDeger),ek);
   }
 }
@@ -2796,6 +2823,31 @@ function sinifDonemIndex(si,tarihStr){
   const gunFarki=Math.floor((t-bas)/864e5);
   return Math.floor(gunFarki/DONEM_GUN);
 }
+// ── Ders günü değişen sınıfta EĞİTMEN dönemi ──: yeni gündeki ilk ders (donemGunKayma) sonrasındaki dönemler, aynı takvim haftasında yeni günde başlar.
+// Öğrenci hesapları bunu kullanmaz (sinifDonemIndex / sinifDonemAraligi aynen).
+function egDonemBas(si,idx){
+  const b=sinifDonemAraligi(si,idx).bas,L=(si.donemGunKayma||[]).filter(Boolean).slice().sort();
+  if(idx<1)return b;
+  for(let i=L.length-1;i>=0;i--){
+    const g=new Date(L[i]+'T00:00:00'),y=new Date(b);
+    y.setDate(y.getDate()-(y.getDay()+6)%7+(g.getDay()+6)%7);
+    if(y>=g)return y;
+  }
+  return b;
+}
+function egDonemAraligi(si,idx){
+  if(!(si.donemGunKayma||[]).length)return sinifDonemAraligi(si,idx);
+  const bitis=egDonemBas(si,idx+1);bitis.setDate(bitis.getDate()-1);
+  return{bas:egDonemBas(si,idx),bitis};
+}
+function egDonemIndex(si,tarihStr){
+  const i=sinifDonemIndex(si,tarihStr);
+  if(i<0||!(si.donemGunKayma||[]).length)return i;
+  const t=_tarihMs(tarihStr);
+  if(t<egDonemBas(si,i).getTime())return i-1;
+  return t>=egDonemBas(si,i+1).getTime()?i+1:i;
+}
+function egGuncelDonemIndex(si){return egDonemIndex(si,bugunTarih());}
 function sinifDonemAraligi(si,idx){
   const bas=new Date(sinifDonemBaslangic(si)+'T00:00:00');
   const donemBas=new Date(bas);donemBas.setDate(donemBas.getDate()+idx*DONEM_GUN);
@@ -2843,7 +2895,7 @@ function sinifIadeEtkisiDonem(si,donemIdx){
       let t=0;
       hesaplaOdemeDersTarihleri(ogId,si.id,iadeUygula).forEach(({od,tarihler})=>{
         if(!tarihler.length)return;
-        const n=tarihler.filter(d=>sinifDonemIndex(si,d)===donemIdx).length;
+        const n=tarihler.filter(d=>egDonemIndex(si,d)===donemIdx).length;
         if(n>0)t+=(od.tutar||0)*(n/tarihler.length);
       });
       return t;
@@ -2866,14 +2918,14 @@ function sinifGelirDonemProrated(si,donemIdx){
     if(!paketMi){
       ods.forEach(o=>{
         if(!o.tarih)return;
-        if(sinifDonemIndex(si,o.tarih)===donemIdx)toplam+=(o.tutar||0);
+        if(egDonemIndex(si,o.tarih)===donemIdx)toplam+=(o.tutar||0);
       });
       return;
     }
     const dagilim=hesaplaOdemeDersTarihleri(ogId,si.id);
     dagilim.forEach(({od,tarihler})=>{
       if(!tarihler.length)return;
-      const buDonemSayisi=tarihler.filter(d=>sinifDonemIndex(si,d)===donemIdx).length;
+      const buDonemSayisi=tarihler.filter(d=>egDonemIndex(si,d)===donemIdx).length;
       if(buDonemSayisi>0)toplam+=(od.tutar||0)*(buDonemSayisi/tarihler.length);
     });
   });
@@ -2941,10 +2993,10 @@ function sinifAsistanOdemeleriAyda(si,ay,aktifSay){
   if(!((eg1&&!eg1.basEgitmen)||(eg2&&!eg2.basEgitmen&&(si.asistan2Pct||0)>0)))return{a1:0,a2:0};
   const [y,m]=ay.split('-').map(Number);
   const ds=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
-  const i0=Math.max(0,sinifDonemIndex(si,ds(new Date(y,m-1,1)))-1),i1=sinifDonemIndex(si,ds(new Date(y,m,0)))+1;
+  const i0=Math.max(0,egDonemIndex(si,ds(new Date(y,m-1,1)))-1),i1=egDonemIndex(si,ds(new Date(y,m,0)))+1;
   let a1=0,a2=0;
   for(let idx=i0;idx<=i1;idx++){
-    const ar=sinifDonemAraligi(si,idx);const og=new Date(ar.bitis);og.setDate(og.getDate()+1);
+    const ar=egDonemAraligi(si,idx);const og=new Date(ar.bitis);og.setDate(og.getDate()+1);
     if(ds(og).slice(0,7)!==ay)continue;
     let d;try{d=sinifDonemPayHesapla(si,idx,aktifSay);}catch(e){continue;}
     if(!d)continue;a1+=d.asistanOdeme;a2+=d.asistan2Odeme;
@@ -3064,7 +3116,7 @@ function egDonemBlokHtml(si,ay){
   if(!asist.length)return '';
   const [y,m]=ay.split('-').map(Number);
   const ds=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
-  const i1=Math.max(0,sinifDonemIndex(si,ds(new Date(y,m-1,1)))-1),i2=Math.max(0,sinifDonemIndex(si,ds(new Date(y,m,0))));
+  const i1=Math.max(0,egDonemIndex(si,ds(new Date(y,m-1,1)))-1),i2=Math.max(0,egDonemIndex(si,ds(new Date(y,m,0))));
   const aktifSay=S.siniflar.filter(s=>(s.durum||'aktif')!=='pasif').length;
   const fmt=dt=>dt.toLocaleDateString(LC(),{day:'numeric',month:'long'});
   let h='',kiraNot='';
@@ -3098,7 +3150,7 @@ function asistanBirikenHtml(){
   aktifler.forEach(si=>{
     const eg1=S.egitmenler.find(e=>e.id===si.egitmenId),eg2=S.egitmenler.find(e=>e.id===si.egitmen2Id);
     if(!((eg1&&!eg1.basEgitmen)||(eg2&&!eg2.basEgitmen&&(si.asistan2Pct||0)>0)))return;
-    let idx;try{idx=sinifGuncelDonemIndex(si);}catch(e){return;}
+    let idx;try{idx=egGuncelDonemIndex(si);}catch(e){return;}
     if(idx<0)return;
     let d;try{d=sinifDonemPayHesapla(si,idx,aktifler.length);}catch(e){return;}
     if(!d)return;
@@ -3777,7 +3829,7 @@ function odemeOnarimAdaylari(){
 function odemeOnarimEtki(sinifId,seciliIdSet){
   const si=S.siniflar.find(x=>x.id===sinifId);
   if(!si)return null;
-  const idx=sinifGuncelDonemIndex(si);
+  const idx=egGuncelDonemIndex(si);
   const once=sinifGelirDonemProrated(si,idx);
   const hedefler=S.odemeler.filter(o=>o.sinifId===sinifId&&seciliIdSet.has(o.id));
   const eskiler=hedefler.map(o=>o.paketTipi);

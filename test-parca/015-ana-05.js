@@ -1782,6 +1782,7 @@ function openSinifGecmisi(sinifId){
     ad_degisti:{ikon:'✎',renk:'var(--cyan)',metin:t('olay_ad_degisti')},
     seviye_degisti:{ikon:'📊',renk:'var(--cyan)',metin:L3('Sınıf seviyesi değişti','Class level changed','Уровень группы изменён')},
     gun_degisti:{ikon:'📅',renk:'var(--cyan)',metin:t('olay_gun_degisti')},
+    donem_kayma:{ikon:'📅',renk:'var(--purple)',metin:L3('Yeni gündeki ilk ders (eğitmen dönemi)','First lesson on the new day (instructor period)','Первый урок в новый день (период педагога)')},
     saat_degisti:{ikon:'🕐',renk:'var(--cyan)',metin:t('olay_saat_degisti')},
     egitmen_degisti:{ikon:'👤',renk:'var(--purple)',metin:t('olay_egitmen_degisti')},
     kira_degisti:{ikon:'₺',renk:'var(--amber)',metin:t('olay_kira_degisti')},
