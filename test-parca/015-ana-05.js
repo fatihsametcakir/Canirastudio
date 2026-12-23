@@ -1670,12 +1670,48 @@ function waKuyrukAc(){
 }
 function waKuyrukAtla(){const q=WA_KUYRUK;if(q.i<q.liste.length){q.i++;waKuyrukCiz();}}
 
+// Öğrenci geçmişinde manuel dersler: kayıtlı olaylar + yalnızca sınıf kaydında duran eski girişler (veri yazmaz)
+function manuelOlay(g){
+  if(g.manuel)return g.manuel;
+  const m=g.olay==='hak_degisti'&&/^([+-]?\d+) ders hakkı \(manuel\)/.exec(g.ozet||'');
+  return m?{tur:+m[1]>0?'ekle':'cikar',adet:+m[1]}:null;
+}
+function manuelGecmisTopla(ogId,olaylar){
+  const ham=(typeof S_RAW!=='undefined'&&S_RAW&&S_RAW.siniflar)||[],sl=[...S.siniflar,...ham.filter(x=>!S.siniflar.some(y=>y.id===x.id))];
+  const kl=[];sl.forEach(si=>{const k=(si.kayitlar||[]).find(x=>x.ogrenciId===ogId);if(k)kl.push([si,k]);});
+  const log=olaylar.filter(g=>{const m=manuelOlay(g);return m&&(m.tur==='ekle'||m.tur==='cikar');}),kul=new Set(),ek=[];
+  kl.forEach(([si,k])=>(k.manuelGecmis||[]).forEach(e=>{
+    if(!e.adet)return;
+    const z=e.zaman||0,b=log.find(g=>!kul.has(g)&&manuelOlay(g).adet===e.adet&&(z?Math.abs((g.olusturma||0)-z)<120000:g.tarih===e.tarih));
+    if(b){kul.add(b);return;}
+    const t=e.tarih||(z?bugunTarihDe(new Date(z)):'');if(!t)return;
+    // giriş anındaki sınıf: kayıtta yazılıysa o; değilse girişten sonra bu sınıfa taşındıysa taşınmadan önceki sınıf
+    let _sid=e.sinifId||si.id,_sad=e.sinifAdi||si.ad;
+    if(!e.sinifId){const _za=z||new Date(t+'T12:00:00').getTime();
+      if(olaylar.some(g=>g.olay==='giris'&&g.sinifId===si.id&&(g.olusturma||0)>_za)){const c=olaylar.filter(g=>g.olay==='cikis'&&g.sinifId&&(g.olusturma||0)>_za).sort((a,b)=>a.olusturma-b.olusturma)[0];if(c){_sid=c.sinifId;_sad=c.sinifAdi||_sad;}}}
+    ek.push({ogrenciId:ogId,sinifId:_sid,sinifAdi:_sad,olay:'hak_degisti',tarih:t,olusturma:z||null,kullanici:e.ekleyen||null,manuel:{tur:e.adet>0?'ekle':'cikar',adet:e.adet}});
+  }));
+  const hepsi=[...log,...ek],top=kl.reduce((n,x)=>n+Math.max(0,x[1].manuelHak||0),0);
+  const cikan=olaylar.reduce((n,g)=>n+((g.manuel&&g.manuel.tur==='sil')?g.manuel.adet:0),0);
+  const kayitsiz=Math.max(0,top-Math.max(0,hepsi.reduce((n,g)=>n+manuelOlay(g).adet,0)-cikan));
+  const sinif={};hepsi.forEach(g=>{const c=g.sinifId||g.sinifAdi||'?';const o=sinif[c]=sinif[c]||{ad:'',n:0};const si=sl.find(x=>x.id===g.sinifId);o.ad=(si&&si.ad)||g.sinifAdi||'?';o.n+=manuelOlay(g).adet;});
+  return{ek,kayitsiz,kayitsizSinif:kl.filter(x=>x[1].manuelHak>0).map(x=>x[0].ad).join(', '),siniflar:Object.keys(sinif).map(c=>sinif[c]).filter(x=>x.n)};
+}
+function manuelOlayMetin(g){
+  const m=manuelOlay(g);if(!m)return null;const n=Math.abs(m.adet);
+  if(m.tur==='tasi')return{ikon:'⇄',renk:'var(--purple)',baslik:L3('Manuel Ders Taşındı: ','Manual Lessons Moved: ','Ручные уроки перенесены: ')+n,alt:(m.eskiSinif||'?')+' → '+(g.sinifAdi||'?')};
+  if(m.tur==='sil')return{ikon:'−',renk:'var(--accent)',baslik:L3('Sınıftan Çıktı, Manuel Ders: ','Left Class, Manual Lessons: ','Выход из группы, ручные уроки: ')+n,alt:''};
+  return{ikon:m.adet>0?'＋':'−',renk:m.adet>0?'var(--green)':'var(--accent)',baslik:(m.adet>0?L3('Manuel Ders Eklendi: +','Manual Lesson Added: +','Ручной урок добавлен: +'):L3('Manuel Ders Düşüldü: −','Manual Lesson Removed: −','Ручной урок снят: −'))+n,
+    alt:m.once!=null&&m.sonra!=null?L3('Toplam manuel: ','Total manual: ','Всего вручную: ')+m.once+' → '+m.sonra:''};
+}
 function openOgrenciGecmisi(ogId){
   const og=S.ogrenciler.find(o=>o.id===ogId);if(!og)return;
   document.getElementById('m-ogrenci-gecmisi-title').textContent='📜 '+og.ad+' '+(og.soyad||'')+' — '+t('gecmis');setTimeout(()=>{try{odemeSatirSigdir();}catch(e){}},0);
-  const olaylar=S.ogrenciGecmisi.filter(g=>g.ogrenciId===ogId).sort((a,b)=>b.tarih.localeCompare(a.tarih)||(b.olusturma||0)-(a.olusturma||0));
+  let olaylar=S.ogrenciGecmisi.filter(g=>g.ogrenciId===ogId);
+  const _mn=manuelGecmisTopla(ogId,olaylar);
+  olaylar=[...olaylar,..._mn.ek].sort((a,b)=>b.tarih.localeCompare(a.tarih)||(b.olusturma||0)-(a.olusturma||0));
   const el=document.getElementById('ogrenci-gecmisi-content');
-  if(!olaylar.length){
+  if(!olaylar.length&&!_mn.kayitsiz){
     el.innerHTML='<div class="empty" style="padding:28px 0;"><div class="empty-text">'+t('gecmis_kaydi_yok')+'</div></div>';
     openModal('m-ogrenci-gecmisi');
     return;
@@ -1706,8 +1742,13 @@ function openOgrenciGecmisi(ogId){
     ozel_ders_silindi:{ikon:'🗑',renk:'var(--accent)',metin:t('olay_ozel_ders_silindi')},
   };
   let _zcAy='';
-  el.innerHTML='<div class="zc">'+olaylar.map(g=>{
-    const bilgi=olayBilgi[g.olay]||{ikon:'•',renk:'var(--text3)',metin:g.olay};
+  const _mnSatir=(ad,n)=>'<div style="display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--text2);margin-top:4px;"><span style="min-width:0;overflow-wrap:anywhere;">'+ad+'</span><b style="color:var(--text);flex-shrink:0;">'+n+'</b></div>';
+  const _mnKart=(_mn.siniflar.length||_mn.kayitsiz)?'<div class="og-manuel-ozet" style="border:1px solid var(--border2);border-left:4px solid var(--purple);border-radius:var(--radius-sm);background:var(--surface2);padding:8px 12px;margin:8px 0 10px;"><div style="font-size:13px;font-weight:600;color:var(--text);">'+L3('Verilen Manuel Dersler','Manual Lessons Given','Выданные ручные уроки')+'</div>'
+    +_mn.siniflar.map(x=>_mnSatir(waHtmlEsc(x.ad),x.n)).join('')+(_mn.kayitsiz?_mnSatir(waHtmlEsc(_mn.kayitsizSinif)+' · '+L3('giriş tarihi ve kişisi kayıtlı değil','date and user not recorded','дата и автор не записаны'),_mn.kayitsiz):'')+'</div>':'';
+  el.innerHTML=_mnKart+'<div class="zc">'+olaylar.map(g=>{
+    const _mo=manuelOlayMetin(g);
+    const bilgi=_mo?{ikon:_mo.ikon,renk:_mo.renk,metin:_mo.baslik}:(olayBilgi[g.olay]||{ikon:'•',renk:'var(--text3)',metin:g.olay});
+    if(_mo)g={...g,ozet:_mo.alt};
     const dObj=new Date(g.tarih+'T00:00:00');
     let _ayBas='';const _ayk=String(g.tarih||'').slice(0,7);if(_ayk!==_zcAy){_zcAy=_ayk;_ayBas='<div class="zc-ay">'+dObj.toLocaleDateString(LC(),{month:'long',year:'numeric'})+'</div>';}
     const degisimVar=g.eskiDeger!=null&&g.yeniDeger!=null;
@@ -1940,82 +1981,5 @@ function renderTakvimHafta(){
   });
 
   html+='</div><div id="takvim-gun-detay"></div>';
-  return html;
-}
-
-function renderTakvimAy(){
-  const bugun=simdikiZaman();
-  const hedefAy=new Date(bugun.getFullYear(),bugun.getMonth()+TAK_AY_OFFSET,1);
-  const yil=hedefAy.getFullYear();
-  const ay=hedefAy.getMonth();
-  const bugunStr=otTarihStr(bugun);
-
-  const ayLabel=hedefAy.toLocaleDateString(LC(),{month:'long',year:'numeric'});
-
-  // Ayın ilk günü hangi gün (Pazartesi bazlı)
-  const ilkGun=new Date(yil,ay,1).getDay(); // 0=Paz
-  const ilkGunPzt=ilkGun===0?6:ilkGun-1; // Pzt bazlı offset
-  const ayinGunSayisi=new Date(yil,ay+1,0).getDate();
-
-  let html=`<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
-    <button class="btn btn-ghost btn-sm ay-nav-btn" onclick="takAyDegis(-1)">‹</button>
-    <div style="font-size:17px;font-weight:600;cursor:pointer;font-family:Fraunces,serif;background:linear-gradient(90deg,var(--accent),var(--purple,#a78bfa));-webkit-background-clip:text;background-clip:text;color:transparent;" onclick="takAyDegis(0)">${ayLabel}</div>
-    <button class="btn btn-ghost btn-sm ay-nav-btn" onclick="takAyDegis(1)">›</button>
-  </div>
-  <div class="ay-grid-wrap">
-    <div class="ay-grid-baslik">`;
-
-  GUN_KISA_PAZ_BASI_F().forEach((g,i)=>{html+=`<div class="ay-grid-gun-baslik${i>=5?' hafta-sonu':''}">${g}</div>`;});
-  html+='</div><div class="ay-grid-body">';
-
-  // Önceki aydan dolgu
-  for(let i=0;i<ilkGunPzt;i++){
-    html+='<div class="ay-gun dis-ay"></div>';
-  }
-
-  for(let g=1;g<=ayinGunSayisi;g++){
-    const tarih=`${yil}-${String(ay+1).padStart(2,'0')}-${String(g).padStart(2,'0')}`;
-    const dersler=gunDersleri(tarih);
-    const isBugun=tarih===bugunStr;
-    const isSecili=tarih===TAK_SEL_GUN;
-    const tatil=S.tatiller.find(tt=>tt.tarih===tarih);
-    const gunNoHaftasonu=new Date(tarih+'T00:00:00').getDay();
-    const haftaSonu=gunNoHaftasonu===0||gunNoHaftasonu===6;
-    let cls='ay-gun';
-    if(isBugun)cls+=' bugun';
-    if(isSecili)cls+=' secili';
-    if(tatil)cls+=' tatil-gun';
-    if(haftaSonu&&!tatil)cls+=' haftasonu-gun';
-    if(dersler.length&&!tatil)cls+=' dolu-gun';
-
-    const yoklamaDurumu=dersler.map((si,idx)=>{
-      const aktifOgSay=(si.kayitlar||[]).filter(k=>{
-        const og=S.ogrenciler.find(o=>o.id===k.ogrenciId);
-        return og&&(og.durum||'aktif')==='aktif';
-      }).length;
-      const gelenSay=S.yoklamalar.filter(y=>y.sinifId===si.id&&y.tarih===tarih).length;
-      const renk=gelenSay>0?RENK_BAR[S.siniflar.indexOf(si)%RENK_BAR.length]:'var(--border2)';
-      return `<div class="ay-gun-dot" style="background:${renk};${gelenSay>0?`box-shadow:0 0 4px ${renk};`:''}" title="${si.ad}"></div>`;
-    }).join('');
-
-    html+=`<div class="${cls}" onclick="takGunSec('${tarih}')" title="${tatil?'🎌 '+tatil.ad:''}">
-      ${tatil?'<div class="ay-gun-tatil-ikon">🎌</div>':''}
-      <div class="ay-gun-sayi"><div class="ay-gun-sayi-inner">${g}</div></div>
-      <div class="ay-gun-dotlar">${yoklamaDurumu}</div>
-    </div>`;
-  }
-
-  // Sonraki aydan dolgu
-  const toplamHucre=ilkGunPzt+ayinGunSayisi;
-  const kalanHucre=(7-toplamHucre%7)%7;
-  for(let i=0;i<kalanHucre;i++)html+='<div class="ay-gun dis-ay"></div>';
-
-  html+=`</div></div>
-  <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;padding:0 2px;font-size:10.5px;color:var(--text3);">
-    <div style="display:flex;align-items:center;gap:4px;"><span style="width:8px;height:8px;border-radius:2px;background:var(--accentbg);border:1px solid #ff6b6b40;display:inline-block;"></span>${t('bugun')||'Bugün'}</div>
-    <div style="display:flex;align-items:center;gap:4px;"><span style="font-size:10px;">🎌</span>${t('tatil')||'Tatil'}</div>
-    <div style="display:flex;align-items:center;gap:4px;"><span style="width:6px;height:6px;border-radius:50%;background:var(--cyan);display:inline-block;box-shadow:0 0 4px var(--cyan);"></span>${t('ders_var')||'Ders var'}</div>
-  </div>
-  <div id="takvim-gun-detay" style="margin-top:14px;"></div>`;
   return html;
 }

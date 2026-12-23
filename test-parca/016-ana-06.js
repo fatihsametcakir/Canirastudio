@@ -1,5 +1,82 @@
 
 
+function renderTakvimAy(){
+  const bugun=simdikiZaman();
+  const hedefAy=new Date(bugun.getFullYear(),bugun.getMonth()+TAK_AY_OFFSET,1);
+  const yil=hedefAy.getFullYear();
+  const ay=hedefAy.getMonth();
+  const bugunStr=otTarihStr(bugun);
+
+  const ayLabel=hedefAy.toLocaleDateString(LC(),{month:'long',year:'numeric'});
+
+  // Ayın ilk günü hangi gün (Pazartesi bazlı)
+  const ilkGun=new Date(yil,ay,1).getDay(); // 0=Paz
+  const ilkGunPzt=ilkGun===0?6:ilkGun-1; // Pzt bazlı offset
+  const ayinGunSayisi=new Date(yil,ay+1,0).getDate();
+
+  let html=`<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+    <button class="btn btn-ghost btn-sm ay-nav-btn" onclick="takAyDegis(-1)">‹</button>
+    <div style="font-size:17px;font-weight:600;cursor:pointer;font-family:Fraunces,serif;background:linear-gradient(90deg,var(--accent),var(--purple,#a78bfa));-webkit-background-clip:text;background-clip:text;color:transparent;" onclick="takAyDegis(0)">${ayLabel}</div>
+    <button class="btn btn-ghost btn-sm ay-nav-btn" onclick="takAyDegis(1)">›</button>
+  </div>
+  <div class="ay-grid-wrap">
+    <div class="ay-grid-baslik">`;
+
+  GUN_KISA_PAZ_BASI_F().forEach((g,i)=>{html+=`<div class="ay-grid-gun-baslik${i>=5?' hafta-sonu':''}">${g}</div>`;});
+  html+='</div><div class="ay-grid-body">';
+
+  // Önceki aydan dolgu
+  for(let i=0;i<ilkGunPzt;i++){
+    html+='<div class="ay-gun dis-ay"></div>';
+  }
+
+  for(let g=1;g<=ayinGunSayisi;g++){
+    const tarih=`${yil}-${String(ay+1).padStart(2,'0')}-${String(g).padStart(2,'0')}`;
+    const dersler=gunDersleri(tarih);
+    const isBugun=tarih===bugunStr;
+    const isSecili=tarih===TAK_SEL_GUN;
+    const tatil=S.tatiller.find(tt=>tt.tarih===tarih);
+    const gunNoHaftasonu=new Date(tarih+'T00:00:00').getDay();
+    const haftaSonu=gunNoHaftasonu===0||gunNoHaftasonu===6;
+    let cls='ay-gun';
+    if(isBugun)cls+=' bugun';
+    if(isSecili)cls+=' secili';
+    if(tatil)cls+=' tatil-gun';
+    if(haftaSonu&&!tatil)cls+=' haftasonu-gun';
+    if(dersler.length&&!tatil)cls+=' dolu-gun';
+
+    const yoklamaDurumu=dersler.map((si,idx)=>{
+      const aktifOgSay=(si.kayitlar||[]).filter(k=>{
+        const og=S.ogrenciler.find(o=>o.id===k.ogrenciId);
+        return og&&(og.durum||'aktif')==='aktif';
+      }).length;
+      const gelenSay=S.yoklamalar.filter(y=>y.sinifId===si.id&&y.tarih===tarih).length;
+      const renk=gelenSay>0?RENK_BAR[S.siniflar.indexOf(si)%RENK_BAR.length]:'var(--border2)';
+      return `<div class="ay-gun-dot" style="background:${renk};${gelenSay>0?`box-shadow:0 0 4px ${renk};`:''}" title="${si.ad}"></div>`;
+    }).join('');
+
+    html+=`<div class="${cls}" onclick="takGunSec('${tarih}')" title="${tatil?'🎌 '+tatil.ad:''}">
+      ${tatil?'<div class="ay-gun-tatil-ikon">🎌</div>':''}
+      <div class="ay-gun-sayi"><div class="ay-gun-sayi-inner">${g}</div></div>
+      <div class="ay-gun-dotlar">${yoklamaDurumu}</div>
+    </div>`;
+  }
+
+  // Sonraki aydan dolgu
+  const toplamHucre=ilkGunPzt+ayinGunSayisi;
+  const kalanHucre=(7-toplamHucre%7)%7;
+  for(let i=0;i<kalanHucre;i++)html+='<div class="ay-gun dis-ay"></div>';
+
+  html+=`</div></div>
+  <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;padding:0 2px;font-size:10.5px;color:var(--text3);">
+    <div style="display:flex;align-items:center;gap:4px;"><span style="width:8px;height:8px;border-radius:2px;background:var(--accentbg);border:1px solid #ff6b6b40;display:inline-block;"></span>${t('bugun')||'Bugün'}</div>
+    <div style="display:flex;align-items:center;gap:4px;"><span style="font-size:10px;">🎌</span>${t('tatil')||'Tatil'}</div>
+    <div style="display:flex;align-items:center;gap:4px;"><span style="width:6px;height:6px;border-radius:50%;background:var(--cyan);display:inline-block;box-shadow:0 0 4px var(--cyan);"></span>${t('ders_var')||'Ders var'}</div>
+  </div>
+  <div id="takvim-gun-detay" style="margin-top:14px;"></div>`;
+  return html;
+}
+
 function takGunSec(tarih){
   TAK_SEL_GUN=tarih;
   // Hafta modunda, seçilen gün hafta offset'ini güncelle
@@ -1647,35 +1724,4 @@ function renderRetention(){
   }
 
   el.innerHTML=html;
-}
-
-// Gelir trendinde grup/özel ders gelirini eğitmene göre kategorize eder.
-// Çift eğitmenli dersler tek eğitmene bölünmez, ikisi birlikte tek bir "ortak" kategori olur.
-function egitmenKategoriKey(idler){
-  const temiz=[...new Set((idler||[]).filter(Boolean))];
-  if(!temiz.length)return 'atanmamis';
-  if(temiz.length===1)return temiz[0];
-  return temiz.slice().sort().join('+');
-}
-// Eğitmen başına belirgin şekilde ayrışan renkler — aralarında ton (hue) farkı en az ~40° olacak
-// şekilde seçildi, ayrıca grafikteki Net Gelir çizgisinin rengi olan cyan (#22d3ee) bilerek dışarıda
-// bırakıldı ki hiçbir eğitmenin rengi net çizgisiyle karışmasın.
-const EGITMEN_RENK_PALET=['#f87171','#fbbf24','#4ade80','#818cf8','#fb7185','#a3e635','#60a5fa','#e879f9'];
-function kategoriBilgisi(key){
-  if(key==='atanmamis')return{ad:'Atanmamış',renk:'#6b7280'};
-  if(key.includes('+')){
-    const idler=key.split('+');
-    const adlar=idler.map(id=>{const e=S.egitmenler.find(x=>x.id===id);return e?e.ad:'?';}).join(' + ');
-    // Çift eğitmenli dersler için yeni bir düz renk seçmek yerine, karışıklığı önlemek amacıyla
-    // ilgili iki eğitmenin kendi renklerinden çapraz çizgili bir desen oluşturuluyor — böylece
-    // hem "ikisi birlikte" anlamı görsel olarak taşınıyor hem de başka bir renkle çakışma riski kalmıyor.
-    const renkler=idler.map(id=>{
-      const idx=S.egitmenler.findIndex(x=>x.id===id);
-      return EGITMEN_RENK_PALET[idx>=0?idx%EGITMEN_RENK_PALET.length:0];
-    });
-    return{ad:adlar,renk:null,desenRenkleri:renkler,patternId:'pat_'+key.replace(/[^a-zA-Z0-9]/g,'_')};
-  }
-  const idx=S.egitmenler.findIndex(x=>x.id===key);
-  const e=idx>=0?S.egitmenler[idx]:null;
-  return{ad:e?e.ad:'?',renk:EGITMEN_RENK_PALET[idx>=0?idx%EGITMEN_RENK_PALET.length:0]};
 }

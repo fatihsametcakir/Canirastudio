@@ -1,4 +1,38 @@
 
+async function bildirimlerOkunduYap(){
+  const btn=document.getElementById('bildirim-okundu-btn');if(btn)btn.disabled=true;
+  try{
+    const tum=await fsTumBelgeler('ogrenci_notlar');
+    const okunmayan=tum.filter(n=>!n.okundu);
+    if(okunmayan.length){
+      const batch=db.batch();
+      okunmayan.forEach(n=>batch.update(db.collection('ogrenci_notlar').doc(n.id),{okundu:true}));
+      await batch.commit();
+    }
+    _NOTIF_N=0;notifBadgeGuncelle();
+    bildirimlerAc();
+    toastGoster('✓ '+t('okundu_yapildi'));
+  }catch(e){alert(t('hata')+': '+e.message);if(btn)btn.disabled=false;}
+}
+function notiOkundu(id,el){
+  el.style.setProperty('--k','var(--sade-g)');el.classList.remove('bld-yeni');const yeni=el.querySelector('.badge-purple');if(yeni)yeni.remove();
+  db.collection('ogrenci_notlar').doc(id).update({okundu:true}).catch(()=>{});
+}
+
+// Görünür yükseklik (iOS adres çubuğu / klavye): 1vh yerine --vh kullanılır
+(function(){
+  function vhAyarla(){try{const h=(window.visualViewport&&window.visualViewport.height)||window.innerHeight;document.documentElement.style.setProperty('--vh',(h/100)+'px');}catch(e){}}
+  vhAyarla();
+  window.addEventListener('resize',vhAyarla);window.addEventListener('orientationchange',vhAyarla);
+  if(window.visualViewport){window.visualViewport.addEventListener('resize',vhAyarla);}
+  // Klavye açılınca odaklanan alan pencerenin içinde görünür kalsın
+  document.addEventListener('focusin',e=>{
+    const el=e.target;
+    if(!el||!el.closest||!el.matches||!el.matches('input,select,textarea'))return;
+    if(!el.closest('.overlay.open'))return;
+    setTimeout(()=>{try{el.scrollIntoView({block:'center',behavior:'smooth'});}catch(_){}},350);
+  });
+})();
 
 // Başlangıç
 applyLang();
@@ -108,6 +142,7 @@ async function ogrenciSinifTasiOrtak(ogId,eskiSiId,yeniSiId,eskiKayitId,ek){
   await db.collection('siniflar').doc(yeniSiId).update({kayitlar:hedefYeni});
   await ogrenciOlayEkle(ogId,eskiSiId,eski.ad,'cikis',null,null,ek);
   await ogrenciOlayEkle(ogId,yeniSiId,yeni.ad,'giris',null,null,ek);
+  if(eskiKayit.manuelHak>0)await ogrenciOlayEkle(ogId,yeniSiId,yeni.ad,'hak_degisti',null,null,{...(ek||{}),ozet:eskiKayit.manuelHak+' manuel ders taşındı: '+eski.ad+' → '+yeni.ad,manuel:{tur:'tasi',adet:eskiKayit.manuelHak,eskiSinifId:eskiSiId,eskiSinif:eski.ad}});
   // Dondurulmuş öğrenci taşınıyorsa dondurma yeni sınıfta da sürsün: dondurma tarihçesi
   // sınıfa bağlı tutulduğundan yeni sınıfa taşıma gününden geçerli bir 'dondur' olayı yazılır
   // (yoksa kayıt "donduruldu" görünür ama dersler saymaya devam eder).

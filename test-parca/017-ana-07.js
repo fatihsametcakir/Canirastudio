@@ -1,5 +1,36 @@
 
 
+// Gelir trendinde grup/özel ders gelirini eğitmene göre kategorize eder.
+// Çift eğitmenli dersler tek eğitmene bölünmez, ikisi birlikte tek bir "ortak" kategori olur.
+function egitmenKategoriKey(idler){
+  const temiz=[...new Set((idler||[]).filter(Boolean))];
+  if(!temiz.length)return 'atanmamis';
+  if(temiz.length===1)return temiz[0];
+  return temiz.slice().sort().join('+');
+}
+// Eğitmen başına belirgin şekilde ayrışan renkler — aralarında ton (hue) farkı en az ~40° olacak
+// şekilde seçildi, ayrıca grafikteki Net Gelir çizgisinin rengi olan cyan (#22d3ee) bilerek dışarıda
+// bırakıldı ki hiçbir eğitmenin rengi net çizgisiyle karışmasın.
+const EGITMEN_RENK_PALET=['#f87171','#fbbf24','#4ade80','#818cf8','#fb7185','#a3e635','#60a5fa','#e879f9'];
+function kategoriBilgisi(key){
+  if(key==='atanmamis')return{ad:'Atanmamış',renk:'#6b7280'};
+  if(key.includes('+')){
+    const idler=key.split('+');
+    const adlar=idler.map(id=>{const e=S.egitmenler.find(x=>x.id===id);return e?e.ad:'?';}).join(' + ');
+    // Çift eğitmenli dersler için yeni bir düz renk seçmek yerine, karışıklığı önlemek amacıyla
+    // ilgili iki eğitmenin kendi renklerinden çapraz çizgili bir desen oluşturuluyor — böylece
+    // hem "ikisi birlikte" anlamı görsel olarak taşınıyor hem de başka bir renkle çakışma riski kalmıyor.
+    const renkler=idler.map(id=>{
+      const idx=S.egitmenler.findIndex(x=>x.id===id);
+      return EGITMEN_RENK_PALET[idx>=0?idx%EGITMEN_RENK_PALET.length:0];
+    });
+    return{ad:adlar,renk:null,desenRenkleri:renkler,patternId:'pat_'+key.replace(/[^a-zA-Z0-9]/g,'_')};
+  }
+  const idx=S.egitmenler.findIndex(x=>x.id===key);
+  const e=idx>=0?S.egitmenler[idx]:null;
+  return{ad:e?e.ad:'?',renk:EGITMEN_RENK_PALET[idx>=0?idx%EGITMEN_RENK_PALET.length:0]};
+}
+
 function renderGelirTrend(){
   const el=document.getElementById('gelir-trend-content2')||document.getElementById('gelir-trend-content');
   if(!el)return;
@@ -1536,37 +1567,3 @@ async function bildirimlerAc(tab){
   if(BILDIRIM_TAB==='odeme'||BILDIRIM_TAB==='ogrenci'){bildirimGoruldu_isaretle(BILDIRIM_TAB);notifBadgeGuncelle();}
   if(BILDIRIM_TAB==='tumu'){bildirimGoruldu_isaretle('odeme');bildirimGoruldu_isaretle('ogrenci');notifBadgeGuncelle();} // bu kullanıcı için okundu; diğerlerinde kalır
 }
-async function bildirimlerOkunduYap(){
-  const btn=document.getElementById('bildirim-okundu-btn');if(btn)btn.disabled=true;
-  try{
-    const tum=await fsTumBelgeler('ogrenci_notlar');
-    const okunmayan=tum.filter(n=>!n.okundu);
-    if(okunmayan.length){
-      const batch=db.batch();
-      okunmayan.forEach(n=>batch.update(db.collection('ogrenci_notlar').doc(n.id),{okundu:true}));
-      await batch.commit();
-    }
-    _NOTIF_N=0;notifBadgeGuncelle();
-    bildirimlerAc();
-    toastGoster('✓ '+t('okundu_yapildi'));
-  }catch(e){alert(t('hata')+': '+e.message);if(btn)btn.disabled=false;}
-}
-function notiOkundu(id,el){
-  el.style.setProperty('--k','var(--sade-g)');el.classList.remove('bld-yeni');const yeni=el.querySelector('.badge-purple');if(yeni)yeni.remove();
-  db.collection('ogrenci_notlar').doc(id).update({okundu:true}).catch(()=>{});
-}
-
-// Görünür yükseklik (iOS adres çubuğu / klavye): 1vh yerine --vh kullanılır
-(function(){
-  function vhAyarla(){try{const h=(window.visualViewport&&window.visualViewport.height)||window.innerHeight;document.documentElement.style.setProperty('--vh',(h/100)+'px');}catch(e){}}
-  vhAyarla();
-  window.addEventListener('resize',vhAyarla);window.addEventListener('orientationchange',vhAyarla);
-  if(window.visualViewport){window.visualViewport.addEventListener('resize',vhAyarla);}
-  // Klavye açılınca odaklanan alan pencerenin içinde görünür kalsın
-  document.addEventListener('focusin',e=>{
-    const el=e.target;
-    if(!el||!el.closest||!el.matches||!el.matches('input,select,textarea'))return;
-    if(!el.closest('.overlay.open'))return;
-    setTimeout(()=>{try{el.scrollIntoView({block:'center',behavior:'smooth'});}catch(_){}},350);
-  });
-})();

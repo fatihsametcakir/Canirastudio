@@ -3205,8 +3205,8 @@ async function ogrenciOlayEkle(ogrenciId,sinifId,sinifAdi,olay,eskiDeger,yeniDeg
   try{
     const yeniKayit={ogrenciId,sinifId:sinifId||null,sinifAdi:sinifAdi||null,olay,eskiDeger:eskiDeger??null,yeniDeger:yeniDeger??null,tarih:bugunTarih(),olusturma:Date.now(),kullanici:(typeof AUTH!=='undefined'&&AUTH&&AUTH.email)||null,...(ek||{})};
     const result=await db.collection('ogrenciGecmisi').add(yeniKayit);
-    S.ogrenciGecmisi.push({...yeniKayit,id:result.id});
-  }catch(e){/* günlük tutulamazsa sessizce geç, ana işlemi engellemez */}
+    S.ogrenciGecmisi.push({...yeniKayit,id:result.id});return true;
+  }catch(e){/* günlük tutulamazsa ana işlemi engellemez */return false;}
 }
 // Geriye dönük uyumluluk: eski çağrı adı, yeni fonksiyona yönlendirir
 async function kayitGecmisineEkle(sinifId,ogrenciId,olay){
@@ -3304,14 +3304,14 @@ async function hakEkle(n){
   let _gecmisKaydi=null;
   try{
     const _h0=_ham?hesaplaKayit(_ham.ogrenciId,CUR_SINIF):null,_h1=_ham?hesaplaKayit(_ham.ogrenciId,CUR_SINIF,true):null;
-    _gecmisKaydi={tur:n>0?'ekle':'cikar',adet:n,tarih:bugunTarih(),zaman:Date.now(),ekleyen:onayKendiEposta()||null,
+    _gecmisKaydi={tur:n>0?'ekle':'cikar',adet:n,tarih:bugunTarih(),zaman:Date.now(),sinifId:CUR_SINIF,sinifAdi:si.ad,ekleyen:onayKendiEposta()||null,
       hakOnce:_h0&&_h0.hak!=null?_h0.hak:null,manuelOnce:_ham?(_ham.manuelHak||0):0,odenmisBitis:(_h1&&_h1.bitisTarih)||null};
   }catch(e){_gecmisKaydi={tur:n>0?'ekle':'cikar',adet:n,tarih:bugunTarih(),zaman:Date.now()};}
   const kayitlar=si.kayitlar.map(k=>k.id!==CUR_KAYIT?k:{...k,manuelHak:(k.manuelHak||0)+n,manuelGecmis:[...(k.manuelGecmis||[]),_gecmisKaydi]});
   setSyncing(true);
   try{
     await db.collection('siniflar').doc(CUR_SINIF).update({kayitlar});
-    {const _k=si.kayitlar.find(k=>k.id===CUR_KAYIT);if(_k)ogrenciOlayEkle(_k.ogrenciId,CUR_SINIF,si.ad,'hak_degisti',null,null,{ozet:(n>0?'+':'')+n+' ders hakkı (manuel)'});}
+    {const _k=si.kayitlar.find(k=>k.id===CUR_KAYIT);if(_k){const _on=_k.manuelHak||0;const _ok=await ogrenciOlayEkle(_k.ogrenciId,CUR_SINIF,si.ad,'hak_degisti',null,null,{ozet:(n>0?'+':'')+n+' ders hakkı (manuel)',manuel:{tur:n>0?'ekle':'cikar',adet:n,once:_on,sonra:_on+n}});if(!_ok)showToast(L3('Manuel ders işlendi ama geçmişe yazılamadı','Manual lesson saved but not written to history','Урок сохранён, но не записан в историю'),'error');}}
     // Poll'un (arka plan senkronizasyonu) ne zaman biteceği belirsiz olduğu için
     // ekranı ona güvenip beklemek yerine, az önce kaydettiğimiz veriyi yerel
     // state'e hemen yansıtıyoruz — böylece "+1/-1 Hak" tıklar tıklamaz güncellenir.
@@ -3571,7 +3571,7 @@ async function dersIptalKaydet(){
   const dusulecek=new Set([...document.querySelectorAll('.iptal-dus:checked')].map(x=>x.dataset.sinif+'|'+x.dataset.kayit));
   setSyncing(true);
   try{
-    let dusenSayi=0;
+    let dusenSayi=0;const _dusLog=[];
     for(const id of sinifIds){
       const fresh=await db.collection('siniflar').doc(id).get();
       if(!fresh.exists)continue;
@@ -3581,7 +3581,7 @@ async function dersIptalKaydet(){
         if(!dusulecek.has(id+'|'+k.id))return k;
         const dus=Math.min(k.manuelHak||0,tarihler.length);
         if(dus<=0)return k;
-        dusenSayi++;
+        dusenSayi++;_dusLog.push([k.ogrenciId,id,v.ad||null,dus,k.manuelHak||0]);
         return{...k,manuelHak:(k.manuelHak||0)-dus,manuelGecmis:[...(k.manuelGecmis||[]),{tur:'ders_iptali',adet:-dus,tarih:bugunTarih(),zaman:Date.now(),iptalTarihleri:tarihler.slice()}]};
       });
       await db.collection('siniflar').doc(id).update({iptalTarihleri:iptal,kayitlar});
@@ -3589,6 +3589,7 @@ async function dersIptalKaydet(){
       const i=S.siniflar.findIndex(x=>x.id===id);
       if(i>=0)S.siniflar[i]={...S.siniflar[i],iptalTarihleri:iptal,kayitlar};
     }
+    for(const d of _dusLog)await ogrenciOlayEkle(d[0],d[1],d[2],'hak_degisti',null,null,{ozet:'-'+d[3]+' ders hakkı (manuel)',manuel:{tur:'cikar',adet:-d[3],once:d[4],sonra:d[4]-d[3]}});
     _poll('siniflar');renderAll();
     closeModal('m-ders-iptal');
     showToast(`${tarihler.length} hafta iptal edildi (${sinifIds.length} sınıf)${dusenSayi?', '+dusenSayi+' öğrencinin manuel hakkı düşüldü':''} ✓`,'success');
@@ -3856,6 +3857,7 @@ async function ogrenciSinifCikarCekirdek(siId,kayitId,ek){
   const i=S.siniflar.findIndex(x=>x.id===siId);
   if(i>=0)S.siniflar[i]={...S.siniflar[i],kayitlar};
   await ogrenciOlayEkle(k.ogrenciId,siId,si.ad,'cikis',null,null,ek);
+  if(k.manuelHak>0)await ogrenciOlayEkle(k.ogrenciId,siId,si.ad,'hak_degisti',null,null,{...(ek||{}),ozet:k.manuelHak+' manuel ders kaydıyla sınıftan çıkarıldı',manuel:{tur:'sil',adet:k.manuelHak}});
   _poll('siniflar');_poll('odemeler');
   return true;
 }
