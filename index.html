@@ -9082,12 +9082,33 @@ async function saveSinifOgrenci(){
 // Zincirde bir ödemenin paketinin NEREDEN başlayacağı. ESKİ ödemeler (zincirDevam bayrağı yok) birebir eski kuralla hesaplanır
 // (mevcut ders haklarına dokunulmaz). YENİ girilen ödemelerde (zincirDevam:true) paket, ödeme gecikse de önceki paketin
 // bittiği yerden devam eder; yalnızca öğrenci arada pasife alınmış/sınıftan çıkmışsa ya da 28 günden fazla gecikmişse ödeme gününden başlar.
+// Manuel haklar önceki paketin hemen ardında durur ve ders günü geçtikçe tükenir. Yeni ödeme (manuelKural) onların yerini
+// değiştirmez, arkalarına eklenir: ödeme eklenince/silinince manuel sayısı değişmez, geçmiş manuel geri gelmez.
+function manuelTuket(D,k,od,zincirBitis,si,gecersizFn,dsFn,pasifAr){
+  if(!od||!od.manuelKural)return zincirBitis;
+  D.kural=true;if(!zincirBitis)return zincirBitis;
+  const ot=od.tarih||'';let kes='',dur='';
+  (pasifAr||[]).forEach(a=>{if(!pasifUzunMu(a)||a[1]<PASIF_ARTI_KURAL_TARIHI)return;if(a[1]<=ot){if(a[1]>kes)kes=a[1];}else if(!dur||a[0]<dur)dur=a[0];}); // sonraki uzun pasif: oradan itibaren manuel sıfırlanır
+  let havuz=od.manuelHavuz||0,azalt=0,azGun='';
+  if(k){
+    // ödemeden SONRA verilen manuel ödemenin arkasında durur; sonra düşülen, geçmiş günlere dokunmaz (önce ileride duran manuelden, yoksa paketin sonundan)
+    const sn=(k.manuelGecmis||[]).filter(e=>(e.zaman||0)>od.manuelKural&&e.adet);
+    const net=sn.reduce((t,e)=>t+e.adet,0);
+    havuz=(kes?pasifArtiManuel(k,kes):(k.manuelHak||0))-net-D.kul.filter(x=>x>=kes).length;
+    if(net<0){azalt=-net;azGun=sn.filter(e=>e.adet<0).map(e=>e.tarih||bugunTarihDe(new Date(e.zaman))).sort().pop();}
+  }
+  const gun=[];let t=sinifSonrakiDers(si,zincirBitis),g=0;
+  while(gun.length<havuz&&g++<900){const d=dsFn(t);if(dur&&d>=dur)break;if(!gecersizFn(d))gun.push([d,new Date(t.getFullYear(),t.getMonth(),t.getDate())]);t=sinifSonrakiDers(si,t);}
+  while(azalt>0&&gun.length&&gun[gun.length-1][0]>=azGun){gun.pop();azalt--;}
+  gun.forEach(x=>D.kul.push(x[0]));
+  return gun.length?gun[gun.length-1][1]:zincirBitis;
+}
 function zincirDonemBasi(od,zincirBitis,odemeIlkDers,ogId,siId,gecersizFn,dateStrFn,pasifAr){
   const _si=S.siniflar.find(x=>x.id===siId);
   const sonraki=()=>{let d=sinifSonrakiDers(_si,zincirBitis);while(gecersizFn(dateStrFn(d)))d=sinifSonrakiDers(_si,d);return d;};
   // Normal TEK DERS ödemeleri (hediye olmayanlar) geldikçe ödenir: ödeme gününe sabit kalır, zincire geriye doğru yedirilmez
   if(!(od&&od.zincirDevam)||(od.odTip==='tekders'&&!od.hediye)){
-    if(odemeIlkDers.getTime()===zincirBitis.getTime())return new Date(zincirBitis);
+    if(odemeIlkDers.getTime()===zincirBitis.getTime())return od&&od.manuelKural?sonraki():new Date(zincirBitis);
     if(odemeIlkDers<zincirBitis)return sonraki();
     return odemeIlkDers;
   }
@@ -9125,13 +9146,14 @@ function guncelDonemOdemesiBul(ogId,siId){
   function nDersSonra(bas,n){let t=new Date(bas.getFullYear(),bas.getMonth(),bas.getDate());let sayac=1;while(tatilSet.has(dateStr(t))){t=sinifSonrakiDers(si,t);}while(sayac<n){t=sinifSonrakiDers(si,t);if(!tatilSet.has(dateStr(t)))sayac++;}return t;}
   const siraliOd=ods.filter(o=>o.tarih).sort((a,b)=>a.tarih.localeCompare(b.tarih));
   if(!siraliOd.length)return null;
-  let zincirBitis=null;const gorulenDonem1=new Set();
+  let zincirBitis=null;const gorulenDonem1=new Set(),_mD={kul:[]};
   for(const od of siraliOd){
     const dersSayisi=odemeDersSayisiTekil(od,gorulenDonem1);
     let donemBas;
     if(!zincirBitis){
-      donemBas=ilkDersGunu(od.tarih);
+      donemBas=ilkDersGunu(od.zincirBas&&od.zincirBas>od.tarih?od.zincirBas:od.tarih);
     } else {
+      zincirBitis=manuelTuket(_mD,k,od,zincirBitis,si,x=>tatilSet.has(x),dateStr);
       donemBas=zincirDonemBasi(od,zincirBitis,ilkDersGunu(od.tarih),ogId,siId,x=>tatilSet.has(x),dateStr);
     }
     const donemBitis=nDersSonra(donemBas,dersSayisi);
@@ -9277,9 +9299,9 @@ function hesaplaKayit(ogId,siId,manuelYok){
   if(!siraliOd.length)return{hak:0,bitisTarih:k.bitisTarih};
 
   let zincirBitis=null,toplamBitis=null,ilkDonemBas=null,_kesA1='';let gorulenDonem2=new Set();
-  let _kesDiz=null,_ix=-1;
+  let _kesDiz=null,_ix=-1,_mD={kul:[]};
   const _zincirKur=function(){
-  zincirBitis=null;toplamBitis=null;ilkDonemBas=null;_kesA1='';
+  zincirBitis=null;toplamBitis=null;ilkDonemBas=null;_kesA1='';_mD={kul:[]};
   for(const od of siraliOd){_ix++;
     const aySayisi=(od.aylar||[]).length>0?od.aylar.length:1;
     // Normalde bir ödeme her zaman TAM dönem(ler) (4'er ders) kapsar, o yüzden
@@ -9295,9 +9317,10 @@ function hesaplaKayit(ogId,siId,manuelYok){
     if(dersSayisi<=0)continue; // tamamen iade edilmiş ödeme
     let donemBas;
     if(!zincirBitis){
-      donemBas=ilkDersGunu(od.tarih);
+      donemBas=ilkDersGunu(od.zincirBas&&od.zincirBas>od.tarih?od.zincirBas:od.tarih);
       ilkDonemBas=new Date(donemBas);
     } else {
+      zincirBitis=manuelTuket(_mD,k,od,zincirBitis,si,gecersiz,dateStr,pasifAr);
       donemBas=zincirDonemBasi(od,zincirBitis,ilkDersGunu(od.tarih),ogId,siId,gecersiz,dateStr,pasifAr);
     }
     let donemBitis=nDersSonra(donemBas,dersSayisi);
@@ -9329,7 +9352,9 @@ function hesaplaKayit(ogId,siId,manuelYok){
   if(!_kesA1){ // kesilen paket yoksa da (paket pasiften önce bitmiş / ödemesiz kayıt) uzun pasif sonrası eski manuel haklar sıfırlanır
     (pasifAr||[]).forEach(a=>{if(pasifUzunMu(a)&&a[1]>=PASIF_ARTI_KURAL_TARIHI&&a[1]>_kesA1)_kesA1=a[1];});
   }
-  const manuelHak=manuelYok?0:(_kesA1?pasifArtiManuel(k,_kesA1):(k.manuelHak||0));
+  const _mKul=_mD.kul.filter(x=>x>=_kesA1).length; // yeni ödemelerin ÖNÜNDE duran manueller (geçmiş + kalan)
+  const _mTaban=_kesA1?pasifArtiManuel(k,_kesA1):(k.manuelHak||0);
+  const manuelHak=manuelYok?0:_mTaban-_mKul;
   let genisBitis=new Date(toplamBitis.getFullYear(),toplamBitis.getMonth(),toplamBitis.getDate());
   if(manuelHak>0){
     for(let i=0;i<manuelHak;i++){
@@ -9337,6 +9362,7 @@ function hesaplaKayit(ogId,siId,manuelYok){
       while(gecersiz(dateStr(genisBitis)))genisBitis=sinifSonrakiDers(si,genisBitis);
     }
   }
+  if(manuelHak<0&&_mD.kural){let _t=new Date(ilkDonemBas.getFullYear(),ilkDonemBas.getMonth(),ilkDonemBas.getDate()),_l=[new Date(_t.getTime()-86400000)];while(_t<=toplamBitis){if(!gecersiz(dateStr(_t)))_l.push(new Date(_t));_t=sinifSonrakiDers(si,_t);}genisBitis=_l[Math.max(0,_l.length-1+manuelHak)];}
   let kalan=0,kalanManuel=0;
   let tLoop=new Date(ilkDonemBas.getFullYear(),ilkDonemBas.getMonth(),ilkDonemBas.getDate());
   while(tLoop<=genisBitis){
@@ -9345,8 +9371,8 @@ function hesaplaKayit(ogId,siId,manuelYok){
   }
   if(_telUygun.length){const _bs=dateStr(bugun);kalan+=_telUygun.filter(x=>x.tarih>=_bs).length;} // henüz yapılmamış telafi dersleri de kalan hak sayılır
   // Negatif manuel hak (nadir) eski davranışla düşülür
-  const hakSonuc=Math.max(0,manuelHak<0?kalan+manuelHak:kalan);
-  const bitisTarihSonuc=manuelHak>0?dateStr(genisBitis):bitisTarih;
+  const hakSonuc=Math.max(0,manuelHak<0&&!_mD.kural?kalan+manuelHak:kalan);
+  const bitisTarihSonuc=manuelHak>0||(manuelHak<0&&_mD.kural)?dateStr(genisBitis):bitisTarih;
   // Gecikme (borç): paket bitmiş, yeni ödeme girilmemiş ve ders günleri geçmişse kaç ders geçti (hak 0 kalır; ekranlarda −N gösterilir)
   let borc=0;
   if(kalan===0&&!manuelYok&&(siraliOd[siraliOd.length-1].odTip!=='tekders'||siraliOd[siraliOd.length-1].hediye||k.paketeGecis)){ // son ödemesi tek ders olanlar (geldikçe ödeyenler) gecikmiş sayılmaz
@@ -9359,7 +9385,7 @@ function hesaplaKayit(ogId,siId,manuelYok){
       while(tb<bugun&&borc<60){if(!gecersiz(dateStr(tb))&&dateStr(tb)>=_R)borc++;tb=sinifSonrakiDers(si,tb);}
     }
   }
-  return{hak:hakSonuc,bitisTarih:bitisTarihSonuc,manuel:manuelHak>0?kalanManuel:manuelHak,borc};
+  return{hak:hakSonuc,bitisTarih:bitisTarihSonuc,manuel:(manuelHak>0?kalanManuel:(_mD.kural?0:manuelHak))+(manuelYok?0:_mD.kul.filter(x=>x>=_kesA1&&x>=dateStr(bugun)).length),borc,...(_mKul?{manuelKul:_mKul}:{})};
 }
 // Toplam ders hakkının kaç tanesinin elle eklendiğini gösteren kısa etiket: " (+2 manuel)"
 // '3 paket + 12 manuel = toplam 15' (manuel hak yoksa boş)
@@ -9450,7 +9476,7 @@ function _hodAsil(ogId,siId,iadeUygula=true){
   }
 
   const sonuc=[];
-  let zincirBitis=null;const gorulenDonem3=new Set();
+  let zincirBitis=null;const gorulenDonem3=new Set(),_mD={kul:[]};
   for(const od of siraliOd){
     const aySayisi=(od.aylar||[]).length>0?od.aylar.length:1;
     // bkz. hesaplaKayit'teki aynı isimli yorum — bölünmüş ödemelerde dönem
@@ -9466,8 +9492,9 @@ function _hodAsil(ogId,siId,iadeUygula=true){
     if(dersSayisi<=0)continue; // tamamen iade edilmiş ödeme: ders de gelir de yok
     let donemBas;
     if(!zincirBitis){
-      donemBas=ilkDersGunu(od.tarih);
+      donemBas=ilkDersGunu(od.zincirBas&&od.zincirBas>od.tarih?od.zincirBas:od.tarih);
     } else {
+      zincirBitis=manuelTuket(_mD,k,od,zincirBitis,si,gecersiz,dateStr,pasifAr);
       donemBas=zincirDonemBasi(od,zincirBitis,ilkDersGunu(od.tarih),ogId,siId,gecersiz,dateStr,pasifAr);
     }
     let{liste,sonTarih}=nDersTarihleri(donemBas,dersSayisi);
@@ -9562,11 +9589,11 @@ async function ogrenciSinifDegistirOdemeleriBol(ogId,eskiSiId,yeniSiId,degisimTa
       // varsayımına güvenmiyoruz (bkz. hesaplaKayit/hesaplaOdemeDersTarihleri).
       const yeniAylarTam=donemAnahtarlariniHesapla(yeniSi,tarihler);
       const notT=(od.not?od.not+' — ':'')+`Sınıf değişikliği (${formatDate(degisimTarihStr)}): ${eskiSi?eskiSi.ad:'?'} → ${yeniSi.ad} sınıfından taşındı.`;
-      const _tamEk=subeArasi?{subeId:hedefSube}:{};
+      const _tamEk={...(subeArasi?{subeId:hedefSube}:{}),...(od.manuelKural?{zincirBas:degisimTarihStr}:{})};
       await db.collection('odemeler').doc(od.id).update({sinifId:yeniSiId,aylar:yeniAylarTam,paketTipi:true,dersSayisiOzel:tarihler.length,not:notT,..._tamEk});
       const idx=S.odemeler.findIndex(o=>o.id===od.id);
       if(idx>=0){if(subeArasi)S.odemeler.splice(idx,1); // başka şubeye geçti: bu şubenin görünümünden çıkar
-        else S.odemeler[idx]={...S.odemeler[idx],sinifId:yeniSiId,aylar:yeniAylarTam,paketTipi:true,dersSayisiOzel:tarihler.length,not:notT};}
+        else S.odemeler[idx]={...S.odemeler[idx],sinifId:yeniSiId,aylar:yeniAylarTam,paketTipi:true,dersSayisiOzel:tarihler.length,not:notT,..._tamEk};}
       sonuc.tasinanTam++;
       continue;
     }
@@ -11147,6 +11174,12 @@ function cakismaTelafiUygula(orijinal,data){
     return false;
   }catch(e){return false;}
 }
+function manuelKuralEkle(data){
+  const si=S.siniflar.find(x=>x.id===data.sinifId),k=si&&(si.kayitlar||[]).find(x=>x.ogrenciId===data.ogrenciId);
+  const h=k?hesaplaKayit(data.ogrenciId,data.sinifId):null;
+  data.manuelKural=Date.now();data.manuelHavuz=Math.max(0,((k&&k.manuelHak)||0)-((h&&h.manuelKul)||0));
+  return data;
+}
 async function saveOdemeDevam(siId,ogId,tutar){
   const btn=document.getElementById('btn-save-od');btn.disabled=true;setSyncing(true);
   // Yeni dönem seçildiyse eski (takvim-ayı formatındaki) kayıt tamamen bırakılır —
@@ -11162,6 +11195,7 @@ async function saveOdemeDevam(siId,ogId,tutar){
       if(gonderildi){closeModal('m-odeme');onayGonderildiPopup();}
       btn.disabled=false;setSyncing(false);return;
     } else {
+      manuelKuralEkle(data);
       result=await db.collection('odemeler').add(data);
       S.odemeler.push({...data,id:result.id});
       const _si=S.siniflar.find(x=>x.id===siId);
@@ -12419,7 +12453,7 @@ function manuelGeriGelen(ogId,si,k){
   const a2=(k.manuelGecmis||[]).map(e=>({adet:e.adet||0,tarih:e.tarih||gun(e.zaman),zaman:e.zaman||0,kim:e.ekleyen||''}));
   const giris=(a1.length>=a2.length?a1:a2).sort((x,y)=>(x.zaman||0)-(y.zaman||0));
   // Boşluğu kapatan ödemeden SONRA elle düşülenler düzeltme sayılır: fazla dersten mahsup edilir
-  let kapanis='';for(let i=1;i<dg.length;i++){const a=dg[i-1].tarihler,b=dg[i].tarihler[0],od=dg[i].od;if(bugunTarihDe(sinifSonrakiDers(si,new Date(a[a.length-1]+'T00:00:00')))<b){kapanis=od.tarih||'';break;}}
+  let kapanis='';for(let i=1;i<dg.length;i++){const a=dg[i-1].tarihler,b=dg[i].tarihler[0],od=dg[i].od;if(!od.manuelKural&&bugunTarihDe(sinifSonrakiDers(si,new Date(a[a.length-1]+'T00:00:00')))<b){kapanis=od.tarih||'';break;}}
   let duzeltme=0,yeniDuzeltme=0,birim=[];
   giris.forEach(e=>{if(e.adet<0&&kapanis&&e.tarih>=kapanis){duzeltme-=e.adet;if(e.tarih>='2026-12-23')yeniDuzeltme-=e.adet;return;}for(let i=0;i<e.adet;i++)birim.push(e.tarih||'');for(let i=0;i>e.adet;i--)birim.pop();});
   const eff=kalanM+duzeltme;if(!(eff>0))return null;
@@ -12429,7 +12463,7 @@ function manuelGeriGelen(ogId,si,k){
   while(birim.length<eff)birim.unshift('');
   const gunler=[];
   for(let i=1;i<dg.length&&birim.length;i++){
-    const o=dg[i-1].od;if(o.odTip==='tekders'&&!o.hediye)continue; // geldikçe ödeyen: aradaki günler kullanım sayılmaz
+    const o=dg[i-1].od;if((o.odTip==='tekders'&&!o.hediye)||dg[i].od.manuelKural)continue; // geldikçe ödeyen: aradaki günler kullanım sayılmaz
     const son=dg[i-1].tarihler[dg[i-1].tarihler.length-1],ilk=dg[i].tarihler[0];
     let t=sinifSonrakiDers(si,new Date(son+'T00:00:00')),g=0;
     while(g++<400&&birim.length){const d=bugunTarihDe(t);if(d>=ilk||d>=bugun)break;
@@ -16616,7 +16650,7 @@ function manuelGecmisTopla(ogId,olaylar){
   const kl=[];sl.forEach(si=>{const k=(si.kayitlar||[]).find(x=>x.ogrenciId===ogId);if(k)kl.push([si,k]);});
   const log=olaylar.filter(g=>{const m=manuelOlay(g);return m&&(m.tur==='ekle'||m.tur==='cikar');}),kul=new Set(),ek=[];
   kl.forEach(([si,k])=>(k.manuelGecmis||[]).forEach(e=>{
-    if(!e.adet)return;
+    if(!e.adet||e.tur==='kullanildi')return;
     const z=e.zaman||0,b=log.find(g=>!kul.has(g)&&manuelOlay(g).adet===e.adet&&(z?Math.abs((g.olusturma||0)-z)<120000:g.tarih===e.tarih));
     if(b){kul.add(b);return;}
     const t=e.tarih||(z?bugunTarihDe(new Date(z)):'');if(!t)return;
@@ -16627,7 +16661,8 @@ function manuelGecmisTopla(ogId,olaylar){
     ek.push({ogrenciId:ogId,sinifId:_sid,sinifAdi:_sad,olay:'hak_degisti',tarih:t,olusturma:z||null,kullanici:e.ekleyen||null,manuel:{tur:e.adet>0?'ekle':'cikar',adet:e.adet}});
   }));
   const hepsi=[...log,...ek],top=kl.reduce((n,x)=>n+Math.max(0,x[1].manuelHak||0),0);
-  const cikan=olaylar.reduce((n,g)=>n+((g.manuel&&g.manuel.tur==='sil')?g.manuel.adet:0),0);
+  const kulT=kl.reduce((n,x)=>n+(x[1].manuelGecmis||[]).reduce((a,e)=>a+(e.tur==='kullanildi'?-(e.adet||0):0),0),0);
+  const cikan=kulT+olaylar.reduce((n,g)=>n+((g.manuel&&g.manuel.tur==='sil')?g.manuel.adet:0),0);
   const kayitsiz=Math.max(0,top-Math.max(0,hepsi.reduce((n,g)=>n+manuelOlay(g).adet,0)-cikan));
   const sinif={};hepsi.forEach(g=>{const c=g.sinifId||g.sinifAdi||'?';const o=sinif[c]=sinif[c]||{ad:'',n:0};const si=sl.find(x=>x.id===g.sinifId);o.ad=(si&&si.ad)||g.sinifAdi||'?';o.n+=manuelOlay(g).adet;});
   return{ek,kayitsiz,kayitsizSinif:kl.filter(x=>x[1].manuelHak>0).map(x=>x[0].ad).join(', '),siniflar:Object.keys(sinif).map(c=>sinif[c]).filter(x=>x.n)};
@@ -20338,9 +20373,13 @@ async function ogrenciSinifTasiOrtak(ogId,eskiSiId,yeniSiId,eskiKayitId,ek){
   const eski=S.siniflar.find(s=>s.id===eskiSiId);
   const yeni=sinifBulTum(yeniSiId);
   const _subeArasi=SUBE.liste.length>=2&&!!eski&&!!yeni&&sinifSubeIdsi(eski)!==sinifSubeIdsi(yeni);
-  const eskiKayit=eski&&(eski.kayitlar||[]).find(k=>eskiKayitId?k.id===eskiKayitId:k.ogrenciId===ogId);
+  let eskiKayit=eski&&(eski.kayitlar||[]).find(k=>eskiKayitId?k.id===eskiKayitId:k.ogrenciId===ogId);
   if(!eski||!yeni||!eskiKayit)throw new Error('Eski sınıf kaydı bulunamadı');
-  let _eskiHak=null;try{const _h0=hesaplaKayit(ogId,eskiSiId);_eskiHak=_h0?_h0.hak:null;}catch(e){}
+  let _eskiHak=null;try{const _h0=hesaplaKayit(ogId,eskiSiId);_eskiHak=_h0?_h0.hak:null;
+    if(eskiKayit.tip==='paket'&&eskiKayit.manuelHak>0&&_h0&&_h0.manuel>=0&&_h0.manuel<eskiKayit.manuelHak){ // günü geçmiş manueller yeni sınıfta yeniden canlanmasın
+      const _kul=eskiKayit.manuelHak-_h0.manuel;
+      eskiKayit={...eskiKayit,manuelHak:_h0.manuel,manuelGecmis:[...(eskiKayit.manuelGecmis||[]),{tur:'kullanildi',adet:-_kul,tarih:bugunTarih(),zaman:Date.now(),sinifId:eskiSiId,sinifAdi:eski.ad}]};
+    }}catch(e){}
   // Yerel S, ödeme bölme bitene kadar eski durumda kalır (bölme fonksiyonu
   // eski sınıftaki kaydı oradan okur).
   const freshHedef=await db.collection('siniflar').doc(yeniSiId).get();

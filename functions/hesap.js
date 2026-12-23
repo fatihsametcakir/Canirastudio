@@ -8,12 +8,32 @@ function t(k) { return k; }
 
 function simdikiZaman(){return new Date();}
 
+function manuelTuket(D,k,od,zincirBitis,si,gecersizFn,dsFn,pasifAr){
+  if(!od||!od.manuelKural)return zincirBitis;
+  D.kural=true;if(!zincirBitis)return zincirBitis;
+  const ot=od.tarih||'';let kes='',dur='';
+  (pasifAr||[]).forEach(a=>{if(!pasifUzunMu(a)||a[1]<PASIF_ARTI_KURAL_TARIHI)return;if(a[1]<=ot){if(a[1]>kes)kes=a[1];}else if(!dur||a[0]<dur)dur=a[0];}); // sonraki uzun pasif: oradan itibaren manuel sıfırlanır
+  let havuz=od.manuelHavuz||0,azalt=0,azGun='';
+  if(k){
+    // ödemeden SONRA verilen manuel ödemenin arkasında durur; sonra düşülen, geçmiş günlere dokunmaz (önce ileride duran manuelden, yoksa paketin sonundan)
+    const sn=(k.manuelGecmis||[]).filter(e=>(e.zaman||0)>od.manuelKural&&e.adet);
+    const net=sn.reduce((t,e)=>t+e.adet,0);
+    havuz=(kes?pasifArtiManuel(k,kes):(k.manuelHak||0))-net-D.kul.filter(x=>x>=kes).length;
+    if(net<0){azalt=-net;azGun=sn.filter(e=>e.adet<0).map(e=>e.tarih||bugunTarihDe(new Date(e.zaman))).sort().pop();}
+  }
+  const gun=[];let t=sinifSonrakiDers(si,zincirBitis),g=0;
+  while(gun.length<havuz&&g++<900){const d=dsFn(t);if(dur&&d>=dur)break;if(!gecersizFn(d))gun.push([d,new Date(t.getFullYear(),t.getMonth(),t.getDate())]);t=sinifSonrakiDers(si,t);}
+  while(azalt>0&&gun.length&&gun[gun.length-1][0]>=azGun){gun.pop();azalt--;}
+  gun.forEach(x=>D.kul.push(x[0]));
+  return gun.length?gun[gun.length-1][1]:zincirBitis;
+}
+
 function zincirDonemBasi(od,zincirBitis,odemeIlkDers,ogId,siId,gecersizFn,dateStrFn,pasifAr){
   const _si=S.siniflar.find(x=>x.id===siId);
   const sonraki=()=>{let d=sinifSonrakiDers(_si,zincirBitis);while(gecersizFn(dateStrFn(d)))d=sinifSonrakiDers(_si,d);return d;};
   // Normal TEK DERS ödemeleri (hediye olmayanlar) geldikçe ödenir: ödeme gününe sabit kalır, zincire geriye doğru yedirilmez
   if(!(od&&od.zincirDevam)||(od.odTip==='tekders'&&!od.hediye)){
-    if(odemeIlkDers.getTime()===zincirBitis.getTime())return new Date(zincirBitis);
+    if(odemeIlkDers.getTime()===zincirBitis.getTime())return od&&od.manuelKural?sonraki():new Date(zincirBitis);
     if(odemeIlkDers<zincirBitis)return sonraki();
     return odemeIlkDers;
   }
@@ -30,6 +50,8 @@ function zincirDonemBasi(od,zincirBitis,odemeIlkDers,ogId,siId,gecersizFn,dateSt
 
 const PASIF_KURAL_TARIHI='2026-12-10';
 
+function bugunTarihDe(t){return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');}
+
 function pasifUzunMu(a){return Math.round((new Date(a[1]+'T00:00:00')-new Date(a[0]+'T00:00:00'))/86400000)>=28;}
 
 const PASIF_ARTI_KURAL_TARIHI='2026-12-13';
@@ -43,6 +65,11 @@ function pasifArtiSonDers(si,bas,kt,gecersizFn,dsFn){ // kesim tarihinden öncek
   let t=new Date(bas.getFullYear(),bas.getMonth(),bas.getDate()),son=null,g=0;
   while(g++<400&&dsFn(t)<kt){if(!gecersizFn(dsFn(t)))son=new Date(t);t=sinifSonrakiDers(si,t);}
   return son||new Date(bas.getFullYear(),bas.getMonth(),bas.getDate()-1);
+}
+
+function pasifArtiManuel(k,a1){ // uzun pasif sonrası: yalnızca aktife alma gününden SONRA verilen manuel haklar kalır (eskiler sıfırlanır)
+  let t=0;(k.manuelGecmis||[]).forEach(e=>{const d=e.tarih||(e.zaman?bugunTarihDe(new Date(e.zaman)):'');if(d&&d>=a1)t+=(e.adet||0);});
+  return Math.max(0,Math.min(k.manuelHak||0,t));
 }
 
 function pasifBaslangicTahmin(og){ // pasife alınma tarihi kayıtlı olmayan eski pasif: son ödeme + 28 gün (en geç bugün−28), yoksa null
@@ -160,7 +187,7 @@ function _hodAsil(ogId,siId,iadeUygula=true){
   }
 
   const sonuc=[];
-  let zincirBitis=null;const gorulenDonem3=new Set();
+  let zincirBitis=null;const gorulenDonem3=new Set(),_mD={kul:[]};
   for(const od of siraliOd){
     const aySayisi=(od.aylar||[]).length>0?od.aylar.length:1;
     // bkz. hesaplaKayit'teki aynı isimli yorum — bölünmüş ödemelerde dönem
@@ -176,8 +203,9 @@ function _hodAsil(ogId,siId,iadeUygula=true){
     if(dersSayisi<=0)continue; // tamamen iade edilmiş ödeme: ders de gelir de yok
     let donemBas;
     if(!zincirBitis){
-      donemBas=ilkDersGunu(od.tarih);
+      donemBas=ilkDersGunu(od.zincirBas&&od.zincirBas>od.tarih?od.zincirBas:od.tarih);
     } else {
+      zincirBitis=manuelTuket(_mD,k,od,zincirBitis,si,gecersiz,dateStr,pasifAr);
       donemBas=zincirDonemBasi(od,zincirBitis,ilkDersGunu(od.tarih),ogId,siId,gecersiz,dateStr,pasifAr);
     }
     let{liste,sonTarih}=nDersTarihleri(donemBas,dersSayisi);
