@@ -10,7 +10,7 @@ function veriKur() {
   const gun = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
   S.egitmenler = [{ id: 'e1', ad: 'Alfa Baş', bas: true, basEgitmen: true, durum: 'aktif', yuzde: 100, ozelYuzde: 100, ozelPayPct: 100, tel: '5550000001' }, { id: 'e2', ad: 'Beta Asistan', durum: 'aktif', yuzde: 30, ozelYuzde: 50, ozelPayPct: 50, tel: '5550000002' }];
   S.siniflar = [
-    { id: 's1', ad: 'Sınıf A', gun: 'Çarşamba', saat: '20:00', egitmenId: 'e1', egitmenId2: 'e2', durum: 'aktif', ucret: 2000, kira: 5000, acilis: gun(-90), donemBas: gun(-90), kapasite: 20, tarih: gun(-90) },
+    { id: 's1', ad: 'Sınıf A', gun: 'Çarşamba', saat: '20:00', egitmenId: 'e1', egitmen2Id: 'e2', durum: 'aktif', ucret: 2000, kira: 5000, acilis: gun(-90), donemBas: gun(-90), kapasite: 20, tarih: gun(-90) },
     { id: 's2', ad: 'Sınıf B', gun: 'Perşembe', saat: '19:00', egitmenId: 'e1', durum: 'aktif', ucret: 2000, acilis: gun(-60), donemBas: gun(-60), kapasite: 20, tarih: gun(-60) },
     { id: 's3', ad: 'Eski Sınıf', gun: 'Cumartesi', saat: '14:00', egitmenId: 'e1', durum: 'pasif', ucret: 2000, acilis: gun(-200), kapasite: 20 }];
   S.ogrenciler = []; for (let i = 1; i <= 8; i++) S.ogrenciler.push({ id: 'o' + i, ad: 'Öğrenci' + i, soyad: 'Test', tel: '55500000' + (10 + i), sinifIds: i < 6 ? ['s1'] : ['s2'], sinifId: i < 6 ? 's1' : 's2', durum: i == 7 ? 'pasif' : 'aktif', kayit: gun(-80), olusturma: i, cinsiyet: i % 2 ? 'k' : 'e' });

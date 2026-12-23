@@ -848,7 +848,7 @@ const TRANSLATIONS={
     topbar_sub:'Панель управления', sync_live:'В сети', sync_saving:'Сохранение...',
     nav_anasayfa:'Главная', nav_ogrenciler:'Ученики', nav_siniflar:'Группы', nav_ozel_k:'Частные', nav_gelirgider_k:'Отчёты',
     nav_takvim:'Календарь', nav_yoklama:'Посещаемость', nav_odemeler:'Платежи', nav_gelirgider:'Отчёты',
-    lbl_aktif_ogrenci:'Активные ученики', lbl_kayit:'учеников в группах', kayit_coklu:'{n} в нескольких группах, всего записей: {k}', toplam_lbl:'всего', kirilim_sinif:'только группа', kirilim_ozel:'только индивид.', kirilim_ikisi:'группа + индивид.', kirilim_diger:'другие', lbl_sinif:'Групп', lbl_aktif_sinif:'Активные группы',
+    lbl_aktif_ogrenci:'Активные ученики', lbl_kayit:'учеников в группах', kayit_coklu:'{n} в нескольких группах, всего записей: {k}', toplam_lbl:'всего', kirilim_sinif:'только группа', kirilim_ozel:'только индивид.', kirilim_ikisi:'группа + индивид.', kirilim_diger:'другие', lbl_sinif:'Групп', lbl_aktif_sinif:'Актив. группы',
     lbl_bu_ay_gelir:'Доход за месяц', lbl_net:'Чистыми', lbl_paket_yenileme:'Обновление пакетов',
     drawer_ozel:'✦ Частные уроки', drawer_videolar:'🎬 Видео уроков', drawer_yoklama:'✓ Посещаемость', nav_ozel:'Частные уроки',
     filter_aktif:'Активные', filter_pasif:'Неактивные', filter_hepsi:'Все', og_seg_pasif:'Неакт.',

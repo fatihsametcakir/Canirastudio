@@ -5759,7 +5759,7 @@ const TRANSLATIONS={
     topbar_sub:'Панель управления', sync_live:'В сети', sync_saving:'Сохранение...',
     nav_anasayfa:'Главная', nav_ogrenciler:'Ученики', nav_siniflar:'Группы', nav_ozel_k:'Частные', nav_gelirgider_k:'Отчёты',
     nav_takvim:'Календарь', nav_yoklama:'Посещаемость', nav_odemeler:'Платежи', nav_gelirgider:'Отчёты',
-    lbl_aktif_ogrenci:'Активные ученики', lbl_kayit:'учеников в группах', kayit_coklu:'{n} в нескольких группах, всего записей: {k}', toplam_lbl:'всего', kirilim_sinif:'только группа', kirilim_ozel:'только индивид.', kirilim_ikisi:'группа + индивид.', kirilim_diger:'другие', lbl_sinif:'Групп', lbl_aktif_sinif:'Активные группы',
+    lbl_aktif_ogrenci:'Активные ученики', lbl_kayit:'учеников в группах', kayit_coklu:'{n} в нескольких группах, всего записей: {k}', toplam_lbl:'всего', kirilim_sinif:'только группа', kirilim_ozel:'только индивид.', kirilim_ikisi:'группа + индивид.', kirilim_diger:'другие', lbl_sinif:'Групп', lbl_aktif_sinif:'Актив. группы',
     lbl_bu_ay_gelir:'Доход за месяц', lbl_net:'Чистыми', lbl_paket_yenileme:'Обновление пакетов',
     drawer_ozel:'✦ Частные уроки', drawer_videolar:'🎬 Видео уроков', drawer_yoklama:'✓ Посещаемость', nav_ozel:'Частные уроки',
     filter_aktif:'Активные', filter_pasif:'Неактивные', filter_hepsi:'Все', og_seg_pasif:'Неакт.',
@@ -24434,7 +24434,7 @@ html.ka-ust #topbarSub{pointer-events:none}
       (ilk?'<button class="btn btn-ghost btn-sm" onclick="openOdemeModal(\''+esc(og.id)+'\',\''+esc(ilk.id)+'\')">'+L3('Ödeme Al','Take payment','Принять оплату')+'</button>':'')+'</div></div>';
   }
   function siniflKart(si){
-    var eg=[si.egitmenId,si.egitmenId2].map(function(id){var e=S.egitmenler.find(function(x){return x.id===id;});return e?e.ad:'';}).filter(Boolean).join(', ');
+    var eg=[si.egitmenId,si.egitmen2Id].map(function(id){var e=S.egitmenler.find(function(x){return x.id===id;});return e?e.ad:'';}).filter(Boolean).join(', ');
     var n=(si.kayitlar||[]).filter(function(k,i,a){return a.findIndex(function(x){return x.ogrenciId===k.ogrenciId;})===i;}).filter(function(k){var og=S.ogrenciler.find(function(o){return o.id===k.ogrenciId;});return og&&(og.durum||'aktif')!=='pasif';}).length;
     var kapali=(si.durum||'aktif')==='pasif';
     var alt=[(si.gun||'')+(si.saat?' · '+si.saat:''),eg,L3(n+' öğrenci',n+' students',n+' учеников')].filter(Boolean).join(' · ');
@@ -24452,7 +24452,7 @@ html.ka-ust #topbarSub{pointer-events:none}
     });
     ogs.sort(function(a,b){var pa=(a.durum==='pasif')?1:0,pb=(b.durum==='pasif')?1:0;return pa-pb||ka(a.ad+a.soyad).localeCompare(ka(b.ad+b.soyad));});
     var sis=S.siniflar.filter(function(si){
-      var eg=[si.egitmenId,si.egitmenId2].map(function(id){var e=S.egitmenler.find(function(x){return x.id===id;});return e?e.ad:'';}).join(' ');
+      var eg=[si.egitmenId,si.egitmen2Id].map(function(id){var e=S.egitmenler.find(function(x){return x.id===id;});return e?e.ad:'';}).join(' ');
       return eslesir(ka(si.ad+' '+(si.gun||'')+' '+(si.saat||'')+' '+eg),tokens);
     });
     sis.sort(function(a,b){var pa=(a.durum==='pasif')?1:0,pb=(b.durum==='pasif')?1:0;return pa-pb||ka(a.ad).localeCompare(ka(b.ad));});
@@ -26753,7 +26753,7 @@ function ogrenciQrGorsel(ogId){ // yönetici 'QR Tara' ekranının okuduğu bağ
   new MutationObserver(function(){if(!bekle){bekle=true;requestAnimationFrame(isaretle);}}).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
-<style id="aktif-sinif-etiket-ru">html[lang="ru"] #lbl-sinif{font-size:8.5px!important;letter-spacing:0!important;white-space:nowrap}html[lang="en"] #lbl-sinif{letter-spacing:.02em!important;white-space:nowrap}</style>
+<style id="aktif-sinif-etiket-ru">html[lang="ru"] #lbl-sinif{font-size:8.5px!important;letter-spacing:0!important;white-space:nowrap}html[lang="en"] #lbl-sinif{font-size:9.5px!important;letter-spacing:0!important;white-space:nowrap}</style>
 <style id="portal-ust-sifre">
 #portal-hos-geldin{display:flex;align-items:center;gap:10px}
 #portal-ad{line-height:1.3}

@@ -42,7 +42,7 @@
       (ilk?'<button class="btn btn-ghost btn-sm" onclick="openOdemeModal(\''+esc(og.id)+'\',\''+esc(ilk.id)+'\')">'+L3('Ödeme Al','Take payment','Принять оплату')+'</button>':'')+'</div></div>';
   }
   function siniflKart(si){
-    var eg=[si.egitmenId,si.egitmenId2].map(function(id){var e=S.egitmenler.find(function(x){return x.id===id;});return e?e.ad:'';}).filter(Boolean).join(', ');
+    var eg=[si.egitmenId,si.egitmen2Id].map(function(id){var e=S.egitmenler.find(function(x){return x.id===id;});return e?e.ad:'';}).filter(Boolean).join(', ');
     var n=(si.kayitlar||[]).filter(function(k,i,a){return a.findIndex(function(x){return x.ogrenciId===k.ogrenciId;})===i;}).filter(function(k){var og=S.ogrenciler.find(function(o){return o.id===k.ogrenciId;});return og&&(og.durum||'aktif')!=='pasif';}).length;
     var kapali=(si.durum||'aktif')==='pasif';
     var alt=[(si.gun||'')+(si.saat?' · '+si.saat:''),eg,L3(n+' öğrenci',n+' students',n+' учеников')].filter(Boolean).join(' · ');
@@ -60,7 +60,7 @@
     });
     ogs.sort(function(a,b){var pa=(a.durum==='pasif')?1:0,pb=(b.durum==='pasif')?1:0;return pa-pb||ka(a.ad+a.soyad).localeCompare(ka(b.ad+b.soyad));});
     var sis=S.siniflar.filter(function(si){
-      var eg=[si.egitmenId,si.egitmenId2].map(function(id){var e=S.egitmenler.find(function(x){return x.id===id;});return e?e.ad:'';}).join(' ');
+      var eg=[si.egitmenId,si.egitmen2Id].map(function(id){var e=S.egitmenler.find(function(x){return x.id===id;});return e?e.ad:'';}).join(' ');
       return eslesir(ka(si.ad+' '+(si.gun||'')+' '+(si.saat||'')+' '+eg),tokens);
     });
     sis.sort(function(a,b){var pa=(a.durum==='pasif')?1:0,pb=(b.durum==='pasif')?1:0;return pa-pb||ka(a.ad).localeCompare(ka(b.ad));});
