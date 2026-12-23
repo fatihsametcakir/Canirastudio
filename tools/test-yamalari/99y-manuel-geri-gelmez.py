@@ -1,8 +1,8 @@
 """Günü geçen manuel ders yeni ödemeyle GERİ GELMEZ (Fatih 23 Aralık 23:13; ÖDEME/HAK KURALI, önce test).
 
 Yeni girilen ödeme `manuelKural` (giriş anı, ms) ve `manuelHavuz` (o anda duran manuel sayısı) alanlarıyla yazılır.
-Zincirde bu ödemeye gelindiğinde, önceki paketin bitişi ile ödemenin ilk dersi arasındaki ders günleri önce manuel
-haklardan düşer (manuelTuket); paket, son kullanılan manuel dersten sonra devam eder; yalnızca kalan manuel sona eklenir.
+SIRA (Fatih 23 Aralık 23:49: ödeme eklemek/silmek manuel sayısını oynatmasın): manuel haklar yerinde durur, yeni ödeme
+hep onların ARKASINA eklenir (FIFO). Böylece aynı gün ödeme varken de yokken de manuel sayısı aynıdır.
 KIRMIZI ÇİZGİ: alanı olmayan (mevcut) ödemelerde kod yolu hiç çalışmaz; kimsenin şu anki hakkı değişmez.
 Sınıf taşımada yalnızca KALAN manuel taşınır (kullanılmışlar yeni sınıfta yeniden canlanmasın).
 """
@@ -14,38 +14,53 @@ def _de(s, eski, yeni, n=1):
 
 
 def uygula(s):
-    s = _de(s, "function zincirDonemBasi(od,zincirBitis,odemeIlkDers,", """// Manuel haklar bitiş gününden sonra ders günü geçtikçe tükenir; yeni ödeme (manuelKural) tükenenleri geri getirmez.
-// Önceki paketin bitişi ile yeni ödemenin ilk dersi arasındaki geçerli ders günlerini manuelden düşer, zincirin yeni bitişini döndürür.
-function manuelTuket(D,k,od,zincirBitis,ilkDers,si,gecersizFn,dsFn,pasifAr){
-  if(!od||!od.manuelKural||!zincirBitis||ilkDers<=zincirBitis)return zincirBitis;
-  let kes='';(pasifAr||[]).forEach(a=>{if(pasifUzunMu(a)&&a[1]>=PASIF_ARTI_KURAL_TARIHI&&a[1]<=(od.tarih||'')&&a[1]>kes)kes=a[1];});
-  let havuz=od.manuelHavuz||0;
+    s = _de(s, "function zincirDonemBasi(od,zincirBitis,odemeIlkDers,", """// Manuel haklar önceki paketin hemen ardında durur ve ders günü geçtikçe tükenir. Yeni ödeme (manuelKural) onların yerini
+// değiştirmez, arkalarına eklenir: ödeme eklenince/silinince manuel sayısı değişmez, geçmiş manuel geri gelmez.
+function manuelTuket(D,k,od,zincirBitis,si,gecersizFn,dsFn,pasifAr){
+  if(!od||!od.manuelKural)return zincirBitis;
+  D.kural=true;if(!zincirBitis)return zincirBitis;
+  const ot=od.tarih||'';let kes='',dur='';
+  (pasifAr||[]).forEach(a=>{if(!pasifUzunMu(a)||a[1]<PASIF_ARTI_KURAL_TARIHI)return;if(a[1]<=ot){if(a[1]>kes)kes=a[1];}else if(!dur||a[0]<dur)dur=a[0];}); // sonraki uzun pasif: oradan itibaren manuel sıfırlanır
+  let havuz=od.manuelHavuz||0,azalt=0,azGun='';
   if(k){
-    const sonra=(k.manuelGecmis||[]).reduce((t,e)=>t+((e.zaman||0)>od.manuelKural?(e.adet||0):0),0); // ödemeden sonra verilen/düşülen bu boşluğa sayılmaz
-    havuz=(kes?pasifArtiManuel(k,kes):(k.manuelHak||0))-sonra-D.kul.reduce((t,x)=>t+(x.tarih>=kes?x.n:0),0);
+    // ödemeden SONRA verilen manuel ödemenin arkasında durur; sonra düşülen, geçmiş günlere dokunmaz (önce ileride duran manuelden, yoksa paketin sonundan)
+    const sn=(k.manuelGecmis||[]).filter(e=>(e.zaman||0)>od.manuelKural&&e.adet);
+    const net=sn.reduce((t,e)=>t+e.adet,0);
+    havuz=(kes?pasifArtiManuel(k,kes):(k.manuelHak||0))-net-D.kul.filter(x=>x>=kes).length;
+    if(net<0){azalt=-net;azGun=sn.filter(e=>e.adet<0).map(e=>e.tarih||bugunTarihDe(new Date(e.zaman))).sort().pop();}
   }
-  let t=sinifSonrakiDers(si,zincirBitis),son=null,n=0,g=0;
-  while(n<havuz&&t<ilkDers&&g++<600){if(!gecersizFn(dsFn(t))){son=new Date(t.getFullYear(),t.getMonth(),t.getDate());n++;}t=sinifSonrakiDers(si,t);}
-  if(n)D.kul.push({tarih:od.tarih||'',n});
-  return son||zincirBitis;
+  const gun=[];let t=sinifSonrakiDers(si,zincirBitis),g=0;
+  while(gun.length<havuz&&g++<900){const d=dsFn(t);if(dur&&d>=dur)break;if(!gecersizFn(d))gun.push([d,new Date(t.getFullYear(),t.getMonth(),t.getDate())]);t=sinifSonrakiDers(si,t);}
+  while(azalt>0&&gun.length&&gun[gun.length-1][0]>=azGun){gun.pop();azalt--;}
+  gun.forEach(x=>D.kul.push(x[0]));
+  return gun.length?gun[gun.length-1][1]:zincirBitis;
 }
 function zincirDonemBasi(od,zincirBitis,odemeIlkDers,""")
     # güncel dönem ödemesi
     s = _de(s, "  let zincirBitis=null;const gorulenDonem1=new Set();", "  let zincirBitis=null;const gorulenDonem1=new Set(),_mD={kul:[]};")
     s = _de(s, "      donemBas=zincirDonemBasi(od,zincirBitis,ilkDersGunu(od.tarih),ogId,siId,x=>tatilSet.has(x),dateStr);",
-            "      zincirBitis=manuelTuket(_mD,k,od,zincirBitis,ilkDersGunu(od.tarih),si,x=>tatilSet.has(x),dateStr);\n      donemBas=zincirDonemBasi(od,zincirBitis,ilkDersGunu(od.tarih),ogId,siId,x=>tatilSet.has(x),dateStr);")
+            "      zincirBitis=manuelTuket(_mD,k,od,zincirBitis,si,x=>tatilSet.has(x),dateStr);\n      donemBas=zincirDonemBasi(od,zincirBitis,ilkDersGunu(od.tarih),ogId,siId,x=>tatilSet.has(x),dateStr);")
     # hesaplaKayit + hesaplaOdemeDersTarihleri: aynı zincir
     s = _de(s, "      donemBas=zincirDonemBasi(od,zincirBitis,ilkDersGunu(od.tarih),ogId,siId,gecersiz,dateStr,pasifAr);",
-            "      zincirBitis=manuelTuket(_mD,k,od,zincirBitis,ilkDersGunu(od.tarih),si,gecersiz,dateStr,pasifAr);\n      donemBas=zincirDonemBasi(od,zincirBitis,ilkDersGunu(od.tarih),ogId,siId,gecersiz,dateStr,pasifAr);", 2)
+            "      zincirBitis=manuelTuket(_mD,k,od,zincirBitis,si,gecersiz,dateStr,pasifAr);\n      donemBas=zincirDonemBasi(od,zincirBitis,ilkDersGunu(od.tarih),ogId,siId,gecersiz,dateStr,pasifAr);", 2)
     s = _de(s, "  let _kesDiz=null,_ix=-1;\n", "  let _kesDiz=null,_ix=-1,_mD={kul:[]};\n")
     s = _de(s, "  zincirBitis=null;toplamBitis=null;ilkDonemBas=null;_kesA1='';\n", "  zincirBitis=null;toplamBitis=null;ilkDonemBas=null;_kesA1='';_mD={kul:[]};\n")
     s = _de(s, "  let zincirBitis=null;const gorulenDonem3=new Set();", "  let zincirBitis=null;const gorulenDonem3=new Set(),_mD={kul:[]};")
     s = _de(s, "  const manuelHak=manuelYok?0:(_kesA1?pasifArtiManuel(k,_kesA1):(k.manuelHak||0));",
-            "  const _mKul=_mD.kul.reduce((t,x)=>t+(x.tarih>=_kesA1?x.n:0),0); // yeni ödemelerden önce kullanılmış manueller\n"
+            "  const _mKul=_mD.kul.filter(x=>x>=_kesA1).length; // yeni ödemelerin ÖNÜNDE duran manueller (geçmiş + kalan)\n"
             "  const _mTaban=_kesA1?pasifArtiManuel(k,_kesA1):(k.manuelHak||0);\n"
-            "  const manuelHak=manuelYok?0:(_mKul?Math.max(0,_mTaban-_mKul):_mTaban);")
+            "  const manuelHak=manuelYok?0:_mTaban-_mKul;")
     s = _de(s, "  return{hak:hakSonuc,bitisTarih:bitisTarihSonuc,manuel:manuelHak>0?kalanManuel:manuelHak,borc};",
-            "  return{hak:hakSonuc,bitisTarih:bitisTarihSonuc,manuel:manuelHak>0?kalanManuel:manuelHak,borc,...(_mKul?{manuelKul:_mKul}:{})};")
+            "  return{hak:hakSonuc,bitisTarih:bitisTarihSonuc,manuel:(manuelHak>0?kalanManuel:(_mD.kural?0:manuelHak))+(manuelYok?0:_mD.kul.filter(x=>x>=_kesA1&&x>=dateStr(bugun)).length),borc,...(_mKul?{manuelKul:_mKul}:{})};")
+    # bitişle aynı güne denk gelen yeni ödeme bir sonraki dersten başlar (gün iki kez sayılmasın)
+    s = _de(s, "    if(odemeIlkDers.getTime()===zincirBitis.getTime())return new Date(zincirBitis);", "    if(odemeIlkDers.getTime()===zincirBitis.getTime())return od&&od.manuelKural?sonraki():new Date(zincirBitis);")
+    # taşınan, henüz başlamamış yeni ödeme yeni sınıfta taşıma gününden başlar (tarihi değişmez, zincirBas yazılır)
+    s = _de(s, "donemBas=ilkDersGunu(od.tarih);", "donemBas=ilkDersGunu(od.zincirBas&&od.zincirBas>od.tarih?od.zincirBas:od.tarih);", 3)
+    s = _de(s, "      const _tamEk=subeArasi?{subeId:hedefSube}:{};", "      const _tamEk={...(subeArasi?{subeId:hedefSube}:{}),...(od.manuelKural?{zincirBas:degisimTarihStr}:{})};")
+    s = _de(s, "paketTipi:true,dersSayisiOzel:tarihler.length,not:notT};}", "paketTipi:true,dersSayisiOzel:tarihler.length,not:notT,..._tamEk};}")
+    # ödemeden sonra düşülen manuel, ileride manuel yoksa paketin SONUNDAN düşer (bitiş de öne gelir, geçmiş kaymaz)
+    s = _de(s, "  let kalan=0,kalanManuel=0;\n  let tLoop=", "  if(manuelHak<0&&_mD.kural){let _t=new Date(ilkDonemBas.getFullYear(),ilkDonemBas.getMonth(),ilkDonemBas.getDate()),_l=[new Date(_t.getTime()-86400000)];while(_t<=toplamBitis){if(!gecersiz(dateStr(_t)))_l.push(new Date(_t));_t=sinifSonrakiDers(si,_t);}genisBitis=_l[Math.max(0,_l.length-1+manuelHak)];}\n  let kalan=0,kalanManuel=0;\n  let tLoop=")
+    s = _de(s, "  const hakSonuc=Math.max(0,manuelHak<0?kalan+manuelHak:kalan);\n  const bitisTarihSonuc=manuelHak>0?", "  const hakSonuc=Math.max(0,manuelHak<0&&!_mD.kural?kalan+manuelHak:kalan);\n  const bitisTarihSonuc=manuelHak>0||(manuelHak<0&&_mD.kural)?")
     # yeni ödeme: kural alanları (düzenlemede eklenmez; mevcut ödemenin hesabı değişmez)
     s = _de(s, "      result=await db.collection('odemeler').add(data);\n      S.odemeler.push({...data,id:result.id});",
             "      manuelKuralEkle(data);\n      result=await db.collection('odemeler').add(data);\n      S.odemeler.push({...data,id:result.id});")

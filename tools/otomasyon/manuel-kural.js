@@ -25,14 +25,17 @@ async function kos({ dosya = 'test.html' } = {}) {
       const eski = { tarih: '2026-10-21', dersSayisiOzel: 4 }; // 21 Ekim-11 Kasım (4 çarşamba)
       // 1) Nihal: 5 manuel, 4'ünün günü geçti; 10 Aralık'ta 12 ders ödendi → 12 paket + 1 manuel = 13; 23 Aralık'ta 12
       bugun = '2026-12-10'; kur({ od: [eski], manuel: 5 }); esit('ödeme öncesi 1 manuel', [h().hak, h().m], [1, 1]);
-      ode('2026-12-10', 12); esit('Nihal: ödeme günü 13 (12+1)', [h().hak, h().m], [13, 1]); bugun = '2026-12-23'; esit('Nihal: 23 Aralık 12 (11+1)', [h().hak, h().m], [12, 1]);
+      ode('2026-12-10', 12); esit('Nihal: ödeme günü 13 (12+1)', [h().hak, h().m], [13, 1]); bugun = '2026-12-23'; esit('Nihal: 23 Aralık 12 (12+0; manuel 16 Aralıkta bitti)', [h().hak, h().m, h().bitis], [12, 0, '2027-03-10']);
       S.odemeler.pop(); esit('ödeme silinince eski hali', [h().hak, h().bitis], [0, '2026-12-16']);
       // 2) Hepsi tükenmiş, ödeme bir hafta geç: −1 yanar; 2 manuel 18 ve 25 Kasım'da bitti, 2 Aralık −1, 3 Aralık'ta 4 ders → 3
       bugun = '2026-12-03'; kur({ od: [eski], manuel: 2 }); esit('−1', [h().hak, h().borc], [0, 1]); ode('2026-12-03', 4); esit('geç ödeme: 3 ders, manuel 0', [h().hak, h().m], [3, 0]);
       // 3) Erken ödeme (paket bitmeden): manuele dokunulmaz → 1 + 4 + 2 = 7
       bugun = '2026-11-10'; kur({ od: [eski], manuel: 2 }); ode('2026-11-10', 4); esit('erken ödeme 7 (5+2)', [h().hak, h().m], [7, 2]);
       // 4) Ödemeden sonra verilen manuel boşluğa gitmez; düşülen tam 1 düşer
-      bugun = '2026-12-10'; kur({ od: [eski], manuel: 5 }); ode('2026-12-10', 12); man(1); esit('sonradan +1', [h().hak, h().m], [14, 2]); man(-1); man(-1); esit('sonradan −1', [h().hak, h().m], [12, 0]);
+      bugun = '2026-12-10'; kur({ od: [eski], manuel: 5 }); ode('2026-12-10', 12); man(1); esit('sonradan +1', [h().hak, h().m], [14, 2]); man(-1); man(-1); esit('sonradan −1', [h().hak, h().m], [12, 0]); man(-1); man(-1); esit('manuel kalmayınca paketin sonundan', [h().hak, h().m, h().bitis], [10, 0, '2027-02-17']);
+      // 4b) uzun pasif (28+ gün) manuel + paketi sıfırlar, geri gelmez; kısa pasif dondurur
+      bugun = '2026-12-10'; kur({ od: [eski], manuel: 8, gecmis: [['pasif', '2026-12-19'], ['aktif', '2027-01-30']] }); ode('2026-12-10', 4); bugun = '2027-01-30'; esit('uzun pasif sonrası 0', [h().hak, h().m], [0, 0]); ode('2027-01-30', 4); esit('sonra yeni ödeme 4', [h().hak, h().m], [4, 0]);
+      bugun = '2026-12-10'; kur({ od: [eski], manuel: 8, gecmis: [['pasif', '2026-12-18'], ['aktif', '2026-12-28']] }); ode('2026-12-10', 4); bugun = '2026-12-17'; const k1 = h(); bugun = '2026-12-28'; esit('kısa pasif donar', [h().hak, h().m], [k1.hak, k1.m]);
       // 5) Düzeltme yapılmış mevcut öğrenci: eski (alansız) ödeme aynen; bir sonraki ödemede de geri gelmez
       bugun = '2026-12-23'; kur({ od: [eski, { tarih: '2026-12-10', dersSayisiOzel: 4, zincirDevam: false }], manuel: 1 }); esit('mevcut kayıt 3+1', [h().hak, h().m], [4, 1]);
       bugun = '2027-01-14'; const o5 = h(); ode('2027-01-14', 4); esit('sonraki ödeme', h().hak, o5.hak + 4);
@@ -44,7 +47,10 @@ async function kos({ dosya = 'test.html' } = {}) {
       bugun = '2026-12-10'; kur({ od: [eski], manuel: 5 }); S.siniflar.push({ id: 'z', ad: 'Cuma', gun: 'Cuma', saat: '20:00', durum: 'aktif', donemBaslangic: '2026-01-09', kayitlar: [] });
       ode('2026-12-10', 12); const once = h().hak; let no = 0;
       db = { collection: c => ({ add: async () => ({ id: 'a' + ++no }), doc: id => ({ get: async () => { const x = (S[c] || []).find(z => z.id === id); return { exists: !!x, data: () => x }; }, update: async () => {} }) }) };
-      await ogrenciSinifTasiOrtak('o', 's', 'z', 'k'); const hz = hesaplaKayit('o', 'z'); esit('taşıma: hak aynı', [hz.hak, hz.manuel], [once, 1]);
+      await ogrenciSinifTasiOrtak('o', 's', 'z', 'k'); let hz = hesaplaKayit('o', 'z'); esit('taşıma: hak aynı', [hz.hak, hz.manuel], [once, 1]);
+      // 8b) manueller sürerken (paket başlamadan) taşıma: 23 Aralık, 7 manuelin 5'i geçti/bugün hariç → hak ve manuel aynı kalır
+      bugun = '2026-12-10'; kur({ od: [eski], manuel: 7 }); S.siniflar.push({ id: 'z', ad: 'Cuma', gun: 'Cuma', saat: '20:00', durum: 'aktif', donemBaslangic: '2026-01-09', kayitlar: [] }); ode('2026-12-10', 4); bugun = '2026-12-22'; const o8 = h();
+      esit('manuel sürüyor 2 + 4', [o8.hak, o8.m], [6, 2]); await ogrenciSinifTasiOrtak('o', 's', 'z', 'k'); hz = hesaplaKayit('o', 'z'); esit('başlamamış paketle taşıma', [hz.hak, hz.manuel], [6, 2]);
       // 9) Rastgele denge: hiçbir durumda geçmiş manuel geri gelmez
       let tohum = 7; const rnd = m => (tohum = (tohum * 48271) % 2147483647) % m;
       for (let i = 0; i < 1500; i++) {
@@ -53,7 +59,11 @@ async function kos({ dosya = 'test.html' } = {}) {
         const a2 = h(); ode(bugun, ders); const c = h(); n++;
         // gecikme 28 günü aştıysa yanan ders affedilir (mevcut kural), aşmadıysa borç kadar yanar
         const bek1 = Math.max(0, a2.hak + ders - a2.borc), bek2 = a2.hak + ders; if (c.hak !== bek1 && !(a2.borc >= 4 && c.hak === bek2)) H.push(`  ✗ denge #${i}: manuel ${m}, gün ${bugun}, ders ${ders}, tatil ${tatil}: önce ${JSON.stringify(a2)} sonra ${JSON.stringify(c)}`);
-        S.odemeler.pop(); if (JSON.stringify(h()) !== JSON.stringify(a2)) H.push('  ✗ silince geri dönmedi #' + i);
+        if (c.m !== a2.m) H.push(`  ✗ #${i} ödeme manuel sayısını değiştirdi: ${a2.m} → ${c.m}`);
+        { const t = hesaplaOdemeDersTarihleri('o', 's').flatMap(x => x.tarihler); if (new Set(t).size !== t.length) H.push('  ✗ aynı gün iki kez sayıldı #' + i); }
+        const b0 = bugun, yeni = S.odemeler[S.odemeler.length - 1]; for (const g of [7, 21, 49]) { bugun = art(b0, g); const v = h().m; S.odemeler.pop(); const y = h().m; S.odemeler.push(yeni); if (v !== y) H.push(`  ✗ #${i} +${g} gün: ödeme varken manuel ${v}, silinince ${y}`); }
+        if (c.hak > 0) { const z = h(); man(-1); const w = h(); if (z.hak > 0 && S.siniflar[0].kayitlar[0].manuelHak >= 0 && m > 0 && w.hak > z.hak) H.push('  ✗ −1 hakkı artırdı #' + i); if (z.hak > 0 && w.hak !== z.hak - 1) H.push(`  ✗ −1 tam 1 düşürmedi #${i}: ${JSON.stringify(z)} → ${JSON.stringify(w)}`); man(1); if (h().hak !== z.hak) H.push('  ✗ −1 +1 eşit değil #' + i); }
+        bugun = b0; S.odemeler.pop(); if (JSON.stringify(h()) !== JSON.stringify(a2)) H.push('  ✗ silince geri dönmedi #' + i);
       }
       // 10) 23 Aralık'ta raporla elle düzeltilen durumlar: eski (alansız) ödemeler + boşluk + elle düşme. Kural şu anki hakkı değiştirmez;
       //     sonraki ödeme tam ödenen kadar ekler, düşülen ya da geçmiş manuel geri gelmez.
