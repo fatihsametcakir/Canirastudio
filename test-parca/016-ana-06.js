@@ -200,7 +200,10 @@ function renderPortalTakvim(el,og){
     for(let g=0;g<7;g++){
       const d=new Date(pzt);d.setDate(pzt.getDate()+h*7+g);
       const tarih=otTarihStr(d);
-      const gunDers=siniflar.filter(si=>sinifGunNo(si)===d.getDay());
+      const tatil=(S.tatiller||[]).some(x=>x.tarih===tarih),gunDers=[];
+      siniflar.forEach(si=>{if(sinifGunTarihte(si,tarih)===d.getDay())gunDers.push({si,saat:si.saat,yok:tatil?'tatil':(si.iptalTarihleri||[]).includes(tarih)?'iptal':''});
+        (si.telafiler||[]).filter(x=>x.tarih===tarih).forEach(x=>gunDers.push({si,saat:x.saat||(x.tur==='blok'?L3('2. Saat','2nd Hour','2-й час'):si.saat),telafi:true}));});
+      gunDers.sort((a,c)=>String(a.saat).localeCompare(String(c.saat)));
       if(gunDers.length)gunler.push({tarih,d,dersler:gunDers});
     }
     if(gunler.length)haftalar.push(gunler);
@@ -222,18 +225,18 @@ function renderPortalTakvim(el,og){
       const gecmis=tarih<bugunTarih();
       const isBugun=tarih===bugunTarih();
 
-      dersler.forEach((si,i)=>{
+      dersler.forEach(({si,saat,yok,telafi})=>{
         const origIdx=S.siniflar.indexOf(si);
         const renk=RENK_BAR[origIdx%RENK_BAR.length];
         const geldiMi=S.yoklamalar.some(y=>y.sinifId===si.id&&y.ogrenciId===og.id&&y.tarih===tarih);
 
-        html+=`<div class="portal-ders-item">
+        html+=`<div class="portal-ders-item"${yok?' style="opacity:.6"':''}>
           <div style="width:4px;height:40px;border-radius:2px;background:${renk};box-shadow:0 0 6px ${renk};flex-shrink:0;"></div>
           <div style="flex:1;min-width:0;">
             <div style="font-size:13px;font-weight:600;">${si.ad}</div>
-            <div style="font-size:11px;color:var(--text3);">${i===0?tarihFmt:''} · ${si.saat}</div>
+            <div style="font-size:11px;color:var(--text3);">${tarihFmt} · ${saat}</div>
           </div>
-          ${gecmis||isBugun?`<span class="badge ${geldiMi?'badge-green':'badge-gray'}" style="font-size:10px;">${geldiMi?'✓ '+t('katildim'):'—'}</span>`:`<span class="badge badge-cyan" style="font-size:10px;">${t('gelecek')}</span>`}
+          ${yok?`<span class="badge badge-amber" style="font-size:10px;">${yok==='tatil'?L3('Tatil','Holiday','Выходной'):L3('Ders İptali','Cancelled','Отмена')}</span>`:telafi&&!geldiMi?`<span class="badge badge-green" style="font-size:10px;">${L3('Telafi Dersi','Make-up','Отработка')}</span>`:gecmis||isBugun?`<span class="badge ${geldiMi?'badge-green':'badge-gray'}" style="font-size:10px;">${geldiMi?'✓ '+t('katildim'):'—'}</span>`:`<span class="badge badge-cyan" style="font-size:10px;">${t('gelecek')}</span>`}
         </div>`;
       });
     });

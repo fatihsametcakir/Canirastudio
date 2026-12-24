@@ -119,5 +119,18 @@ const yoklamaSayi = () => Object.keys(kol('yoklamalar')).length;
   assert.strictEqual((await cagir({ islem: 'o_yoklama', sinifId: 's1' })).kod, 401);
   kol('portal_oturum')[crypto.createHash('sha256').update('e'.repeat(64)).digest('hex')] = { egitmenId: 'e1', exp: Date.now() + 1e6 };
   assert.strictEqual((await cagir({ islem: 'o_yoklama', token: 'e'.repeat(64), sinifId: 's1' })).kod, 403);   // eğitmen oturumu öğrenci işlemi yapamaz
+  // 7) Portal verisi: iç notlar gitmez; tatil/telafi gider (Fatih 24 Aralık 20:28)
+  Object.assign(kol('ogrenciler').o1, { not: 'GIZLI1', tel: '555' });
+  kol('siniflar').s1.iptalTarihleri = ['2026-12-30']; kol('siniflar').s1.telafiler = [{ id: 't', tarih: '2027-01-08', saat: '19:00', tur: 'ayri', ekleyen: 'GIZLI2' }];
+  kol('siniflar').s1.kayitlar[0] = { id: 'k', ogrenciId: 'o1', tip: 'paket', donduruldu: false, manuelGecmis: [{ kim: 'GIZLI3' }] };
+  kol('odemeler').p1 = { ogrenciId: 'o1', sinifId: 's1', tarih: '2026-12-09', tutar: 1500, yontem: 'Nakit', aylar: ['d1'], odTip: 'aylik', olusturma: 1, not: 'GIZLI4', dersDusum: [{ neden: 'GIZLI5' }], ekleyen: 'GIZLI6' };
+  kol('ogrenciGecmisi').g9 = { ogrenciId: 'o1', olay: 'pasif', kullanici: 'GIZLI7', pasifHak: { hakedis: 'GIZLI8' } };
+  kol('ozelPaketler').z1 = { ogrenciId: 'o1', not: 'GIZLI9' }; kol('ozelSeanslar').z2 = { ogrenciId: 'o1', not: 'GIZLI10' };
+  r = await cagir({ islem: 'veri', token: t1 }); assert.strictEqual(r.kod, 200);
+  assert.ok(!/GIZLI/.test(JSON.stringify(r.v)), 'iç bilgi portala gidiyor: ' + (JSON.stringify(r.v).match(/GIZLI\d+/g) || []).join());
+  assert.ok(!r.v.siniflar.some((x) => x.kayitlar.some((k) => k.ogrenciId !== 'o1')));
+  const v1 = r.v.siniflar.find((x) => x.id === 's1');
+  assert.deepStrictEqual([v1.iptalTarihleri, v1.telafiler, v1.kayitlar], [['2026-12-30'], [{ id: 't', tarih: '2027-01-08', saat: '19:00', tur: 'ayri' }], [{ id: 'k', ogrenciId: 'o1', tip: 'paket', donduruldu: false }]]);
+  assert.deepStrictEqual(r.v.odemeler, [{ id: 'p1', ogrenciId: 'o1', sinifId: 's1', tarih: '2026-12-09', tutar: 1500, yontem: 'Nakit', odTip: 'aylik', aylar: ['d1'], olusturma: 1 }]);
   console.log('ogrenci-yoklama: tüm kontroller geçti');
 })().catch((e) => { console.error(e); process.exit(1); });

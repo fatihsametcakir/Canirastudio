@@ -204,6 +204,15 @@ window.db={
       _col:col,_id:id,
     }),
   }),
+  // Hepsi birden ya da hiçbiri. ops=[{col,id,update}|{col,add}]; yeni belgenin numarası burada üretilir, tekrar denemede ikinci kayıt açılmaz
+  atomik:async(ops)=>{
+    const kok='projects/'+FS_PROJECT+'/databases/(default)/documents/',H='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+    for(const o of ops){const red=yazmaReddi(o.col,o.add?'add':'update',o.add||o.update);if(red)await red;}
+    const ids=ops.map(o=>o.add?Array.from(crypto.getRandomValues(new Uint8Array(20)),b=>H[b%62]).join(''):o.id);
+    await fsTopluCommit(ops.map((o,i)=>o.add?{update:{name:kok+o.col+'/'+ids[i],fields:objToFields(o.add)}}
+      :{update:{name:kok+o.col+'/'+o.id,fields:objToFields(o.update)},updateMask:{fieldPaths:Object.keys(o.update)},currentDocument:{exists:true}}));
+    return ids;
+  },
   batch:()=>{
     const ops=[];
     return{

@@ -1661,7 +1661,7 @@ async function toggleOgrenciDurum(id){
   const og=S.ogrenciler.find(o=>o.id===id);if(!og)return;
   const y=og.durum==='aktif'?'pasif':'aktif';
   if(y==='pasif'){ogrenciPasifeAlAkis(id);return;}
-  confirm_('Aktife Al','Öğrenci aktif yapılacak.',async()=>{setSyncing(true);await db.collection('ogrenciler').doc(id).update({durum:y});await ogrenciOlayEkle(id,null,null,y);_poll('ogrenciler');setSyncing(false);{const o=S.ogrenciler.find(z=>z.id===id);if(o)o.durum=y;}kayitIslemAcikysaYenile();try{renderAll();renderOgDetay();}catch(e){}aktifHakKaydet(id);aktifHakUyari(id);});
+  confirm_('Aktife Al','Öğrenci aktif yapılacak.',async()=>{setSyncing(true);try{await durumTekKayit(id,{durum:y},[ogrenciOlayKaydi(id,null,null,y)]);}catch(e){setSyncing(false);alert(e.message);return;}_poll('ogrenciler');setSyncing(false);kayitIslemAcikysaYenile();try{renderAll();renderOgDetay();}catch(e){}aktifHakKaydet(id);aktifHakUyari(id);});
 }
 
 // ── SINIF ──────────────────────────────────────────────
@@ -3299,9 +3299,21 @@ function kayitOdemeAc(ogId,siId){closeModal('m-kayit-islem');openOdemeModal(ogId
 // Kayıt geçmişi günlüğü — dondurma/çözme/çıkış olaylarını tarihiyle birlikte kaydeder.
 // Mevcut "kayitlar" yapısına dokunmaz, ayrı ve ek bir alan olarak tutulur.
 // Öğrenci geçmişi günlüğü — dondurma/çözme/çıkış/giriş/pasif/aktif gibi tüm olayları tek merkezi koleksiyonda tutar
+function ogrenciOlayKaydi(ogrenciId,sinifId,sinifAdi,olay,eskiDeger,yeniDeger,ek){
+  return {ogrenciId,sinifId:sinifId||null,sinifAdi:sinifAdi||null,olay,eskiDeger:eskiDeger??null,yeniDeger:yeniDeger??null,tarih:bugunTarih(),olusturma:Date.now(),kullanici:(typeof AUTH!=='undefined'&&AUTH&&AUTH.email)||null,...(ek||{})};
+}
+// Öğrenci durumu + geçmiş olayları (+ iade) tek seferde; yazılamazsa ekrandaki veri de değişmez
+async function durumTekKayit(id,alan,olaylar,odemeler){
+  const ops=[{col:'ogrenciler',id,update:alan},...(odemeler||[]).map(x=>({col:'odemeler',id:x.id,update:{iade:x.iade}})),...olaylar.map(o=>({col:'ogrenciGecmisi',add:o}))];
+  let ids;try{ids=await db.atomik(ops);}catch(e){throw new Error(L3('Kaydedilemedi, hiçbir şey değişmedi. İnternetinizi kontrol edip tekrar deneyin.','Could not be saved, nothing was changed. Check your connection and try again.','Не удалось сохранить, ничего не изменено. Проверьте интернет и попробуйте снова.')+' ('+(e.message||e)+')');}
+  const bas=ops.length-olaylar.length;
+  olaylar.forEach((o,i)=>{if(!S.ogrenciGecmisi.some(g=>g.id===ids[bas+i]))S.ogrenciGecmisi.push({...o,id:ids[bas+i]});});
+  (odemeler||[]).forEach(x=>{const i=S.odemeler.findIndex(z=>z.id===x.id);if(i>=0)S.odemeler[i]={...S.odemeler[i],iade:x.iade};});
+  const o=S.ogrenciler.find(z=>z.id===id);if(o)Object.assign(o,alan);
+}
 async function ogrenciOlayEkle(ogrenciId,sinifId,sinifAdi,olay,eskiDeger,yeniDeger,ek){
   try{
-    const yeniKayit={ogrenciId,sinifId:sinifId||null,sinifAdi:sinifAdi||null,olay,eskiDeger:eskiDeger??null,yeniDeger:yeniDeger??null,tarih:bugunTarih(),olusturma:Date.now(),kullanici:(typeof AUTH!=='undefined'&&AUTH&&AUTH.email)||null,...(ek||{})};
+    const yeniKayit=ogrenciOlayKaydi(ogrenciId,sinifId,sinifAdi,olay,eskiDeger,yeniDeger,ek);
     const result=await db.collection('ogrenciGecmisi').add(yeniKayit);
     S.ogrenciGecmisi.push({...yeniKayit,id:result.id});return true;
   }catch(e){/* günlük tutulamazsa ana işlemi engellemez */return false;}
@@ -3817,7 +3829,9 @@ ONAY_ISLEM.ogrenci_pasif=async(a,ek)=>{
 async function ogrenciPasifeAlYap(id,plan,ek,aciklama){
   setSyncing(true);
   try{
+    {const _d=await db.collection('ogrenciler').doc(id).get();if(_d.exists&&_d.data().durum==='pasif'){_poll('ogrenciler');_poll('ogrenciGecmisi');throw new Error(L3('Bu öğrenci zaten pasife alınmış.','This student is already inactive.','Этот ученик уже неактивен.'));}} // başka cihazda alınmışsa iade ikinci kez yazılmasın
     const _pasifHak={liste:pasifHakListe(id),iade:plan?Math.round(plan.toplam||0):0,hakedis:plan?0:Math.round(ogrenciIadeHesapla(id).toplam||0)};
+    const _olay=[],_iade=[];
     if(plan){
       const bugunStr=bugunTarih();
       for(const c of plan.siniflar){
@@ -3826,16 +3840,13 @@ async function ogrenciPasifeAlYap(id,plan,ek,aciklama){
           const onceki=(o&&o.iade)||{tutar:0,ders:0};
           // Aynı ödemeye ikinci kez iade yapılırsa (aktife alınıp tekrar pasife alınırsa) birikir
           const yeni={tarih:bugunStr,tutar:(onceki.tutar||0)+x.tutar,ders:(onceki.ders||0)+x.kalanDers};
-          await db.collection('odemeler').doc(x.odemeId).update({iade:yeni});
-          ogrenciOlayEkle(id,c.si.id,c.si.ad,'odeme_iade',null,null,{...(ek||{}),ozet:'−'+(x.tutar||0).toLocaleString('tr-TR')+' ₺ · '+x.kalanDers+' ders'});
-          const i=S.odemeler.findIndex(z=>z.id===x.odemeId);
-          if(i>=0)S.odemeler[i]={...S.odemeler[i],iade:yeni};
+          _iade.push({id:x.odemeId,iade:yeni});
+          _olay.push(ogrenciOlayKaydi(id,c.si.id,c.si.ad,'odeme_iade',null,null,{...(ek||{}),ozet:'−'+(x.tutar||0).toLocaleString('tr-TR')+' ₺ · '+x.kalanDers+' ders'}));
         }
       }
     }
-    await db.collection('ogrenciler').doc(id).update({durum:'pasif',pasifTarih:Date.now()});
-    await ogrenciOlayEkle(id,null,null,'pasif',null,null,{...(ek||{}),pasifHak:_pasifHak,...(aciklama?{ozet:'Açıklama: '+aciklama}:{})});
-    {const o=S.ogrenciler.find(z=>z.id===id);if(o)o.durum='pasif';}
+    _olay.push(ogrenciOlayKaydi(id,null,null,'pasif',null,null,{...(ek||{}),pasifHak:_pasifHak,...(aciklama?{ozet:'Açıklama: '+aciklama}:{})}));
+    await durumTekKayit(id,{durum:'pasif',pasifTarih:Date.now()},_olay,_iade);
     _poll('ogrenciler');
     if(plan)_poll('odemeler');
     renderAll();try{renderOgDetay();}catch(e){}

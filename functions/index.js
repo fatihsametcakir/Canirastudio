@@ -154,17 +154,23 @@ async function giris(req, res) {
   res.json({ ok: true, token: anahtar, ilkGiris, ad: og.ad || '', soyad: og.soyad || '' });
 }
 
+// Portala YALNIZCA ekranda gösterilen alanlar gider (iç notlar, işlemi yapan, neden, hak ediş, elle düzeltme kayıtları gitmez)
+const sec = (o, alanlar) => { const r = {}; alanlar.forEach((a) => { if (o[a] !== undefined) r[a] = o[a]; }); return r; };
+const PORTAL_ODEME = ['id', 'ogrenciId', 'sinifId', 'tarih', 'tutar', 'yontem', 'odTip', 'aylar', 'hediye', 'dersSayisiOzel', 'olusturma'];
+const PORTAL_KAYIT = ['id', 'ogrenciId', 'tip', 'donduruldu'];
+const PORTAL_YOKLAMA = ['id', 'ogrenciId', 'sinifId', 'tarih'];
+
 async function veri(req, res, ot) {
   if (ot.ilkGiris) return res.json({ ilkGiris: true });
   const id = ot.ogrenciId;
   const ogDoc = await db.collection('ogrenciler').doc(id).get();
   if (!ogDoc.exists) return hata(res, 404, 'Kayıt bulunamadı.');
   const o = ogDoc.data();
-  const ogrenci = { id, ad: o.ad, soyad: o.soyad || '', cinsiyet: o.cinsiyet || '', durum: o.durum || 'aktif', tel: o.tel || '', not: o.not || '' };
+  const ogrenci = { id, ad: o.ad, soyad: o.soyad || '', cinsiyet: o.cinsiyet || '', durum: o.durum || 'aktif', tel: o.tel || '' };
 
   const q = (kol) => db.collection(kol).where('ogrenciId', '==', id).get().then((s) => s.docs.map((d) => ({ id: d.id, ...d.data() })));
-  const [siniflarSnap, odemeler, yoklamalar, ozelPaketler, ozelSeanslar, ogrenciGecmisi, tatillerSnap, egitSnap] = await Promise.all([
-    db.collection('siniflar').get(), q('odemeler'), q('yoklamalar'), q('ozelPaketler'), q('ozelSeanslar'), q('ogrenciGecmisi'),
+  const [siniflarSnap, odemeler, yoklamalar, tatillerSnap, egitSnap] = await Promise.all([
+    db.collection('siniflar').get(), q('odemeler'), q('yoklamalar'),
     db.collection('tatiller').get(), db.collection('egitmenler').get(),
   ]);
 
@@ -175,16 +181,17 @@ async function veri(req, res, ot) {
       id: s.id, ad: s.ad, gun: s.gun, saat: s.saat, durum: s.durum || 'aktif', paket: s.paket, tekders: s.tekders,
       donemBaslangic: s.donemBaslangic || null, acilisTarihi: s.acilisTarihi || null,
       egitmenId: s.egitmenId || null, egitmen2Id: s.egitmen2Id || null,
-      kayitlar: (s.kayitlar || []).filter((k) => k.ogrenciId === id),
+      iptalTarihleri: s.iptalTarihleri || [], gunGecmisi: s.gunGecmisi || [],
+      telafiler: (s.telafiler || []).filter((x) => x && x.tarih).map((x) => ({ id: x.id || '', tarih: x.tarih, saat: x.saat || '', tur: x.tur || 'ayri' })),
+      kayitlar: (s.kayitlar || []).filter((k) => k.ogrenciId === id).map((k) => sec(k, PORTAL_KAYIT)),
     }));
   const egitmenler = egitSnap.docs.map((d) => ({ id: d.id, ad: d.data().ad }));
   const notlarim = (await q('ogrenci_notlar')).sort((a, b) => (b.olusturma || 0) - (a.olusturma || 0)).slice(0, 10)
     .map((n) => ({ id: n.id, ogrenciId: id, mesaj: n.mesaj, tarih: n.tarih, olusturma: n.olusturma }));
-  const ozelPaketIdler = new Set(ozelPaketler.map((p) => p.id));
   res.json({
-    ogrenciler: [ogrenci], siniflar, odemeler, yoklamalar, ozelPaketler,
-    ozelSeanslar: ozelSeanslar.filter((s) => !s.paketId || ozelPaketIdler.has(s.paketId)),
-    ogrenciGecmisi, tatiller: tatillerSnap.docs.map((d) => ({ id: d.id, ...d.data() })),
+    ogrenciler: [ogrenci], siniflar, odemeler: odemeler.map((x) => sec(x, PORTAL_ODEME)), yoklamalar: yoklamalar.map((x) => sec(x, PORTAL_YOKLAMA)),
+    ozelPaketler: [], ozelSeanslar: [], ogrenciGecmisi: [], // portal ekranlarında kullanılmıyor
+    tatiller: tatillerSnap.docs.map((d) => ({ id: d.id, tarih: d.data().tarih || '', ad: d.data().ad || '' })),
     egitmenler, notlarim,
   });
 }
