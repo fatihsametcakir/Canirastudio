@@ -54,7 +54,9 @@ function sayfada(ADET) {
       else if (ad === 'manuel') { D.q.push({ k: 'manuel', n: +n }); man(+n); }
       else if (ad === 'dondur') { D.donuk = true; await dondur(); }
       else if (ad === 'coz') { D.donuk = false; await dondur(); }
-      else if (ad === 'pasif') { D.pasif = bugun; D.iadeli = n === 'iade'; if (SIFIR) { D.q = []; D.borc = 0; D.yeni = true; } else if (n === 'iade') { const p = D.q.some(z => z.k === 'ucretli'); if (p) D.q = D.q.filter(z => z.k === 'manuel'); } await pasif(n === 'iade'); }
+      else if (ad === 'pasif') { D.pasif = bugun; D.iadeli = n === 'iade'; const _si = S.siniflar[0], _gl = () => Array.from({ length: 60 }, (_, i) => sinifGelirDonemProrated(_si, i)), _go = _gl(), _pl = ogrenciIadeHesapla('o').toplam, _dn = sinifDonemIndex(_si, bugun); if (SIFIR) { D.q = []; D.borc = 0; D.yeni = true; } else if (n === 'iade') { const p = D.q.some(z => z.k === 'ucretli'); if (p) D.q = D.q.filter(z => z.k === 'manuel'); } await pasif(n === 'iade');
+        // hak ediş: geçmiş dönemler aynı; toplam = önceki − iade; gelecek dönemlere para kalmaz (kalan bakiye bugünün döneminde)
+        if (/pasifKes/.test(_hodAsil.toString())) { const g1 = _gl(), tp = a => a.reduce((t, x) => t + x, 0); say('pasifHakedis'); if (g1.slice(0, _dn).some((x, i) => Math.abs(x - _go[i]) > 1) || Math.abs(tp(g1) - (tp(_go) - (n === 'iade' ? _pl : 0))) > 5 || tp(g1.slice(_dn + 1)) > 1) hata('PASİF HAK EDİŞ', `dönem ${_dn} iade ${n === 'iade' ? _pl : 0} | önce ${_go.slice(0, 12)} | sonra ${g1.slice(0, 12)} | ${iz.join(' > ')}`); } }
       else if (ad === 'aktif') { if (!SIFIR && fark(D.pasif, bugun) >= 28) { D.q = []; D.borc = 0; D.yeni = true; } if (SIFIR && D.pasif === bugun) return; D.pasif = ''; await aktif(); }
       else if (ad === 'dus') { D.dus(+n); const p = dersDusPlan('s', 'o', +n); if (!p || !p.uygun) { hata('DERS DÜŞME', `${h} dersten ${n} düşülemedi | bugün ${bugun} | ${iz.join(' > ')}`); return; } const si = S.siniflar[0], gelir = () => Array.from({ length: 60 }, (_, i) => sinifGelirDonemProrated(si, i)), dNo = sinifDonemIndex(si, bugun), once = gelir(), ucret = p.ods.reduce((t, x) => t + (S.odemeler.find(y => y.id === x.id).tutar ? x.al * 1000 : 0), 0); await dersDusYaz('s', 'o', +n, 'test'); say('dusme');
         // hak ediş: geçmiş dönemler aynı, toplam para aynı, düşülen dersin ücreti (1000/ders) BUGÜNÜN döneminde
@@ -102,7 +104,7 @@ async function kos({ dosya = 'test.html', adet = 200, zorla = false } = {}) {
     r = await p.evaluate(sayfada, adet);
   } finally { await b.close(); }
   for (const t in r.H) { hatalar.push(`  ✗ ${t}: ${r.H[t].n} kez`); r.H[t].ornek.forEach(o => hatalar.push('      ' + o.slice(0, 600))); }
-  return { hatalar, ozet: `${r.N.kombinasyon} kombinasyon + ${r.N.rastgele} rastgele öğrenci, ${r.N.karsilastirma} karşılaştırma, ${r.N.cevirme || 0} manuel→hediye çevirme, ${r.N.dusme || 0} ders düşme` };
+  return { hatalar, ozet: `${r.N.kombinasyon} kombinasyon + ${r.N.rastgele} rastgele öğrenci, ${r.N.karsilastirma} karşılaştırma, ${r.N.cevirme || 0} manuel→hediye çevirme, ${r.N.dusme || 0} ders düşme, ${r.N.pasifHakedis || 0} pasif hak ediş` };
 }
 module.exports = { kos };
 if (require.main === module) kos({ dosya: process.argv[2] || 'test.html', adet: +(process.argv[3] || 1500), zorla: true }).then(r => { console.log(r.ozet + '\n' + r.hatalar.join('\n')); process.exit(r.hatalar.length ? 1 : 0); });

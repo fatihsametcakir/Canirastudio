@@ -2541,11 +2541,12 @@ function _hodAsil(ogId,siId,iadeUygula=true){
       zincirBitis=manuelTuket(_mD,k,od,zincirBitis,si,gecersiz,dateStr,pasifAr);
       donemBas=zincirDonemBasi(od,zincirBitis,ilkDersGunu(od.tarih),ogId,siId,gecersiz,dateStr,pasifAr);
     }
-    const _dus=od.dersDusum?od.dersDusum.flatMap(x=>Array(x.adet||0).fill(x.tarih)):null; // elle düşülen dersler: ücreti düşüldüğü günün dönemine yazılır
+    let _pasifKes=false,_dus=od.dersDusum?od.dersDusum.flatMap(x=>Array(x.adet||0).fill(x.tarih)):null; // elle düşülen dersler: ücreti düşüldüğü günün dönemine yazılır
     if(_bosDus){sonuc.push({od:(iadeUygula&&od.iade)?{...od,tutar:(od.tutar||0)-(od.iade.tutar||0)}:od,tarihler:[],dusum:_dus});zincirBitis=dusBosBitis(donemBas,gecersiz,dateStr);continue;}
     let{liste,sonTarih}=nDersTarihleri(donemBas,dersSayisi);
-    {const _kt=pasifArtiKesTarihi(pasifAr,dateStr,donemBas,sonTarih,od.tarih);if(_kt){liste=liste.filter(d=>d<_kt);sonTarih=pasifArtiSonDers(si,donemBas,_kt,gecersiz,dateStr);}} // 4 hafta+ pasif: sıfırlanan dersler hakedişe girmez
-    sonuc.push({od:(iadeUygula&&od.iade)?{...od,tutar:(od.tutar||0)-(od.iade.tutar||0)}:od,tarihler:liste,...(_dus?{dusum:_dus}:{})});
+    {const _kt=pasifArtiKesTarihi(pasifAr,dateStr,donemBas,sonTarih,od.tarih);if(_kt){const _tum=liste.length;liste=liste.filter(d=>d<_kt);sonTarih=pasifArtiSonDers(si,donemBas,_kt,gecersiz,dateStr);
+      if(_kt>=PASIF_SIFIR_TARIHI&&_tum>liste.length){_pasifKes=true;_dus=(_dus||[]).concat(Array(_tum-liste.length).fill(od.tarih>_kt?od.tarih:_kt));}}} // sıfırlanan derslerin ücreti pasife alındığı günün dönemine yazılır (25 Aralık öncesi pasifler eskisi gibi)
+    sonuc.push({od:(iadeUygula&&od.iade)?{...od,tutar:(od.tutar||0)-(od.iade.tutar||0)}:od,tarihler:liste,...(_dus?{dusum:_dus}:{}),...(_pasifKes?{pasifKes:true}:{})});
     zincirBitis=sonTarih;
   }
   return sonuc;
@@ -3315,8 +3316,8 @@ async function paketOdemeleriniYenidenEtiketle(ogId,siId){
   const k=(si?.kayitlar||[]).find(x=>x.ogrenciId===ogId);
   if(!si||!k||k.tip!=='paket')return;
   const dagilim=hesaplaOdemeDersTarihleri(ogId,siId,false);
-  for(const{od,tarihler} of dagilim){
-    if(!tarihler.length||od.iade)continue;
+  for(const{od,tarihler,pasifKes} of dagilim){
+    if(!tarihler.length||od.iade||pasifKes)continue;
     const yeniAylar=donemAnahtarlariniHesapla(si,tarihler);
     const eskiAylarStr=(od.aylar||[]).slice().sort().join(',');
     const yeniAylarStr=yeniAylar.slice().sort().join(',');
@@ -3777,7 +3778,7 @@ function pasifSifirMetni(l){ // onay penceresindeki not
 function pasifOlayMetin(g){ // geçmiş satırı
   const p=g.olay==='pasif'&&g.pasifHak;if(!p)return null;
   const l=p.liste||[],s=l.length===1?pasifHakSayi(l[0].v):'';
-  const arti=l.some(x=>x.v>0),iade=p.iade>0?L3('İade yapıldı: ','Refunded: ','Возврат: ')+Number(p.iade).toLocaleString(LC())+' ₺':arti?L3('İade yapılmadı','No refund','Без возврата'):'';
+  const arti=l.some(x=>x.v>0),iade=p.iade>0?L3('İade yapıldı: ','Refunded: ','Возврат: ')+Number(p.iade).toLocaleString(LC())+' ₺':arti?L3('İade yapılmadı','No refund','Без возврата')+(p.hakedis?' · '+L3(Number(p.hakedis).toLocaleString(LC())+' ₺ hak edişe yazıldı',Number(p.hakedis).toLocaleString(LC())+' ₺ credited to instructor',Number(p.hakedis).toLocaleString(LC())+' ₺ засчитано педагогу'):''):'';
   return{ikon:'✕',renk:'var(--accent)',baslik:s?L3(s+' Dersi Varken Pasife Alındı','Deactivated With '+s+' Lessons','Отключён с уроками: '+s):t('olay_genel_pasif'),
     alt:[l.map(x=>x.ad+(s?'':' '+pasifHakSayi(x.v)+' '+t('ders'))).join(' · '),iade,l.length?L3('Dersler sıfırlandı','Lessons reset','Уроки обнулены'):'',g.ozet||''].filter(Boolean).join(' · ')};
 }
@@ -3834,7 +3835,7 @@ ONAY_ISLEM.ogrenci_pasif=async(a,ek)=>{
 async function ogrenciPasifeAlYap(id,plan,ek,aciklama){
   setSyncing(true);
   try{
-    const _pasifHak={liste:pasifHakListe(id),iade:plan?Math.round(plan.toplam||0):0};
+    const _pasifHak={liste:pasifHakListe(id),iade:plan?Math.round(plan.toplam||0):0,hakedis:plan?0:Math.round(ogrenciIadeHesapla(id).toplam||0)};
     if(plan){
       const bugunStr=bugunTarih();
       for(const c of plan.siniflar){

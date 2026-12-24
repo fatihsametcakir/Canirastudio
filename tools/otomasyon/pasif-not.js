@@ -32,14 +32,31 @@ async function kos({ dosya = 'test.html', resim } = {}) {
       await p.evaluate(async () => { ogrenciPasifeAlTamam(true); await new Promise(r => setTimeout(r, 400)); }); bek('arti kayıt', await olay('arti'), [[[3], 1125]]);
       if (dil === 'tr') icer('talep', await p.evaluate(() => __talep.join(' | ')), /1\.125 ₺ \| Ders hakları sıfırlanacaktır/); await gecmis('arti', /\+3 Dersi Varken Pasife Alındı[\s\S]*İade yapıldı: 1\.125 ₺ · Dersler sıfırlandı/); await don('arti', [0, 0]);
       // 2) artı + iadesiz
-      await p.evaluate(() => { ogrenciPasifeAlAkis('arti2'); ogrenciPasifeAlTamam(false); }); icer('iadesiz penceresi', await oku('iadesiz'), /İade yapılmayacak ve ders hakları sıfırlanacaktır[\s\S]*\+3/);
-      await p.evaluate(async () => { pasifUyariIadesizPasif(); await new Promise(r => setTimeout(r, 400)); }); bek('arti2 kayıt', await olay('arti2'), [[[3], 0]]); await gecmis('arti2', /\+3 Dersi Varken Pasife Alındı[\s\S]*İade yapılmadı · Dersler sıfırlandı/); await don('arti2', [0, 0]);
+      await p.evaluate(() => { ogrenciPasifeAlAkis('arti2'); ogrenciPasifeAlTamam(false); }); icer('iadesiz penceresi', await oku('iadesiz'), /İade yapılmayacak ve ders hakları sıfırlanacaktır[\s\S]*\+3[\s\S]*Kalan 1\.125 ₺ bugünün dönemine/);
+      await p.evaluate(async () => { pasifUyariIadesizPasif(); await new Promise(r => setTimeout(r, 400)); }); bek('arti2 kayıt', await olay('arti2'), [[[3], 0]]); await gecmis('arti2', /\+3 Dersi Varken Pasife Alındı[\s\S]*İade yapılmadı · 1\.125 ₺ hak edişe yazıldı · Dersler sıfırlandı/); await don('arti2', [0, 0]);
       // 3) yalnız hediye: iade penceresi hiç açılmaz
       bek('hed başlangıç', await hak('hed'), [1, 0]); await p.evaluate(() => ogrenciPasifeAlAkis('hed')); bek('hediyede iade penceresi yok', await p.evaluate(() => document.getElementById('m-pasif-iade').classList.contains('open')), false);
       icer('hediye onayı', await oku('hediye'), /sıfırlanacaktır[\s\S]*\+1 Ders[\s\S]*iade yok/i); await p.click('#confirm-ok'); await p.waitForTimeout(400); bek('hed kayıt', await olay('hed'), [[[1], 0]]); await don('hed', [0, 0]);
       // 4) eksi: iade seçeneği yok, borç silinir
       bek('eksi başlangıç', await hak('eksi'), [0, 1]); await p.evaluate(() => ogrenciPasifeAlAkis('eksi')); bek('ekside iade penceresi yok', await p.evaluate(() => document.getElementById('m-pasif-iade').classList.contains('open')), false);
       icer('eksi onayı', await oku('eksi'), /sıfırlanacaktır[\s\S]*−1 Ders[\s\S]*Dersi eksi olduğu için iade yok/i); await p.click('#confirm-ok'); await p.waitForTimeout(400); bek('eksi kayıt', await olay('eksi'), [[[-1], 0]]); await gecmis('eksi', /−1 Dersi Varken Pasife Alındı/); await don('eksi', [0, 0]);
+      // 5) HAK EDİŞ (375 ₺/ders, Çarşamba, dönemler 9 Aralık'tan 4'er hafta: 9 Aralık–5 Ocak | 6 Ocak–2 Şubat | 3 Şubat–2 Mart)
+      const he = (odT, ders, pas, x) => p.evaluate(async ([odT, ders, pas, x]) => { const y = [S.odemeler, S.siniflar, S.ogrenciGecmisi, S.ogrenciler]; let g = pas; const eski = simdikiZaman; simdikiZaman = () => new Date(g + 'T12:00:00');
+        S.ogrenciler = [{ id: 'z', ad: 'Z', durum: 'aktif' }]; S.ogrenciGecmisi = []; S.siniflar = [{ id: 'q', ad: 'Q', gun: 'Çarşamba', saat: '20:00', durum: 'aktif', donemBaslangic: '2026-12-09', iptalTarihleri: [], kayitlar: [{ id: 'kz', ogrenciId: 'z', tip: 'paket', manuelHak: 0 }] }];
+        S.odemeler = [{ id: 'oz', ogrenciId: 'z', sinifId: 'q', tutar: ders * 375, tarih: odT, odTip: 'aylik', aylar: ders === 8 ? ['d1', 'd2'] : ['d1'], zincirDevam: true, sinir4: true, olusturma: 1 }];
+        const gel = () => [0, 1, 2].map(i => sinifGelirDonemProrated(S.siniflar[0], i)), once = gel(); await ogrenciPasifeAlYap('z', x === 'iade' ? ogrenciIadeHesapla('z') : null); const r = [once, gel()];
+        if (x === 'don' || x === 'cik') { g = x === 'don' ? '2027-02-10' : pas; S.ogrenciler[0].durum = 'aktif'; if (x === 'don') { await ogrenciOlayEkle('z', null, null, 'aktif'); S.odemeler.push({ id: 'o2', ogrenciId: 'z', sinifId: 'q', tutar: 0, hediye: true, tarih: g, odTip: 'aylik', aylar: ['d3'], zincirDevam: true, sinir4: true, olusturma: 2 }); r.push(hesaplaKayit('z', 'q').hak); await paketOdemeleriniYenidenEtiketle('z', 'q'); } else { S.ogrenciler[0].durum = 'pasif'; await ogrenciSinifCikarCekirdek('q', 'kz'); } r.push(gel()); }
+        [S.odemeler, S.siniflar, S.ogrenciGecmisi, S.ogrenciler] = y; simdikiZaman = eski; return r; }, [odT, ders, pas, x]);
+      // 30 Aralık'ta 8 ders (30 | 6,13,20,27 | 3,10,17), 21 Ocak'ta 4 ders kala pasif: kalan 1.500 ₺ bugünün dönemine
+      if (await p.evaluate(() => /pasifKes/.test(_hodAsil.toString()))) {
+        bek('hak ediş, dönem ortası', await he('2026-12-30', 8, '2027-01-21'), [[375, 1500, 1125], [375, 2625, 0]]);
+        bek('hak ediş, sonraki dönemde pasif', await he('2026-12-30', 8, '2027-02-04'), [[375, 1500, 1125], [375, 1500, 1125]]);
+        bek('hak ediş, hiç ders yapılmadan', await he('2027-01-19', 4, '2027-01-19'), [[0, 750, 750], [0, 1500, 0]]);
+        bek('hak ediş, iadeli: kalan yazılmaz', await he('2026-12-30', 8, '2027-01-21', 'iade'), [[375, 1500, 1125], [375, 1125, 0]]);
+        bek('hak ediş, dönüp hediye alınca + etiketleme', await he('2026-12-30', 8, '2027-01-21', 'don'), [[375, 1500, 1125], [375, 2625, 0], 4, [375, 2625, 0]]);
+        bek('hak ediş, sınıftan çıkarılınca', await he('2026-12-30', 8, '2027-01-21', 'cik'), [[375, 1500, 1125], [375, 2625, 0], [375, 2625, 0]]);
+        bek('25 Aralık öncesi pasif: kural çalışmaz', await p.evaluate(() => PASIF_SIFIR_TARIHI), '2026-12-25');
+      }
       await p.context().close();
     }
   } finally { await b.close(); }
