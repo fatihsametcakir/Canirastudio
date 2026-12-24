@@ -45,12 +45,14 @@ async function kos({ dosya = 'test.html' } = {}) {
       };
       const ek = n => Array(Math.abs(n)).fill([Math.sign(n), '2026-12-23']), pr = [['2026-09-24', 4], ['2026-12-10', 4]], ilk = [[1, '2026-12-02'], [1, '2026-12-03']], ip = ['2026-10-29', '2026-11-26'];
       K('Perşembe', pr, 1, [...ilk, ...ek(3), ...ek(-8)], [], ip); K('Perşembe', pr, 1, [...ilk, ...ek(-8), ...ek(3)], [], ip); K('Perşembe', pr, 0, [...ilk, ...ek(3), ...ek(-9)], [], ip);
+      const g17 = n => Array(Math.abs(n)).fill([Math.sign(n), '2026-12-17']); // 23 Aralık'tan önce aynı gün eklenip geri alınan 3 ders (24 Aralık 14:46 ekranı)
+      K('Perşembe', pr, 1, [...ilk, ...g17(3), ...g17(-3), ...ek(-5)], [], ip); K('Perşembe', pr, 1, [...ilk, ...g17(-3), ...g17(3), ...ek(-5)], [], ip);
       const ps = [['pasif', '2026-09-30'], ['aktif', '2026-11-04']], ao = [['2026-09-02', 4], ['2026-11-04', 4], ['2026-12-16', 4]], hd = n => ['2026-12-24', n, { hediye: true, tutar: 0 }];
       K('Çarşamba', [...ao, hd(2)], 0, ek(-2), ps); K('Çarşamba', [...ao, hd(1)], 0, ek(-2), ps);
       K('Çarşamba', [['2026-07-29', 4], ['2026-09-02', 4], ['2026-10-28', 1, { zincirDevam: false }]], 8, []);
       return o;
     });
-    const dortB = [[3, []], [3, []], [2, [-1]], [2, []], [1, [-1]], [0, []]];
+    const dortB = [[3, []], [3, []], [2, [-1]], [3, []], [3, []], [2, []], [1, [-1]], [0, []]];
     if (JSON.stringify(dort) !== JSON.stringify(dortB)) hatalar.push('  ✗ 24 Aralık kayıtları: ' + JSON.stringify(dort) + ' beklenen ' + JSON.stringify(dortB));
     // Kuraldan elle: paket 11 Kasım'da biter; 18, 25 Kasım, 2, 9 Aralık manuelle geçer → 16 yerine 11 paket + 1 manuel = 12
     // Elle düşülenler: 4 düşülmüş → listede yok; 5 düşülmüş → 1 eksik; 2 düşülmüş → 2 fazla
@@ -58,7 +60,7 @@ async function kos({ dosya = 'test.html' } = {}) {
     if (JSON.stringify(o.r) !== JSON.stringify(bek)) hatalar.push('  ✗ rapor: ' + JSON.stringify(o.r));
     if (!o.ayni) hatalar.push('  ✗ rapor kayıtları değiştirdi'); if (o.tasma) hatalar.push('  ✗ taşma: ' + o.tasma);
   } finally { await b.close(); }
-  return { hatalar, ozet: '16 öğrenci tipi' };
+  return { hatalar, ozet: '18 öğrenci tipi' };
 }
 module.exports = { kos };
 if (require.main === module) kos({ dosya: process.argv[2] || 'test.html' }).then(r => { console.log(r.ozet + '\n' + r.hatalar.join('\n')); process.exit(r.hatalar.length ? 1 : 0); });

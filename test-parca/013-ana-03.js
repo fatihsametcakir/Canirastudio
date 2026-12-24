@@ -5552,7 +5552,9 @@ function manuelGeriGelen(ogId,si,k){
   let duzeltme=0,yeniDuzeltme=0,birim=[];
   // 23 Aralık ve sonrasındaki +/− girişleri TOPLAMIYLA sayılır: önce +3 sonra −8 ile önce −8 sonra +3 aynıdır (Adem Bey, 24 Aralık)
   const yB=kapanis>'2026-12-23'?kapanis:'2026-12-23',yeniG=kapanis?giris.filter(e=>e.tarih>=yB):[],yNet=yeniG.reduce((t,e)=>t+e.adet,0);
-  giris.filter(e=>!yeniG.includes(e)).concat(yNet?[{adet:yNet,tarih:yeniG[yeniG.length-1].tarih}]:[]).forEach(e=>{if(e.adet<0&&kapanis&&e.tarih>=kapanis){duzeltme-=e.adet;if(e.tarih>='2026-12-23')yeniDuzeltme-=e.adet;return;}for(let i=0;i<e.adet;i++)birim.push(e.tarih||'');for(let i=0;i>e.adet;i--)birim.pop();});
+  // ödemeden sonra, 23 Aralık'tan önce: aynı GÜN eklenip geri alınan ders de toplamıyla sayılır
+  const gunluk={},once=[];giris.filter(e=>!yeniG.includes(e)).forEach(e=>{if(!kapanis||e.tarih<kapanis){once.push(e);return;}if(!gunluk[e.tarih])once.push(gunluk[e.tarih]={adet:0,tarih:e.tarih});gunluk[e.tarih].adet+=e.adet;});
+  once.concat(yNet?[{adet:yNet,tarih:yeniG[yeniG.length-1].tarih}]:[]).forEach(e=>{if(e.adet<0&&kapanis&&e.tarih>=kapanis){duzeltme-=e.adet;if(e.tarih>='2026-12-23')yeniDuzeltme-=e.adet;return;}for(let i=0;i<e.adet;i++)birim.push(e.tarih||'');for(let i=0;i>e.adet;i--)birim.pop();});
   const eff=kalanM+duzeltme;if(!(eff>0))return null;
   const kayitsiz=Math.max(0,eff-birim.length);
   if(kes)birim=birim.filter(d=>d>=kes);
