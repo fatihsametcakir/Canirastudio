@@ -6,3 +6,4 @@
 - 99xzv-test-portal-yoklama-yerel.py: YALNIZCA TEST, canlıya ASLA gitmez: test'te sunucu olmadığından portal önizlemesinde `o_yoklama` isteğinin yerel karşılığı (`PORTAL_YOKLAMA_YEREL`)
 - `99zj-dondurma-sureli.py`: süreli dondurma (12 ayda sınıf başına 4 ders tek seferde / öğrenci 8 ders bölünebilir, bitiş opsiyonel, kendiliğinden çözülür). ÖDEME/HAK KURALI
 - `99zk-hastalik-hediye-ders.py`: 1–3 hediye derste 'Hastalık (Raporlu)' (1 ders, her 4 derslik pakette bir kez). 99zj'den sonra
+- `99zl-anasayfa-kart-sirasi.py`: Ana Sayfa'da Pasife Alma Önerisi Bekleyen Ödeme'nin altında, Özel Ders en altta
