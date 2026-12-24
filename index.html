@@ -12491,15 +12491,34 @@ function manuelGeriMetin(x){
     +L3('Günü geçen manuel dersler: ','Manual lessons already passed: ','Прошедшие ручные уроки: ')+(x.gunler.length?x.gunler.map(formatDateTamYil).join(', '):L3('yok','none','нет'))+'\n'
     +L3('Manuel girişler: ','Manual entries: ','Ввод вручную: ')+gl.join(' ; ');
 }
+// 4 haftadan uzun pasif kalıp dönen öğrencide 2. ve sonraki ödeme/hediye öncekinin üstüne binmişse kaybolan dersler (yalnızca RAPOR)
+function donenEksikDersler(ogId,siId){ // {simdi,olmasi} ya da null: binen ödemeler geçici olarak öncekine eklenip hak yeniden hesaplanır
+  const uz=(ogrenciPasifAraliklari(ogId)||[]).filter(a=>pasifUzunMu(a)&&a[1]>=PASIF_ARTI_KURAL_TARIHI&&a[1]<=bugunTarih());if(!uz.length)return null;
+  const don=uz.map(a=>a[1]).sort().pop(),grup=[];let bindi=false,son='';
+  hesaplaOdemeDersTarihleri(ogId,siId).filter(x=>x.tarihler.length&&(x.od.tarih||'')>=don).forEach(x=>{const n=x.tarihler.length,g=grup[grup.length-1];
+    if(g&&x.tarihler[0]<=son){g.n+=n;g.sil.push(x.od.id);bindi=true;}else grup.push({id:x.od.id,n,sil:[]});
+    if(x.tarihler[n-1]>son)son=x.tarihler[n-1];});
+  if(!bindi)return null;
+  const eski=S.odemeler,net=h=>h?(h.hak>0?h.hak:-(h.borc||0)):0,simdi=net(hesaplaKayit(ogId,siId));let olmasi;
+  try{const sil=new Set(grup.flatMap(g=>g.sil));S.odemeler=eski.filter(o=>!sil.has(o.id)).map(o=>{const g=grup.find(x=>x.id===o.id&&x.sil.length);return g?{...o,dersSayisiOzel:g.n,iade:null}:o;});olmasi=net(hesaplaKayit(ogId,siId));}finally{S.odemeler=eski;}
+  return olmasi>simdi?{simdi,olmasi}:null;
+}
 // ── VERİ KONTROLÜ: şüpheli/tekrarlı kayıtları listeler (hiçbir şeyi değiştirmez) ──
 function veriKontrolHesapla(){
   const ogAd=id=>{const o=S.ogrenciler.find(x=>x.id===id);return o?((o.ad||'')+' '+(o.soyad||'')).trim():'(silinmiş öğrenci)';};
-  const r={manuelGeri:[],manuelHak:[],ozelDusmeyen:[],ozelDusumEksik:[],tekrarKayit:[],tekrarDonem:[],hakSifir:[],cakisma:[],zincirFark:[],kayitsizOdeme:[],odemesizKayit:[],pasifHak:[],pasifArti:[],ilkOdemeGun:[],tasinmisDonuk:[],ayniAd:[],yetim:[],egTutar:[]};
+  const r={donenEksik:[],manuelListe:[],manuelGeri:[],manuelHak:[],ozelDusmeyen:[],ozelDusumEksik:[],tekrarKayit:[],tekrarDonem:[],hakSifir:[],cakisma:[],zincirFark:[],kayitsizOdeme:[],odemesizKayit:[],pasifHak:[],pasifArti:[],ilkOdemeGun:[],tasinmisDonuk:[],ayniAd:[],yetim:[],egTutar:[]};
   const simdiMs=Date.now();
   S.siniflar.forEach(si=>{
     if((si.durum||'aktif')==='pasif')return;
     (si.kayitlar||[]).filter((k,i,a)=>a.findIndex(x=>x.ogrenciId===k.ogrenciId)===i).forEach(k=>{
       const o=S.ogrenciler.find(x=>x.id===k.ogrenciId);if(!o)return;
+      if(k.tip==='paket'&&!ogAsistanMi(o)){
+        const pas=(o.durum||'aktif')!=='aktif'?' · '+L3('Pasif','Inactive','Неактивен'):k.donduruldu?' · '+L3('Donduruldu','Frozen','Заморожен'):'';
+        const h=hesaplaKayit(k.ogrenciId,si.id),su=h&&h.hak>0?L3('Şu an: ','Now: ','Сейчас: ')+h.hak+' '+t('ders')+(manuelKisa(h,true)?' '+manuelKisa(h,true):'')+' · '+bitisKisa(h.bitisTarih):L3('Şu an: ','Now: ','Сейчас: ')+(h?hakGoster(h,h.hak||0):0);
+        if(h&&h.manuel>0)r.manuelListe.push({ad:ogAd(k.ogrenciId),sinif:si.ad+pas,not:su});
+        const c=donenEksikDersler(k.ogrenciId,si.id);
+        if(c)r.donenEksik.push({ad:ogAd(k.ogrenciId),sinif:si.ad+pas,not:su+'\n'+L3('Olması gereken: ','Should be: ','Должно быть: ')+c.olmasi+' '+t('ders')+' · '+L3('Eksik: ','Missing: ','Не хватает: ')+(c.olmasi-c.simdi)});
+      }
       let x=null;try{x=manuelGeriGelen(k.ogrenciId,si,k);}catch(_){}
       if(!x||x.simdi===x.olmasi)return;
       r.manuelGeri.push({fark:x.simdi-x.olmasi,ad:ogAd(k.ogrenciId),sinif:si.ad+((o.durum||'aktif')!=='aktif'?' · '+L3('Pasif','Inactive','Неактивен'):''),not:manuelGeriMetin(x)});
@@ -12780,6 +12799,8 @@ function veriKontrolAc(){
   const mevcut=document.getElementById('veri-kontrol');if(mevcut)mevcut.remove();
   const r=veriKontrolHesapla();
   const bolumler=[
+    ['donenEksik',L3('Pasiften dönen: dersi eksik sayılan','Returned from inactive: missing lessons','Вернулись из неактивных: не хватает уроков'),L3('4 haftadan uzun pasif kalıp dönen öğrencide ikinci ödeme ya da hediye, öncekinin arkasına eklenmek yerine üstüne binmiş. Haklar değiştirilmedi, yalnızca rapor.','For students back after 4+ weeks inactive, the second payment or gift overlapped the previous one instead of following it. Nothing was changed, report only.','У вернувшихся после 4+ недель вторая оплата или подарок наложились на предыдущий пакет, а не добавились после него. Ничего не изменено, только отчёт.'),'var(--accent)'],
+    ['manuelListe',L3('Manuel dersi olan öğrenciler','Students with manual lessons','Ученики с ручными уроками'),L3('Şu an kullanılmamış manuel dersi olan herkes.','Everyone who still has unused manual lessons.','Все, у кого остались неиспользованные ручные уроки.'),'var(--purple)'],
     ['manuelGeri',L3('Yeni ödemeyle geri gelen manuel dersler','Manual lessons restored by a new payment','Ручные уроки, вернувшиеся с новой оплатой'),L3('Paketi bittikten sonra günü geçen manuel dersler, yeni ödeme girilince yeniden kullanılabilir görünüyor. Haklar değiştirilmedi, yalnızca rapor. Elle düştükleriniz hesaba katılır; fazla düşülen varsa ayrıca yazar.','Manual lessons whose dates passed after the package ended show as available again once a new payment is entered. Nothing was changed, report only. Manual corrections are taken into account; over-removals are shown too.','Ручные уроки, прошедшие после окончания пакета, снова доступны после новой оплаты. Ничего не изменено, только отчёт. Ручные исправления учтены; лишние снятия тоже показаны.'),'var(--accent)'],
     ['manuelHak','Grup dersi: manuel (+) haklar','Manuel hakkı olup hesaba katılmayan öğrenciler (paket tipi değil ya da hiç ödemesi yok).','var(--purple)'],
     ['ozelDusmeyen','Özel ders: saati geçmiş ama düşülmemiş','Ders saati geçti, paketten saat düşülmedi (ödeme bu yüzden istenmiyor olabilir).','var(--accent)'],

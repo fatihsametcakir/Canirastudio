@@ -11,10 +11,10 @@
       var ods=(odemelerOgSinif(ogId,siId)||[]).filter(function(o){return o.hediye&&o.tarih;});
       if(!ods.length)return h;
       var G=0,donem=true;
-      ods.forEach(function(o){
-        var n=o.dersSayisiOzel!=null?o.dersSayisiOzel:((o.aylar||[]).length||1)*4;
-        n-=((o.iade&&o.iade.ders)||0);if(n>0)G+=n;
-        if(o.odTip==='tekders'||(o.dersSayisiOzel!=null&&o.dersSayisiOzel%4!==0))donem=false;
+      var bg=bugunTarih();
+      hesaplaOdemeDersTarihleri(ogId,siId).forEach(function(x){
+        if(!x.od.hediye)return;var n=x.tarihler.filter(function(d){return d>=bg;}).length;if(!n)return;
+        G+=n;if(x.od.odTip==='tekders'||(x.od.dersSayisiOzel!=null&&x.od.dersSayisiOzel%4!==0))donem=false;
       });
       var zincir=h.hak-(h.manuel>0?h.manuel:0);
       var g=Math.min(G,Math.max(0,zincir));
