@@ -3764,21 +3764,38 @@ function ogrenciIadeHesapla(ogId){
   });
   return{siniflar,digerler,toplam};
 }
+/* Pasife alma anındaki dersler: açık sınıflardaki paket kayıtları, +N / −N (0 olanlar yok) */
+function pasifHakListe(ogId){
+  const r=[];S.siniflar.forEach(si=>{if((si.durum||'aktif')==='pasif')return;const k=(si.kayitlar||[]).find(x=>x.ogrenciId===ogId);if(!k||k.tip!=='paket')return;
+    const h=hesaplaKayit(ogId,si.id);if(!h)return;const v=h.hak>0?h.hak:-(h.borc||0);if(v)r.push({sinifId:si.id,ad:si.ad||'',v});});return r;
+}
+function pasifHakSayi(v){return(v>0?'+':'−')+Math.abs(v);}
+function pasifSifirMetni(l){ // onay penceresindeki not
+  if(!l.length)return'';
+  return L3('Ders hakları sıfırlanacaktır: ','Lessons will be reset to 0: ','Уроки будут обнулены: ')+l.map(x=>x.ad+' '+pasifHakSayi(x.v)+' '+t('ders')).join(' · ')+'.';
+}
+function pasifOlayMetin(g){ // geçmiş satırı
+  const p=g.olay==='pasif'&&g.pasifHak;if(!p)return null;
+  const l=p.liste||[],s=l.length===1?pasifHakSayi(l[0].v):'';
+  const arti=l.some(x=>x.v>0),iade=p.iade>0?L3('İade yapıldı: ','Refunded: ','Возврат: ')+Number(p.iade).toLocaleString(LC())+' ₺':arti?L3('İade yapılmadı','No refund','Без возврата'):'';
+  return{ikon:'✕',renk:'var(--accent)',baslik:s?L3(s+' Dersi Varken Pasife Alındı','Deactivated With '+s+' Lessons','Отключён с уроками: '+s):t('olay_genel_pasif'),
+    alt:[l.map(x=>x.ad+(s?'':' '+pasifHakSayi(x.v)+' '+t('ders'))).join(' · '),iade,l.length?L3('Dersler sıfırlandı','Lessons reset','Уроки обнулены'):'',g.ozet||''].filter(Boolean).join(' · ')};
+}
 let _PASIF_CTX=null;
 function ogrenciPasifeAlAkis(id){
   const og=S.ogrenciler.find(o=>o.id===id);
   if(!og)return;
   const plan=ogrenciIadeHesapla(id);
   if(!plan.toplam){
-    const kalanHaklar=(plan.digerler||[]).map(c=>`${c.si.ad}: ${c.hak} ders${manuelHakEtiketi({hak:c.hak,manuel:c.manuel})}`).join('; ');
-    confirm_('Pasife Al',onayMesaji(L3('Öğrenci pasif yapılacak.','The student will be made inactive.','Ученик будет сделан неактивным.')+(kalanHaklar?' '+L3('Kalan dersleri SIFIRLANIR: ','Remaining lessons will be RESET: ','Оставшиеся уроки ОБНУЛЯТСЯ: ')+kalanHaklar+'. '+L3('Saklamak için dondurun.','Freeze to keep them.','Чтобы сохранить, заморозьте.'):''),'ogrenci_pasif'),(n)=>pasifOnayaGonder(id,null,n),true);
+    const _l=pasifHakListe(id),_eksi=_l.length&&_l.every(x=>x.v<0);
+    confirm_('Pasife Al',onayMesaji(L3('Öğrenci pasif yapılacak.','The student will be made inactive.','Ученик будет сделан неактивным.')+(_l.length?'\n'+pasifSifirMetni(_l)+'\n'+(_eksi?L3('Dersi eksi olduğu için iade yok.','No refund: the student owes lessons.','Возврата нет: у ученика долг по урокам.'):L3('Ödemesi alınmış ders kalmadığı için iade yok. Dersleri saklamak için dondurun.','No refund: no paid lessons left. Freeze to keep the lessons.','Возврата нет: оплаченных уроков не осталось. Чтобы сохранить уроки, заморозьте.')):''),'ogrenci_pasif'),(n)=>pasifOnayaGonder(id,null,n),true);
     return;
   }
   _PASIF_CTX={id,plan};
   document.getElementById('pasif-not').value='';
   const fmt=n=>Math.round(n).toLocaleString('tr-TR');
   document.getElementById('pasif-iade-baslik').textContent='⏸ '+((og.ad||'')+' '+(og.soyad||'')).trim()+' pasife alınıyor';
-  document.getElementById('pasif-iade-desc').textContent=L3('Pasife alınca iadeli de iadesiz de kalan bütün dersler (paket, hediye, manuel) sıfırlanır. Saklamak için dondurun. İade tutarı sınıf sınıf aşağıda:','Deactivating resets all remaining lessons (package, gift, manual), with or without a refund. Freeze to keep them. Refund per class below:','При отключении все оставшиеся уроки (пакет, подарок, ручные) обнуляются, с возвратом или без. Чтобы сохранить, заморозьте. Возврат по группам ниже:');
+  document.getElementById('pasif-iade-desc').innerHTML='<div class="pasif-sifir-not" style="border:1px solid color-mix(in srgb,var(--amber) 40%,transparent);border-left:3px solid var(--amber);border-radius:12px;background:color-mix(in srgb,var(--amber) 9%,transparent);padding:9px 12px;color:var(--text);overflow-wrap:anywhere;">'+waHtmlEsc(pasifSifirMetni(pasifHakListe(id)))+'<div style="color:var(--text2);margin-top:3px;">'+L3('İadeli de iadesiz de sıfırlanır. Saklamak için dondurun.','This happens with or without a refund. Freeze to keep them.','И с возвратом, и без. Чтобы сохранить, заморозьте.')+'</div></div>';
   document.getElementById('pasif-iade-icerik').innerHTML=plan.siniflar.map(c=>{
     const satirlar=c.kalemler.map(x=>`<div style="font-size:12px;color:var(--text2);padding:3px 0;">${x.odemeTarih?formatDate(x.odemeTarih):'tarihsiz'} ödemesi: ${fmt(x.odemeTutar)} ₺ ÷ ${x.toplamDers} ders = ${fmt(x.dersBasi)} ₺ × ${x.kalanDers} kalan ders = <b>${fmt(x.tutar)} ₺</b></div>`).join('');
     return `<div style="border:1px solid var(--border2);border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:8px;">
@@ -3806,7 +3823,7 @@ async function pasifOnayaGonder(id,plan,aciklama){
   const og=S.ogrenciler.find(o=>o.id===id);if(!og)return;
   const ad=((og.ad||'')+' '+(og.soyad||'')).trim();
   const sade=plan?pasifPlanSade(plan):null;
-  const ok=await onayIste('ogrenci_pasif',id,ad,[sade?'İade kaydedilecek: '+Math.round(sade.toplam).toLocaleString(LC())+' ₺':'İade yok'].concat(aciklama?['Açıklama: '+aciklama]:[]),[],{id,plan:sade,aciklama:aciklama||''});
+  const ok=await onayIste('ogrenci_pasif',id,ad,[sade?'İade kaydedilecek: '+Math.round(sade.toplam).toLocaleString(LC())+' ₺':'İade yok'].concat(pasifHakListe(id).length?[pasifSifirMetni(pasifHakListe(id))]:[]).concat(aciklama?['Açıklama: '+aciklama]:[]),[],{id,plan:sade,aciklama:aciklama||''});
   return ok;
 }
 ONAY_ISLEM.ogrenci_pasif=async(a,ek)=>{
@@ -3817,6 +3834,7 @@ ONAY_ISLEM.ogrenci_pasif=async(a,ek)=>{
 async function ogrenciPasifeAlYap(id,plan,ek,aciklama){
   setSyncing(true);
   try{
+    const _pasifHak={liste:pasifHakListe(id),iade:plan?Math.round(plan.toplam||0):0};
     if(plan){
       const bugunStr=bugunTarih();
       for(const c of plan.siniflar){
@@ -3833,7 +3851,7 @@ async function ogrenciPasifeAlYap(id,plan,ek,aciklama){
       }
     }
     await db.collection('ogrenciler').doc(id).update({durum:'pasif',pasifTarih:Date.now()});
-    await ogrenciOlayEkle(id,null,null,'pasif',null,null,aciklama?{...(ek||{}),ozet:'Açıklama: '+aciklama}:ek);
+    await ogrenciOlayEkle(id,null,null,'pasif',null,null,{...(ek||{}),pasifHak:_pasifHak,...(aciklama?{ozet:'Açıklama: '+aciklama}:{})});
     {const o=S.ogrenciler.find(z=>z.id===id);if(o)o.durum='pasif';}
     _poll('ogrenciler');
     if(plan)_poll('odemeler');

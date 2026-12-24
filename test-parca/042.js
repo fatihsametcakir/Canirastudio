@@ -4,9 +4,9 @@ var _pasifTamamOrij=ogrenciPasifeAlTamam;
 ogrenciPasifeAlTamam=function(iadeKaydet){
   if(iadeKaydet){return _pasifTamamOrij(true);}
   var c=_PASIF_CTX;if(!c){return _pasifTamamOrij(false);}
-  var hak=(c.plan&&c.plan.siniflar||[]).map(function(x){return x.si.ad+': '+x.toplamHak+' '+L3('ders','lessons','ур.');}).join(' · ');
+  var hak=pasifHakListe(c.id).map(function(x){return x.ad+': '+pasifHakSayi(x.v)+' '+L3('ders','lessons','ур.');}).join(' · ');
   document.getElementById('pu-baslik').textContent=L3('Öğrencinin ders hakkı var','The student has lessons left','У ученика есть оплаченные уроки');
-  document.getElementById('pu-metin').textContent=L3('Pasife alırsanız kalan bütün dersleri sıfırlanır. Dersleri saklansın istiyorsanız dondurun.','If you deactivate, all remaining lessons are reset. Freeze to keep them.','При отключении все оставшиеся уроки обнулятся. Чтобы сохранить их, заморозьте.');
+  document.getElementById('pu-metin').textContent=L3('İade yapılmayacak ve ders hakları sıfırlanacaktır. Dersleri saklansın istiyorsanız dondurun.','No refund will be made and the lessons will be reset to 0. Freeze to keep them.','Возврата не будет, уроки обнулятся. Чтобы сохранить их, заморозьте.');
   document.getElementById('pu-hak').textContent=hak;
   document.getElementById('pu-vazgec').textContent=L3('Vazgeç','Cancel','Отмена');
   document.getElementById('pu-dondur').textContent='🥶 '+L3('Dondur','Freeze','Заморозить');

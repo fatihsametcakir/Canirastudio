@@ -7,3 +7,4 @@
 - 99z-donem-gun-kaymasi.py: ders günü değişen sınıfta eğitmen ödeme dönemi yeni güne kayar (hak ediş kuralı, Fatih onayı bekleniyor)
 - 99zc-ders-dusme.py: +1/−1 Hak kartı kalkar; Yönetim → 'Ders Düşme' (yalnızca düşer, neden zorunlu, geçmişe yazılır); aktife alınanın dersi 0 değilse uyarı (hak kuralı, Fatih onayı bekleniyor)
 - 99zd-odeme-etki-uyarisi.py: ödeme düzenlerken 'Ders sayısı değişecek: 3 → 1' kutusu, onayda/talepte/geçmişte aynı satır (Fatih onayı bekleniyor)
+- 99ze-pasife-alma-notu.py: pasife alırken 'Ders hakları sıfırlanacaktır' notu (artı+iadeli, artı+iadesiz, eksi), geçmişte '+3 Dersi Varken Pasife Alındı · İade yapıldı/yapılmadı' (Fatih onayı bekleniyor; 99zc'den sonra)

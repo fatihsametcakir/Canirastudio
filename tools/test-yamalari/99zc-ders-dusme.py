@@ -1,6 +1,6 @@
 """Ders düzeltme Yönetim'e taşındı (Fatih 24 Aralık 16:02; ÖDEME/HAK KURALI → onaya kadar yalnızca test).
 1) Kayıt İşlemleri'ndeki 'Hak düzeltme' (+1/−1) kartı kalkar. Ders EKLEME artık yalnızca ödeme ya da hediye dersle.
-2) Hamburger → Yönetim → 'Ders Düşme': fazla dersi düşer (önce manuel, sonra en sondaki ödeme/hediyeden; dersSayisiOzel), neden zorunlu,
+2) Hamburger → Yönetim → 'Ders Düşme': fazla dersi düşer (önce manuel, sonra ÜCRETLİ paket dersi, en son hediye: Fatih 24 Aralık 17:42; dersSayisiOzel), neden zorunlu,
    öğrenci geçmişine 'Ders Düşüldü' yazılır. Hesapta tek ek: dersleri TAMAMI düşülen ödeme (dersDusum alanlı) zincirde yerini korur;
    canlıya alırken hesap.js yeniden üretilir. Sonuç tam N ders azalmıyorsa hiçbir şey yazılmaz.
    Düşülen dersin ücreti, düşüldüğü günün dönemine eğitmen hak edişi olarak yazılır (ders başı ücret değişmez).
@@ -52,24 +52,26 @@ function ddAd(og){return ((og.ad||'')+' '+(og.soyad||'')).trim();}
 function tlDd(n){return Number(n).toLocaleString(LC())+' ₺';}
 function ddDers(n){return n+' '+t('ders');}
 // Önce bellekte dener; hak tam n azalmıyorsa uygun:false
-function dersDusPlan(siId,ogId,n){
+function dersDusPlan(siId,ogId,n){var p=ddPlan(siId,ogId,n,true);return p&&!p.uygun?ddPlan(siId,ogId,n,false):p;} // önce ücretli paket dersi, sonra hediye; o sırayla tam tutmazsa sondan
+function ddPlan(siId,ogId,n,paketOnce){
   var si=S.siniflar.find(function(x){return x.id===siId;}),k=si&&(si.kayitlar||[]).find(function(x){return x.ogrenciId===ogId;});
   if(!k||k.tip!=='paket')return null;
   var once=hesaplaKayit(ogId,siId);n=Math.floor(Number(n));
   if(!once||!(n>=1)||n>(once.hak||0))return null;
-  var man=Math.min(n,Math.max(0,once.manuel||0)),kal=n-man,bugun=bugunTarih(),eskiK=si.kayitlar,eskiO=S.odemeler,ods=[],sonra=null,ucret=0;
+  var man=Math.min(n,Math.max(0,once.manuel||0)),kal=n-man,bugun=bugunTarih(),eskiK=si.kayitlar,eskiO=S.odemeler,ods=[],sonra=null,ucret=0,hed=0;
   var kayitlar=!man?eskiK:eskiK.map(function(x){return x!==k?x:Object.assign({},x,{manuelHak:(x.manuelHak||0)-man,manuelGecmis:(x.manuelGecmis||[]).concat([{tur:'cikar',adet:-man,tarih:bugun,zaman:Date.now(),sinifId:siId,sinifAdi:si.ad,ekleyen:onayKendiEposta()||null}])});});
   try{
     si.kayitlar=kayitlar;
-    hesaplaOdemeDersTarihleri(ogId,siId).slice().reverse().forEach(function(x){
+    var sira=hesaplaOdemeDersTarihleri(ogId,siId).slice().reverse();if(paketOnce)sira=sira.filter(function(x){return !x.od.hediye;}).concat(sira.filter(function(x){return x.od.hediye;}));
+    sira.forEach(function(x){
       if(kal<=0)return;
-      var al=Math.min(kal,x.tarihler.filter(function(d){return d>=bugun;}).length);if(!al)return;
+      var al=Math.min(kal,x.tarihler.filter(function(d){return d>=bugun;}).length);if(!al)return;if(x.od.hediye)hed+=al;
       ucret+=(x.od.tutar||0)*al/(x.tarihler.length+(x.dusum?x.dusum.length:0));ods.push({id:x.od.id,al:al,yeni:x.tarihler.length+((x.od.iade&&x.od.iade.ders)||0)-al});kal-=al;
     });
     S.odemeler=eskiO.map(function(o){var p=ods.find(function(q){return q.id===o.id;});return p?Object.assign({},o,{dersSayisiOzel:p.yeni,dersDusum:(o.dersDusum||[]).concat([{adet:p.al,tarih:bugun}])}):o;});
     sonra=hesaplaKayit(ogId,siId);
   }finally{si.kayitlar=eskiK;S.odemeler=eskiO;}
-  return {si:si,k:k,n:n,man:man,once:once,sonra:sonra,kayitlar:kayitlar,ods:ods,ucret:Math.round(ucret),uygun:kal===0&&!!sonra&&(sonra.hak||0)===once.hak-n&&!(sonra.borc>0)};
+  return {si:si,k:k,n:n,man:man,once:once,sonra:sonra,kayitlar:kayitlar,ods:ods,hed:hed,ucret:Math.round(ucret),uygun:kal===0&&!!sonra&&(sonra.hak||0)===once.hak-n&&!(sonra.borc>0)};
 }
 async function dersDusYaz(siId,ogId,n,neden){
   var p=dersDusPlan(siId,ogId,n);if(!p||!p.uygun)throw new Error(L3('ders sayısı tutmadı, hiçbir şey değiştirilmedi','the count did not match, nothing was changed','число уроков не сошлось, ничего не изменено'));
@@ -85,11 +87,12 @@ async function dersDusYaz(siId,ogId,n,neden){
   }catch(e){for(var j=0;j<geri.length;j++){try{await db.collection('odemeler').doc(geri[j][0]).update(geri[j][1]);}catch(_){}}throw e;}
   S.odemeler=S.odemeler.map(function(o){var q=p.ods.find(function(z){return z.id===o.id;});return q?Object.assign({},o,q.ek):o;});
   if(p.man)p.si.kayitlar=p.kayitlar;
-  var ok=await ogrenciOlayEkle(ogId,siId,p.si.ad,'ders_dusuldu',null,null,Object.assign({dusum:{adet:n,once:p.once.hak,sonra:p.sonra.hak||0,neden:neden}},p.man?{manuel:{tur:'cikar',adet:-p.man}}:{}));
+  var ok=await ogrenciOlayEkle(ogId,siId,p.si.ad,'ders_dusuldu',null,null,Object.assign({dusum:{adet:n,once:p.once.hak,sonra:p.sonra.hak||0,neden:neden,paket:n-p.man-p.hed,hediye:p.hed}},p.man?{manuel:{tur:'cikar',adet:-p.man}}:{}));
   if(!ok)showToast(L3('Ders düşüldü ama geçmişe yazılamadı','Lessons removed but not written to history','Уроки списаны, но не записаны в историю'),'error');
   _poll('odemeler');_poll('siniflar');
   return p;
 }
+function ddTur(p){var u=p.n-p.man-p.hed;return [u?u+' '+L3('paket','paid','платных'):'',p.hed?p.hed+' '+L3('hediye','gift','подарочных'):'',p.man?p.man+' '+L3('manuel','manual','ручных'):''].filter(Boolean).join(' + ');}
 function dersDusAc(){DD.lim=15;openRaporSayfa('ders-dus','ders_dus_baslik',renderDersDus);}
 function renderDersDus(){
   var el=document.getElementById('ders-dus-content');if(!el)return;
@@ -128,7 +131,7 @@ function ddAdet(d){
   var s=DD.sec,h=hesaplaKayit(s[1],s[0]),mx=(h&&h.hak)||0;DD.n=Math.max(1,Math.min(mx,DD.n+d));
   var p=dersDusPlan(s[0],s[1],DD.n),b=function(x,hak){return ddDers(hak)+(hak>0?' · '+bitisKisa(x.bitisTarih):'');};
   document.getElementById('dd-n').textContent=DD.n;document.getElementById('dd-az').disabled=DD.n<=1;document.getElementById('dd-cok').disabled=DD.n>=mx;
-  document.getElementById('dd-ozet').innerHTML=p&&p.uygun?'<div class="dd-fark"><span>'+L3('Şu an','Now','Сейчас')+'</span><b>'+b(p.once,p.once.hak)+'</b></div><div class="dd-fark"><span>'+L3('Yeni','After','Станет')+'</span><b style="color:var(--amber);">'+b(p.sonra,p.sonra.hak||0)+'</b></div>'+(p.ucret?'<div class="dd-et" style="margin:6px 0 0;line-height:1.45;">'+L3('Düşülen dersin ücreti ('+tlDd(p.ucret)+') bugünün dönemine, eğitmen hak edişine yazılır.','The fee for the removed lessons ('+tlDd(p.ucret)+') is credited to the instructor for today’s period.','Оплата списанных уроков ('+tlDd(p.ucret)+') засчитывается педагогу в текущем периоде.')+'</div>':'')
+  document.getElementById('dd-ozet').innerHTML=p&&p.uygun?'<div class="dd-fark"><span>'+L3('Şu an','Now','Сейчас')+'</span><b>'+b(p.once,p.once.hak)+'</b></div><div class="dd-fark"><span>'+L3('Yeni','After','Станет')+'</span><b style="color:var(--amber);">'+b(p.sonra,p.sonra.hak||0)+'</b></div>'+'<div class="dd-fark"><span>'+L3('Düşecek ders','Removed from','Спишется')+'</span><b>'+ddTur(p)+'</b></div>'+(p.ucret?'<div class="dd-et" style="margin:6px 0 0;line-height:1.45;">'+L3('Düşülen dersin ücreti ('+tlDd(p.ucret)+') bugünün dönemine, eğitmen hak edişine yazılır.','The fee for the removed lessons ('+tlDd(p.ucret)+') is credited to the instructor for today’s period.','Оплата списанных уроков ('+tlDd(p.ucret)+') засчитывается педагогу в текущем периоде.')+'</div>':'')
     :'<div class="dd-fark"><span>'+L3('Bu sayıda ders düşülemiyor.','This many lessons cannot be removed.','Столько уроков списать нельзя.')+'</span></div>';
   var k=document.getElementById('dd-kaydet');k.disabled=!(p&&p.uygun);k.textContent=L3(DD.n+' Ders Düş','Remove '+DD.n+' Lesson'+(DD.n>1?'s':''),'Списать уроков: '+DD.n);
 }
@@ -221,7 +224,7 @@ def uygula(s):
     s = _de(s, " r_onay:['Onay kuralları',", " r_dersdus:['Fazla dersi düzeltir','Corrects extra lessons','Исправляет лишние уроки'],\n r_onay:['Onay kuralları',")
     s = _de(s, "['onayAyarAc','r_onay'],", "['dersDusAc','r_dersdus'],['onayAyarAc','r_onay'],")
     # 3) geçmiş satırı
-    s = _de(s, "    const _mo=manuelOlayMetin(g);\n", "    const _mo=g.dusum?{ikon:'−',renk:'var(--accent)',baslik:L3('Ders Düşüldü: −','Lessons Removed: −','Уроки списаны: −')+g.dusum.adet,alt:L3('Kalan ders: ','Lessons left: ','Осталось уроков: ')+g.dusum.once+' → '+g.dusum.sonra+(g.dusum.neden?' · '+L3('Neden','Reason','Причина')+': '+g.dusum.neden:'')}:g.olay==='aktif_hak'?{ikon:'⚠',renk:'var(--amber)',baslik:L3((g.aktifHak<0?'−'+-g.aktifHak:'+'+g.aktifHak)+' Ders Hakkıyla Aktif Edildi','Activated With '+(g.aktifHak<0?'−'+-g.aktifHak:'+'+g.aktifHak)+' Lessons','Активирован с уроками: '+(g.aktifHak<0?'−'+-g.aktifHak:'+'+g.aktifHak)),alt:''}:manuelOlayMetin(g);\n")
+    s = _de(s, "    const _mo=manuelOlayMetin(g);\n", "    const _mo=g.dusum?{ikon:'−',renk:'var(--accent)',baslik:L3('Ders Düşüldü: −','Lessons Removed: −','Уроки списаны: −')+g.dusum.adet,alt:L3('Kalan ders: ','Lessons left: ','Осталось уроков: ')+g.dusum.once+' → '+g.dusum.sonra+(g.dusum.hediye?' · '+(g.dusum.paket?g.dusum.paket+' '+L3('paket','paid','платных')+' + ':'')+g.dusum.hediye+' '+L3('hediye','gift','подарочных'):'')+(g.dusum.neden?' · '+L3('Neden','Reason','Причина')+': '+g.dusum.neden:'')}:g.olay==='aktif_hak'?{ikon:'⚠',renk:'var(--amber)',baslik:L3((g.aktifHak<0?'−'+-g.aktifHak:'+'+g.aktifHak)+' Ders Hakkıyla Aktif Edildi','Activated With '+(g.aktifHak<0?'−'+-g.aktifHak:'+'+g.aktifHak)+' Lessons','Активирован с уроками: '+(g.aktifHak<0?'−'+-g.aktifHak:'+'+g.aktifHak)),alt:''}:manuelOlayMetin(g);\n")
     s = _de(s, "siniflar:Object.keys(sinif).map(c=>sinif[c]).filter(x=>x.n)}", "siniflar:Object.keys(sinif).map(c=>sinif[c]).filter(x=>x.n>0)}")
     # 4) aktife alınca uyarı
     s = _de(s, "kayitIslemAcikysaYenile();try{renderAll();renderOgDetay();}catch(e){}});\n}\n\n// ── SINIF ──", "kayitIslemAcikysaYenile();try{renderAll();renderOgDetay();}catch(e){}aktifHakKaydet(id);aktifHakUyari(id);});\n}\n\n// ── SINIF ──")

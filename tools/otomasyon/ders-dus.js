@@ -38,7 +38,7 @@ async function kos({ dosya = 'test.html', resim } = {}) {
       await p.evaluate(() => { document.querySelector('#dd-liste>.btn').click(); scrollTo(0, 1e6); }); await p.waitForTimeout(500); if (resim) await p.screenshot({ path: `${resim}_${dil}_${tema}_son.png` });
       bek('pasif listede yok', await p.evaluate(() => [...document.querySelectorAll('.dd-ad')].some(x => /Pasif/.test(x.textContent))), false);
       await p.fill('#dd-ara', 'ayse isik'); bek('arama', await p.evaluate(() => document.querySelectorAll('.dd-satir').length), 1);
-      // 3) düşme: 5 → 2 (1 manuel + 1 hediye + ödemeden 1)
+      // 3) düşme: 5 → 2 (1 manuel + ÜCRETLİ paketten 2; hediye kalır)
       bek('başlangıç hak', await p.evaluate(() => hesaplaKayit('a', 's').hak), 5);
       await p.click('.dd-satir'); await p.click('#dd-cok'); await p.click('#dd-cok'); await denetle('pencere');
       await p.click('#dd-kaydet'); bek('nedensiz kaydetmez', await p.evaluate(() => [document.getElementById('m-confirm').classList.contains('open'), __yaz.length]), [false, 0]);
@@ -46,10 +46,10 @@ async function kos({ dosya = 'test.html', resim } = {}) {
       const yalniz = f => p.evaluate(f); const g0 = await yalniz(() => { const y = S.odemeler; S.odemeler = y.filter(o => o.ogrenciId === 'a'); const r = [12, 13].map(i => sinifGelirDonemProrated(S.siniflar[0], i)); S.odemeler = y; return r; });
       bek('hak ediş önce (23,30 Aralık | 6,13 Ocak)', g0, [750, 750]);
       await p.evaluate(() => { window.__patla = true; }); await p.click('#confirm-ok'); await p.waitForTimeout(300);
-      bek('kayıt yarıda kalırsa geri alınır', await p.evaluate(() => { const o = {}; __yaz.forEach(y => { o[y[1]] = y[2].dersSayisiOzel; }); __yaz.length = 0; window.__patla = false; return [hesaplaKayit('a', 's').hak, o]; }), [5, { 'oa2026-12-23h': 1, 'oa2026-12-23': null }]);
+      bek('kayıt yarıda kalırsa geri alınır', await p.evaluate(() => { const o = {}; __yaz.forEach(y => { o[y[1]] = y[2].dersSayisiOzel; }); __yaz.length = 0; window.__patla = false; return [hesaplaKayit('a', 's').hak, o]; }), [5, { 'oa2026-12-23': null }]);
       await p.click('#dd-kaydet'); await p.waitForTimeout(400); await p.click('#confirm-ok'); await p.waitForTimeout(400);
-      bek('düşme sonrası', await p.evaluate(() => [hesaplaKayit('a', 's').hak, S.siniflar[0].kayitlar[0].manuelHak, __yaz.map(y => y[2].dersSayisiOzel).filter(x => x != null)]), [2, 0, [0, 3]]);
-      bek('düşülen dersin 375 TL bugünün döneminde', await p.evaluate(() => { const y = S.odemeler; S.odemeler = y.filter(o => o.ogrenciId === 'a'); const r = [[12, 13].map(i => sinifGelirDonemProrated(S.siniflar[0], i)), Math.round(sinifGelirAyHaritasi(S.siniflar[0])['2026-12'].toplam), ogrenciIadeHesapla('a').toplam]; S.odemeler = y; return r; }), [[1125, 375], 1125, 750]); // iade: kalan 2 ders × 375
+      bek('düşme sonrası', await p.evaluate(() => [hesaplaKayit('a', 's').hak, S.siniflar[0].kayitlar[0].manuelHak, __yaz.map(y => y[2].dersSayisiOzel).filter(x => x != null)]), [2, 0, [2]]);
+      bek('düşülen derslerin ücreti bugünün döneminde', await p.evaluate(() => { const y = S.odemeler; S.odemeler = y.filter(o => o.ogrenciId === 'a'); const r = [[12, 13].map(i => sinifGelirDonemProrated(S.siniflar[0], i)), Math.round(sinifGelirAyHaritasi(S.siniflar[0])['2026-12'].toplam), ogrenciIadeHesapla('a').toplam]; S.odemeler = y; return r; }), [[1500, 0], 1500, 375]); // 4 ders: 23 Aralık yapıldı, 2'si bugün düştü (750), 30 Aralık kaldı → hepsi 13. dönemde; iade: kalan 1 paket dersi × 375
       await p.evaluate(() => openOgrenciGecmisi('a')); const g = await denetle('gecmis'); if (dil === 'tr' && !/Ders Düşüldü: −3[\s\S]*5 → 2 · Neden: fazla/.test(g)) H.push('  ✗ geçmiş satırı: ' + g.slice(0, 300)); bek('geçmişte tek satır', await p.evaluate(() => document.querySelectorAll('#ogrenci-gecmisi-content .zc-olay').length), 1);
       await p.evaluate(() => closeModal('m-ogrenci-gecmisi'));
       // 4) pasiften dönüş: 3 ders geri gelen → uyarı → sıfırla; dersi olmayan → uyarı yok
@@ -61,8 +61,8 @@ async function kos({ dosya = 'test.html', resim } = {}) {
       // eksi: 18 Kasım ödemesi 9 Aralık'ta bitti, 16 ve 23 Aralık ödemesiz → −2
       bek('eksi uyarı', await p.evaluate(() => { S.ogrenciGecmisi = S.ogrenciGecmisi.filter(x => x.ogrenciId !== 'r'); return [aktifHakListe('r').map(x => x.v), aktifHakUyari('r'), !!document.querySelector('#m-aktif-hak .btn-amber')]; }), [[-2], true, false]); { const u = await denetle('eksi'); if (dil === 'tr' && !/hediye ders ekleyin/.test(u)) H.push('  ✗ uyarı metni: ' + u); }
       await p.evaluate(async () => { closeModal('m-aktif-hak'); aktifHakKaydet('r'); await new Promise(z => setTimeout(z, 50)); openOgrenciGecmisi('r'); }); { const u = await denetle('gecmis2'); if (dil === 'tr' && !/−2 Ders Hakkıyla Aktif Edildi/.test(u)) H.push('  ✗ geçmiş: ' + u.slice(0, 200)); }
-      // sınıf değişikliği: 1 yapılan + 1 düşülen (750) eski sınıfta, kalan 2 ders (750) yeni sınıfta
-      bek('taşıma', await p.evaluate(async () => { S.odemeler = S.odemeler.filter(o => o.ogrenciId === 'a' && !o.hediye); S.siniflar.push({ id: 'c', ad: 'Cuma', gun: 'Cuma', saat: '20:00', durum: 'aktif', donemBaslangic: '2026-01-02', iptalTarihleri: [], kayitlar: [] }); await ogrenciSinifDegistirOdemeleriBol('a', 's', 'c', '2026-12-24'); return S.odemeler.map(o => [o.sinifId, o.tutar, o.dersSayisiOzel]); }), [['s', 750, 1], ['c', 750, 2]]);
+      // sınıf değişikliği: 1 yapılan + 2 düşülen (1125) eski sınıfta, kalan 1 ders (375) yeni sınıfta
+      bek('taşıma', await p.evaluate(async () => { S.odemeler = S.odemeler.filter(o => o.ogrenciId === 'a' && !o.hediye); S.siniflar.push({ id: 'c', ad: 'Cuma', gun: 'Cuma', saat: '20:00', durum: 'aktif', donemBaslangic: '2026-01-02', iptalTarihleri: [], kayitlar: [] }); await ogrenciSinifDegistirOdemeleriBol('a', 's', 'c', '2026-12-24'); return S.odemeler.map(o => [o.sinifId, o.tutar, o.dersSayisiOzel]); }), [['s', 1125, 1], ['c', 375, 1]]);
       await p.context().close();
     }
   } finally { await b.close(); }

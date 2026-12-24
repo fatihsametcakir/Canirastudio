@@ -30,8 +30,8 @@ function sayfada(ADET) {
       ver(k, n, t, fiyat) { let kal = n; if (this.yeni) { this.borc = 0; this.yeni = false; } if (this.borc > 0) { let ilk = t; while (!this.dersGunu(ilk)) ilk = art(ilk, 1); let pg = 0; for (let d = this.ilkBorc; d < ilk; d = art(d, 1)) if (this.pasifGun.has(d)) pg++;
           if (SIFIR ? this.borc >= 4 : fark(this.ilkBorc, ilk) - pg > 28) { this.borc = 0; } else { const y = Math.min(kal, this.borc); kal -= y; this.borc -= y; if (this.borc > 0) { let c = this.ilkBorc, b = y; while (b > 0) { c = art(c, 7); if (!this.gecersiz(c)) b--; } this.ilkBorc = c; } } }
         this.basladi = true; if (kal > 0) { const r = k === 'ucretli' ? 0 : n % 4 ? 2 : 1, e = { k, n: kal, f: fiyat || 0, t, r }; let i = this.q.length; while (i > 0 && this.q[i - 1].t === t && this.q[i - 1].r > r) i--; this.q.splice(i, 0, e); } },
-      // ders düşme (99zc): önce manuel, sonra en sondaki ödeme/hediye; ders başı ücret değişmez
-      dus(n) { this.dustu = true; for (const man of [true, false]) for (let i = this.q.length - 1; i >= 0 && n > 0; i--) { const e = this.q[i]; if ((e.k === 'manuel') !== man) continue; const al = Math.min(n, e.n); n -= al; e.n -= al; if (!e.n) this.q.splice(i, 1); } },
+      // ders düşme (99zc): önce manuel, sonra ücretli paket, en son hediye; ders başı ücret değişmez
+      dus(n) { this.dustu = true; for (const tur of ['manuel', 'ucretli', 'hediye']) for (let i = this.q.length - 1; i >= 0 && n > 0; i--) { const e = this.q[i]; if (e.k !== tur) continue; const al = Math.min(n, e.n); n -= al; e.n -= al; if (!e.n) this.q.splice(i, 1); } },
       gecersiz(t) { return this.tatil.has(t) || this.pasifGun.has(t) || (this._dg || new Set()).has(t); },
       aksam(t) { if (this.donuk) (this._dg = this._dg || new Set()).add(t); if (this.pasif) this.pasifGun.add(t); if (!this.dersGunu(t) || this.gecersiz(t) || !this.basladi) return;
         if (this.q.length) { if (--this.q[0].n === 0) this.q.shift(); } else { if (!this.borc) this.ilkBorc = t; this.borc++; } },
