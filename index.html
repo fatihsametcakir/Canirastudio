@@ -7292,6 +7292,34 @@ function ogDonemZinciri(ogId,siId,ovr){ // ovr={id,tarih}: düzenlenen ödemenin
   });
   return{harita,adet:sayac,sonBitis,ilkIdx,sonIdx};
 }
+// Dönem kartlarının tarihleri GERÇEK ders zincirinden (ilk ders–son ders): 'Bitiş' ile aynı hesap (geç ödeme, tatil, dondurma, taşınan ders dahil).
+// Sıradaki dönemler, ödeme bugün/formdaki tarihle girilseydi ne olacaksa odur. Yalnızca gösterim; bulunamazsa null (eski takvim tarihleri kalır).
+function ogDonemGercek(ogId,siId,z,ovr,formTarih){
+  const yedek=S.odemeler;
+  try{
+    const si=S.siniflar.find(x=>x.id===siId),k=si&&(si.kayitlar||[]).find(x=>x.ogrenciId===ogId);if(!si||(k&&k.donduruldu))return null;
+    const tg=x=>new Date(x+'T00:00:00'),ar=l=>l.length?{bas:tg(l[0]),bitis:tg(l[l.length-1])}:null,gecerli=x=>/^\d{4}-\d{2}-\d{2}$/.test(x||'');
+    if(ovr)S.odemeler=yedek.map(o=>o.id===ovr.id?{...o,...(gecerli(ovr.tarih)?{tarih:ovr.tarih}:{}),...(ovr.aylar?{aylar:ovr.aylar}:{})}:o);
+    const od=_hodAsil(ogId,siId),harita={},hep=ogSiOd(ogId,siId).filter(o=>o.tarih);let sonL=null,sonK=[];
+    od.forEach(r=>{
+      const keys=[...new Set((r.od.aylar||[]).filter(a=>z.harita[a]&&!harita[a]))].sort((x,y)=>parseInt(x.slice(1),10)-parseInt(y.slice(1),10));
+      const tek=keys.length>1&&keys.some(a=>z.harita[a].ek);
+      keys.forEach((a,j)=>{const l=tek?r.tarihler:r.tarihler.slice(j*4,j===keys.length-1?undefined:(j+1)*4),g=ar(l);harita[a]=g||{};if(g){sonL=l;sonK=tek?keys:[a];}});
+    });
+    const t=[...hep.map(o=>o.tarih),ovr?'':(gecerli(formTarih)?formTarih:bugunTarih())].sort().pop()||bugunTarih();
+    const sim={id:'__sim',ogrenciId:ogId,sinifId:siId,tutar:1,tarih:t,odTip:'aylik',aylar:Array.from({length:14},(_,i)=>'d'+(9000+i)),paketTipi:true,zincirDevam:true,sinir4:true};
+    try{manuelKuralEkle(sim);}catch(e){}
+    S.odemeler=[...S.odemeler,sim];
+    let l=(_hodAsil(ogId,siId).find(r=>r.od.id==='__sim')||{tarihler:[]}).tarihler;
+    S.odemeler=S.odemeler.filter(o=>o!==sim);
+    if(sonL&&(si.telafiler||[]).length){ // telafi dersi paketin sonunu geri çeker: kesilen günler sonraki döneme kayar
+      const h=hesaplaKayit(ogId,siId,true),kes=h&&h.bitisTarih?sonL.filter(d=>d>h.bitisTarih):[];
+      if(kes.length&&kes.length<sonL.length){const g=ar(sonL.slice(0,-kes.length));sonK.forEach(a=>{harita[a]=g;});if(l[0]&&otTarihStr(sinifSonrakiDers(si,tg(kes[kes.length-1])))===l[0])l=[...kes,...l];}
+    }
+    const sonraki=[];for(let i=0;i+4<=l.length;i+=4)sonraki.push(ar(l.slice(i,i+4)));
+    return {harita,sonraki};
+  }catch(e){return null;}finally{S.odemeler=yedek;}
+}
 // Gösterim için: '3. Dönem' → EN 'Period 3', RU 'Период 3' (kayıtlı/onay metinleri Türkçe kalır)
 function ogDonemNoG(a,ogId,siId){const x=ogDonemNo(a,ogId,siId),m=/^(\d+)\. Dönem$/.exec(x);return m?L3(x,'Period '+m[1],'Период '+m[1]):x;}
 function ogDonemNo(a,ogId,siId){const m=/^d(\d+)$/.exec(a);if(!m)return ayLabel(a);const z=ogDonemZinciri(ogId,siId).harita[a];return z?z.no+'. Dönem':ayLabel(a);}
@@ -11089,7 +11117,9 @@ function buildAyGrid(ogId,siId,editId,koru){ // koru: tarih değişince kartlar�
         ovrAylar=['d'+ix];}
     }
   }
-  const z=ogDonemZinciri(ogId,siId,editId?{id:editId,tarih:(document.getElementById('od-tarih')||{}).value,aylar:ovrAylar}:null);
+  const _ovr=editId?{id:editId,tarih:(document.getElementById('od-tarih')||{}).value,aylar:ovrAylar}:null;
+  const z=ogDonemZinciri(ogId,siId,_ovr),gd=ogDonemGercek(ogId,siId,z,_ovr,(document.getElementById('od-tarih')||{}).value);
+  if(gd)Object.keys(gd.harita).forEach(a=>{const g=gd.harita[a];if(g.bas)Object.assign(z.harita[a],g,{gercek:true});});
   // Öğrencinin hiç ödemesi yoksa (ilk ödeme): dönemler formdaki ÖDEME TARİHİNDEN başlar, tarih değişince yenilenir
   const formTarih=(document.getElementById('od-tarih')||{}).value||'';
   const ilkOdemeTarihli=z.ilkIdx==null&&/^\d{4}-\d{2}-\d{2}$/.test(formTarih);
@@ -11104,7 +11134,7 @@ function buildAyGrid(ogId,siId,editId,koru){ // koru: tarih değişince kartlar�
       // Düzenlenen ödemenin son dönemini hemen izleyen boş dönemler: o ödemenin devamı olarak (zincir tarihleriyle) arkasına sıralanır; seçilince ödeme çok dönemli olur
       if(editId&&ovrAylar&&ovrAylar.length){
         const eMax=Math.max(...ovrAylar.map(a=>parseInt(a.slice(1),10))),zE=z.harita['d'+eMax];
-        if(zE&&idx>eMax){b=new Date(zE.bitis);b.setDate(b.getDate()+1+(idx-eMax-1)*DONEM_GUN);e=new Date(b);e.setDate(e.getDate()+DONEM_GUN-1);sira=zE.no+0.01*(idx-eMax);}
+        if(zE&&idx>eMax){b=new Date(zE.bitis);b.setDate(b.getDate()+1+(idx-eMax-1)*DONEM_GUN);if(zE.gercek)b.setDate(b.getDate()+6);e=new Date(b);e.setDate(e.getDate()+(zE.gercek?21:DONEM_GUN-1));sira=zE.no+0.01*(idx-eMax);}
       }
     } // ödenmemiş boşluk: listenin sonunda
     else{
@@ -11117,6 +11147,7 @@ function buildAyGrid(ogId,siId,editId,koru){ // koru: tarih değişince kartlar�
       else{const ar=sinifDonemAraligi(si,idx);b=ar.bas;e=ar.bitis;}
     }
     if(zz&&zz.ek){const an=donemler.find(d=>d.key===zz.ana);if(an){an.ekler.push(k);continue;}} // tam dönemden az ders taşıyan ödeme tek dönem gösterilir: diğer anahtarları aynı kutuda (seçim birlikte değişir)
+    if(!zz&&label!=='—'&&gd&&gd.sonraki[yeniSay-1]){b=gd.sonraki[yeniSay-1].bas;e=gd.sonraki[yeniSay-1].bitis;} // sıradaki dönem: gerçekten başlayacağı ders günü
     donemler.push({key:k,ekler:[],label,sira,altLabel:donemFmt(b)+'–'+donemFmt(e)});
   }
   donemler.sort((x,y)=>x.sira-y.sira); // kartlar öğrencinin dönem sırasıyla (1., 2., 3. …); ödenmemiş boşluklar sona
