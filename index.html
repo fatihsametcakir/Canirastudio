@@ -7283,7 +7283,7 @@ function ogDonemZinciri(ogId,siId,ovr){ // ovr={id,tarih}: düzenlenen ödemenin
     const tekDonem=nOz>0&&nOz<keys.length*4;
     keys.forEach((k,j)=>{
       let b,e;
-      if(tekDonem){b=new Date(bas);e=new Date(bas);e.setDate(e.getDate()+nOz*7-1);harita[k]={no:sayac,bas:b,bitis:e,ek:j>0};}
+      if(tekDonem){b=new Date(bas);e=new Date(bas);e.setDate(e.getDate()+nOz*7-1);harita[k]={no:sayac,bas:b,bitis:e,ek:j>0,ana:keys[0]};}
       else{b=new Date(bas);b.setDate(b.getDate()+j*DONEM_GUN);e=new Date(b);e.setDate(e.getDate()+DONEM_GUN-1);harita[k]={no:sayac+j,bas:b,bitis:e};}
       sonBitis=e;
       const ix=parseInt(k.slice(1),10);if(ilkIdx==null||ix<ilkIdx)ilkIdx=ix;if(sonIdx==null||ix>sonIdx)sonIdx=ix;
@@ -11116,8 +11116,8 @@ function buildAyGrid(ogId,siId,editId,koru){ // koru: tarih değişince kartlar�
       else if(ilkOdemeTarihli){b=new Date(formTarih+'T00:00:00');b.setDate(b.getDate()+(yeniSay-1)*DONEM_GUN);e=new Date(b);e.setDate(e.getDate()+DONEM_GUN-1);}
       else{const ar=sinifDonemAraligi(si,idx);b=ar.bas;e=ar.bitis;}
     }
-    if(zz&&zz.ek&&!editId)continue; // tek dönem gösterilen taşınmış ödemenin ikinci anahtarı ayrı kutu olarak gösterilmez
-    donemler.push({key:k,label,sira,altLabel:donemFmt(b)+'–'+donemFmt(e)});
+    if(zz&&zz.ek){const an=donemler.find(d=>d.key===zz.ana);if(an){an.ekler.push(k);continue;}} // tam dönemden az ders taşıyan ödeme tek dönem gösterilir: diğer anahtarları aynı kutuda (seçim birlikte değişir)
+    donemler.push({key:k,ekler:[],label,sira,altLabel:donemFmt(b)+'–'+donemFmt(e)});
   }
   donemler.sort((x,y)=>x.sira-y.sira); // kartlar öğrencinin dönem sırasıyla (1., 2., 3. …); ödenmemiş boşluklar sona
   grid.innerHTML=donemler.map(d=>{
@@ -11127,14 +11127,14 @@ function buildAyGrid(ogId,siId,editId,koru){ // koru: tarih değişince kartlar�
     let cls='ay-btn';
     if(sec)cls+=' active';
     else if(odendi)cls+=' odendi';
-    return `<div class="${cls}" onclick="toggleAy(this,'${d.key}')" title="${odendi&&!sec?'Bu dönem zaten ödendi — yine de seçebilirsiniz':''}">${d.label}${odendi&&!sec?'✓':''}<div style="font-size:9px;opacity:.75;margin-top:1px;">${d.altLabel}</div></div>`;
+    return `<div class="${cls}" onclick="toggleAy(this,'${d.key}'${d.ekler.length?`,'${d.ekler.join()}'`:''})" title="${odendi&&!sec?'Bu dönem zaten ödendi — yine de seçebilirsiniz':''}">${d.label}${odendi&&!sec?'✓':''}<div style="font-size:9px;opacity:.75;margin-top:1px;">${d.altLabel}</div></div>`;
   }).join('');
   const uyariEl=document.getElementById('od-ay-eski-uyari');
   if(uyariEl)uyariEl.style.display=eskiFormatliUyari?'block':'none';
 }
-function toggleAy(el,k){
+function toggleAy(el,k,ekler){
   if(OD_BASKA.has(k)&&!OD_AYLAR.includes(k)){showToast(L3('Bu dönem başka bir ödemede zaten ödenmiş — tekrar seçilemez.','This period is already paid in another payment — it cannot be selected again.','Этот период уже оплачен другим платежом — выбрать его снова нельзя.'),'error');return;}
-  el.classList.toggle('active');if(OD_AYLAR.includes(k))OD_AYLAR=OD_AYLAR.filter(x=>x!==k);else OD_AYLAR.push(k);
+  el.classList.toggle('active');if(OD_AYLAR.includes(k)){const _k=[k,...(ekler?ekler.split(','):[])];OD_AYLAR=OD_AYLAR.filter(x=>!_k.includes(x));}else OD_AYLAR.push(k,...(ekler?ekler.split(','):[]));
   // Düzenlemede seçime göre sonraki dönemlerin tarihleri/numaraları hemen yenilensin
   try{if(EDIT_ODEME){const ogId=document.getElementById('od-ogrenci').value,siId=document.getElementById('od-sinif').value;if(ogId&&siId)buildAyGrid(ogId,siId,EDIT_ODEME,true);}}catch(_){}}
 let OD_BOS=false;
@@ -25335,7 +25335,7 @@ function kalanDersMetni(h,gh){
     var n=el('od-son-not');if(!n)return;
     var gizle=function(){n.style.display='none';n.innerHTML='';};
     try{
-      if(window.EDIT_ODEME)return gizle();
+      if(typeof EDIT_ODEME!=='undefined'&&EDIT_ODEME)return gizle();
       var h=el('od-hediye');if(h&&h.checked)return gizle();
       var siId=(el('od-sinif')||{}).value,ogId=(el('od-ogrenci')||{}).value;if(!siId||!ogId)return gizle();
       var tip=(typeof OD_TIP!=='undefined'&&OD_TIP==='tekders')?'tekders':'aylik';

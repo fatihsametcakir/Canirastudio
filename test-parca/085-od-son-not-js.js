@@ -5,7 +5,7 @@
     var n=el('od-son-not');if(!n)return;
     var gizle=function(){n.style.display='none';n.innerHTML='';};
     try{
-      if(window.EDIT_ODEME)return gizle();
+      if(typeof EDIT_ODEME!=='undefined'&&EDIT_ODEME)return gizle();
       var h=el('od-hediye');if(h&&h.checked)return gizle();
       var siId=(el('od-sinif')||{}).value,ogId=(el('od-ogrenci')||{}).value;if(!siId||!ogId)return gizle();
       var tip=(typeof OD_TIP!=='undefined'&&OD_TIP==='tekders')?'tekders':'aylik';
