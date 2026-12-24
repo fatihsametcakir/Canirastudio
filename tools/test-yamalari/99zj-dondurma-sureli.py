@@ -173,9 +173,9 @@ function dondurmaAc(siId,kayitId){
   DNM={siId,kayitId,ogId:k.ogrenciId};
   document.getElementById('dnm-baslik').textContent=((og.ad||'')+' '+(og.soyad||'')).trim();
   document.getElementById('dnm-alt').textContent=si.ad+' · '+ogDetayHak(k.ogrenciId,siId);
-  document.getElementById('dnm-ogr').checked=!!og.okulOgrencisi;
-  document.getElementById('dnm-ogr-ad').textContent=L3('Öğrenci','Student Status','Учащийся');
-  document.getElementById('dnm-ogr-alt').textContent=L3('Üniversite vb. Belgesini gördüyseniz işaretleyin: 8 ders, bölünebilir.','University etc. Tick after seeing the ID: 8 lessons, can be split.','Вуз и т. п. Отметьте, если видели документ: 8 уроков, можно частями.');
+  donmaTurSec(null); // her dondurmada yeniden seçilir (zorunlu): yanlış hak verilmesin
+  document.getElementById('dnm-tur-et').textContent=L3('Üye Türü (Zorunlu)','Member Type (Required)','Тип участника (обязат.)');
+  [['std',L3('Standart Üye','Standard Member','Обычный участник'),L3('4 ders, tek seferde','4 lessons, one time','4 урока, один раз')],['ogr',L3('Öğrenci','Student','Учащийся'),L3('8 ders, bölünebilir','8 lessons, can be split','8 уроков, частями')]].forEach(x=>{const e=document.getElementById('dnm-tur-'+x[0]);e.querySelector('b').textContent=x[1];e.querySelector('small').textContent=x[2];});
   document.getElementById('dnm-bas-et').textContent=L3('Başlangıç','Start','Начало');
   document.getElementById('dnm-son-et').textContent=L3('Bitiş (opsiyonel)','End (optional)','Конец (необяз.)');
   document.getElementById('dnm-not-et').textContent=L3('Açıklama (opsiyonel)','Note (optional)','Комментарий (необяз.)');
@@ -185,6 +185,7 @@ function dondurmaAc(siId,kayitId){
 }
 function donmaPlanla(si,k,bas,son,ogr){ // seçimin sonucu; hata varsa yalnız {hata,...}
   const bugun=bugunTarih(),u=donmaKullanim(k.ogrenciId,si.id,bas||bugun,ogr),r={u};
+  if(ogr==null)return{...r,secimYok:true,hata:L3('Önce üye türünü seçin: Standart Üye ya da Öğrenci.','First pick the member type: Standard Member or Student.','Сначала выберите тип: обычный участник или учащийся.')};
   if(!bas)return{...r,hata:L3('Başlangıç tarihi seçin.','Pick a start date.','Выберите дату начала.')};
   if(bas<bugun)return{...r,hata:L3('Başlangıç geçmiş bir tarih olamaz.','The start can’t be in the past.','Начало не может быть в прошлом.')};
   if(u.kalan<DONMA_EN_AZ)return{...r,hata:L3('Bu dönem için dondurma hakkı kalmadı. Yeni hak: ','No freeze allowance left. Renews on: ','Права на заморозку больше нет. Обновится: ')+formatDateTamYil(u.donem.bit)};
@@ -203,14 +204,18 @@ function donmaPlanla(si,k,bas,son,ogr){ // seçimin sonucu; hata varsa yalnız {
   }
   return r;
 }
-function donmaOku(){const v=id=>document.getElementById(id).value;return{bas:v('dnm-bas'),son:v('dnm-son'),ogr:document.getElementById('dnm-ogr').checked,not:v('dnm-not').trim()};}
+function donmaTurSec(t){ // 'std' | 'ogr' | null
+  ['std','ogr'].forEach(x=>{const e=document.getElementById('dnm-tur-'+x);e.classList.toggle('sec',x===t);e.setAttribute('aria-checked',x===t?'true':'false');});
+  if(DNM)DNM.tur=t;
+}
+function donmaOku(){const v=id=>document.getElementById(id).value;return{bas:v('dnm-bas'),son:v('dnm-son'),ogr:DNM&&DNM.tur?DNM.tur==='ogr':null,not:v('dnm-not').trim()};}
 function donmaCiz(){
   if(!DNM)return;const si=S.siniflar.find(s=>s.id===DNM.siId),k=si&&si.kayitlar.find(x=>x.id===DNM.kayitId);if(!k)return;
   const o=donmaOku(),r=donmaPlanla(si,k,o.bas,o.son,o.ogr),s=document.getElementById('dnm-son');
   s.min=r.enErken||o.bas||bugunTarih();s.max=r.enGec||'';
   const sat=(a,b)=>'<div class="dnm-sat"><span>'+a+'</span><b>'+b+'</b></div>';
   document.getElementById('dnm-ozet').className='dnm-ozet'+(r.hata?' hatali':'');
-  document.getElementById('dnm-ozet').innerHTML=sat(L3('Kalan dondurma hakkı','Freeze allowance left','Осталось права на заморозку'),r.u.kalan>0?donmaDersYaz(r.u.kalan):L3('Yok','None','Нет'))
+  document.getElementById('dnm-ozet').innerHTML=(r.secimYok?'':sat(L3('Kalan dondurma hakkı','Freeze allowance left','Осталось права на заморозку'),r.u.kalan>0?donmaDersYaz(r.u.kalan):L3('Yok','None','Нет')))
     +(r.hata?'<div class="dnm-uyari">'+r.hata+'</div>'
       :sat(L3('Dondurulacak','To freeze','Заморозится'),donmaDersYaz(r.ders))+sat(L3('Dönüş dersi','First lesson back','Первый урок после'),donmaTarihUzun(r.donus))
       +(r.sonra?sat(L3('Paket bitişi','Package ends','Конец пакета'),(r.once!==r.sonra?formatDateUzun(r.once)+' → ':'')+formatDateUzun(r.sonra)):'')
@@ -247,7 +252,13 @@ HTML = r"""<style id="dondurma-css">
 #m-dondur .dnm-tarih .field,#m-dondur .dnm-not-alan{margin:0;min-width:0}
 #m-dondur .dnm-tarih label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 #m-dondur .dnm-tarih input{min-width:0;width:100%;box-sizing:border-box}
-#m-dondur .bol-kutu{margin:0 0 8px}
+#m-dondur .dnm-tur-alan{margin:0 0 var(--bosluk,4px)}
+#m-dondur .dnm-turler{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+#m-dondur .dnm-tur{box-sizing:border-box;min-width:0;min-height:52px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;cursor:pointer;border:1.5px solid color-mix(in srgb,var(--text) 24%,transparent);border-radius:14px;background:var(--surface2)}
+#m-dondur .dnm-tur b{font-size:14px;font-weight:600;line-height:1.25;color:var(--text);white-space:nowrap}
+#m-dondur .dnm-tur small{font-size:11.5px;line-height:1.3;color:var(--text2);white-space:nowrap}
+#m-dondur .dnm-tur.sec{border-color:var(--green);background:color-mix(in srgb,var(--green) 16%,var(--surface2))}
+#m-dondur .dnm-tur.sec b{color:var(--green)}
 #m-dondur .dnm-ozet{--k:var(--cyan);margin:8px 0 var(--bosluk,4px);padding:9px 12px;border:1px solid color-mix(in srgb,var(--k) 38%,transparent);border-left:3px solid var(--k);border-radius:12px;background:color-mix(in srgb,var(--k) 8%,transparent)}
 #m-dondur .dnm-ozet.hatali{--k:var(--amber)}
 #m-dondur .dnm-sat{display:flex;justify-content:space-between;gap:10px;font-size:13px;line-height:1.35;color:var(--text2);padding:3px 0}
@@ -261,7 +272,10 @@ HTML = r"""<style id="dondurma-css">
   <div class="sheet-handle"></div>
   <button class="sheet-close" onclick="closeModal('m-dondur')">✕</button>
   <div class="dnm-ust"><div class="sheet-title tek-satir-sigdir" id="dnm-baslik" style="margin:0;white-space:nowrap;"></div><div class="dnm-alt" id="dnm-alt"></div></div>
-  <label class="bol-kutu" for="dnm-ogr"><input type="checkbox" id="dnm-ogr" onchange="donmaCiz()"/><span class="bol-ik"></span><span class="bol-metin"><b id="dnm-ogr-ad"></b><small id="dnm-ogr-alt"></small></span></label>
+  <div class="field dnm-tur-alan"><label id="dnm-tur-et"></label><div class="dnm-turler" role="radiogroup" aria-labelledby="dnm-tur-et">
+    <div class="dnm-tur" id="dnm-tur-std" role="radio" tabindex="0" onclick="donmaTurSec('std');donmaCiz()"><b></b><small></small></div>
+    <div class="dnm-tur" id="dnm-tur-ogr" role="radio" tabindex="0" onclick="donmaTurSec('ogr');donmaCiz()"><b></b><small></small></div>
+  </div></div>
   <div class="dnm-tarih">
     <div class="field"><label for="dnm-bas" id="dnm-bas-et"></label><input type="date" id="dnm-bas" onchange="donmaCiz()"/></div>
     <div class="field"><label for="dnm-son" id="dnm-son-et"></label><input type="date" id="dnm-son" onchange="donmaCiz()"/></div>

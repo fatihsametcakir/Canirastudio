@@ -1434,12 +1434,15 @@ try{
   <button class="btn btn-accent" style="width:100%;padding:13px;margin-top:10px;" id="iptal-kaydet" onclick="dersIptalKaydet()">İptali Kaydet</button>
   <button class="btn btn-ghost" style="width:100%;padding:13px;margin-top:8px;" onclick="closeModal('m-ders-iptal')">Vazgeç</button>
 </div></div>
-<link rel="stylesheet" href="test-parca/151-dondurma-css.css?v=a179ec2a" id="dondurma-css">
+<link rel="stylesheet" href="test-parca/151-dondurma-css.css?v=380defd8" id="dondurma-css">
 <div class="overlay" id="m-dondur"><div class="sheet">
   <div class="sheet-handle"></div>
   <button class="sheet-close" onclick="closeModal('m-dondur')">✕</button>
   <div class="dnm-ust"><div class="sheet-title tek-satir-sigdir" id="dnm-baslik" style="margin:0;white-space:nowrap;"></div><div class="dnm-alt" id="dnm-alt"></div></div>
-  <label class="bol-kutu" for="dnm-ogr"><input type="checkbox" id="dnm-ogr" onchange="donmaCiz()"/><span class="bol-ik"></span><span class="bol-metin"><b id="dnm-ogr-ad"></b><small id="dnm-ogr-alt"></small></span></label>
+  <div class="field dnm-tur-alan"><label id="dnm-tur-et"></label><div class="dnm-turler" role="radiogroup" aria-labelledby="dnm-tur-et">
+    <div class="dnm-tur" id="dnm-tur-std" role="radio" tabindex="0" onclick="donmaTurSec('std');donmaCiz()"><b></b><small></small></div>
+    <div class="dnm-tur" id="dnm-tur-ogr" role="radio" tabindex="0" onclick="donmaTurSec('ogr');donmaCiz()"><b></b><small></small></div>
+  </div></div>
   <div class="dnm-tarih">
     <div class="field"><label for="dnm-bas" id="dnm-bas-et"></label><input type="date" id="dnm-bas" onchange="donmaCiz()"/></div>
     <div class="field"><label for="dnm-son" id="dnm-son-et"></label><input type="date" id="dnm-son" onchange="donmaCiz()"/></div>
@@ -1600,7 +1603,7 @@ try{
 <script src="test-parca/010-asistan-paneli.js?v=15399e1d" id="asistan-paneli"></script>
 <script src="test-parca/011-ana-01.js?v=3b2cbccd"></script>
 <script src="test-parca/012-ana-02.js?v=ed8c07c5"></script>
-<script src="test-parca/013-ana-03.js?v=d727bde0"></script>
+<script src="test-parca/013-ana-03.js?v=e1f87e41"></script>
 <script src="test-parca/014-ana-04.js?v=8762c2f3"></script>
 <script src="test-parca/015-ana-05.js?v=8db6f2d5"></script>
 <script src="test-parca/016-ana-06.js?v=2d9ca92c"></script>
