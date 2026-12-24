@@ -1056,6 +1056,7 @@ const ONAY_ALANLAR=[
   {k:'odTip',a:'onay_a_odtip',f:v=>v==='tekders'?'Tek ders':(v==='aylik'?'Aylık paket':'—'),eq:(x,y)=>String(x||'aylik')===String(y||'aylik')},
   {k:'dersSayisiOzel',a:'onay_a_adet',f:v=>v?String(v):'—',eq:(x,y)=>(x||0)===(y||0)},
   {k:'hediye',a:'onay_a_hediye',f:v=>v?'Evet':'Hayır',eq:(x,y)=>!!x===!!y},
+  {k:'hastalik',a:'onay_a_hasta',f:v=>v?'Evet':'Hayır',eq:(x,y)=>!!x===!!y},
 ];
 function onayFarklar(eski,yeni){
   const r=[];
@@ -1065,7 +1066,7 @@ function onayFarklar(eski,yeni){
   }
   return r;
 }
-function onayOdemeOzet(od){return [onayTL(od.tutar),od.tarih?formatDate(od.tarih):null,od.yontem||null,(od.aylar&&od.aylar.length)?od.aylar.map(m=>{const x=/^d(\d+)$/.exec(m);if(!x)return ayLabel(m);const z=ogDonemZinciri(od.ogrenciId,od.sinifId).harita[m];return z?'Öğrenci dönemi '+z.no:'Sınıf dönemi '+(parseInt(x[1],10)+1);}).join(', '):null,od.not||null].filter(Boolean).join(' · ');}
+function onayOdemeOzet(od){return [onayTL(od.tutar),od.hastalik?'Hastalık (Raporlu)':null,od.tarih?formatDate(od.tarih):null,od.yontem||null,(od.aylar&&od.aylar.length)?od.aylar.map(m=>{const x=/^d(\d+)$/.exec(m);if(!x)return ayLabel(m);const z=ogDonemZinciri(od.ogrenciId,od.sinifId).harita[m];return z?'Öğrenci dönemi '+z.no:'Sınıf dönemi '+(parseInt(x[1],10)+1);}).join(', '):null,od.not||null].filter(Boolean).join(' · ');}
 async function onayTalepGonder(tip,od,yeni){
   try{
     const _farklar=tip==='odeme_duzenle'?onayFarklar(od,yeni).concat(odemeEtki(od,yeni).filter(x=>x.degisti).map(x=>({ad:L3('Ders sayısı','Lesson count','Число уроков')+(x.ad?' ('+x.ad+')':''),eski:odEtkiSayi(x.once.v),yeni:odEtkiSayi(x.sonra.v)}))):[];
@@ -1376,7 +1377,7 @@ function adminNotifBaslat(){
 let _NOTIF_N=0,_NOTIF_B=0,_NOTIF_O=0,BILDIRIM_TAB='notlar';
 // ── Hareket bildirimleri (Ödemeler / Öğrenciler): herkese düşer, işlemi yapan hariç; okundu durumu her kullanıcıda ayrı ──
 const BILDIRIM_BASLANGIC=Date.UTC(2026,10,28,13,40); // 28 Kas 2026 16:40 (TR): bundan önceki hareketler bildirimde gösterilmez
-const BILDIRIM_OLAYLAR={odeme:['odeme_eklendi','ozel_odeme_eklendi'],ogrenci:['ogrenci_eklendi','pasif','aktif','dondur']};
+const BILDIRIM_OLAYLAR={odeme:['odeme_eklendi','ozel_odeme_eklendi'],ogrenci:['ogrenci_eklendi','pasif','aktif','dondur','coz']};
 function bildirimAnahtar(tab){return 'bgoruldu_'+tab+'_'+String(onayKendiEposta()||'').toLowerCase();}
 function bildirimGoruldu(tab){
   try{const a=bildirimAnahtar(tab);let v=localStorage.getItem(a);if(v===null){localStorage.setItem(a,String(Date.now()));return Date.now();}return parseInt(v,10)||0;}catch(e){return Date.now();}
@@ -1393,7 +1394,7 @@ function bildirimSubedeMi(g){
 }
 function bildirimOlaylari(tab,sinirsiz){
   const ben=String(onayKendiEposta()||'').toLowerCase(),lim=BLD_ESKI?BILDIRIM_BASLANGIC:Math.max(Date.now()-14*86400000,BILDIRIM_BASLANGIC);
-  const l=(S.ogrenciGecmisi||[]).filter(g=>BILDIRIM_OLAYLAR[tab].includes(g.olay)&&(g.olusturma||0)>lim&&String(g.kullanici||'').toLowerCase()!==ben&&bildirimSubedeMi(g))
+  const l=(S.ogrenciGecmisi||[]).filter(g=>BILDIRIM_OLAYLAR[tab].includes(g.olay)&&(g.olay!=='coz'||g.otomatik)&&(g.olusturma||0)>lim&&String(g.kullanici||'').toLowerCase()!==ben&&bildirimSubedeMi(g))
     .sort((a,b)=>(b.olusturma||0)-(a.olusturma||0));
   return sinirsiz?l:l.slice(0,BLD_LIM);
 }
@@ -1411,7 +1412,7 @@ function bildirimYeniSayi(tab){try{const g=bildirimGoruldu(tab);return bildirimO
 function bildirimHareketHtml(tab){
   const _tm=tab==='tumu',g0=_tm?0:bildirimGoruldu(tab),liste=_tm?bildirimOlaylari('odeme',true).concat(bildirimOlaylari('ogrenci',true)).sort((a,b)=>(b.olusturma||0)-(a.olusturma||0)).slice(0,BLD_LIM):bildirimOlaylari(tab);
   if(!liste.length)return '<div class="empty" style="padding:24px 0;"><div class="empty-text">'+t('bld_yok')+'</div></div>';
-  const bilgi={odeme_eklendi:['👥',L3('Grup dersi ödemesi eklendi','Group lesson payment added','Платёж за групповое занятие добавлен'),'var(--green)'],ozel_odeme_eklendi:['🎓',t('olay_ozel_odeme_eklendi'),'var(--cyan)'],ogrenci_eklendi:['🥳',t('olay_ogrenci_eklendi'),'var(--green)'],pasif:['⏸',t('olay_genel_pasif'),'var(--accent)'],dondur:['🥶',t('olay_dondur'),'var(--amber)'],aktif:['✅',t('olay_genel_aktif'),'var(--green)']};
+  const bilgi={odeme_eklendi:['👥',L3('Grup dersi ödemesi eklendi','Group lesson payment added','Платёж за групповое занятие добавлен'),'var(--green)'],ozel_odeme_eklendi:['🎓',t('olay_ozel_odeme_eklendi'),'var(--cyan)'],ogrenci_eklendi:['🥳',t('olay_ogrenci_eklendi'),'var(--green)'],pasif:['⏸',t('olay_genel_pasif'),'var(--accent)'],coz:['▶',L3('Dondurması Çözüldü','Unfrozen','Разморожен'),'var(--green)'],dondur:['🥶',t('olay_dondur'),'var(--amber)'],aktif:['✅',t('olay_genel_aktif'),'var(--green)']};
   return liste.map(g=>{
     const og=S.ogrenciler.find(o=>o.id===g.ogrenciId),ad=og?(og.ad+' '+(og.soyad||'')).trim():'—';
     const b=bilgi[g.olay]||['•',g.olay,'var(--text3)'],yeni=(g.olusturma||0)>(_tm?bildirimGoruldu(g.olay.indexOf('odeme')>=0?'odeme':'ogrenci'):g0);
@@ -1431,7 +1432,7 @@ function bildirimHareketHtml(tab){
       const _hd=_o?!!_o.hediye:(_tutar&&parseFloat(String(_tutar).replace(/[^0-9]/g,''))===0);
       if(_hd){
         const _ders=_o&&_o.odTip==='tekders'?(parseInt(_o.dersSayisiOzel,10)||1):0;
-        _hedEt='🎁 '+(_ders?L3('Hediye '+_ders+' Ders','Gift: '+_ders+(_ders>1?' Lessons':' Lesson'),'Подарок: '+_ders+' '+(_ders>1?'урока':'урок')):L3('Hediye Paket','Gift Package','Подарочный пакет'));
+        _hedEt='🎁 '+(_o&&_o.hastalik?L3('1 Ders','1 Lesson','1 урок'):_ders?L3('Hediye '+_ders+' Ders','Gift: '+_ders+(_ders>1?' Lessons':' Lesson'),'Подарок: '+_ders+' '+(_ders>1?'урока':'урок')):L3('Hediye Paket','Gift Package','Подарочный пакет'));
       }
     }
     if(g.odemeTarih&&g.odemeTarih>bugunTarih())_h+='<span class="bld-hp bld-hp-a">⏳ '+L3('İleri Tarihli','Future-Dated','Будущая дата')+'</span>';
@@ -1492,7 +1493,7 @@ function bildirimOgrenciAc(gid){
   const ad=(og.ad+' '+(og.soyad||'')).trim();
   const zaman=g.olusturma?new Date(g.olusturma).toLocaleString(LC(),{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}):'';
   const kim=g.kullanici?String(g.kullanici).split('@')[0]:'';
-  const olay={ogrenci_eklendi:['🥳','Yeni öğrenci eklendi','var(--green)'],pasif:['⏸','Pasife alındı','var(--accent)'],dondur:['🥶','Kayıt donduruldu','var(--cyan)'],aktif:['✅',t('olay_genel_aktif'),'var(--green)']}[g.olay]||['•',g.olay,'var(--text3)'];
+  const olay={ogrenci_eklendi:['🥳','Yeni öğrenci eklendi','var(--green)'],pasif:['⏸','Pasife alındı','var(--accent)'],dondur:['🥶','Kayıt donduruldu','var(--cyan)'],coz:['▶',L3('Dondurma süresi doldu, çözüldü','Freeze time was up, unfrozen','Срок заморозки истёк, разморожен'),'var(--green)'],aktif:['✅',t('olay_genel_aktif'),'var(--green)']}[g.olay]||['•',g.olay,'var(--text3)'];
   const rozet=pasif?'<span class="badge badge-red">Pasif</span>':'<span class="badge badge-green">Aktif</span>';
   let sinifHtml;
   if(!siniflar.length)sinifHtml='<div class="bd-bos">Henüz bir sınıfa eklenmemiş</div>';

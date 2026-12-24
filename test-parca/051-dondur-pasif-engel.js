@@ -1,6 +1,6 @@
 
 (function(){
-  function donukKayitVar(og){return S.siniflar.some(function(si){return (si.durum||'aktif')!=='pasif'&&(si.kayitlar||[]).some(function(k){return k.ogrenciId===og.id&&k.donduruldu;});});}
+  function donukKayitVar(og){return S.siniflar.some(function(si){return (si.durum||'aktif')!=='pasif'&&(si.kayitlar||[]).some(function(k){return k.ogrenciId===og.id&&(k.donduruldu||donmaPlan(og.id,si.id));});});}
   var _p=window.ogrenciPasifeAlAkis;
   window.ogrenciPasifeAlAkis=function(id){
     var og=S.ogrenciler.find(function(o){return o.id===id;});

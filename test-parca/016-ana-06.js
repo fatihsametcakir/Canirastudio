@@ -1,5 +1,26 @@
 
 
+function renderTakvim(){
+  const el=document.getElementById('takvim-content');
+  if(!el)return;
+  if(!TAK_SEL_GUN) TAK_SEL_GUN=bugunTarih();
+
+  let html=`<div class="takvim-mod-row">
+    <button class="takvim-mod-btn${TAK_MOD==='hafta'?' active':''}" onclick="takMod('hafta')">${t('haftalik')}</button>
+    <button class="takvim-mod-btn${TAK_MOD==='ay'?' active':''}" onclick="takMod('ay')">${t('aylik')}</button>
+  </div>`;
+
+  if(TAK_MOD==='hafta'){
+    html+=renderTakvimHafta();
+  } else {
+    html+=renderTakvimAy();
+  }
+
+  el.innerHTML=html;
+  renderTakvimGunDetay();
+  renderTatilListe();
+}
+
 function takMod(m){TAK_MOD=m;renderTakvim();}
 function takHaftaDegis(d){TAK_HAFTA_OFFSET+=d;if(d===0)TAK_HAFTA_OFFSET=0;renderTakvim();}
 function takAyDegis(d){TAK_AY_OFFSET+=d;if(d===0)TAK_AY_OFFSET=0;renderTakvim();}

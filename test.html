@@ -1156,7 +1156,9 @@ try{
     <div class="field"><label data-i18n="lbl_tutar">Tutar (₺)</label><input id="od-tutar" type="number" placeholder="Tutar giriniz"/><div id="od-son-not" style="display:none;"></div></div>
     <label id="od-hediye-satir" style="display:flex;align-items:center;gap:8px;margin:8px 0 6px;font-size:13px;color:var(--text);cursor:pointer;"><input type="checkbox" id="od-hediye" onchange="odHediyeDegisti()" style="width:18px;height:18px;"/> 🎁 <span id="od-hediye-yazi">Hediye dönem (ücretsiz, tutar 0)</span></label>
     <div id="od-th-adet-satir" style="display:none;align-items:center;gap:8px;margin:0 0 6px;font-size:13px;"><span>Hediye ders adedi</span><input type="hidden" id="od-th-adet" value="1"><div id="od-th-kutular" style="display:flex;gap:8px;"><button type="button" class="od-th-kutu" data-n="1" onclick="odThAdetSec(1)">1</button><button type="button" class="od-th-kutu" data-n="2" onclick="odThAdetSec(2)">2</button><button type="button" class="od-th-kutu" data-n="3" onclick="odThAdetSec(3)">3</button></div></div>
-    <div class="field"><label data-i18n="odeme_tarihi">Ödeme Tarihi</label><input id="od-tarih" type="date"/></div>
+<label class="bol-kutu" id="od-hasta-satir" for="od-hasta" style="display:none;"><input type="checkbox" id="od-hasta" onchange="odHastaCiz()"/><span class="bol-ik"></span><span class="bol-metin"><b></b><small></small></span></label>
+<link rel="stylesheet" href="test-parca/149-od-hasta-css.css?v=183a139d" id="od-hasta-css">
+    <div class="field"><label data-i18n="odeme_tarihi">Ödeme Tarihi</label><input id="od-tarih" onchange="odHastaCiz()" type="date"/></div>
     <div id="od-etki" style="display:none;"></div>
     <div id="od-ilk-uyari" class="ki-uyari" style="display:none;">⚠ Öğrenci ilk dersine girdiyse ödeme tarihi ilk ders tarihinden önce veya ilk ders tarihi olmalıdır. Öğrenci henüz derse başlamadıysa ödeme tarihi, ilk ders tarihinden sonraki bir gün olmalıdır. Aksi halde ders sayısı hesabı hatalı olacaktır.</div>
     <div class="field"><label data-i18n="lbl_yontem">Yöntem</label><select id="od-yontem"><option value="nakit" data-i18n="nakit">Nakit</option><option value="kart" data-i18n="kart">Kart</option><option value="havale" data-i18n="havale">Havale/EFT</option></select></div>
@@ -1299,7 +1301,7 @@ try{
 </div></div>
 
 <!-- Öğrenci QR'ı: o gün birden fazla dersi varsa hangi ders? -->
-<link rel="stylesheet" href="test-parca/149.css?v=7b7dc2f1">
+<link rel="stylesheet" href="test-parca/150.css?v=7b7dc2f1">
 <div class="overlay" id="m-ders-sec"><div class="sheet">
   <div class="sheet-handle"></div><button class="sheet-close" onclick="closeModal('m-ders-sec')">✕</button>
   <div class="sheet-title" id="ders-sec-baslik"></div>
@@ -1431,6 +1433,20 @@ try{
   <div id="iptal-ozet" style="font-size:12.5px;color:var(--text2);margin:8px 0 0;line-height:1.5;"></div>
   <button class="btn btn-accent" style="width:100%;padding:13px;margin-top:10px;" id="iptal-kaydet" onclick="dersIptalKaydet()">İptali Kaydet</button>
   <button class="btn btn-ghost" style="width:100%;padding:13px;margin-top:8px;" onclick="closeModal('m-ders-iptal')">Vazgeç</button>
+</div></div>
+<link rel="stylesheet" href="test-parca/151-dondurma-css.css?v=a179ec2a" id="dondurma-css">
+<div class="overlay" id="m-dondur"><div class="sheet">
+  <div class="sheet-handle"></div>
+  <button class="sheet-close" onclick="closeModal('m-dondur')">✕</button>
+  <div class="dnm-ust"><div class="sheet-title tek-satir-sigdir" id="dnm-baslik" style="margin:0;white-space:nowrap;"></div><div class="dnm-alt" id="dnm-alt"></div></div>
+  <label class="bol-kutu" for="dnm-ogr"><input type="checkbox" id="dnm-ogr" onchange="donmaCiz()"/><span class="bol-ik"></span><span class="bol-metin"><b id="dnm-ogr-ad"></b><small id="dnm-ogr-alt"></small></span></label>
+  <div class="dnm-tarih">
+    <div class="field"><label for="dnm-bas" id="dnm-bas-et"></label><input type="date" id="dnm-bas" onchange="donmaCiz()"/></div>
+    <div class="field"><label for="dnm-son" id="dnm-son-et"></label><input type="date" id="dnm-son" onchange="donmaCiz()"/></div>
+  </div>
+  <div class="field dnm-not-alan"><label for="dnm-not" id="dnm-not-et"></label><input type="text" id="dnm-not" maxlength="200" autocomplete="off"/></div>
+  <div class="dnm-ozet" id="dnm-ozet"></div>
+  <button class="btn btn-cyan" id="dnm-kaydet" onclick="dondurKaydet()"></button>
 </div></div>
 <div class="overlay" id="m-telafi"><div class="confirm-sheet">
   <div class="sheet-handle"></div>
@@ -1582,14 +1598,14 @@ try{
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js"></script>
 
 <script src="test-parca/010-asistan-paneli.js?v=15399e1d" id="asistan-paneli"></script>
-<script src="test-parca/011-ana-01.js?v=9d3c89eb"></script>
-<script src="test-parca/012-ana-02.js?v=3ad07d13"></script>
-<script src="test-parca/013-ana-03.js?v=f0ee0046"></script>
-<script src="test-parca/014-ana-04.js?v=c81712ca"></script>
-<script src="test-parca/015-ana-05.js?v=04b2ca89"></script>
-<script src="test-parca/016-ana-06.js?v=e4d8e3ea"></script>
-<script src="test-parca/017-ana-07.js?v=4f6f487c"></script>
-<script src="test-parca/018-ana-08.js?v=68032ec7"></script>
+<script src="test-parca/011-ana-01.js?v=3b2cbccd"></script>
+<script src="test-parca/012-ana-02.js?v=ed8c07c5"></script>
+<script src="test-parca/013-ana-03.js?v=c26f9a1a"></script>
+<script src="test-parca/014-ana-04.js?v=8762c2f3"></script>
+<script src="test-parca/015-ana-05.js?v=8db6f2d5"></script>
+<script src="test-parca/016-ana-06.js?v=2d9ca92c"></script>
+<script src="test-parca/017-ana-07.js?v=3116c198"></script>
+<script src="test-parca/018-ana-08.js?v=b5e24809"></script>
 <div class="overlay" id="m-uyari" style="z-index:100000;"><div class="confirm-sheet">
   <div class="sheet-handle"></div>
   <div style="font-size:17px;font-weight:600;margin-bottom:8px;" id="uyari-baslik">Uyarı</div>
@@ -1607,7 +1623,7 @@ try{
 
 <script src="test-parca/023.js?v=0359c918"></script>
 
-<script src="test-parca/024.js?v=58b249b5"></script>
+<script src="test-parca/024.js?v=57486114"></script>
 
 <script src="test-parca/025.js?v=1059e5df"></script>
 
@@ -1634,14 +1650,14 @@ try{
 <script src="test-parca/036.js?v=d9df2667"></script>
 <script src="test-parca/037.js?v=833a745b"></script>
 
-<script src="test-parca/038.js?v=84fa93da"></script>
+<script src="test-parca/038.js?v=99ae6d29"></script>
 <script src="test-parca/039.js?v=92321631"></script>
 
 <script src="test-parca/040.js?v=9725e758"></script>
 
 <script src="test-parca/041.js?v=9202563b"></script>
 
-<link rel="stylesheet" href="test-parca/150.css?v=cff715b9">
+<link rel="stylesheet" href="test-parca/152.css?v=cff715b9">
 <div class="overlay" id="m-pasif-uyari"><div class="confirm-sheet pu-sheet">
   <div class="sheet-handle"></div>
   <div class="pu-hero"><div class="pu-ikon">🥶</div><div class="pu-baslik" id="pu-baslik"></div></div>
@@ -1653,27 +1669,27 @@ try{
     <button class="btn btn-amber" id="pu-pasif" onclick="pasifUyariIadesizPasif()"></button>
   </div>
 </div></div>
-<script src="test-parca/042.js?v=f8fe50d7"></script>
+<script src="test-parca/042.js?v=393944e0"></script>
 
 <script src="test-parca/043.js?v=0a4ff6a5"></script>
 
-<link rel="stylesheet" href="test-parca/151-test-gider-satir-aralik.css?v=0bc8c057" id="test-gider-satir-aralik">
+<link rel="stylesheet" href="test-parca/153-test-gider-satir-aralik.css?v=0bc8c057" id="test-gider-satir-aralik">
 
 <script src="test-parca/044.js?v=fd3c7ca2"></script>
 
 <script src="test-parca/045.js?v=1ef95da5"></script>
 
-<link rel="stylesheet" href="test-parca/152-test-eg-uyari-cerceve.css?v=456743ac" id="test-eg-uyari-cerceve">
+<link rel="stylesheet" href="test-parca/154-test-eg-uyari-cerceve.css?v=456743ac" id="test-eg-uyari-cerceve">
 <script src="test-parca/046.js?v=35239398"></script>
 
-<link rel="stylesheet" href="test-parca/153-donuk-bilgi-css.css?v=8df9bd14" id="donuk-bilgi-css">
+<link rel="stylesheet" href="test-parca/155-donuk-bilgi-css.css?v=8df9bd14" id="donuk-bilgi-css">
 <div class="overlay" id="m-donuk-bilgi"><div class="sheet">
   <div class="sheet-handle"></div>
   <button class="sheet-close" onclick="closeModal('m-donuk-bilgi')">✕</button>
   <div class="sheet-title tek-satir-sigdir" id="donuk-bilgi-baslik" style="padding-bottom:10px;margin-bottom:10px;white-space:nowrap;margin-right:44px;"></div>
   <div id="donuk-bilgi-liste" style="display:flex;flex-direction:column;gap:var(--bosluk,4px);padding:0 2px 6px;"></div>
 </div></div>
-<script src="test-parca/047.js?v=408e896a"></script>
+<script src="test-parca/047.js?v=cb670515"></script>
 
 <div class="overlay" id="m-dondur-sec"><div class="sheet">
   <div class="sheet-handle"></div>
@@ -1681,31 +1697,31 @@ try{
   <div class="sheet-title" id="dondur-sec-baslik" style="padding-bottom:10px;margin-bottom:10px;white-space:nowrap;padding-right:44px;"></div>
   <div id="dondur-sec-liste" style="display:flex;flex-direction:column;gap:var(--bosluk,4px);padding:0 2px 6px;"></div>
 </div></div>
-<script src="test-parca/048.js?v=94f4464f"></script>
+<script src="test-parca/048.js?v=a04a0596"></script>
 
 <script src="test-parca/049.js?v=eebd797b"></script>
 
 <script src="test-parca/050.js?v=c8a26c68"></script>
 
-<link rel="stylesheet" href="test-parca/154-test-gg-baslik-ustte.css?v=50680fc3" id="test-gg-baslik-ustte">
+<link rel="stylesheet" href="test-parca/156-test-gg-baslik-ustte.css?v=50680fc3" id="test-gg-baslik-ustte">
 
-<link rel="stylesheet" href="test-parca/155-test-gg-ikonsuz.css?v=a31c0dd8" id="test-gg-ikonsuz">
+<link rel="stylesheet" href="test-parca/157-test-gg-ikonsuz.css?v=a31c0dd8" id="test-gg-ikonsuz">
 
-<link rel="stylesheet" href="test-parca/156-test-ozel-eksik-sik.css?v=f119199c" id="test-ozel-eksik-sik">
+<link rel="stylesheet" href="test-parca/158-test-ozel-eksik-sik.css?v=f119199c" id="test-ozel-eksik-sik">
 
-<link rel="stylesheet" href="test-parca/157-test-ana-ust-sik.css?v=0e100e66" id="test-ana-ust-sik">
-<link rel="stylesheet" href="test-parca/158-og-satir-buton.css?v=5c3a8f01" id="og-satir-buton">
-<script src="test-parca/051-dondur-pasif-engel.js?v=aa09aefe" id="dondur-pasif-engel"></script>
+<link rel="stylesheet" href="test-parca/159-test-ana-ust-sik.css?v=0e100e66" id="test-ana-ust-sik">
+<link rel="stylesheet" href="test-parca/160-og-satir-buton.css?v=5c3a8f01" id="og-satir-buton">
+<script src="test-parca/051-dondur-pasif-engel.js?v=7b178d1b" id="dondur-pasif-engel"></script>
 
-<link rel="stylesheet" href="test-parca/159-yen-bugun-yesil.css?v=9afc0beb" id="yen-bugun-yesil">
+<link rel="stylesheet" href="test-parca/161-yen-bugun-yesil.css?v=9afc0beb" id="yen-bugun-yesil">
 
-<link rel="stylesheet" href="test-parca/160-yen-ozet-sade.css?v=3e28c0a4" id="yen-ozet-sade">
+<link rel="stylesheet" href="test-parca/162-yen-ozet-sade.css?v=3e28c0a4" id="yen-ozet-sade">
 
-<link rel="stylesheet" href="test-parca/161-ozel-eksik-hap.css?v=a51b5d08" id="ozel-eksik-hap">
+<link rel="stylesheet" href="test-parca/163-ozel-eksik-hap.css?v=a51b5d08" id="ozel-eksik-hap">
 
-<link rel="stylesheet" href="test-parca/162-eg-uyari-kucuk.css?v=b352a714" id="eg-uyari-kucuk">
+<link rel="stylesheet" href="test-parca/164-eg-uyari-kucuk.css?v=b352a714" id="eg-uyari-kucuk">
 
-<link rel="stylesheet" href="test-parca/163-cinsiyet-hap.css?v=49dcf09e" id="cinsiyet-hap">
+<link rel="stylesheet" href="test-parca/165-cinsiyet-hap.css?v=49dcf09e" id="cinsiyet-hap">
 <script src="test-parca/052-asistan-paneli-sarmal.js?v=3ccffba8" id="asistan-paneli-sarmal"></script>
 
 <script src="test-parca/053-yoklama-kart-sigdir.js?v=7e3aaf33" id="yoklama-kart-sigdir"></script>
@@ -1714,16 +1730,16 @@ try{
 
 <script src="test-parca/055.js?v=415c2ca6"></script>
 
-<link rel="stylesheet" href="test-parca/164-sekme-kapsul-css.css?v=f267592c" id="sekme-kapsul-css">
+<link rel="stylesheet" href="test-parca/166-sekme-kapsul-css.css?v=f267592c" id="sekme-kapsul-css">
 <script src="test-parca/056-sekme-kapsul-js.js?v=4bc54b94" id="sekme-kapsul-js"></script>
 
 <script src="test-parca/057-kaydet-kutlama-js.js?v=88b9c696" id="kaydet-kutlama-js"></script>
 
-<link rel="stylesheet" href="test-parca/165-sg-giris-css.css?v=a7265340" id="sg-giris-css">
+<link rel="stylesheet" href="test-parca/167-sg-giris-css.css?v=a7265340" id="sg-giris-css">
 
 <script src="test-parca/058.js?v=bb067867"></script>
 
-<link rel="stylesheet" href="test-parca/166-basma-efekti-css.css?v=f9af66cc" id="basma-efekti-css">
+<link rel="stylesheet" href="test-parca/168-basma-efekti-css.css?v=f9af66cc" id="basma-efekti-css">
 <script src="test-parca/059-basma-efekti.js?v=5be93a8b" id="basma-efekti"></script>
 
 <script src="test-parca/060-acilir-kart-anim.js?v=2bc92c91" id="acilir-kart-anim"></script>
@@ -1733,78 +1749,78 @@ try{
 <script src="test-parca/062-kapanis-anim.js?v=984381ad" id="kapanis-anim"></script>
 <script src="test-parca/063-ozel-og-kapanis.js?v=2562b074" id="ozel-og-kapanis"></script>
 
-<link rel="stylesheet" href="test-parca/167-km-isk-css.css?v=dbbb968a" id="km-isk-css">
+<link rel="stylesheet" href="test-parca/169-km-isk-css.css?v=dbbb968a" id="km-isk-css">
 <script src="test-parca/064-km-isk-js.js?v=bd8c123b" id="km-isk-js"></script>
 
 <script src="test-parca/065-sayac-konum.js?v=4dcdf4c1" id="sayac-konum"></script>
 
 <script src="test-parca/066-sekme-yatay-gecis.js?v=9f71cd4e" id="sekme-yatay-gecis"></script>
-<link rel="stylesheet" href="test-parca/168-can-sekme-kucuk.css?v=74f9e608" id="can-sekme-kucuk">
+<link rel="stylesheet" href="test-parca/170-can-sekme-kucuk.css?v=74f9e608" id="can-sekme-kucuk">
 
-<link rel="stylesheet" href="test-parca/169-sd-hap-css.css?v=705c98b1" id="sd-hap-css">
+<link rel="stylesheet" href="test-parca/171-sd-hap-css.css?v=705c98b1" id="sd-hap-css">
 <script src="test-parca/067-sd-hap-js.js?v=9baec00f" id="sd-hap-js"></script>
-<link rel="stylesheet" href="test-parca/170-og-liste-uc-cizgi.css?v=ed327886" id="og-liste-uc-cizgi">
-<link rel="stylesheet" href="test-parca/171-gri-zemin-kaldir.css?v=5c362bef" id="gri-zemin-kaldir">
-<link rel="stylesheet" href="test-parca/172-rakam-hizasi.css?v=fa9c7298" id="rakam-hizasi">
+<link rel="stylesheet" href="test-parca/172-og-liste-uc-cizgi.css?v=ed327886" id="og-liste-uc-cizgi">
+<link rel="stylesheet" href="test-parca/173-gri-zemin-kaldir.css?v=5c362bef" id="gri-zemin-kaldir">
+<link rel="stylesheet" href="test-parca/174-rakam-hizasi.css?v=fa9c7298" id="rakam-hizasi">
 
-<link rel="stylesheet" href="test-parca/173-bb-stil.css?v=08763cad" id="bb-stil">
+<link rel="stylesheet" href="test-parca/175-bb-stil.css?v=08763cad" id="bb-stil">
 <script src="test-parca/068-bb-js.js?v=c704c8e2" id="bb-js"></script>
 
-<link rel="stylesheet" href="test-parca/174-sd-stil.css?v=ed563309" id="sd-stil">
+<link rel="stylesheet" href="test-parca/176-sd-stil.css?v=ed563309" id="sd-stil">
 <script src="test-parca/069-sd-js.js?v=89c66b5a" id="sd-js"></script>
 
-<link rel="stylesheet" href="test-parca/175-ka-stil.css?v=42b3cec6" id="ka-stil">
+<link rel="stylesheet" href="test-parca/177-ka-stil.css?v=42b3cec6" id="ka-stil">
 <script src="test-parca/070-ka-js.js?v=ebbe87fd" id="ka-js"></script>
 
-<link rel="stylesheet" href="test-parca/176-el-stil.css?v=50867a5e" id="el-stil">
+<link rel="stylesheet" href="test-parca/178-el-stil.css?v=50867a5e" id="el-stil">
 
 
 <script src="test-parca/071-siyah-js.js?v=1d75f8aa" id="siyah-js"></script>
 
 <script src="test-parca/072.js?v=d112765c"></script>
-<link rel="stylesheet" href="test-parca/177-tum-ekran-derinlik.css?v=092263f9" id="tum-ekran-derinlik">
+<link rel="stylesheet" href="test-parca/179-tum-ekran-derinlik.css?v=092263f9" id="tum-ekran-derinlik">
 
-<link rel="stylesheet" href="test-parca/178-premium-gorunum.css?v=bf957c51" id="premium-gorunum">
+<link rel="stylesheet" href="test-parca/180-premium-gorunum.css?v=bf957c51" id="premium-gorunum">
 
 <script src="test-parca/073.js?v=d6df814f"></script>
 
-<link rel="stylesheet" href="test-parca/179-ana-arama.css?v=c1fc12a6" id="ana-arama">
+<link rel="stylesheet" href="test-parca/181-ana-arama.css?v=c1fc12a6" id="ana-arama">
 
 <script src="test-parca/074.js?v=73b4bb95"></script>
 
-<link rel="stylesheet" href="test-parca/180-ortak-oge-gecisi.css?v=66968a43" id="ortak-oge-gecisi">
+<link rel="stylesheet" href="test-parca/182-ortak-oge-gecisi.css?v=66968a43" id="ortak-oge-gecisi">
 
 <script src="test-parca/075.js?v=d228af6c"></script>
 
-<link rel="stylesheet" href="test-parca/181-bilgi-haplari.css?v=0fc013f8" id="bilgi-haplari">
+<link rel="stylesheet" href="test-parca/183-bilgi-haplari.css?v=0fc013f8" id="bilgi-haplari">
 
 <script src="test-parca/076.js?v=0629ad1f"></script>
-<link rel="stylesheet" href="test-parca/182-nav-iner-css.css?v=c2eec029" id="nav-iner-css">
+<link rel="stylesheet" href="test-parca/184-nav-iner-css.css?v=c2eec029" id="nav-iner-css">
 <script src="test-parca/077-nav-iner-js.js?v=a53c0c33" id="nav-iner-js"></script>
 <script src="test-parca/078-sw-surukle-js.js?v=6f0659d5" id="sw-surukle-js"></script>
-<link rel="stylesheet" href="test-parca/183-bugun-akis-css.css?v=6f189d6c" id="bugun-akis-css">
+<link rel="stylesheet" href="test-parca/185-bugun-akis-css.css?v=6f189d6c" id="bugun-akis-css">
 <script src="test-parca/079-bugun-akis-js.js?v=6592cadb" id="bugun-akis-js"></script>
-<link rel="stylesheet" href="test-parca/184-sparkline-css.css?v=a03d845b" id="sparkline-css">
+<link rel="stylesheet" href="test-parca/186-sparkline-css.css?v=a03d845b" id="sparkline-css">
 <script src="test-parca/080-sparkline-js.js?v=ba5d5a4c" id="sparkline-js"></script>
-<link rel="stylesheet" href="test-parca/185-gr-pdf-css.css?v=6ee66e31" id="gr-pdf-css">
+<link rel="stylesheet" href="test-parca/187-gr-pdf-css.css?v=6ee66e31" id="gr-pdf-css">
 <script src="test-parca/081-gr-pdf-js.js?v=9e4d631f" id="gr-pdf-js"></script>
 <script src="test-parca/082-ikon-sistemi-js.js?v=c0b914f2" id="ikon-sistemi-js"></script>
 <script src="test-parca/083-kalan-ders-tek-hap.js?v=b863293f" id="kalan-ders-tek-hap"></script>
 <script src="test-parca/084-odeme-tip-kilidi.js?v=9d82d2a1" id="odeme-tip-kilidi"></script>
-<link rel="stylesheet" href="test-parca/186-od-son-not-css.css?v=42f481bf" id="od-son-not-css">
+<link rel="stylesheet" href="test-parca/188-od-son-not-css.css?v=42f481bf" id="od-son-not-css">
 <script src="test-parca/085-od-son-not-js.js?v=ff24f3c4" id="od-son-not-js"></script>
-<link rel="stylesheet" href="test-parca/187-kayit-ozet-css.css?v=907f1157" id="kayit-ozet-css">
-<script src="test-parca/086-kayit-ozet-js.js?v=6b9e3122" id="kayit-ozet-js"></script>
+<link rel="stylesheet" href="test-parca/189-kayit-ozet-css.css?v=907f1157" id="kayit-ozet-css">
+<script src="test-parca/086-kayit-ozet-js.js?v=d19de3a8" id="kayit-ozet-js"></script>
 
-<link rel="stylesheet" href="test-parca/188-tatil-kapsam-css.css?v=42f5f9da" id="tatil-kapsam-css">
+<link rel="stylesheet" href="test-parca/190-tatil-kapsam-css.css?v=42f5f9da" id="tatil-kapsam-css">
 <script src="test-parca/087-tatil-kapsam-js.js?v=f3310933" id="tatil-kapsam-js"></script>
 <script src="test-parca/088.js?v=a8cf9883"></script>
 <script src="test-parca/089.js?v=57b67e77"></script>
 <script src="test-parca/090.js?v=37024ac2"></script>
 
-<link rel="stylesheet" href="test-parca/189-sube-pasif-css.css?v=470b86ec" id="sube-pasif-css">
+<link rel="stylesheet" href="test-parca/191-sube-pasif-css.css?v=470b86ec" id="sube-pasif-css">
 
-<link rel="stylesheet" href="test-parca/190-doluluk-css.css?v=3cd2125b" id="doluluk-css">
+<link rel="stylesheet" href="test-parca/192-doluluk-css.css?v=3cd2125b" id="doluluk-css">
 
 <script src="test-parca/091-doluluk-js.js?v=4f9d489c" id="doluluk-js"></script>
 <div class="overlay" id="m-th-sec"><div class="sheet">
@@ -1814,52 +1830,52 @@ try{
   <div id="th-liste"></div>
 </div></div>
 
-<link rel="stylesheet" href="test-parca/191-tehlike-css.css?v=dc0c4cad" id="tehlike-css">
+<link rel="stylesheet" href="test-parca/193-tehlike-css.css?v=dc0c4cad" id="tehlike-css">
 
 <script src="test-parca/092-tehlike-js.js?v=27853680" id="tehlike-js"></script>
 
-<link rel="stylesheet" href="test-parca/192-acilis-isim-acik-css.css?v=be61db2b" id="acilis-isim-acik-css">
+<link rel="stylesheet" href="test-parca/194-acilis-isim-acik-css.css?v=be61db2b" id="acilis-isim-acik-css">
 
-<link rel="stylesheet" href="test-parca/193-doluluk-belirgin-css.css?v=164552ae" id="doluluk-belirgin-css">
+<link rel="stylesheet" href="test-parca/195-doluluk-belirgin-css.css?v=164552ae" id="doluluk-belirgin-css">
 
-<link rel="stylesheet" href="test-parca/194-bld-eski-css.css?v=c2b72c4c" id="bld-eski-css">
+<link rel="stylesheet" href="test-parca/196-bld-eski-css.css?v=c2b72c4c" id="bld-eski-css">
 
-<link rel="stylesheet" href="test-parca/195-cb-ara-css.css?v=57a21f6b" id="cb-ara-css">
-<link rel="stylesheet" href="test-parca/196-odz-css.css?v=52474bed" id="odz-css">
+<link rel="stylesheet" href="test-parca/197-cb-ara-css.css?v=57a21f6b" id="cb-ara-css">
+<link rel="stylesheet" href="test-parca/198-odz-css.css?v=52474bed" id="odz-css">
 
-<link rel="stylesheet" href="test-parca/197-iptal-duzen-css.css?v=7b33198f" id="iptal-duzen-css">
+<link rel="stylesheet" href="test-parca/199-iptal-duzen-css.css?v=7b33198f" id="iptal-duzen-css">
 
 <script src="test-parca/093-telafi-js.js?v=e38ca3d8" id="telafi-js"></script>
 
 <script src="test-parca/094-telafi-metin.js?v=9f8eec97" id="telafi-metin"></script>
-<link rel="stylesheet" href="test-parca/198-odz-paket-css.css?v=3ca0c084" id="odz-paket-css">
+<link rel="stylesheet" href="test-parca/200-odz-paket-css.css?v=3ca0c084" id="odz-paket-css">
 
-<link rel="stylesheet" href="test-parca/199-ki-duzen-css.css?v=f37f4bb9" id="ki-duzen-css">
+<link rel="stylesheet" href="test-parca/201-ki-duzen-css.css?v=f37f4bb9" id="ki-duzen-css">
 
 <script src="test-parca/095-ki-duzen-js.js?v=d5d4c6e9" id="ki-duzen-js"></script>
-<link rel="stylesheet" href="test-parca/200-ki-sel-ok-css.css?v=72f4b9d3" id="ki-sel-ok-css">
+<link rel="stylesheet" href="test-parca/202-ki-sel-ok-css.css?v=72f4b9d3" id="ki-sel-ok-css">
 
-<link rel="stylesheet" href="test-parca/201-oge-css.css?v=3a2af069" id="oge-css">
+<link rel="stylesheet" href="test-parca/203-oge-css.css?v=3a2af069" id="oge-css">
 <script src="test-parca/096.js?v=52bb367b"></script>
 
 <script src="test-parca/097.js?v=647bae2d"></script>
 
 <script src="test-parca/098-hediye-ders-etiketi.js?v=877f3403" id="hediye-ders-etiketi"></script>
 
-<link rel="stylesheet" href="test-parca/202-eg-tatil-telafi-stil.css?v=82ca9253" id="eg-tatil-telafi-stil">
+<link rel="stylesheet" href="test-parca/204-eg-tatil-telafi-stil.css?v=82ca9253" id="eg-tatil-telafi-stil">
 
 <script src="test-parca/099-eg-tatil-telafi.js?v=2dfd3ecf" id="eg-tatil-telafi"></script>
 
 <script src="test-parca/100-ust-cubuk-solar.js?v=0c632be0" id="ust-cubuk-solar"></script>
 
-<link rel="stylesheet" href="test-parca/203-eg-ozel-takvim-stil.css?v=2ce23c77" id="eg-ozel-takvim-stil">
+<link rel="stylesheet" href="test-parca/205-eg-ozel-takvim-stil.css?v=2ce23c77" id="eg-ozel-takvim-stil">
 
 <script src="test-parca/101-eg-ozel-takvim.js?v=e4fe4b73" id="eg-ozel-takvim"></script>
 
-<link rel="stylesheet" href="test-parca/204-dondur-hak-sarti-css.css?v=9781ced4" id="dondur-hak-sarti-css">
+<link rel="stylesheet" href="test-parca/206-dondur-hak-sarti-css.css?v=9781ced4" id="dondur-hak-sarti-css">
 <script src="test-parca/102.js?v=3085d8cc"></script>
 
-<link rel="stylesheet" href="test-parca/205-oc-alt-tam-css.css?v=5ea3c9c6" id="oc-alt-tam-css">
+<link rel="stylesheet" href="test-parca/207-oc-alt-tam-css.css?v=5ea3c9c6" id="oc-alt-tam-css">
 <script src="test-parca/103.js?v=729535a5"></script>
 
 <script src="test-parca/104.js?v=5b97aedc"></script>
@@ -1872,11 +1888,11 @@ try{
 
 <script src="test-parca/108-portal-yoklama-kamera.js?v=6b02f642" id="portal-yoklama-kamera"></script>
 <script src="test-parca/109-donuk-pasif-dugmesi.js?v=3389044b" id="donuk-pasif-dugmesi"></script>
-<link rel="stylesheet" href="test-parca/206-aktif-sinif-etiket-ru.css?v=b776cd53" id="aktif-sinif-etiket-ru">
-<link rel="stylesheet" href="test-parca/207-portal-ust-sifre.css?v=ef9cbeb4" id="portal-ust-sifre">
+<link rel="stylesheet" href="test-parca/208-aktif-sinif-etiket-ru.css?v=b776cd53" id="aktif-sinif-etiket-ru">
+<link rel="stylesheet" href="test-parca/209-portal-ust-sifre.css?v=ef9cbeb4" id="portal-ust-sifre">
 <script src="test-parca/110-portal-ust-sifre-js.js?v=27334076" id="portal-ust-sifre-js"></script>
 <script src="test-parca/111-form-sikistir-js.js?v=7d7be058" id="form-sikistir-js"></script>
-<link rel="stylesheet" href="test-parca/208-ders-dus-css.css?v=3fad570c" id="ders-dus-css">
+<link rel="stylesheet" href="test-parca/210-ders-dus-css.css?v=3fad570c" id="ders-dus-css">
 <div class="overlay" id="m-ders-dus"><div class="sheet">
   <div class="sheet-handle"></div>
   <button class="sheet-close" onclick="closeModal('m-ders-dus')">✕</button>
@@ -1889,7 +1905,7 @@ try{
   <div id="ah-icerik"></div>
 </div></div>
 <script src="test-parca/112-ders-dus-js.js?v=d966643c" id="ders-dus-js"></script>
-<link rel="stylesheet" href="test-parca/209-odeme-etki-css.css?v=461fa8c6" id="odeme-etki-css">
+<link rel="stylesheet" href="test-parca/211-odeme-etki-css.css?v=461fa8c6" id="odeme-etki-css">
 <script src="test-parca/113-odeme-etki-js.js?v=50efc0eb" id="odeme-etki-js"></script>
 
 <script src="test-parca/114.js?v=a7e8b80b"></script>

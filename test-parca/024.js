@@ -21,7 +21,7 @@ function grup(modalId,oge,sonraki,ozet){
 }
 function odemeKur(){
   var s=document.getElementById('od-tarih');s=s&&s.closest('.field');
-  return grup('m-odeme',['od-hediye-satir','od-th-adet-satir'],s,function(){return mt('Hediye ders / dönem','Gift lesson / period','Подарочный урок / период');});
+  return grup('m-odeme',['od-hediye-satir','od-th-adet-satir','od-hasta-satir'],s,function(){return mt('Hediye ders / dönem','Gift lesson / period','Подарочный урок / период');});
 }
 function ogrenciKur(){
   var m=document.getElementById('m-ogrenci');var fa=m&&m.querySelector('.form-actions');

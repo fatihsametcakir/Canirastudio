@@ -695,7 +695,7 @@ function renderOgDetay(){
           ?`<div class="ki-uyari" style="margin:8px 0 6px;">⚠ Öğrenci pasif. Sınıf taşımak için önce öğrenciyi aktif edin, sonra taşıyın.</div><button class="btn btn-green" style="width:100%;" onclick="toggleOgrenciDurum('${og.id}')">✓ Öğrenciyi Aktife Al</button>`
           :((diger.length||digerSubeSinifleri().length)?`<div class="field" style="margin:8px 0 6px;"><label>Taşınacak Sınıf</label><select id="ogt-sel-${si.id}" onchange="document.getElementById('ogt-btn-${si.id}').disabled=!this.value"><option value="" selected>Sınıf seçin…</option>${tasiSecenek}</select></div><button class="btn btn-purple" id="ogt-btn-${si.id}" disabled style="width:100%;" onclick="ogDetaySinifTasi('${si.id}')">Bu Sınıfa Taşı →</button>`:'');
         return `<div class="og-sinif-kart" style="padding:10px 12px;background:var(--surface2);border-radius:var(--radius-sm);margin-bottom:6px;border:1px solid var(--border2);">
-          ${(()=>{let _oz=null;try{_oz=kayitOzet(og.id,si.id);}catch(e){}if(!_oz)return `<div style="min-width:0;"><div style="font-size:14px;font-weight:600;">${si.ad}</div><div style="font-size:12px;color:var(--text3);">${si.gun} · ${si.saat}</div></div>`;
+          ${(()=>{let _oz=null;try{_oz=kayitOzet(og.id,si.id,true);}catch(e){}if(!_oz)return `<div style="min-width:0;"><div style="font-size:14px;font-weight:600;">${si.ad}</div><div style="font-size:12px;color:var(--text3);">${si.gun} · ${si.saat}</div></div>`;
             return `<div class="cs-ust"><div style="min-width:0;flex:1;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${si.ad}</div>${_oz.sag}</div>`+_oz.alt.replace('<div class="bil-satir bil-sar" style="font-size:11px;margin-top:4px;">','<div class="bil-satir bil-sar" style="font-size:11px;margin-top:4px;"><span class="bil-hap">'+(si.gun||'')+(si.saat?' · '+si.saat:'')+'</span>');})()}
           ${tasiBlok}
         </div>`;
@@ -778,7 +778,7 @@ function renderAll(){
   {const ob=document.getElementById('odeme-onarim-btn');if(ob)try{ob.style.display=odemeOnarimAdaylari().length?'':'none';}catch(e){}}
   // Öğrenci birleştirme tek seferlik eski veri taşıması: taşınacak eski kayıt kalmadıysa menüde gösterme
   {const bi=document.getElementById('acc-birlestir-item');if(bi)bi.style.display=(S.ozelOgrenciler||[]).some(o=>!o.migrasyonTamamlandi)?'':'none';}
-  if(!PORTAL_OG_ID)otOtoDusKontrol();
+  if(!PORTAL_OG_ID){otOtoDusKontrol();try{donmaEsitle();}catch(e){console.error('Dondurma',e);}}
   renderAnasayfa();renderOgrenciler();renderSiniflar();
   if(PAGE==='sinif-detay')renderSinifDetay(CUR_SINIF);
   renderOzel();renderOdemeler();renderYoklama();renderTakvim();renderVideolar();
@@ -955,7 +955,7 @@ const YAZMA_HARITA={ogrenciler:'ogrenci',ogrenci_hesaplar:'ogrenci',egitmen_hesa
   ozelPaketler:'ozel',ozelSeanslar:'ozel',ozelOgrenciler:'ozel',videoSiniflar:'video',
   egitmenler:'ayar',ayarlar:'ayar',gider_ayarlari:'ayar',ogrenci_notlar:'serbest',kayit_linkleri:'ogrenci',kayit_basvurulari:'ogrenci',onay_talepleri:'serbest',hata_log:'serbest'};
 // Modal → gereken yazma kategorisi (yetkisiz kullanıcı formu hiç açamaz)
-const YAZMA_MODAL={'m-ogrenci':'ogrenci','m-og-ekle-sec':'ogrenci','m-sinif-ogrenci':'ogrenci','m-sinif':'sinif','m-ders-iptal':'sinif',
+const YAZMA_MODAL={'m-dondur':'ogrenci','m-ogrenci':'ogrenci','m-og-ekle-sec':'ogrenci','m-sinif-ogrenci':'ogrenci','m-sinif':'sinif','m-ders-iptal':'sinif',
   'm-odeme':'odeme','m-pasif-iade':'odeme','m-ozel-ekle':'ozel','m-ozel-paket':'ozel','m-ozel-odeme':'ozel','m-ozel-saat':'ozel','m-ders-planla':'ozel',
   'm-video-sinif':'video','m-wa-sablon':'ayar','m-grup-kira':'ayar','m-ek-gider':'ayar','m-pratik-kira':'ayar','m-ozel-kira':'ayar','m-pratik-iptal':'ayar','m-tatil':'sinif','m-yoklama-ogrenci':'yoklama','m-veri-sil':'sahip','m-onarim':'sahip'};
 let YETKI_YAZMA=null;let YETKI_HAZIR=false;
@@ -990,7 +990,7 @@ function yetkiJwtEposta(tk){try{const p=JSON.parse(atob(tk.split('.')[1].replace
 // ── Yetkisi olmayan düğmeleri PASİF göster (gizleme/engelleme tek noktada) ──
 // onclick içindeki işlev adına göre düğmenin yazma kategorisi bulunur; kullanıcıda yoksa düğme soluk görünür ve tıklanınca uyarı verir.
 const YETKI_ISLEM_HARITA={
-  ogrenci:['kayitBasvuruEkle','kayitBasvuruReddet','kayitBasvuruSil','kayitLinkOlustur','kayitLinkSil','openOgrenciModal','saveOgrenci','ogrenciPasifeAlTamam','kayitOgrenciPasife','toggleOgrenciDurum','toggleDondur','ogDetaySinifTasi','saveSinifOgrenci','openSinifOgrenci','silKayit','tasiKayit','ogDetaySinifEkle','ogDetaySinifSil','oeYeniOgrenci','portalSifreDegistirModal','portalSifreKaydet','portalNotGonder','dersKaydiSil','oeOgrenciSec'],
+  ogrenci:['kayitBasvuruEkle','kayitBasvuruReddet','kayitBasvuruSil','kayitLinkOlustur','kayitLinkSil','openOgrenciModal','saveOgrenci','ogrenciPasifeAlTamam','kayitOgrenciPasife','toggleOgrenciDurum','toggleDondur','dondurKaydet','ogDetaySinifTasi','saveSinifOgrenci','openSinifOgrenci','silKayit','tasiKayit','ogDetaySinifEkle','ogDetaySinifSil','oeYeniOgrenci','portalSifreDegistirModal','portalSifreKaydet','portalNotGonder','dersKaydiSil','oeOgrenciSec'],
   sinif:['openSinifModal','saveSinif','sinifBirlestir','openBirlestirModal','sinifDurumToggle','tatilEkle','tatilSil','dersIptalKaydet','dersIptalKaldir','sinifLegacyKiraTemizle','dersIptalAc'],
   odeme:['dersDusSec','dersDusKaydet','aktifHakSifirla','openOdemeModal','saveOdeme','silOdeme','odemeOnarimUygula'],
   yoklama:['yoklamaAlKaydet','yoklamaOgrenciden'],

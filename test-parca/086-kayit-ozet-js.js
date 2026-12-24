@@ -1,7 +1,7 @@
 
 /* Kayıt özeti (kart düzeni standardı, Fatih 14 Aralık): sağ üstte P/T harf hapı + renkli kalan ders rozeti, altında Bitiş / Son Ödeme / Ders Detayı hapları.
    Sınıf detayı kartıyla aynı kurallar; arama sonucu ve Öğrenci Detayı → Sınıflar kullanır. Yalnızca gösterim. */
-function kayitOzet(ogId,siId){
+function kayitOzet(ogId,siId,donmaGoster){
   var si=S.siniflar.find(function(x){return x.id===siId;});if(!si)return null;
   var k=(si.kayitlar||[]).find(function(x){return x.ogrenciId===ogId;});if(!k)return null;
   var h=null;try{h=hesaplaKayit(ogId,siId);}catch(e){}
@@ -23,6 +23,7 @@ function kayitOzet(ogId,siId){
   else if(paket){if(gb)hap.push(bitisKisa(gb));}
   else{var so=ods.filter(function(o){return o.tarih;}).map(function(o){return o.tarih;}).sort().pop();if(so)hap.push(L3('Son Ödeme','Last Payment','Последняя оплата')+': '+new Date(so+'T00:00:00').toLocaleDateString(LC(),{day:'numeric',month:'long'}));}
   if(paket&&!hic&&manuelKisa(h))hap.push(L3('Ders Detayı','Lesson Breakdown','Состав уроков')+': '+manuelKisa(h));
+  if(!kapali&&donmaGoster){var _dk=donmaKisa(ogId,siId);if(_dk)hap.push(_dk);hap.push(donmaHakMetni(ogId,siId));}
   var alt='<div class="bil-satir bil-sar" style="font-size:11px;margin-top:4px;">'+hap.map(function(x){return '<span class="bil-hap">'+x+'</span>';}).join('')+'</div>';
   return {sag:sag,alt:alt};
 }

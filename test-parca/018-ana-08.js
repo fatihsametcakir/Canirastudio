@@ -139,19 +139,22 @@ async function ogrenciSinifTasiOrtak(ogId,eskiSiId,yeniSiId,eskiKayitId,ek){
   const eskiKalan=(eski.kayitlar||[]).filter(k=>k.id!==eskiKayit.id);
   // Öğrenci hedef sınıfta zaten kayıtlıysa İKİNCİ kayıt açılmaz (tekrarlı kayıt hak/ödeme hesabını bozuyordu);
   // eski kaydın manuel hakkı mevcut kayda eklenir.
+  const _dnm=donmaAktif(ogId,eskiSiId),_dnmIds=donmaKullanim(ogId,eskiSiId).ids,_dnmBas=_dnm&&(_dnm.tarih>bugunTarih()?_dnm.tarih:bugunTarih()),_dnmN=_dnm?Math.max(0,(_dnm.donma.ders||0)-donmaDersSay(eski,_dnm.tarih,_dnmBas)):0,_dnmSon=_dnmN?donmaSonu(yeni,_dnmBas,_dnmN):'';
+  if(_dnm){const{donmaBas,donmaSon,..._ky}=eskiKayit;eskiKayit={..._ky,donduruldu:!!_dnmN&&_dnmBas<=bugunTarih(),...(_dnmN?{donmaBas:_dnmBas,donmaSon:_dnmSon}:{})};}
   const hedefYeni=hedefKayitlar.some(k=>k.ogrenciId===eskiKayit.ogrenciId)
     ?hedefKayitlar.map(k=>k.ogrenciId===eskiKayit.ogrenciId?{...k,manuelHak:(k.manuelHak||0)+(eskiKayit.manuelHak||0),manuelGecmis:[...(k.manuelGecmis||[]),...(eskiKayit.manuelGecmis||[])]}:k)
     :[...hedefKayitlar,{...eskiKayit,id:'k'+Date.now()}];
   await db.collection('siniflar').doc(eskiSiId).update({kayitlar:eskiKalan});
   await db.collection('siniflar').doc(yeniSiId).update({kayitlar:hedefYeni});
   await ogrenciOlayEkle(ogId,eskiSiId,eski.ad,'cikis',null,null,ek);
-  await ogrenciOlayEkle(ogId,yeniSiId,yeni.ad,'giris',null,null,ek);
+  await ogrenciOlayEkle(ogId,yeniSiId,yeni.ad,'giris',null,null,_dnmIds.length?{...(ek||{}),donmaDevir:_dnmIds}:ek);
   if(eskiKayit.manuelHak>0)await ogrenciOlayEkle(ogId,yeniSiId,yeni.ad,'hak_degisti',null,null,{...(ek||{}),ozet:eskiKayit.manuelHak+' manuel ders taşındı: '+eski.ad+' → '+yeni.ad,manuel:{tur:'tasi',adet:eskiKayit.manuelHak,eskiSinifId:eskiSiId,eskiSinif:eski.ad}});
   // Dondurulmuş öğrenci taşınıyorsa dondurma yeni sınıfta da sürsün: dondurma tarihçesi
   // sınıfa bağlı tutulduğundan yeni sınıfa taşıma gününden geçerli bir 'dondur' olayı yazılır
   // (yoksa kayıt "donduruldu" görünür ama dersler saymaya devam eder).
-  if(eskiKayit.donduruldu&&!hedefKayitlar.some(k=>k.ogrenciId===eskiKayit.ogrenciId)){
-    await ogrenciOlayEkle(ogId,yeniSiId,yeni.ad,'dondur',null,null,ek);
+  if((eskiKayit.donduruldu||_dnm)&&!hedefKayitlar.some(k=>k.ogrenciId===eskiKayit.ogrenciId)){
+    if(!_dnm)await ogrenciOlayEkle(ogId,yeniSiId,yeni.ad,'dondur',null,null,ek);
+    else if(_dnmN>0)await ogrenciOlayEkle(ogId,yeniSiId,yeni.ad,'dondur',null,null,{...(ek||{}),tarih:_dnmBas,donma:{..._dnm.donma,ders:_dnmN,acik:true,son:_dnmSon}});
   }
   const bolSonuc=await ogrenciSinifDegistirOdemeleriBol(ogId,eskiSiId,yeniSiId,bugunTarih());
   if(_subeArasi){ // öğrenci kartı ortak kalır; hedef şube de kartın şubeleri arasına eklenir

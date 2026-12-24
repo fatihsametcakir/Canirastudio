@@ -146,6 +146,7 @@ function LC(){return LANG==='en'?'en-US':LANG==='ru'?'ru-RU':'tr-TR';}
    1) TRANSLATIONS sözlüğündeki değerler otomatik eşlenir.  2) TX_EKSTRA: [tr,en,ru] — {} boşlukları değişkenleri (sayı/ad) temsil eder,
    çeviride sıra değişirse {1},{2} yazılır.  3) Tam eşleşme yoksa metin parçaları (kısa ifadeler) tek tek çevrilir. */
 const TX_EKSTRA=[
+  ['Hastalık (Raporlu)','Sick (With Report)','Болезнь (со справкой)'],
 [`Yeni Gündeki İlk Ders`,`First Lesson On New Day`,`Первый урок в новый день`],
 [`Yeni gündeki ilk ders`,`First lesson on new day`,`Первый урок в новый день`],
 [`Sınıfın ders günü sonradan değiştiyse yeni günde yapılan ilk dersin tarihi. Eğitmen ödeme dönemi bundan sonra yeni güne göre başlar. Öğrencilerin ders hakları değişmez.`,`If the class day changed later, the date of the first lesson on the new day. Instructor payment periods then start on the new day. Students' lesson credits do not change.`,`Если день занятий изменился, дата первого урока в новый день. Далее периоды оплаты педагога начинаются с нового дня. Остаток уроков учеников не меняется.`],

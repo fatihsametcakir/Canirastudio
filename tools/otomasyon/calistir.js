@@ -82,6 +82,8 @@ const komut = (c, a, o = {}) => { const r = spawnSync(c, a, { cwd: KOK, encoding
   for (const d of ['test.html', 'index.html']) await adim(`Pasife almada 'dersler sıfırlanacaktır' notu + geçmiş [${d}]`, async () => { const r = await require('./pasif-not').kos({ dosya: d }); return { hatalar: r.hatalar, ozet: r.ozet }; });
   for (const d of ['test.html', 'index.html']) await adim(`Ders Düşme ekranı + pasiften dönende ders 0 uyarısı [${d}]`, async () => { const r = await require('./ders-dus').kos({ dosya: d }); return { hatalar: r.hatalar, ozet: r.ozet }; });
   for (const d of ['test.html', 'index.html']) await adim(`ödeme düzenlerken ders sayısı uyarısı = kayıttan sonraki gerçek sayı [${d}]`, async () => { const r = await require('./odeme-etki').kos({ dosya: d }); return { hatalar: r.hatalar, ozet: r.ozet }; });
+  for (const d of ['test.html', 'index.html']) await adim(`süreli dondurma: 4/8 ders hakkı, kendiliğinden çözülme, taşıma [${d}]`, () => require('./dondurma-sure').kos({ dosya: d }));
+  for (const d of ['test.html', 'index.html']) await adim(`hastalık (raporlu) hediye ders: pakette bir kez, hesap hediyeyle aynı [${d}]`, () => require('./hastalik-ders').kos({ dosya: d }));
   if (has('--ceviri')) {
     await adim('çeviri taraması EN (Türkçe kalan metin)', () => {
       const r = komut('node', ['tools/ceviri-tara.js', 'en'], { timeout: 1500000 });

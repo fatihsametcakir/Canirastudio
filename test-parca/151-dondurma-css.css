@@ -1,0 +1,17 @@
+
+#m-ogrenci-gecmisi #m-ogrenci-gecmisi-title{padding-right:44px!important;box-sizing:border-box}
+#m-dondur .dnm-ust{padding:0 44px 10px 0;margin-bottom:10px;border-bottom:1px solid var(--border2)}
+#m-dondur .dnm-alt{font-size:12.5px;color:var(--text2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#m-dondur .dnm-tarih{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:var(--bosluk,4px)}
+#m-dondur .dnm-tarih .field,#m-dondur .dnm-not-alan{margin:0;min-width:0}
+#m-dondur .dnm-tarih label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+#m-dondur .dnm-tarih input{min-width:0;width:100%;box-sizing:border-box}
+#m-dondur .bol-kutu{margin:0 0 8px}
+#m-dondur .dnm-ozet{--k:var(--cyan);margin:8px 0 var(--bosluk,4px);padding:9px 12px;border:1px solid color-mix(in srgb,var(--k) 38%,transparent);border-left:3px solid var(--k);border-radius:12px;background:color-mix(in srgb,var(--k) 8%,transparent)}
+#m-dondur .dnm-ozet.hatali{--k:var(--amber)}
+#m-dondur .dnm-sat{display:flex;justify-content:space-between;gap:10px;font-size:13px;line-height:1.35;color:var(--text2);padding:3px 0}
+#m-dondur .dnm-sat>span{flex:0 1 auto;min-width:0}
+#m-dondur .dnm-sat b{color:var(--text);font-weight:600;text-align:right}
+#m-dondur .dnm-not{font-size:12px;line-height:1.45;color:var(--text2);margin-top:5px;padding-top:6px;border-top:1px solid var(--border2)}
+#m-dondur .dnm-uyari{font-size:13px;line-height:1.45;color:var(--text);margin-top:4px}
+#dnm-kaydet{width:100%;padding:13px;margin-top:var(--bosluk,4px)}

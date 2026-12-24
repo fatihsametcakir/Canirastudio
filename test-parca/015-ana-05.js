@@ -639,6 +639,7 @@ function renderYoklama(){
 // Bir öğrencinin bir sınıftaki kaydının, belirli bir tarihte "dondurulmuş" olup olmadığını
 // kayıt geçmişi günlüğünden hesaplar. Günlükte kayıt yoksa (eski/geçmiş veri) dondurulmamış varsayılır.
 function kayitOTarihteDonukMu(si,ogrenciId,tarih){
+  if(donmaOlaylari(ogrenciId,si.id).length)return tarihDondurulmusMu(ogrenciDonukAraliklariniHesapla(ogrenciId,si.id),tarih);
   const olaylar=S.ogrenciGecmisi
     .filter(g=>g.sinifId===si.id&&g.ogrenciId===ogrenciId&&(g.olay==='dondur'||g.olay==='coz')&&g.tarih<=tarih)
     .sort((a,b)=>a.tarih.localeCompare(b.tarih)||0);
@@ -1758,6 +1759,7 @@ function openOgrenciGecmisi(ogId){
       <div style="flex:1;min-width:0;">
         <div style="font-size:14px;font-weight:500;color:${bilgi.renk};">${bilgi.metin}${g.sinifAdi?' · '+g.sinifAdi:''}</div>
         ${degisimVar?`<div style="font-size:12px;color:var(--text2);margin-top:2px;">${g.eskiDeger} → ${g.yeniDeger}</div>`:''}
+        ${donmaOlayAlt(g)?`<div style="font-size:12px;color:var(--text2);margin-top:2px;">${donmaOlayAlt(g)}</div>`:''}
         ${g.ozet?`<div style="font-size:12px;color:var(--text2);margin-top:2px;">${waHtmlEsc(g.ozet)}</div>`:''}
         ${Array.isArray(g.detay)?g.detay.map(d=>`<div style="font-size:12px;color:var(--text2);margin-top:2px;">${waHtmlEsc(d.ad)}: <s style="opacity:.75;">${waHtmlEsc(d.eski)}</s> → <b>${waHtmlEsc(d.yeni)}</b></div>`).join(''):''}
         ${g.talepEden?`<div style="font-size:11px;color:var(--text3);margin-top:2px;">${t('onay_isteyen')}: ${waHtmlEsc(g.talepEden)}${g.onaylayan?' · '+t('onay_onaylayan')+': '+waHtmlEsc(g.onaylayan):''}</div>`:''}
@@ -1923,25 +1925,4 @@ function haftaGunleri(offset=0){
     const d=new Date(pzt);d.setDate(pzt.getDate()+i);
     return otTarihStr(d);
   });
-}
-
-function renderTakvim(){
-  const el=document.getElementById('takvim-content');
-  if(!el)return;
-  if(!TAK_SEL_GUN) TAK_SEL_GUN=bugunTarih();
-
-  let html=`<div class="takvim-mod-row">
-    <button class="takvim-mod-btn${TAK_MOD==='hafta'?' active':''}" onclick="takMod('hafta')">${t('haftalik')}</button>
-    <button class="takvim-mod-btn${TAK_MOD==='ay'?' active':''}" onclick="takMod('ay')">${t('aylik')}</button>
-  </div>`;
-
-  if(TAK_MOD==='hafta'){
-    html+=renderTakvimHafta();
-  } else {
-    html+=renderTakvimAy();
-  }
-
-  el.innerHTML=html;
-  renderTakvimGunDetay();
-  renderTatilListe();
 }

@@ -11,8 +11,9 @@ function ogDetayHak(ogId,siId){
 function ogDetayDondurKayit(siId,kayitId){
   var si=S.siniflar.find(function(x){return x.id===siId;});var k=si&&si.kayitlar.find(function(x){return x.id===kayitId;});if(!k)return;
   var og=S.ogrenciler.find(function(o){return o.id===k.ogrenciId;});
-  confirm_(k.donduruldu?'Devam Ettir':'Dondur',(og?og.ad+' '+(og.soyad||''):'')+' · '+si.ad+'\n'+ogDetayHak(k.ogrenciId,siId)+'. '+(k.donduruldu?L3('Kayıt yeniden başlatılacak.','The registration will be resumed.','Участие будет возобновлено.'):L3('Kayıt dondurulacak.','The registration will be frozen.','Участие будет заморожено.')),async function(){
-    CUR_SINIF=siId;CUR_KAYIT=kayitId;
+  if(!k.donduruldu){dondurmaAc(siId,kayitId);return;}
+  confirm_('Devam Ettir',(og?og.ad+' '+(og.soyad||''):'')+' · '+si.ad+'\n'+ogDetayHak(k.ogrenciId,siId)+'. '+L3('Kayıt yeniden başlatılacak.','The registration will be resumed.','Участие будет возобновлено.')+donmaCozMetni(k.ogrenciId,siId),async function(){
+    CUR_SINIF=siId;CUR_KAYIT=kayitId;_DONMA_COZ_ONAY=true;
     await toggleDondur();
     closeModal('m-kayit-islem');
     try{renderAll();renderOgDetay();}catch(e){}

@@ -18,7 +18,9 @@ function sayfada(ADET) {
     let donemNo = 0;
     const ode = (n, hediye, ek) => { const donem = n % 4 === 0; const d = { id: 'p' + ++no, ogrenciId: 'o', sinifId: 's', tutar: hediye ? 0 : 1000 * n, hediye: !!hediye, tarih: bugun, yontem: 'nakit', odTip: donem ? 'aylik' : 'tekders', aylar: donem ? Array.from({ length: n / 4 }, () => 'd' + ++donemNo) : [], olusturma: Date.now(), tip: 'grup', zincirDevam: true, ...(SIFIR ? { sinir4: true } : {}), ...(donem ? {} : { dersSayisiOzel: n }), ...ek }; manuelKuralEkle(d); S.odemeler.push(d); return d; };
     const man = a => { const k = S.siniflar[0].kayitlar[0]; k.manuelHak = (k.manuelHak || 0) + a; k.manuelGecmis = [...(k.manuelGecmis || []), { tur: 'ekle', adet: a, tarih: bugun, zaman: Date.now() }]; };
-    const dondur = async () => { CUR_SINIF = 's'; CUR_KAYIT = 'k'; await toggleDondur(); };
+    const dondur = async () => { CUR_SINIF = 's'; CUR_KAYIT = 'k'; // süreli dondurma varsa: süresi uzak bir dondurma; elle çözme onaylı
+      if (typeof donmaYaz === 'function') { if (!S.siniflar[0].kayitlar[0].donduruldu) return donmaYaz('s', 'k', { bas: bugun, son: '2099-12-31', ders: 99, ogr: true }); _DONMA_COZ_ONAY = true; }
+      await toggleDondur(); };
     const pasif = async iade => { const pl = ogrenciIadeHesapla('o'); await ogrenciPasifeAlYap('o', iade && pl.toplam ? pl : null); return iade ? pl.toplam : 0; };
     const aktif = async () => { S.ogrenciler[0].durum = 'aktif'; await ogrenciOlayEkle('o', null, null, 'aktif'); };
     // ——— AYRI DEFTER: her gün yürür; ders günü akşamı 1 ders düşer; tatil/donuk/pasif günü düşmez ———

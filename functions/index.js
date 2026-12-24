@@ -158,6 +158,8 @@ async function giris(req, res) {
 const sec = (o, alanlar) => { const r = {}; alanlar.forEach((a) => { if (o[a] !== undefined) r[a] = o[a]; }); return r; };
 const PORTAL_ODEME = ['id', 'ogrenciId', 'sinifId', 'tarih', 'tutar', 'yontem', 'odTip', 'aylar', 'hediye', 'dersSayisiOzel', 'olusturma'];
 const PORTAL_KAYIT = ['id', 'ogrenciId', 'tip', 'donduruldu'];
+// Süreli dondurma: tarihleri kayıtta duruyorsa bugüne bakılır (yönetici uygulamayı açmasa da süresi dolan çözülmüş görünür)
+const kayitDonukMu = (k) => (k.donmaSon ? trBugun() >= (k.donmaBas || '') && trBugun() <= k.donmaSon : !!k.donduruldu);
 const PORTAL_YOKLAMA = ['id', 'ogrenciId', 'sinifId', 'tarih'];
 
 async function veri(req, res, ot) {
@@ -183,7 +185,7 @@ async function veri(req, res, ot) {
       egitmenId: s.egitmenId || null, egitmen2Id: s.egitmen2Id || null,
       iptalTarihleri: s.iptalTarihleri || [], gunGecmisi: s.gunGecmisi || [],
       telafiler: (s.telafiler || []).filter((x) => x && x.tarih).map((x) => ({ id: x.id || '', tarih: x.tarih, saat: x.saat || '', tur: x.tur || 'ayri' })),
-      kayitlar: (s.kayitlar || []).filter((k) => k.ogrenciId === id).map((k) => sec(k, PORTAL_KAYIT)),
+      kayitlar: (s.kayitlar || []).filter((k) => k.ogrenciId === id).map((k) => ({ ...sec(k, PORTAL_KAYIT), donduruldu: kayitDonukMu(k) })),
     }));
   const egitmenler = egitSnap.docs.map((d) => ({ id: d.id, ad: d.data().ad }));
   const notlarim = (await q('ogrenci_notlar')).sort((a, b) => (b.olusturma || 0) - (a.olusturma || 0)).slice(0, 10)
@@ -338,7 +340,7 @@ async function egitmenVeri(req, res, ot) {
   const ekle = (ogId, sId, ad, kayitli, dondu) => { (ogSiniflar[ogId] = ogSiniflar[ogId] || {})[sId] = { id: sId, ad, kayitli, dondu: !!dondu }; };
   const siniflar = benimSiniflar.map((s) => {
     const kayitlar = (s.kayitlar || []).filter((k) => ogMap[k.ogrenciId]);
-    kayitlar.forEach((k) => ekle(k.ogrenciId, s.id, s.ad, true, k.dondu || k.donduruldu));
+    kayitlar.forEach((k) => ekle(k.ogrenciId, s.id, s.ad, true, k.dondu || kayitDonukMu(k)));
     return {
       id: s.id, ad: s.ad, gun: s.gun, saat: s.saat, durum: s.durum || 'aktif', paket: s.paket, tekders: s.tekders,
       egitmenId: s.egitmenId || null, egitmen2Id: s.egitmen2Id || null,
@@ -538,7 +540,8 @@ function ogOTarihteAktif(B, ogId, tarih) {
 }
 function kayitOTarihteDonuk(B, ogId, tarih) {
   const ol = B.gecmis.filter((g) => g.sinifId === B.si.id && g.ogrenciId === ogId && (g.olay === 'dondur' || g.olay === 'coz') && g.tarih <= tarih).sort((a, b) => (a.tarih || '').localeCompare(b.tarih || ''));
-  return ol.length ? ol[ol.length - 1].olay === 'dondur' : false;
+  const son = ol[ol.length - 1];
+  return !!son && son.olay === 'dondur' && !(son.donma && son.donma.son && son.donma.son < tarih); // süreli dondurmada son günden sonra donuk değil
 }
 function yoklamaOgrenciIdleri(B, tarih) {
   const set = new Set();
