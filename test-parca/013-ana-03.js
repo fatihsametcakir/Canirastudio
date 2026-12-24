@@ -4229,7 +4229,9 @@ async function saveOdeme(){
       uyari=`Bu ödeme "${eskiOg?eskiOg.ad+' '+(eskiOg.soyad||''):'?'}" için kayıtlıydı, şimdi "${yeniOg?yeniOg.ad+' '+(yeniOg.soyad||''):'?'}" için kaydedilecek.\n\n`;
     }
     // Düzenleme doğrudan uygulanmaz: başka bir yöneticinin onayına gider
-    confirm_(onayBaslik('odeme_duzenle'),uyari+onayAciklama('odeme_duzenle','onay_duzenle_desc'),()=>saveOdemeDevam(siId,ogId,tutar));
+    const _etki=odEtkiMetin(odemeEtki(orijinal,odemeFormVeri(siId,ogId,tutar)));
+    if(_etki)uyari+=L3('Kalan ders: ','Lessons left: ','Осталось уроков: ')+(_etki.includes('\n')?'\n':'')+_etki+'\n\n';
+    confirm_(_etki?L3('Ders Sayısı Değişecek','Lesson Count Will Change','Число уроков изменится'):onayBaslik('odeme_duzenle'),uyari+onayAciklama('odeme_duzenle','onay_duzenle_desc'),()=>saveOdemeDevam(siId,ogId,tutar));
     return;
   }
   saveOdemeDevam(siId,ogId,tutar);

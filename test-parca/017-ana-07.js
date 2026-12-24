@@ -1068,6 +1068,7 @@ function onayFarklar(eski,yeni){
 function onayOdemeOzet(od){return [onayTL(od.tutar),od.tarih?formatDate(od.tarih):null,od.yontem||null,(od.aylar&&od.aylar.length)?od.aylar.map(m=>{const x=/^d(\d+)$/.exec(m);if(!x)return ayLabel(m);const z=ogDonemZinciri(od.ogrenciId,od.sinifId).harita[m];return z?'Öğrenci dönemi '+z.no:'Sınıf dönemi '+(parseInt(x[1],10)+1);}).join(', '):null,od.not||null].filter(Boolean).join(' · ');}
 async function onayTalepGonder(tip,od,yeni){
   try{
+    const _farklar=tip==='odeme_duzenle'?onayFarklar(od,yeni).concat(odemeEtki(od,yeni).filter(x=>x.degisti).map(x=>({ad:L3('Ders sayısı','Lesson count','Число уроков')+(x.ad?' ('+x.ad+')':''),eski:odEtkiSayi(x.once.v),yeni:odEtkiSayi(x.sonra.v)}))):[];
     if(!(await onayGerekliMi(tip))){ // onay kapalı: ödeme silme/düzenleme hemen uygulanır
       const ben=onayKendiEposta(),ek={talepEden:ben,onaylayan:ben,onaysiz:true};
       const og0=S.ogrenciler.find(o=>o.id===od.ogrenciId),si0=S.siniflar.find(x=>x.id===od.sinifId);
@@ -1079,7 +1080,7 @@ async function onayTalepGonder(tip,od,yeni){
         await db.collection('odemeler').doc(od.id).update(yeni);
         const i=S.odemeler.findIndex(o=>o.id===od.id);
         if(i>=0)S.odemeler[i]={...S.odemeler[i],...yeni,id:od.id};
-        await ogrenciOlayEkle(yeni.ogrenciId||od.ogrenciId,yeni.sinifId||od.sinifId,si0?si0.ad:'?','odeme_duzenlendi',null,null,{...ek,detay:onayFarklar(od,yeni)});
+        await ogrenciOlayEkle(yeni.ogrenciId||od.ogrenciId,yeni.sinifId||od.sinifId,si0?si0.ad:'?','odeme_duzenlendi',null,null,{...ek,detay:_farklar});
       }
       _poll('odemeler');try{renderAll();}catch(_){}
       _ONAYSIZ=Date.now();
@@ -1091,7 +1092,7 @@ async function onayTalepGonder(tip,od,yeni){
     const kayit={tip,odemeId:od.id,ogrenciId:od.ogrenciId||null,sinifId:od.sinifId||null,
       ogrenciAd:og?og.ad+' '+(og.soyad||''):'?',sinifAd:si?si.ad:'?',
       eski:JSON.parse(JSON.stringify(od)),yeni:yeni?JSON.parse(JSON.stringify(yeni)):null,
-      farklar:tip==='odeme_duzenle'?onayFarklar(od,yeni):[],
+      farklar:_farklar,
       talepEden:onayKendiEposta(),talepZaman:Date.now(),durum:'bekliyor'};
     const r=await db.collection('onay_talepleri').add(kayit);
     ONAY_LISTE.push({...kayit,id:r.id});

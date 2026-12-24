@@ -1,0 +1,35 @@
+
+/* Düzenlenen ödeme kaydedilseydi ders sayısı ne olurdu? (99zd) Yalnızca bellekte dener, veri yazmaz. */
+function odemeEtki(orijinal,data){
+  if(!orijinal||!data||!data.tarih)return [];
+  var d=Object.assign({},data);try{cakismaTelafiUygula(orijinal,d);}catch(e){}
+  var cift=[[orijinal.ogrenciId,orijinal.sinifId]];if(d.ogrenciId!==orijinal.ogrenciId||d.sinifId!==orijinal.sinifId)cift.push([d.ogrenciId,d.sinifId]);
+  var oku=function(c){var si=S.siniflar.find(function(x){return x.id===c[1];}),k=si&&(si.kayitlar||[]).find(function(x){return x.ogrenciId===c[0];});if(!k||k.tip!=='paket')return null;
+    var h=hesaplaKayit(c[0],c[1]);return h?{v:h.hak>0?h.hak:-(h.borc||0),bitis:h.hak>0?h.bitisTarih:''}:null;};
+  var once=cift.map(oku),yedek=S.odemeler,sonra;
+  try{S.odemeler=yedek.map(function(o){return o.id===orijinal.id?Object.assign({},o,d):o;});sonra=cift.map(oku);}finally{S.odemeler=yedek;}
+  return cift.map(function(c,i){return once[i]&&sonra[i]?{ogId:c[0],siId:c[1],ad:cift.length>1?((S.ogrenciler.find(function(o){return o.id===c[0];})||{}).ad||'?')+' · '+((S.siniflar.find(function(x){return x.id===c[1];})||{}).ad||'?'):'',once:once[i],sonra:sonra[i],degisti:once[i].v!==sonra[i].v}:null;}).filter(Boolean);
+}
+function odEtkiSayi(v){return (v<0?'−'+(-v):v)+' '+t('ders');}
+function odEtkiMetin(l){return l.filter(function(x){return x.degisti;}).map(function(x){return (x.ad?x.ad+': ':'')+odEtkiSayi(x.once.v)+' → '+odEtkiSayi(x.sonra.v);}).join('\n');}
+function odEtkiGoster(){
+  var el=document.getElementById('od-etki');if(!el)return;var html='',ayni=false;
+  try{
+    var o=EDIT_ODEME&&S.odemeler.find(function(x){return x.id===EDIT_ODEME;}),si=document.getElementById('od-sinif').value,og=document.getElementById('od-ogrenci').value;
+    if(o&&si&&og){
+      var d=odemeFormVeri(si,og,parseFloat(document.getElementById('od-tutar').value)||0);
+      if(d.tarih&&onayFarklar(o,d).length){
+        var l=odemeEtki(o,d),dg=l.filter(function(x){return x.degisti;});
+        if(dg.length)html='<div class="oe-bas">⚠ '+L3('Ders sayısı değişecek','Lesson count will change','Число уроков изменится')+'</div>'+dg.map(function(x){return '<div class="oe-sat">'+(x.ad?waHtmlEsc(x.ad)+': ':'')+'<b>'+odEtkiSayi(x.once.v)+' → '+odEtkiSayi(x.sonra.v)+'</b>'+(x.sonra.bitis?'<div class="oe-alt">'+bitisKisa(x.sonra.bitis)+'</div>':'')+'</div>';}).join('');
+        else if(l.length&&d.tarih!==o.tarih){ayni=true;html='<div class="oe-bas">✓ '+L3('Ders sayısı değişmiyor','Lesson count stays the same','Число уроков не меняется')+': '+odEtkiSayi(l[0].once.v)+'</div>'+(l[0].sonra.bitis!==l[0].once.bitis&&l[0].sonra.bitis?'<div class="oe-alt">'+bitisKisa(l[0].once.bitis)+' → '+bitisKisa(l[0].sonra.bitis).replace(/^[^:]*: /,'')+'</div>':'');}
+      }
+    }
+  }catch(e){html='';}
+  if(el.__h===html)return;el.__h=html;el.className=ayni?'ayni':'';el.innerHTML=html;el.style.display=html?'':'none';
+}
+(function(){
+  var m=document.getElementById('m-odeme'),z=0;if(!m)return;
+  var planla=function(){if(!EDIT_ODEME&&!(document.getElementById('od-etki')||{}).__h)return;clearTimeout(z);z=setTimeout(odEtkiGoster,30);};
+  ['input','change','click'].forEach(function(o){m.addEventListener(o,planla);});
+  var ac=window.openOdemeModal;window.openOdemeModal=function(){var r=ac.apply(this,arguments);odEtkiGoster();return r;};
+})();
