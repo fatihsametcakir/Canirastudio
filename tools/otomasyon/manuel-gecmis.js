@@ -16,7 +16,7 @@ async function kos({ dosya = 'test.html', resim } = {}) {
         const eski = new Date('2026-11-05T19:00:00').getTime();
         S.siniflar = [{ id: 'a', ad: 'Can & Ira Çarşamba 20:00', gun: 'Çarşamba', saat: '20:00', durum: 'aktif', kayitlar: [{ id: 'k', ogrenciId: 'n', tip: 'paket', manuelHak: 3, manuelGecmis: [{ tur: 'ekle', adet: 1, tarih: '2026-11-05', zaman: eski, ekleyen: 'can@ornek.com' }] }] }, { id: 'b', ad: 'Fatih & Sidar Cuma 20.00', gun: 'Cuma', saat: '20:00', durum: 'aktif', kayitlar: [] }];
         S.ogrenciGecmisi = [{ id: 'e', ogrenciId: 'n', sinifId: 'a', sinifAdi: 'Can & Ira Çarşamba 20:00', olay: 'hak_degisti', ozet: '+1 ders hakkı (manuel)', tarih: '2026-11-06', olusturma: eski + 864e5, kullanici: 'sidar@ornek.com' }];
-        CUR_SINIF = 'a'; CUR_KAYIT = 'k'; openKayitIslem = () => {}; await hakEkle(1);
+        CUR_SINIF = 'a'; CUR_KAYIT = 'k'; openKayitIslem = () => {}; { const k = S.siniflar[0].kayitlar[0]; k.manuelHak = 4; k.manuelGecmis.push({ tur: 'ekle', adet: 1, tarih: bugunTarih(), zaman: Date.now(), sinifId: 'a' }); await ogrenciOlayEkle('n', 'a', S.siniflar[0].ad, 'hak_degisti', null, null, { ozet: '+1 ders hakkı (manuel)', manuel: { tur: 'ekle', adet: 1, once: 3, sonra: 4 } }); } // eski +1 düğmesinin yazdığı kayıt
         await ogrenciSinifTasiOrtak('n', 'a', 'b', 'k'); openOgrenciGecmisi('n');
         await new Promise(r => setTimeout(r, 900));
         const el = document.getElementById('ogrenci-gecmisi-content');

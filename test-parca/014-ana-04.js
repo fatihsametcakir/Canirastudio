@@ -990,7 +990,7 @@ function yetkiJwtEposta(tk){try{const p=JSON.parse(atob(tk.split('.')[1].replace
 // ── Yetkisi olmayan düğmeleri PASİF göster (gizleme/engelleme tek noktada) ──
 // onclick içindeki işlev adına göre düğmenin yazma kategorisi bulunur; kullanıcıda yoksa düğme soluk görünür ve tıklanınca uyarı verir.
 const YETKI_ISLEM_HARITA={
-  ogrenci:['kayitBasvuruEkle','kayitBasvuruReddet','kayitBasvuruSil','kayitLinkOlustur','kayitLinkSil','openOgrenciModal','saveOgrenci','ogrenciPasifeAlTamam','kayitOgrenciPasife','toggleOgrenciDurum','toggleDondur','hakEkle','ogDetaySinifTasi','saveSinifOgrenci','openSinifOgrenci','silKayit','tasiKayit','ogDetaySinifEkle','ogDetaySinifSil','oeYeniOgrenci','portalSifreDegistirModal','portalSifreKaydet','portalNotGonder','dersKaydiSil','oeOgrenciSec'],
+  ogrenci:['kayitBasvuruEkle','kayitBasvuruReddet','kayitBasvuruSil','kayitLinkOlustur','kayitLinkSil','openOgrenciModal','saveOgrenci','ogrenciPasifeAlTamam','kayitOgrenciPasife','toggleOgrenciDurum','toggleDondur','ogDetaySinifTasi','saveSinifOgrenci','openSinifOgrenci','silKayit','tasiKayit','ogDetaySinifEkle','ogDetaySinifSil','oeYeniOgrenci','portalSifreDegistirModal','portalSifreKaydet','portalNotGonder','dersKaydiSil','oeOgrenciSec'],
   sinif:['openSinifModal','saveSinif','sinifBirlestir','openBirlestirModal','sinifDurumToggle','tatilEkle','tatilSil','dersIptalKaydet','dersIptalKaldir','sinifLegacyKiraTemizle','dersIptalAc'],
   odeme:['dersDusSec','dersDusKaydet','aktifHakSifirla','openOdemeModal','saveOdeme','silOdeme','odemeOnarimUygula'],
   yoklama:['yoklamaAlKaydet','yoklamaOgrenciden'],

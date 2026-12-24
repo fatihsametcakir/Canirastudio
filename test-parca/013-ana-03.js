@@ -3382,33 +3382,6 @@ function kayitTipDegistir(){
     openKayitIslem(CUR_SINIF,CUR_KAYIT);
   });
 }
-async function hakEkle(n){
-  const si=S.siniflar.find(s=>s.id===CUR_SINIF);
-  // Her manuel (+/−) değişiklik KAYDA tarihiyle işlenir (kayıt.manuelGecmis): ileride hediye derslerin zincirdeki yerini
-  // doğru hesaplamak için gerekli bilgi. Şu an hesaplamada kullanılmaz; yalnızca saklanır.
-  const _ham=si.kayitlar.find(k=>k.id===CUR_KAYIT);
-  let _gecmisKaydi=null;
-  try{
-    const _h0=_ham?hesaplaKayit(_ham.ogrenciId,CUR_SINIF):null,_h1=_ham?hesaplaKayit(_ham.ogrenciId,CUR_SINIF,true):null;
-    _gecmisKaydi={tur:n>0?'ekle':'cikar',adet:n,tarih:bugunTarih(),zaman:Date.now(),sinifId:CUR_SINIF,sinifAdi:si.ad,ekleyen:onayKendiEposta()||null,
-      hakOnce:_h0&&_h0.hak!=null?_h0.hak:null,manuelOnce:_ham?(_ham.manuelHak||0):0,odenmisBitis:(_h1&&_h1.bitisTarih)||null};
-  }catch(e){_gecmisKaydi={tur:n>0?'ekle':'cikar',adet:n,tarih:bugunTarih(),zaman:Date.now()};}
-  const kayitlar=si.kayitlar.map(k=>k.id!==CUR_KAYIT?k:{...k,manuelHak:(k.manuelHak||0)+n,manuelGecmis:[...(k.manuelGecmis||[]),_gecmisKaydi]});
-  setSyncing(true);
-  try{
-    await db.collection('siniflar').doc(CUR_SINIF).update({kayitlar});
-    {const _k=si.kayitlar.find(k=>k.id===CUR_KAYIT);if(_k){const _on=_k.manuelHak||0;const _ok=await ogrenciOlayEkle(_k.ogrenciId,CUR_SINIF,si.ad,'hak_degisti',null,null,{ozet:(n>0?'+':'')+n+' ders hakkı (manuel)',manuel:{tur:n>0?'ekle':'cikar',adet:n,once:_on,sonra:_on+n}});if(!_ok)showToast(L3('Manuel ders işlendi ama geçmişe yazılamadı','Manual lesson saved but not written to history','Урок сохранён, но не записан в историю'),'error');}}
-    // Poll'un (arka plan senkronizasyonu) ne zaman biteceği belirsiz olduğu için
-    // ekranı ona güvenip beklemek yerine, az önce kaydettiğimiz veriyi yerel
-    // state'e hemen yansıtıyoruz — böylece "+1/-1 Hak" tıklar tıklamaz güncellenir.
-    si.kayitlar=kayitlar;
-    _poll('siniflar');
-  }catch(e){
-    showToast('Hak güncellenemedi: '+e.message,'error');
-  }
-  setSyncing(false);
-  openKayitIslem(CUR_SINIF,CUR_KAYIT);
-}
 // Kalan manuel dersleri aynı sayıda HEDİYE derse çevirir. Önce bellekte dener: hak ya da bitiş değişiyorsa hiçbir şey yazmaz.
 function manuelHediyePlan(siId,ogId){
   const si=S.siniflar.find(x=>x.id===siId),k=si&&(si.kayitlar||[]).find(x=>x.ogrenciId===ogId);if(!k)return null;

@@ -183,7 +183,7 @@
   sar('ekGelirKaydetListe',ayarKontrol('ekGelirler'));
   sar('gaPratikIptalKaydet',ayarKontrol('pratikIptalTarihleri'));
   // ── Yalnızca çift basma kilidi ──
-  ['saveOdeme','silOdeme','saveSinifOgrenci','saveVideoSinif','dersIptalKaydet','hakEkle','ozStdKaydet','studyoKaydet','subeKaydet',
+  ['saveOdeme','silOdeme','saveSinifOgrenci','saveVideoSinif','dersIptalKaydet','ozStdKaydet','studyoKaydet','subeKaydet',
    'waSablonKaydet','kayitMetinKaydet','kayitBasvuruEkle','yetkiKaydet','benimAdimiKaydet','kullaniciAdKaydet','kullaniciEkle','yoklamaAlKaydet',
    'ogDetaySinifEkleYap','gaGrupKiraKaydet','gaOzelKiraKaydet','gaPratikKiraKaydet','ekGiderKaydet','ekGelirKaydet','gaPratikIptalKaydetForm','egitmenAyarKaydet',
    'egSifreKaydet','egYoklamaKaydet','egDersKaydet','portalSifreKaydet','portalNotGonder'].forEach(ad=>sar(ad));

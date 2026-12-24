@@ -143,6 +143,10 @@ function odemeDersSayisiTekil(od,gorulen){
 
 function odSirala(a,b){const h=o=>!o.hediye?0:o.odTip==='tekders'?2:1;return a.tarih.localeCompare(b.tarih)||(a.tarih>=PASIF_SIFIR_TARIHI?h(a)-h(b):0);}
 
+function dusBosBitis(bas,gecersizFn,dsFn){ // 0 derslik ödemenin bitişi: başlangıcından önceki son geçerli ders günü
+  let g=0;const d=new Date(bas.getFullYear(),bas.getMonth(),bas.getDate()-7);while(g++<200&&gecersizFn(dsFn(d)))d.setDate(d.getDate()-7);return d;
+}
+
 function hesaplaOdemeDersTarihleri(ogId,siId,iadeUygula=true){
   if(typeof _hodCache!=='undefined'&&_hodCache){const _k=ogId+'|'+siId+'|'+iadeUygula;return _hodCache[_k]||(_hodCache[_k]=_hodAsil(ogId,siId,iadeUygula));}
   return _hodAsil(ogId,siId,iadeUygula);
@@ -206,7 +210,8 @@ function _hodAsil(ogId,siId,iadeUygula=true){
     // başı ücret aynı kalır, ama iade edilen dersler hakedişe hiç yansımaz.
     const iadeDers=(iadeUygula&&od.iade&&od.iade.ders)||0;
     const dersSayisi=dersSayisiHam-iadeDers;
-    if(dersSayisi<=0)continue; // tamamen iade edilmiş ödeme: ders de gelir de yok
+    const _bosDus=dersSayisi===0&&!!od.dersDusum;
+    if(dersSayisi<=0&&!_bosDus)continue; // tamamen iade edilmiş ödeme: ders de gelir de yok
     let donemBas;
     if(!zincirBitis){
       donemBas=ilkDersGunu(od.zincirBas&&od.zincirBas>od.tarih?od.zincirBas:od.tarih);
@@ -214,9 +219,12 @@ function _hodAsil(ogId,siId,iadeUygula=true){
       zincirBitis=manuelTuket(_mD,k,od,zincirBitis,si,gecersiz,dateStr,pasifAr);
       donemBas=zincirDonemBasi(od,zincirBitis,ilkDersGunu(od.tarih),ogId,siId,gecersiz,dateStr,pasifAr);
     }
+    let _pasifKes=false,_dus=od.dersDusum?od.dersDusum.flatMap(x=>Array(x.adet||0).fill(x.tarih)):null; // elle düşülen dersler: ücreti düşüldüğü günün dönemine yazılır
+    if(_bosDus){sonuc.push({od:(iadeUygula&&od.iade)?{...od,tutar:(od.tutar||0)-(od.iade.tutar||0)}:od,tarihler:[],dusum:_dus});zincirBitis=dusBosBitis(donemBas,gecersiz,dateStr);continue;}
     let{liste,sonTarih}=nDersTarihleri(donemBas,dersSayisi);
-    {const _kt=pasifArtiKesTarihi(pasifAr,dateStr,donemBas,sonTarih,od.tarih);if(_kt){liste=liste.filter(d=>d<_kt);sonTarih=pasifArtiSonDers(si,donemBas,_kt,gecersiz,dateStr);}} // 4 hafta+ pasif: sıfırlanan dersler hakedişe girmez
-    sonuc.push({od:(iadeUygula&&od.iade)?{...od,tutar:(od.tutar||0)-(od.iade.tutar||0)}:od,tarihler:liste});
+    {const _kt=pasifArtiKesTarihi(pasifAr,dateStr,donemBas,sonTarih,od.tarih);if(_kt){const _tum=liste.length;liste=liste.filter(d=>d<_kt);sonTarih=pasifArtiSonDers(si,donemBas,_kt,gecersiz,dateStr);
+      if(_kt>=PASIF_SIFIR_TARIHI&&_tum>liste.length){_pasifKes=true;_dus=(_dus||[]).concat(Array(_tum-liste.length).fill(od.tarih>_kt?od.tarih:_kt));}}} // sıfırlanan derslerin ücreti pasife alındığı günün dönemine yazılır (25 Aralık öncesi pasifler eskisi gibi)
+    sonuc.push({od:(iadeUygula&&od.iade)?{...od,tutar:(od.tutar||0)-(od.iade.tutar||0)}:od,tarihler:liste,...(_dus?{dusum:_dus}:{}),...(_pasifKes?{pasifKes:true}:{})});
     zincirBitis=sonTarih;
   }
   return sonuc;
@@ -325,17 +333,38 @@ function sinifDonemIndex(si,tarihStr){
   return Math.floor(gunFarki/DONEM_GUN);
 }
 
+function egDonemBas(si,idx){
+  const b=sinifDonemAraligi(si,idx).bas,L=(si.donemGunKayma||[]).filter(Boolean).slice().sort();
+  if(idx<1)return b;
+  for(let i=L.length-1;i>=0;i--){
+    const g=new Date(L[i]+'T00:00:00'),y=new Date(b);
+    y.setDate(y.getDate()-(y.getDay()+6)%7+(g.getDay()+6)%7);
+    if(y>=g)return y;
+  }
+  return b;
+}
+
+function egDonemAraligi(si,idx){
+  if(!(si.donemGunKayma||[]).length)return sinifDonemAraligi(si,idx);
+  const bitis=egDonemBas(si,idx+1);bitis.setDate(bitis.getDate()-1);
+  return{bas:egDonemBas(si,idx),bitis};
+}
+
+function egDonemIndex(si,tarihStr){
+  const i=sinifDonemIndex(si,tarihStr);
+  if(i<0||!(si.donemGunKayma||[]).length)return i;
+  const t=_tarihMs(tarihStr);
+  if(t<egDonemBas(si,i).getTime())return i-1;
+  return t>=egDonemBas(si,i+1).getTime()?i+1:i;
+}
+
+function egGuncelDonemIndex(si){return egDonemIndex(si,bugunTarih());}
+
 function sinifDonemAraligi(si,idx){
   const bas=new Date(sinifDonemBaslangic(si)+'T00:00:00');
   const donemBas=new Date(bas);donemBas.setDate(donemBas.getDate()+idx*DONEM_GUN);
   const donemBitis=new Date(donemBas);donemBitis.setDate(donemBitis.getDate()+DONEM_GUN-1);
   return{bas:donemBas,bitis:donemBitis};
-}
-
-function sinifGuncelDonemIndex(si){
-  const simdi=simdikiZaman();
-  const s=simdi.getFullYear()+'-'+String(simdi.getMonth()+1).padStart(2,'0')+'-'+String(simdi.getDate()).padStart(2,'0');
-  return sinifDonemIndex(si,s);
 }
 
 function sinifIadeEtkisiDonem(si,donemIdx){
@@ -348,9 +377,10 @@ function sinifIadeEtkisiDonem(si,donemIdx){
     if(!paketMi)return;
     const pay=(iadeUygula)=>{
       let t=0;
-      hesaplaOdemeDersTarihleri(ogId,si.id,iadeUygula).forEach(({od,tarihler})=>{
+      hesaplaOdemeDersTarihleri(ogId,si.id,iadeUygula).forEach(({od,tarihler,dusum})=>{
+        if(dusum)tarihler=tarihler.concat(dusum);
         if(!tarihler.length)return;
-        const n=tarihler.filter(d=>sinifDonemIndex(si,d)===donemIdx).length;
+        const n=tarihler.filter(d=>egDonemIndex(si,d)===donemIdx).length;
         if(n>0)t+=(od.tutar||0)*(n/tarihler.length);
       });
       return t;
@@ -373,14 +403,15 @@ function sinifGelirDonemProrated(si,donemIdx){
     if(!paketMi){
       ods.forEach(o=>{
         if(!o.tarih)return;
-        if(sinifDonemIndex(si,o.tarih)===donemIdx)toplam+=(o.tutar||0);
+        if(egDonemIndex(si,o.tarih)===donemIdx)toplam+=(o.tutar||0);
       });
       return;
     }
     const dagilim=hesaplaOdemeDersTarihleri(ogId,si.id);
-    dagilim.forEach(({od,tarihler})=>{
+    dagilim.forEach(({od,tarihler,dusum})=>{
+      if(dusum)tarihler=tarihler.concat(dusum);
       if(!tarihler.length)return;
-      const buDonemSayisi=tarihler.filter(d=>sinifDonemIndex(si,d)===donemIdx).length;
+      const buDonemSayisi=tarihler.filter(d=>egDonemIndex(si,d)===donemIdx).length;
       if(buDonemSayisi>0)toplam+=(od.tutar||0)*(buDonemSayisi/tarihler.length);
     });
   });
@@ -532,7 +563,7 @@ function sinifDonemPayHesapla(si,donemIdx,aktifSinifSayisi){
   // Eğitmen payı hesaplaması, TAKVİM AYINA göre değil sınıfın KENDİ döneminin
   // (Dönem Başlangıç Tarihi'nden itibaren 4 haftalık bloklar) hangi bloğu
   // gösteriliyorsa ona göre, o dönemde GERÇEKTEN verilen derslere göre yapılır.
-  const donemAralik=sinifDonemAraligi(si,donemIdx);
+  const donemAralik=egDonemAraligi(si,donemIdx);
   const sinifGelir=sinifGelirDonemProrated(si,donemIdx);
   // Kira da o dönemde GEÇERLİ OLAN tutar üzerinden hesaplanır (kira geçmişi
   // varsa) — kira sonradan artmışsa eski dönemler eski tutarla hesaplanır.
@@ -651,10 +682,10 @@ function gelirHesapla(veri) {
   const aktifSay = aktifler.length;
   const harita = {};
   aktifler.forEach((si) => {
-    const g = sinifGuncelDonemIndex(si);
+    const g = egGuncelDonemIndex(si);
     for (let idx = Math.max(0, g - 12); idx <= g + 3; idx++) {
       const d = sinifDonemPayHesapla(si, idx, aktifSay);
-      const al = sinifDonemAraligi(si, idx);
+      const al = egDonemAraligi(si, idx);
       const pay = {};
       const ekle = (id, tt) => { if (id) pay[id] = (pay[id] || 0) + (tt || 0); };
       if (d) {

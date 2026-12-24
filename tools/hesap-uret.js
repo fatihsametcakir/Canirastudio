@@ -15,7 +15,7 @@ for (const n of ast.body) {
 }
 const refs = (node) => { const s = new Set(); walk.full(node, (x) => { if (x.type === 'Identifier') s.add(x.name); }); return s; };
 const DISARIDA = new Set(['S', 'GIDER_AYARLARI', 'LANG', 'TRANSLATIONS', 't']); // sunucuda kendi tanımlarımız var
-const kok = ['sinifDonemPayHesapla', 'sinifGuncelDonemIndex', 'sinifDonemAraligi'];
+const kok = ['sinifDonemPayHesapla', 'egGuncelDonemIndex', 'egDonemAraligi'];
 const inc = new Set(), q = [...kok];
 while (q.length) {
   const nm = q.pop();
@@ -54,10 +54,10 @@ function gelirHesapla(veri) {
   const aktifSay = aktifler.length;
   const harita = {};
   aktifler.forEach((si) => {
-    const g = sinifGuncelDonemIndex(si);
+    const g = egGuncelDonemIndex(si);
     for (let idx = Math.max(0, g - 12); idx <= g + 3; idx++) {
       const d = sinifDonemPayHesapla(si, idx, aktifSay);
-      const al = sinifDonemAraligi(si, idx);
+      const al = egDonemAraligi(si, idx);
       const pay = {};
       const ekle = (id, tt) => { if (id) pay[id] = (pay[id] || 0) + (tt || 0); };
       if (d) {
