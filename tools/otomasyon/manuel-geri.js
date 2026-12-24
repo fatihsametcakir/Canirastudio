@@ -21,13 +21,26 @@ async function kos({ dosya = 'test.html' } = {}) {
       const ayni = once === JSON.stringify([S.siniflar, S.odemeler]); veriKontrolAc();
       return { r, ayni, tasma: [...document.querySelectorAll('#veri-kontrol div')].filter(x => x.clientWidth && x.scrollWidth > x.clientWidth + 1).length };
     });
+    // Akın (24 Aralık): 30 Eylül-4 Kasım arası pasifti; o haftalar manuel kullanımı sayılmaz → 2 ders haksız düşülmüş. 25 Kasım'da paket biter, 2 ve 9 Aralık manuel, 16 ve 23 Aralık paket → 24 Aralık'ta 2 kalır
+    const ak = await p.evaluate(() => {
+      simdikiZaman = () => new Date(2026, 11, 24, 12); const z = (g, s) => +new Date(2026, 11, g, s), k = { id: 'ka', ogrenciId: 'akin', tip: 'paket', manuelHak: 2 };
+      S.ogrenciler = [{ id: 'akin', ad: 'akin', soyad: '', durum: 'aktif' }]; S.siniflar = [{ id: 's', ad: 'Çarşamba', gun: 'Çarşamba', saat: '20:00', durum: 'aktif', donemBaslangic: '2026-01-07', kayitlar: [k] }];
+      S.ogrenciGecmisi = [{ ogrenciId: 'akin', olay: 'pasif', tarih: '2026-09-30', olusturma: 1 }, { ogrenciId: 'akin', olay: 'aktif', tarih: '2026-11-04', olusturma: 2 }];
+      const od = (id, t, x) => ({ id, ogrenciId: 'akin', sinifId: 's', odTip: 'aylik', tutar: 1, tarih: t, dersSayisiOzel: 4, aylar: ['d' + id], olusturma: +id, ...x });
+      S.odemeler = [od('1', '2026-09-02'), od('2', '2026-11-04'), od('3', '2026-12-16', { zincirDevam: true })]; const R = () => { const h = hesaplaKayit('akin', 's'); return [h.hak, h.bitisTarih]; }, L = () => veriKontrolHesapla().manuelGeri.map(x => x.fark), o = [];
+      o.push(R(), L()); k.manuelHak = 0; k.manuelGecmis = [{ tur: 'cikar', adet: -1, tarih: '2026-12-23', zaman: z(23, 23) }, { tur: 'cikar', adet: -1, tarih: '2026-12-23', zaman: z(23, 23) + 1 }]; o.push(R()[0], L());
+      const y = S.odemeler.pop(); Date.now = () => z(24, 11); manuelKuralEkle(y); S.odemeler.push(y); o.push(R()[0], L());
+      k.manuelHak = 2; [1, 2].forEach(i => k.manuelGecmis.push({ tur: 'ekle', adet: 1, tarih: '2026-12-24', zaman: z(24, 13) + i })); o.push(R(), L()); return o;
+    });
+    const akb = [[2, '2027-01-06'], [], 0, [-2], 0, [-2], [2, '2027-01-06'], []];
+    if (JSON.stringify(ak) !== JSON.stringify(akb)) hatalar.push('  ✗ Akın: ' + JSON.stringify(ak) + ' beklenen ' + JSON.stringify(akb));
     // Kuraldan elle: paket 11 Kasım'da biter; 18, 25 Kasım, 2, 9 Aralık manuelle geçer → 16 yerine 11 paket + 1 manuel = 12
     // Elle düşülenler: 4 düşülmüş → listede yok; 5 düşülmüş → 1 eksik; 2 düşülmüş → 2 fazla
     const bek = ['fazla:-1:Şu an: 11|Olması gereken: 12 (11 paket + 1 manuel)', 'nihal:4:Şu an: 16 (11 paket + 5 manuel)|Olması gereken: 12 (11 paket + 1 manuel)', 'hepsi:2:Şu an: 14 (11 paket + 3 manuel)|Olması gereken: 12 (11 paket + 1 manuel)', 'bir:1:Şu an: 12 (11 paket + 1 manuel)|Olması gereken: 11'];
     if (JSON.stringify(o.r) !== JSON.stringify(bek)) hatalar.push('  ✗ rapor: ' + JSON.stringify(o.r));
     if (!o.ayni) hatalar.push('  ✗ rapor kayıtları değiştirdi'); if (o.tasma) hatalar.push('  ✗ taşma: ' + o.tasma);
   } finally { await b.close(); }
-  return { hatalar, ozet: '9 öğrenci tipi' };
+  return { hatalar, ozet: '10 öğrenci tipi' };
 }
 module.exports = { kos };
 if (require.main === module) kos({ dosya: process.argv[2] || 'test.html' }).then(r => { console.log(r.ozet + '\n' + r.hatalar.join('\n')); process.exit(r.hatalar.length ? 1 : 0); });
