@@ -37,12 +37,13 @@ function zincirDonemBasi(od,zincirBitis,odemeIlkDers,ogId,siId,gecersizFn,dateSt
     if(odemeIlkDers<zincirBitis)return sonraki();
     return odemeIlkDers;
   }
-  if(pasifAr&&pasifAr.length){const _zb=dateStrFn(zincirBitis),_od=(od&&od.tarih)||'';if(pasifAr.some(a=>pasifUzunMu(a)&&(a[0]>_zb||a[2]||a[1]>=PASIF_ARTI_KURAL_TARIHI)&&_od>=a[1]))return odemeIlkDers;} // paket pasife alınmadan ÖNCE bitmişti, 4 haftadan uzun pasif kaldı: yeni ödeme sıfırdan başlar
+  if(pasifAr&&pasifAr.length){const _zb=dateStrFn(zincirBitis),_od=(od&&od.tarih)||'';if(pasifAr.some(a=>pasifUzunMu(a)&&(a[0]>_zb||a[2]||a[1]>=PASIF_ARTI_KURAL_TARIHI)&&_od>=a[1]&&(_zb<a[1]||!(od.sinir4||_od>=PASIF_SIFIR_TARIHI))))return odemeIlkDers;} // üst üste binme düzeltmesi yalnız yeni girilen ödemede (mevcut haklar değişmez) // paket pasife alınmadan ÖNCE bitmişti, 4 haftadan uzun pasif kaldı: yeni ödeme sıfırdan başlar
   const sn=sonraki();
   if(odemeIlkDers<=sn)return sn;
   if((od.tarih||'')>='2026-12-16'){const _on=(S.odemeler||[]).filter(x=>x.id!==od.id&&x.ogrenciId===ogId&&x.sinifId===siId&&x.tarih&&x.tarih<(od.tarih||'')).sort((a,b)=>a.tarih.localeCompare(b.tarih)).pop();if(_on&&_on.odTip==='tekders'&&!_on.hediye)return odemeIlkDers;} // tek dersten pakete geçiş: ödeme gününden başlar
   let _pg=0;if(pasifAr&&pasifAr.length){for(let d=new Date(sn.getFullYear(),sn.getMonth(),sn.getDate());d<odemeIlkDers;d.setDate(d.getDate()+1)){if(tarihDondurulmusMu(pasifAr,dateStrFn(d)))_pg++;}} // pasifken geçen günler boşluğa sayılmaz
-  if(Math.round((odemeIlkDers-sn)/86400000)-_pg>28)return odemeIlkDers;
+  if(od.sinir4){let _k=0,_t=new Date(sn);while(_t<odemeIlkDers&&_k<4){if(!gecersizFn(dateStrFn(_t)))_k++;_t=sinifSonrakiDers(_si,_t);}if(_k>=4)return odemeIlkDers;}
+  else if(Math.round((odemeIlkDers-sn)/86400000)-_pg>28)return odemeIlkDers;
   const bas=dateStrFn(zincirBitis),son=od.tarih||'';
   const ara=(S.ogrenciGecmisi||[]).some(e=>e.ogrenciId===ogId&&e.tarih&&e.tarih>bas&&e.tarih<=son&&((e.olay==='pasif'&&!(pasifAr&&pasifAr.some(a=>a[0]===e.tarih)))||((e.olay==='cikis'||e.olay==='giris')&&e.sinifId===siId)));
   return ara?odemeIlkDers:sn;
@@ -52,7 +53,9 @@ const PASIF_KURAL_TARIHI='2026-12-10';
 
 function bugunTarihDe(t){return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');}
 
-function pasifUzunMu(a){return Math.round((new Date(a[1]+'T00:00:00')-new Date(a[0]+'T00:00:00'))/86400000)>=28;}
+function pasifUzunMu(a){return a[0]>=PASIF_SIFIR_TARIHI?a[0]<a[1]:Math.round((new Date(a[1]+'T00:00:00')-new Date(a[0]+'T00:00:00'))/86400000)>=28;}
+
+const PASIF_SIFIR_TARIHI='2026-12-25';
 
 const PASIF_ARTI_KURAL_TARIHI='2026-12-13';
 
@@ -64,6 +67,7 @@ function pasifArtiKesTarihi(pasifAr,dsFn,bas,bitis,odT){ // paket pasife alınd�
 function pasifArtiSonDers(si,bas,kt,gecersizFn,dsFn){ // kesim tarihinden önceki son geçerli ders; yoksa başlangıçtan 1 gün önce
   let t=new Date(bas.getFullYear(),bas.getMonth(),bas.getDate()),son=null,g=0;
   while(g++<400&&dsFn(t)<kt){if(!gecersizFn(dsFn(t)))son=new Date(t);t=sinifSonrakiDers(si,t);}
+  if(!son&&kt>=PASIF_SIFIR_TARIHI){son=new Date(bas.getFullYear(),bas.getMonth(),bas.getDate());while(dsFn(son)>=kt)son.setDate(son.getDate()-7);}
   return son||new Date(bas.getFullYear(),bas.getMonth(),bas.getDate()-1);
 }
 
@@ -137,6 +141,8 @@ function odemeDersSayisiTekil(od,gorulen){
   return yeni*4;
 }
 
+function odSirala(a,b){const h=o=>!o.hediye?0:o.odTip==='tekders'?2:1;return a.tarih.localeCompare(b.tarih)||(a.tarih>=PASIF_SIFIR_TARIHI?h(a)-h(b):0);}
+
 function hesaplaOdemeDersTarihleri(ogId,siId,iadeUygula=true){
   if(typeof _hodCache!=='undefined'&&_hodCache){const _k=ogId+'|'+siId+'|'+iadeUygula;return _hodCache[_k]||(_hodCache[_k]=_hodAsil(ogId,siId,iadeUygula));}
   return _hodAsil(ogId,siId,iadeUygula);
@@ -155,7 +161,7 @@ function _hodAsil(ogId,siId,iadeUygula=true){
   const paketMi=k?k.tip==='paket':ods.some(o=>o.paketTipi===true);
   if(!paketMi)return[]; // paket dışı kayıtlarda ders bazlı tarih takibi yok
 
-  const siraliOd=ods.filter(o=>o.tarih).sort((a,b)=>a.tarih.localeCompare(b.tarih));
+  const siraliOd=ods.filter(o=>o.tarih).sort(odSirala);
   if(!siraliOd.length)return[];
 
   const gunNoTespit=sinifGunNo(si);

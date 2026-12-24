@@ -9,8 +9,9 @@ async function kos({ dosya = 'index.html' } = {}) {
       const kur = od => { S.ogrenciler = [{ id: 'o', ad: 'A', soyad: 'B', durum: 'aktif' }]; S.tatiller = []; S.ozelSeanslar = []; S.ogrenciGecmisi = [['pasif', '2026-10-20'], ['aktif', '2026-12-14']].map((g, i) => ({ ogrenciId: 'o', olay: g[0], tarih: g[1], olusturma: i }));
         S.siniflar = [{ id: 's', ad: 'X', gun: 'Çarşamba', saat: '20:00', durum: 'aktif', donemBaslangic: '2026-01-07', kayitlar: [{ id: 'k', ogrenciId: 'o', tip: 'paket' }] }];
         S.odemeler = [['2026-09-30', 4], ...od].map(([t, a, h], i) => ({ id: 'p' + i, ogrenciId: 'o', sinifId: 's', odTip: a % 4 ? 'tekders' : 'aylik', tarih: t, tutar: h ? 0 : a, hediye: !!h, zincirDevam: true, dersSayisiOzel: a, olusturma: i, manuelKural: 1 + i, manuelHavuz: 0 })); };
-      const eski = !/_zb<a\[1\]/.test(String(zincirDonemBasi)); // hata bu dosyada duruyor mu
-      const bak = (ad, od, bek) => { kur(od); n++; const c = donenEksikDersler('o', 's'); const x = eski ? (c && c.olmasi) : hesaplaKayit('o', 's').hak; if (x !== bek) H.push(`  ✗ ${ad}: beklenen ${bek}, gelen ${x}`); };
+      // Eski (24 Aralık ve öncesi) ödeme AYNEN kalır, rapor doğrusunu söyler; yeni girilen ödemede (sinir4) hak doğrudan doğru, rapor boş
+      const bak = (ad, od, bek) => { kur(od); n++; const c = donenEksikDersler('o', 's'); if (!c || c.olmasi !== bek) H.push(`  ✗ ${ad} (eski ödeme, rapor): beklenen ${bek}, gelen ${c && c.olmasi}`);
+        S.odemeler.forEach((o, i) => { if (i) o.sinir4 = true; }); n++; const x = hesaplaKayit('o', 's').hak, c2 = donenEksikDersler('o', 's'); if (x !== bek || c2) H.push(`  ✗ ${ad} (yeni ödeme): beklenen ${bek}, gelen ${x}, rapor ${JSON.stringify(c2)}`); };
       // 14 Aralık'ta döndü, 4 ders ödedi: 16, 23, 30 Aralık, 6 Ocak. 24 Aralık'ta 2 dersi var; eklenen her ders bunun arkasına gelmeli
       bak('+2 hediye (22 Aralık)', [['2026-12-14', 4], ['2026-12-22', 2, 1]], 4); bak('+4 ders ödeme (24 Aralık)', [['2026-12-14', 4], ['2026-12-24', 4]], 6); bak('+hediye paket +1 hediye', [['2026-12-14', 4], ['2026-12-15', 4, 1], ['2026-12-20', 1, 1]], 7);
       kur([['2026-12-14', 4]]); n++; if (donenEksikDersler('o', 's')) H.push('  ✗ tek ödemede rapora girdi');

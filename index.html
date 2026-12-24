@@ -9112,12 +9112,13 @@ function zincirDonemBasi(od,zincirBitis,odemeIlkDers,ogId,siId,gecersizFn,dateSt
     if(odemeIlkDers<zincirBitis)return sonraki();
     return odemeIlkDers;
   }
-  if(pasifAr&&pasifAr.length){const _zb=dateStrFn(zincirBitis),_od=(od&&od.tarih)||'';if(pasifAr.some(a=>pasifUzunMu(a)&&(a[0]>_zb||a[2]||a[1]>=PASIF_ARTI_KURAL_TARIHI)&&_od>=a[1]))return odemeIlkDers;} // paket pasife alınmadan ÖNCE bitmişti, 4 haftadan uzun pasif kaldı: yeni ödeme sıfırdan başlar
+  if(pasifAr&&pasifAr.length){const _zb=dateStrFn(zincirBitis),_od=(od&&od.tarih)||'';if(pasifAr.some(a=>pasifUzunMu(a)&&(a[0]>_zb||a[2]||a[1]>=PASIF_ARTI_KURAL_TARIHI)&&_od>=a[1]&&(_zb<a[1]||!(od.sinir4||_od>=PASIF_SIFIR_TARIHI))))return odemeIlkDers;} // üst üste binme düzeltmesi yalnız yeni girilen ödemede (mevcut haklar değişmez) // paket pasife alınmadan ÖNCE bitmişti, 4 haftadan uzun pasif kaldı: yeni ödeme sıfırdan başlar
   const sn=sonraki();
   if(odemeIlkDers<=sn)return sn;
   if((od.tarih||'')>='2026-12-16'){const _on=(S.odemeler||[]).filter(x=>x.id!==od.id&&x.ogrenciId===ogId&&x.sinifId===siId&&x.tarih&&x.tarih<(od.tarih||'')).sort((a,b)=>a.tarih.localeCompare(b.tarih)).pop();if(_on&&_on.odTip==='tekders'&&!_on.hediye)return odemeIlkDers;} // tek dersten pakete geçiş: ödeme gününden başlar
   let _pg=0;if(pasifAr&&pasifAr.length){for(let d=new Date(sn.getFullYear(),sn.getMonth(),sn.getDate());d<odemeIlkDers;d.setDate(d.getDate()+1)){if(tarihDondurulmusMu(pasifAr,dateStrFn(d)))_pg++;}} // pasifken geçen günler boşluğa sayılmaz
-  if(Math.round((odemeIlkDers-sn)/86400000)-_pg>28)return odemeIlkDers;
+  if(od.sinir4){let _k=0,_t=new Date(sn);while(_t<odemeIlkDers&&_k<4){if(!gecersizFn(dateStrFn(_t)))_k++;_t=sinifSonrakiDers(_si,_t);}if(_k>=4)return odemeIlkDers;}
+  else if(Math.round((odemeIlkDers-sn)/86400000)-_pg>28)return odemeIlkDers;
   const bas=dateStrFn(zincirBitis),son=od.tarih||'';
   const ara=(S.ogrenciGecmisi||[]).some(e=>e.ogrenciId===ogId&&e.tarih&&e.tarih>bas&&e.tarih<=son&&((e.olay==='pasif'&&!(pasifAr&&pasifAr.some(a=>a[0]===e.tarih)))||((e.olay==='cikis'||e.olay==='giris')&&e.sinifId===siId)));
   return ara?odemeIlkDers:sn;
@@ -9144,7 +9145,7 @@ function guncelDonemOdemesiBul(ogId,siId){
   function dateStr(t){const y=t.getFullYear(),m=String(t.getMonth()+1).padStart(2,'0'),d=String(t.getDate()).padStart(2,'0');return y+'-'+m+'-'+d;}
   function ilkDersGunu(tarihStr){return sinifIlkDers(si,tarihStr,dersGunu);}
   function nDersSonra(bas,n){let t=new Date(bas.getFullYear(),bas.getMonth(),bas.getDate());let sayac=1;while(tatilSet.has(dateStr(t))){t=sinifSonrakiDers(si,t);}while(sayac<n){t=sinifSonrakiDers(si,t);if(!tatilSet.has(dateStr(t)))sayac++;}return t;}
-  const siraliOd=ods.filter(o=>o.tarih).sort((a,b)=>a.tarih.localeCompare(b.tarih));
+  const siraliOd=ods.filter(o=>o.tarih).sort(odSirala);
   if(!siraliOd.length)return null;
   let zincirBitis=null;const gorulenDonem1=new Set(),_mD={kul:[]};
   for(const od of siraliOd){
@@ -9175,7 +9176,8 @@ function guncelDonemOdemesiBul(ogId,siId){
 // Pasif süresince hak donar (bkz. 17-pasif-hak-devam): öğrenci geçmişindeki pasif→aktif aralıkları. Yalnızca KURAL_TARIHI ve sonrasında kapanan ya da hâlâ açık aralıklar.
 const PASIF_KURAL_TARIHI='2026-12-10';
 function bugunTarihDe(t){return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');}
-function pasifUzunMu(a){return Math.round((new Date(a[1]+'T00:00:00')-new Date(a[0]+'T00:00:00'))/86400000)>=28;} // 4 hafta (bir dönem) ve üstü pasif kalma: gecikme sıfırlanır
+function pasifUzunMu(a){return a[0]>=PASIF_SIFIR_TARIHI?a[0]<a[1]:Math.round((new Date(a[1]+'T00:00:00')-new Date(a[0]+'T00:00:00'))/86400000)>=28;} // bu tarihten sonra pasife alınanın hakkı hemen, öncekilerin 4 haftada sıfırlanır
+const PASIF_SIFIR_TARIHI='2026-12-25';
 const PASIF_ARTI_KURAL_TARIHI='2026-12-13'; // artı ders sıfırlama kuralı: bu tarih ve sonrasında biten/süren uzun pasif aralıklar
 function pasifArtiKesTarihi(pasifAr,dsFn,bas,bitis,odT){ // paket pasife alındığında hâlâ derslik, pasiflik 28 gün+ sürdü: kesim tarihi (pasife alınma günü), yoksa ''
   for(const a of (pasifAr||[])){if(pasifUzunMu(a)&&a[1]>=PASIF_ARTI_KURAL_TARIHI&&String(odT||'')<a[1]&&dsFn(bitis)>=a[1])return a[0];}
@@ -9184,6 +9186,7 @@ function pasifArtiKesTarihi(pasifAr,dsFn,bas,bitis,odT){ // paket pasife alınd�
 function pasifArtiSonDers(si,bas,kt,gecersizFn,dsFn){ // kesim tarihinden önceki son geçerli ders; yoksa başlangıçtan 1 gün önce
   let t=new Date(bas.getFullYear(),bas.getMonth(),bas.getDate()),son=null,g=0;
   while(g++<400&&dsFn(t)<kt){if(!gecersizFn(dsFn(t)))son=new Date(t);t=sinifSonrakiDers(si,t);}
+  if(!son&&kt>=PASIF_SIFIR_TARIHI){son=new Date(bas.getFullYear(),bas.getMonth(),bas.getDate());while(dsFn(son)>=kt)son.setDate(son.getDate()-7);}
   return son||new Date(bas.getFullYear(),bas.getMonth(),bas.getDate()-1);
 }
 function pasifArtiManuel(k,a1){ // uzun pasif sonrası: yalnızca aktife alma gününden SONRA verilen manuel haklar kalır (eskiler sıfırlanır)
@@ -9260,6 +9263,8 @@ function odemeDersSayisiTekil(od,gorulen){
   ay.forEach((a,i)=>{if(ay.indexOf(a)===i&&!gorulen.has(a)){gorulen.add(a);yeni++;}});
   return yeni*4;
 }
+// Tarih sırası; aynı günde önce ücretli, sonra hediye paket, sonra hediye ders (eski günlerde sıra aynen: mevcut haklar değişmez)
+function odSirala(a,b){const h=o=>!o.hediye?0:o.odTip==='tekders'?2:1;return a.tarih.localeCompare(b.tarih)||(a.tarih>=PASIF_SIFIR_TARIHI?h(a)-h(b):0);}
 function hesaplaKayit(ogId,siId,manuelYok){
   const si=S.siniflar.find(s=>s.id===siId);
   if(!si)return null;
@@ -9295,7 +9300,7 @@ function hesaplaKayit(ogId,siId,manuelYok){
     return t;
   }
 
-  const siraliOd=ods.filter(o=>o.tarih).sort((a,b)=>a.tarih.localeCompare(b.tarih));
+  const siraliOd=ods.filter(o=>o.tarih).sort(odSirala);
   if(!siraliOd.length)return{hak:0,bitisTarih:k.bitisTarih};
 
   let zincirBitis=null,toplamBitis=null,ilkDonemBas=null,_kesA1='';let gorulenDonem2=new Set();
@@ -9349,7 +9354,7 @@ function hesaplaKayit(ogId,siId,manuelYok){
   const bitisTarih=dateStr(toplamBitis);
   // Manuel (+) haklar ödenen paketin SONUNA eklenen ekstra ders günleridir (tatil/iptal/donukluk günleri atlanır).
   // Ders günü geçtikçe bu haklar da diğer haklar gibi tükenir; sabit bir sayı olarak kalmaz.
-  if(!_kesA1){ // kesilen paket yoksa da (paket pasiften önce bitmiş / ödemesiz kayıt) uzun pasif sonrası eski manuel haklar sıfırlanır
+  if(!_kesA1||(pasifAr||[]).some(a=>a[0]>=PASIF_SIFIR_TARIHI)){ // kesilen paket yoksa da (paket pasiften önce bitmiş / ödemesiz kayıt) uzun pasif sonrası eski manuel haklar sıfırlanır
     (pasifAr||[]).forEach(a=>{if(pasifUzunMu(a)&&a[1]>=PASIF_ARTI_KURAL_TARIHI&&a[1]>_kesA1)_kesA1=a[1];});
   }
   const _mKul=_mD.kul.filter(x=>x>=_kesA1).length; // yeni ödemelerin ÖNÜNDE duran manueller (geçmiş + kalan)
@@ -9444,7 +9449,7 @@ function _hodAsil(ogId,siId,iadeUygula=true){
   const paketMi=k?k.tip==='paket':ods.some(o=>o.paketTipi===true);
   if(!paketMi)return[]; // paket dışı kayıtlarda ders bazlı tarih takibi yok
 
-  const siraliOd=ods.filter(o=>o.tarih).sort((a,b)=>a.tarih.localeCompare(b.tarih));
+  const siraliOd=ods.filter(o=>o.tarih).sort(odSirala);
   if(!siraliOd.length)return[];
 
   const gunNoTespit=sinifGunNo(si);
@@ -10344,6 +10349,36 @@ async function hakEkle(n){
   setSyncing(false);
   openKayitIslem(CUR_SINIF,CUR_KAYIT);
 }
+// Kalan manuel dersleri aynı sayıda HEDİYE derse çevirir. Önce bellekte dener: hak ya da bitiş değişiyorsa hiçbir şey yazmaz.
+function manuelHediyePlan(siId,ogId){
+  const si=S.siniflar.find(x=>x.id===siId),k=si&&(si.kayitlar||[]).find(x=>x.ogrenciId===ogId);if(!k)return null;
+  const once=hesaplaKayit(ogId,siId),n=once&&once.manuel>0?once.manuel:0;if(!n)return null;
+  const kayitlar=si.kayitlar.map(x=>x!==k?x:{...x,manuelHak:(x.manuelHak||0)-n,manuelGecmis:[...(x.manuelGecmis||[]),{tur:'hediyeye_cevrildi',adet:-n,tarih:bugunTarih(),zaman:Date.now()}]});
+  const eskiK=si.kayitlar,eskiO=S.odemeler;let od,sonra;
+  try{
+    si.kayitlar=kayitlar;
+    od={ogrenciId:ogId,sinifId:siId,tutar:0,hediye:true,tarih:bugunTarih(),yontem:'nakit',odTip:'tekders',aylar:[],dersSayisiOzel:n,not:L3('Manuel dersten çevrildi','Converted from manual lessons','Из ручных уроков'),olusturma:Date.now(),tip:'grup',zincirDevam:true};
+    manuelKuralEkle(od);S.odemeler=[...eskiO,{...od,id:'_dene'}];sonra=hesaplaKayit(ogId,siId);
+  }finally{si.kayitlar=eskiK;S.odemeler=eskiO;}
+  return{si,k,n,once,sonra,kayitlar,od,uygun:!!sonra&&sonra.hak===once.hak&&sonra.bitisTarih===once.bitisTarih&&!(sonra.manuel>0)};
+}
+function manuelHediyeyeCevir(siId,ogId){
+  if(!yazabilir('sinif')){showToast(YAZMA_RED_MESAJ,'error');return;}
+  const p=manuelHediyePlan(siId,ogId);if(!p)return;
+  if(!p.uygun){showToast(L3('Çevrilmedi: ders hakkı değişirdi.','Not converted: lessons would change.','Не изменено: число уроков изменилось бы.'),'error');return;}
+  const o=S.ogrenciler.find(x=>x.id===ogId);
+  confirm_(L3('Hediyeye Çevrilsin mi?','Convert To Gift?','Сделать подарком?'),((o?o.ad+' '+(o.soyad||''):'').trim())+' · '+p.si.ad+'\n'+p.n+' '+L3('manuel ders → hediye ders. Toplam değişmez: ','manual → gift lessons. Total stays: ','ручных → подарочных. Всего без изменений: ')+p.once.hak+' '+t('ders')+' · '+bitisKisa(p.once.bitisTarih),async()=>{
+    const q=manuelHediyePlan(siId,ogId);if(!q||!q.uygun)return;setSyncing(true);
+    try{
+      await db.collection('siniflar').doc(siId).update({kayitlar:q.kayitlar});
+      let r;try{r=await db.collection('odemeler').add(q.od);}catch(e){await db.collection('siniflar').doc(siId).update({kayitlar:q.si.kayitlar});throw e;}
+      q.si.kayitlar=q.kayitlar;S.odemeler.push({...q.od,id:r.id});
+      await ogrenciOlayEkle(ogId,siId,q.si.ad,'hak_degisti',null,null,{ozet:q.n+' manuel ders hediye derse çevrildi',manuel:{tur:'cikar',adet:-q.n,once:q.k.manuelHak||0,sonra:(q.k.manuelHak||0)-q.n}});
+      _poll('siniflar');_poll('odemeler');renderAll();showToast(L3('Hediyeye çevrildi ✓','Converted to gift ✓','Сделано подарком ✓'),'success');
+    }catch(e){showToast(L3('Çevrilemedi: ','Not converted: ','Не удалось: ')+e.message,'error');}
+    setSyncing(false);veriKontrolAc();
+  });
+}
 // Bir öğrencinin bir sınıftaki TÜM paket ödemelerine paketTipi:true işler —
 // kayıt sınıftan kaldırılmadan ÖNCE çağrılmalı. Böylece kayıt silindikten
 // sonra bile hesaplaOdemeDersTarihleri/sinifGelirDonemProrated bu öğrencinin
@@ -10676,14 +10711,14 @@ function ogrenciPasifeAlAkis(id){
   const plan=ogrenciIadeHesapla(id);
   if(!plan.toplam){
     const kalanHaklar=(plan.digerler||[]).map(c=>`${c.si.ad}: ${c.hak} ders${manuelHakEtiketi({hak:c.hak,manuel:c.manuel})}`).join('; ');
-    confirm_('Pasife Al',onayMesaji('Öğrenci pasif yapılacak.'+(kalanHaklar?' Kalan haklar (ödemesi alınmış ders olmadığı için iade yok): '+kalanHaklar+'.':''),'ogrenci_pasif'),(n)=>pasifOnayaGonder(id,null,n),true);
+    confirm_('Pasife Al',onayMesaji(L3('Öğrenci pasif yapılacak.','The student will be made inactive.','Ученик будет сделан неактивным.')+(kalanHaklar?' '+L3('Kalan dersleri SIFIRLANIR: ','Remaining lessons will be RESET: ','Оставшиеся уроки ОБНУЛЯТСЯ: ')+kalanHaklar+'. '+L3('Saklamak için dondurun.','Freeze to keep them.','Чтобы сохранить, заморозьте.'):''),'ogrenci_pasif'),(n)=>pasifOnayaGonder(id,null,n),true);
     return;
   }
   _PASIF_CTX={id,plan};
   document.getElementById('pasif-not').value='';
   const fmt=n=>Math.round(n).toLocaleString('tr-TR');
   document.getElementById('pasif-iade-baslik').textContent='⏸ '+((og.ad||'')+' '+(og.soyad||'')).trim()+' pasife alınıyor';
-  document.getElementById('pasif-iade-desc').textContent='Kalan ders hakkı var. Bugünden itibaren kalan dersler için iade tutarı sınıf sınıf aşağıda:';
+  document.getElementById('pasif-iade-desc').textContent=L3('Pasife alınca iadeli de iadesiz de kalan bütün dersler (paket, hediye, manuel) sıfırlanır. Saklamak için dondurun. İade tutarı sınıf sınıf aşağıda:','Deactivating resets all remaining lessons (package, gift, manual), with or without a refund. Freeze to keep them. Refund per class below:','При отключении все оставшиеся уроки (пакет, подарок, ручные) обнуляются, с возвратом или без. Чтобы сохранить, заморозьте. Возврат по группам ниже:');
   document.getElementById('pasif-iade-icerik').innerHTML=plan.siniflar.map(c=>{
     const satirlar=c.kalemler.map(x=>`<div style="font-size:12px;color:var(--text2);padding:3px 0;">${x.odemeTarih?formatDate(x.odemeTarih):'tarihsiz'} ödemesi: ${fmt(x.odemeTutar)} ₺ ÷ ${x.toplamDers} ders = ${fmt(x.dersBasi)} ₺ × ${x.kalanDers} kalan ders = <b>${fmt(x.tutar)} ₺</b></div>`).join('');
     return `<div style="border:1px solid var(--border2);border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:8px;">
@@ -11150,7 +11185,7 @@ async function saveOdeme(){
 function odemeFormVeri(siId,ogId,tutar){
   const kaydedilecekAylar=OD_AYLAR.length?OD_AYLAR:OD_ESKI_AYLAR;
   const _hed=!!(document.getElementById('od-hediye')||{}).checked;
-  return {...((_hed&&OD_TIP==='tekders')?{dersSayisiOzel:parseInt((document.getElementById('od-th-adet')||{}).value,10)||1}:{}),ogrenciId:ogId,sinifId:siId,tutar:_hed?0:tutar,hediye:_hed,tarih:document.getElementById('od-tarih').value,yontem:document.getElementById('od-yontem').value,odTip:OD_TIP,aylar:OD_TIP==='aylik'?kaydedilecekAylar:[],not:document.getElementById('od-not').value,olusturma:EDIT_ODEME?(S.odemeler.find(o=>o.id===EDIT_ODEME)?.olusturma||Date.now()):Date.now(),tip:'grup',zincirDevam:true}; // yeni girilen VE kullanıcının elle düzenleyip kaydettiği ödemeler yeni zincir kuralına geçer (düzenlenmeyen eski ödemeler değişmez)
+  return {...((_hed&&OD_TIP==='tekders')?{dersSayisiOzel:parseInt((document.getElementById('od-th-adet')||{}).value,10)||1}:{}),ogrenciId:ogId,sinifId:siId,tutar:_hed?0:tutar,hediye:_hed,tarih:document.getElementById('od-tarih').value,yontem:document.getElementById('od-yontem').value,odTip:OD_TIP,aylar:OD_TIP==='aylik'?kaydedilecekAylar:[],not:document.getElementById('od-not').value,olusturma:EDIT_ODEME?(S.odemeler.find(o=>o.id===EDIT_ODEME)?.olusturma||Date.now()):Date.now(),tip:'grup',zincirDevam:true,sinir4:true}; // yeni girilen VE kullanıcının elle düzenleyip kaydettiği ödemeler yeni zincir kuralına geçer (düzenlenmeyen eski ödemeler değişmez)
 }
 // Çakışmalı (ilk dersi önceki paketin son dersiyle aynı güne düşen) ESKİ bir ödeme elle düzenlenirken: yeni zincir kuralı kayıp dersi
 // geri verirdi (hak +1). Kullanıcı "kalan hak değişmesin" dediği için o ödemenin ders sayısı 1 düşürülür (dersSayisiOzel);
@@ -12523,7 +12558,7 @@ function veriKontrolHesapla(){
       if(k.tip==='paket'&&!ogAsistanMi(o)){
         const pas=(o.durum||'aktif')!=='aktif'?' · '+L3('Pasif','Inactive','Неактивен'):k.donduruldu?' · '+L3('Donduruldu','Frozen','Заморожен'):'';
         const h=hesaplaKayit(k.ogrenciId,si.id),su=h&&h.hak>0?L3('Şu an: ','Now: ','Сейчас: ')+h.hak+' '+t('ders')+(manuelKisa(h,true)?' '+manuelKisa(h,true):'')+' · '+bitisKisa(h.bitisTarih):L3('Şu an: ','Now: ','Сейчас: ')+(h?hakGoster(h,h.hak||0):0);
-        if(h&&h.manuel>0)r.manuelListe.push({ad:ogAd(k.ogrenciId),sinif:si.ad+pas,not:su});
+        if(h&&h.manuel>0)r.manuelListe.push({ad:ogAd(k.ogrenciId),sinif:si.ad+pas,not:su,...(pas?{}:{islem:"manuelHediyeyeCevir('"+si.id+"','"+k.ogrenciId+"')",islemEtiket:L3('Hediyeye Çevir','Convert To Gift','Сделать подарком')})});
         const c=donenEksikDersler(k.ogrenciId,si.id);
         if(c)r.donenEksik.push({ad:ogAd(k.ogrenciId),sinif:si.ad+pas,not:su+'\n'+L3('Olması gereken: ','Should be: ','Должно быть: ')+c.olmasi+' '+t('ders')+' · '+L3('Eksik: ','Missing: ','Не хватает: ')+(c.olmasi-c.simdi)});
       }
@@ -22362,7 +22397,7 @@ ogrenciPasifeAlTamam=function(iadeKaydet){
   var c=_PASIF_CTX;if(!c){return _pasifTamamOrij(false);}
   var hak=(c.plan&&c.plan.siniflar||[]).map(function(x){return x.si.ad+': '+x.toplamHak+' '+L3('ders','lessons','ур.');}).join(' · ');
   document.getElementById('pu-baslik').textContent=L3('Öğrencinin ders hakkı var','The student has lessons left','У ученика есть оплаченные уроки');
-  document.getElementById('pu-metin').textContent=L3('Öğrencinin ders hakları var. Dondurma ile devam etmek isterseniz ilgili seçeneği seçiniz.','The student has lesson credits left. If you want to continue with freezing, choose the relevant option.','У ученика остались уроки. Если хотите продолжить с заморозкой, выберите соответствующий вариант.');
+  document.getElementById('pu-metin').textContent=L3('Pasife alırsanız kalan bütün dersleri sıfırlanır. Dersleri saklansın istiyorsanız dondurun.','If you deactivate, all remaining lessons are reset. Freeze to keep them.','При отключении все оставшиеся уроки обнулятся. Чтобы сохранить их, заморозьте.');
   document.getElementById('pu-hak').textContent=hak;
   document.getElementById('pu-vazgec').textContent=L3('Vazgeç','Cancel','Отмена');
   document.getElementById('pu-dondur').textContent='🥶 '+L3('Dondur','Freeze','Заморозить');
@@ -26092,10 +26127,10 @@ function ogOdeDahaFazla(){OG_ODE_LIM+=10;renderOgDetay();}
       var ods=(odemelerOgSinif(ogId,siId)||[]).filter(function(o){return o.hediye&&o.tarih;});
       if(!ods.length)return h;
       var G=0,donem=true;
-      ods.forEach(function(o){
-        var n=o.dersSayisiOzel!=null?o.dersSayisiOzel:((o.aylar||[]).length||1)*4;
-        n-=((o.iade&&o.iade.ders)||0);if(n>0)G+=n;
-        if(o.odTip==='tekders'||(o.dersSayisiOzel!=null&&o.dersSayisiOzel%4!==0))donem=false;
+      var bg=bugunTarih();
+      hesaplaOdemeDersTarihleri(ogId,siId).forEach(function(x){
+        if(!x.od.hediye)return;var n=x.tarihler.filter(function(d){return d>=bg;}).length;if(!n)return;
+        G+=n;if(x.od.odTip==='tekders'||(x.od.dersSayisiOzel!=null&&x.od.dersSayisiOzel%4!==0))donem=false;
       });
       var zincir=h.hak-(h.manuel>0?h.manuel:0);
       var g=Math.min(G,Math.max(0,zincir));
