@@ -34,13 +34,13 @@
     for(var i=0;i<opts.length;i++){(function(i){
       var o=opts[i];
       var b=document.createElement('button');b.type='button';b.className='cb-op'+(i===sel.selectedIndex?' sec':'');
-      var sp=document.createElement('span');sp.textContent=o.textContent;b.appendChild(sp);
+      var sp=document.createElement('span');sp.textContent=o.dataset.uzun||o.textContent;b.appendChild(sp);
       if(i===sel.selectedIndex){var c=document.createElement('span');c.textContent='✓';b.appendChild(c);}
       if(o.disabled)b.disabled=true;
       b.onclick=function(){sec(sel,i);};
       dd.appendChild(b);
     })(i);}
-    if(opts.length>=8){
+    if(opts.length>=8&&!sel.hasAttribute('data-arama-yok')){
       var _w=document.createElement('div');_w.className='search-wrap cb-ara';
       _w.innerHTML='<input type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+(window.L3?L3('Ara...','Search...','Поиск...'):'Ara...')+'"/><button type="button" class="search-clear" aria-label="✕">✕</button><span class="cb-ara-ik">🔍</span>';
       dd.insertBefore(_w,dd.firstChild);

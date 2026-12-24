@@ -24,7 +24,9 @@ function donmaBitisi(g){ // ilk donuk OLMAYAN gün: elle çözme / sınıftan ay
   S.ogrenciGecmisi.forEach(x=>{if(x.ogrenciId===g.ogrenciId&&x.sinifId===g.sinifId&&(x.olay==='coz'||x.olay==='cikis')&&x.tarih&&(x.olusturma||0)>=(g.olusturma||0)&&x!==g&&x.tarih<b)b=x.tarih;});
   return b<g.tarih?g.tarih:b;
 }
-function donmaKapandiMi(g){return S.ogrenciGecmisi.some(x=>x.ogrenciId===g.ogrenciId&&x.sinifId===g.sinifId&&(x.olay==='coz'||x.olay==='cikis')&&(x.olusturma||0)>=(g.olusturma||0));}
+// Günü henüz gelmemiş otomatik çözme sayılmaz: tarihi ileri olan bir cihaz erken çözdüyse dondurma sürer (donmaEsitle geri düzeltir)
+function donmaErkenCoz(g){return S.ogrenciGecmisi.find(x=>x.otomatik&&x.olay==='coz'&&x.id==='coz_'+g.id&&x.tarih>bugunTarih());}
+function donmaKapandiMi(g){return S.ogrenciGecmisi.some(x=>!(x.otomatik&&x.olay==='coz'&&x.tarih>bugunTarih())&&x.ogrenciId===g.ogrenciId&&x.sinifId===g.sinifId&&(x.olay==='coz'||x.olay==='cikis')&&(x.olusturma||0)>=(g.olusturma||0));}
 function donmaAktif(ogId,siId){const l=donmaOlaylari(ogId,siId).filter(g=>!donmaKapandiMi(g)).sort((a,b)=>(a.olusturma||0)-(b.olusturma||0));return l.length?l[l.length-1]:null;} // süren ya da planlı
 function donmaPlan(ogId,siId){const g=donmaAktif(ogId,siId);return g&&g.tarih>bugunTarih()?g:null;}
 function donmaDonemi(og,tarih){ // öğrencinin stüdyoya kayıt tarihinden itibaren 12 aylık dönem [bas,bit)
@@ -115,13 +117,15 @@ function donmaEsitle(){
     if(!!k.donduruldu!==donuk||uzat||doldu){k.donduruldu=donuk;is.push({si,k,g,donuk,doldu,uzat});}
   });});
   if(!is.length||!onayKendiEposta()||!yazabilir('ogrenci')||!S_IMZA.siniflar||!S_IMZA.ogrenciGecmisi||!S_IMZA.tatiller)return;
-  is.forEach(x=>{const an=x.g.id+(x.doldu?'c':x.donuk?'d':'p')+(x.uzat||'');if(!x.g.id||_DONMA_ISTE.has(an))return;_DONMA_ISTE.add(an);donmaIsle(x).catch(e=>{console.error('Dondurma işlenemedi',e);setTimeout(()=>_DONMA_ISTE.delete(an),60000);});});
+  is.forEach(x=>{const an=x.g.id+(x.doldu?'c':x.donuk?'d':'p')+(x.uzat||'');if(!x.g.id||_DONMA_ISTE.has(an))return;[..._DONMA_ISTE].forEach(y=>{if(y.startsWith(x.g.id))_DONMA_ISTE.delete(y);});_DONMA_ISTE.add(an);donmaIsle(x).catch(e=>{console.error('Dondurma işlenemedi',e);setTimeout(()=>_DONMA_ISTE.delete(an),60000);});});
 }
 async function donmaIsle(x){
   if(x.uzat)await db.collection('ogrenciGecmisi').doc(x.g.id).update({donma:x.g.donma});
   if(!x.doldu){
     const t=await db.collection('siniflar').doc(x.si.id).get();if(!t.exists)return;
-    await db.collection('siniflar').doc(x.si.id).update({kayitlar:(t.data().kayitlar||[]).map(k=>k.id===x.k.id?{...k,donduruldu:x.donuk,donmaBas:x.g.tarih,donmaSon:x.g.donma.son}:k)});return;
+    await db.collection('siniflar').doc(x.si.id).update({kayitlar:(t.data().kayitlar||[]).map(k=>k.id===x.k.id?{...k,donduruldu:x.donuk,donmaBas:x.g.tarih,donmaSon:x.g.donma.son}:k)});
+    const er=donmaErkenCoz(x.g);if(er){await db.collection('ogrenciGecmisi').doc(er.id).delete();S.ogrenciGecmisi=S.ogrenciGecmisi.filter(y=>y.id!==er.id);await paketOdemeleriniYenidenEtiketle(x.k.ogrenciId,x.si.id);_poll('siniflar');_poll('ogrenciGecmisi');renderAllSonra();}
+    return;
   }
   const ol=ogrenciOlayKaydi(x.k.ogrenciId,x.si.id,x.si.ad,'coz',null,null,{tarih:donmaGun(x.g.donma.son,1),otomatik:true,kullanici:null});
   await donmaKaydet(x.si.id,x.k.id,k=>{const{donmaBas,donmaSon,...kal}=k;return{...kal,donduruldu:false};},{...ol,_id:'coz_'+x.g.id}); // sabit numara: iki yönetici aynı anda açsa da tek kayıt
@@ -158,6 +162,9 @@ function donmaHakMetni(ogId,siId){
   const u=donmaKullanim(ogId,siId);
   return L3('Dondurma Hakkı','Freeze Allowance','Право на заморозку')+': '+(u.kalan>0?donmaDersYaz(u.kalan)+(u.ders?' / '+u.hak:''):L3('Kullanıldı','Used','Использовано'));
 }
+// Dondurma hakkı bitmişse (planlı dondurma iptal edilebilir kalır) düğme kapanır
+function donmaHakBittiMi(ogId,siId){return donmaKullanim(ogId,siId).kalan<DONMA_EN_AZ&&!donmaPlan(ogId,siId);}
+function donmaHakBittiMetni(ogId,siId){return L3('Dondurma hakkı bitti. Yeni hak: ','No freeze allowance left. Renews on: ','Права на заморозку больше нет. Обновится: ')+formatDateTamYil(donmaKullanim(ogId,siId).donem.bit);}
 function dondurmaAc(siId,kayitId){
   const si=S.siniflar.find(s=>s.id===siId),k=si&&(si.kayitlar||[]).find(x=>x.id===kayitId);if(!k)return;
   if(!yazabilir('ogrenci')){showToast(YAZMA_RED_MESAJ,'error');return;}
@@ -180,7 +187,7 @@ function dondurmaAc(siId,kayitId){
   document.getElementById('dnm-son-et').textContent=L3('Bitiş (opsiyonel)','End (optional)','Конец (необяз.)');
   document.getElementById('dnm-not-et').textContent=L3('Açıklama (opsiyonel)','Note (optional)','Комментарий (необяз.)');
   document.getElementById('dnm-not').value='';
-  const b=document.getElementById('dnm-bas'),s=document.getElementById('dnm-son');b.min=bugunTarih();b.value=bugunTarih();s.value='';
+  const b=document.getElementById('dnm-bas'),s=document.getElementById('dnm-son');b.min=bugunTarih();b.value=bugunTarih();s.innerHTML='';
   donmaCiz();openModal('m-dondur');
 }
 function donmaPlanla(si,k,bas,son,ogr){ // seçimin sonucu; hata varsa yalnız {hata,...}
@@ -212,10 +219,17 @@ function donmaTurSec(t){ // 'std' | 'ogr' | null
   if(DNM)DNM.tur=t;
 }
 function donmaOku(){const v=id=>document.getElementById(id).value;return{bas:v('dnm-bas'),son:v('dnm-son'),ogr:DNM&&DNM.tur?DNM.tur==='ogr':null,not:v('dnm-not').trim()};}
+// Bitiş yalnızca ders günlerinden seçilir: 2 dersten kalan hakka kadar, her seçenek yeniden derse girdiği gün (telefonun kendi takvimi gün kapatmaya izin vermez)
+function donmaBitisGunleri(si,bas,kalan){const l=[];for(let n=DONMA_EN_AZ;n<=kalan;n++)l.push([donmaGun(donmaSonu(si,bas,n),1),n]);return l;}
+function donmaBitisListesi(si,k){
+  const s=document.getElementById('dnm-son'),o=donmaOku(),r=donmaPlanla(si,k,o.bas,'',o.ogr),l=r.hata?[]:donmaBitisGunleri(si,o.bas,r.u.kalan),eski=s.value;
+  const h='<option value="">'+L3('Seçilmedi','Not set','Не выбран')+'</option>'+l.map(x=>'<option value="'+x[0]+'" data-uzun="'+formatDateUzun(x[0])+' · '+donmaDersYaz(x[1])+'">'+formatDateUzun(x[0])+'</option>').join('');
+  if(s.__h!==h||!s.options.length){s.innerHTML=h;s.__h=h;s.value=l.some(x=>x[0]===eski)?eski:'';}
+  if(s.disabled!==!l.length)s.disabled=!l.length;
+}
 function donmaCiz(){
   if(!DNM)return;const si=S.siniflar.find(s=>s.id===DNM.siId),k=si&&si.kayitlar.find(x=>x.id===DNM.kayitId);if(!k)return;
-  const o=donmaOku(),r=donmaPlanla(si,k,o.bas,o.son,o.ogr),s=document.getElementById('dnm-son');
-  s.min=r.enErken||o.bas||bugunTarih();s.max=r.enGec||'';
+  donmaBitisListesi(si,k);const o=donmaOku(),r=donmaPlanla(si,k,o.bas,o.son,o.ogr);
   const sat=(a,b)=>'<div class="dnm-sat"><span>'+a+'</span><b>'+b+'</b></div>';
   document.getElementById('dnm-ozet').className='dnm-ozet'+(r.hata?' hatali':'');
   document.getElementById('dnm-ozet').innerHTML=(r.secimYok?'':sat(L3('Kalan dondurma hakkı','Freeze allowance left','Осталось права на заморозку'),r.u.kalan>0?donmaDersYaz(r.u.kalan):L3('Yok','None','Нет')))
@@ -250,6 +264,7 @@ function ogUyeCiz(og){ // og: düzenlenen kişi; yeni öğrencide alan gizli
 }
 function ogUyeIsaret(v){[['std',false],['ogr',true]].forEach(x=>{const e=document.getElementById('og-uye-'+x[0]);e.classList.toggle('active',v===x[1]);e.setAttribute('aria-checked',v===x[1]?'true':'false');});}
 function ogUyeSec(v){OG_UYE=v;ogUyeIsaret(v);}
+const donmaCozAd=g=>g.otomatik?L3('Dondurması Otomatik Çözüldü','Unfrozen Automatically','Разморожен автоматически'):L3('Dondurması Manuel Çözüldü','Unfrozen Manually','Разморожен вручную'); // zil
 function donmaOlayAlt(g){ // öğrenci geçmişi satırı
   if(g.olay==='uye_turu_degisti'&&g.uyeTuru)return uyeTuruAd(g.uyeTuru.eski)+' → '+uyeTuruAd(g.uyeTuru.yeni);
   if(g.olay==='dondur'&&g.donma)return formatDateTamYil(g.tarih)+' – '+formatDateTamYil(donmaGun(g.donma.son,1))+' · '+donmaDersYaz(g.donma.ders)+(g.donma.ogr?' · '+L3('Öğrenci','Student Status','Учащийся'):'');
@@ -266,7 +281,9 @@ HTML = r"""<style id="dondurma-css">
 #m-dondur .dnm-tarih{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:var(--bosluk,4px)}
 #m-dondur .dnm-tarih .field,#m-dondur .dnm-not-alan{margin:0;min-width:0}
 #m-dondur .dnm-tarih label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
-#m-dondur .dnm-tarih input{min-width:0;width:100%;box-sizing:border-box}
+#m-dondur .dnm-tarih :is(input,select){min-width:0;width:100%;height:46px;box-sizing:border-box}
+#m-dondur .dnm-tarih select{text-overflow:ellipsis}
+#m-dondur .dnm-tarih select:disabled{opacity:.5}
 #m-dondur .dnm-tur-alan{margin:0 0 var(--bosluk,4px)}
 #m-dondur .dnm-turler{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 #m-dondur .dnm-tur{box-sizing:border-box;min-width:0;min-height:52px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;cursor:pointer;border:1.5px solid color-mix(in srgb,var(--text) 24%,transparent);border-radius:14px;background:var(--surface2)}
@@ -294,7 +311,7 @@ HTML = r"""<style id="dondurma-css">
   </div></div>
   <div class="dnm-tarih">
     <div class="field"><label for="dnm-bas" id="dnm-bas-et"></label><input type="date" id="dnm-bas" onchange="donmaCiz()"/></div>
-    <div class="field"><label for="dnm-son" id="dnm-son-et"></label><input type="date" id="dnm-son" onchange="donmaCiz()"/></div>
+    <div class="field"><label for="dnm-son" id="dnm-son-et"></label><select id="dnm-son" data-arama-yok onchange="donmaCiz()"></select></div>
   </div>
   <div class="field dnm-not-alan"><label for="dnm-not" id="dnm-not-et"></label><input type="text" id="dnm-not" maxlength="200" autocomplete="off"/></div>
   <div class="dnm-ozet" id="dnm-ozet"></div>
@@ -303,6 +320,12 @@ HTML = r"""<style id="dondurma-css">
 <div class="overlay" id="m-telafi">"""
 
 def uygula(s):
+    # hakkı bitende Dondur düğmesi kapalı + nedeni
+    s = _de(s, "    if(k.donduruldu)return true;\n    if(k.tip!=='paket')return true;", "    if(k.donduruldu)return true;\n    if(donmaHakBittiMi(ogId,siId))return false;\n    if(k.tip!=='paket')return true;")
+    s = _de(s, "  function uyari(){showToast(", "  function uyari(ogId,siId){\n    var l=siId?[siId]:S.siniflar.filter(function(si){return (si.durum||'aktif')!=='pasif'&&kayitBul(ogId,si.id);}).map(function(si){return si.id;});\n    var b=l.find(function(i){var k=kayitBul(ogId,i),h=k&&k.tip==='paket'?hesaplaKayit(ogId,i):null;return k&&donmaHakBittiMi(ogId,i)&&(k.tip!=='paket'||(h&&(h.hak||0)>=1));});\n    if(b){showToast(donmaHakBittiMetni(ogId,b),'error');return;}\n    showToast(")
+    s = _de(s, "!window.dondurulabilirMi(k.ogrenciId,CUR_SINIF)){uyari();return;}", "!window.dondurulabilirMi(k.ogrenciId,CUR_SINIF)){uyari(k.ogrenciId,CUR_SINIF);return;}")
+    s = _de(s, "!window.dondurulabilirMi(k.ogrenciId,siId)){uyari();return;}", "!window.dondurulabilirMi(k.ogrenciId,siId)){uyari(k.ogrenciId,siId);return;}", 2)
+    s = _de(s, "if(window.ogDondurDurum(ogId)==='kapali'){uyari();return;}", "if(window.ogDondurDurum(ogId)==='kapali'){uyari(ogId);return;}")
     # Öğrenci Düzenle → Üye Türü
     s = _de(s, "data-i18n=\"erkek\">Erkek</div></div></div>\n  <div class=\"field\"><label data-i18n=\"lbl_telefon\">", "data-i18n=\"erkek\">Erkek</div></div></div>\n  <div class=\"field\" id=\"og-uye-alan\" style=\"display:none\"><label id=\"og-uye-et\"></label><div class=\"seg\" role=\"radiogroup\" aria-labelledby=\"og-uye-et\"><div class=\"seg-btn\" id=\"og-uye-std\" role=\"radio\" onclick=\"ogUyeSec(false)\"></div><div class=\"seg-btn\" id=\"og-uye-ogr\" role=\"radio\" onclick=\"ogUyeSec(true)\"></div></div></div>\n  <div class=\"field\"><label data-i18n=\"lbl_telefon\">")
     s = _de(s, "function openOgrenciModal(id){\n  EDIT_OG=id||null;", "function openOgrenciModal(id){\n  EDIT_OG=id||null;ogUyeCiz(id?S.ogrenciler.find(o=>o.id===id):null);")
@@ -340,9 +363,13 @@ def uygula(s):
     s = _de(s, "o.add?{update:{name:kok+o.col+'/'+ids[i],fields:objToFields(o.add)}}\n", "o.add?{update:{name:kok+o.col+'/'+ids[i],fields:objToFields(o.add)},...(o.id?{currentDocument:{exists:false}}:{})}\n")
     # bildirim: yalnız kendiliğinden çözülenler
     s = _de(s, "ogrenci:['ogrenci_eklendi','pasif','aktif','dondur']};", "ogrenci:['ogrenci_eklendi','pasif','aktif','dondur','coz']};")
-    s = _de(s, "g=>BILDIRIM_OLAYLAR[tab].includes(g.olay)&&", "g=>BILDIRIM_OLAYLAR[tab].includes(g.olay)&&(g.olay!=='coz'||g.otomatik)&&")
-    s = _de(s, "dondur:['🥶',t('olay_dondur'),'var(--amber", "coz:['▶',L3('Dondurması Çözüldü','Unfrozen','Разморожен'),'var(--green)'],dondur:['🥶',t('olay_dondur'),'var(--amber")
-    s = _de(s, "dondur:['🥶','Kayıt donduruldu','var(--cyan)'],", "dondur:['🥶','Kayıt donduruldu','var(--cyan)'],coz:['▶',L3('Dondurma süresi doldu, çözüldü','Freeze time was up, unfrozen','Срок заморозки истёк, разморожен'),'var(--green)'],")
+    s = _de(s, "g=>BILDIRIM_OLAYLAR[tab].includes(g.olay)&&", "g=>BILDIRIM_OLAYLAR[tab].includes(g.olay)&&(g.olay!=='coz'||!g.iptal)&&")
+    s = _de(s, "dondur:['🥶',t('olay_dondur'),'var(--amber", "dondur:['🥶',t('olay_dondur'),'var(--amber")
+    s = _de(s, "dondur:['🥶','Kayıt donduruldu','var(--cyan)'],", "dondur:['🥶','Kayıt donduruldu','var(--cyan)'],coz:['▶',donmaCozAd(g),'var(--green)'],")
+    s = _de(s, "    const b=bilgi[g.olay]||['•',g.olay,'var(--text3)'],yeni=", "    const b=g.olay==='coz'?['▶',donmaCozAd(g),'var(--green)']:bilgi[g.olay]||['•',g.olay,'var(--text3)'],yeni=")
+    # seçici: listede uzun yazı (data-uzun), kısa listede arama kutusu yok (data-arama-yok)
+    s = _de(s, "sp.textContent=o.textContent;b.appendChild(sp);\n      if(i===sel.selectedIndex){var c=document.createElement('span');c.textContent='✓';b.appendChild(c);}\n      if(o.disabled)b.disabled=true;\n      b.onclick=function(){sec(sel,i);};\n      dd.appendChild(b);", "sp.textContent=o.dataset.uzun||o.textContent;b.appendChild(sp);\n      if(i===sel.selectedIndex){var c=document.createElement('span');c.textContent='✓';b.appendChild(c);}\n      if(o.disabled)b.disabled=true;\n      b.onclick=function(){sec(sel,i);};\n      dd.appendChild(b);")
+    s = _de(s, "    if(opts.length>=8){\n      var _w=", "    if(opts.length>=8&&!sel.hasAttribute('data-arama-yok')){\n      var _w=")
     # öğrenci geçmişi
     s = _de(s, "        ${g.ozet?`<div style=\"font-size:12px;color:var(--text2);margin-top:2px;\">${waHtmlEsc(g.ozet)}</div>`:''}\n        ${Array.isArray(g.detay)", "        ${donmaOlayAlt(g)?`<div style=\"font-size:12px;color:var(--text2);margin-top:2px;\">${donmaOlayAlt(g)}</div>`:''}\n        ${g.ozet?`<div style=\"font-size:12px;color:var(--text2);margin-top:2px;\">${waHtmlEsc(g.ozet)}</div>`:''}\n        ${Array.isArray(g.detay)")
     # görünüm: öğrenci detayı → Sınıflar, kayıt işlemleri, dondurma bilgisi
