@@ -3453,8 +3453,8 @@ function donmaEsitle(){
     const doldu=bugun>g.donma.son,donuk=!doldu&&bugun>=g.tarih;
     if(!!k.donduruldu!==donuk||uzat||doldu){k.donduruldu=donuk;is.push({si,k,g,donuk,doldu,uzat});}
   });});
-  if(!is.length||!(typeof AUTH!=='undefined'&&AUTH&&AUTH.email)||!yazabilir('ogrenci')||!S_IMZA.siniflar||!S_IMZA.ogrenciGecmisi||!S_IMZA.tatiller)return;
-  is.forEach(x=>{const an=x.g.id+(x.doldu?'c':x.donuk?'d':'p')+(x.uzat||'');if(!x.g.id||_DONMA_ISTE.has(an))return;_DONMA_ISTE.add(an);donmaIsle(x).catch(()=>{setTimeout(()=>_DONMA_ISTE.delete(an),60000);});});
+  if(!is.length||!onayKendiEposta()||!yazabilir('ogrenci')||!S_IMZA.siniflar||!S_IMZA.ogrenciGecmisi||!S_IMZA.tatiller)return;
+  is.forEach(x=>{const an=x.g.id+(x.doldu?'c':x.donuk?'d':'p')+(x.uzat||'');if(!x.g.id||_DONMA_ISTE.has(an))return;_DONMA_ISTE.add(an);donmaIsle(x).catch(e=>{console.error('Dondurma işlenemedi',e);setTimeout(()=>_DONMA_ISTE.delete(an),60000);});});
 }
 async function donmaIsle(x){
   if(x.uzat)await db.collection('ogrenciGecmisi').doc(x.g.id).update({donma:x.g.donma});

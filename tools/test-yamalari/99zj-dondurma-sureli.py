@@ -114,8 +114,8 @@ function donmaEsitle(){
     const doldu=bugun>g.donma.son,donuk=!doldu&&bugun>=g.tarih;
     if(!!k.donduruldu!==donuk||uzat||doldu){k.donduruldu=donuk;is.push({si,k,g,donuk,doldu,uzat});}
   });});
-  if(!is.length||!(typeof AUTH!=='undefined'&&AUTH&&AUTH.email)||!yazabilir('ogrenci')||!S_IMZA.siniflar||!S_IMZA.ogrenciGecmisi||!S_IMZA.tatiller)return;
-  is.forEach(x=>{const an=x.g.id+(x.doldu?'c':x.donuk?'d':'p')+(x.uzat||'');if(!x.g.id||_DONMA_ISTE.has(an))return;_DONMA_ISTE.add(an);donmaIsle(x).catch(()=>{setTimeout(()=>_DONMA_ISTE.delete(an),60000);});});
+  if(!is.length||!onayKendiEposta()||!yazabilir('ogrenci')||!S_IMZA.siniflar||!S_IMZA.ogrenciGecmisi||!S_IMZA.tatiller)return;
+  is.forEach(x=>{const an=x.g.id+(x.doldu?'c':x.donuk?'d':'p')+(x.uzat||'');if(!x.g.id||_DONMA_ISTE.has(an))return;_DONMA_ISTE.add(an);donmaIsle(x).catch(e=>{console.error('Dondurma işlenemedi',e);setTimeout(()=>_DONMA_ISTE.delete(an),60000);});});
 }
 async function donmaIsle(x){
   if(x.uzat)await db.collection('ogrenciGecmisi').doc(x.g.id).update({donma:x.g.donma});
@@ -309,6 +309,8 @@ def uygula(s):
     s = _de(s, "  const hedefYeni=hedefKayitlar.some(k=>k.ogrenciId===eskiKayit.ogrenciId)", "  const _dnm=donmaAktif(ogId,eskiSiId),_dnmIds=donmaKullanim(ogId,eskiSiId).ids,_dnmBas=_dnm&&(_dnm.tarih>bugunTarih()?_dnm.tarih:bugunTarih()),_dnmN=_dnm?Math.max(0,(_dnm.donma.ders||0)-donmaDersSay(eski,_dnm.tarih,_dnmBas)):0,_dnmSon=_dnmN?donmaSonu(yeni,_dnmBas,_dnmN):'';\n  if(_dnm){const{donmaBas,donmaSon,..._ky}=eskiKayit;eskiKayit={..._ky,donduruldu:!!_dnmN&&_dnmBas<=bugunTarih(),...(_dnmN?{donmaBas:_dnmBas,donmaSon:_dnmSon}:{})};}\n  const hedefYeni=hedefKayitlar.some(k=>k.ogrenciId===eskiKayit.ogrenciId)")
     s = _de(s, "  if(eskiKayit.donduruldu&&!hedefKayitlar.some(k=>k.ogrenciId===eskiKayit.ogrenciId)){\n    await ogrenciOlayEkle(ogId,yeniSiId,yeni.ad,'dondur',null,null,ek);",
       "  if((eskiKayit.donduruldu||_dnm)&&!hedefKayitlar.some(k=>k.ogrenciId===eskiKayit.ogrenciId)){\n    if(!_dnm)await ogrenciOlayEkle(ogId,yeniSiId,yeni.ad,'dondur',null,null,ek);\n    else if(_dnmN>0)await ogrenciOlayEkle(ogId,yeniSiId,yeni.ad,'dondur',null,null,{...(ek||{}),tarih:_dnmBas,donma:{..._dnm.donma,ders:_dnmN,acik:true,son:_dnmSon}});")
+    # kayıtlı oturumla açılınca e-posta boş kalıyordu (geçmişte kişi yazmıyor, hata günlüğü ve otomatik çözme çalışmıyordu)
+    s = _de(s, "if(d.id_token){AUTH.idToken=d.id_token;", "if(d.id_token){AUTH.idToken=d.id_token;if(!AUTH.email&&typeof yetkiJwtEposta==='function')AUTH.email=yetkiJwtEposta(d.id_token)||null;")
     # her çizimden önce süresi başlayan/dolanlar
     s = _de(s, "  if(!PORTAL_OG_ID)otOtoDusKontrol();\n  renderAnasayfa();renderOgrenciler();renderSiniflar();", "  if(!PORTAL_OG_ID){otOtoDusKontrol();try{donmaEsitle();}catch(e){console.error('Dondurma',e);}}\n  renderAnasayfa();renderOgrenciler();renderSiniflar();")
     # atomik: istenirse sabit numara, yalnızca yoksa yazılır

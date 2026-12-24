@@ -10,7 +10,7 @@ async function kos({ dosya = 'test.html' } = {}) {
       const r = await p.evaluate(async ({ dil, en }) => {
         const H = []; let n = 0; const esit = (ad, x, y) => { n++; if (JSON.stringify(x) !== JSON.stringify(y)) H.push(`  ✗ [${dil} ${en}] ${ad}: beklenen ${JSON.stringify(y)}, gelen ${JSON.stringify(x)}`); };
         LANG = dil; applyLang(); _poll = () => {}; const bekle = ms => new Promise(r => setTimeout(r, ms)), bos = () => bekle(30);
-        let no = 0, yaz = [], bozuk = false; const tost = []; showToast = m => tost.push(m); AUTH.email = 'a@b.c'; yazabilir = () => true;
+        const gercekDb = db; let no = 0, yaz = [], bozuk = false; const tost = []; showToast = m => tost.push(m); AUTH.email = 'a@b.c'; yazabilir = () => true;
         ['siniflar', 'ogrenciGecmisi', 'tatiller'].forEach(k => S_IMZA[k] = 'x');
         const bul = (c, id) => (S[c] || []).find(x => x.id === id);
         db = { atomik: async ops => { if (bozuk) throw new Error('ağ'); yaz.push(ops); return ops.map(o => { if (o.add) return o.id || 'n' + ++no; const x = bul(o.col, o.id); if (x) Object.assign(x, JSON.parse(JSON.stringify(o.update))); return o.id; }); },
@@ -55,6 +55,14 @@ async function kos({ dosya = 'test.html' } = {}) {
         kur(); esit('planlı', await don('2027-01-04', '', false), [4, '2027-02-02', '2027-02-03', '2027-02-03']); esit('henüz donuk değil', [k().donduruldu, hp()], [false, [2, '2027-02-03']]); await es('2027-01-04'); esit('başladı', [k().donduruldu, hp()], [true, [1, '2027-02-03']]);
         kur(); esit('dersi biten tarihte olmaz', typeof await don('2027-01-07', '', false), 'string');
         kur(); await don('2027-01-04', '', false); dondurmaAc('s', 'k'); document.getElementById('confirm-ok').click(); await bekle(500); esit('plan iptal', [k().donmaSon === undefined, kal(), hp(), donmaAktif('o', 's')], [true, [0, 4], [2, '2027-01-06'], null]);
+        // kayıtlı oturumla açılış (şifre girilmeden; e-posta yalnız oturum anahtarında) + gerçek yazma yolu: çözülür, kaydedilir, zilde görünür (Fatih 25 Aralık 00:37)
+        { const sahte = db, ff = fsFetch, fe = window.fetch, istek = []; kur(); await don('2026-12-28', '', false); localStorage.clear(); AUTH.email = 'fatih@x.y'; bildirimYeniSayi('odeme'); bildirimYeniSayi('ogrenci'); // zil daha önce açılmış
+          const jwt = 'x.' + btoa(JSON.stringify({ email: 'fatih@x.y' })) + '.z'; Object.assign(AUTH, { email: null, idToken: null, exp: 0, refresh: 'r' });
+          window.fetch = async (u, o) => (o && typeof o.body === 'string' && /documents/.test(u) && istek.push(JSON.parse(o.body)), /securetoken/.test(u)) ? { ok: true, json: async () => ({ id_token: jwt, expires_in: 3600 }) } : { ok: true, status: 200, json: async () => { if (o && o.body) return {}; return { name: 'x/siniflar/s', fields: objToFields(S.siniflar[0]) }; } };
+          await authToken(); esit('oturumdan kişi', AUTH.email, 'fatih@x.y'); db = gercekDb; gun('2027-01-28'); renderAll(); for (let i = 0; i < 100 && !S.ogrenciGecmisi.some(g => g.olay === 'coz'); i++) await bekle(50); await bekle(150);
+          const w = istek.flatMap(x => x.writes || []), o = w.find(x => /ogrenciGecmisi\/coz_/.test(x.update.name)); esit('çözülme kaydedildi', [w.length, !!o, o && o.currentDocument, w[0] && w[0].update.fields.kayitlar.arrayValue.values[0].mapValue.fields.donduruldu], [2, true, { exists: false }, { booleanValue: false }]);
+          notifBadgeGuncelle(); esit('zil sayısı', [bildirimYeniSayi('ogrenci'), document.getElementById('notif-badge').textContent], [1, '1']); const html = bildirimHareketHtml('tumu'); esit('zil satırı', html.includes({ tr: 'Dondurması Çözüldü', en: 'Unfrozen', ru: 'Разморожен' }[dil]) && html.includes('Karaosmanoğlu'), true);
+          window.fetch = fe; db = sahte; Object.assign(AUTH, { email: 'a@b.c', idToken: null, refresh: null }); }
         // 12 ay: kayıt 1 Ekim 2026 → 1 Ekim 2027'de yenilenir
         kur(); await don('2026-12-28', '2027-01-06', false); esit('yenilenme', [donmaKullanim('o', 's', '2027-09-30').kalan, donmaKullanim('o', 's', '2027-10-01').kalan], [0, 4]); esit('diğer sınıf ayrı', donmaKullanim('o', 's2').kalan, 4);
         // eski dondurma: aynen sürer, hak yemez, kendiliğinden çözülmez

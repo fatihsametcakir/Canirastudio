@@ -44,7 +44,7 @@ async function authToken(){
   if(!_authYenileniyor){
     _authYenileniyor=fetch('https://securetoken.googleapis.com/v1/token?key='+FS_KEY,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(AUTH.refresh)})
       .then(r=>r.json()).then(d=>{
-        if(d.id_token){AUTH.idToken=d.id_token;AUTH.exp=Date.now()+(Number(d.expires_in)||3600)*1000;if(d.refresh_token&&d.refresh_token!==AUTH.refresh){const kalici=!!localStorage.getItem('fb_refresh');authSakla(d.refresh_token,kalici);}return AUTH.idToken;}
+        if(d.id_token){AUTH.idToken=d.id_token;if(!AUTH.email&&typeof yetkiJwtEposta==='function')AUTH.email=yetkiJwtEposta(d.id_token)||null;AUTH.exp=Date.now()+(Number(d.expires_in)||3600)*1000;if(d.refresh_token&&d.refresh_token!==AUTH.refresh){const kalici=!!localStorage.getItem('fb_refresh');authSakla(d.refresh_token,kalici);}return AUTH.idToken;}
         // Token gerçekten geçersizse (hesap silindi/devre dışı, token iptal) oturum biter; diğer hatalar geçicidir (iPhone arka plandan dönerken ağ henüz hazır olmayabilir)
         const kod=(d.error&&d.error.message)||'';
         if(/INVALID_REFRESH_TOKEN|TOKEN_EXPIRED|USER_DISABLED|USER_NOT_FOUND|INVALID_GRANT_TYPE|MISSING_REFRESH_TOKEN/.test(kod))AUTH.gecersiz=true;
