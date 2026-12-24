@@ -291,7 +291,7 @@ function ogDonemZinciri(ogId,siId,ovr){ // ovr={id,tarih}: düzenlenen ödemenin
 function ogDonemGercek(ogId,siId,z,ovr,formTarih){
   const yedek=S.odemeler;
   try{
-    const si=S.siniflar.find(x=>x.id===siId),k=si&&(si.kayitlar||[]).find(x=>x.ogrenciId===ogId);if(!si||(k&&k.donduruldu))return null;
+    const si=S.siniflar.find(x=>x.id===siId),k=si&&(si.kayitlar||[]).find(x=>x.ogrenciId===ogId);if(!si||(k&&k.donduruldu&&!donmaAktif(ogId,siId)))return null; // süresiz (eski) dondurmada dönüş belli değil; süreli dondurmada dönüş günü bilinir
     const tg=x=>new Date(x+'T00:00:00'),ar=l=>l.length?{bas:tg(l[0]),bitis:tg(l[l.length-1])}:null,gecerli=x=>/^\d{4}-\d{2}-\d{2}$/.test(x||'');
     if(ovr)S.odemeler=yedek.map(o=>o.id===ovr.id?{...o,...(gecerli(ovr.tarih)?{tarih:ovr.tarih}:{}),...(ovr.aylar?{aylar:ovr.aylar}:{})}:o);
     const od=_hodAsil(ogId,siId),harita={},hep=ogSiOd(ogId,siId).filter(o=>o.tarih);let sonL=null,sonK=[];
