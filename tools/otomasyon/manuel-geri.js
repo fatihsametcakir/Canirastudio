@@ -34,13 +34,31 @@ async function kos({ dosya = 'test.html' } = {}) {
     });
     const akb = [[2, '2027-01-06'], [], 0, [-2], 0, [-2], [2, '2027-01-06'], []];
     if (JSON.stringify(ak) !== JSON.stringify(akb)) hatalar.push('  ✗ Akın: ' + JSON.stringify(ak) + ' beklenen ' + JSON.stringify(akb));
+    // 24 Aralık ekran görüntüsündeki dört kayıt (haklar kuraldan elle): Adem 24 Ara+31 Ara+7 Oca=3; Akın 16 ve 23 Aralık paketle geçti, 2 hediye 30 Ara+6 Oca=2; Volkan'ın 3 manueli 18 Kasım'da biter → 5 ders gecikme, −4 ve altı listelenmez
+    const dort = await p.evaluate(() => {
+      const G = t => { const [y, m, d] = t.split('-').map(Number); return new Date(y, m - 1, d, 12); }, o = []; simdikiZaman = () => G('2026-12-24'); S.tatiller = [];
+      const K = (gun, od, man, gir, gec = [], iptal = []) => {
+        S.ogrenciler = [{ id: 'o', ad: 'A', durum: 'aktif' }]; S.ogrenciGecmisi = gec.map((g, i) => ({ ogrenciId: 'o', olay: g[0], tarih: g[1], olusturma: i }));
+        S.siniflar = [{ id: 's', ad: 'x', gun, saat: '20:00', durum: 'aktif', donemBaslangic: '2026-01-07', iptalTarihleri: iptal, kayitlar: [{ id: 'k', ogrenciId: 'o', tip: 'paket', manuelHak: man, manuelGecmis: gir.map((g, i) => ({ adet: g[0], tarih: g[1], zaman: +G(g[1]) + i })) }] }];
+        S.odemeler = od.map(([t, n, e], i) => ({ id: 'p' + i, ogrenciId: 'o', sinifId: 's', odTip: 'aylik', tarih: t, tutar: 1, dersSayisiOzel: n, zincirDevam: true, olusturma: +G(t), ...e }));
+        const h = hesaplaKayit('o', 's'); o.push([h.hak, veriKontrolHesapla().manuelGeri.map(x => x.fark)]);
+      };
+      const ek = n => Array(Math.abs(n)).fill([Math.sign(n), '2026-12-23']), pr = [['2026-09-24', 4], ['2026-12-10', 4]], ilk = [[1, '2026-12-02'], [1, '2026-12-03']], ip = ['2026-10-29', '2026-11-26'];
+      K('Perşembe', pr, 1, [...ilk, ...ek(3), ...ek(-8)], [], ip); K('Perşembe', pr, 1, [...ilk, ...ek(-8), ...ek(3)], [], ip); K('Perşembe', pr, 0, [...ilk, ...ek(3), ...ek(-9)], [], ip);
+      const ps = [['pasif', '2026-09-30'], ['aktif', '2026-11-04']], ao = [['2026-09-02', 4], ['2026-11-04', 4], ['2026-12-16', 4]], hd = n => ['2026-12-24', n, { hediye: true, tutar: 0 }];
+      K('Çarşamba', [...ao, hd(2)], 0, ek(-2), ps); K('Çarşamba', [...ao, hd(1)], 0, ek(-2), ps);
+      K('Çarşamba', [['2026-07-29', 4], ['2026-09-02', 4], ['2026-10-28', 1, { zincirDevam: false }]], 8, []);
+      return o;
+    });
+    const dortB = [[3, []], [3, []], [2, [-1]], [2, []], [1, [-1]], [0, []]];
+    if (JSON.stringify(dort) !== JSON.stringify(dortB)) hatalar.push('  ✗ 24 Aralık kayıtları: ' + JSON.stringify(dort) + ' beklenen ' + JSON.stringify(dortB));
     // Kuraldan elle: paket 11 Kasım'da biter; 18, 25 Kasım, 2, 9 Aralık manuelle geçer → 16 yerine 11 paket + 1 manuel = 12
     // Elle düşülenler: 4 düşülmüş → listede yok; 5 düşülmüş → 1 eksik; 2 düşülmüş → 2 fazla
     const bek = ['fazla:-1:Şu an: 11|Olması gereken: 12 (11 paket + 1 manuel)', 'nihal:4:Şu an: 16 (11 paket + 5 manuel)|Olması gereken: 12 (11 paket + 1 manuel)', 'hepsi:2:Şu an: 14 (11 paket + 3 manuel)|Olması gereken: 12 (11 paket + 1 manuel)', 'bir:1:Şu an: 12 (11 paket + 1 manuel)|Olması gereken: 11'];
     if (JSON.stringify(o.r) !== JSON.stringify(bek)) hatalar.push('  ✗ rapor: ' + JSON.stringify(o.r));
     if (!o.ayni) hatalar.push('  ✗ rapor kayıtları değiştirdi'); if (o.tasma) hatalar.push('  ✗ taşma: ' + o.tasma);
   } finally { await b.close(); }
-  return { hatalar, ozet: '10 öğrenci tipi' };
+  return { hatalar, ozet: '16 öğrenci tipi' };
 }
 module.exports = { kos };
 if (require.main === module) kos({ dosya: process.argv[2] || 'test.html' }).then(r => { console.log(r.ozet + '\n' + r.hatalar.join('\n')); process.exit(r.hatalar.length ? 1 : 0); });

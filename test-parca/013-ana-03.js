@@ -5550,7 +5550,9 @@ function manuelGeriGelen(ogId,si,k){
   // Boşluğu kapatan ödemeden SONRA elle düşülenler düzeltme sayılır: fazla dersten mahsup edilir
   let kapanis='';for(let i=1;i<dg.length;i++){const a=dg[i-1].tarihler,b=dg[i].tarihler[0],od=dg[i].od;if(!od.manuelKural&&bugunTarihDe(sinifSonrakiDers(si,new Date(a[a.length-1]+'T00:00:00')))<b){kapanis=od.tarih||'';break;}}
   let duzeltme=0,yeniDuzeltme=0,birim=[];
-  giris.forEach(e=>{if(e.adet<0&&kapanis&&e.tarih>=kapanis){duzeltme-=e.adet;if(e.tarih>='2026-12-23')yeniDuzeltme-=e.adet;return;}let ek=e.adet;if(ek>0&&yeniDuzeltme>0){const ge=Math.min(ek,yeniDuzeltme);yeniDuzeltme-=ge;duzeltme-=ge;ek-=ge;} /* haksız düşülenin geri verilmesi */for(let i=0;i<ek;i++)birim.push(e.tarih||'');for(let i=0;i>e.adet;i--)birim.pop();});
+  // 23 Aralık ve sonrasındaki +/− girişleri TOPLAMIYLA sayılır: önce +3 sonra −8 ile önce −8 sonra +3 aynıdır (Adem Bey, 24 Aralık)
+  const yB=kapanis>'2026-12-23'?kapanis:'2026-12-23',yeniG=kapanis?giris.filter(e=>e.tarih>=yB):[],yNet=yeniG.reduce((t,e)=>t+e.adet,0);
+  giris.filter(e=>!yeniG.includes(e)).concat(yNet?[{adet:yNet,tarih:yeniG[yeniG.length-1].tarih}]:[]).forEach(e=>{if(e.adet<0&&kapanis&&e.tarih>=kapanis){duzeltme-=e.adet;if(e.tarih>='2026-12-23')yeniDuzeltme-=e.adet;return;}for(let i=0;i<e.adet;i++)birim.push(e.tarih||'');for(let i=0;i>e.adet;i--)birim.pop();});
   const eff=kalanM+duzeltme;if(!(eff>0))return null;
   const kayitsiz=Math.max(0,eff-birim.length);
   if(kes)birim=birim.filter(d=>d>=kes);
@@ -5567,9 +5569,13 @@ function manuelGeriGelen(ogId,si,k){
   }
   if(!gunler.length&&!yeniDuzeltme)return null;
   const h=hesaplaKayit(ogId,si.id),asil=k.manuelHak;let y;
-  const fazla=gunler.length-duzeltme;if(!fazla||(fazla<0&&!yeniDuzeltme))return null;
+  let fazla=gunler.length-duzeltme;
+  // Haksız düşülen, sonradan 1–3 hediye ders olarak geri verildiyse eksik sayılmaz (Akın, 24 Aralık)
+  if(fazla<0)fazla=Math.min(0,fazla+dg.filter(x=>x.od.hediye&&(x.od.dersSayisiOzel||4)<4&&((x.od.tarih||'')>='2026-12-23'||gun(x.od.olusturma)>='2026-12-23')).reduce((t,x)=>t+x.tarihler.length,0));
+  if(!fazla||(fazla<0&&!yeniDuzeltme))return null;
   try{k.manuelHak=Math.max(0,kalanM-fazla);y=hesaplaKayit(ogId,si.id);}finally{k.manuelHak=asil;}
   const net=x=>x.hak>0?x.hak:-(x.borc||0);
+  if(net(h)<=0&&net(y)<=-4)return null; // kullanılabilir dersi yok ve −4 gerçek öğrencide olmaz (Fatih'in kuralı): listelenmez (Volkan, 24 Aralık)
   return{h,y,simdi:net(h),olmasi:net(y),gunler,giris,kayitsiz,duzeltme,belirsiz};
 }
 function manuelGeriMetin(x){
