@@ -2291,6 +2291,7 @@ function ogrenciPasifAraliklari(ogId){
 // ── SÜRELİ DONDURMA ── kural: 12 ayda sınıf başına standart 4 ders (tek seferde), okul öğrencisi 8 ders (bölünebilir). Tatil/iptal günü haktan düşmez.
 // Olay: ogrenciGecmisi 'dondur' + donma:{son (son donuk gün), ders (verilen ders), acik (bitiş seçilmedi), onceki (taşınan dondurma)}; tarih = başlangıç
 const DONMA_HAK=4,DONMA_HAK_OGR=8,DONMA_EN_AZ=2;
+const donmaEnAz=kalan=>Math.max(1,Math.min(DONMA_EN_AZ,kalan)); // en az 2 ders; hakkı 1 ders kalan o 1 dersi dondurabilir
 function donmaGun(t,n){const d=new Date(t+'T00:00:00');d.setDate(d.getDate()+n);return _gunStr(d);}
 function donmaDersYuru(si,bas,fn){ // başlangıçtan itibaren geçerli (tatil/iptal olmayan) ders günleri; fn true dönünce durur
   const no=sinifGunNo(si),kapali=new Set([...(S.tatiller||[]).map(t=>t.tarih),...((si&&si.iptalTarihleri)||[])]);
@@ -3503,7 +3504,7 @@ function donmaHakMetni(ogId,siId){
   return L3('Dondurma Hakkı','Freeze Allowance','Право на заморозку')+': '+(u.kalan>0?donmaDersYaz(u.kalan)+(u.ders?' / '+u.hak:''):L3('Kullanıldı','Used','Использовано'));
 }
 // Dondurma hakkı bitmişse (planlı dondurma iptal edilebilir kalır) düğme kapanır
-function donmaHakBittiMi(ogId,siId){return donmaKullanim(ogId,siId).kalan<DONMA_EN_AZ&&!donmaPlan(ogId,siId);}
+function donmaHakBittiMi(ogId,siId){return donmaKullanim(ogId,siId).kalan<1&&!donmaPlan(ogId,siId);}
 function donmaHakBittiMetni(ogId,siId){return L3('Dondurma hakkı bitti. Yeni hak: ','No freeze allowance left. Renews on: ','Права на заморозку больше нет. Обновится: ')+formatDateTamYil(donmaKullanim(ogId,siId).donem.bit);}
 function dondurmaAc(siId,kayitId){
   const si=S.siniflar.find(s=>s.id===siId),k=si&&(si.kayitlar||[]).find(x=>x.id===kayitId);if(!k)return;
@@ -3527,7 +3528,7 @@ function dondurmaAc(siId,kayitId){
   document.getElementById('dnm-son-et').textContent=L3('Bitiş (opsiyonel)','End (optional)','Конец (необяз.)');
   document.getElementById('dnm-not-et').textContent=L3('Açıklama (opsiyonel)','Note (optional)','Комментарий (необяз.)');
   document.getElementById('dnm-not').value='';
-  const b=document.getElementById('dnm-bas'),s=document.getElementById('dnm-son');b.min=bugunTarih();b.value=bugunTarih();s.innerHTML='';
+  const b=document.getElementById('dnm-bas'),s=document.getElementById('dnm-son');b.min=bugunTarih();b.value=bugunTarih();s.value='';
   donmaCiz();openModal('m-dondur');
 }
 function donmaPlanla(si,k,bas,son,ogr){ // seçimin sonucu; hata varsa yalnız {hata,...}
@@ -3535,10 +3536,10 @@ function donmaPlanla(si,k,bas,son,ogr){ // seçimin sonucu; hata varsa yalnız {
   if(ogr==null)return{...r,secimYok:true,hata:L3('Önce üye türünü seçin: Standart Üye ya da Öğrenci.','First pick the member type: Standard Member or Student.','Сначала выберите тип: обычный участник или учащийся.')};
   if(!bas)return{...r,hata:L3('Başlangıç tarihi seçin.','Pick a start date.','Выберите дату начала.')};
   if(bas<bugun)return{...r,hata:L3('Başlangıç geçmiş bir tarih olamaz.','The start can’t be in the past.','Начало не может быть в прошлом.')};
-  if(u.kalan<DONMA_EN_AZ)return{...r,hata:L3('Bu dönem için dondurma hakkı kalmadı. Yeni hak: ','No freeze allowance left. Renews on: ','Права на заморозку больше нет. Обновится: ')+formatDateTamYil(u.donem.bit)};
+  if(u.kalan<1)return{...r,hata:L3('Bu dönem için dondurma hakkı kalmadı. Yeni hak: ','No freeze allowance left. Renews on: ','Права на заморозку больше нет. Обновится: ')+formatDateTamYil(u.donem.bit)};
   if(k.tip==='paket'){const h=hesaplaKayit(k.ogrenciId,si.id);if(!h||donmaDersSay(si,bugun,bas)>=(h.hak||0))return{...r,hata:L3('Bu tarihte dersi kalmıyor, dondurulamaz.','No lessons will be left by that date.','К этой дате уроков не останется.')};}
   // Bitiş = yeniden açıldığı gün; o günkü derse girer. En geç: hak dolunca dönülen ders günü; en erken: 2. donan dersin ertesi günü
-  r.enGec=donmaGun(donmaSonu(si,bas,u.kalan),1);r.enErken=donmaGun(donmaSonu(si,bas,DONMA_EN_AZ-1),2);
+  r.enGec=donmaGun(donmaSonu(si,bas,u.kalan),1);r.enErken=donmaGun(donmaSonu(si,bas,donmaEnAz(u.kalan)-1),2);
   if(son){
     if(son<r.enErken)return{...r,hata:L3('En az 2 ders dondurulur. En erken bitiş: ','At least 2 lessons. Earliest end: ','Минимум 2 урока. Самый ранний конец: ')+formatDateUzun(r.enErken)};
     if(son>r.enGec)return{...r,hata:L3('En fazla '+u.kalan+' ders dondurulur. En geç bitiş: ','At most '+u.kalan+' lessons. Latest end: ','Максимум уроков: '+u.kalan+'. Самый поздний конец: ')+formatDateUzun(r.enGec)};
@@ -3559,12 +3560,12 @@ function donmaTurSec(t){ // 'std' | 'ogr' | null
   if(DNM)DNM.tur=t;
 }
 function donmaOku(){const v=id=>document.getElementById(id).value;return{bas:v('dnm-bas'),son:v('dnm-son'),ogr:DNM&&DNM.tur?DNM.tur==='ogr':null,not:v('dnm-not').trim()};}
-// Bitiş yalnızca ders günlerinden seçilir: 2 dersten kalan hakka kadar, her seçenek yeniden derse girdiği gün (telefonun kendi takvimi gün kapatmaya izin vermez)
-function donmaBitisGunleri(si,bas,kalan){const l=[];for(let n=DONMA_EN_AZ;n<=kalan;n++)l.push([donmaGun(donmaSonu(si,bas,n),1),n]);return l;}
+// Bitiş takviminde yalnızca ders günleri açık: en az sayıdan kalan hakka kadar, her biri yeniden derse girdiği gün
+function donmaBitisGunleri(si,bas,kalan){const l=[];for(let n=donmaEnAz(kalan);n<=kalan;n++)l.push(donmaGun(donmaSonu(si,bas,n),1));return l;}
 function donmaBitisListesi(si,k){
-  const s=document.getElementById('dnm-son'),o=donmaOku(),r=donmaPlanla(si,k,o.bas,'',o.ogr),l=r.hata?[]:donmaBitisGunleri(si,o.bas,r.u.kalan),eski=s.value;
-  const h='<option value="">'+L3('Seçilmedi','Not set','Не выбран')+'</option>'+l.map(x=>'<option value="'+x[0]+'" data-uzun="'+formatDateUzun(x[0])+' · '+donmaDersYaz(x[1])+'">'+formatDateUzun(x[0])+'</option>').join('');
-  if(s.__h!==h||!s.options.length){s.innerHTML=h;s.__h=h;s.value=l.some(x=>x[0]===eski)?eski:'';}
+  const s=document.getElementById('dnm-son'),o=donmaOku(),r=donmaPlanla(si,k,o.bas,'',o.ogr),l=r.hata?[]:donmaBitisGunleri(si,o.bas,r.u.kalan),h=l.join(',');
+  if(s.getAttribute('data-gunler')!==h)s.setAttribute('data-gunler',h);
+  if(s.value&&!l.includes(s.value))s.value='';
   if(s.disabled!==!l.length)s.disabled=!l.length;
 }
 function donmaCiz(){

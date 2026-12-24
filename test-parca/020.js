@@ -17,10 +17,11 @@
   }
   function takvimAc(inp){
     var sheet=olustur();
-    var min=inp.min||'',max=inp.max||'';
+    var min=inp.min||'',max=inp.max||'',gunler=inp.hasAttribute('data-gunler')?inp.getAttribute('data-gunler').split(',').filter(Boolean):null;
+    if(gunler){min=gunler[0]||'';max=gunler[gunler.length-1]||'';}
     var v=/^\d{4}-\d{2}-\d{2}$/.test(inp.value)?inp.value:'';
     var now=new Date(),bugun=iso(now.getFullYear(),now.getMonth(),now.getDate());
-    var ref=v?new Date(v+'T00:00:00'):now;
+    var ref=v?new Date(v+'T00:00:00'):gunler&&min?new Date(min+'T00:00:00'):now;
     var yil=ref.getFullYear(),ay=ref.getMonth();
     function ciz(){
       var ad=new Date(yil,ay,1).toLocaleDateString(loc(),{month:'long',year:'numeric'});
@@ -31,11 +32,12 @@
       var ilk=(new Date(yil,ay,1).getDay()+6)%7,gun=new Date(yil,ay+1,0).getDate();
       for(var b=0;b<ilk;b++)h+='<span></span>';
       for(var d=1;d<=gun;d++){
-        var s=iso(yil,ay,d),dis=(min&&s<min)||(max&&s>max);
+        var s=iso(yil,ay,d),dis=(min&&s<min)||(max&&s>max)||(gunler&&gunler.indexOf(s)<0);
         h+='<button type="button" data-d="'+s+'" class="'+(s===v?'sec ':'')+(s===bugun?'bugun':'')+'"'+(dis?' disabled':'')+'>'+d+'</button>';
       }
-      h+='</div><div class="tema-pk-alt"><button type="button" data-a="bugun">'+(/^en/.test(loc())?'Today':/^ru/.test(loc())?'Сегодня':'Bugün')+'</button>'+(inp.required?'':'<button type="button" data-a="temizle">'+(/^en/.test(loc())?'Clear':/^ru/.test(loc())?'Очистить':'Temizle')+'</button>')+'<button type="button" data-a="kapat">'+(/^en/.test(loc())?'Close':/^ru/.test(loc())?'Закрыть':'Kapat')+'</button></div>';
+      h+='</div><div class="tema-pk-alt">'+(gunler&&gunler.indexOf(bugun)<0?'':'<button type="button" data-a="bugun">'+(/^en/.test(loc())?'Today':/^ru/.test(loc())?'Сегодня':'Bugün')+'</button>')+(inp.required?'':'<button type="button" data-a="temizle">'+(/^en/.test(loc())?'Clear':/^ru/.test(loc())?'Очистить':'Temizle')+'</button>')+'<button type="button" data-a="kapat">'+(/^en/.test(loc())?'Close':/^ru/.test(loc())?'Закрыть':'Kapat')+'</button></div>';
       sheet.innerHTML=h;
+      if(gunler)sheet.querySelectorAll('.tema-pk-ok').forEach(function(b){var a=b.getAttribute('data-a'),y=yil+(a==='yy-'?-1:a==='yy+'?1:0),m=ay+(a==='ay-'?-1:a==='ay+'?1:0);if(m<0){m=11;y--;}if(m>11){m=0;y++;}var x=y+'-'+p2(m+1);b.disabled=x<min.slice(0,7)||x>max.slice(0,7);b.style.opacity=b.disabled?'.3':'';});
     }
     sheet.addEventListener('click',function(e){
       var b=e.target.closest('button');if(!b)return;e.preventDefault();e.stopPropagation();
