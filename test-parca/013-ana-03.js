@@ -3491,7 +3491,7 @@ function donmaTarihUzun(d){return new Date(d+'T00:00:00').toLocaleDateString(LC(
 function donmaDersYaz(n){return LANG==='en'?n+' Lesson'+(n===1?'':'s'):LANG==='ru'?n+' ур.':n+' Ders';}
 function donmaKisa(ogId,siId){ // hap metni: donuksa/planlıysa tarihleri
   const g=donmaAktif(ogId,siId);if(!g)return '';
-  return (g.tarih>bugunTarih()?L3('Planlı Dondurma','Planned Freeze','План заморозки'):L3('Dondurma','Freeze','Заморозка'))+': '+formatDateUzun(g.tarih)+' – '+formatDateUzun(g.donma.son);
+  return (g.tarih>bugunTarih()?L3('Planlı Dondurma','Planned Freeze','План заморозки'):L3('Dondurma','Freeze','Заморозка'))+': '+formatDateUzun(g.tarih)+' – '+formatDateUzun(donmaGun(g.donma.son,1));
 }
 function donmaHakMetni(ogId,siId){
   const u=donmaKullanim(ogId,siId);
@@ -3512,7 +3512,7 @@ function dondurmaAc(siId,kayitId){
   DNM={siId,kayitId,ogId:k.ogrenciId};
   document.getElementById('dnm-baslik').textContent=((og.ad||'')+' '+(og.soyad||'')).trim();
   document.getElementById('dnm-alt').textContent=si.ad+' · '+ogDetayHak(k.ogrenciId,siId);
-  donmaTurSec(null); // her dondurmada yeniden seçilir (zorunlu): yanlış hak verilmesin
+  donmaTurSec(null);if(og.okulOgrencisi)donmaTurSec('ogr'); // Öğrenci olarak dondurulmuş kişi hep Öğrenci'dir; diğerlerinde seçim zorunlu
   document.getElementById('dnm-tur-et').textContent=L3('Üye Türü (Zorunlu)','Member Type (Required)','Тип участника (обязат.)');
   [['std',L3('Standart Üye','Standard Member','Обычный участник'),L3('4 ders, tek seferde','4 lessons, one time','4 урока, один раз')],['ogr',L3('Öğrenci','Student','Учащийся'),L3('8 ders, bölünebilir','8 lessons, can be split','8 уроков, частями')]].forEach(x=>{const e=document.getElementById('dnm-tur-'+x[0]);e.querySelector('b').textContent=x[1];e.querySelector('small').textContent=x[2];});
   document.getElementById('dnm-bas-et').textContent=L3('Başlangıç','Start','Начало');
@@ -3529,12 +3529,13 @@ function donmaPlanla(si,k,bas,son,ogr){ // seçimin sonucu; hata varsa yalnız {
   if(bas<bugun)return{...r,hata:L3('Başlangıç geçmiş bir tarih olamaz.','The start can’t be in the past.','Начало не может быть в прошлом.')};
   if(u.kalan<DONMA_EN_AZ)return{...r,hata:L3('Bu dönem için dondurma hakkı kalmadı. Yeni hak: ','No freeze allowance left. Renews on: ','Права на заморозку больше нет. Обновится: ')+formatDateTamYil(u.donem.bit)};
   if(k.tip==='paket'){const h=hesaplaKayit(k.ogrenciId,si.id);if(!h||donmaDersSay(si,bugun,bas)>=(h.hak||0))return{...r,hata:L3('Bu tarihte dersi kalmıyor, dondurulamaz.','No lessons will be left by that date.','К этой дате уроков не останется.')};}
-  r.enGec=donmaSonu(si,bas,u.kalan);r.enErken=donmaSonu(si,bas,DONMA_EN_AZ-1);{const t=donmaGun(r.enErken,1);r.enErken=t;} // 2. ders günü
+  // Bitiş = yeniden açıldığı gün; o günkü derse girer. En geç: hak dolunca dönülen ders günü; en erken: 2. donan dersin ertesi günü
+  r.enGec=donmaGun(donmaSonu(si,bas,u.kalan),1);r.enErken=donmaGun(donmaSonu(si,bas,DONMA_EN_AZ-1),2);
   if(son){
     if(son<r.enErken)return{...r,hata:L3('En az 2 ders dondurulur. En erken bitiş: ','At least 2 lessons. Earliest end: ','Минимум 2 урока. Самый ранний конец: ')+formatDateUzun(r.enErken)};
     if(son>r.enGec)return{...r,hata:L3('En fazla '+u.kalan+' ders dondurulur. En geç bitiş: ','At most '+u.kalan+' lessons. Latest end: ','Максимум уроков: '+u.kalan+'. Самый поздний конец: ')+formatDateUzun(r.enGec)};
   }
-  r.son=son||r.enGec;r.acik=!son;r.ders=donmaDersSay(si,bas,donmaGun(r.son,1));
+  r.son=donmaGun(son||r.enGec,-1);r.acik=!son;r.ders=donmaDersSay(si,bas,donmaGun(r.son,1));
   r.donus=donmaDersYuru(si,donmaGun(r.son,1),()=>true);
   if(k.tip==='paket'){ // yeni bitiş: olay bellekte denenir, hemen geri alınır
     const h0=hesaplaKayit(k.ogrenciId,si.id),g={id:'_dene',ogrenciId:k.ogrenciId,sinifId:si.id,olay:'dondur',tarih:bas,olusturma:Date.now()+1e6,donma:{son:r.son}};
@@ -3544,7 +3545,9 @@ function donmaPlanla(si,k,bas,son,ogr){ // seçimin sonucu; hata varsa yalnız {
   return r;
 }
 function donmaTurSec(t){ // 'std' | 'ogr' | null
-  ['std','ogr'].forEach(x=>{const e=document.getElementById('dnm-tur-'+x);e.classList.toggle('sec',x===t);e.setAttribute('aria-checked',x===t?'true':'false');});
+  const kilit=!!(DNM&&(S.ogrenciler.find(o=>o.id===DNM.ogId)||{}).okulOgrencisi);
+  if(kilit&&t==='std'){showToast(L3('Bu kişi Öğrenci olarak kayıtlı.','This person is registered as a Student.','Этот человек записан как учащийся.'),'error');return;}
+  ['std','ogr'].forEach(x=>{const e=document.getElementById('dnm-tur-'+x);e.classList.toggle('sec',x===t);e.setAttribute('aria-checked',x===t?'true':'false');e.classList.toggle('kapali',kilit&&x==='std');});
   if(DNM)DNM.tur=t;
 }
 function donmaOku(){const v=id=>document.getElementById(id).value;return{bas:v('dnm-bas'),son:v('dnm-son'),ogr:DNM&&DNM.tur?DNM.tur==='ogr':null,not:v('dnm-not').trim()};}
@@ -3558,7 +3561,7 @@ function donmaCiz(){
     +(r.hata?'<div class="dnm-uyari">'+r.hata+'</div>'
       :sat(L3('Dondurulacak','To freeze','Заморозится'),donmaDersYaz(r.ders))+sat(L3('Dönüş dersi','First lesson back','Первый урок после'),donmaTarihUzun(r.donus))
       +(r.sonra?sat(L3('Paket bitişi','Package ends','Конец пакета'),(r.once!==r.sonra?formatDateUzun(r.once)+' → ':'')+formatDateUzun(r.sonra)):'')
-      +'<div class="dnm-not">'+(r.acik?L3('Bitiş seçmediniz: hakkı dolunca kendiliğinden çözülür.','No end picked: it unfreezes by itself when the allowance is used.','Конец не выбран: разморозится сама, когда право закончится.'):L3('Bitiş gününden sonra kendiliğinden çözülür.','It unfreezes by itself after the end date.','Разморозится сама после даты окончания.'))
+      +'<div class="dnm-not">'+(r.acik?L3('Bitiş seçmediniz: hakkı dolunca kendiliğinden çözülür.','No end picked: it unfreezes by itself when the allowance is used.','Конец не выбран: разморозится сама, когда право закончится.'):L3('Bitiş günü kendiliğinden çözülür, o gün ders varsa girer.','It unfreezes by itself on the end date, that day’s lesson counts.','Разморозится сама в день окончания, урок в этот день засчитывается.'))
       +(!r.u.ogr&&r.ders<r.u.kalan?' '+L3('Standart hak tek seferdir: kalan '+(r.u.kalan-r.ders)+' ders sonra kullanılamaz.','The standard allowance is one-time: the other '+(r.u.kalan-r.ders)+' can’t be used later.','Стандартное право разовое: оставшиеся уроки ('+(r.u.kalan-r.ders)+') потом использовать нельзя.'):'')+'</div>');
   const b=document.getElementById('dnm-kaydet');b.disabled=!!r.hata;b.textContent=r.hata?L3('Dondur','Freeze','Заморозить'):L3(r.ders+' Ders Dondur','Freeze '+donmaDersYaz(r.ders),'Заморозить: '+donmaDersYaz(r.ders));
 }
@@ -3576,7 +3579,7 @@ async function dondurKaydet(){
 }
 function donmaSonrasi(){try{renderAll();}catch(e){}try{kayitIslemAcikysaYenile();}catch(e){}try{const m=document.getElementById('m-og-detay');if(m&&m.classList.contains('open'))renderOgDetay();}catch(e){}}
 function donmaOlayAlt(g){ // öğrenci geçmişi satırı
-  if(g.olay==='dondur'&&g.donma)return formatDateTamYil(g.tarih)+' – '+formatDateTamYil(g.donma.son)+' · '+donmaDersYaz(g.donma.ders)+(g.donma.ogr?' · '+L3('Öğrenci','Student Status','Учащийся'):'');
+  if(g.olay==='dondur'&&g.donma)return formatDateTamYil(g.tarih)+' – '+formatDateTamYil(donmaGun(g.donma.son,1))+' · '+donmaDersYaz(g.donma.ders)+(g.donma.ogr?' · '+L3('Öğrenci','Student Status','Учащийся'):'');
   if(g.olay==='coz'&&g.otomatik)return L3('Süresi doldu, kendiliğinden çözüldü','Time was up, unfrozen automatically','Срок истёк, разморожено автоматически');
   if(g.olay==='coz'&&g.iptal)return L3('Planlı dondurma iptal edildi','Planned freeze cancelled','План заморозки отменён');
   return '';

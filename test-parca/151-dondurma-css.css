@@ -13,6 +13,7 @@
 #m-dondur .dnm-tur small{font-size:11.5px;line-height:1.3;color:var(--text2);white-space:nowrap}
 #m-dondur .dnm-tur.sec{border-color:var(--green);background:color-mix(in srgb,var(--green) 16%,var(--surface2))}
 #m-dondur .dnm-tur.sec b{color:var(--green)}
+#m-dondur .dnm-tur.kapali{opacity:.4}
 #m-dondur .dnm-ozet{--k:var(--cyan);margin:8px 0 var(--bosluk,4px);padding:9px 12px;border:1px solid color-mix(in srgb,var(--k) 38%,transparent);border-left:3px solid var(--k);border-radius:12px;background:color-mix(in srgb,var(--k) 8%,transparent)}
 #m-dondur .dnm-ozet.hatali{--k:var(--amber)}
 #m-dondur .dnm-sat{display:flex;justify-content:space-between;gap:10px;font-size:13px;line-height:1.35;color:var(--text2);padding:3px 0}
