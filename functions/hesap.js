@@ -92,7 +92,7 @@ function ogrenciPasifAraliklari(ogId){
     .sort((a,b)=>a.tarih.localeCompare(b.tarih)||(a.olusturma||0)-(b.olusturma||0));
   const ar=[];let acik=null;
   let _bilK=false;const _pasifOlay=ev.some(g=>g.olay==='pasif');
-  ev.forEach(g=>{if(g.olay==='pasif'){if(acik==null)acik=g.tarih;}else if(acik!=null){ar.push([acik,g.tarih]);acik=null;}
+  ev.forEach(g=>{if(g.olay==='pasif'){if(acik==null||g.tarih>=PASIF_SIFIR_TARIHI)acik=g.tarih;}else if(acik!=null){ar.push([acik,g.tarih]);acik=null;}
     else if(!_pasifOlay&&!_bilK){_bilK=true;const t=pasifBaslangicTahmin(og);if(t&&t<g.tarih)ar.push([t,g.tarih,true]);}}); // tarihsiz eski pasif aktife alındı: pasif olayı yok, tahmini başlangıç
   if((og.durum||'aktif')==='pasif'){
     if(acik==null&&og.pasifTarih)acik=ds(new Date(og.pasifTarih));
