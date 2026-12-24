@@ -1,5 +1,9 @@
 
 
+function takMod(m){TAK_MOD=m;renderTakvim();}
+function takHaftaDegis(d){TAK_HAFTA_OFFSET+=d;if(d===0)TAK_HAFTA_OFFSET=0;renderTakvim();}
+function takAyDegis(d){TAK_AY_OFFSET+=d;if(d===0)TAK_AY_OFFSET=0;renderTakvim();}
+
 function renderTakvimHafta(){
   const gunler=haftaGunleri(TAK_HAFTA_OFFSET);
   const bugun=bugunTarih();

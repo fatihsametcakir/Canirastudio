@@ -2,6 +2,7 @@
 /* Ders düşme (99zc): fazla ders yalnızca buradan düşülür. Ödemenin ders sayısını azaltır. */
 var DD={liste:[],lim:15,sec:null,n:1,mesgul:false};
 function ddAd(og){return ((og.ad||'')+' '+(og.soyad||'')).trim();}
+function tlDd(n){return Number(n).toLocaleString(LC())+' ₺';}
 function ddDers(n){return n+' '+t('ders');}
 // Önce bellekte dener; hak tam n azalmıyorsa uygun:false
 function dersDusPlan(siId,ogId,n){
@@ -9,19 +10,19 @@ function dersDusPlan(siId,ogId,n){
   if(!k||k.tip!=='paket')return null;
   var once=hesaplaKayit(ogId,siId);n=Math.floor(Number(n));
   if(!once||!(n>=1)||n>(once.hak||0))return null;
-  var man=Math.min(n,Math.max(0,once.manuel||0)),kal=n-man,bugun=bugunTarih(),eskiK=si.kayitlar,eskiO=S.odemeler,ods=[],sonra=null;
+  var man=Math.min(n,Math.max(0,once.manuel||0)),kal=n-man,bugun=bugunTarih(),eskiK=si.kayitlar,eskiO=S.odemeler,ods=[],sonra=null,ucret=0;
   var kayitlar=!man?eskiK:eskiK.map(function(x){return x!==k?x:Object.assign({},x,{manuelHak:(x.manuelHak||0)-man,manuelGecmis:(x.manuelGecmis||[]).concat([{tur:'cikar',adet:-man,tarih:bugun,zaman:Date.now(),sinifId:siId,sinifAdi:si.ad,ekleyen:onayKendiEposta()||null}])});});
   try{
     si.kayitlar=kayitlar;
     hesaplaOdemeDersTarihleri(ogId,siId).slice().reverse().forEach(function(x){
       if(kal<=0)return;
       var al=Math.min(kal,x.tarihler.filter(function(d){return d>=bugun;}).length);if(!al)return;
-      ods.push({id:x.od.id,al:al,yeni:x.tarihler.length+((x.od.iade&&x.od.iade.ders)||0)-al});kal-=al;
+      ucret+=(x.od.tutar||0)*al/(x.tarihler.length+(x.dusum?x.dusum.length:0));ods.push({id:x.od.id,al:al,yeni:x.tarihler.length+((x.od.iade&&x.od.iade.ders)||0)-al});kal-=al;
     });
-    S.odemeler=eskiO.map(function(o){var p=ods.find(function(q){return q.id===o.id;});return p?Object.assign({},o,{dersSayisiOzel:p.yeni,dersDusum:[1]}):o;});
+    S.odemeler=eskiO.map(function(o){var p=ods.find(function(q){return q.id===o.id;});return p?Object.assign({},o,{dersSayisiOzel:p.yeni,dersDusum:(o.dersDusum||[]).concat([{adet:p.al,tarih:bugun}])}):o;});
     sonra=hesaplaKayit(ogId,siId);
   }finally{si.kayitlar=eskiK;S.odemeler=eskiO;}
-  return {si:si,k:k,n:n,man:man,once:once,sonra:sonra,kayitlar:kayitlar,ods:ods,uygun:kal===0&&!!sonra&&(sonra.hak||0)===once.hak-n&&!(sonra.borc>0)};
+  return {si:si,k:k,n:n,man:man,once:once,sonra:sonra,kayitlar:kayitlar,ods:ods,ucret:Math.round(ucret),uygun:kal===0&&!!sonra&&(sonra.hak||0)===once.hak-n&&!(sonra.borc>0)};
 }
 async function dersDusYaz(siId,ogId,n,neden){
   var p=dersDusPlan(siId,ogId,n);if(!p||!p.uygun)throw new Error(L3('ders sayısı tutmadı, hiçbir şey değiştirilmedi','the count did not match, nothing was changed','число уроков не сошлось, ничего не изменено'));
@@ -80,7 +81,7 @@ function ddAdet(d){
   var s=DD.sec,h=hesaplaKayit(s[1],s[0]),mx=(h&&h.hak)||0;DD.n=Math.max(1,Math.min(mx,DD.n+d));
   var p=dersDusPlan(s[0],s[1],DD.n),b=function(x,hak){return ddDers(hak)+(hak>0?' · '+bitisKisa(x.bitisTarih):'');};
   document.getElementById('dd-n').textContent=DD.n;document.getElementById('dd-az').disabled=DD.n<=1;document.getElementById('dd-cok').disabled=DD.n>=mx;
-  document.getElementById('dd-ozet').innerHTML=p&&p.uygun?'<div class="dd-fark"><span>'+L3('Şu an','Now','Сейчас')+'</span><b>'+b(p.once,p.once.hak)+'</b></div><div class="dd-fark"><span>'+L3('Yeni','After','Станет')+'</span><b style="color:var(--amber);">'+b(p.sonra,p.sonra.hak||0)+'</b></div>'
+  document.getElementById('dd-ozet').innerHTML=p&&p.uygun?'<div class="dd-fark"><span>'+L3('Şu an','Now','Сейчас')+'</span><b>'+b(p.once,p.once.hak)+'</b></div><div class="dd-fark"><span>'+L3('Yeni','After','Станет')+'</span><b style="color:var(--amber);">'+b(p.sonra,p.sonra.hak||0)+'</b></div>'+(p.ucret?'<div class="dd-et" style="margin:6px 0 0;line-height:1.45;">'+L3('Düşülen dersin ücreti ('+tlDd(p.ucret)+') bugünün dönemine, eğitmen hak edişine yazılır.','The fee for the removed lessons ('+tlDd(p.ucret)+') is credited to the instructor for today’s period.','Оплата списанных уроков ('+tlDd(p.ucret)+') засчитывается педагогу в текущем периоде.')+'</div>':'')
     :'<div class="dd-fark"><span>'+L3('Bu sayıda ders düşülemiyor.','This many lessons cannot be removed.','Столько уроков списать нельзя.')+'</span></div>';
   var k=document.getElementById('dd-kaydet');k.disabled=!(p&&p.uygun);k.textContent=L3(DD.n+' Ders Düş','Remove '+DD.n+' Lesson'+(DD.n>1?'s':''),'Списать уроков: '+DD.n);
 }
@@ -101,13 +102,14 @@ function aktifHakListe(ogId){
   var r=[];S.siniflar.forEach(function(si){if((si.durum||'aktif')==='pasif')return;var k=(si.kayitlar||[]).find(function(x){return x.ogrenciId===ogId;});if(!k||k.tip!=='paket')return;
     var h=hesaplaKayit(ogId,si.id);if(!h)return;var v=h.hak>0?h.hak:-(h.borc||0);if(v)r.push({si:si,v:v});});return r;
 }
+function aktifHakKaydet(ogId){aktifHakListe(ogId).forEach(function(x){ogrenciOlayEkle(ogId,x.si.id,x.si.ad,'aktif_hak',null,null,{aktifHak:x.v});});} // geçmişe: −1 dersle aktif edildi
 function aktifHakUyari(ogId){
   var l=aktifHakListe(ogId),og=S.ogrenciler.find(function(o){return o.id===ogId;});if(!l.length||!og)return false;
   var arti=l.some(function(x){return x.v>0;}),eksi=l.some(function(x){return x.v<0;});
   document.getElementById('ah-baslik').textContent='⚠ '+L3('Ders Sayısı 0 Değil','Lessons Are Not 0','Число уроков не 0');
   document.getElementById('ah-icerik').innerHTML='<div class="dd-not" style="font-size:13px;line-height:1.5;color:var(--text2);margin-bottom:10px;"><b style="color:var(--text);">'+waHtmlEsc(ddAd(og))+'</b> '+L3('aktife alındı. Pasiften dönenin dersi 0 olmalı.','is active again. A returning student should have 0 lessons.','снова активен. У вернувшегося должно быть 0 уроков.')+'</div>'
     +l.map(function(x){return '<div class="dd-uy" style="--k:var('+(x.v>0?'--amber':'--accent')+')"><span class="dd-orta"><span class="dd-ad tek-satir-sigdir" style="display:block;">'+waHtmlEsc(x.si.ad)+'</span></span><span class="badge '+(x.v>0?'badge-amber':'badge-red')+'">'+(x.v>0?'+':'−')+ddDers(Math.abs(x.v))+'</span></div>';}).join('')
-    +(eksi?'<div class="dd-not" style="font-size:12.5px;line-height:1.5;color:var(--text2);margin-top:8px;">'+L3('Eksi ders, ödeme ya da hediye ders girilince kapanır.','Negative lessons are covered by a payment or gift lessons.','Минус закрывается оплатой или подарочными уроками.')+'</div>':'')
+    +'<div class="dd-not" style="font-size:12.5px;line-height:1.5;color:var(--text2);margin-top:8px;">'+L3('Ders hakkı hatalıysa düzeltin: ','If this is wrong, correct it: ','Если число неверно, исправьте: ')+[eksi?L3('eksik ders için hediye ders ekleyin','add gift lessons for missing ones','недостающие добавьте как подарочные'):'',arti?L3('fazla dersi düşün','remove the extra lessons','лишние спишите'):''].filter(Boolean).join(', ')+'.</div>'
     +(arti?'<button class="btn btn-amber" style="width:100%;padding:13px;margin-top:10px;" onclick="aktifHakSifirla(\''+ogId+'\')">'+L3('Dersleri Sıfırla','Reset Lessons','Обнулить уроки')+'</button>':'')
     +'<button class="btn btn-ghost" style="width:100%;padding:13px;margin-top:8px;" onclick="closeModal(\'m-aktif-hak\')">'+(arti?L3('Böyle Kalsın','Keep As Is','Оставить так'):L3('Tamam','OK','Хорошо'))+'</button>';
   openModal('m-aktif-hak');return true;

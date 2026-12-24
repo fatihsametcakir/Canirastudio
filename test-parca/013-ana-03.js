@@ -1661,7 +1661,7 @@ async function toggleOgrenciDurum(id){
   const og=S.ogrenciler.find(o=>o.id===id);if(!og)return;
   const y=og.durum==='aktif'?'pasif':'aktif';
   if(y==='pasif'){ogrenciPasifeAlAkis(id);return;}
-  confirm_('Aktife Al','Öğrenci aktif yapılacak.',async()=>{setSyncing(true);await db.collection('ogrenciler').doc(id).update({durum:y});await ogrenciOlayEkle(id,null,null,y);_poll('ogrenciler');setSyncing(false);{const o=S.ogrenciler.find(z=>z.id===id);if(o)o.durum=y;}kayitIslemAcikysaYenile();try{renderAll();renderOgDetay();}catch(e){}aktifHakUyari(id);});
+  confirm_('Aktife Al','Öğrenci aktif yapılacak.',async()=>{setSyncing(true);await db.collection('ogrenciler').doc(id).update({durum:y});await ogrenciOlayEkle(id,null,null,y);_poll('ogrenciler');setSyncing(false);{const o=S.ogrenciler.find(z=>z.id===id);if(o)o.durum=y;}kayitIslemAcikysaYenile();try{renderAll();renderOgDetay();}catch(e){}aktifHakKaydet(id);aktifHakUyari(id);});
 }
 
 // ── SINIF ──────────────────────────────────────────────
@@ -2541,10 +2541,11 @@ function _hodAsil(ogId,siId,iadeUygula=true){
       zincirBitis=manuelTuket(_mD,k,od,zincirBitis,si,gecersiz,dateStr,pasifAr);
       donemBas=zincirDonemBasi(od,zincirBitis,ilkDersGunu(od.tarih),ogId,siId,gecersiz,dateStr,pasifAr);
     }
-    if(_bosDus){zincirBitis=dusBosBitis(donemBas,gecersiz,dateStr);continue;}
+    const _dus=od.dersDusum?od.dersDusum.flatMap(x=>Array(x.adet||0).fill(x.tarih)):null; // elle düşülen dersler: ücreti düşüldüğü günün dönemine yazılır
+    if(_bosDus){sonuc.push({od:(iadeUygula&&od.iade)?{...od,tutar:(od.tutar||0)-(od.iade.tutar||0)}:od,tarihler:[],dusum:_dus});zincirBitis=dusBosBitis(donemBas,gecersiz,dateStr);continue;}
     let{liste,sonTarih}=nDersTarihleri(donemBas,dersSayisi);
     {const _kt=pasifArtiKesTarihi(pasifAr,dateStr,donemBas,sonTarih,od.tarih);if(_kt){liste=liste.filter(d=>d<_kt);sonTarih=pasifArtiSonDers(si,donemBas,_kt,gecersiz,dateStr);}} // 4 hafta+ pasif: sıfırlanan dersler hakedişe girmez
-    sonuc.push({od:(iadeUygula&&od.iade)?{...od,tutar:(od.tutar||0)-(od.iade.tutar||0)}:od,tarihler:liste});
+    sonuc.push({od:(iadeUygula&&od.iade)?{...od,tutar:(od.tutar||0)-(od.iade.tutar||0)}:od,tarihler:liste,...(_dus?{dusum:_dus}:{})});
     zincirBitis=sonTarih;
   }
   return sonuc;
@@ -2608,7 +2609,9 @@ async function ogrenciSinifDegistirOdemeleriBol(ogId,eskiSiId,yeniSiId,degisimTa
 
   const dagilim=hesaplaOdemeDersTarihleri(ogId,eskiSiId,false);
 
-  for(const{od,tarihler} of dagilim){
+  for(const{od,tarihler,dusum} of dagilim){
+    const _dn=dusum?dusum.length:0;
+    if(_dn&&!od.paketTipi&&!tarihler.length){await db.collection('odemeler').doc(od.id).update({paketTipi:true});const _i=S.odemeler.findIndex(o=>o.id===od.id);if(_i>=0)S.odemeler[_i]={...S.odemeler[_i],paketTipi:true};}
     if(od.iade){sonuc.dokunulmayan++;continue;} // iade kaydı olan ödemeye dokunulmaz
     if(!tarihler.length){sonuc.dokunulmayan++;continue;}
     const gecmis=tarihler.filter(d=>d<degisimTarihStr);
@@ -2625,7 +2628,7 @@ async function ogrenciSinifDegistirOdemeleriBol(ogId,eskiSiId,yeniSiId,degisimTa
       }
       sonuc.dokunulmayan++;continue;
     }
-    if(!gecmis.length){
+    if(!gecmis.length&&!_dn){
       // Hiç dersi verilmemiş — tamamı yeni sınıfa. Dönem anahtarları YENİ
       // sınıfın kendi numaralandırmasıyla yeniden hesaplanır. Bu, yeni
       // sınıfın dönem sınırını ortadan kesip birden fazla anahtar üretebilir
@@ -2649,7 +2652,7 @@ async function ogrenciSinifDegistirOdemeleriBol(ogId,eskiSiId,yeniSiId,degisimTa
     // dersSayisiOzel ile sabitliyoruz.
     const eskiAylar=donemAnahtarlariniHesapla(eskiSi,gecmis);
     const yeniAylar=donemAnahtarlariniHesapla(yeniSi,kalan);
-    const eskiTutar=Math.round((od.tutar||0)*gecmis.length/tarihler.length);
+    const eskiTutar=Math.round((od.tutar||0)*(gecmis.length+_dn)/(tarihler.length+_dn));
     const yeniTutar=(od.tutar||0)-eskiTutar;
     const not_=(od.not?od.not+' — ':'')+`Sınıf değişikliği (${formatDate(degisimTarihStr)}): ${gecmis.length} ders eski, ${kalan.length} ders yeni sınıfta. (${eskiSi?eskiSi.ad:'?'} → ${yeniSi.ad})`;
     await db.collection('odemeler').doc(od.id).update({tutar:eskiTutar,aylar:eskiAylar,not:not_,paketTipi:true,dersSayisiOzel:gecmis.length});
@@ -2698,7 +2701,8 @@ function sinifGelirAyProrated(si,ayKeyHedef){
       return;
     }
     const dagilim=hesaplaOdemeDersTarihleri(ogId,si.id);
-    dagilim.forEach(({od,tarihler})=>{
+    dagilim.forEach(({od,tarihler,dusum})=>{
+      if(dusum)tarihler=tarihler.concat(dusum);
       if(!tarihler.length)return;
       const buAySayisi=tarihler.filter(d=>d.slice(0,7)===ayKeyHedef).length;
       if(buAySayisi>0)toplam+=(od.tutar||0)*(buAySayisi/tarihler.length);
@@ -2905,7 +2909,8 @@ function sinifIadeEtkisiDonem(si,donemIdx){
     if(!paketMi)return;
     const pay=(iadeUygula)=>{
       let t=0;
-      hesaplaOdemeDersTarihleri(ogId,si.id,iadeUygula).forEach(({od,tarihler})=>{
+      hesaplaOdemeDersTarihleri(ogId,si.id,iadeUygula).forEach(({od,tarihler,dusum})=>{
+        if(dusum)tarihler=tarihler.concat(dusum);
         if(!tarihler.length)return;
         const n=tarihler.filter(d=>egDonemIndex(si,d)===donemIdx).length;
         if(n>0)t+=(od.tutar||0)*(n/tarihler.length);
@@ -2935,7 +2940,8 @@ function sinifGelirDonemProrated(si,donemIdx){
       return;
     }
     const dagilim=hesaplaOdemeDersTarihleri(ogId,si.id);
-    dagilim.forEach(({od,tarihler})=>{
+    dagilim.forEach(({od,tarihler,dusum})=>{
+      if(dusum)tarihler=tarihler.concat(dusum);
       if(!tarihler.length)return;
       const buDonemSayisi=tarihler.filter(d=>egDonemIndex(si,d)===donemIdx).length;
       if(buDonemSayisi>0)toplam+=(od.tutar||0)*(buDonemSayisi/tarihler.length);
@@ -2968,7 +2974,8 @@ function sinifGelirAyHaritasi(si){
       ods.forEach(o=>{if(!o.tarih)return;ekle(o.tarih.slice(0,7),ogId,o,(o.tutar||0)-((o.iade&&o.iade.tutar)||0));});
       return;
     }
-    hesaplaOdemeDersTarihleri(ogId,si.id).forEach(({od,tarihler})=>{
+    hesaplaOdemeDersTarihleri(ogId,si.id).forEach(({od,tarihler,dusum})=>{
+      if(dusum)tarihler=tarihler.concat(dusum);
       if(!tarihler.length)return;
       const pay=(od.tutar||0)/tarihler.length;
       tarihler.forEach(d=>ekle(d.slice(0,7),ogId,od,pay));
@@ -3736,14 +3743,15 @@ function ogrenciIadeHesapla(ogId){
     if(!k||k.tip!=='paket')return;
     const hk=hesaplaKayit(ogId,si.id); // toplam hak manuel hakkı da içerir (diğer ekranlarla aynı)
     const kalemler=[];
-    hesaplaOdemeDersTarihleri(ogId,si.id).forEach(({od,tarihler})=>{
+    hesaplaOdemeDersTarihleri(ogId,si.id).forEach(({od,tarihler,dusum})=>{
       if(!tarihler.length)return;
+      const _top=tarihler.length+(dusum?dusum.length:0);
       const kalan=tarihler.filter(t=>t>=bugunStr).length;
       if(!kalan)return;
-      const dersBasi=(od.tutar||0)/tarihler.length;
+      const dersBasi=(od.tutar||0)/_top;
       // Tüm dersler kalmışsa yuvarlama farkı çıkmasın diye ödemenin tamamı iade edilir
-      const tutar=kalan===tarihler.length?(od.tutar||0):Math.round(dersBasi*kalan);
-      kalemler.push({odemeId:od.id,odemeTarih:od.tarih,odemeTutar:od.tutar||0,toplamDers:tarihler.length,kalanDers:kalan,dersBasi,tutar});
+      const tutar=kalan===_top?(od.tutar||0):Math.round(dersBasi*kalan);
+      kalemler.push({odemeId:od.id,odemeTarih:od.tarih,odemeTutar:od.tutar||0,toplamDers:_top,kalanDers:kalan,dersBasi,tutar});
     });
     if(!kalemler.length){
       if(hk&&hk.hak>0)digerler.push({si,hak:hk.hak,manuel:hk.manuel||0});
