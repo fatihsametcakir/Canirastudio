@@ -7,6 +7,7 @@
 3) HATA: hediye sayısı, yıllar önce bitmiş hediyeleri de sayıyordu ('3 hediye' yazıyor, aslında 3 ücretli); artık gerçekten kalan hediye dersleri.
 4) HATA: aynı gün girilen paket + hediyede sıra veritabanının rastgele sırasıydı, iade tutarı değişiyordu; artık önce ücretli, sonra hediye paket, sonra hediye ders.
 5) Veri Kontrolü → 'Manuel dersi olan öğrenciler' satırında 'Hediyeye Çevir': kalan manueli düşer, aynı sayıda hediye ders yazar; hak ya da bitiş değişecekse YAPMAZ.
+6) KURAL: 4+ boş dersten sonra ödeme ders yakmaz, ödeme gününden başlar; 1-3 kaçıranda paket önceki bitişten sürer (−3 → ödeme → 1 ders).
 Canlıya alırken: PASIF_SIFIR_TARIHI canlıya alınan günün ERTESİ GÜNÜ yapılır; hesap-uret.js'e PASIF_SIFIR_TARIHI ve odSirala eklenir; hesap.js yeniden üretilir.
 """
 
@@ -29,6 +30,10 @@ def uygula(s):
     # 4) aynı gün sırası
     s = _de(s, "const siraliOd=ods.filter(o=>o.tarih).sort((a,b)=>a.tarih.localeCompare(b.tarih));", "const siraliOd=ods.filter(o=>o.tarih).sort(odSirala);", 3)
     s = _de(s, "function hesaplaKayit(ogId,siId,manuelYok){", "// Tarih sırası; aynı günde önce ücretli, sonra hediye paket, sonra hediye ders\nfunction odSirala(a,b){const h=o=>!o.hediye?0:o.odTip==='tekders'?2:1;return a.tarih.localeCompare(b.tarih)||h(a)-h(b);}\nfunction hesaplaKayit(ogId,siId,manuelYok){")
+    # 6) gerçek öğrenci -4'e düşmez (ödeme alınır ya da pasife alınır; Fatih 24 Aralık 14:10): önceki paketten sonra 4+ boş ders varsa ödeme gününden başlar, ders yakmaz.
+    #    1-3 kaçırılan ders eskisi gibi pakete sayılır. Yalnız bu kuraldan sonra girilen ya da elle düzenlenen ödemeler (sinir4); tatil haftası kaçırılmış sayılmaz.
+    s = _de(s, "  if(Math.round((odemeIlkDers-sn)/86400000)-_pg>28)return odemeIlkDers;", "  if(od.sinir4){let _k=0,_t=new Date(sn);while(_t<odemeIlkDers&&_k<4){if(!gecersizFn(dateStrFn(_t)))_k++;_t=sinifSonrakiDers(_si,_t);}if(_k>=4)return odemeIlkDers;}\n  else if(Math.round((odemeIlkDers-sn)/86400000)-_pg>28)return odemeIlkDers;")
+    s = _de(s, "tip:'grup',zincirDevam:true}; // yeni girilen VE", "tip:'grup',zincirDevam:true,sinir4:true}; // yeni girilen VE")
     # 3) hediye etiketi
     i = s.index("      ods.forEach(function(o){\n        var n=o.dersSayisiOzel!=null"); j = s.index("      var zincir=h.hak-", i)
     s = s[:i] + """      var bg=bugunTarih();
