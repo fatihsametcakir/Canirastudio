@@ -53,6 +53,20 @@ async function kos({ dosya = 'test.html' } = {}) {
         await saveSinif(); esit('yazılan', gelen && [gelen[5].data.donemGunKayma, 'gunGecmisi' in gelen[5].data], [['2026-10-09'], false]); esit('onay farkı', gelen && gelen[4].filter(x => x.ad === 'Yeni gündeki ilk ders').length, 1);
         si.donemGunKayma = ['2026-10-09']; await new Promise(r => setTimeout(r, 500)); openSinifModal('s'); g.value = 'Salı'; g.onchange(); esit('gün değişince otomatik (aynı hafta ikinci ders yok)', el.value, '2026-12-29'); esit('listeye eklenir', kaymaFormOku(si, 'Salı'), { liste: ['2026-10-09', '2026-12-29'] });
         g.value = 'Cuma'; g.onchange(); esit('geri alınınca eski', el.value, '2026-10-09'); el.value = ''; esit('silinir', kaymaFormOku(si, 'Cuma'), { liste: [] });
+        // sınıf geçmişi: tarihle birlikte eski → yeni ders günü de yazılır (Fatih 24 Aralık 20:00)
+        if (typeof kaymaGunleri === 'function') {
+          const E = { gun: 'Cuma', donemBaslangic: '2026-09-03' };
+          esit('eski gün açılıştan', kaymaGunleri(E, { gun: 'Cuma', donemGunKayma: ['2026-10-09'] }), { eski: 'Perşembe', yeni: 'Cuma' });
+          esit('gün aynı kayıtta değişti', kaymaGunleri({ ...E, donemGunKayma: ['2026-10-09'] }, { gun: 'Salı', donemGunKayma: ['2026-10-09', '2026-12-29'] }), { eski: 'Cuma', yeni: 'Salı' });
+          esit('ikinci tarih', kaymaGunleri({ gun: 'Salı', donemBaslangic: '2026-09-03', donemGunKayma: ['2026-10-09'] }, { donemGunKayma: ['2026-10-09', '2026-12-29'] }), { eski: 'Cuma', yeni: 'Salı' });
+          esit('tarih silindi', kaymaGunleri(E, { donemGunKayma: [] }), null); esit('eski gün bilinmiyor', kaymaGunleri({ gun: 'Cuma' }, { donemGunKayma: ['2026-10-09'] }), null);
+          const eskiDb = db; let yaz = null; db = { collection: () => ({ add: async v => { yaz = v; return { id: 'g1' }; } }) }; S.sinifGecmisi = [];
+          await sinifDegisiklikleriGunlukle('s', { ...si, donemGunKayma: undefined, gunGecmisi: undefined }, { ad: si.ad, gun: si.gun, saat: si.saat, seviye: si.seviye, egitmenId: si.egitmenId, paket: si.paket, tekders: si.tekders, donemGunKayma: ['2026-10-09'] }, null); db = eskiDb;
+          esit('geçmişe yazılan', yaz && yaz.gunler, { eski: 'Perşembe', yeni: 'Cuma' });
+          openSinifGecmisi('s'); await new Promise(r => setTimeout(r, 900));
+          const gm = document.getElementById('sinif-gecmisi-content'), gt = gm.innerText.replace(/\s+/g, ' ');
+          esit('geçmişte görünür: ' + gt, gt.includes({ tr: 'Ders günü: Perşembe → Cuma', en: 'Class day: Thursday → Friday', ru: 'День занятия: Четверг → Пятница' }[dil]), true); esit('geçmiş taşmaz', gm.scrollWidth <= gm.clientWidth, true); closeModal('m-sinif-gecmisi');
+        }
         const tx = al.textContent; if (dil !== 'tr') esit('çeviri', /[ğışİ]/.test(tx), false);
         return { H, n };
       }, dil);

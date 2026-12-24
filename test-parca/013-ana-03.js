@@ -1830,6 +1830,14 @@ async function sinifLegacyKiraTemizle(){
   }catch(e){alert('Hata: '+e.message);}
   setSyncing(false);
 }
+// 'Yeni Gündeki İlk Ders' kaydının yanına yazılacak eski/yeni ders günü (yalnızca geçmiş bilgisi; hesap okumaz)
+function kaymaGunleri(eski,yeni){
+  const L=yeni.donemGunKayma||[];if(!L.length)return null;
+  const G=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'],gunu=x=>x?G[new Date(x+'T00:00:00').getDay()]:'';
+  const y=gunu(L[L.length-1]),gg=(eski.gunGecmisi||[]).slice(-1)[0];
+  const e=[eski.gun,L.length<2&&gg&&gg.gun,gunu(L[L.length-2]||eski.donemBaslangic||eski.acilisTarihi)].find(x=>x&&x!==y);
+  return e?{eski:e,yeni:y}:null;
+}
 // Sınıf düzenlemesinde hangi alanların değiştiğini tespit edip sinifGecmisi'ne kaydeder
 async function sinifDegisiklikleriGunlukle(sinifId,eski,yeni,ek){
   const egAd=id=>id?(S.egitmenler.find(e=>e.id===id)?.ad||'—'):'—';
@@ -1847,7 +1855,8 @@ async function sinifDegisiklikleriGunlukle(sinifId,eski,yeni,ek){
     const eskiDeger=eski[a.key]??(a.key==='ad'?'':0);
     const yeniDeger=yeni[a.key]??(a.key==='ad'?'':0);
     if(String(eskiDeger)===String(yeniDeger)||(a.key==='donemGunKayma'&&!('donemGunKayma' in yeni)))continue;
-    await sinifOlayEkle(sinifId,a.olay,a.fmt(eskiDeger),a.fmt(yeniDeger),ek);
+    const _kg=a.key==='donemGunKayma'?kaymaGunleri(eski,yeni):null;
+    await sinifOlayEkle(sinifId,a.olay,a.fmt(eskiDeger),a.fmt(yeniDeger),_kg?{...(ek||{}),gunler:_kg}:ek);
   }
 }
 // ── DERS VİDEOLARI ──────────────────────────────────────
