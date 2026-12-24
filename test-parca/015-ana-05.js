@@ -1696,7 +1696,7 @@ function manuelGecmisTopla(ogId,olaylar){
   const cikan=kulT+olaylar.reduce((n,g)=>n+((g.manuel&&g.manuel.tur==='sil')?g.manuel.adet:0),0);
   const kayitsiz=Math.max(0,top-Math.max(0,hepsi.reduce((n,g)=>n+manuelOlay(g).adet,0)-cikan));
   const sinif={};hepsi.forEach(g=>{const c=g.sinifId||g.sinifAdi||'?';const o=sinif[c]=sinif[c]||{ad:'',n:0};const si=sl.find(x=>x.id===g.sinifId);o.ad=(si&&si.ad)||g.sinifAdi||'?';o.n+=manuelOlay(g).adet;});
-  return{ek,kayitsiz,kayitsizSinif:kl.filter(x=>x[1].manuelHak>0).map(x=>x[0].ad).join(', '),siniflar:Object.keys(sinif).map(c=>sinif[c]).filter(x=>x.n)};
+  return{ek,kayitsiz,kayitsizSinif:kl.filter(x=>x[1].manuelHak>0).map(x=>x[0].ad).join(', '),siniflar:Object.keys(sinif).map(c=>sinif[c]).filter(x=>x.n>0)};
 }
 function manuelOlayMetin(g){
   const m=manuelOlay(g);if(!m)return null;const n=Math.abs(m.adet);
@@ -1747,7 +1747,7 @@ function openOgrenciGecmisi(ogId){
   const _mnKart=(_mn.siniflar.length||_mn.kayitsiz)?'<div class="og-manuel-ozet" style="border:1px solid var(--border2);border-left:4px solid var(--purple);border-radius:var(--radius-sm);background:var(--surface2);padding:8px 12px;margin:8px 0 10px;"><div style="font-size:13px;font-weight:600;color:var(--text);">'+L3('Verilen Manuel Dersler','Manual Lessons Given','Выданные ручные уроки')+'</div>'
     +_mn.siniflar.map(x=>_mnSatir(waHtmlEsc(x.ad),x.n)).join('')+(_mn.kayitsiz?_mnSatir(waHtmlEsc(_mn.kayitsizSinif)+' · '+L3('giriş tarihi ve kişisi kayıtlı değil','date and user not recorded','дата и автор не записаны'),_mn.kayitsiz):'')+'</div>':'';
   el.innerHTML=_mnKart+'<div class="zc">'+olaylar.map(g=>{
-    const _mo=manuelOlayMetin(g);
+    const _mo=g.dusum?{ikon:'−',renk:'var(--accent)',baslik:L3('Ders Düşüldü: −','Lessons Removed: −','Уроки списаны: −')+g.dusum.adet,alt:L3('Kalan ders: ','Lessons left: ','Осталось уроков: ')+g.dusum.once+' → '+g.dusum.sonra+(g.dusum.neden?' · '+L3('Neden','Reason','Причина')+': '+g.dusum.neden:'')}:manuelOlayMetin(g);
     const bilgi=_mo?{ikon:_mo.ikon,renk:_mo.renk,metin:_mo.baslik}:(olayBilgi[g.olay]||{ikon:'•',renk:'var(--text3)',metin:g.olay});
     if(_mo)g={...g,ozet:_mo.alt};
     const dObj=new Date(g.tarih+'T00:00:00');
@@ -1948,40 +1948,3 @@ function renderTakvim(){
 function takMod(m){TAK_MOD=m;renderTakvim();}
 function takHaftaDegis(d){TAK_HAFTA_OFFSET+=d;if(d===0)TAK_HAFTA_OFFSET=0;renderTakvim();}
 function takAyDegis(d){TAK_AY_OFFSET+=d;if(d===0)TAK_AY_OFFSET=0;renderTakvim();}
-
-function renderTakvimHafta(){
-  const gunler=haftaGunleri(TAK_HAFTA_OFFSET);
-  const bugun=bugunTarih();
-
-  // Hafta label
-  const bas=new Date(gunler[0]+'T00:00:00');
-  const bit=new Date(gunler[6]+'T00:00:00');
-  const haftaLabel=bas.toLocaleDateString(LC(),{day:'numeric',month:'long'})+
-    ' – '+bit.toLocaleDateString(LC(),{day:'numeric',month:'long',year:'numeric'});
-
-  let html=`<div class="hafta-nav">
-    <button class="btn btn-ghost btn-sm" onclick="takHaftaDegis(-1)">‹</button>
-    <div style="font-size:13px;font-weight:600;cursor:pointer;" onclick="takHaftaDegis(0)">${TAK_HAFTA_OFFSET===0?t('bu_hafta'):haftaLabel}</div>
-    <button class="btn btn-ghost btn-sm" onclick="takHaftaDegis(1)">›</button>
-  </div>
-  <div class="hafta-gunler">`;
-
-  gunler.forEach((tarih,i)=>{
-    const d=new Date(tarih+'T00:00:00');
-    const sayi=d.getDate();
-    const dersVar=gunDersleri(tarih).length>0;
-    const isBugun=tarih===bugun;
-    const isSecili=tarih===TAK_SEL_GUN;
-    let cls='hafta-gun-btn';
-    if(isBugun)cls+=' bugun';
-    if(isSecili)cls+=' secili';
-    html+=`<button class="${cls}" onclick="takGunSec('${tarih}')">
-      <div class="hafta-gun-ad">${GUN_KISA_PAZ_BASI_F()[i]}</div>
-      <div class="hafta-gun-sayi">${sayi}</div>
-      ${dersVar?'<div class="hafta-gun-nokta"></div>':'<div style="width:5px;height:5px;"></div>'}
-    </button>`;
-  });
-
-  html+='</div><div id="takvim-gun-detay"></div>';
-  return html;
-}

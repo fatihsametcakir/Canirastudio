@@ -811,7 +811,7 @@ function renderEgitmenlerSayfa(){
 }
 function openTutmaOrani(){openRaporSayfa('tutma-orani','ogrenci_tutma_orani',renderRetention);}
 function openPasifOgrRapor(){DEVAMSIZ_SECIM=new Set();DEVAMSIZ_ACIK=new Set();openRaporSayfa('pasif-ogr','devamsiz_tab_pasif',renderDevamsizPasif);}
-const RAPOR_SAYFA_ID_LISTESI=['yedek','veri','tehlike','guvenlik','doluluk','dans-gelir','tum-subeler','studyolar','subeler','asistanlar','aylik-gelir','gider-rapor','sinif-detaylari','gelir-trend','egitmen-panel','egitmenler','odeme-bilgi-ayar','tutma-orani','pasif-ogr','tel-eksik','ozel-saat','devamsiz','yoklama-log','wa-sablon','hata-log'];
+const RAPOR_SAYFA_ID_LISTESI=['ders-dus','yedek','veri','tehlike','guvenlik','doluluk','dans-gelir','tum-subeler','studyolar','subeler','asistanlar','aylik-gelir','gider-rapor','sinif-detaylari','gelir-trend','egitmen-panel','egitmenler','odeme-bilgi-ayar','tutma-orani','pasif-ogr','tel-eksik','ozel-saat','devamsiz','yoklama-log','wa-sablon','hata-log'];
 function goBack(){
   const donDrawer=_SAYFA_DRAWER;_SAYFA_DRAWER=false;
   let bt=(PAGE==='sinif-detay'||PREV_PAGE==='sinif-detay')?'siniflar':PREV_PAGE; // sınıf detayından geri → her zaman Sınıflar
@@ -1661,7 +1661,7 @@ async function toggleOgrenciDurum(id){
   const og=S.ogrenciler.find(o=>o.id===id);if(!og)return;
   const y=og.durum==='aktif'?'pasif':'aktif';
   if(y==='pasif'){ogrenciPasifeAlAkis(id);return;}
-  confirm_('Aktife Al','Öğrenci aktif yapılacak.',async()=>{setSyncing(true);await db.collection('ogrenciler').doc(id).update({durum:y});await ogrenciOlayEkle(id,null,null,y);_poll('ogrenciler');setSyncing(false);{const o=S.ogrenciler.find(z=>z.id===id);if(o)o.durum=y;}kayitIslemAcikysaYenile();try{renderAll();renderOgDetay();}catch(e){}});
+  confirm_('Aktife Al','Öğrenci aktif yapılacak.',async()=>{setSyncing(true);await db.collection('ogrenciler').doc(id).update({durum:y});await ogrenciOlayEkle(id,null,null,y);_poll('ogrenciler');setSyncing(false);{const o=S.ogrenciler.find(z=>z.id===id);if(o)o.durum=y;}kayitIslemAcikysaYenile();try{renderAll();renderOgDetay();}catch(e){}aktifHakUyari(id);});
 }
 
 // ── SINIF ──────────────────────────────────────────────
@@ -2298,6 +2298,9 @@ function odemeDersSayisiTekil(od,gorulen){
 }
 // Tarih sırası; aynı günde önce ücretli, sonra hediye paket, sonra hediye ders (eski günlerde sıra aynen: mevcut haklar değişmez)
 function odSirala(a,b){const h=o=>!o.hediye?0:o.odTip==='tekders'?2:1;return a.tarih.localeCompare(b.tarih)||(a.tarih>=PASIF_SIFIR_TARIHI?h(a)-h(b):0);}
+function dusBosBitis(bas,gecersizFn,dsFn){ // 0 derslik ödemenin bitişi: başlangıcından önceki son geçerli ders günü
+  let g=0;const d=new Date(bas.getFullYear(),bas.getMonth(),bas.getDate()-7);while(g++<200&&gecersizFn(dsFn(d)))d.setDate(d.getDate()-7);return d;
+}
 function hesaplaKayit(ogId,siId,manuelYok){
   const si=S.siniflar.find(s=>s.id===siId);
   if(!si)return null;
@@ -2352,7 +2355,8 @@ function hesaplaKayit(ogId,siId,manuelYok){
     const dersSayisiTekil=odemeDersSayisiTekil(od,gorulenDonem2);
     const dersSayisiHam=od.dersSayisiOzel!=null?od.dersSayisiOzel:dersSayisiTekil;
     const dersSayisi=dersSayisiHam-((od.iade&&od.iade.ders)||0)-(_kesDiz?(_kesDiz[_ix]||0):0); // iade edilen dersler düşülür; telafi dersleri sondaki dönemlerden düşülür
-    if(dersSayisi<=0)continue; // tamamen iade edilmiş ödeme
+    const _bosDus=dersSayisi===0&&!!od.dersDusum; // dersleri elle tamamen düşülmüş
+    if(dersSayisi<=0&&!_bosDus)continue; // tamamen iade edilmiş ödeme
     let donemBas;
     if(!zincirBitis){
       donemBas=ilkDersGunu(od.zincirBas&&od.zincirBas>od.tarih?od.zincirBas:od.tarih);
@@ -2361,6 +2365,7 @@ function hesaplaKayit(ogId,siId,manuelYok){
       zincirBitis=manuelTuket(_mD,k,od,zincirBitis,si,gecersiz,dateStr,pasifAr);
       donemBas=zincirDonemBasi(od,zincirBitis,ilkDersGunu(od.tarih),ogId,siId,gecersiz,dateStr,pasifAr);
     }
+    if(_bosDus){zincirBitis=toplamBitis=dusBosBitis(donemBas,gecersiz,dateStr);continue;}
     let donemBitis=nDersSonra(donemBas,dersSayisi);
     {const _kt=pasifArtiKesTarihi(pasifAr,dateStr,donemBas,donemBitis,od.tarih);if(_kt){donemBitis=pasifArtiSonDers(si,donemBas,_kt,gecersiz,dateStr);_kesA1=(pasifAr.find(a=>a[0]===_kt)||[])[1]||'';}} // 4 hafta+ pasif: kalan artı dersler sıfırlanır
     zincirBitis=donemBitis;
@@ -2527,7 +2532,8 @@ function _hodAsil(ogId,siId,iadeUygula=true){
     // başı ücret aynı kalır, ama iade edilen dersler hakedişe hiç yansımaz.
     const iadeDers=(iadeUygula&&od.iade&&od.iade.ders)||0;
     const dersSayisi=dersSayisiHam-iadeDers;
-    if(dersSayisi<=0)continue; // tamamen iade edilmiş ödeme: ders de gelir de yok
+    const _bosDus=dersSayisi===0&&!!od.dersDusum;
+    if(dersSayisi<=0&&!_bosDus)continue; // tamamen iade edilmiş ödeme: ders de gelir de yok
     let donemBas;
     if(!zincirBitis){
       donemBas=ilkDersGunu(od.zincirBas&&od.zincirBas>od.tarih?od.zincirBas:od.tarih);
@@ -2535,6 +2541,7 @@ function _hodAsil(ogId,siId,iadeUygula=true){
       zincirBitis=manuelTuket(_mD,k,od,zincirBitis,si,gecersiz,dateStr,pasifAr);
       donemBas=zincirDonemBasi(od,zincirBitis,ilkDersGunu(od.tarih),ogId,siId,gecersiz,dateStr,pasifAr);
     }
+    if(_bosDus){zincirBitis=dusBosBitis(donemBas,gecersiz,dateStr);continue;}
     let{liste,sonTarih}=nDersTarihleri(donemBas,dersSayisi);
     {const _kt=pasifArtiKesTarihi(pasifAr,dateStr,donemBas,sonTarih,od.tarih);if(_kt){liste=liste.filter(d=>d<_kt);sonTarih=pasifArtiSonDers(si,donemBas,_kt,gecersiz,dateStr);}} // 4 hafta+ pasif: sıfırlanan dersler hakedişe girmez
     sonuc.push({od:(iadeUygula&&od.iade)?{...od,tutar:(od.tutar||0)-(od.iade.tutar||0)}:od,tarihler:liste});
@@ -3256,16 +3263,6 @@ function openKayitIslem(siId,kayitId){
       <div class="ki-eylem" style="display:flex;gap:8px;margin-top:10px;"><button class="btn btn-amber btn-sm tek-satir-sigdir" id="btn-pasife-al" style="flex:1 1 0;min-width:0;white-space:nowrap;" onclick="kayitOgrenciPasife()">${L3('Pasife Al','Make Inactive','В неактивные')}</button>${dondurBtn}</div>
     </div>
     ${tasHTML}
-    <div class="ki-kart" id="ki-hak-kart">
-      <div class="ki-kart-bas" onclick="kiKartAc(this)"><div class="ki-baslik">${L3('Hak düzeltme','Adjust lessons','Корректировка уроков')}</div><span class="odeme-sinif-chevron">›</span></div>
-      <div class="ki-kart-govde">
-        <div class="ki-uyari">⚠ Bu butonlar yalnızca hata düzeltmek içindir. Ders eklemek için ödeme girin (paket ya da tek ders).</div>
-        <div style="display:flex;gap:6px;align-items:center;">
-          <button class="btn btn-green btn-sm" style="flex:1;padding:6px 10px;font-size:12.5px;" onclick="hakDuzeltOnay(1)">＋1 Hak</button>
-          <button class="btn btn-ghost btn-sm" style="flex:1;padding:6px 10px;font-size:12.5px;" onclick="hakDuzeltOnay(-1)">－1 Hak</button>
-        </div>
-      </div>
-    </div>
     <div class="ki-kart">
       <div class="ki-baslik">${L3('Kayıt türü','Enrollment type','Тип записи')}</div>
       <div class="kt-sw${k.tip==='paket'?'':' kt-tek'}${turKilit?' kt-kilit':''}" id="kt-sw" role="switch" aria-disabled="${turKilit}" tabindex="0" aria-checked="${k.tip==='paket'?'false':'true'}" data-p="${k.tip==='paket'?0:1}" data-a="${L3('4 Haftalık Paket','4-Week Package','4-недельный пакет')}" data-b="${L3('Tek Ders','Single Lesson','Разовое занятие')}" style="--p:${k.tip==='paket'?0:1}">
@@ -3376,9 +3373,6 @@ function kayitTipDegistir(){
     setSyncing(false);
     openKayitIslem(CUR_SINIF,CUR_KAYIT);
   });
-}
-function hakDuzeltOnay(n){
-  confirm_('Hak düzeltme',(n>0?'+1':'−1')+' ders hakkı '+(n>0?'eklenecek':'düşülecek')+'. Bu işlem yalnızca hata düzeltmek içindir. Onaylıyor musunuz?',()=>hakEkle(n),false,'Tamam');
 }
 async function hakEkle(n){
   const si=S.siniflar.find(s=>s.id===CUR_SINIF);

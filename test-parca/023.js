@@ -18,6 +18,7 @@ var MK={
  r_wa:['Hatırlatma mesaj şablonları','Reminder message templates','Шаблоны сообщений'],
  r_sube:['Şubeleri yönet','Manage branches','Управление филиалами'],
  r_studyo:['Stüdyoları yönet','Manage studios','Управление студиями'],
+ r_dersdus:['Fazla dersi düzeltir','Corrects extra lessons','Исправляет лишние уроки'],
  r_onay:['Onay kuralları','Approval rules','Правила подтверждения'],
  r_vkontrol:['Şüpheli kayıtları gösterir','Shows suspicious records','Показывает подозрительные записи'],
  r_hata:['Bu cihazdaki son hatalar','Recent errors on this device','Последние ошибки на устройстве'],
@@ -25,7 +26,7 @@ var MK={
  r_ogsil:['Öğrenciyi kalıcı siler','Deletes a student permanently','Удаляет ученика навсегда'],
  r_sinsil:['Sınıfı kalıcı siler','Deletes a class permanently','Удаляет класс навсегда']
 };
-var SATIR=[['openEgitmenlerSayfa','r_egitmen'],['openEgitmenGiderler','r_param'],['openWaSablonModal','r_wa'],['subeSayfaAc','r_sube'],['studyoSayfaAc','r_studyo'],['onayAyarAc','r_onay'],['veriKontrolAc','r_vkontrol'],['hataLogAc','r_hata'],['ozelSaatDenetimi','r_ozelsaat'],["veriSilAc('ogrenci')",'r_ogsil'],["veriSilAc('sinif')",'r_sinsil']];
+var SATIR=[['openEgitmenlerSayfa','r_egitmen'],['openEgitmenGiderler','r_param'],['openWaSablonModal','r_wa'],['subeSayfaAc','r_sube'],['studyoSayfaAc','r_studyo'],['dersDusAc','r_dersdus'],['onayAyarAc','r_onay'],['veriKontrolAc','r_vkontrol'],['hataLogAc','r_hata'],['ozelSaatDenetimi','r_ozelsaat'],["veriSilAc('ogrenci')",'r_ogsil'],["veriSilAc('sinif')",'r_sinsil']];
 var ACCALT={'acc-yonetim':'s_yonetim','acc-tema':'s_tema','acc-guvenlik':'s_guvenlik','acc-yedek':'s_yedek','acc-excel':'s_excel','acc-pwa':'s_pwa','acc-birlestir':'s_birlestir','acc-veri':'s_veri','acc-tehlike':'s_tehlike'};
 var DIN={veriN:null,yedekYas:null};
 function mt(k){var a=MK[k];if(!a)return '';return LANG==='en'?a[1]:LANG==='ru'?a[2]:a[0];}

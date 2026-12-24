@@ -1,5 +1,42 @@
 
 
+function renderTakvimHafta(){
+  const gunler=haftaGunleri(TAK_HAFTA_OFFSET);
+  const bugun=bugunTarih();
+
+  // Hafta label
+  const bas=new Date(gunler[0]+'T00:00:00');
+  const bit=new Date(gunler[6]+'T00:00:00');
+  const haftaLabel=bas.toLocaleDateString(LC(),{day:'numeric',month:'long'})+
+    ' – '+bit.toLocaleDateString(LC(),{day:'numeric',month:'long',year:'numeric'});
+
+  let html=`<div class="hafta-nav">
+    <button class="btn btn-ghost btn-sm" onclick="takHaftaDegis(-1)">‹</button>
+    <div style="font-size:13px;font-weight:600;cursor:pointer;" onclick="takHaftaDegis(0)">${TAK_HAFTA_OFFSET===0?t('bu_hafta'):haftaLabel}</div>
+    <button class="btn btn-ghost btn-sm" onclick="takHaftaDegis(1)">›</button>
+  </div>
+  <div class="hafta-gunler">`;
+
+  gunler.forEach((tarih,i)=>{
+    const d=new Date(tarih+'T00:00:00');
+    const sayi=d.getDate();
+    const dersVar=gunDersleri(tarih).length>0;
+    const isBugun=tarih===bugun;
+    const isSecili=tarih===TAK_SEL_GUN;
+    let cls='hafta-gun-btn';
+    if(isBugun)cls+=' bugun';
+    if(isSecili)cls+=' secili';
+    html+=`<button class="${cls}" onclick="takGunSec('${tarih}')">
+      <div class="hafta-gun-ad">${GUN_KISA_PAZ_BASI_F()[i]}</div>
+      <div class="hafta-gun-sayi">${sayi}</div>
+      ${dersVar?'<div class="hafta-gun-nokta"></div>':'<div style="width:5px;height:5px;"></div>'}
+    </button>`;
+  });
+
+  html+='</div><div id="takvim-gun-detay"></div>';
+  return html;
+}
+
 function renderTakvimAy(){
   const bugun=simdikiZaman();
   const hedefAy=new Date(bugun.getFullYear(),bugun.getMonth()+TAK_AY_OFFSET,1);

@@ -5,3 +5,4 @@
 - 99xzo-test-yarisma-test-db.py: test.html'den Jack & Jill test veritabanına bağlanır (yarisma.html?proje=test; canlıya ASLA gitmez)
 - 99xzv-test-portal-yoklama-yerel.py: YALNIZCA TEST, canlıya ASLA gitmez: test'te sunucu olmadığından portal önizlemesinde `o_yoklama` isteğinin yerel karşılığı (`PORTAL_YOKLAMA_YEREL`)
 - 99z-donem-gun-kaymasi.py: ders günü değişen sınıfta eğitmen ödeme dönemi yeni güne kayar (hak ediş kuralı, Fatih onayı bekleniyor)
+- 99zc-ders-dusme.py: +1/−1 Hak kartı kalkar; Yönetim → 'Ders Düşme' (yalnızca düşer, neden zorunlu, geçmişe yazılır); aktife alınanın dersi 0 değilse uyarı (hak kuralı, Fatih onayı bekleniyor)

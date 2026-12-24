@@ -23,12 +23,15 @@ function sayfada(ADET) {
     const aktif = async () => { S.ogrenciler[0].durum = 'aktif'; await ogrenciOlayEkle('o', null, null, 'aktif'); };
     // ——— AYRI DEFTER: her gün yürür; ders günü akşamı 1 ders düşer; tatil/donuk/pasif günü düşmez ———
     const SIFIR = typeof PASIF_SIFIR_TARIHI !== 'undefined'; // yeni pasif kuralı bu dosyada var mı
+    const DUS = typeof dersDusPlan === 'function'; // ders düşme bu dosyada var mı
     const defter = gunNo => ({ g: gunNo, q: [], borc: 0, ilkBorc: '', basladi: false, donuk: false, pasif: '', tatil: new Set(), pasifGun: new Set(), hepTek: false,
       hak() { return this.q.reduce((t, x) => t + x.n, 0); }, tur(k) { return this.q.filter(x => x.k === k).reduce((t, x) => t + x.n, 0); },
       dersGunu(t) { return G(t).getDay() === this.g; },
       ver(k, n, t, fiyat) { let kal = n; if (this.yeni) { this.borc = 0; this.yeni = false; } if (this.borc > 0) { let ilk = t; while (!this.dersGunu(ilk)) ilk = art(ilk, 1); let pg = 0; for (let d = this.ilkBorc; d < ilk; d = art(d, 1)) if (this.pasifGun.has(d)) pg++;
           if (SIFIR ? this.borc >= 4 : fark(this.ilkBorc, ilk) - pg > 28) { this.borc = 0; } else { const y = Math.min(kal, this.borc); kal -= y; this.borc -= y; if (this.borc > 0) { let c = this.ilkBorc, b = y; while (b > 0) { c = art(c, 7); if (!this.gecersiz(c)) b--; } this.ilkBorc = c; } } }
-        this.basladi = true; if (kal > 0) { const r = k === 'ucretli' ? 0 : n % 4 ? 2 : 1, e = { k, n: kal, f: fiyat || 0, t, r }; let i = this.q.length; while (i > 0 && this.q[i - 1].t === t && this.q[i - 1].r > r) i--; this.q.splice(i, 0, e); } },
+        this.basladi = true; if (kal > 0) { const r = k === 'ucretli' ? 0 : n % 4 ? 2 : 1, e = { k, n: kal, f: fiyat || 0, len: n, t, r }; let i = this.q.length; while (i > 0 && this.q[i - 1].t === t && this.q[i - 1].r > r) i--; this.q.splice(i, 0, e); } },
+      // ders düşme (99zc): önce manuel, sonra en sondaki ödeme/hediye; ödemenin parası kalan derslere yayılır
+      dus(n) { this.dustu = true; for (const man of [true, false]) for (let i = this.q.length - 1; i >= 0 && n > 0; i--) { const e = this.q[i]; if ((e.k === 'manuel') !== man) continue; const al = Math.min(n, e.n); n -= al; e.n -= al; if (e.f) { const T = e.f * e.len; e.len -= al; e.f = e.len ? T / e.len : 0; } if (!e.n) this.q.splice(i, 1); } },
       gecersiz(t) { return this.tatil.has(t) || this.pasifGun.has(t) || (this._dg || new Set()).has(t); },
       aksam(t) { if (this.donuk) (this._dg = this._dg || new Set()).add(t); if (this.pasif) this.pasifGun.add(t); if (!this.dersGunu(t) || this.gecersiz(t) || !this.basladi) return;
         if (this.q.length) { if (--this.q[0].n === 0) this.q.shift(); } else { if (!this.borc) this.ilkBorc = t; this.borc++; } },
@@ -53,6 +56,7 @@ function sayfada(ADET) {
       else if (ad === 'coz') { D.donuk = false; await dondur(); }
       else if (ad === 'pasif') { D.pasif = bugun; D.iadeli = n === 'iade'; if (SIFIR) { D.q = []; D.borc = 0; D.yeni = true; } else if (n === 'iade') { const p = D.q.some(z => z.k === 'ucretli'); if (p) D.q = D.q.filter(z => z.k === 'manuel'); } await pasif(n === 'iade'); }
       else if (ad === 'aktif') { if (!SIFIR && fark(D.pasif, bugun) >= 28) { D.q = []; D.borc = 0; D.yeni = true; } if (SIFIR && D.pasif === bugun) return; D.pasif = ''; await aktif(); }
+      else if (ad === 'dus') { D.dus(+n); const p = dersDusPlan('s', 'o', +n); if (!p || !p.uygun) { hata('DERS DÜŞME', `${h} dersten ${n} düşülemedi | bugün ${bugun} | ${iz.join(' > ')}`); return; } await dersDusYaz('s', 'o', +n, 'test'); say('dusme'); }
       else if (ad === 'tatil') { D.tatil.add(n); S.tatiller = [...S.tatiller, { id: n, tarih: n }]; } };
     // ——— A) TÜM KOMBİNASYONLAR: paket(4/8/12) × eklenen × eklendiği hafta × ara işlem × işlem haftası × ara süresi ———
     const ekler = [[], ['hders:1'], ['hders:2'], ['hders:3'], ['hpaket:4'], ['hpaket:4', 'hders:1'], ['hpaket:4', 'hders:3'], ['hpaket:4', 'hpaket:4'], ['paket:4'], ['paket:4', 'hders:2']];
@@ -68,9 +72,9 @@ function sayfada(ADET) {
     let tohum = 20261224; const rnd = m => (tohum = (tohum * 48271) % 2147483647) % m;
     for (let i = 0; i < ADET; i++) { const gunNo = rnd(7); kur(gunNo); bugun = art('2026-12-28', rnd(7)); const b0 = bugun, D = defter(gunNo), iz = []; await olayYap(D, 'paket:4', iz); say('rastgele'); let ok = true;
       for (let g = 0; g < 182 && ok; g++) { bugun = art(b0, g);
-        if (g && rnd(9) === 0) { let o = null; const z = rnd(12);
+        if (g && rnd(9) === 0) { let o = null; const z = rnd(DUS ? 14 : 12);
           if (D.pasif) { if (z < 5) o = 'aktif'; } else if (D.donuk) { if (z < 5) o = 'coz'; }
-          else if (z < 4) o = 'paket:' + [4, 4, 8, 12][rnd(4)]; else if (z === 4) o = 'hpaket:4'; else if (z < 7) o = 'hders:' + (1 + rnd(3)); else if (z === 7 && D.hak() >= 1) o = 'dondur'; else if (z === 8) o = 'pasif:' + (rnd(2) ? 'iade' : 'iadesiz'); else if (z === 9) o = 'tatil:' + art(bugun, 1 + rnd(20)); else if (z === 10 && D.hak() > 0) o = 'manuel:1';
+          else if (z < 4) o = 'paket:' + [4, 4, 8, 12][rnd(4)]; else if (z === 4) o = 'hpaket:4'; else if (z < 7) o = 'hders:' + (1 + rnd(3)); else if (z === 7 && D.hak() >= 1) o = 'dondur'; else if (z === 8) o = 'pasif:' + (rnd(2) ? 'iade' : 'iadesiz'); else if (z === 9) o = 'tatil:' + art(bugun, 1 + rnd(20)); else if (z === 10 && D.hak() > 0 && !D.dustu) o = 'manuel:1' ; /* +1 düğmesi kalktı */ else if (z > 11 && D.hak() > 0) o = 'dus:' + (1 + rnd(D.hak()));
           if (o === 'aktif' && D.pasif === bugun) o = null; if (o) await olayYap(D, o, iz); }
         ok = karsilastir(D, 'rastgele #' + i, iz, { pasifMi: !!D.pasif }); D.aksam(bugun); } }
     // ——— C) Aynı gün girilen paket + hediye: kayıt sırası (veritabanı karışık verir) sonucu ve İADEYİ değiştirmemeli ———
@@ -96,7 +100,7 @@ async function kos({ dosya = 'test.html', adet = 200, zorla = false } = {}) {
     r = await p.evaluate(sayfada, adet);
   } finally { await b.close(); }
   for (const t in r.H) { hatalar.push(`  ✗ ${t}: ${r.H[t].n} kez`); r.H[t].ornek.forEach(o => hatalar.push('      ' + o.slice(0, 600))); }
-  return { hatalar, ozet: `${r.N.kombinasyon} kombinasyon + ${r.N.rastgele} rastgele öğrenci, ${r.N.karsilastirma} karşılaştırma, ${r.N.cevirme || 0} manuel→hediye çevirme` };
+  return { hatalar, ozet: `${r.N.kombinasyon} kombinasyon + ${r.N.rastgele} rastgele öğrenci, ${r.N.karsilastirma} karşılaştırma, ${r.N.cevirme || 0} manuel→hediye çevirme, ${r.N.dusme || 0} ders düşme` };
 }
 module.exports = { kos };
 if (require.main === module) kos({ dosya: process.argv[2] || 'test.html', adet: +(process.argv[3] || 1500), zorla: true }).then(r => { console.log(r.ozet + '\n' + r.hatalar.join('\n')); process.exit(r.hatalar.length ? 1 : 0); });

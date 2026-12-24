@@ -942,9 +942,9 @@ let YETKI_GIZLI=new Set();let YETKI_SAHIP_MI=false;let YETKI_EPOSTA='';
 // 'yoneticiler/{uid}.yazma' = izin verilen kategoriler listesi. Alan yoksa kısıtsız (mevcut kullanıcılar etkilenmez).
 // Boş liste = salt okunur. Sahip her zaman yazabilir. Tüm yazmalar db katmanından geçtiği için tek noktada denetlenir.
 const YAZMA_KATEGORILER=[
-  {k:'ogrenci',ad:'👤 Öğrenci ekle/düzenle/sil, sınıfa kaydet, dondur, hak ekle, portal şifre sıfırla'},
+  {k:'ogrenci',ad:'👤 Öğrenci ekle/düzenle/sil, sınıfa kaydet, dondur, portal şifre sıfırla'},
   {k:'sinif',ad:'🎵 Sınıf oluştur/düzenle/kapat/sil, tatiller, ders iptali'},
-  {k:'odeme',ad:'💳 Ödeme gir/düzenle/sil, iade'},
+  {k:'odeme',ad:'💳 Ödeme gir/düzenle/sil, iade, ders düşme'},
   {k:'yoklama',ad:'✓ Yoklama al/düzenle'},
   {k:'ozel',ad:'⭐ Özel ders paketleri ve seansları'},
   {k:'video',ad:'🎬 Ders videoları ekle/düzenle'},
@@ -990,9 +990,9 @@ function yetkiJwtEposta(tk){try{const p=JSON.parse(atob(tk.split('.')[1].replace
 // ── Yetkisi olmayan düğmeleri PASİF göster (gizleme/engelleme tek noktada) ──
 // onclick içindeki işlev adına göre düğmenin yazma kategorisi bulunur; kullanıcıda yoksa düğme soluk görünür ve tıklanınca uyarı verir.
 const YETKI_ISLEM_HARITA={
-  ogrenci:['kayitBasvuruEkle','kayitBasvuruReddet','kayitBasvuruSil','kayitLinkOlustur','kayitLinkSil','openOgrenciModal','saveOgrenci','ogrenciPasifeAlTamam','kayitOgrenciPasife','toggleOgrenciDurum','toggleDondur','hakEkle','hakDuzeltOnay','ogDetaySinifTasi','saveSinifOgrenci','openSinifOgrenci','silKayit','tasiKayit','ogDetaySinifEkle','ogDetaySinifSil','oeYeniOgrenci','portalSifreDegistirModal','portalSifreKaydet','portalNotGonder','dersKaydiSil','oeOgrenciSec'],
+  ogrenci:['kayitBasvuruEkle','kayitBasvuruReddet','kayitBasvuruSil','kayitLinkOlustur','kayitLinkSil','openOgrenciModal','saveOgrenci','ogrenciPasifeAlTamam','kayitOgrenciPasife','toggleOgrenciDurum','toggleDondur','hakEkle','ogDetaySinifTasi','saveSinifOgrenci','openSinifOgrenci','silKayit','tasiKayit','ogDetaySinifEkle','ogDetaySinifSil','oeYeniOgrenci','portalSifreDegistirModal','portalSifreKaydet','portalNotGonder','dersKaydiSil','oeOgrenciSec'],
   sinif:['openSinifModal','saveSinif','sinifBirlestir','openBirlestirModal','sinifDurumToggle','tatilEkle','tatilSil','dersIptalKaydet','dersIptalKaldir','sinifLegacyKiraTemizle','dersIptalAc'],
-  odeme:['openOdemeModal','saveOdeme','silOdeme','odemeOnarimUygula'],
+  odeme:['dersDusSec','dersDusKaydet','aktifHakSifirla','openOdemeModal','saveOdeme','silOdeme','odemeOnarimUygula'],
   yoklama:['yoklamaAlKaydet','yoklamaOgrenciden'],
   ozel:['ozelEkleBaslat','openOzelPaketModal','saveOzelPaket','silOzelPaket','saveDersPlan','otSeansSil','otSeansDuzenle','ooKaydet','ooDuzenle','ooSil','ozelSaatDenetimi','openOzelOdemeModal','openOzelSaatModal','osUygula'],
   video:['openVideoSinifModal','saveVideoSinif','silVideoSinif'],
