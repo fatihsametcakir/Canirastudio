@@ -1655,7 +1655,7 @@ async function renderGiderRapor(){
         </div>`).join(''):`
         <div class="gider-satir" style="font-size:13px;font-weight:700;border-top:1px solid var(--border2);margin-top:4px;padding-top:8px;">
           <span style="color:var(--text2);">${isAsistan?L3('Kasa Farkı','Cash Difference','Разница по кассе'):'⭐ '+(d.egitmen?.ad||basEgitmen?.ad||t('bas_egitmen'))} ${isAsistan?'':t('kari')}</span>
-          <span style="color:${karRenk};">${d.basEgitmenKar.toLocaleString(LC())} ₺</span>
+          <span style="color:${isAsistan&&d.basEgitmenKar<0&&d.sinifGelir-d.kira-d.pratikPay-(d.bolunenPay||0)>=0?'var(--text)':karRenk};">${(d.basEgitmenKar<0?'−':'')+Math.abs(d.basEgitmenKar).toLocaleString(LC())} ₺</span>
         </div>`}
         ${(d.basEgitmenKar<0&&!d.ikiBasEgitmen)?'<div style="font-size:10.5px;color:var('+(d.sinifGelir-d.kira-d.pratikPay-(d.bolunenPay||0)<0?'--sr-neg':'--text2')+');margin:2px 0 0;line-height:1.4;">'+zararNotu(d)+'</div>':''}
         ${(d.basEgitmenKar===0&&!d.ikiBasEgitmen)?(()=>{

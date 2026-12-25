@@ -3257,7 +3257,7 @@ function bolunenDonemKalemleri(donemBasStr){
 function zararNotu(d){
   if(d.sinifGelir-d.kira-d.pratikPay-(d.bolunenPay||0)<0)return t('gg_zarar_not');
   const n=(-d.basEgitmenKar).toLocaleString(LC())+' ₺';
-  return L3('ℹ Zarar değildir. Gelir kira ve pratiği karşıladı; eğitmen ödemesinin '+n+' kadarı önceki aylarda giren paradan karşılanır.','ℹ Not a loss. Income covered rent and practice; '+n+' of the instructor payment comes from money received in earlier months.','ℹ Это не убыток. Доход покрыл аренду и практику; '+n+' из выплаты преподавателям покрывается деньгами прошлых месяцев.');
+  return L3('('+n+' önceki aylarda giren paradan karşılandı)','('+n+' covered by money received in earlier months)','('+n+' покрыто деньгами прошлых месяцев)');
 }
 function sinifAyPayHesapla(si,ay,sinifGelir,pratikPay,gelecek,as,bolPay){
   const egitmen=S.egitmenler.find(e=>e.id===si.egitmenId);
@@ -3358,7 +3358,7 @@ function egDonemBlokHtml(si,ay){
       ${(d.bolunenKalemler||[]).map(k=>hesapSatir(egEsc(k.ad),-k.tutar)).join('')}
       ${hesapSatir(L3('Kalan','Left','Остаток'),_kalan,true)}
       ${h}
-      ${hesapSatir(d.egitmen&&d.egitmen.basEgitmen?'⭐ '+d.egitmen.ad:L3('Stüdyoya Kalan','Left for Studio','Остаётся студии'),d.basEgitmenKar,true)}
+      ${hesapSatir(d.egitmen&&d.egitmen.basEgitmen?'⭐ '+d.egitmen.ad:'⭐ '+t('stuydo_kari'),d.basEgitmenKar,true)}
       <div class="hs-not">${L3('Eğitmen payı, yapılan derslerin ücretinin yüzdesidir. Kalan yetmezse kalan bölüşülür.','The instructor share is a percentage of the lesson fees. If what is left is not enough, it is split.','Доля преподавателя — процент от оплаты проведённых уроков. Если остатка не хватает, делится остаток.')}</div></div>`;
   }
   return cikti;
