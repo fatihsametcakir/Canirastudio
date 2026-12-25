@@ -39,6 +39,7 @@ CSS = """
 <style id="sifre-talep-stil">
 #m-sifre-talep{z-index:10001!important}
 .su-link{display:block;margin:12px auto 0;background:none;border:none;color:var(--text3);font-size:13px;cursor:pointer;text-decoration:underline;padding:6px;}
+#su-hata:not(:empty){font-size:13px;line-height:1.4;color:var(--accent);margin-top:6px;}
 .su-sonuc{text-align:center;padding:10px 4px 4px;font-size:14px;line-height:1.5;color:var(--text2);}
 .su-sonuc b{display:block;font-size:16px;color:var(--text);margin-bottom:6px;}
 .st-sifre{font-size:24px;font-weight:700;letter-spacing:1px;text-align:center;padding:14px 8px;margin:10px 0;border:1.5px solid #d9ac52a6;border-radius:14px;background:var(--surface2);user-select:all;overflow-wrap:anywhere;}
@@ -59,21 +60,22 @@ const stTipAd=t=>t==='asistan'?L3('Asistan','Assistant','Ассистент'):t=
 function sifreUnuttumAc(tip){
   SU_TIP=tip;const as=tip==='asistan',kaynak=document.getElementById(as?'login-as-kullanici':tip==='egitmen'?'login-eg-tel':'login-tel');
   document.getElementById('m-sifre-talep-title').textContent=suAd();
-  document.getElementById('m-sifre-talep-content').innerHTML=`<div class="field"><label>${as?t('as_kullanici'):t('telefon_no')}</label><input class="eg-in" id="su-kimlik" type="${as?'text':'tel'}" maxlength="40" autocapitalize="none" autocorrect="off" spellcheck="false"/></div>
+  document.getElementById('m-sifre-talep-content').innerHTML=`<div class="field"><label>${as?t('as_kullanici'):t('telefon_no')}</label><input class="eg-in" id="su-kimlik" type="${as?'text':'tel'}" maxlength="40" autocapitalize="none" autocorrect="off" spellcheck="false" oninput="suHata('')"/><div id="su-hata" role="alert"></div></div>
     <div class="as-form-not">${L3('Talebin yönetime gider. Onaylanınca yönetim sana geçici bir şifre iletir.','Your request goes to the studio management. Once approved, they will give you a temporary password.','Запрос уйдёт администрации студии. После одобрения вам сообщат временный пароль.')}</div>
     <div style="display:flex;gap:8px;"><button class="btn btn-ghost" style="flex:1;" onclick="closeModal('m-sifre-talep')">${t('btn_iptal')}</button><button class="btn btn-accent" style="flex:1;" id="su-gonder" onclick="sifreTalepGonder()">${L3('Talep Gönder','Send Request','Отправить')}</button></div>`;
   document.getElementById('su-kimlik').value=(kaynak&&kaynak.value||'').trim();
   openModal('m-sifre-talep');
 }
+const suHata=m=>{const h=document.getElementById('su-hata');if(h&&h.textContent!==m)h.textContent=m;};
 async function sifreTalepGonder(){
   const kimlik=document.getElementById('su-kimlik').value.trim(),b=document.getElementById('su-gonder'),as=SU_TIP==='asistan';
   if(b.disabled)return;
-  if(as?!kimlik:kimlik.replace(/\D/g,'').length<10){showToast(as?L3('Kullanıcı adını yaz','Enter your username','Введите имя пользователя'):L3('Telefon numaranı yaz','Enter your phone number','Введите номер телефона'),'error');return;}
-  b.disabled=true;
+  if(as?!kimlik:kimlik.replace(/\D/g,'').length<10){suHata(as?L3('Kullanıcı adını yaz','Enter your username','Введите имя пользователя'):L3('Telefon numaranı yaz','Enter your phone number','Введите номер телефона'));return;}
+  suHata('');b.disabled=true;
   try{
     await portalApiAnonim('sifre_talep',{tip:SU_TIP,kimlik});
-    document.getElementById('m-sifre-talep-content').innerHTML=`<div class="su-sonuc"><b>${L3('Talep Gönderildi','Request Sent','Запрос отправлен')}</b>${L3('Bu bilgi kayıtlıysa talebin yönetime ulaştı. Geçici şifreni yönetimden al.','If these details are registered, your request has reached the management. Get your temporary password from them.','Если эти данные зарегистрированы, запрос получен. Временный пароль сообщит администрация.')}</div><button class="btn btn-accent" style="width:100%;margin-top:12px;" onclick="closeModal('m-sifre-talep')">${L3('Tamam','OK','ОК')}</button>`;
-  }catch(e){showToast(e.message||'Hata','error');b.disabled=false;}
+    document.getElementById('m-sifre-talep-content').innerHTML=`<div class="su-sonuc"><b>${L3('Talep Gönderildi','Request Sent','Запрос отправлен')}</b>${L3('Talebin yönetime ulaştı. Geçici şifreni yönetimden al.','Your request has reached the management. Get your temporary password from them.','Запрос получен администрацией. Она сообщит вам временный пароль.')}</div><button class="btn btn-accent" style="width:100%;margin-top:12px;" onclick="closeModal('m-sifre-talep')">${L3('Tamam','OK','ОК')}</button>`;
+  }catch(e){suHata(e.message||'Hata');b.disabled=false;}
 }
 // ── Yönetim (yalnızca sahip): çandaki talepler ──
 const stBekleyen=()=>ST_LISTE.filter(x=>x.durum==='bekliyor').sort((a,b)=>(b.zaman||0)-(a.zaman||0));
@@ -173,7 +175,7 @@ def uygula(s):
     s = _de(s, "veri.surum=((h&&h.surum)||0)+1;", "veri.surum=((h&&h.surum)||0)+1;veri.gecici=true;")
     s = _de(s, "Şifre değişince asistanın açık oturumları kapanır.'", "Şifre değişince asistanın açık oturumları kapanır; ilk girişte kendi şifresini belirlemek zorundadır.'")
     # sunucu mesajları + eğitmen ilk giriş kartında kod metni görünüyordu
-    s = _de(s, "  const k=SRV_MESAJLAR[m];if(k)return t(k);", "  if(m==='Yeni şifre geçici şifreyle aynı olamaz.')return L3(m,'The new password must differ from the temporary one.','Новый пароль должен отличаться от временного.');\n  if(m==='Telefon numaranızı yazın.')return L3(m,'Enter your phone number.','Введите номер телефона.');\n  if(m==='Kullanıcı adınızı yazın.')return L3(m,'Enter your username.','Введите имя пользователя.');\n  const k=SRV_MESAJLAR[m];if(k)return t(k);")
+    s = _de(s, "  const k=SRV_MESAJLAR[m];if(k)return t(k);", "  if(m==='Yeni şifre geçici şifreyle aynı olamaz.')return L3(m,'The new password must differ from the temporary one.','Новый пароль должен отличаться от временного.');\n  if(m==='Telefon numaranızı yazın.')return L3(m,'Enter your phone number.','Введите номер телефона.');\n  if(m==='Bu kullanıcı adı kayıtlı değil.')return L3(m,'This username is not registered.','Такое имя пользователя не зарегистрировано.');\n  if(m==='Bu telefon numarası kayıtlı değil.')return L3(m,'This phone number is not registered.','Этот номер телефона не зарегистрирован.');\n  if(m==='Kullanıcı adınızı yazın.')return L3(m,'Enter your username.','Введите имя пользователя.');\n  const k=SRV_MESAJLAR[m];if(k)return t(k);")
     s = _de(s, """document.getElementById('eg-icerik').innerHTML=`<div class="portal-card" style="text-align:center;padding:28px 18px;"><div style="font-size:34px;margin-bottom:8px;">🔑</div><div style="font-size:15px;font-weight:600;margin-bottom:6px;">'+t('portal_devam_sifre')+'</div>""", """document.getElementById('eg-icerik').innerHTML=`<div class="portal-card" style="text-align:center;padding:28px 18px;"><div style="font-size:34px;margin-bottom:8px;">🔑</div><div style="font-size:15px;font-weight:600;margin-bottom:6px;">${t('portal_devam_sifre')}</div>""")
     i = s.rindex('</body>')
     return s[:i] + CSS + TALEP + s[i:]

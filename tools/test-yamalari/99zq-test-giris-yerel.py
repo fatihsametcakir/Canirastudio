@@ -37,6 +37,7 @@ JS = r"""
     if(i==='asistan_giris')return giris('asistan',ek);if(i==='egitmen_giris')return giris('egitmen',ek);
     if(i==='sifre_talep'){
       const b=ek.tip==='asistan'?liste('asistan_hesaplar').filter(x=>x.kullanici===String(ek.kimlik).toLowerCase().replace(/\s+/g,'')&&x.aktif!==false):kisiler(ek.tip,ek.kimlik);
+      if(!b.length)throw new Error(srvMsg(ek.tip==='asistan'?'Bu kullanıcı adı kayıtlı değil.':'Bu telefon numarası kayıtlı değil.'));
       b.forEach(x=>{const id=ek.tip+'_'+x.id;if((D.sifre_talepleri[id]||{}).durum==='bekliyor')return;D.sifre_talepleri[id]={tip:ek.tip,hedefId:x.id,ad:((x.ad||'')+' '+(x.soyad||'')).trim(),kimlik:ek.tip==='asistan'?'@'+x.kullanici:s10(x.tel),durum:'bekliyor',zaman:Date.now()};});
       yaz();haber('sifre_talepleri');return {ok:true};
     }

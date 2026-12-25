@@ -679,7 +679,8 @@ async function asistanSifre(req, res, ot) {
 }
 // ── Şifremi Unuttum (giriş ekranı; Fatih 25 Aralık 15:47–15:48) ──
 // Talep `sifre_talepleri/{tip}_{id}` olarak yazılır, sahibin çanına düşer; onaylarsa geçici şifre belirler (`gecici: true` → girişte değiştirmek zorunlu).
-// Bilgi kayıtlı olsun olmasın AYNI yanıt döner (kimin kayıtlı olduğu sızmasın). Bekleyen talep varsa ikincisi açılmaz.
+// Kayıtlı olmayan kullanıcı adı/telefonla talep GİTMEZ, uyarı döner (Fatih 25 Aralık 16:33). Deneyerek numara aranmasın diye ağ başına TALEP_ESIK denemede kilit var.
+// Bekleyen talep varsa ikincisi açılmaz.
 const TALEP_ESIK = 10;
 async function sifreTalep(req, res) {
   const tip = String(req.body.tip || ''), kimlik = String(req.body.kimlik || '').slice(0, 60);
@@ -695,6 +696,7 @@ async function sifreTalep(req, res) {
     bulunan = (await db.collection(tip === 'ogrenci' ? 'ogrenciler' : 'egitmenler').get()).docs.map((x) => ({ id: x.id, ...x.data() })).filter((x) => son10(x.tel) === tel);
   }
   await hataKaydet(k, TALEP_ESIK);
+  if (!bulunan.length) return hata(res, 404, tip === 'asistan' ? 'Bu kullanıcı adı kayıtlı değil.' : 'Bu telefon numarası kayıtlı değil.');
   for (const x of bulunan.slice(0, 5)) { // aynı telefonu paylaşan aile üyeleri ayrı talep olur; yanlış olan reddedilir
     const ref = db.collection('sifre_talepleri').doc(tip + '_' + x.id), v = await ref.get();
     if (v.exists && v.data().durum === 'bekliyor') continue;

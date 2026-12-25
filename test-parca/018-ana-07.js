@@ -255,6 +255,8 @@ function srvMsg(m){
   if(!m)return '';
   if(m==='Yeni şifre geçici şifreyle aynı olamaz.')return L3(m,'The new password must differ from the temporary one.','Новый пароль должен отличаться от временного.');
   if(m==='Telefon numaranızı yazın.')return L3(m,'Enter your phone number.','Введите номер телефона.');
+  if(m==='Bu kullanıcı adı kayıtlı değil.')return L3(m,'This username is not registered.','Такое имя пользователя не зарегистрировано.');
+  if(m==='Bu telefon numarası kayıtlı değil.')return L3(m,'This phone number is not registered.','Этот номер телефона не зарегистрирован.');
   if(m==='Kullanıcı adınızı yazın.')return L3(m,'Enter your username.','Введите имя пользователя.');
   const k=SRV_MESAJLAR[m];if(k)return t(k);
   const x=/^Çok fazla hatalı deneme\. (\d+) (dakika|saniye)/.exec(m);

@@ -16,6 +16,10 @@ async function kos({ dosya = 'test.html', resim } = {}) {
       await bekle(1700);
       const kimlik = { asistan: ['#login-as-kullanici', 'Deneme'], ogrenci: ['#login-tel', '0532 111 22 33'], egitmen: ['#login-eg-tel', '0555 111 22 33'] }[tip], sif = { asistan: '#login-as-sifre', ogrenci: '#login-og-sifre', egitmen: '#login-eg-sifre' }[tip], gir = `#login-${tip}-fields .btn-accent`;
       await p.evaluate(t => loginModeSet(t), tip); await p.fill(kimlik[0], kimlik[1]); await bekle(200); await cek('1giris'); await tara('#login-screen', 'giriş');
+      // kayıtlı olmayan ad/numara: uyarı, talep gitmez (Fatih 25 Aralık 16:33)
+      await p.click(`#login-${tip}-fields .su-link`); await bekle(200); const say = () => p.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('test_sifre') || '{}').sifre_talepleri || {}).length);
+      for (const y of tip === 'asistan' ? ['asdfgh', 'dene'] : ['0599 999 99 99', tip === 'ogrenci' ? '0555 111 22 33' : '0532 111 22 33']) { await p.fill('#su-kimlik', y); await p.click('#su-gonder'); await bekle(150); ok(/kayıtlı değil|not registered|не зарегистрирован/.test(await p.textContent('#su-hata')) && await say() === 0 && await p.locator('.su-sonuc').count() === 0, `${et} kayıtsız "${y}" talebi gitti`); }
+      await tara('#m-sifre-talep .sheet', 'kayıtsız'); await cek('1kayitsiz'); await p.fill('#su-kimlik', '1'); ok(await p.textContent('#su-hata') === '', et + ' uyarı yazınca silinmedi'); await p.click('#m-sifre-talep .btn-ghost'); await bekle(300);
       const talep = async () => { await p.click(`#login-${tip}-fields .su-link`); await bekle(200); ok(await p.inputValue('#su-kimlik') === kimlik[1], et + ' numara taşınmadı'); await tara('#m-sifre-talep .sheet', 'talep penceresi'); await p.click('#su-gonder'); await bekle(200); await tara('#m-sifre-talep .sheet', 'gönderildi'); };
       await talep(); await cek('2talep'); await p.click('#m-sifre-talep .btn-accent');
       ok(await p.evaluate(() => ST_LISTE.length) <= 1 && await p.evaluate(() => { notifBadgeGuncelle(); return new Promise(r => setTimeout(() => r(document.getElementById('notif-badge').textContent), 100)); }) === '1', et + ' çan rozeti');

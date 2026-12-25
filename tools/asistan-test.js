@@ -187,8 +187,8 @@ kol('ogrenciGecmisi').g2 = { ogrenciId: 'o4', sinifId: 's1', olay: 'dondur', tar
   // 6b) Şifremi Unuttum → geçici şifre → değiştirmeden panel açılmaz (Fatih 25 Aralık 15:47)
   const T = () => kol('sifre_talepleri'), istek = (tip, kimlik, ip) => cagir({ islem: 'sifre_talep', tip, kimlik }, ip || '5.5.5.5');
   kol('ogrenciler').o1.tel = '0532 111 22 33'; kol('ogrenciler').o2.tel = '+90 532 111 2233'; kol('egitmenler').e1.tel = '05551112233';
-  assert.deepStrictEqual((await istek('asistan', 'yokboyle')).v, { ok: true });             // kayıtlı olmayan: aynı yanıt, talep yok
-  assert.deepStrictEqual((await istek('ogrenci', '05990000000')).v, { ok: true });
+  for (const [t, v] of [['asistan', 'yokboyle'], ['ogrenci', '05990000000'], ['egitmen', '05321112233'], ['ogrenci', '05551112233']]) assert.strictEqual((await istek(t, v, '5.5.5.4')).kod, 404); // kayıtlı değil (ya da başka sekmenin numarası): talep gitmez
+  kol('asistan_hesaplar').a1.aktif = false; assert.strictEqual((await istek('asistan', 'deniz', '5.5.5.4')).kod, 404); kol('asistan_hesaplar').a1.aktif = true; // kapalı hesap
   assert.strictEqual(Object.keys(T()).length, 0);
   assert.strictEqual((await istek('yonetici', 'x')).kod, 400); assert.strictEqual((await istek('ogrenci', '123')).kod, 400); assert.strictEqual((await istek('asistan', ' ')).kod, 400);
   assert.deepStrictEqual((await istek('asistan', ' DENIZ ')).v, { ok: true });
@@ -198,6 +198,7 @@ kol('ogrenciGecmisi').g2 = { ogrenciId: 'o4', sinifId: 's1', olay: 'dondur', tar
   const z0 = T().asistan_a1.zaman = 5; await istek('asistan', 'deniz'); assert.strictEqual(T().asistan_a1.zaman, z0); // bekleyen varken ikinci talep açılmaz
   T().asistan_a1.durum = 'reddedildi'; await istek('asistan', 'deniz'); assert.strictEqual(T().asistan_a1.durum, 'bekliyor'); // redden sonra yeniden istenebilir
   let kl = 0; for (let i = 0; i < 14; i++) if ((await istek('asistan', 'deniz', '6.6.6.6')).kod === 429) kl++; assert.ok(kl >= 3); // art arda talep kilitlenir
+  kl = 0; for (let i = 0; i < 14; i++) if ((await istek('ogrenci', '0599000' + (1000 + i), '6.6.6.7')).kod === 429) kl++; assert.ok(kl >= 3); // numara deneyen de kilitlenir
   // Yönetici geçici şifre verdi (tarayıcıdaki asSifreOzetle ile aynı özet)
   const gec = { hash: ozet('gecici1'), tuz, iter, gecici: true };
   Object.assign(kol('asistan_hesaplar').a1, gec, { surum: 9 });
