@@ -2541,6 +2541,96 @@ function manuelHakEtiketi(h,uzun){
   return uzun?` (${sayi} manuel hak dahil)`:` (${sayi} manuel)`;
 }
 
+// ── DERS HAREKETLERİ (hesap hareketi gibi; yalnızca gösterim) ──────────
+// hesaplaKayit ile AYNI zinciri kurar, ama her artı/eksiyi tarihli satır olarak döker. Satır: {t:tarih,tur,n:ders,b:bakiye,…}
+function dersHareketYoklama(si,oturum,tarih,ogId){ // 'geldi' | 'gelmedi' | 'yok' (yoklama alınmamış: belirsiz)
+  const l=(S.yoklamalar||[]).filter(y=>y.sinifId===oturum&&y.tarih===tarih);
+  if(l.some(y=>y.ogrenciId===ogId))return'geldi';
+  return l.some(y=>y.kaydeden==='yonetici'||y.kaydeden==='egitmen'||y.kaydeden==='asistan')?'gelmedi':'yok'; // yalnız QR okutanların olduğu derste kimin gelmediği bilinmez
+}
+function dersHareketleri(ogId,siId){
+  const si=(S.siniflar||[]).find(s=>s.id===siId);if(!si)return null;
+  const k=(si.kayitlar||[]).find(x=>x.ogrenciId===ogId);
+  const ods=odemelerOgSinif(ogId,siId).filter(o=>o.tarih).sort(odSirala);
+  const bugunS=bugunTarih(),R=[],ekle=(t,s,tur,n,x)=>R.push({t,s,tur,n,i:R.length,...(x||{})});
+  const odEk=od=>({tutar:od.tutar||0,...(od.hediye?{hediye:od.hastalik?'hasta':od.odTip==='tekders'?'ders':'paket'}:{}),...((od.not||'').indexOf('Sınıf değişikliği')>=0?{tas:true}:{})});
+  if(k?k.tip!=='paket':!ods.some(o=>o.paketTipi===true)){ // tek ders kaydı: ders bakiyesi tutulmaz, yalnız ödemeler
+    ods.forEach(od=>{ekle(od.tarih,0,'odeme',null,odEk(od));if(od.iade)ekle(od.iade.tarih||od.tarih,4,'iade',null,{tutar:od.iade.tutar||0});});
+    R.sort((a,b)=>a.t.localeCompare(b.t)||a.s-b.s||a.i-b.i);return{tek:true,satirlar:R,bakiye:null,fark:0};
+  }
+  if(!ods.length)return{satirlar:[],bakiye:0,fark:0};
+  const gn=sinifGunNo(si),dersGunu=gn>=0?gn:1,sinir=dersSiniri(si),dS=bugunTarihDe;
+  const tatilAd={};(S.tatiller||[]).forEach(x=>{if(x.tarih)tatilAd[x.tarih]=x.ad||'';});const iptal=new Set(si.iptalTarihleri||[]);
+  const donuk=ogrenciDonukAraliklariniHesapla(ogId,siId),pasifAr=ogrenciPasifAraliklari(ogId,siId);
+  const tatilMi=d=>tatilAd[d]!==undefined||iptal.has(d),gecersiz=d=>tatilMi(d)||tarihDondurulmusMu(donuk,d)||tarihDondurulmusMu(pasifAr,d);
+  const kopya=t=>new Date(t.getFullYear(),t.getMonth(),t.getDate()),sonraki=t=>{let d=sinifSonrakiDers(si,t),g=0;while(gecersiz(dS(d))&&g++<900)d=sinifSonrakiDers(si,d);return d;};
+  let Z;
+  const kur=kes=>{
+    Z={paket:[],kul:[],ilk:null,bitis:null,kesA1:'',kural:false};const D={kul:[]},gor=new Set();
+    ods.forEach((od,ix)=>{
+      const tekil=odemeDersSayisiTekil(od,gor),ham=od.dersSayisiOzel!=null?od.dersSayisiOzel:tekil,n=ham-((od.iade&&od.iade.ders)||0)-(kes?kes[ix]||0:0),bos=n===0&&!!od.dersDusum;
+      const P={od,ham,gun:[],sifir:0,sifirT:''};Z.paket.push(P);
+      if(n<=0&&!bos)return;
+      const ilkGun=sinifIlkDers(si,!Z.bitis&&od.zincirBas&&od.zincirBas>odBasGun(od)?od.zincirBas:odBasGun(od),dersGunu);let bas;
+      if(!Z.bitis){bas=ilkGun;Z.ilk=kopya(bas);}
+      else{Z.bitis=manuelTuket(D,k,od,Z.bitis,si,gecersiz,dS,pasifAr);bas=zincirDonemBasi(od,Z.bitis,ilkGun,ogId,siId,gecersiz,dS,pasifAr);}
+      if(bos){Z.bitis=dusBosBitis(bas,gecersiz,dS);return;}
+      let t=kopya(bas);if(gecersiz(dS(t)))t=sonraki(t);P.gun=[dS(t)];while(P.gun.length<n){t=sonraki(t);P.gun.push(dS(t));}
+      const kt=pasifArtiKesTarihi(pasifAr,dS,bas,t,od.tarih);
+      if(kt){const a=pasifAr.find(x=>pasifKesGun(x)===kt)||[kt,''];P.gun=P.gun.filter(d=>d<kt);P.sifir=n-P.gun.length;P.sifirT=od.tarih>a[0]?od.tarih:a[0];t=pasifArtiSonDers(si,bas,kt,gecersiz,dS);Z.kesA1=a[1]||'';}
+      Z.bitis=t;
+    });
+    Z.kul=D.kul;Z.kural=!!D.kural;
+  };
+  kur(null);
+  // Telafi dersleri (hesaplaKayit ile aynı seçim): sondaki dersler yerine telafi günü düşer
+  let tel=[];
+  if(Z.bitis&&Array.isArray(si.telafiler)&&si.telafiler.length){
+    const ib=dS(Z.ilk),tb=dS(Z.bitis);tel=si.telafiler.filter(x=>x&&x.tarih&&x.tarih>=ib&&x.tarih<=tb&&!tarihDondurulmusMu(donuk,x.tarih)&&!tarihDondurulmusMu(pasifAr,x.tarih));
+    if(tel.length){let kk=tel.length;const say=Z.paket.map(p=>Math.max(0,p.ham-((p.od.iade&&p.od.iade.ders)||0))),kd=say.map(()=>0);for(let i=say.length-1;i>=0&&kk>0;i--){kd[i]=Math.min(kk,say[i]);kk-=kd[i];}kur(kd);}
+  }
+  const h=k?hesaplaKayit(ogId,siId):null,ders=new Map(),dersEkle=(d,x)=>{if(d<sinir)ders.set(d,(ders.get(d)||[]).concat(x||{}));};
+  Z.paket.forEach(p=>{
+    const od=p.od,dus=od.dersDusum||[];
+    ekle(od.tarih,od.dersBas&&od.dersBas>od.tarih?4:0,'odeme',p.ham+dus.reduce((t,x)=>t+(x.adet||0),0),odEk(od));
+    dus.forEach(x=>{if(x.adet)ekle(x.tarih||od.tarih,5,'dusum',-x.adet,x.neden?{neden:x.neden}:{});});
+    if(od.iade&&od.iade.ders)ekle(od.iade.tarih||od.tarih,4,'iade',-Math.min(p.ham,od.iade.ders)||0,{tutar:od.iade.tutar||0});
+    if(p.sifir>0)ekle(p.sifirT,6,'sifir',-p.sifir);
+    p.gun.forEach(d=>dersEkle(d));
+  });
+  tel.forEach(x=>{if(x.tarih<bugunS||(x.tarih===bugunS&&saatGeldiMi(x.saat||si.saat))){const ot=!gecersiz(x.tarih)&&sinifGunTarihte(si,x.tarih)===new Date(x.tarih+'T00:00:00').getDay()?siId+'~'+(x.saat||''):siId;ekle(x.tarih,3,'telafi',-1,{y:dersHareketYoklama(si,ot,x.tarih,ogId)});}});
+  let genis=Z.bitis;
+  if(Z.bitis&&k){ // manuel (elle verilmiş) dersler: giriş, tüketim, sıfırlanma
+    if(!Z.kesA1||pasifAr.some(a=>a[0]>=PASIF_SIFIR_TARIHI))pasifAr.forEach(a=>{if(pasifUzunMu(a)&&a[1]>=PASIF_ARTI_KURAL_TARIHI&&a[1]>Z.kesA1)Z.kesA1=a[1];});
+    const top=k.manuelHak||0,taban=Z.kesA1?pasifArtiManuel(k,Z.kesA1):top,eski=Z.kul.filter(d=>d<Z.kesA1).length,arka=taban-(Z.kul.length-eski);
+    let yazili=0;(k.manuelGecmis||[]).forEach(e=>{if(!e.adet)return;yazili+=e.adet;ekle(e.tarih||(e.zaman?bugunTarihDe(new Date(e.zaman)):dS(Z.ilk)),1,'manuel',e.adet);});
+    if(top-yazili)ekle('',0,'manuelEski',top-yazili);
+    if(top-taban-eski)ekle((pasifAr.find(a=>a[1]===Z.kesA1)||[Z.kesA1])[0],6,'sifir',-(top-taban-eski));
+    Z.kul.forEach(d=>dersEkle(d));
+    let t=Z.bitis;for(let i=0;i<arka;i++){t=sonraki(t);dersEkle(dS(t));}genis=t;
+    if(h&&h.borc>0){let n=0,g=0,b=arka<0&&Z.kural?new Date(h.bitisTarih+'T00:00:00'):genis;const R0=pasifAr.filter(pasifUzunMu).map(a=>a[1]).sort().pop()||'',gec=k.paketeGecis&&ods[ods.length-1].odTip==='tekders'&&!ods[ods.length-1].hediye?k.paketeGecis:'';
+      while(n<h.borc&&g++<400){b=sonraki(b);const d=dS(b);if(d>=sinir)break;if(d<R0||d<gec)continue;n++;if(!ders.has(d))dersEkle(d);}}
+  }
+  ders.forEach((l,d)=>l.forEach((x,i)=>ekle(d,2,'ders',-1,{y:dersHareketYoklama(si,siId,d,ogId),...(i?{ayni:true}:{})})));
+  // Hakka dokunmayan günler: tatil/iptal, paketsiz geçen dersler, dondurma ve pasiflik
+  if(Z.ilk){
+    let t=kopya(Z.ilk),g=0,bos=null;const kapat=()=>{if(bos)ekle(bos.t,2,'bosluk',0,{t0:bos.t0,adet:bos.n});bos=null;},son=(si.durum||'aktif')==='pasif'||!k?dS(genis||Z.ilk):'9999';
+    while(dS(t)<sinir&&dS(t)<=son&&g++<1500){const d=dS(t);
+      if(tatilMi(d)&&!tarihDondurulmusMu(donuk,d)&&!tarihDondurulmusMu(pasifAr,d))ekle(d,2,iptal.has(d)?'iptal':'tatil',0,tatilAd[d]?{ad:tatilAd[d]}:{});
+      else if(!gecersiz(d)){if(ders.has(d))kapat();else bos=bos?{t0:bos.t0,t:d,n:bos.n+1}:{t0:d,t:d,n:1};}
+      t=sinifSonrakiDers(si,t);}
+    kapat();
+    const ilk=dS(Z.ilk);
+    donuk.forEach(a=>{if(a[0]<=bugunS&&a[1]>a[0]){ekle(a[0],5,'dondur',0);if(a[1]<=bugunS)ekle(a[1],0,'coz',0);}});
+    pasifAr.forEach(a=>{if(a[1]>=ilk&&a[0]<=bugunS){ekle(a[0],5,'pasif',0);if(a[1]<=bugunS)ekle(a[1],0,'aktif',0);}});
+  }
+  // Mutabakat: son bakiye ekrandaki hakla aynı olmak zorunda; değilse fark en başa 'Devreden Bakiye' yazılır
+  const topla=R.reduce((t,x)=>t+x.n,0),hedef=h?(h.hak>0?h.hak:-(h.borc||0)):topla,fark=hedef-topla;
+  if(fark)ekle('',0,'devreden',fark);
+  R.sort((a,b)=>a.t.localeCompare(b.t)||a.s-b.s||a.i-b.i);let b=0;R.forEach(x=>{b+=x.n;x.b=b;delete x.s;delete x.i;});
+  return{satirlar:R,bakiye:b,fark,...(h&&h.hak>0?{bitis:h.bitisTarih}:{})};
+}
+
 // ── EĞİTMEN ÖDEMESİ: AY BAZLI DERS DAĞILIMI ────────────────────────────
 // Bir öğrencinin bir sınıftaki TÜM ödemelerini, hesaplaKayit ile AYNI zincir
 // mantığıyla (hangi ödeme hangi tarihten başlayıp kaç ders sürüyor) işler,
@@ -5948,7 +6038,7 @@ function donenEksikDersler(ogId,siId){ // {simdi,olmasi} ya da null: binen ödem
 // ── VERİ KONTROLÜ: şüpheli/tekrarlı kayıtları listeler (hiçbir şeyi değiştirmez) ──
 function veriKontrolHesapla(){
   const ogAd=id=>{const o=S.ogrenciler.find(x=>x.id===id);return o?((o.ad||'')+' '+(o.soyad||'')).trim():'(silinmiş öğrenci)';};
-  const r={donenEksik:[],manuelListe:[],manuelGeri:[],manuelHak:[],ozelDusmeyen:[],ozelDusumEksik:[],tekrarKayit:[],tekrarDonem:[],hakSifir:[],cakisma:[],zincirFark:[],kayitsizOdeme:[],odemesizKayit:[],pasifHak:[],pasifArti:[],ilkOdemeGun:[],tasinmisDonuk:[],ayniAd:[],yetim:[],egTutar:[]};
+  const r={hareketFark:[],donenEksik:[],manuelListe:[],manuelGeri:[],manuelHak:[],ozelDusmeyen:[],ozelDusumEksik:[],tekrarKayit:[],tekrarDonem:[],hakSifir:[],cakisma:[],zincirFark:[],kayitsizOdeme:[],odemesizKayit:[],pasifHak:[],pasifArti:[],ilkOdemeGun:[],tasinmisDonuk:[],ayniAd:[],yetim:[],egTutar:[]};
   const simdiMs=Date.now();
   S.siniflar.forEach(si=>{
     if((si.durum||'aktif')==='pasif')return;
@@ -5961,6 +6051,7 @@ function veriKontrolHesapla(){
         const c=donenEksikDersler(k.ogrenciId,si.id);
         if(c)r.donenEksik.push({ad:ogAd(k.ogrenciId),sinif:si.ad+pas,not:su+'\n'+L3('Olması gereken: ','Should be: ','Должно быть: ')+c.olmasi+' '+t('ders')+' · '+L3('Eksik: ','Missing: ','Не хватает: ')+(c.olmasi-c.simdi)});
       }
+      try{const dh=dersHareketleri(k.ogrenciId,si.id);if(dh&&dh.fark)r.hareketFark.push({ad:ogAd(k.ogrenciId),sinif:si.ad,not:L3('Ekrandaki hak: ','Shown balance: ','На экране: ')+dh.bakiye+' · '+L3('Hareketlerin toplamı: ','Sum of activity: ','Сумма операций: ')+(dh.bakiye-dh.fark)});}catch(_){}
       let x=null;try{x=manuelGeriGelen(k.ogrenciId,si,k);}catch(_){}
       if(!x||x.simdi===x.olmasi)return;
       r.manuelGeri.push({fark:x.simdi-x.olmasi,ad:ogAd(k.ogrenciId),sinif:si.ad+((o.durum||'aktif')!=='aktif'?' · '+L3('Pasif','Inactive','Неактивен'):''),not:manuelGeriMetin(x)});
@@ -6243,6 +6334,7 @@ function veriKontrolAc(){
   const bolumler=[
     ['donenEksik',L3('Pasiften dönen: dersi eksik sayılan','Returned from inactive: missing lessons','Вернулись из неактивных: не хватает уроков'),L3('4 haftadan uzun pasif kalıp dönen öğrencide ikinci ödeme ya da hediye, öncekinin arkasına eklenmek yerine üstüne binmiş. Haklar değiştirilmedi, yalnızca rapor.','For students back after 4+ weeks inactive, the second payment or gift overlapped the previous one instead of following it. Nothing was changed, report only.','У вернувшихся после 4+ недель вторая оплата или подарок наложились на предыдущий пакет, а не добавились после него. Ничего не изменено, только отчёт.'),'var(--accent)'],
     ['manuelListe',L3('Manuel dersi olan öğrenciler','Students with manual lessons','Ученики с ручными уроками'),L3('Şu an kullanılmamış manuel dersi olan herkes.','Everyone who still has unused manual lessons.','Все, у кого остались неиспользованные ручные уроки.'),'var(--purple)'],
+    ['hareketFark',L3('Ders hareketi tutmayan öğrenciler','Students whose lesson activity does not add up','Ученики, у которых движение уроков не сходится'),L3('Hareketlerin toplamı, ekranda görünen ders hakkından farklı. Fark, öğrencinin hareketlerinde Devreden Bakiye olarak yazar. Haklar değiştirilmedi, yalnızca rapor.','The activity total differs from the shown lesson balance. The difference appears as Opening Balance. Nothing was changed; report only.','Сумма операций отличается от показанного остатка. Разница записана как входящий остаток. Ничего не изменено, только отчёт.'),'var(--accent)'],
     ['manuelGeri',L3('Yeni ödemeyle geri gelen manuel dersler','Manual lessons restored by a new payment','Ручные уроки, вернувшиеся с новой оплатой'),L3('Paketi bittikten sonra günü geçen manuel dersler, yeni ödeme girilince yeniden kullanılabilir görünüyor. Haklar değiştirilmedi, yalnızca rapor. Elle düştükleriniz hesaba katılır; fazla düşülen varsa ayrıca yazar.','Manual lessons whose dates passed after the package ended show as available again once a new payment is entered. Nothing was changed, report only. Manual corrections are taken into account; over-removals are shown too.','Ручные уроки, прошедшие после окончания пакета, снова доступны после новой оплаты. Ничего не изменено, только отчёт. Ручные исправления учтены; лишние снятия тоже показаны.'),'var(--accent)'],
     ['manuelHak','Grup dersi: manuel (+) haklar','Manuel hakkı olup hesaba katılmayan öğrenciler (paket tipi değil ya da hiç ödemesi yok).','var(--purple)'],
     ['ozelDusmeyen','Özel ders: saati geçmiş ama düşülmemiş','Ders saati geçti, paketten saat düşülmedi (ödeme bu yüzden istenmiyor olabilir).','var(--accent)'],

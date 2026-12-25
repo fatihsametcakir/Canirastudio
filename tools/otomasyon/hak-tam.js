@@ -40,6 +40,8 @@ function sayfada(ADET) {
       bitis(t) { let n = this.hak(); if (!n) return null; let d = t; while (true) { if (this.dersGunu(d) && !this.tatil.has(d)) { if (--n === 0) return d; } d = art(d, 1); } } });
     const oz = d => ({ hak: d.hak(), h: d.tur('hediye'), m: d.tur('manuel'), borc: d.borc });
     const karsilastir = (D, ad, iz, { pasifMi } = {}) => { if (pasifMi && !SIFIR) return true; const a = app(), b = oz(D), x = () => `${ad} | bugün ${bugun} | defter ${JSON.stringify(b)} uygulama hak ${a.hak} hediye ${a.hediye || 0} manuel ${a.manuel || 0} borç ${a.borc || 0} bitiş ${a.bitisTarih} | ${iz.join(' > ')}`;
+      // Ders Hareketleri (99zr): satırların toplamı da defterle aynı; 'Devreden Bakiye' farkı hiç çıkmamalı
+      if (typeof dersHareketleri === 'function' && N.karsilastirma % 11 === 0 && !(pasifMi || D.donuk)) { say('hareket'); /* 11'de 1: süre */ const z = dersHareketleri('o', 's'), t = z.satirlar.reduce((q, r) => q + r.n, 0); if (z.fark || t !== (a.hak > 0 ? a.hak : -(a.borc || 0))) hata('DERS HAREKETİ', x() + ' | fark ' + z.fark + ' toplam ' + t + ' | ' + z.satirlar.map(r => r.t.slice(5) + r.tur + r.n).join(' ')); }
       say('karsilastirma'); if ((a.hak || 0) !== b.hak) { hata('KALAN DERS', x()); return false; }
       if (!pasifMi && !D.donuk && a.bitisTarih && (a.borc || 0) !== b.borc) { hata('GECİKME (−N)', x()); return false; }
       if (b.hak && (a.hediye || 0) !== b.h) hata('HEDİYE ETİKETİ', x()); if (b.hak && (a.manuel || 0) !== b.m) hata('MANUEL ETİKETİ', x());
@@ -106,7 +108,7 @@ async function kos({ dosya = 'test.html', adet = 200, zorla = false } = {}) {
     r = await p.evaluate(sayfada, adet);
   } finally { await b.close(); }
   for (const t in r.H) { hatalar.push(`  ✗ ${t}: ${r.H[t].n} kez`); r.H[t].ornek.forEach(o => hatalar.push('      ' + o.slice(0, 600))); }
-  return { hatalar, ozet: `${r.N.kombinasyon} kombinasyon + ${r.N.rastgele} rastgele öğrenci, ${r.N.karsilastirma} karşılaştırma, ${r.N.cevirme || 0} manuel→hediye çevirme, ${r.N.dusme || 0} ders düşme, ${r.N.pasifHakedis || 0} pasif hak ediş` };
+  return { hatalar, ozet: `${r.N.kombinasyon} kombinasyon + ${r.N.rastgele} rastgele öğrenci, ${r.N.karsilastirma} karşılaştırma, ${r.N.cevirme || 0} manuel→hediye çevirme, ${r.N.dusme || 0} ders düşme, ${r.N.pasifHakedis || 0} pasif hak ediş, ${r.N.hareket || 0} ders hareketi dökümü` };
 }
 module.exports = { kos };
 if (require.main === module) kos({ dosya: process.argv[2] || 'test.html', adet: +(process.argv[3] || 1500), zorla: true }).then(r => { console.log(r.ozet + '\n' + r.hatalar.join('\n')); process.exit(r.hatalar.length ? 1 : 0); });

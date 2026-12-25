@@ -650,8 +650,9 @@ function renderOgDetay(){
     </div>
     <div class="detay-tab-row" style="margin-top:14px;">
       <div class="detay-tab${OG_DETAY_TAB==='odemeler'?' active':''}" onclick="ogDetayTab('odemeler')">${t('nav_odemeler')}</div>
+      <div class="detay-tab${OG_DETAY_TAB==='hareket'?' active':''}" onclick="ogDetayTab('hareket')">${L3('Hareketler','Activity','Движение')}</div>
       <div class="detay-tab${OG_DETAY_TAB==='siniflar'?' active':''}" onclick="ogDetayTab('siniflar')">${t('nav_siniflar')}</div>
-      <div class="detay-tab${OG_DETAY_TAB==='yoklama'?' active':''}" onclick="ogDetayTab('yoklama')">✓ ${t('nav_yoklama')}</div>
+      <div class="detay-tab${OG_DETAY_TAB==='yoklama'?' active':''}" onclick="ogDetayTab('yoklama')">${L3('Yoklama','Attendance','Явка')}</div>
       <div class="detay-tab${OG_DETAY_TAB==='qr'?' active':''}" onclick="ogDetayTab('qr')">${L3('Şifre','Password','Пароль')}</div>
     </div>`;
 
@@ -676,6 +677,8 @@ function renderOgDetay(){
       }).join('');
       if(odemeler.length>OG_ODE_LIM)html+=`<button class="btn btn-sm" style="width:100%;margin-top:4px;" onclick="ogOdeDahaFazla()">${L3('Daha Fazla Göster','Show More','Показать ещё')} (${odemeler.length-OG_ODE_LIM})</button>`;
     }
+  } else if(OG_DETAY_TAB==='hareket'){
+    html+=dersHareketHtml(og.id);
   } else if(OG_DETAY_TAB==='siniflar'){
     const kayitliSiniflar=S.siniflar.filter(s=>(s.kayitlar||[]).some(k=>k.ogrenciId===og.id));
     const kayitliIds=new Set(kayitliSiniflar.map(s=>s.id));
@@ -1363,29 +1366,3 @@ function temaKontrastUygula(t){
 }
 
 function sistemKoyuMu(){try{return window.matchMedia('(prefers-color-scheme: dark)').matches;}catch(e){return true;}}
-function temaUygula(secim){
-  if(secim!=='sistem'&&!TEMALAR[secim])secim='varsayilan'; // kaldırılan eski temalar koyu temaya düşer
-  AKTİF_TEMA=secim;
-  try{localStorage.setItem('aktif_tema',secim);}catch(e){}
-  const temaAdi=secim==='sistem'?(sistemKoyuMu()?'varsayilan':'white'):secim;
-  const t=TEMALAR[temaAdi];
-  const r=document.documentElement.style;
-  r.setProperty('--bg',t.bg);
-  r.setProperty('--surface',t.surface);
-  r.setProperty('--surface2',t.surface2);
-  r.setProperty('--border',t.border);
-  r.setProperty('--border2',t.border2);
-  r.setProperty('--text',t.text);
-  r.setProperty('--text2',t.text2);
-  r.setProperty('--text3',t.text3);
-  r.setProperty('--accent',t.accent);
-  r.setProperty('--accentbg',t.accent+'22');
-  temaKontrastUygula(t); // yazı ve vurgu renklerini bu temanın zeminlerine göre okunaklı hale getirir
-  document.body.style.background=t.bg;
-  // Açık (beyaz) tema mı? Açılış ekranı kontrastı buna göre ayarlanır
-  {const h=(t.bg||'#000').replace('#','');const rgb=[0,2,4].map(i=>parseInt(h.substr(i,2),16)||0);
-   document.documentElement.dataset.acik=((0.299*rgb[0]+0.587*rgb[1]+0.114*rgb[2])>150)?'1':'0';}
-  // Tema grid'ini güncelle
-  const grid=document.getElementById('tema-grid');
-  if(grid)renderTemaGrid();
-}

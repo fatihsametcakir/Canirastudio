@@ -780,6 +780,7 @@ async function portalVeriYukle(){
   const g=guvenliDeger;
   for(const k of ['ogrenciler','siniflar','odemeler','yoklamalar','ozelPaketler','ozelSeanslar','ogrenciGecmisi','tatiller','egitmenler'])S[k]=(d[k]||[]).map(x=>g(x));
   S._portalNotlar=(d.notlarim||[]).map(x=>g(x));
+  S._portalHareket=d.hareketler?g(d.hareketler):null;
   return {ilkGiris:false};
 }
 function portalLoginKontrol(){

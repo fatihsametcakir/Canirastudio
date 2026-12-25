@@ -1,4 +1,20 @@
 
+function sinifAcilisTarihi(si){const a=sinifAcilis(si);return a?a.tarih:null;}
+// Açılış tarihinden önceki günlerde sınıfın dersi yoktur
+function sinifAcikMi(si,tarihStr){const a=sinifAcilisTarihi(si);return !a||tarihStr>=a;}
+function sinifAcilisIpucuGuncelle(si){
+  const el=document.getElementById('si-acilis-ipucu');
+  if(!el)return;
+  const temel=t('x_acilis_acik');
+  const a=si&&!si.acilisTarihi?sinifAcilis(si):null;
+  el.textContent=temel+(a?t('x_acilis_oto')+formatDateTamYil(a.tarih)+' ('+t(a.kaynak==='ilk_yoklama'?'ilk_yoklama_lbl':'ilk_odeme_lbl')+').':'');
+}
+// Kapalı sınıfın kapanış tarihi: sınıf geçmişindeki son "kapatıldı" olayı
+function sinifKapanisTarihi(si){
+  if((si.durum||'aktif')!=='pasif')return null;
+  const ol=(S.sinifGecmisi||[]).filter(g=>g.sinifId===si.id&&g.olay==='sinif_pasif'&&g.tarih).map(g=>g.tarih).sort();
+  return ol.length?ol[ol.length-1]:null;
+}
 // Açılıştan bugüne (kapalıysa kapanışa kadar) geçen hafta ve işlenen ders sayısı.
 // Ders sayısı: sınıf gününe denk gelen, tatil/iptal olmayan ve gerçekleşmiş dersler.
 function sinifAcilisBilgisi(si){

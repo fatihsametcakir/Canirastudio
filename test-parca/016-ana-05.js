@@ -1,4 +1,30 @@
 
+function temaUygula(secim){
+  if(secim!=='sistem'&&!TEMALAR[secim])secim='varsayilan'; // kaldırılan eski temalar koyu temaya düşer
+  AKTİF_TEMA=secim;
+  try{localStorage.setItem('aktif_tema',secim);}catch(e){}
+  const temaAdi=secim==='sistem'?(sistemKoyuMu()?'varsayilan':'white'):secim;
+  const t=TEMALAR[temaAdi];
+  const r=document.documentElement.style;
+  r.setProperty('--bg',t.bg);
+  r.setProperty('--surface',t.surface);
+  r.setProperty('--surface2',t.surface2);
+  r.setProperty('--border',t.border);
+  r.setProperty('--border2',t.border2);
+  r.setProperty('--text',t.text);
+  r.setProperty('--text2',t.text2);
+  r.setProperty('--text3',t.text3);
+  r.setProperty('--accent',t.accent);
+  r.setProperty('--accentbg',t.accent+'22');
+  temaKontrastUygula(t); // yazı ve vurgu renklerini bu temanın zeminlerine göre okunaklı hale getirir
+  document.body.style.background=t.bg;
+  // Açık (beyaz) tema mı? Açılış ekranı kontrastı buna göre ayarlanır
+  {const h=(t.bg||'#000').replace('#','');const rgb=[0,2,4].map(i=>parseInt(h.substr(i,2),16)||0);
+   document.documentElement.dataset.acik=((0.299*rgb[0]+0.587*rgb[1]+0.114*rgb[2])>150)?'1':'0';}
+  // Tema grid'ini güncelle
+  const grid=document.getElementById('tema-grid');
+  if(grid)renderTemaGrid();
+}
 
 function renderTemaGrid(){
   const grid=document.getElementById('tema-grid');
@@ -1863,20 +1889,4 @@ function sinifAcilis(si){
   if(yoklamaTarihleri.length)adaylar.push({tarih:yoklamaTarihleri.reduce((m,x)=>x<m?x:m),kaynak:'ilk_yoklama'});
   if(!adaylar.length)return null;
   return adaylar.reduce((m,x)=>x.tarih<m.tarih?x:m);
-}
-function sinifAcilisTarihi(si){const a=sinifAcilis(si);return a?a.tarih:null;}
-// Açılış tarihinden önceki günlerde sınıfın dersi yoktur
-function sinifAcikMi(si,tarihStr){const a=sinifAcilisTarihi(si);return !a||tarihStr>=a;}
-function sinifAcilisIpucuGuncelle(si){
-  const el=document.getElementById('si-acilis-ipucu');
-  if(!el)return;
-  const temel=t('x_acilis_acik');
-  const a=si&&!si.acilisTarihi?sinifAcilis(si):null;
-  el.textContent=temel+(a?t('x_acilis_oto')+formatDateTamYil(a.tarih)+' ('+t(a.kaynak==='ilk_yoklama'?'ilk_yoklama_lbl':'ilk_odeme_lbl')+').':'');
-}
-// Kapalı sınıfın kapanış tarihi: sınıf geçmişindeki son "kapatıldı" olayı
-function sinifKapanisTarihi(si){
-  if((si.durum||'aktif')!=='pasif')return null;
-  const ol=(S.sinifGecmisi||[]).filter(g=>g.sinifId===si.id&&g.olay==='sinif_pasif'&&g.tarih).map(g=>g.tarih).sort();
-  return ol.length?ol[ol.length-1]:null;
 }
