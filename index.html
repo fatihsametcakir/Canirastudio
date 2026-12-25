@@ -16331,11 +16331,13 @@ function renderYoklama(){
 // ── Yoklama Al — seçilen sınıf/tarih için toplu işaretleme ─
 // Bir öğrencinin bir sınıftaki kaydının, belirli bir tarihte "dondurulmuş" olup olmadığını
 // kayıt geçmişi günlüğünden hesaplar. Günlükte kayıt yoksa (eski/geçmiş veri) dondurulmamış varsayılır.
+// Aynı gün birden çok olay (pasif → aktif → pasif) olabilir: önce tarih, sonra kayıt saati; yalnız tarihe bakılırsa sonuncusu bilinemez
+function olaySirala(a,b){return a.tarih.localeCompare(b.tarih)||(a.olusturma||0)-(b.olusturma||0);}
 function kayitOTarihteDonukMu(si,ogrenciId,tarih){
   if(donmaOlaylari(ogrenciId,si.id).length)return tarihDondurulmusMu(ogrenciDonukAraliklariniHesapla(ogrenciId,si.id),tarih);
   const olaylar=S.ogrenciGecmisi
     .filter(g=>g.sinifId===si.id&&g.ogrenciId===ogrenciId&&(g.olay==='dondur'||g.olay==='coz')&&g.tarih<=tarih)
-    .sort((a,b)=>a.tarih.localeCompare(b.tarih)||0);
+    .sort(olaySirala);
   if(!olaylar.length)return false;
   return olaylar[olaylar.length-1].olay==='dondur';
 }
@@ -16344,10 +16346,11 @@ function kayitOTarihteDonukMu(si,ogrenciId,tarih){
 // başlamadan önceki tarihler için) şu anki duruma göre karar verir.
 function ogrenciOTarihteAktifMi(ogrenciId,tarih){
   const tumOlaylar=S.ogrenciGecmisi
-    .filter(g=>g.ogrenciId===ogrenciId&&(g.olay==='aktif'||g.olay==='pasif'))
-    .sort((a,b)=>a.tarih.localeCompare(b.tarih)||0);
-  if(!tumOlaylar.length){
-    // Hiç kayıt yok (takip başlamadan önceki tarihler için) — şu anki duruma göre karar ver
+    .filter(g=>g.ogrenciId===ogrenciId&&(g.olay==='aktif'||g.olay==='pasif')&&g.tarih)
+    .sort(olaySirala);
+  // Hiç kayıt yok, bugünün dersi ya da saati kayıtlı olmayan aynı gün olayları: şu anki durum esas
+  const _sn=tumOlaylar[tumOlaylar.length-1];
+  if(!tumOlaylar.length||tarih>=bugunTarih()||(_sn.tarih<=tarih&&tumOlaylar.some(o=>o!==_sn&&o.tarih===_sn.tarih&&(o.olusturma||0)===(_sn.olusturma||0)))){
     const og=S.ogrenciler.find(o=>o.id===ogrenciId);
     return (og?.durum||'aktif')==='aktif';
   }

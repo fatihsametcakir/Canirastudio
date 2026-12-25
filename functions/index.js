@@ -553,15 +553,18 @@ async function yoklamaBaglam(E, sinifId, sahiplikAtla) {
     tatiller: new Set(tatSnap.docs.map((d) => d.data().tarih)),
   };
 }
+// Aynı gün birden çok olay olabilir: önce tarih, sonra kayıt saati (index.html olaySirala ile aynı)
+const olaySirala = (a, b) => (a.tarih || '').localeCompare(b.tarih || '') || (a.olusturma || 0) - (b.olusturma || 0);
 function ogOTarihteAktif(B, ogId, tarih) {
-  const ol = B.gecmis.filter((g) => g.ogrenciId === ogId && (g.olay === 'aktif' || g.olay === 'pasif')).sort((a, b) => (a.tarih || '').localeCompare(b.tarih || ''));
-  if (!ol.length) return ((B.ogMap[ogId] || {}).durum || 'aktif') === 'aktif';
+  const ol = B.gecmis.filter((g) => g.ogrenciId === ogId && g.tarih && (g.olay === 'aktif' || g.olay === 'pasif')).sort(olaySirala), sn = ol[ol.length - 1];
+  // Hiç kayıt yok, bugünün dersi ya da saati kayıtlı olmayan aynı gün olayları: şu anki durum esas
+  if (!ol.length || tarih >= trBugun() || (sn.tarih <= tarih && ol.some((o) => o !== sn && o.tarih === sn.tarih && (o.olusturma || 0) === (sn.olusturma || 0)))) return ((B.ogMap[ogId] || {}).durum || 'aktif') === 'aktif';
   const gecerli = ol.filter((o) => o.tarih <= tarih);
   if (gecerli.length) return gecerli[gecerli.length - 1].olay === 'aktif';
   return ol[0].olay === 'pasif';
 }
 function kayitOTarihteDonuk(B, ogId, tarih) {
-  const ol = B.gecmis.filter((g) => g.sinifId === B.si.id && g.ogrenciId === ogId && (g.olay === 'dondur' || g.olay === 'coz') && g.tarih <= tarih).sort((a, b) => (a.tarih || '').localeCompare(b.tarih || ''));
+  const ol = B.gecmis.filter((g) => g.sinifId === B.si.id && g.ogrenciId === ogId && (g.olay === 'dondur' || g.olay === 'coz') && g.tarih <= tarih).sort(olaySirala);
   const son = ol[ol.length - 1];
   return !!son && son.olay === 'dondur' && !(son.donma && son.donma.son && son.donma.son < tarih); // süreli dondurmada son günden sonra donuk değil
 }

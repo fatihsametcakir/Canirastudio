@@ -67,8 +67,12 @@ kol('siniflar').s1 = { ad: 'Bugün 20:00', gun: bugunGun, saat: '20:00', egitmen
 kol('siniflar').s0 = { ad: 'Bugün 19:00', gun: bugunGun, saat: '19:00', egitmenId: 'e1', durum: 'aktif', kayitlar: [kay('o1')] };
 kol('siniflar').s2 = { ad: 'Başka gün', gun: baskaGun, saat: '20:00', egitmenId: 'e1', durum: 'aktif', kayitlar: [kay('o1')] };
 kol('siniflar').s3 = { ad: 'Pasif sınıf', gun: bugunGun, saat: '18:00', egitmenId: 'e1', durum: 'pasif', kayitlar: [kay('o1')] };
-kol('ogrenciGecmisi').g1 = { ogrenciId: 'o3', olay: 'pasif', tarih: '2020-01-01' };
-kol('ogrenciGecmisi').g2 = { ogrenciId: 'o4', sinifId: 's1', olay: 'dondur', tarih: '2020-01-01' };
+// Aynı gün pasif → aktif → pasif (Gül, Fatih 26 Aralık 00:06): veritabanı karışık sırayla verir, son basılan geçerli
+kol('ogrenciGecmisi').g1 = { ogrenciId: 'o3', olay: 'pasif', tarih: '2020-01-01', olusturma: 1 };
+kol('ogrenciGecmisi').g1c = { ogrenciId: 'o3', olay: 'pasif', tarih: '2020-01-01', olusturma: 3 };
+kol('ogrenciGecmisi').g1b = { ogrenciId: 'o3', olay: 'aktif', tarih: '2020-01-01', olusturma: 2 };
+kol('ogrenciGecmisi').g2 = { ogrenciId: 'o4', sinifId: 's1', olay: 'dondur', tarih: '2020-01-01', olusturma: 3 };
+kol('ogrenciGecmisi').g2b = { ogrenciId: 'o4', sinifId: 's1', olay: 'coz', tarih: '2020-01-01', olusturma: 2 };
 
 (async () => {
   // 1) Giriş
