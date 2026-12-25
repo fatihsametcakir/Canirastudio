@@ -22,6 +22,11 @@ async function kos({ dosya = 'test.html', resim } = {}) {
       ok(r.alt[0].includes(ad) && !r.alt[0].includes('19:30'), et + ' telafi yazısı: ' + r.alt[0]); ok(r.alt[1].includes(ad) && r.saat[1] === '21:00', et + ' 2. saat: ' + r.alt[1]); ok(!r.alt[2].includes(ad), et + ' normal derste telafi yazıyor');
       ok(r.saat[0] === '19:30', et + ' telafi saati'); ok(r.telafiGorunur, et + ' telafi yazısı kesik'); ok(!r.tasma && !r.ustTasma && !r.ustBin, et + ' taşma ' + JSON.stringify(r));
       if (resim) await p.screenshot({ path: `${resim}_${dil}_${tema}.png` });
+      { // Yazılı 'Şifre Değiştir' düğmesi her zaman görünür, tek satır (Fatih 25 Aralık 17:46); ilk girişte gizli
+        const d = await p.evaluate(() => { const olc = () => { const b = document.getElementById('as-sifre-btn'), q = b.getBoundingClientRect(), s = document.getElementById('as-selam').getBoundingClientRect(); return { m: b.textContent, h: q.height, sag: q.right, bin: s.right > q.left + 1, kes: b.scrollWidth > b.clientWidth + 1 }; }; const o = olc(); AS.ad = 'Muhammed Alperen Karaosmanoğlu'; asRender(); return new Promise(c => setTimeout(() => { const u = olc(); AS_ILKG = true; asRender(); const g = document.getElementById('as-sifre-btn').offsetWidth; AS_ILKG = false; AS.ad = 'Deniz'; document.getElementById('as-icerik').__ilk = null; asRender(); c({ o, u, g }); }, 600)); });
+        const ad2 = { tr: 'Şifre Değiştir', en: 'Change Password', ru: 'Изменить пароль' }[dil];
+        for (const x of [d.o, d.u]) ok(x.m.includes(ad2) && x.h <= 36 && x.h >= 28 && x.sag <= 345 && !x.bin && !x.kes, et + ' şifre düğmesi ' + JSON.stringify(x)); ok(d.g === 0, et + ' ilk girişte düğme görünüyor');
+      }
       if (r.sifre) {
         await p.click('#asistan-screen button[onclick="asSifreModal()"]'); await p.waitForTimeout(400);
         const dene = async (e, y, t) => { await p.fill('#ass-eski', e); await p.fill('#ass-yeni', y); await p.fill('#ass-tekrar', t); await p.click('#ass-kaydet'); await p.waitForTimeout(200);

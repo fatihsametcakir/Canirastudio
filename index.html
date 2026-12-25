@@ -3458,13 +3458,12 @@ try{
     <div class="portal-marka"><svg class="tb-mark" viewBox="20 30 150 140" width="30" height="28" aria-hidden="true"><defs><linearGradient id="tbgp3" gradientUnits="userSpaceOnUse" x1="30" y1="20" x2="170" y2="180"><stop offset="0" stop-color="#f8e7ae"/><stop offset=".38" stop-color="#d9ac52"/><stop offset=".62" stop-color="#f4dc92"/><stop offset="1" stop-color="#b0842f"/></linearGradient></defs><g fill="none" stroke="url(#tbgp3)" stroke-linecap="round"><path d="M146 60 A56 56 0 1 0 146 140" stroke-width="8"/><path d="M138 70 A44 44 0 1 0 138 130" stroke-width="4"/><line x1="112" y1="52" x2="112" y2="148" stroke-width="8"/><line x1="121" y1="62" x2="121" y2="138" stroke-width="4"/></g><circle cx="150" cy="100" r="7" fill="url(#tbgp3)"/></svg><div class="topbar-title"><b class="tb-gold">Can &amp; Irina</b><span>Dance Studio</span></div></div>
     <div class="ph-sag">
       <button id="langBtnAs" class="ph-dil" onclick="cycleLang()" title="Dil / Language / Язык">TR</button>
-      <button class="ph-daire" onclick="asSifreModal()" data-i18n-title="sifre_degistir" title="Şifre Değiştir" aria-label="Şifre Değiştir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M10.9 12.1L20 3"/><path d="M16.5 6.5l2.5 2.5"/><path d="M14 9l2 2"/></svg></button>
       <button class="ph-daire ph-cikis" onclick="asistanCikis()" id="as-cikis-btn" title="Çıkış" aria-label="Çıkış"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5h-8a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8"/><path d="M10.5 12h10"/><path d="M17 8.5l3.5 3.5-3.5 3.5"/></svg></button>
     </div>
   </div>
   <div class="portal-body">
-    <div class="as-selam" id="as-selam"></div>
-    <div class="as-tarih" id="as-tarih"></div>
+    <div class="as-ust"><div class="as-ust-sol"><div class="as-selam tek-satir-sigdir" id="as-selam"></div><div class="as-tarih" id="as-tarih"></div></div>
+      <button class="btn btn-sm" id="as-sifre-btn" onclick="asSifreModal()"><span aria-hidden="true">🔑</span><span data-i18n="sifre_degistir">Şifre Değiştir</span></button></div>
     <div id="as-icerik"></div>
   </div>
 </div>
@@ -4813,6 +4812,7 @@ const asSaatYaz=ms=>{try{return new Date(ms).toLocaleTimeString(LC(),{hour:'2-di
 function asRender(){
   const el=document.getElementById('as-icerik');if(!el)return;
   document.getElementById('as-selam').textContent=L3('Merhaba','Hello','Здравствуйте')+(AS.ad?', '+AS.ad:'')+'!';
+  document.getElementById('as-sifre-btn').style.display=AS_ILKG?'none':''; // ilk girişte kartın kendi düğmesi var
   document.getElementById('as-tarih').textContent=AS.tarih?asTarihYaz(AS.tarih):'';
   const cb=document.getElementById('as-cikis-btn');if(cb){const x=L3('Çıkış','Log out','Выйти');cb.title=x;cb.setAttribute('aria-label',x);}
   if(AS_ILKG){const h=asIlkKart();if(el.__ilk!==h||!el.querySelector('.as-bos')){el.innerHTML=h;el.__ilk=h;}return;}
@@ -27539,9 +27539,10 @@ function ogrenciQrGorsel(ogId){ // yönetici 'QR Tara' ekranının okuduğu bağ
 </script>
 <style id="aktif-sinif-etiket-ru">html[lang="ru"] #lbl-sinif{font-size:8.5px!important;letter-spacing:0!important;white-space:nowrap}html[lang="en"] #lbl-sinif{font-size:9.5px!important;letter-spacing:0!important;white-space:nowrap}</style>
 <style id="portal-ust-sifre">
+.as-ust{display:flex;align-items:flex-start;gap:10px}.as-ust-sol{flex:1;min-width:0}
 #portal-hos-geldin{display:flex;align-items:center;gap:10px}
 #portal-ad{line-height:1.3}
-#portal-sifre-btn{flex-shrink:0;min-height:32px!important;height:32px;padding:0 10px!important;font-size:11.5px!important;gap:5px;display:inline-flex;align-items:center;white-space:nowrap;color:var(--cyan)!important}
+#portal-sifre-btn,#as-sifre-btn{flex-shrink:0;min-height:32px!important;height:32px;padding:0 10px!important;font-size:11.5px!important;gap:5px;display:inline-flex;align-items:center;white-space:nowrap;color:var(--cyan)!important}
 </style>
 <script id="portal-ust-sifre-js">
 /* Selamlama tek satırda kalsın: punto denemeden hesaplanır, yalnız sonuç değişirse yazılır (pırpır yasağı) */

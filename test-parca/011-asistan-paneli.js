@@ -130,6 +130,7 @@ const asSaatYaz=ms=>{try{return new Date(ms).toLocaleTimeString(LC(),{hour:'2-di
 function asRender(){
   const el=document.getElementById('as-icerik');if(!el)return;
   document.getElementById('as-selam').textContent=L3('Merhaba','Hello','Здравствуйте')+(AS.ad?', '+AS.ad:'')+'!';
+  document.getElementById('as-sifre-btn').style.display=AS_ILKG?'none':''; // ilk girişte kartın kendi düğmesi var
   document.getElementById('as-tarih').textContent=AS.tarih?asTarihYaz(AS.tarih):'';
   const cb=document.getElementById('as-cikis-btn');if(cb){const x=L3('Çıkış','Log out','Выйти');cb.title=x;cb.setAttribute('aria-label',x);}
   if(AS_ILKG){const h=asIlkKart();if(el.__ilk!==h||!el.querySelector('.as-bos')){el.innerHTML=h;el.__ilk=h;}return;}
