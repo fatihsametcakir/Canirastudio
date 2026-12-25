@@ -3461,7 +3461,8 @@ async function donmaYaz(siId,kayitId,p){ // p:{bas,son,ders,acik,ogr,not,onceki}
     ogrenciOlayKaydi(k.ogrenciId,siId,si.ad,'dondur',null,null,{tarih:p.bas,donma:{son:p.son,ders:p.ders,acik:!!p.acik,ogr:!!p.ogr},...(p.not?{ozet:p.not}:{})}),p.ogr==null?null:{okulOgrencisi:!!p.ogr});
 }
 // Süresi başlayan/dolan dondurmalar: ekran hemen doğru görünür, veritabanına da işlenir (çözüldü bildirimi buradan doğar)
-const _DONMA_ISTE=new Set();
+const _DONMA_ISTE=new Set(),_DONMA_HATA={};
+function agHatasiMi(e){return /failed to fetch|networkerror|load failed|network request failed/i.test(String((e&&e.message)||e));}
 function donmaEsitle(){
   const bugun=bugunTarih(),is=[];
   S.siniflar.forEach(si=>{if((si.durum||'aktif')==='pasif')return;(si.kayitlar||[]).forEach(k=>{
@@ -3472,7 +3473,7 @@ function donmaEsitle(){
     if(!!k.donduruldu!==donuk||uzat||doldu){k.donduruldu=donuk;is.push({si,k,g,donuk,doldu,uzat});}
   });});
   if(!is.length||SAAT_ESIT===false||!onayKendiEposta()||!yazabilir('ogrenci')||!S_IMZA.siniflar||!S_IMZA.ogrenciGecmisi||!S_IMZA.tatiller)return;
-  is.forEach(x=>{const an=x.g.id+(x.doldu?'c':x.donuk?'d':'p')+(x.uzat||'');if(!x.g.id||_DONMA_ISTE.has(an))return;[..._DONMA_ISTE].forEach(y=>{if(y.startsWith(x.g.id))_DONMA_ISTE.delete(y);});_DONMA_ISTE.add(an);donmaIsle(x).catch(e=>{console.error('Dondurma işlenemedi',e);setTimeout(()=>_DONMA_ISTE.delete(an),60000);});});
+  is.forEach(x=>{const an=x.g.id+(x.doldu?'c':x.donuk?'d':'p')+(x.uzat||'');if(!x.g.id||_DONMA_ISTE.has(an))return;[..._DONMA_ISTE].forEach(y=>{if(y.startsWith(x.g.id))_DONMA_ISTE.delete(y);});_DONMA_ISTE.add(an);donmaIsle(x).then(()=>{delete _DONMA_HATA[an];}).catch(e=>{const n=_DONMA_HATA[an]=(_DONMA_HATA[an]||0)+1;if(n===5||(n===1&&!agHatasiMi(e)))console.error('Dondurma işlenemedi',e);setTimeout(()=>{_DONMA_ISTE.delete(an);donmaEsitle();},60000);});});
 }
 async function donmaIsle(x){
   if(x.uzat)await db.collection('ogrenciGecmisi').doc(x.g.id).update({donma:x.g.donma});

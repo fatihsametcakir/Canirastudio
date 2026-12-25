@@ -94,6 +94,10 @@ def uygula(s):
     s = _de(s, "donmaDersSay(si,bugun,bas)>=(h.hak||0)", "donmaDersSay(si,sinir,bas)>=(h.hak||0)")
     s = _de(s, "      +'<div class=\"dnm-not\">'+(r.acik?", "      +'<div class=\"dnm-not\">'+(dersSiniri(si)>bugunTarih()?L3('Bugünkü dersin saati geçti, yapılmış sayılır. ','Today’s lesson time has passed, it counts as done. ','Время сегодняшнего урока прошло, он засчитан. '):'')+(r.acik?")
     s = _de(s, "  if(!is.length||!onayKendiEposta()", "  if(!is.length||SAAT_ESIT===false||!onayKendiEposta()")
+    # internet bir an koparsa (Fatih 25 Aralık 12:58, Hata Günlüğü 'Dondurma işlenemedi Failed to fetch'): 1 dk sonra kendisi yeniden dener; hata yalnız 5. denemede ya da başka türden ise yazılır
+    s = _de(s, "donmaIsle(x).catch(e=>{console.error('Dondurma işlenemedi',e);setTimeout(()=>_DONMA_ISTE.delete(an),60000);});",
+        "donmaIsle(x).then(()=>{delete _DONMA_HATA[an];}).catch(e=>{const n=_DONMA_HATA[an]=(_DONMA_HATA[an]||0)+1;if(n===5||(n===1&&!agHatasiMi(e)))console.error('Dondurma işlenemedi',e);setTimeout(()=>{_DONMA_ISTE.delete(an);donmaEsitle();},60000);});")
+    s = _de(s, "const _DONMA_ISTE=new Set();\n", "const _DONMA_ISTE=new Set(),_DONMA_HATA={};\nfunction agHatasiMi(e){return /failed to fetch|networkerror|load failed|network request failed/i.test(String((e&&e.message)||e));}\n")
     # sınıf değişikliği: eski sınıfta saati gelen ders eskide kalır; yeni sınıfta o akşam geçmiş ders düşmez
     s = _de(s, "ogrenciSinifDegistirOdemeleriBol(ogId,eskiSiId,yeniSiId,degisimTarihStr){", "ogrenciSinifDegistirOdemeleriBol(ogId,eskiSiId,yeniSiId,degisimTarihStr,yeniBas){\n  const _gunT=bugunTarih()<degisimTarihStr?bugunTarih():degisimTarihStr,_yb=yeniBas&&yeniBas>_gunT?yeniBas:''; // _gunT: işlemin yapıldığı gün")
     s = _de(s, "`Sınıf değişikliği (${formatDate(degisimTarihStr)}): ", "`Sınıf değişikliği (${formatDate(_gunT)}): ", 2)

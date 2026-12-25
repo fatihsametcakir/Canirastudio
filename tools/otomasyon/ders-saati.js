@@ -7,13 +7,13 @@ async function kos({ dosya = 'test.html' } = {}) {
     if (!await p.evaluate(() => typeof dersSiniri === 'function')) return { hatalar: [], ozet: 'bu dosyada henüz yok (onay bekliyor)' };
     const r = await p.evaluate(async () => {
       const H = []; let n = 0; const esit = (ad, x, y) => { n++; if (JSON.stringify(x) !== JSON.stringify(y) && H.length < 25) H.push(`  ✗ ${ad}: beklenen ${JSON.stringify(y)}, gelen ${JSON.stringify(x)}`); };
-      const asilSaat = simdikiZaman, asilDb = db; _poll = () => {}; showToast = () => {}; renderAllSonra = () => {}; renderAll = () => {}; _hodCache = null; tasimaUyariAc = () => {}; AUTH.email = 'a@b.c'; yazabilir = () => true; alert = m => H.push('  ✗ alert ' + m);
+      const asilSaat = simdikiZaman, asilDb = db; _poll = () => {}; showToast = () => {}; renderAllSonra = () => {}; renderAll = () => {}; ['siniflar', 'ogrenciGecmisi', 'tatiller'].forEach(k => S_IMZA[k] = 'x'); _hodCache = null; tasimaUyariAc = () => {}; AUTH.email = 'a@b.c'; yazabilir = () => true; alert = m => H.push('  ✗ alert ' + m);
       let no = 0, yerelKalsin = false; const kop = x => JSON.parse(JSON.stringify(x)), bul = (c, id) => (S[c] || []).find(x => x.id === id);
       db = { atomik: async ops => ops.map(o => { if (o.add) return o.id || 'n' + ++no; Object.assign(bul(o.col, o.id) || {}, kop(o.update)); return o.id; }),
         collection: c => ({ add: async v => { const id = 'n' + ++no; return { id }; }, doc: id => ({ get: async () => { const x = bul(c, id); return { exists: !!x, data: () => kop(x) }; }, set: async () => {}, update: async v => { if (yerelKalsin && c === 'siniflar') return; Object.assign(bul(c, id) || {}, kop(v)); } }) }) };
       const gun = (t, s = '12:00') => { const [y, m, d] = t.split('-').map(Number), [h, k] = s.split(':').map(Number); window.simdikiZaman = () => new Date(y, m - 1, d, h, k); };
       let sa = Date.now(); const dn = Date.now; Date.now = () => (sa += 1000);
-      const kur = () => { S.ogrenciler = [{ id: 'o', ad: 'A', soyad: 'B', durum: 'aktif', _ct: +new Date(2026, 9, 1) }]; S.tatiller = []; S.ogrenciGecmisi = []; S.yoklamalar = []; S.egitmenler = [];
+      const kur = () => { _DONMA_ISTE.clear(); S.ogrenciler = [{ id: 'o', ad: 'A', soyad: 'B', durum: 'aktif', _ct: +new Date(2026, 9, 1) }]; S.tatiller = []; S.ogrenciGecmisi = []; S.yoklamalar = []; S.egitmenler = [];
         const s = (id, g, saat, k) => ({ id, ad: id, gun: g, saat, durum: 'aktif', donemBaslangic: '2026-09-02', kayitlar: k });
         S.siniflar = [s('s', 'Çarşamba', '20:00', [{ id: 'k', ogrenciId: 'o', tip: 'paket' }]), s('s2', 'Çarşamba', '19:00', []), s('s3', 'Cuma', '20:00', [])];
         S.odemeler = [{ id: 'p', ogrenciId: 'o', sinifId: 's', tarih: '2026-12-09', tutar: 2000, odTip: 'aylik', tip: 'grup', zincirDevam: true, sinir4: true, manuelKural: 1, manuelHavuz: 0, olusturma: 1, aylar: ['d1'] }]; };
@@ -32,13 +32,17 @@ async function kos({ dosya = 'test.html' } = {}) {
       const pl = (bas, son = '') => donmaPlanla(S.siniflar[0], S.siniflar[0].kayitlar[0], bas, son, false);
       const don = async bas => { const r = pl(bas); await donmaYaz('s', 'k', { bas, son: r.son, ders: r.ders, acik: r.acik, ogr: false }); return r; };
       kur(); gun('2026-12-23', '19:00'); esit('dersten önce bugün donar', [pl('2026-12-23').ders, pl('2026-12-23').donus], [4, '2027-01-20']); await don('2026-12-23'); esit('ders geri kalır', hp(), [2, 0, '2027-01-27']);
-      kur(); gun('2026-12-23', '22:00'); esit('dersten sonra bugün donmaz', typeof pl('2026-12-23').hata, 'string'); await don('2026-12-24'); esit('girdiği ders düşmüş kalır', hp(), [1, 0, '2027-01-27']); gun('2026-12-24'); donmaEsitle(); esit('ertesi gün donuk', [S.siniflar[0].kayitlar[0].donduruldu, hp()], [true, [1, 0, '2027-01-27']]);
+      kur(); gun('2026-12-23', '22:00'); esit('dersten sonra bugün donmaz', typeof pl('2026-12-23').hata, 'string'); await don('2026-12-24'); esit('girdiği ders düşmüş kalır', hp(), [1, 0, '2027-01-27']); gun('2026-12-24'); donmaEsitle(); await new Promise(r => setTimeout(r, 30)); esit('ertesi gün donuk', [S.siniflar[0].kayitlar[0].donduruldu, hp()], [true, [1, 0, '2027-01-27']]);
       // bitiş = ders günü (6 Ocak): gün başlarken çözülür, o akşamki ders sayılır (Fatih 25 Aralık 12:54)
       kur(); gun('2026-12-28'); { const r = pl('2026-12-28', '2027-01-13'); await donmaYaz('s', 'k', { bas: '2026-12-28', son: r.son, ders: r.ders, acik: r.acik, ogr: false }); }
-      gun('2027-01-12', '23:59'); donmaEsitle(); await 0; esit('bitişten önceki gece donuk', [S.siniflar[0].kayitlar[0].donduruldu, hp()[0]], [true, 1]);
+      gun('2027-01-12', '23:59'); donmaEsitle(); await new Promise(r => setTimeout(r, 30)); esit('bitişten önceki gece donuk', [S.siniflar[0].kayitlar[0].donduruldu, hp()[0]], [true, 1]);
       gun('2027-01-13', '00:01'); donmaEsitle(); await new Promise(r => setTimeout(r, 30)); esit('bitiş günü gece 12de çözüldü', [S.siniflar[0].kayitlar[0].donduruldu, hp()], [false, [1, 0, '2027-01-13']]);
       gun('2027-01-13', '19:59'); esit('dersten önce duruyor', hp()[0], 1); gun('2027-01-13', '20:00'); esit('o akşamki ders sayıldı', hp()[0], 0);
       dondurmaAc('s', 'k'); kur(); gun('2026-12-23', '22:00'); dondurmaAc('s', 'k'); esit('pencerede en erken yarın', [document.getElementById('dnm-bas').min, document.getElementById('dnm-bas').value], ['2026-12-24', '2026-12-24']); closeModal('m-dondur');
+      // internet kopunca: hata yazılmaz, 1 dk sonra kendisi dener ve çözer
+      kur(); gun('2026-12-21'); await don('2026-12-21'); { const ce = console.error, st = setTimeout, at = db.atomik, log = []; let tekrar = null; console.error = (...a) => log.push(a.join(' ')); window.setTimeout = (f, ms) => (ms === 60000 ? (tekrar = f, 0) : st(f, ms)); const bekle = () => new Promise(r => st(r, 30));
+        db.atomik = async () => { throw new TypeError('Failed to fetch'); }; gun('2027-01-20'); donmaEsitle(); await bekle(); esit('kopmada hata yazılmaz, çözme kaydı yok', [log.length, S.ogrenciGecmisi.some(g => g.olay === 'coz'), typeof tekrar], [0, false, 'function']);
+        db.atomik = at; tekrar(); await bekle(); esit('sonra kendisi çözer, tek kayıt', S.ogrenciGecmisi.filter(g => g.olay === 'coz').map(g => [g.tarih, !!g.otomatik]), [['2027-01-20', true]]); console.error = ce; window.setTimeout = st; }
       // 5) dondurma dersten sonra çözülünce o günün dersi yanmaz
       const coz = async () => { CUR_SINIF = 's'; CUR_KAYIT = 'k'; _DONMA_COZ_ONAY = true; const e = openKayitIslem; openKayitIslem = () => {}; await toggleDondur(); openKayitIslem = e; };
       kur(); gun('2026-12-21'); await don('2026-12-21'); gun('2026-12-30', '22:00'); await coz(); esit('akşam çözüldü', [hp(), donmaKullanim('o', 's').ders], [[2, 0, '2027-01-13'], 2]);
