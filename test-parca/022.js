@@ -26,7 +26,7 @@ document.addEventListener('change',e=>{
   try{
     if(OD_TIP!=='aylik')return;
     const ogId=document.getElementById('od-ogrenci').value,siId=document.getElementById('od-sinif').value;
-    if(ogId&&siId)buildAyGrid(ogId,siId,EDIT_ODEME||null,!!EDIT_ODEME);
+    if(ogId&&siId)buildAyGrid(ogId,siId,EDIT_ODEME||null,true);
   }catch(_){}
 });
 

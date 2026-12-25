@@ -173,6 +173,7 @@ function cycleLang(){
 let OG_EGITMEN='hepsi', OG_SINIF='hepsi';var OG_DANS='hepsi';
 let OG_CINSIYET='hepsi', OG_FILTER='aktif', OG_GRUPLU=true, OG_SIRALAMA='ad', OG_AD_TERS=false, ODEME_TAB='odemeler';
 let OD_AYLAR=[], OD_ONCEKI=new Set(), OD_ESKI_AYLAR=[], OD_BASKA=new Set();
+let OD_SIRA=[]; // yeni ödemede sırayla seçilebilen dönemler: [{key,no}]
 let ODEME_ACIK=new Set(), GELIR_ACIK=new Set();
 const OZEL_ODEME_OG_ACIK=new Set(); // Ödemeler > Özel Dersler: paket dökümü açık öğrenciler
 function toggleOzelOdemeOg(id){if(OZEL_ODEME_OG_ACIK.has(id))OZEL_ODEME_OG_ACIK.delete(id);else OZEL_ODEME_OG_ACIK.add(id);renderOdemeler();}
@@ -4364,12 +4365,12 @@ function buildAyGrid(ogId,siId,editId,koru){ // koru: tarih değişince kartlar�
   const ilkOdemeTarihli=z.ilkIdx==null&&/^\d{4}-\d{2}-\d{2}$/.test(formTarih);
   const bas0=ilkOdemeTarihli?Math.max(0,sinifDonemIndex(si,formTarih)):z.ilkIdx!=null?z.ilkIdx:Math.max(0,(()=>{const kk=(si.kayitlar||[]).find(k=>k.ogrenciId===ogId);return kk&&kk.basTarih?sinifDonemIndex(si,kk.basTarih):guncelIdx;})());
   let yeniSay=0;
-  for(let idx=bas0;idx<=Math.max(guncelIdx,bas0)+7;idx++){
+  for(let idx=bas0;idx<=Math.max(Math.max(guncelIdx,bas0)+7,!editId&&z.sonIdx!=null?z.sonIdx+4:0);idx++){
     const k='d'+idx,zz=z.harita[k];
     let label,b,e,sira;
     if(zz){label=zz.no+'. Dönem';b=zz.bas;e=zz.bitis;sira=zz.no;}
     else if(z.sonIdx!=null&&idx<z.sonIdx){
-      const ar=sinifDonemAraligi(si,idx);label='—';b=ar.bas;e=ar.bitis;sira=1000+idx;
+      if(!editId)continue;const ar=sinifDonemAraligi(si,idx);label='—';b=ar.bas;e=ar.bitis;sira=1000+idx;
       // Düzenlenen ödemenin son dönemini hemen izleyen boş dönemler: o ödemenin devamı olarak (zincir tarihleriyle) arkasına sıralanır; seçilince ödeme çok dönemli olur
       if(editId&&ovrAylar&&ovrAylar.length){
         const eMax=Math.max(...ovrAylar.map(a=>parseInt(a.slice(1),10))),zE=z.harita['d'+eMax];
@@ -4387,9 +4388,14 @@ function buildAyGrid(ogId,siId,editId,koru){ // koru: tarih değişince kartlar�
     }
     if(zz&&zz.ek){const an=donemler.find(d=>d.key===zz.ana);if(an){an.ekler.push(k);continue;}} // tam dönemden az ders taşıyan ödeme tek dönem gösterilir: diğer anahtarları aynı kutuda (seçim birlikte değişir)
     if(!zz&&label!=='—'&&gd&&gd.sonraki[yeniSay-1]){b=gd.sonraki[yeniSay-1].bas;e=gd.sonraki[yeniSay-1].bitis;} // sıradaki dönem: gerçekten başlayacağı ders günü
-    donemler.push({key:k,ekler:[],label,sira,altLabel:donemFmt(b)+'–'+donemFmt(e)});
+    donemler.push({key:k,ekler:[],label,sira,yeni:!zz,altLabel:donemFmt(b)+'–'+donemFmt(e)});
   }
   donemler.sort((x,y)=>x.sira-y.sira); // kartlar öğrencinin dönem sırasıyla (1., 2., 3. …); ödenmemiş boşluklar sona
+  if(!editId){ // yeni ödeme: sıradaki dönem hazır seçili; tarih değişince (koru) seçili ADET korunur
+    OD_SIRA=donemler.filter(d=>d.yeni).map(d=>({key:d.key,no:d.sira}));
+    OD_AYLAR=OD_TIP==='aylik'?OD_SIRA.slice(0,koru?OD_AYLAR.length:1).map(d=>d.key):[];
+  }
+  const siraKapali=new Set(editId?[]:OD_SIRA.slice(OD_AYLAR.length+1).map(d=>d.key));
   grid.innerHTML=donemler.map(d=>{
     const odendi=odenenDonemler.has(d.key);
     const sec=OD_AYLAR.includes(d.key);
@@ -4397,13 +4403,21 @@ function buildAyGrid(ogId,siId,editId,koru){ // koru: tarih değişince kartlar�
     let cls='ay-btn';
     if(sec)cls+=' active';
     else if(odendi)cls+=' odendi';
-    return `<div class="${cls}" onclick="toggleAy(this,'${d.key}'${d.ekler.length?`,'${d.ekler.join()}'`:''})" title="${odendi&&!sec?'Bu dönem zaten ödendi — yine de seçebilirsiniz':''}">${d.label}${odendi&&!sec?'✓':''}<div style="font-size:9px;opacity:.75;margin-top:1px;">${d.altLabel}</div></div>`;
+    else if(siraKapali.has(d.key))cls+=' sira-degil';
+    return `<div class="${cls}" data-d="${d.key}" onclick="toggleAy(this,'${d.key}'${d.ekler.length?`,'${d.ekler.join()}'`:''})" title="${odendi&&!sec?'Bu dönem zaten ödendi — yine de seçebilirsiniz':''}">${d.label}${odendi&&!sec?'✓':''}<div style="font-size:9px;opacity:.75;margin-top:1px;">${d.altLabel}</div></div>`;
   }).join('');
   const uyariEl=document.getElementById('od-ay-eski-uyari');
   if(uyariEl)uyariEl.style.display=eskiFormatliUyari?'block':'none';
 }
 function toggleAy(el,k,ekler){
   if(OD_BASKA.has(k)&&!OD_AYLAR.includes(k)){showToast(L3('Bu dönem başka bir ödemede zaten ödenmiş — tekrar seçilemez.','This period is already paid in another payment — it cannot be selected again.','Этот период уже оплачен другим платежом — выбрать его снова нельзя.'),'error');return;}
+  if(!EDIT_ODEME){
+    const i=OD_SIRA.findIndex(d=>d.key===k),n=OD_AYLAR.length;if(i<0)return;
+    if(i>n){const no=OD_SIRA[n].no;showToast(L3('Önce '+no+'. dönemi seçin','Select period '+no+' first','Сначала выберите период '+no),'error');return;}
+    OD_AYLAR=OD_SIRA.slice(0,i<n?i:n+1).map(d=>d.key); // seçiliye basınca o ve sonrakiler kalkar
+    document.querySelectorAll('#od-ay-grid .ay-btn').forEach(b=>{const j=OD_SIRA.findIndex(d=>d.key===b.dataset.d);if(j<0)return;b.classList.toggle('active',j<OD_AYLAR.length);b.classList.toggle('sira-degil',j>OD_AYLAR.length);});
+    return;
+  }
   el.classList.toggle('active');if(OD_AYLAR.includes(k)){const _k=[k,...(ekler?ekler.split(','):[])];OD_AYLAR=OD_AYLAR.filter(x=>!_k.includes(x));}else OD_AYLAR.push(k,...(ekler?ekler.split(','):[]));
   // Düzenlemede seçime göre sonraki dönemlerin tarihleri/numaraları hemen yenilensin
   try{if(EDIT_ODEME){const ogId=document.getElementById('od-ogrenci').value,siId=document.getElementById('od-sinif').value;if(ogId&&siId)buildAyGrid(ogId,siId,EDIT_ODEME,true);}}catch(_){}}
@@ -4505,6 +4519,7 @@ function setOdTip(tip){
   {const hs=document.getElementById('od-hediye-satir');if(hs)hs.style.display='flex';const hy=document.getElementById('od-hediye-yazi');if(hy)hy.textContent=tip==='aylik'?'Hediye dönem (ücretsiz, tutar 0)':'Hediye ders (1–3 ders, ücretsiz, tutar 0)';const hc=document.getElementById('od-hediye');if(hc&&hc.checked){hc.checked=false;}odHediyeDegisti();}
   // Tek ders seçilince OD_AYLAR'ı temizle
   if(tip==='tekders')OD_AYLAR=[];
+  else if(!EDIT_ODEME&&!OD_AYLAR.length){const o=(document.getElementById('od-ogrenci')||{}).value,x=(document.getElementById('od-sinif')||{}).value;if(o&&x)buildAyGrid(o,x,null);}
   // Label güncelle
   const label=document.querySelector('#od-ay-alan label');
   if(label&&tip==='aylik')label.innerHTML='Kapsanan Aylar <span style="color:var(--accent);">*</span>';

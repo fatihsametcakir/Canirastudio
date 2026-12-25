@@ -28,6 +28,10 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        parca: [1, 2, 3, 4, 5, 6] # aynı testler 6 bilgisayara bölünür (test sharding), içerik eksilmez
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -39,4 +43,4 @@ jobs:
           cd tools && npm install --no-save --no-audit --no-fund acorn acorn-walk playwright
           npx playwright install --with-deps chromium
       - name: Testleri çalıştır
-        run: node tools/otomasyon/calistir.js --uretim ${{ inputs.ceviri && '--ceviri' || '' }}
+        run: node tools/otomasyon/calistir.js --parca=${{ matrix.parca }}/6 --uretim ${{ inputs.ceviri && '--ceviri' || '' }}

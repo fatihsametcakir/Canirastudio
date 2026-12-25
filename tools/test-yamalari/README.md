@@ -6,3 +6,4 @@
 - 99xzv-test-portal-yoklama-yerel.py: YALNIZCA TEST, canlıya ASLA gitmez: test'te sunucu olmadığından portal önizlemesinde `o_yoklama` isteğinin yerel karşılığı (`PORTAL_YOKLAMA_YEREL`)
 - 99zm-ders-saatinde-dussun.py: o günün dersi gece 12 yerine ders saatinde düşer; aynı akşam dondurma/iade/taşıma o dersi yapılmış sayar; saat sunucudan (Türkiye) (onay bekliyor)
 - 99zn-yeni-odeme-ders-sayisi.py: yeni ödeme/hediyede formun altında 'Ders sayısı: −2 → 2 · Bitiş' satırı (onay bekliyor)
+- 99zo-donem-sirayla.py: yeni ödemede dönemler sırayla seçilir, sıradaki hazır seçili, '—' kutusu yok (onay bekliyor)

@@ -2,6 +2,7 @@
 //   --hizli   duman testi yalnızca TR/koyu (≈10 sn); varsayılan tam (3 dil × koyu/açık, ≈1 dk)
 //   --uretim  önce `python3 tools/test-uret.py` çalıştırır, test.html/test-parca git'teki halinden farklıysa HATA verir (CI'da kullanılır)
 //   --ceviri  EN çeviri taramasını da çalıştırır (≈8 dk; Türkçe kalan metin olursa HATA)
+//   --parca=2/6  testleri 6 parçaya böler, yalnız 2.'yi çalıştırır (GitHub 6 bilgisayarda aynı anda). Parçaların toplamı = testlerin tamamı
 // Çıkış kodu: 0 = hepsi geçti, 1 = en az bir kontrol başarısız.
 const fs = require('fs'); const path = require('path'); const vm = require('vm');
 const { execFileSync, spawnSync } = require('child_process');
@@ -9,7 +10,11 @@ const KOK = path.resolve(__dirname, '..', '..');
 const arg = process.argv.slice(2); const has = a => arg.includes(a);
 const sonuc = [];
 
+// Parçalama: en uzun iki test (TAM TEST) kendi bilgisayarında, kalanlar sırayla öbürlerine
+const PARCA = (arg.find(a => a.startsWith('--parca=')) || '').slice(8).split('/').map(Number); let uzunSira = 0, kisaSira = 0;
+function bende(ad) { if (PARCA.length < 2) return true; const [i, n] = PARCA; if (!(n >= 3 && i >= 1 && i <= n)) throw new Error('--parca=i/n, n>=3'); return (/TAM TEST/.test(ad) ? 1 + (uzunSira++ % 2) : 3 + (kisaSira++ % (n - 2))) === i; }
 async function adim(ad, fn) {
+  if (!bende(ad)) return; if (has('--liste')) { console.log('- ' + ad); return; }
   const t0 = Date.now(); let hatalar = []; let bilgi = [];
   try { const r = await fn(); hatalar = r.hatalar || []; bilgi = r.bilgi || []; if (r.ozet) ad += ' — ' + r.ozet; }
   catch (e) { hatalar = ['  ✗ test çalışırken istisna: ' + String(e.message || e).split('\n')[0]]; }
@@ -84,6 +89,7 @@ const komut = (c, a, o = {}) => { const r = spawnSync(c, a, { cwd: KOK, encoding
   for (const d of ['test.html', 'index.html']) await adim(`ödeme düzenlerken ders sayısı uyarısı = kayıttan sonraki gerçek sayı [${d}]`, async () => { const r = await require('./odeme-etki').kos({ dosya: d }); return { hatalar: r.hatalar, ozet: r.ozet }; });
   for (const d of ['test.html', 'index.html']) await adim(`süreli dondurma: 4/8 ders hakkı, kendiliğinden çözülme, taşıma [${d}]`, () => require('./dondurma-sure').kos({ dosya: d }));
   for (const d of ['test.html', 'index.html']) await adim(`ders saatinde düşer: akşam dondurma/iade/taşıma, Türkiye saati [${d}]`, () => require('./ders-saati').kos({ dosya: d }));
+  for (const d of ['test.html', 'index.html']) await adim(`yeni ödemede dönemler sırayla seçilir, '—' kutusu yok [${d}]`, () => require('./donem-sira').kos({ dosya: d }));
   for (const d of ['test.html', 'index.html']) await adim(`hastalık (raporlu) hediye ders: pakette bir kez, hesap hediyeyle aynı [${d}]`, () => require('./hastalik-ders').kos({ dosya: d }));
   if (has('--ceviri')) {
     await adim('çeviri taraması EN (Türkçe kalan metin)', () => {
