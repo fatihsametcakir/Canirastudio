@@ -2625,7 +2625,7 @@ function dersHareketleri(ogId,siId){
     pasifAr.forEach(a=>{if(a[1]>=ilk&&a[0]<=bugunS){ekle(a[0],5,'pasif',0);if(a[1]<=bugunS)ekle(a[1],0,'aktif',0);}});
   }
   // Mutabakat: son bakiye ekrandaki hakla aynı olmak zorunda; değilse fark en başa 'Devreden Bakiye' yazılır
-  const topla=R.reduce((t,x)=>t+x.n,0),hedef=h?(h.hak>0?h.hak:-(h.borc||0)):topla,fark=hedef-topla;
+  const topla=R.reduce((t,x)=>t+x.n,0),hedef=h?(h.hak>0?h.hak:0-(h.borc||0)):topla,fark=hedef-topla;
   if(fark)ekle('',0,'devreden',fark);
   R.sort((a,b)=>a.t.localeCompare(b.t)||a.s-b.s||a.i-b.i);let b=0;R.forEach(x=>{b+=x.n;x.b=b;delete x.s;delete x.i;});
   return{satirlar:R,bakiye:b,fark,...(h&&h.hak>0?{bitis:h.bitisTarih}:{})};

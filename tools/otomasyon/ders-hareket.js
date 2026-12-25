@@ -5,7 +5,7 @@ async function kos({ dosya = 'test.html', resim } = {}) {
   try {
     for (const [dil, tema] of [['tr', 'varsayilan'], ['tr', 'white'], ['en', 'white'], ['ru', 'varsayilan']]) {
       const p = await sayfaAc(b, dosya, { genislik: 360, yukseklik: 780 }); await bugunKur(p, '2027-01-06');
-      if (!await p.evaluate(() => typeof dersHareketleri === 'function')) return { hatalar: [], ozet: 'bu dosyada henüz yok (onay bekliyor)' };
+      if (!await p.evaluate(() => typeof dersHareketleri === 'function')) return { hatalar: ['  ✗ dersHareketleri yok'], ozet: '' };
       await p.evaluate(([d, t]) => {
         _poll = () => {}; LANG = d; applyLang(); temaUygula(t);
         const og = (id, ad) => ({ id, ad, soyad: 'Yılmaz', durum: 'aktif', tel: '5551112233' }), kay = (id, x) => ({ id: 'k' + id, ogrenciId: id, tip: 'paket', ...x });
@@ -41,6 +41,13 @@ async function kos({ dosya = 'test.html', resim } = {}) {
       await p.evaluate(() => { closeModal('m-og-detay'); PORTAL_OG_ID = 'c'; portalAc(); portalTab('odemeler'); portalOdeSec('hareket'); dersHareketSinif('sa'); }); await p.waitForTimeout(1200); r = await tara('#portal-icerik');
       ok(r.L.length === 8 && !r.kes.length, dil + ' portal ' + r.L.length + e(r.kes)); ok(!/Yanlış giriş/.test(r.m), dil + ' iç not portalda görünmemeli');
       if (resim) await p.screenshot({ path: `${resim}_${dil}_${tema}_portal.png` });
+      // Gerçek öğrenci girişi: satırlar sunucudan hazır gelir (aynı kod, functions/hesap.js); sunucu göndermezse bölüm çıkmaz
+      const ham = await p.evaluate(() => JSON.parse(JSON.stringify({ ogrenciler: S.ogrenciler, siniflar: S.siniflar.filter(s => s.kayitlar.some(k => k.ogrenciId === 'c')), odemeler: S.odemeler.filter(o => o.ogrenciId === 'c'), tatiller: S.tatiller, ogrenciGecmisi: [], yoklamalar: S.yoklamalar }))), G = Date;
+      global.Date = class extends G { constructor(...a) { if (a.length) super(...a); else super(G.UTC(2027, 0, 6, 9)); } static now() { return G.UTC(2027, 0, 6, 9); } }; let har; try { har = require('../../functions/hesap').hareketHesapla('c', ham); } finally { global.Date = G; }
+      const yerel = await p.evaluate(() => { const r = {}; ['cu', 'sa'].forEach(s => { const h = dersHareketleri('c', s); h.satirlar.forEach(x => delete x.neden); r[s] = h; }); return r; });
+      ok(e(har.cu) === e(yerel.cu) && e(har.sa) === e(yerel.sa), dil + ' sunucu ≠ uygulama ' + e(har.sa).slice(0, 300) + ' | ' + e(yerel.sa).slice(0, 300));
+      const sec = await p.evaluate(h => { PORTAL_TOKEN = 'x'; S._portalHareket = h; S.odemeler = []; renderPortalIcerik(); return new Promise(r => setTimeout(() => { const a = document.querySelectorAll('#portal-icerik .dhk-satir').length; S._portalHareket = null; renderPortalIcerik(); setTimeout(() => r([a, document.querySelectorAll('#portal-icerik .dhk-satir,#portal-icerik .detay-tab').length]), 200); }, 200)); }, har);
+      ok(e(sec) === '[8,0]', dil + ' sunucu verisiyle portal ' + e(sec)); await p.evaluate(() => { PORTAL_TOKEN = null; });
       const vk = await p.evaluate(() => { PORTAL_OG_ID = null; return veriKontrolHesapla().hareketFark.length; }); ok(vk === 0, dil + ' veri kontrolü ' + vk);
       H.push(...p.hatalar.map(x => `  ✗ ${dil} ${x}`)); await p.context().close();
     }

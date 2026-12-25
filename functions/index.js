@@ -12,6 +12,7 @@
  */
 const { onRequest } = require('firebase-functions/v2/https');
 const admin = require('firebase-admin');
+const { hareketHesapla } = require('./hesap');
 const { subeliGelirHesapla } = require('./sube-gelir'); // hesap.js (yönetici uygulamasından otomatik üretilir) + şube ayrımı
 const { odemeDurumEkle, ozelPayAlirMi } = require('./eg-odeme'); // ödeme durumu / özel ders komisyonu (yöneticiyle aynı kural)
 const crypto = require('crypto');
@@ -190,13 +191,28 @@ async function veri(req, res, ot) {
       kayitlar: (s.kayitlar || []).filter((k) => k.ogrenciId === id).map((k) => ({ ...sec(k, PORTAL_KAYIT), donduruldu: kayitDonukMu(k) })),
     }));
   const egitmenler = egitSnap.docs.map((d) => ({ id: d.id, ad: d.data().ad }));
+  // Ders Hareketleri: ham veri tarayıcıya gitmez, yalnız hazır satırlar. 'Gelmedi' için o dersin yoklaması alınmış mı: yoklama_log
+  // (yoklama başına tek belge; sınıfın bütün yoklamalarını okumak pahalı). Hesap hata verirse portal yine açılır, bölüm çıkmaz.
+  let hareketler = null;
+  try {
+    const ham = siniflarSnap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((s) => (s.kayitlar || []).some((k) => k.ogrenciId === id));
+    const tatiller = tatillerSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    const [gecmis, ...loglar] = await Promise.all([q('ogrenciGecmisi'), ...ham.map((s) => db.collection('yoklama_log').where('sinifId', '==', s.id).get())]);
+    const alinan = [], tatilGun = new Set(tatiller.map((t) => t.tarih));
+    loglar.forEach((l, i) => l.docs.forEach((d) => {
+      const g = d.data(); if (g.kaydeden === 'ogrenci' || !(g.gelenSayisi > 0)) return;
+      const oturum = g.telafi ? gunOturumlari(ham[i], g.tarih, normalDersVar({ si: ham[i], tatiller: tatilGun }, g.tarih)).find((x) => x.telafi && x.saat === g.saat) : null;
+      if (!g.telafi || oturum) alinan.push({ sinifId: oturum ? oturum.id : ham[i].id, tarih: g.tarih, ogrenciId: '', kaydeden: g.kaydeden });
+    }));
+    hareketler = hareketHesapla(id, { ogrenciler: [{ ...o, id }], siniflar: ham, odemeler, tatiller, ogrenciGecmisi: gecmis, yoklamalar: yoklamalar.concat(alinan) });
+  } catch (e) { console.error('Ders hareketleri', e); }
   const notlarim = (await q('ogrenci_notlar')).sort((a, b) => (b.olusturma || 0) - (a.olusturma || 0)).slice(0, 10)
     .map((n) => ({ id: n.id, ogrenciId: id, mesaj: n.mesaj, tarih: n.tarih, olusturma: n.olusturma }));
   res.json({
     ogrenciler: [ogrenci], siniflar, odemeler: odemeler.map((x) => sec(x, PORTAL_ODEME)), yoklamalar: yoklamalar.map((x) => sec(x, PORTAL_YOKLAMA)),
     ozelPaketler: [], ozelSeanslar: [], ogrenciGecmisi: [], // portal ekranlarında kullanılmıyor
     tatiller: tatillerSnap.docs.map((d) => ({ id: d.id, tarih: d.data().tarih || '', ad: d.data().ad || '' })),
-    egitmenler, notlarim,
+    egitmenler, notlarim, ...(hareketler ? { hareketler } : {}),
   });
 }
 

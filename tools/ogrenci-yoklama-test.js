@@ -151,5 +151,19 @@ const yoklamaSayi = () => Object.keys(kol('yoklamalar')).length;
   const v1 = r.v.siniflar.find((x) => x.id === 's1');
   assert.deepStrictEqual([v1.iptalTarihleri, v1.telafiler, v1.kayitlar], [['2026-12-30'], [{ id: 't', tarih: '2027-01-08', saat: '19:00', tur: 'ayri' }], [{ id: 'k', ogrenciId: 'o1', tip: 'paket', donduruldu: false }]]);
   assert.deepStrictEqual(r.v.odemeler, [{ id: 'p1', ogrenciId: 'o1', sinifId: 's1', tarih: '2026-12-09', tutar: 1500, yontem: 'Nakit', odTip: 'aylik', aylar: ['d1'], olusturma: 1 }]);
+  // 8) Ders Hareketleri (Fatih 25 Aralık 23:06): hazır satırlar gider, iç not/başka öğrenci gitmez; yoklama yoksa 'yok' (belirsiz)
+  const gunler = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'], geri = (n) => { const x = new Date(trBugun + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() - n); return x.toISOString().slice(0, 10); };
+  ['siniflar', 'odemeler', 'ogrenciGecmisi', 'tatiller', 'yoklamalar', 'yoklama_log'].forEach((c) => { DB[c] = {}; });
+  kol('siniflar').h = { ad: 'H', gun: gunler[new Date(trBugun + 'T12:00:00Z').getUTCDay()], saat: '20:00', durum: 'aktif', donemBaslangic: geri(28), kayitlar: [{ id: 'k', ogrenciId: 'o1', tip: 'paket' }, { id: 'k2', ogrenciId: 'o2', tip: 'paket' }], telafiler: [{ id: 'b', tarih: geri(7), saat: '21:00', tur: 'blok' }] };
+  kol('odemeler').a = { ogrenciId: 'o1', sinifId: 'h', tarih: geri(28), tutar: 2000, odTip: 'aylik', aylar: ['a'], dersSayisiOzel: 5, dersDusum: [{ adet: 1, tarih: geri(27), neden: 'GIZLI11' }], zincirDevam: true, olusturma: 1 };
+  kol('yoklama_log').l1 = { sinifId: 'h', tarih: geri(28), telafi: false, saat: '20:00', kaydeden: 'yonetici', kaydedenAd: 'GIZLI12', gelenSayisi: 3 };
+  kol('yoklama_log').l2 = { sinifId: 'h', tarih: geri(21), telafi: false, saat: '20:00', kaydeden: 'ogrenci', gelenSayisi: 1 };
+  kol('yoklama_log').l3 = { sinifId: 'h', tarih: geri(7), telafi: true, saat: '21:00', kaydeden: 'asistan', gelenSayisi: 2 };
+  kol('yoklamalar').y1 = { ogrenciId: 'o1', sinifId: 'h', tarih: geri(14), kaydeden: 'egitmen' };
+  r = await cagir({ islem: 'veri', token: t1 }); assert.strictEqual(r.kod, 200); assert.ok(!/GIZLI|"o2"/.test(JSON.stringify(r.v)), 'iç bilgi: ' + JSON.stringify(r.v.hareketler));
+  assert.deepStrictEqual(Object.keys(r.v.hareketler), ['h']);
+  assert.deepStrictEqual(r.v.hareketler.h.satirlar.map((x) => [x.t, x.tur, x.n, x.b, x.y || '']), [[geri(28), 'odeme', 6, 6, ''], [geri(28), 'ders', -1, 5, 'gelmedi'], [geri(27), 'dusum', -1, 4, ''],
+    [geri(21), 'ders', -1, 3, 'yok'], [geri(14), 'ders', -1, 2, 'geldi'], [geri(7), 'ders', -1, 1, 'yok'], [geri(7), 'telafi', -1, 0, 'gelmedi']]);
+  assert.deepStrictEqual([r.v.hareketler.h.bakiye, r.v.hareketler.h.fark], [0, 0]);
   console.log('ogrenci-yoklama: tüm kontroller geçti');
 })().catch((e) => { console.error(e); process.exit(1); });
