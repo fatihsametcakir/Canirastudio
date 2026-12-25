@@ -3,8 +3,8 @@
 (function(){
 var _r=window.renderGiderRapor;
 if(typeof _r!=='function')return;
-window.renderGiderRapor=async function(){
-  var sonuc=await _r.apply(this,arguments);
+window.renderGiderRapor=function(){ /* çizim eşzamanlıdır: beklemeden yerleştirilir, yoksa sıralı giriş kartların ESKİ sırasına göre başlar */
+  var sonuc=_r.apply(this,arguments);
   try{egBekleyenGrupla();}catch(e){}
   return sonuc;
 };

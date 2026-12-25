@@ -7,8 +7,8 @@ if(typeof _r!=='function')return;
 var _o=window.openSinifDetaylari;
 if(typeof _o==='function')window.openSinifDetaylari=function(){SD_EG='hepsi';return _o.apply(this,arguments);};
 window.sdEgitmenSec=function(v){SD_EG=v;renderGiderRapor();};
-window.renderGiderRapor=async function(){
-  var sonuc=await _r.apply(this,arguments);
+window.renderGiderRapor=function(){ /* çizim eşzamanlıdır: beklemeden yerleştirilir, yoksa sıralı giriş kartların ESKİ sırasına göre başlar */
+  var sonuc=_r.apply(this,arguments);
   try{sdEgitmenUygula();}catch(e){}
   return sonuc;
 };
