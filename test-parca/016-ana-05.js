@@ -600,13 +600,12 @@ function renderYoklama(){
   const tatilVarMi=S.tatiller.find(tt=>tt.tarih===tarih);
   if(tatilVarMi){
     html+=`<div class="empty" style="padding:24px 0;"><div class="empty-icon">🎌</div><div class="empty-text">${t('bu_gun_tatil')}: ${tatilVarMi.ad}</div></div>`;
-    el.innerHTML=html;
-    return;
+    if(!S.siniflar.some(si=>(si.durum||'aktif')!=='pasif'&&gunTelafi(si,tarih))){el.innerHTML=html;return;} // tatile konan telafi yine listelenir
   }
 
   const gunNo=dObj.getDay();
-  const gununSiniflari=S.siniflar.filter(si=>(si.durum||'aktif')!=='pasif'&&sinifGunTarihte(si,tarih)===gunNo&&sinifAcikMi(si,tarih)&&!(si.iptalTarihleri||[]).includes(tarih));
-  const iptalSiniflar=S.siniflar.filter(si=>(si.durum||'aktif')!=='pasif'&&sinifGunTarihte(si,tarih)===gunNo&&sinifAcikMi(si,tarih)&&(si.iptalTarihleri||[]).includes(tarih));
+  const gununSiniflari=S.siniflar.filter(si=>(si.durum||'aktif')!=='pasif'&&(gunTelafi(si,tarih)||(!tatilVarMi&&sinifGunTarihte(si,tarih)===gunNo&&sinifAcikMi(si,tarih)&&!(si.iptalTarihleri||[]).includes(tarih))));
+  const iptalSiniflar=S.siniflar.filter(si=>!tatilVarMi&&!gunTelafi(si,tarih)&&(si.durum||'aktif')!=='pasif'&&sinifGunTarihte(si,tarih)===gunNo&&sinifAcikMi(si,tarih)&&(si.iptalTarihleri||[]).includes(tarih));
 
   if(!gununSiniflari.length){
     html+=`<div class="empty" style="padding:24px 0;"><div class="empty-icon">✓</div><div class="empty-text">${t('bu_gun_ders_yok')}</div></div>`;
@@ -622,8 +621,8 @@ function renderYoklama(){
 
     html+=`<div class="yk-kart" style="--kc:${renk};" onclick="yoklamaAlBaslat('${si.id}','${tarih}')">
       <div class="yk-ust"><div class="yk-ad tek-satir-sigdir">${si.ad}</div><span class="chev-btn" style="--kart-renk:var(--k)">›</span></div>
-      <div class="yk-orta"><span class="yk-saat">${si.saat}</span><span class="yk-say">${aktifOgList.length} ${t('lbl_ogrenci_kucuk')}</span>
-        <span class="badge ${alindiMi?(gelenSayisi===aktifOgList.length&&aktifOgList.length>0?'badge-green':'badge-amber'):'badge-gray'}">${alindiMi?gelenSayisi+'/'+aktifOgList.length:t('yoklama_henuz_alinmadi')}</span></div>
+      <div class="yk-orta"><span class="yk-saat">${gunDersSaati(si,tarih)}</span><span class="yk-say">${aktifOgList.length} ${t('lbl_ogrenci_kucuk')}</span>
+        <span class="badge ${alindiMi?(gelenSayisi===aktifOgList.length&&aktifOgList.length>0?'badge-green':'badge-amber'):'badge-gray'}">${alindiMi?gelenSayisi+'/'+aktifOgList.length:t('yoklama_henuz_alinmadi')}</span></div>${telafiSatir(si,tarih)}
       <div class="yk-alt">${alindiMi?`<button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();yoklamaAlBaslat('${si.id}','${tarih}',true)">✎ ${t('duzenle')}</button>`:''}<button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();yoklamaGecmis('${si.id}')">${t('gecmis')}</button></div>
     </div>`;
   });
@@ -1206,6 +1205,14 @@ async function ogrenciQRYoklama(ogrenciId){
   dersSecAc(og,siniflar.map(si=>({si,saat:bugunkuDersSaati(si,tarih),alindi:alindi(si)})),tarih);
 }
 
+// O gün konmuş telafi dersi (yoksa null); normal ders de varsa (2. saat) `ek`
+function gunTelafi(si,tarih){
+  const x=(si.telafiler||[]).find(x=>x&&x.tarih===tarih);if(!x)return null;
+  const normal=sinifGunTarihte(si,tarih)===new Date(tarih+'T00:00:00').getDay()&&sinifAcikMi(si,tarih)&&!(si.iptalTarihleri||[]).includes(tarih)&&!(S.tatiller||[]).some(z=>z.tarih===tarih);
+  return {ek:normal,saat:x.saat||''};
+}
+function gunDersSaati(si,tarih){const x=gunTelafi(si,tarih);return String((x&&!x.ek&&x.saat)||si.saat||'');}
+function telafiSatir(si,tarih){const x=gunTelafi(si,tarih);return x?`<div class="yk-telafi">${L3('Telafi Dersi','Make-up Lesson','Отработка')}${x.ek&&x.saat?' '+x.saat:''}</div>`:'';}
 // Ayrı güne konan telafide telafinin saati, diğerinde sınıfın saati
 function bugunkuDersSaati(si,tarih){
   const x=(si.telafiler||[]).find(x=>x.tarih===tarih&&x.tur!=='blok');
@@ -1906,25 +1913,4 @@ function sinifAcilisMetni(si){
   if(ab.durum==='gelecek')return '📅 '+t('acilis_lbl')+': '+formatDateTamYil(ab.acilis)+' · '+t('acilmadi_lbl');
   const kaynak=ab.kaynak==='ilk_odeme'?' ('+t('ilk_odeme_lbl')+')':ab.kaynak==='ilk_yoklama'?' ('+t('ilk_yoklama_lbl')+')':'';
   return '📅 '+t('acilis_lbl')+': '+formatDateTamYil(ab.acilis)+kaynak+' · '+ab.hafta+' '+t('hafta_lbl')+' ('+ab.ders+' '+t('ders')+')'+(ab.kapanis?' · '+t('kapanis_lbl')+': '+formatDateTamYil(ab.kapanis):'');
-}
-
-// O tarihte ders olan sınıfları getir
-function gunDersleri(tarihStr){
-  const d=new Date(tarihStr+'T00:00:00');
-  const gunNo=d.getDay();
-  return S.siniflar.filter(si=>(si.durum||'aktif')!=='pasif'&&sinifGunTarihte(si,tarihStr)===gunNo&&sinifAcikMi(si,tarihStr)&&!(si.iptalTarihleri||[]).includes(tarihStr))
-    .sort((a,b)=>a.saat.localeCompare(b.saat));
-}
-
-// Bu hafta için Pzt-Paz tarih dizisi
-function haftaGunleri(offset=0){
-  const bugun=simdikiZaman();
-  const gun=bugun.getDay(); // 0=Paz
-  const pztFark=gun===0?-6:1-gun;
-  const pzt=new Date(bugun);
-  pzt.setDate(bugun.getDate()+pztFark+offset*7);
-  return Array.from({length:7},(_,i)=>{
-    const d=new Date(pzt);d.setDate(pzt.getDate()+i);
-    return otTarihStr(d);
-  });
 }

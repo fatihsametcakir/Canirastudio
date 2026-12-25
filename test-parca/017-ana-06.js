@@ -1,5 +1,26 @@
 
 
+// O tarihte ders olan sınıfları getir
+function gunDersleri(tarihStr){
+  const d=new Date(tarihStr+'T00:00:00');
+  const gunNo=d.getDay();
+  return S.siniflar.filter(si=>(si.durum||'aktif')!=='pasif'&&(gunTelafi(si,tarihStr)||(sinifGunTarihte(si,tarihStr)===gunNo&&sinifAcikMi(si,tarihStr)&&!(si.iptalTarihleri||[]).includes(tarihStr))))
+    .sort((a,b)=>gunDersSaati(a,tarihStr).localeCompare(gunDersSaati(b,tarihStr)));
+}
+
+// Bu hafta için Pzt-Paz tarih dizisi
+function haftaGunleri(offset=0){
+  const bugun=simdikiZaman();
+  const gun=bugun.getDay(); // 0=Paz
+  const pztFark=gun===0?-6:1-gun;
+  const pzt=new Date(bugun);
+  pzt.setDate(bugun.getDate()+pztFark+offset*7);
+  return Array.from({length:7},(_,i)=>{
+    const d=new Date(pzt);d.setDate(pzt.getDate()+i);
+    return otTarihStr(d);
+  });
+}
+
 function renderTakvim(){
   const el=document.getElementById('takvim-content');
   if(!el)return;
@@ -187,7 +208,7 @@ function renderTakvimGunDetay(){
     const durumRozet=(gecmis||tarih===bugun)?`<span class="badge ${yoklamaYapildi?'badge-green':'badge-gray'}">${yoklamaYapildi?`✓ ${gelenler.length} ${L3('katıldı','attended','пришли')}`:t('yoklama_henuz_alinmadi')}</span>`:'';
     html+=`<div class="yk-kart" style="--kc:${renk};" onclick="yoklamaAlBaslat('${si.id}','${tarih}')">
       <div class="yk-ust"><div class="yk-ad tek-satir-sigdir">${si.ad}</div><span class="chev-btn" style="--kart-renk:var(--k)">›</span></div>
-      <div class="yk-orta"><span class="yk-saat">${si.saat}</span><span class="yk-say">${egitmen?egitmen.ad+' · ':''}${aktifOgList.length} ${t('lbl_ogrenci_kucuk')}</span>${durumRozet}</div>
+      <div class="yk-orta"><span class="yk-saat">${gunDersSaati(si,tarih)}</span><span class="yk-say">${egitmen?egitmen.ad+' · ':''}${aktifOgList.length} ${t('lbl_ogrenci_kucuk')}</span>${durumRozet}</div>${telafiSatir(si,tarih)}
       ${yoklamaYapildi?`<div class="yk-alt"><button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();yoklamaAlBaslat('${si.id}','${tarih}',true)">✎ ${t('duzenle')}</button></div>`:''}
     </div>`;
   });
