@@ -1,4 +1,49 @@
 
+// Açılıştan bugüne (kapalıysa kapanışa kadar) geçen hafta ve işlenen ders sayısı.
+// Ders sayısı: sınıf gününe denk gelen, tatil/iptal olmayan ve gerçekleşmiş dersler.
+function sinifAcilisBilgisi(si){
+  const ac=sinifAcilis(si);
+  if(!ac)return{durum:'yok'};
+  const acilis=ac.tarih;
+  const bugun=bugunTarih();
+  if(acilis>bugun)return{durum:'gelecek',acilis};
+  const kapanis=sinifKapanisTarihi(si);
+  const bitisStr=kapanis&&kapanis<bugun?kapanis:bugun;
+  const bas=new Date(acilis+'T00:00:00');
+  // Hafta = o güne kadar yapılması planlanan ders günü sayısı (ders ile AYNI sayım).
+  // Ders = bunlardan tatil/iptal olmayanlar. Böylece fark sadece iptal/tatil kadar olur.
+  // (Eskiden hafta, açılış tarihinden bugüne geçen 7 günlük süre sayılıyordu: ilk ders
+  // açılış günündeyse 10. ders günü "9 hafta (10 ders)" çıkıyordu.)
+  let hafta=Math.floor((new Date(bitisStr+'T00:00:00')-bas)/(7*86400000));
+  let ders=0;
+  const gunNo=sinifGunNo(si);
+  if(gunNo>=0){
+    const tatil=new Set([...(S.tatiller||[]).map(t=>t.tarih),...(si.iptalTarihleri||[])]);
+    const m=/^(\d{1,2}):(\d{2})/.exec(si.saat||'');
+    const saatDk=m?(+m[1])*60+(+m[2]):0;
+    const simdi=simdikiZaman();
+    const simdiDk=simdi.getHours()*60+simdi.getMinutes();
+    let planlanan=0;
+    const d=new Date(bas);
+    while(d.getDay()!==gunNo)d.setDate(d.getDate()+1);
+    for(;;){
+      const ts=otTarihStr(d);
+      if(ts>bitisStr)break;
+      const gecti=ts<bugun||(ts===bugun&&simdiDk>=saatDk);
+      if(gecti){planlanan++;if(!tatil.has(ts))ders++;}
+      d.setDate(d.getDate()+7);
+    }
+    hafta=planlanan;
+  }
+  return{durum:kapanis?'kapali':'acik',acilis,kaynak:ac.kaynak,kapanis,hafta,ders};
+}
+function sinifAcilisMetni(si){
+  const ab=sinifAcilisBilgisi(si);
+  if(ab.durum==='yok')return '📅 '+t('acilis_yok');
+  if(ab.durum==='gelecek')return '📅 '+t('acilis_lbl')+': '+formatDateTamYil(ab.acilis)+' · '+t('acilmadi_lbl');
+  const kaynak=ab.kaynak==='ilk_odeme'?' ('+t('ilk_odeme_lbl')+')':ab.kaynak==='ilk_yoklama'?' ('+t('ilk_yoklama_lbl')+')':'';
+  return '📅 '+t('acilis_lbl')+': '+formatDateTamYil(ab.acilis)+kaynak+' · '+ab.hafta+' '+t('hafta_lbl')+' ('+ab.ders+' '+t('ders')+')'+(ab.kapanis?' · '+t('kapanis_lbl')+': '+formatDateTamYil(ab.kapanis):'');
+}
 
 // O tarihte ders olan sınıfları getir
 function gunDersleri(tarihStr){
@@ -197,19 +242,20 @@ function renderTakvimGunDetay(){
     return;
   }
 
-  dersler.forEach((si,i)=>{
+  dersler.flatMap(si=>gunOturumlari(si,tarih)).sort((a,b)=>a.saat.localeCompare(b.saat)).forEach(o=>{
+    const si=o.si;
     const origIdx=S.siniflar.indexOf(si);
     const renk=RENK_BAR[origIdx%RENK_BAR.length];
-    const aktifOgList=yoklamaOgrenciListesi(si,tarih);
-    const gelenler=S.yoklamalar.filter(y=>y.sinifId===si.id&&y.tarih===tarih);
+    const aktifOgList=yoklamaOgrenciListesi(si,tarih,o.id);
+    const gelenler=S.yoklamalar.filter(y=>y.sinifId===o.id&&y.tarih===tarih);
     const yoklamaYapildi=gelenler.length>0;
     const egitmen=S.egitmenler.find(e=>e.id===si.egitmenId);
 
     const durumRozet=(gecmis||tarih===bugun)?`<span class="badge ${yoklamaYapildi?'badge-green':'badge-gray'}">${yoklamaYapildi?`✓ ${gelenler.length} ${L3('katıldı','attended','пришли')}`:t('yoklama_henuz_alinmadi')}</span>`:'';
-    html+=`<div class="yk-kart" style="--kc:${renk};" onclick="yoklamaAlBaslat('${si.id}','${tarih}')">
+    html+=`<div class="yk-kart" style="--kc:${renk};" onclick="yoklamaAlBaslat('${o.id}','${tarih}')">
       <div class="yk-ust"><div class="yk-ad tek-satir-sigdir">${si.ad}</div><span class="chev-btn" style="--kart-renk:var(--k)">›</span></div>
-      <div class="yk-orta"><span class="yk-saat">${gunDersSaati(si,tarih)}</span><span class="yk-say">${egitmen?egitmen.ad+' · ':''}${aktifOgList.length} ${t('lbl_ogrenci_kucuk')}</span>${durumRozet}</div>${telafiSatir(si,tarih)}
-      ${yoklamaYapildi?`<div class="yk-alt"><button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();yoklamaAlBaslat('${si.id}','${tarih}',true)">✎ ${t('duzenle')}</button></div>`:''}
+      <div class="yk-orta"><span class="yk-saat">${o.saat}</span><span class="yk-say">${egitmen?egitmen.ad+' · ':''}${aktifOgList.length} ${t('lbl_ogrenci_kucuk')}</span>${durumRozet}</div>${telafiSatir(o)}
+      ${yoklamaYapildi?`<div class="yk-alt"><button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();yoklamaAlBaslat('${o.id}','${tarih}',true)">✎ ${t('duzenle')}</button></div>`:''}
     </div>`;
   });
 
@@ -244,7 +290,7 @@ function renderPortalTakvim(el,og){
       const tarih=otTarihStr(d);
       const tatil=(S.tatiller||[]).some(x=>x.tarih===tarih),gunDers=[];
       siniflar.forEach(si=>{if(sinifGunTarihte(si,tarih)===d.getDay())gunDers.push({si,saat:si.saat,yok:tatil?'tatil':(si.iptalTarihleri||[]).includes(tarih)?'iptal':''});
-        (si.telafiler||[]).filter(x=>x.tarih===tarih).forEach(x=>gunDers.push({si,saat:x.saat||(x.tur==='blok'?L3('2. Saat','2nd Hour','2-й час'):si.saat),telafi:true}));});
+        if((si.telafiler||[]).some(x=>x.tarih===tarih))gunOturumlari(si,tarih).filter(o=>o.telafi).forEach(o=>gunDers.push({si,saat:o.saat,telafi:true,yokId:o.id}));});
       gunDers.sort((a,c)=>String(a.saat).localeCompare(String(c.saat)));
       if(gunDers.length)gunler.push({tarih,d,dersler:gunDers});
     }
@@ -267,10 +313,10 @@ function renderPortalTakvim(el,og){
       const gecmis=tarih<bugunTarih();
       const isBugun=tarih===bugunTarih();
 
-      dersler.forEach(({si,saat,yok,telafi})=>{
+      dersler.forEach(({si,saat,yok,telafi,yokId})=>{
         const origIdx=S.siniflar.indexOf(si);
         const renk=RENK_BAR[origIdx%RENK_BAR.length];
-        const geldiMi=S.yoklamalar.some(y=>y.sinifId===si.id&&y.ogrenciId===og.id&&y.tarih===tarih);
+        const geldiMi=S.yoklamalar.some(y=>y.sinifId===(yokId||si.id)&&y.ogrenciId===og.id&&y.tarih===tarih);
 
         html+=`<div class="portal-ders-item"${yok?' style="opacity:.6"':''}>
           <div style="width:4px;height:40px;border-radius:2px;background:${renk};box-shadow:0 0 6px ${renk};flex-shrink:0;"></div>
@@ -1703,111 +1749,4 @@ function retHaftaDetayi(si,ayrilanlar){
   h+='<div style="font-size:10px;color:var(--text3);margin-top:6px;line-height:1.4;">Başlangıç: ilk ödeme/kayıt tarihi. Ayrılış: pasife alınma kaydı yoksa son yoklama, o da yoksa son ödenen dönemin bitişi, o da yoksa kaydın bitiş tarihi esas alınır (tahmini).</div>';
   if(bilinmeyen.length)h+=satir('Tarihi bilinmeyen',bilinmeyen);
   return h+'</div>';
-}
-function renderRetention(){
-  const el=document.getElementById('retention-content');
-  if(!el)return;
-  if(!S.siniflar.length){el.innerHTML='<div style="font-size:13px;color:var(--text2);padding:8px 0;">'+t('empty_sinif')+'</div>';return;}
-
-  // Tüm öğrencileri akif/pasif olarak değerlendir
-  // "Bırakmış" = durum==='pasif' veya sınıftan silinmiş
-  // Her sınıf için kayıtlı tüm öğrenciler — aktif olanlar devam ediyor, pasifler bırakmış
-  const toplamAktif=S.ogrenciler.filter(ogSayilanAktifMi).length;
-  const toplamPasif=S.ogrenciler.filter(o=>o.durum==='pasif').length;
-  const toplamHepsini=toplamAktif+toplamPasif;
-  const genelPct=toplamHepsini?Math.round((toplamAktif/toplamHepsini)*100):0;
-  const genelRenk=genelPct>=75?'var(--green)':genelPct>=50?'var(--amber)':'var(--accent)';
-
-  let html=`
-    <div class="reten-kart" style="background:var(--surface2);border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:14px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-        <div style="font-size:13px;font-weight:600;">${t('genel_tutma_orani')}</div>
-        <div style="font-size:16px;font-weight:700;color:${genelRenk};">${genelPct}%</div>
-      </div>
-      <div class="reten-bar-wrap">
-        <div class="reten-bar-fill" style="width:${genelPct}%;background:${genelRenk};"></div>
-      </div>
-      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text2);margin-top:2px;">
-        <span>✓ ${toplamAktif} ${t('badge_aktif')}</span>
-        <span>✗ ${toplamPasif} ${t('birakmis')}</span>
-      </div>
-    </div>
-    <div style="font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;">${t('sinif_bazinda')}</div>`;
-
-  // Başka sınıftan TAŞINARAK gelen ve hâlâ aktif/dondurulmuş öğrenciler sınıf bazlı orana katılmaz (eski sınıftan çıkarken zaten sayılmıyor;
-  // yeni sınıfta da "yeni tutulmuş öğrenci" gibi oranı değiştirmesin). Taşıma = aynı anda yazılan 'cikis'(başka sınıf) + 'giris'(bu sınıf).
-  const _gec=S.ogrenciGecmisi||[];
-  const tasinarakGeldi=(ogId,siId)=>{
-    const gir=_gec.filter(e=>e.ogrenciId===ogId&&e.olay==='giris'&&e.sinifId===siId&&e.olusturma);
-    if(!gir.length)return false;
-    return _gec.some(c=>c.ogrenciId===ogId&&c.olay==='cikis'&&c.sinifId&&c.sinifId!==siId&&c.olusturma&&gir.some(x=>Math.abs(x.olusturma-c.olusturma)<120000));
-  };
-  const sinifRetention=S.siniflar.map((si,idx)=>{
-    if(!(si.kayitlar||[]).length)return null;
-    // Taşınarak gelen öğrenci, gerçekten pasife alınana kadar orana katılmaz; pasife alınınca bu sınıfta "ayrılmış" sayılır
-    const kayitlar=(si.kayitlar||[]).filter(k=>{
-      if(!tasinarakGeldi(k.ogrenciId,si.id))return true;
-      const og=S.ogrenciler.find(o=>o.id===k.ogrenciId);
-      return !og||og.durum==='pasif';
-    });
-    if(!kayitlar.length)return null;
-    const renk=RENK_BAR[idx%RENK_BAR.length];
-
-    // Sınıftaki kayıtlı öğrencilerin güncel durumunu bul
-    const aktifler=kayitlar.filter(k=>{
-      const og=S.ogrenciler.find(o=>o.id===k.ogrenciId);
-      return og&&(og.durum||'aktif')==='aktif'&&!k.donduruldu;
-    });
-    const dondurulmus=kayitlar.filter(k=>{
-      const og=S.ogrenciler.find(o=>o.id===k.ogrenciId);
-      return og&&(og.durum||'aktif')==='aktif'&&k.donduruldu;
-    });
-    const ayrilanlar=kayitlar.filter(k=>{
-      const og=S.ogrenciler.find(o=>o.id===k.ogrenciId);
-      return !og||og.durum==='pasif';
-    });
-
-    const toplam=kayitlar.length;
-    const aktifSay=aktifler.length;
-    const pct=toplam?Math.round((aktifSay/toplam)*100):0;
-    return {si,renk,aktifler,dondurulmus,ayrilanlar,pct,kapali:si.durum==='pasif'};
-  }).filter(Boolean).sort((a,b)=>(a.kapali-b.kapali)||(b.pct-a.pct)); // kapalı sınıflar en altta
-
-  const kartHtml=({si,renk,aktifler,dondurulmus,ayrilanlar,pct,kapali})=>{
-    let html='';
-    const aktifSay=aktifler.length;
-    const barRenk=kapali?'var(--text3)':pct>=75?'var(--green)':pct>=50?'var(--amber)':'var(--accent)';
-
-    const acikMi=window._retAcik&&window._retAcik.has(si.id);
-    const detayHtml=acikMi?retHaftaDetayi(si,ayrilanlar):'';
-    html+=`<div class="reten-kart${kapali?' reten-kapali':''}" onclick="retDetayToggle('${si.id}')" style="--kart-renk:${renk};cursor:pointer;background:var(--surface2);border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:8px;border-left:3px solid ${kapali?'var(--text3)':renk};${kapali?'opacity:.55;filter:grayscale(1);':''}">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
-        <div style="font-size:13px;font-weight:600;">${kapali?'🔒 ':''}${si.ad}</div>
-        <div style="font-size:15px;font-weight:700;color:${barRenk};">${pct}%</div>
-      </div>
-      <div style="font-size:11px;color:var(--text2);margin-bottom:6px;">${si.gun} · ${si.saat}</div>
-      <div class="reten-bar-wrap">
-        <div class="reten-bar-fill" style="width:${pct}%;background:${barRenk};"></div>
-      </div>
-      <div style="display:flex;gap:10px;font-size:11px;color:var(--text2);margin-top:4px;flex-wrap:wrap;">
-        <span style="color:var(--green);">✓ ${aktifSay} ${t('devam')}</span>
-        ${dondurulmus.length?`<span style="color:var(--amber);">❄ ${dondurulmus.length} ${t('donduruldu_kucuk')}</span>`:''}
-        ${ayrilanlar.length?`<span style="color:var(--accent);">✗ ${ayrilanlar.length} ${t('ayrilmis')}</span>`:''}
-        <span class="chev-btn" style="margin-left:auto;transform:rotate(${acikMi?90:0}deg);">›</span>
-      </div>${detayHtml}
-    </div>`;
-    return html;
-  };
-  const acikSiniflar=sinifRetention.filter(x=>!x.kapali),kapaliSiniflar=sinifRetention.filter(x=>x.kapali);
-  acikSiniflar.forEach(x=>{html+=kartHtml(x);});
-  if(kapaliSiniflar.length){
-    const kapAcik=!!window._retKapaliAcik;
-    html+=`<div class="reten-kapali-baslik" onclick="retKapaliToggle()" style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 8px;padding:10px 14px;border:1.5px solid var(--border2);border-radius:var(--radius-sm);background:var(--surface2);">
-      <span style="font-size:13px;font-weight:600;">🔒 ${t('kapali_siniflar')} <span style="color:var(--text3);font-weight:500;">(${kapaliSiniflar.length})</span></span>
-      <span class="chev-btn" style="transform:rotate(${kapAcik?90:0}deg);">›</span>
-    </div>`;
-    if(kapAcik)kapaliSiniflar.forEach(x=>{html+=kartHtml(x);});
-  }
-
-  el.innerHTML=html;
 }

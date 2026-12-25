@@ -2603,6 +2603,7 @@ input[type=checkbox],input[type=radio]{width:24px;height:24px;accent-color:var(-
 :root:root .portal-header .ph-cikis{color:#e5766a}
 :root[data-acik="1"]:root .portal-header .ph-cikis{color:#a8281c}
 :root:root .portal-header .ph-dil{height:32px;padding:0 11px!important;border-radius:16px!important;border:1px solid var(--cam-kenar)!important;background:var(--cam-dugme)!important;box-shadow:inset 0 1px 0 var(--cam-ic)!important;color:var(--text)!important;letter-spacing:.06em;font-size:11px;font-weight:700;cursor:pointer;flex:none}
+@media(max-width:380px){:root:root #asistan-screen .portal-header .portal-marka .topbar-title{flex-direction:column;align-items:flex-start;gap:0;line-height:1.05;overflow:visible}:root:root #asistan-screen .portal-header .portal-marka .topbar-title span{font-size:13px}}
 @media(max-width:380px){:root:root #egitmen-screen .portal-header .portal-marka .topbar-title{flex-direction:column;align-items:flex-start;gap:0;line-height:1.05;overflow:visible}:root:root #egitmen-screen .portal-header .portal-marka .topbar-title span{font-size:13px}}
 :root:root :is(#portal-screen,#egitmen-screen) .portal-body{padding-bottom:calc(max(12px,calc(env(safe-area-inset-bottom) - 6px)) + 68px + 14px)!important}
 
@@ -3302,6 +3303,7 @@ try{
         <span data-i18n="beni_hatirla">Beni hatırla</span>
       </label>
       <button class="btn btn-accent" style="width:100%;padding:13px;" onclick="portalLoginDene()" data-i18n="giris_yap">Giriş Yap</button>
+      <button type="button" class="su-link" onclick="sifreUnuttumAc('ogrenci')">Şifremi Unuttum</button>
     </div>
     <!-- Eğitmen alanları -->
     <div id="login-egitmen-fields" style="display:none;">
@@ -3319,6 +3321,7 @@ try{
         <span data-i18n="beni_hatirla">Beni hatırla</span>
       </label>
       <button class="btn btn-accent" id="eg-giris-btn" data-i18n="giris_yap" style="width:100%;padding:13px;" onclick="egitmenLoginDene()">Giriş Yap</button>
+      <button type="button" class="su-link" onclick="sifreUnuttumAc('egitmen')">Şifremi Unuttum</button>
     </div>
     <!-- Asistan alanları -->
     <div id="login-asistan-fields" style="display:none;">
@@ -3336,6 +3339,7 @@ try{
         <span data-i18n="beni_hatirla">Beni hatırla</span>
       </label>
       <button class="btn btn-accent" id="as-giris-btn" data-i18n="giris_yap" style="width:100%;padding:13px;" onclick="asistanLoginDene()">Giriş Yap</button>
+      <button type="button" class="su-link" onclick="sifreUnuttumAc('asistan')">Şifremi Unuttum</button>
     </div>
     <div class="login-error" id="login-error" data-i18n="hatali_sifre">Hatalı şifre, tekrar deneyin.</div>
   </div>
@@ -3454,6 +3458,7 @@ try{
     <div class="portal-marka"><svg class="tb-mark" viewBox="20 30 150 140" width="30" height="28" aria-hidden="true"><defs><linearGradient id="tbgp3" gradientUnits="userSpaceOnUse" x1="30" y1="20" x2="170" y2="180"><stop offset="0" stop-color="#f8e7ae"/><stop offset=".38" stop-color="#d9ac52"/><stop offset=".62" stop-color="#f4dc92"/><stop offset="1" stop-color="#b0842f"/></linearGradient></defs><g fill="none" stroke="url(#tbgp3)" stroke-linecap="round"><path d="M146 60 A56 56 0 1 0 146 140" stroke-width="8"/><path d="M138 70 A44 44 0 1 0 138 130" stroke-width="4"/><line x1="112" y1="52" x2="112" y2="148" stroke-width="8"/><line x1="121" y1="62" x2="121" y2="138" stroke-width="4"/></g><circle cx="150" cy="100" r="7" fill="url(#tbgp3)"/></svg><div class="topbar-title"><b class="tb-gold">Can &amp; Irina</b><span>Dance Studio</span></div></div>
     <div class="ph-sag">
       <button id="langBtnAs" class="ph-dil" onclick="cycleLang()" title="Dil / Language / Язык">TR</button>
+      <button class="ph-daire" onclick="asSifreModal()" data-i18n-title="sifre_degistir" title="Şifre Değiştir" aria-label="Şifre Değiştir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M10.9 12.1L20 3"/><path d="M16.5 6.5l2.5 2.5"/><path d="M14 9l2 2"/></svg></button>
       <button class="ph-daire ph-cikis" onclick="asistanCikis()" id="as-cikis-btn" title="Çıkış" aria-label="Çıkış"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5h-8a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8"/><path d="M10.5 12h10"/><path d="M17 8.5l3.5 3.5-3.5 3.5"/></svg></button>
     </div>
   </div>
@@ -3466,6 +3471,11 @@ try{
 
 
 <!-- Asistan hesabı: ekle / düzenle / şifre -->
+<div class="overlay" id="m-sifre-talep"><div class="sheet">
+  <div class="sheet-handle"></div><button class="sheet-close" onclick="closeModal('m-sifre-talep')">✕</button>
+  <div class="sheet-title" id="m-sifre-talep-title"></div>
+  <div id="m-sifre-talep-content"></div>
+</div></div>
 <div class="overlay" id="m-asistan"><div class="sheet">
   <div class="sheet-handle"></div><button class="sheet-close" onclick="closeModal('m-asistan')">✕</button>
   <div class="sheet-title" id="m-asistan-title"></div>
@@ -4727,6 +4737,32 @@ function asistanCikis(){
   try{sessionStorage.removeItem('asistan_token');localStorage.removeItem('asistan_token');}catch(e){}
   AS_TOKEN=null;location.reload();
 }
+let AS_ILKG=false;
+function asSifreModal(){
+  const alan=(id,ad,ac)=>`<div class="field"><label>${ad}</label><input class="eg-in" id="${id}" type="password" maxlength="60" autocomplete="${ac}"/></div>`;
+  document.getElementById('m-kayit-islem-title').textContent=AS_ILKG?t('sifre_belirle'):t('sifre_degistir');
+  document.getElementById('m-kayit-islem-content').innerHTML=(AS_ILKG?'':alan('ass-eski',t('mevcut_sifre'),'current-password'))+alan('ass-yeni',t('yeni_sifre'),'new-password')+alan('ass-tekrar',t('tekrar'),'new-password')+
+    `<div class="as-form-not">${L3('En az 6 karakter. Diğer cihazlardaki oturumların kapanır.','At least 6 characters. You will be signed out on other devices.','Не короче 6 символов. На других устройствах сеансы завершатся.')}</div>
+    <div style="display:flex;gap:8px;margin-top:14px;">${AS_ILKG?'':`<button class="btn btn-ghost" style="flex:1;" onclick="closeModal('m-kayit-islem')">${t('btn_iptal')}</button>`}<button class="btn btn-accent" style="flex:1;" id="ass-kaydet" onclick="asSifreKaydet()">${t('btn_kaydet')}</button></div>`;
+  openModal('m-kayit-islem');
+}
+async function asSifreKaydet(){
+  const v=id=>(document.getElementById(id)||{}).value||'',eski=v('ass-eski'),yeni=v('ass-yeni'),b=document.getElementById('ass-kaydet');
+  if(b.disabled)return;
+  if(!AS_ILKG&&!eski){showToast(L3('Mevcut şifreni yaz','Enter your current password','Введите текущий пароль'),'error');return;}
+  if(yeni.length<6){showToast(t('en_az_6_uyari'),'error');return;}
+  if(yeni!==v('ass-tekrar')){showToast(t('sifreler_eslesmiyor'),'error');return;}
+  b.disabled=true;
+  try{await asApi('a_sifre',{eski,yeni});closeModal('m-kayit-islem');toastGoster('✓ '+t('sifre_guncellendi'));if(AS_ILKG){AS_ILKG=false;AS_ILK=true;await asYukle();}}
+  catch(e){showToast(e.message||'Hata','error');}
+  b.disabled=false;
+}
+// Geçici şifreyle giriş: şifre belirlenmeden ders listesi açılmaz
+function asIlkGiris(ad){
+  const yeni=!AS_ILKG;AS_ILKG=true;AS.ad=ad||'';AS.tarih='';AS.siniflar=[];AS_HATA='';
+  if(yeni){asRender();asSifreModal();}
+}
+const asIlkKart=()=>`<div class="as-bos"><div class="as-bos-ik">🔑</div><b>${L3('Geçici şifreyle girdin','You signed in with a temporary password','Вы вошли с временным паролем')}</b>${L3('Devam etmek için kendi şifreni belirle.','Set your own password to continue.','Чтобы продолжить, задайте свой пароль.')}<button class="btn btn-accent" style="margin-top:12px;width:100%;" onclick="asSifreModal()">${t('sifre_belirle')}</button></div>`;
 function asistanBaslat(){
   document.body.classList.add('portal-modu');
   document.getElementById('asistan-screen').style.display='flex';
@@ -4738,7 +4774,7 @@ const asKirli=id=>{const a=AS_SEC[id],b=AS_ORIJ[id];if(!a||!b)return false;if(a.
 const asHerhangiKirli=()=>AS.siniflar.some(s=>s.durum==='acik'&&asKirli(s.id));
 async function asYukle(){
   try{
-    const d=await asApi('a_bugun');
+    const d=await asApi('a_bugun');if(d.ilkGiris){asIlkGiris(d.ad);return;}
     AS.tarih=d.tarih;AS.ad=d.ad;AS.siniflar=(d.siniflar||[]).map(x=>guvenliDeger(x));AS_HATA='';
     AS.siniflar.forEach(s=>{
       if(s.durum!=='acik')return;
@@ -4779,6 +4815,7 @@ function asRender(){
   document.getElementById('as-selam').textContent=L3('Merhaba','Hello','Здравствуйте')+(AS.ad?', '+AS.ad:'')+'!';
   document.getElementById('as-tarih').textContent=AS.tarih?asTarihYaz(AS.tarih):'';
   const cb=document.getElementById('as-cikis-btn');if(cb){const x=L3('Çıkış','Log out','Выйти');cb.title=x;cb.setAttribute('aria-label',x);}
+  if(AS_ILKG){const h=asIlkKart();if(el.__ilk!==h||!el.querySelector('.as-bos')){el.innerHTML=h;el.__ilk=h;}return;}
   if(AS_HATA&&!AS.siniflar.length){
     el.innerHTML=`<div class="as-bos"><div class="as-bos-ik">⚠️</div><b>${asEsc(AS_HATA)}</b><button class="btn btn-ghost" style="margin-top:12px;" onclick="asYukle()">${L3('Tekrar dene','Try again','Повторить')}</button></div>`;return;
   }
@@ -4805,7 +4842,7 @@ function asKartHtml(s,zaman){
   const tel=s.telafi?`<span class="as-telafi">${L3('Telafi Dersi','Make-up Lesson','Отработка')}${s.telafi.ek&&s.telafi.saat?' '+asEsc(s.telafi.saat):''}</span>`:'';
   const alt=[etk,asEsc((s.egitmenler||[]).join(', '))].filter(Boolean).join(' · ');
   return `<div class="as-kart ${s.alindi?'k-tamam':''} ${acikMi?'acik':''}" id="as-k-${asEsc(s.id)}" data-sinif="${asEsc(s.id)}">
-    <div class="as-bas" data-bas="${asEsc(s.id)}"><span class="as-saat">${asEsc(s.saat||'—')}</span><div class="as-orta"><div class="as-ad">${asEsc(s.ad)}</div>${tel?`<div class="as-alt">${tel}</div>`:''}${alt?`<div class="as-alt">${alt}</div>`:''}</div>${rozet}<span class="chev-btn" style="--kart-renk:var(--kc)">›</span></div>
+    <div class="as-bas" data-bas="${asEsc(s.id)}"><span class="as-saat">${asEsc(s.saat||'—')}</span><div class="as-orta"><div class="as-ad tek-satir-sigdir">${asEsc(s.ad)}</div>${tel?`<div class="as-alt">${tel}</div>`:''}${alt?`<div class="as-alt">${alt}</div>`:''}</div>${rozet}<span class="chev-btn" style="--kart-renk:var(--kc)">›</span></div>
     <div class="as-govde">${acikMi?asGovdeHtml(s):''}</div></div>`;
 }
 function asGovdeHtml(s){
@@ -4922,7 +4959,7 @@ function asHesapForm(id,sadeceSifre){
     kisimlar.push(`<div style="font-size:14px;font-weight:600;margin-bottom:10px;">${asEsc(h.ad)} <span style="font-weight:400;color:var(--text3);">@${asEsc(h.kullanici)}</span></div>`);
   }
   kisimlar.push(`<div class="field"><label>${h&&!sadeceSifre?L3('Yeni şifre (boş bırakırsan değişmez)','New password (leave empty to keep)','Новый пароль (пусто — без изменений)'):L3('Şifre','Password','Пароль')}</label><div class="as-sifre-satir"><input class="eg-in" id="asf-sifre" type="password" autocomplete="new-password" maxlength="100"/><button class="btn btn-ghost" type="button" onclick="asSifreOner()">${L3('Öner','Suggest','Подобрать')}</button></div></div>
-    <div class="as-form-not">${L3('En az 6 karakter. Şifre kaydedildikten sonra bir daha görüntülenemez; asistana kaydetmeden önce iletin. Şifre değişince asistanın açık oturumları kapanır.','At least 6 characters. The password cannot be viewed again after saving, so pass it on first. Changing it signs the assistant out everywhere.','Не менее 6 символов. После сохранения пароль посмотреть нельзя — передайте его заранее. После смены пароля все сеансы ассистента завершаются.')}</div>`);
+    <div class="as-form-not">${L3('En az 6 karakter. Şifre kaydedildikten sonra bir daha görüntülenemez; asistana kaydetmeden önce iletin. Şifre değişince asistanın açık oturumları kapanır; ilk girişte kendi şifresini belirlemek zorundadır.','At least 6 characters. The password cannot be viewed again after saving, so pass it on first. Changing it signs the assistant out everywhere.','Не менее 6 символов. После сохранения пароль посмотреть нельзя — передайте его заранее. После смены пароля все сеансы ассистента завершаются.')}</div>`);
   document.getElementById('m-asistan-content').innerHTML=kisimlar.join('')+`<div style="display:flex;gap:8px;margin-top:6px;"><button class="btn btn-ghost" style="flex:1;" onclick="closeModal('m-asistan')">${t('btn_iptal')}</button><button class="btn btn-accent" style="flex:1;" id="asf-kaydet" onclick="asHesapKaydet(${sadeceSifre?'true':'false'})">${t('btn_kaydet')}</button></div>`;
   openModal('m-asistan');
 }
@@ -4944,7 +4981,7 @@ async function asHesapKaydet(sadeceSifre){
     const veri={ad,kullanici};
     if(sifre){
       const tuz=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');
-      veri.tuz=tuz;veri.iter=100000;veri.hash=await asSifreOzetle(sifre,tuz);veri.surum=((h&&h.surum)||0)+1;
+      veri.tuz=tuz;veri.iter=100000;veri.hash=await asSifreOzetle(sifre,tuz);veri.surum=((h&&h.surum)||0)+1;veri.gecici=true;
     }
     if(h)await db.collection('asistan_hesaplar').doc(h.id).update(veri);
     else await db.collection('asistan_hesaplar').add({...veri,aktif:true,olusturma:Date.now()});
@@ -14877,6 +14914,13 @@ function renderOgDetay(){
             d.setDate(d.getDate()-7);
             guvenlik++;
           }
+          // Aynı aralıktaki telafi dersleri de listede
+          const _enEski=tarihler.length?tarihler[tarihler.length-1].tarih:bugunTarih(),_bg=bugunTarih();
+          [...new Set((si.telafiler||[]).map(x=>x&&x.tarih))].filter(x=>x&&x>=_enEski&&x<=_bg).forEach(ts=>gunOturumlari(si,ts).filter(o=>o.telafi).forEach(o=>{
+            const geldi=S.yoklamalar.some(y=>y.sinifId===o.id&&y.ogrenciId===og.id&&y.tarih===ts);
+            if(geldi||ts<_bg||saatGeldiMi(o.saat))tarihler.push({tarih:ts,geldi,telafi:true});
+          }));
+          tarihler.sort((a,b)=>b.tarih.localeCompare(a.tarih)||(b.telafi?1:0)-(a.telafi?1:0));
         }
         const gelenSayisi=tarihler.filter(x=>x.geldi).length;
         html+=`<div class="og-cerceve" style="margin-bottom:8px;padding:10px;">
@@ -14889,7 +14933,7 @@ function renderOgDetay(){
               const gd=new Date(x.tarih+'T00:00:00');
               return `<div style="text-align:center;min-width:38px;">
                 <div style="width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;background:${x.geldi?'#34d399':'#ff6b6b'};color:#0d0d14;">${x.geldi?'✓':'✕'}</div>
-                <div style="font-size:9px;color:var(--text3);margin-top:2px;">${gd.getDate()}.${gd.getMonth()+1}</div>
+                <div style="font-size:9px;color:var(--text3);margin-top:2px;">${gd.getDate()}.${gd.getMonth()+1}</div>${x.telafi?`<div style="font-size:9px;color:var(--green);">${L3('Telafi','Make-up','Отраб.')}</div>`:''}
               </div>`;
             }).join('')}
           </div>
@@ -15099,7 +15143,7 @@ const YAZMA_KATEGORILER=[
 const YAZMA_HARITA={ogrenciler:'ogrenci',ogrenci_hesaplar:'ogrenci',egitmen_hesaplar:'ayar',portal_oturum:'ogrenci',portal_kilit:'ogrenci',
   ogrenciGecmisi:'*',sinifGecmisi:'*',siniflar:'sinif',tatiller:'sinif',odemeler:'odeme',yoklamalar:'yoklama',
   ozelPaketler:'ozel',ozelSeanslar:'ozel',ozelOgrenciler:'ozel',videoSiniflar:'video',
-  egitmenler:'ayar',ayarlar:'ayar',gider_ayarlari:'ayar',ogrenci_notlar:'serbest',kayit_linkleri:'ogrenci',kayit_basvurulari:'ogrenci',onay_talepleri:'serbest',hata_log:'serbest'};
+  egitmenler:'ayar',ayarlar:'ayar',gider_ayarlari:'ayar',ogrenci_notlar:'serbest',kayit_linkleri:'ogrenci',kayit_basvurulari:'ogrenci',onay_talepleri:'serbest',sifre_talepleri:'sahip',hata_log:'serbest'};
 // Modal → gereken yazma kategorisi (yetkisiz kullanıcı formu hiç açamaz)
 const YAZMA_MODAL={'m-dondur':'ogrenci','m-ogrenci':'ogrenci','m-og-ekle-sec':'ogrenci','m-sinif-ogrenci':'ogrenci','m-sinif':'sinif','m-ders-iptal':'sinif',
   'm-odeme':'odeme','m-pasif-iade':'odeme','m-ozel-ekle':'ozel','m-ozel-paket':'ozel','m-ozel-odeme':'ozel','m-ozel-saat':'ozel','m-ders-planla':'ozel',
@@ -16064,7 +16108,7 @@ async function yoklamaKaydet(sinifId, ogrenciId){
   if(var_)return;
   setSyncing(true);
   try{
-    await db.collection('yoklamalar').add({sinifId,ogrenciId,tarih,olusturma:Date.now()});_poll('yoklamalar');
+    await db.collection('yoklamalar').add({...yokAlan(sinifId),ogrenciId,tarih,olusturma:Date.now()});_poll('yoklamalar');
   }catch(e){alert('Yoklama kaydedilemedi: '+e.message);}
   setSyncing(false);
 }
@@ -16080,7 +16124,8 @@ let YOK_SEC_TARIH=null;
 function yokTarihDegistir(yon){
   // Bir sonraki/önceki DERS GÜNÜNE atla (boş günleri atla), doğru yerel tarih hesabıyla
   let d=new Date((YOK_SEC_TARIH||bugunTarih())+'T00:00:00');
-  const aktifGunNolari=new Set(S.siniflar.filter(si=>(si.durum||'aktif')!=='pasif').map(si=>sinifGunNo(si)).filter(g=>g>=0));
+  const _aktif=S.siniflar.filter(si=>(si.durum||'aktif')!=='pasif'),aktifGunNolari=new Set(_aktif.map(si=>sinifGunNo(si)).filter(g=>g>=0));
+  const telGun=new Set(_aktif.flatMap(si=>(si.telafiler||[]).map(x=>x&&x.tarih))); // telafi, ders günü olmayan bir güne de konabilir
   if(!aktifGunNolari.size){
     d.setDate(d.getDate()+yon);
     YOK_SEC_TARIH=otTarihStr(d);
@@ -16091,7 +16136,7 @@ function yokTarihDegistir(yon){
   do{
     d.setDate(d.getDate()+yon);
     guvenlik++;
-  }while(!aktifGunNolari.has(d.getDay())&&guvenlik<14);
+  }while(!aktifGunNolari.has(d.getDay())&&!telGun.has(otTarihStr(d))&&guvenlik<14);
   YOK_SEC_TARIH=otTarihStr(d);
   renderYoklama();
 }
@@ -16142,17 +16187,17 @@ function renderYoklama(){
     return;
   }
 
-  gununSiniflari.forEach((si,idx)=>{
-    const aktifOgList=yoklamaOgrenciListesi(si,tarih);
-    const gelenSayisi=S.yoklamalar.filter(y=>y.sinifId===si.id&&y.tarih===tarih).length;
-    const alindiMi=S.yoklamalar.some(y=>y.sinifId===si.id&&y.tarih===tarih);
+  gununSiniflari.flatMap((si,idx)=>gunOturumlari(si,tarih).map(o=>({si,idx,o}))).forEach(({si,idx,o})=>{
+    const aktifOgList=yoklamaOgrenciListesi(si,tarih,o.id);
+    const gelenSayisi=S.yoklamalar.filter(y=>y.sinifId===o.id&&y.tarih===tarih).length;
+    const alindiMi=gelenSayisi>0;
     const renk=RENK_BAR[idx%RENK_BAR.length];
 
-    html+=`<div class="yk-kart" style="--kc:${renk};" onclick="yoklamaAlBaslat('${si.id}','${tarih}')">
+    html+=`<div class="yk-kart" style="--kc:${renk};" onclick="yoklamaAlBaslat('${o.id}','${tarih}')">
       <div class="yk-ust"><div class="yk-ad tek-satir-sigdir">${si.ad}</div><span class="chev-btn" style="--kart-renk:var(--k)">›</span></div>
-      <div class="yk-orta"><span class="yk-saat">${gunDersSaati(si,tarih)}</span><span class="yk-say">${aktifOgList.length} ${t('lbl_ogrenci_kucuk')}</span>
-        <span class="badge ${alindiMi?(gelenSayisi===aktifOgList.length&&aktifOgList.length>0?'badge-green':'badge-amber'):'badge-gray'}">${alindiMi?gelenSayisi+'/'+aktifOgList.length:t('yoklama_henuz_alinmadi')}</span></div>${telafiSatir(si,tarih)}
-      <div class="yk-alt">${alindiMi?`<button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();yoklamaAlBaslat('${si.id}','${tarih}',true)">✎ ${t('duzenle')}</button>`:''}<button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();yoklamaGecmis('${si.id}')">${t('gecmis')}</button></div>
+      <div class="yk-orta"><span class="yk-saat">${o.saat}</span><span class="yk-say">${aktifOgList.length} ${t('lbl_ogrenci_kucuk')}</span>
+        <span class="badge ${alindiMi?(gelenSayisi===aktifOgList.length&&aktifOgList.length>0?'badge-green':'badge-amber'):'badge-gray'}">${alindiMi?gelenSayisi+'/'+aktifOgList.length:t('yoklama_henuz_alinmadi')}</span></div>${telafiSatir(o)}
+      <div class="yk-alt">${alindiMi?`<button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();yoklamaAlBaslat('${o.id}','${tarih}',true)">✎ ${t('duzenle')}</button>`:''}<button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();yoklamaGecmis('${si.id}')">${t('gecmis')}</button></div>
     </div>`;
   });
 
@@ -16194,7 +16239,7 @@ function ogrenciOTarihteAktifMi(ogrenciId,tarih){
 // Bir sınıf + tarih için yoklamada gösterilecek öğrenci listesini hesaplar.
 // Her kayıt için, o TARİHTEKİ gerçek durum (öğrenci geçmişi günlüğüne göre) dikkate alınır —
 // şu anki dondurulmuş/çıkarılmış/pasif olması geçmiş tarihleri etkilemez.
-function yoklamaOgrenciListesi(si,tarih){
+function yoklamaOgrenciListesi(si,tarih,yokId){
   const eklenenIds=new Set();
   const liste=[];
   // 1) Hâlâ sınıfta kayıtlı olanlar
@@ -16215,7 +16260,7 @@ function yoklamaOgrenciListesi(si,tarih){
     if(og){eklenenIds.add(og.id);liste.push(og);}
   });
   // 3) O tarihte zaten bir yoklama kaydı varsa (son güvence)
-  S.yoklamalar.filter(y=>y.sinifId===si.id&&y.tarih===tarih).forEach(y=>{
+  S.yoklamalar.filter(y=>y.sinifId===(yokId||si.id)&&y.tarih===tarih).forEach(y=>{
     if(eklenenIds.has(y.ogrenciId))return;
     const og=S.ogrenciler.find(o=>o.id===y.ogrenciId);
     if(og){eklenenIds.add(og.id);liste.push(og);}
@@ -16226,11 +16271,10 @@ function yoklamaOgrenciListesi(si,tarih){
 function yoklamaAlBaslat(sinifId,tarih,zorlaEdit){
   const mevcutVarMi=S.yoklamalar.some(y=>y.sinifId===sinifId&&y.tarih===tarih);
   if(mevcutVarMi&&!zorlaEdit){yoklamaGoster(sinifId,tarih);return;}
-  const si=S.siniflar.find(s=>s.id===sinifId);if(!si)return;
-  const aktifOgList=yoklamaOgrenciListesi(si,tarih);
+  const si=S.siniflar.find(s=>s.id===yokAnaId(sinifId));if(!si)return;
+  const aktifOgList=yoklamaOgrenciListesi(si,tarih,sinifId);
   const mevcutGelenler=new Set(S.yoklamalar.filter(y=>y.sinifId===sinifId&&y.tarih===tarih).map(y=>y.ogrenciId));
-  const dObj=new Date(tarih+'T00:00:00');
-  document.getElementById('m-kayit-islem-title').textContent=si.ad+' — '+dObj.toLocaleDateString(LC(),{day:'numeric',month:'long'});
+  document.getElementById('m-kayit-islem-title').textContent=yokBaslik(sinifId,tarih);
   document.getElementById('m-kayit-islem-content').innerHTML=`
     <div style="font-size:12px;color:var(--text3);margin-bottom:12px;">${t('yoklama_al_aciklama')}</div>
     <div id="yal-liste">
@@ -16247,11 +16291,10 @@ function yoklamaAlBaslat(sinifId,tarih,zorlaEdit){
 
 // ── Yoklama Göster — zaten alınmış yoklamayı yeşil/kırmızı liste olarak göster ─
 function yoklamaGoster(sinifId,tarih){
-  const si=S.siniflar.find(s=>s.id===sinifId);if(!si)return;
-  const aktifOgList=yoklamaOgrenciListesi(si,tarih);
+  const si=S.siniflar.find(s=>s.id===yokAnaId(sinifId));if(!si)return;
+  const aktifOgList=yoklamaOgrenciListesi(si,tarih,sinifId);
   const gelenler=new Set(S.yoklamalar.filter(y=>y.sinifId===sinifId&&y.tarih===tarih).map(y=>y.ogrenciId));
-  const dObj=new Date(tarih+'T00:00:00');
-  document.getElementById('m-kayit-islem-title').textContent=si.ad+' — '+dObj.toLocaleDateString(LC(),{day:'numeric',month:'long'});
+  document.getElementById('m-kayit-islem-title').textContent=yokBaslik(sinifId,tarih);
   document.getElementById('m-kayit-islem-content').innerHTML=`
     <div style="font-size:12px;color:var(--text3);margin-bottom:12px;">${t('yoklama_alindi_aciklama')}</div>
     ${(()=>{const ky=S.yoklamalar.filter(y=>y.sinifId===sinifId&&y.tarih===tarih&&y.kaydedenAd).sort((a,b)=>(a.olusturma||0)-(b.olusturma||0)).pop();return ky?`<div style="font-size:11.5px;color:var(--text2);margin:-6px 0 12px;">📝 ${ky.kaydeden==='egitmen'?'Eğitmen':ky.kaydeden==='asistan'?t('as_tab'):ky.kaydeden==='ogrenci'?L3('Öğrenci','Student','Ученик'):'Yönetici'}: ${ky.kaydedenAd}</div>`:'';})()}
@@ -16278,7 +16321,7 @@ async function yoklamaAlKaydet(sinifId,tarih){
     let degisti=false,ekleSay=0,cikarSay=0;
     secilenler.forEach(ogId=>{
       if(!mevcut.find(y=>y.ogrenciId===ogId)){
-        batch.set({_col:'yoklamalar',_id:'yk'+Date.now()+Math.random().toString(36).slice(2)},{sinifId,ogrenciId:ogId,tarih,olusturma:Date.now(),kaydeden:'yonetici',kaydedenAd:(AUTH&&AUTH.email)||''});
+        batch.set({_col:'yoklamalar',_id:'yk'+Date.now()+Math.random().toString(36).slice(2)},{...yokAlan(sinifId),ogrenciId:ogId,tarih,olusturma:Date.now(),kaydeden:'yonetici',kaydedenAd:(AUTH&&AUTH.email)||''});
         degisti=true;ekleSay++;
       }
     });
@@ -16289,8 +16332,8 @@ async function yoklamaAlKaydet(sinifId,tarih){
       }
     });
     if(degisti){
-      const sObj=S.siniflar.find(x=>x.id===sinifId);
-      batch.set({_col:'yoklama_log',_id:'yl'+Date.now()+Math.random().toString(36).slice(2)},{sinifId,sinifAdi:sObj?sObj.ad:'',tarih,kaydeden:'yonetici',kaydedenAd:(AUTH&&AUTH.email)||'',ekle:ekleSay,cikar:cikarSay,gelenSayisi:secilenler.size,ilk:mevcut.length===0,zaman:Date.now()});
+      const oO=yokOturum(sinifId,tarih),sObj=oO&&oO.si;
+      batch.set({_col:'yoklama_log',_id:'yl'+Date.now()+Math.random().toString(36).slice(2)},{sinifId:yokAnaId(sinifId),sinifAdi:sObj?sObj.ad:'',tarih,telafi:!!(oO&&oO.telafi),saat:(oO&&oO.saat)||'',kaydeden:'yonetici',kaydedenAd:(AUTH&&AUTH.email)||'',ekle:ekleSay,cikar:cikarSay,gelenSayisi:secilenler.size,ilk:mevcut.length===0,zaman:Date.now()});
       await batch.commit();
     }
     _poll('yoklamalar');
@@ -16413,7 +16456,7 @@ function yoklamaLogCiz(){
     return `<div style="padding:11px 12px;margin-bottom:8px;border-radius:var(--radius-sm);background:var(--surface2);border-left:3px solid ${renk};">
       <div style="display:flex;align-items:center;gap:8px;"><div class="tek-satir-sigdir" style="flex:1;min-width:0;font-weight:600;font-size:14px;">${esc(l.sinifAdi||'Sınıf')}</div>
         <span class="badge ${eg?'badge-cyan':asi?'badge-green':ogr?'badge-amber':'badge-purple'}">${eg?'Eğitmen':asi?t('as_tab'):ogr?L3('Öğrenci','Student','Ученик'):'Yönetici'}</span></div>
-      <div class="tek-satir-sigdir" style="font-size:12.5px;color:var(--text);margin-top:4px;font-weight:600;">📅 ${esc(tarih)}</div>
+      <div class="tek-satir-sigdir" style="font-size:12.5px;color:var(--text);margin-top:4px;font-weight:600;">📅 ${esc(tarih)}${l.telafi?' · '+telafiAd()+(l.saat?' '+esc(l.saat):''):''}</div>
       <div style="font-size:12px;color:var(--text2);margin-top:2px;">${esc(l.kaydedenAd||'—')} · ${esc(zaman)}</div>
       <div style="font-size:12px;color:var(--text3);margin-top:2px;">${esc(ozet)} · toplam ${l.gelenSayisi||0} kişi geldi</div></div>`;
   }).join('');
@@ -16429,13 +16472,14 @@ function yoklamaGecmis(sinifId){
     .filter(o=>o&&(o.durum||'aktif')==='aktif')
     .sort((a,b)=>(a.ad+(a.soyad||'')).localeCompare(b.ad+(b.soyad||''),'tr'));
 
-  const kayitlar=S.yoklamalar.filter(y=>y.sinifId===sinifId);
+  const kayitlar=S.yoklamalar.filter(y=>yokAnaId(y.sinifId)===sinifId);
 
-  // Tarihlere göre grupla
+  // Derslere göre grupla (aynı günkü telafi ayrı: 'tarih~saat')
   const gunMap={};
   kayitlar.forEach(y=>{
-    if(!gunMap[y.tarih])gunMap[y.tarih]=new Set();
-    gunMap[y.tarih].add(y.ogrenciId);
+    const g=y.tarih+y.sinifId.slice(sinifId.length);
+    if(!gunMap[g])gunMap[g]=new Set();
+    gunMap[g].add(y.ogrenciId);
   });
 
   const tumTarihler=Object.keys(gunMap).sort((a,b)=>b.localeCompare(a));
@@ -16459,7 +16503,7 @@ function yoklamaGecmis(sinifId){
 
   const haftaMap={};
   tumTarihler.forEach(t=>{
-    const pb=haftaBaslangici(t);
+    const pb=haftaBaslangici(yokAnaId(t));
     if(!haftaMap[pb])haftaMap[pb]=[];
     haftaMap[pb].push(t);
   });
@@ -16509,7 +16553,7 @@ function yoklamaGecmis(sinifId){
       <div style="font-size:13px;font-weight:600;color:var(--text2);margin-bottom:10px;">📅 ${haftaLabel}</div>`;
 
     gunler.sort((a,b)=>b.localeCompare(a)).forEach(tarih=>{
-      const tarihFmt=new Date(tarih+'T00:00:00').toLocaleDateString(LC(),{weekday:'long',day:'numeric',month:'long'});
+      const tarihFmt=new Date(yokAnaId(tarih)+'T00:00:00').toLocaleDateString(LC(),{weekday:'long',day:'numeric',month:'long'})+(tarih.includes('~')?' · '+telafiAd():'');
       const gelenler=aktifOgList.filter(o=>gunMap[tarih]&&gunMap[tarih].has(o.id));
       const gelmeyenler=aktifOgList.filter(o=>!gunMap[tarih]||!gunMap[tarih].has(o.id));
 
@@ -16634,9 +16678,10 @@ function kameraKapat(){
 function yoklamaOgrenciModal(sinifId){
   const si=S.siniflar.find(s=>s.id===sinifId);
   if(!si)return;
+  const _o=suAnkiOturum(si);
   document.getElementById('m-yok-og-title').textContent=si.ad;
   document.getElementById('m-yok-og-sinif').textContent=
-    si.gun+' · '+si.saat+' — '+simdikiZaman().toLocaleDateString(LC(),{day:'numeric',month:'long'});
+    (_o.telafi?telafiAd():si.gun)+' · '+_o.saat+' — '+simdikiZaman().toLocaleDateString(LC(),{day:'numeric',month:'long'});
 
   const kayitlar=(si.kayitlar||[]);
   const aktifOgList=kayitlar
@@ -16653,7 +16698,7 @@ function yoklamaOgrenciModal(sinifId){
 
   const renderListe=()=>{
     document.getElementById('m-yok-og-liste').innerHTML=aktifOgList.map(og=>{
-      const geldi=ogBugunGeldiMi(si.id,og.id);
+      const geldi=ogBugunGeldiMi(_o.id,og.id);
       return `<div class="yoklama-og-item">
         <div style="flex:1;min-width:0;">
           <div style="font-size:14px;font-weight:500;">${og.ad} ${og.soyad||''}</div>
@@ -16661,7 +16706,7 @@ function yoklamaOgrenciModal(sinifId){
         </div>
         ${geldi
           ?`<span class="yoklama-tarih-badge">✓ Geldi</span>`
-          :`<button class="btn btn-green btn-sm" onclick="yoklamaOgrenciden('${si.id}','${og.id}')">Geldim!</button>`
+          :`<button class="btn btn-green btn-sm" onclick="yoklamaOgrenciden('${_o.id}','${og.id}')">Geldim!</button>`
         }
       </div>`;
     }).join('');
@@ -16724,14 +16769,15 @@ async function ogrenciQRYoklama(ogrenciId){
     showToast(og.ad+': '+L3('bugün dersi yok, yoklama alınmadı','no lesson today, attendance not recorded','сегодня нет занятия, посещение не отмечено'),'error');
     return;
   }
-  const alindi=si=>S.yoklamalar.some(y=>y.sinifId===si.id&&y.ogrenciId===ogrenciId&&y.tarih===tarih);
-  if(siniflar.every(alindi)){
+  // Her ders ayrı seçenek: normal ders ve aynı günkü telafi
+  const dersler=siniflar.flatMap(si=>gunOturumlari(si,tarih).map(o=>({si:o.id===si.id&&!o.telafi?si:{id:o.id,ad:si.ad+' · '+telafiAd()},saat:o.saat,alindi:S.yoklamalar.some(y=>y.sinifId===o.id&&y.ogrenciId===ogrenciId&&y.tarih===tarih)})));
+  if(dersler.every(d=>d.alindi)){
     showToast('✓ '+og.ad+': '+L3('yoklaması zaten alınmış','attendance already recorded','посещение уже отмечено'));
     return;
   }
   // Bugün tek dersi varsa doğrudan kaydet; birden fazlaysa görevli seçer
-  if(siniflar.length===1){await ogrenciQRYaz(og,siniflar,tarih);return;}
-  dersSecAc(og,siniflar.map(si=>({si,saat:bugunkuDersSaati(si,tarih),alindi:alindi(si)})),tarih);
+  if(dersler.length===1){await ogrenciQRYaz(og,[dersler[0].si],tarih);return;}
+  dersSecAc(og,dersler,tarih);
 }
 
 // O gün konmuş telafi dersi (yoksa null); normal ders de varsa (2. saat) `ek`
@@ -16740,13 +16786,22 @@ function gunTelafi(si,tarih){
   const normal=sinifGunTarihte(si,tarih)===new Date(tarih+'T00:00:00').getDay()&&sinifAcikMi(si,tarih)&&!(si.iptalTarihleri||[]).includes(tarih)&&!(S.tatiller||[]).some(z=>z.tarih===tarih);
   return {ek:normal,saat:x.saat||''};
 }
-function gunDersSaati(si,tarih){const x=gunTelafi(si,tarih);return String((x&&!x.ek&&x.saat)||si.saat||'');}
-function telafiSatir(si,tarih){const x=gunTelafi(si,tarih);return x?`<div class="yk-telafi">${L3('Telafi Dersi','Make-up Lesson','Отработка')}${x.ek&&x.saat?' '+x.saat:''}</div>`:'';}
-// Ayrı güne konan telafide telafinin saati, diğerinde sınıfın saati
-function bugunkuDersSaati(si,tarih){
-  const x=(si.telafiler||[]).find(x=>x.tarih===tarih&&x.tur!=='blok');
-  return String((x&&x.saat)||si.saat||'');
+// O günün yoklaması ayrı alınan dersleri (sunucudaki gunOturumlari ile aynı): ilk dersin yoklama numarası sınıfın kendisi, aynı gün ikinci ders (telafi) `sınıf~saat`
+function gunOturumlari(si,tarih){
+  const T=(si.telafiler||[]).filter(x=>x&&x.tarih===tarih).sort((a,b)=>String(a.saat||'').localeCompare(String(b.saat||'')));
+  const L=!T.length||gunTelafi(si,tarih).ek?[{id:si.id,si,saat:String(si.saat||''),telafi:false}]:[];
+  T.forEach(x=>L.push({id:L.length?si.id+'~'+(x.saat||'telafi'):si.id,si,saat:String(x.saat||si.saat||''),telafi:true}));
+  return L;
 }
+const yokAnaId=id=>String(id).split('~')[0];
+const yokAlan=id=>id===yokAnaId(id)?{sinifId:id}:{sinifId:id,anaSinifId:yokAnaId(id),telafi:true};
+const telafiAd=()=>L3('Telafi Dersi','Make-up Lesson','Отработка');
+const yokOturum=(yokId,tarih)=>{const si=S.siniflar.find(s=>s.id===yokAnaId(yokId));return si?gunOturumlari(si,tarih).find(o=>o.id===yokId)||{id:yokId,si,saat:si.saat||'',telafi:yokId!==si.id}:null;};
+const yokBaslik=(yokId,tarih)=>{const o=yokOturum(yokId,tarih);return o.si.ad+' — '+new Date(tarih+'T00:00:00').toLocaleDateString(LC(),{day:'numeric',month:'long'})+(o.telafi?' · '+telafiAd():'');};
+// QR okutulunca hangi ders: başlamasına 15 dk kalan ya da başlamış SON ders; henüz yoksa ilki
+function suAnkiOturum(si){const L=gunOturumlari(si,bugunTarih()),n=simdikiZaman(),dk=n.getHours()*60+n.getMinutes();return L.filter(o=>{const m=/^(\d{1,2})[:.](\d{2})/.exec(o.saat);return !m||dk>=+m[1]*60+ +m[2]-15;}).pop()||L[0];}
+function gunDersSaati(si,tarih){const x=gunTelafi(si,tarih);return String((x&&!x.ek&&x.saat)||si.saat||'');}
+const telafiSatir=o=>o.telafi?`<div class="yk-telafi">${telafiAd()}</div>`:'';
 
 let DERS_SEC=null;
 function dersSecAc(og,dersler,tarih){
@@ -16795,7 +16850,7 @@ async function ogrenciQRYaz(og,siniflar,tarih){
   setSyncing(true);
   try{
     await Promise.all(yaz.map(async si=>{
-      const y={sinifId:si.id,ogrenciId:og.id,tarih,olusturma:Date.now()};
+      const y={...yokAlan(si.id),ogrenciId:og.id,tarih,olusturma:Date.now()};
       const r=await db.collection('yoklamalar').add(y);
       S.yoklamalar.push(Object.assign({id:r&&r.id},y)); // art arda okutmada ikinci kez yazılmasın
     }));
@@ -17266,6 +17321,7 @@ function openOgrenciGecmisi(ogId){
     soyad_degisti:{ikon:'✎',renk:'var(--cyan)',metin:t('olay_soyad_degisti_og')},
     tel_degisti:{ikon:'📞',renk:'var(--cyan)',metin:t('olay_tel_degisti')},
     cinsiyet_degisti:{ikon:'✎',renk:'var(--purple)',metin:t('olay_cinsiyet_degisti')},
+    sifre_gecici:{ikon:'🔑',renk:'var(--amber)',metin:L3('Geçici Şifre Verildi','Temporary Password Set','Выдан временный пароль')},
     uye_turu_degisti:{ikon:'✎',renk:'var(--purple)',metin:L3('Üye türü değişti','Member type changed','Тип участника изменён')},
     odeme_eklendi:{ikon:'💳',renk:'var(--green)',metin:t('olay_odeme_eklendi')},
     odeme_duzenlendi:{ikon:'✎',renk:'var(--amber)',metin:t('olay_odeme_duzenlendi')},
@@ -17640,19 +17696,20 @@ function renderTakvimGunDetay(){
     return;
   }
 
-  dersler.forEach((si,i)=>{
+  dersler.flatMap(si=>gunOturumlari(si,tarih)).sort((a,b)=>a.saat.localeCompare(b.saat)).forEach(o=>{
+    const si=o.si;
     const origIdx=S.siniflar.indexOf(si);
     const renk=RENK_BAR[origIdx%RENK_BAR.length];
-    const aktifOgList=yoklamaOgrenciListesi(si,tarih);
-    const gelenler=S.yoklamalar.filter(y=>y.sinifId===si.id&&y.tarih===tarih);
+    const aktifOgList=yoklamaOgrenciListesi(si,tarih,o.id);
+    const gelenler=S.yoklamalar.filter(y=>y.sinifId===o.id&&y.tarih===tarih);
     const yoklamaYapildi=gelenler.length>0;
     const egitmen=S.egitmenler.find(e=>e.id===si.egitmenId);
 
     const durumRozet=(gecmis||tarih===bugun)?`<span class="badge ${yoklamaYapildi?'badge-green':'badge-gray'}">${yoklamaYapildi?`✓ ${gelenler.length} ${L3('katıldı','attended','пришли')}`:t('yoklama_henuz_alinmadi')}</span>`:'';
-    html+=`<div class="yk-kart" style="--kc:${renk};" onclick="yoklamaAlBaslat('${si.id}','${tarih}')">
+    html+=`<div class="yk-kart" style="--kc:${renk};" onclick="yoklamaAlBaslat('${o.id}','${tarih}')">
       <div class="yk-ust"><div class="yk-ad tek-satir-sigdir">${si.ad}</div><span class="chev-btn" style="--kart-renk:var(--k)">›</span></div>
-      <div class="yk-orta"><span class="yk-saat">${gunDersSaati(si,tarih)}</span><span class="yk-say">${egitmen?egitmen.ad+' · ':''}${aktifOgList.length} ${t('lbl_ogrenci_kucuk')}</span>${durumRozet}</div>${telafiSatir(si,tarih)}
-      ${yoklamaYapildi?`<div class="yk-alt"><button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();yoklamaAlBaslat('${si.id}','${tarih}',true)">✎ ${t('duzenle')}</button></div>`:''}
+      <div class="yk-orta"><span class="yk-saat">${o.saat}</span><span class="yk-say">${egitmen?egitmen.ad+' · ':''}${aktifOgList.length} ${t('lbl_ogrenci_kucuk')}</span>${durumRozet}</div>${telafiSatir(o)}
+      ${yoklamaYapildi?`<div class="yk-alt"><button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();yoklamaAlBaslat('${o.id}','${tarih}',true)">✎ ${t('duzenle')}</button></div>`:''}
     </div>`;
   });
 
@@ -17687,7 +17744,7 @@ function renderPortalTakvim(el,og){
       const tarih=otTarihStr(d);
       const tatil=(S.tatiller||[]).some(x=>x.tarih===tarih),gunDers=[];
       siniflar.forEach(si=>{if(sinifGunTarihte(si,tarih)===d.getDay())gunDers.push({si,saat:si.saat,yok:tatil?'tatil':(si.iptalTarihleri||[]).includes(tarih)?'iptal':''});
-        (si.telafiler||[]).filter(x=>x.tarih===tarih).forEach(x=>gunDers.push({si,saat:x.saat||(x.tur==='blok'?L3('2. Saat','2nd Hour','2-й час'):si.saat),telafi:true}));});
+        if((si.telafiler||[]).some(x=>x.tarih===tarih))gunOturumlari(si,tarih).filter(o=>o.telafi).forEach(o=>gunDers.push({si,saat:o.saat,telafi:true,yokId:o.id}));});
       gunDers.sort((a,c)=>String(a.saat).localeCompare(String(c.saat)));
       if(gunDers.length)gunler.push({tarih,d,dersler:gunDers});
     }
@@ -17710,10 +17767,10 @@ function renderPortalTakvim(el,og){
       const gecmis=tarih<bugunTarih();
       const isBugun=tarih===bugunTarih();
 
-      dersler.forEach(({si,saat,yok,telafi})=>{
+      dersler.forEach(({si,saat,yok,telafi,yokId})=>{
         const origIdx=S.siniflar.indexOf(si);
         const renk=RENK_BAR[origIdx%RENK_BAR.length];
-        const geldiMi=S.yoklamalar.some(y=>y.sinifId===si.id&&y.ogrenciId===og.id&&y.tarih===tarih);
+        const geldiMi=S.yoklamalar.some(y=>y.sinifId===(yokId||si.id)&&y.ogrenciId===og.id&&y.tarih===tarih);
 
         html+=`<div class="portal-ders-item"${yok?' style="opacity:.6"':''}>
           <div style="width:4px;height:40px;border-radius:2px;background:${renk};box-shadow:0 0 6px ${renk};flex-shrink:0;"></div>
@@ -19508,6 +19565,11 @@ function renderGelirTrend(){
 const SRV_MESAJLAR={'Telefon ve şifre zorunludur.':'tel_sifre_zorunlu','Telefon numarası veya şifre hatalı.':'srv_hatali_giris','Oturum süresi doldu. Lütfen tekrar giriş yapın.':'srv_oturum','Kayıt bulunamadı.':'srv_kayit_yok','Eğitmen kaydı bulunamadı.':'srv_kayit_yok','Yeni şifre en az 6 karakter olmalı.':'en_az_6_uyari','Mevcut şifre hatalı.':'srv_eski_hatali','Yeni şifre telefon numaranızın son 4 hanesi olamaz.':'srv_son4','Önce şifrenizi değiştirin.':'srv_once_sifre','Mesaj boş olamaz.':'srv_mesaj_bos','Bugün için mesaj sınırına ulaştınız.':'srv_mesaj_limit','Yetkisiz.':'srv_yetkisiz','Sunucu hatası. Lütfen tekrar deneyin.':'srv_sunucu','Geçersiz istek.':'srv_sunucu','Bilinmeyen işlem.':'srv_sunucu','Yalnızca POST.':'srv_sunucu','Tarih ve saat geçerli olmalı.':'srv_tarih_saat','Süre 0,5 ile 4 saat arasında, yarım saat adımlarıyla olmalı.':'srv_sure','Geçmiş bir tarihe ders planlanamaz.':'srv_gecmis','Bu öğrencinin sizinle aktif bir özel ders paketi yok.':'srv_paket_yok','Bu saatte başka bir dersiniz var.':'srv_cakisma','Ders bulunamadı.':'srv_ders_yok','Paketten düşülmüş ders değiştirilemez.':'srv_dusulmus'};
 function srvMsg(m){
   if(!m)return '';
+  if(m==='Yeni şifre geçici şifreyle aynı olamaz.')return L3(m,'The new password must differ from the temporary one.','Новый пароль должен отличаться от временного.');
+  if(m==='Telefon numaranızı yazın.')return L3(m,'Enter your phone number.','Введите номер телефона.');
+  if(m==='Bu kullanıcı adı kayıtlı değil.')return L3(m,'This username is not registered.','Такое имя пользователя не зарегистрировано.');
+  if(m==='Bu telefon numarası kayıtlı değil.')return L3(m,'This phone number is not registered.','Этот номер телефона не зарегистрирован.');
+  if(m==='Kullanıcı adınızı yazın.')return L3(m,'Enter your username.','Введите имя пользователя.');
   const k=SRV_MESAJLAR[m];if(k)return t(k);
   const x=/^Çok fazla hatalı deneme\. (\d+) (dakika|saniye)/.exec(m);
   if(x)return t('srv_kilit').replace('{n}',x[1]).replace('{b}',t(x[2]==='dakika'?'srv_dk':'srv_sn'));
@@ -19568,7 +19630,7 @@ async function egitmenBaslat(ilkGiris,ad){
   }else if(!ilkGiris){await egVeriTazele();}
   if(ilkGiris){
     document.getElementById('eg-baslik').textContent=t('merhaba')+(ad?', '+ad:'')+'!';
-    document.getElementById('eg-icerik').innerHTML=`<div class="portal-card" style="text-align:center;padding:28px 18px;"><div style="font-size:34px;margin-bottom:8px;">🔑</div><div style="font-size:15px;font-weight:600;margin-bottom:6px;">'+t('portal_devam_sifre')+'</div><button class="btn btn-purple" style="margin-top:12px;" onclick="egSifreModal(true)">${t('sifre_belirle')}</button></div>`;
+    document.getElementById('eg-icerik').innerHTML=`<div class="portal-card" style="text-align:center;padding:28px 18px;"><div style="font-size:34px;margin-bottom:8px;">🔑</div><div style="font-size:15px;font-weight:600;margin-bottom:6px;">${t('portal_devam_sifre')}</div><button class="btn btn-purple" style="margin-top:12px;" onclick="egSifreModal(true)">${t('sifre_belirle')}</button></div>`;
     document.querySelector('#egitmen-screen .bottom-nav').style.display='none';
     egSifreModal(true);return;
   }
@@ -19784,7 +19846,7 @@ function egYoklamaListeCiz(){
     const g=x.gelenler.length,n=x.ogrenciler.length;
     return `<div class="card" style="padding:0;margin-bottom:8px;overflow:hidden;cursor:pointer;" onclick="egYoklamaGun(${i})"><div style="height:3px;background:${egSinifRenk(EG_YOK.sinifId)};"></div>
       <div style="display:flex;align-items:center;gap:8px;padding:12px 14px;"><div style="flex:1;min-width:0;"><div style="font-weight:600;font-size:14px;">${egYokTarihFmt(x.tarih)}${x.tarih===bugun?' <span style="font-size:11px;color:var(--cyan);">· '+t('bugun')+'</span>':''}</div>
-      ${x.telafi?`<div style="font-size:11px;font-weight:600;color:var(--green);margin-top:2px;">⏱ ${L3('Telafi Dersi','Make-up Lesson','Отработка')}</div>`:''}
+      ${x.telafi?`<div style="font-size:11px;font-weight:600;color:var(--green);margin-top:2px;">⏱ ${telafiAd()}${x.saat?' '+egEsc(x.saat):''}</div>`:''}
       ${x.kaydeden?`<div style="font-size:11px;color:var(--text3);margin-top:2px;">📝 ${egEsc(x.kaydeden)}</div>`:''}</div>
       <span class="badge ${x.alindi?(g===n?'badge-green':'badge-amber'):'badge-gray'}">${x.alindi?g+'/'+n:t('yoklama_henuz_alinmadi')}</span><span class="chev-btn">›</span></div></div>`;
   }).join('');
@@ -19793,7 +19855,7 @@ function egYoklamaListeCiz(){
 function egYoklamaGun(i,duzenle){
   const x=EG_YOK.tarihler[i];if(!x)return;
   const si=EG.siniflar.find(s=>s.id===EG_YOK.sinifId);
-  document.getElementById('m-kayit-islem-title').textContent=(si?si.ad:'')+' — '+egYokTarihFmt(x.tarih);
+  document.getElementById('m-kayit-islem-title').textContent=(si?si.ad:'')+' — '+egYokTarihFmt(x.tarih)+(x.telafi?' · '+telafiAd():'');
   const gelen=new Set(x.gelenler);
   const geri=`<button class="btn btn-ghost" style="width:100%;margin-top:8px;" onclick="egYoklamaListeCiz()">‹ ${t('eg_geri')}</button>`;
   if(x.alindi&&!duzenle){
@@ -19814,9 +19876,9 @@ async function egYoklamaKaydet(i){
   const btn=document.getElementById('egy-kaydet');if(btn)btn.disabled=true;
   const gelenler=[...document.querySelectorAll('.egy-cb')].filter(c=>c.checked).map(c=>c.value);
   try{
-    await egApi('e_yoklama_kaydet',{sinifId:EG_YOK.sinifId,tarih:x.tarih,gelenler});
+    await egApi('e_yoklama_kaydet',{sinifId:EG_YOK.sinifId,tarih:x.tarih,ders:x.ders||'',gelenler});
     const d=await egApi('e_yoklama_liste',{sinifId:EG_YOK.sinifId});EG_YOK.tarihler=d.tarihler||[];
-    const j=EG_YOK.tarihler.findIndex(z=>z.tarih===x.tarih);
+    const j=EG_YOK.tarihler.findIndex(z=>z.tarih===x.tarih&&(z.ders||'')===(x.ders||''));
     toastGoster('✓ '+t('yoklama_kaydedildi'));
     if(j>=0)egYoklamaGun(j);else egYoklamaListeCiz();
   }catch(e){alert(e.message);if(btn)btn.disabled=false;}
@@ -20160,7 +20222,7 @@ function renderPortalYoklama(el,og){
 
   let html='';
   siniflar.forEach(si=>{
-    const kayitlar=S.yoklamalar.filter(y=>y.sinifId===si.id&&y.ogrenciId===og.id);
+    const kayitlar=S.yoklamalar.filter(y=>yokAnaId(y.sinifId)===si.id&&y.ogrenciId===og.id),dersSay=new Set(kayitlar.map(y=>y.sinifId+y.tarih)).size;
     const tarihler=[...new Set(kayitlar.map(y=>y.tarih))].sort((a,b)=>b.localeCompare(a));
 
     // Son 30 gün katılım
@@ -20182,7 +20244,7 @@ function renderPortalYoklama(el,og){
         <div style="font-size:16px;font-weight:600;color:${renk};">${son30Katilim}/30</div>
       </div>
       <div class="portal-yoklama-bar"><div class="portal-yoklama-fill" style="width:${pct}%;background:${renk};box-shadow:0 0 8px ${renk};"></div></div>
-      <div style="font-size:12px;color:var(--text3);margin-top:10px;">${t('toplam')} ${tarihler.length} ${t('ders_katilimi')}</div>
+      <div style="font-size:12px;color:var(--text3);margin-top:10px;">${t('toplam')} ${dersSay} ${t('ders_katilimi')}</div>
       ${tarihler.length?`<div style="margin-top:10px;border-top:1px solid var(--border);padding-top:10px;">
         <div style="font-size:11px;color:var(--text3);margin-bottom:8px;text-transform:uppercase;letter-spacing:.08em;">${t('son_katilimlar')}</div>
         <div style="display:flex;flex-wrap:wrap;gap:5px;">
@@ -20767,14 +20829,15 @@ function bildirimOgrenciAc(gid){
     '<div class="bd-baslik">Kayıtlı sınıflar</div>'+sinifHtml);
 }
 function notifBadgeGuncelle(){
-  const sayi=_NOTIF_N+_NOTIF_B+_NOTIF_O+bildirimYeniSayi('odeme')+bildirimYeniSayi('ogrenci'),badge=document.getElementById('notif-badge');
+  sifreTalepBasla();const sayi=stBekleyen().length+_NOTIF_N+_NOTIF_B+_NOTIF_O+bildirimYeniSayi('odeme')+bildirimYeniSayi('ogrenci'),badge=document.getElementById('notif-badge');
   if(badge){const _bd=sayi>0?'flex':'none',_bt=String(sayi>9?'9+':sayi);if(badge.style.display!==_bd)badge.style.display=_bd;if(badge.textContent!==_bt)badge.textContent=_bt;}
   const _nb=document.getElementById('notif-btn');if(_nb)_nb.classList.toggle('notif-yanip',sayi>0);
 }
 
 function bildirimlerAcBas(){
   let tab='notlar';
-  if(bildirimYeniSayi('odeme')+bildirimYeniSayi('ogrenci')>0)tab='tumu';
+  if(stBekleyen().length)tab='onay';
+  else if(bildirimYeniSayi('odeme')+bildirimYeniSayi('ogrenci')>0)tab='tumu';
   else if(_NOTIF_N+_NOTIF_B>0)tab='notlar';
   else if(_NOTIF_O>0)tab='onay';
   else if(bildirimYeniSayi('odeme')>0)tab='odeme';
@@ -20809,12 +20872,12 @@ async function bildirimlerAc(tab){
   const okunmamis=notlar.filter(n=>!n.okundu).length;
   const ust=okunmamis?`<button class="btn b-dk" style="width:100%;margin-bottom:var(--bosluk);" id="bildirim-okundu-btn" onclick="bildirimlerOkunduYap()">✓ ${t('okundu_yap')} (${okunmamis})</button>`:'';
   const sekme=(k,ad,n)=>`<button class="btn btn-sm" style="flex:1;${BILDIRIM_TAB===k?'background:var(--accent);color:#fff;':'background:var(--surface2);color:var(--text2);'}" onclick="bildirimlerAc('${k}')">${ad}${n>0?'<span class="bld-n">'+n+'</span>':''}</button>`;
-  const sekmeler=`<div class="bld-sekmeler" style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:12px;"><div style="display:flex;gap:4px;flex:1 1 100%;">${sekme('tumu',L3('Tümü','All','Все'),bildirimYeniSayi('odeme')+bildirimYeniSayi('ogrenci'))}${sekme('odeme',t('bld_odemeler'),bildirimYeniSayi('odeme'))}${sekme('ogrenci',t('bld_ogrenciler'),bildirimYeniSayi('ogrenci'))}</div><div style="display:flex;gap:4px;flex:1 1 100%;">${sekme('notlar',t('ogrenci_notlari'),_NOTIF_N+_NOTIF_B)}${sekme('onay',t('onay_bildirimleri'),_NOTIF_O)}</div><div style="display:flex;gap:4px;flex:1 1 100%;">${sekme('bekleyenlerim',t('onay_bekleyenler'),ONAY_LISTE.filter(x=>x.durum==='bekliyor'&&x.talepEden===onayKendiEposta()).length)}${sekme('onaygecmis',t('onay_gecmisi'),0)}</div></div>`;
+  const sekmeler=`<div class="bld-sekmeler" style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:12px;"><div style="display:flex;gap:4px;flex:1 1 100%;">${sekme('tumu',L3('Tümü','All','Все'),bildirimYeniSayi('odeme')+bildirimYeniSayi('ogrenci'))}${sekme('odeme',t('bld_odemeler'),bildirimYeniSayi('odeme'))}${sekme('ogrenci',t('bld_ogrenciler'),bildirimYeniSayi('ogrenci'))}</div><div style="display:flex;gap:4px;flex:1 1 100%;">${sekme('notlar',t('ogrenci_notlari'),_NOTIF_N+_NOTIF_B)}${sekme('onay',t('onay_bildirimleri'),_NOTIF_O+stBekleyen().length)}</div><div style="display:flex;gap:4px;flex:1 1 100%;">${sekme('bekleyenlerim',t('onay_bekleyenler'),ONAY_LISTE.filter(x=>x.durum==='bekliyor'&&x.talepEden===onayKendiEposta()).length)}${sekme('onaygecmis',t('onay_gecmisi'),0)}</div></div>`;
   let icerik=ust+html+'<button class="btn b-nt" style="width:100%;min-height:48px;margin-top:var(--bosluk,4px);" onclick="ogrMesajSayfaAc()">Tüm öğrenci mesajlarını yönet ›</button>';
-  if(BILDIRIM_TAB==='onay')icerik=await onayPanelHtml();
-  if(BILDIRIM_TAB==='onaygecmis')icerik=await onayGecmisiHtml();
+  if(BILDIRIM_TAB==='onay'){const st=sifreTalepHtml(),o=await onayPanelHtml();icerik=st+(st&&!ONAY_LISTE.length?'':o);}
+  if(BILDIRIM_TAB==='onaygecmis'){const st=sifreTalepGecmisHtml(),o=await onayGecmisiHtml();icerik=st+(st&&!ONAY_LISTE.some(x=>x.durum!=='bekliyor')?'':o);}
   if(BILDIRIM_TAB==='bekleyenlerim')icerik=await onayBekleyenlerimHtml();
-  if(BILDIRIM_TAB==='odeme'||BILDIRIM_TAB==='ogrenci'||BILDIRIM_TAB==='tumu'){icerik=bildirimHareketHtml(BILDIRIM_TAB);}
+  if(BILDIRIM_TAB==='odeme'||BILDIRIM_TAB==='ogrenci'||BILDIRIM_TAB==='tumu'){icerik=(BILDIRIM_TAB==='tumu'?sifreTalepHtml():'')+bildirimHareketHtml(BILDIRIM_TAB);}
   document.getElementById('bildirimler-sayfa-content').innerHTML=sekmeler+icerik;
   if(PAGE!=='bildirimler'){ // modal yerine tam ekran sayfa olarak aç (geri → önceki ekran)
     closeDrawerIfOpen();
@@ -27752,6 +27815,112 @@ function odEtkiGoster(){
   ['input','change','click'].forEach(function(o){m.addEventListener(o,planla);});
   var ac=window.openOdemeModal;window.openOdemeModal=function(){var r=ac.apply(this,arguments);odEtkiGoster();odEtkiYeniGoster();planla();return r;};
 })();
+</script>
+
+<style id="sifre-talep-stil">
+#m-sifre-talep{z-index:10001!important}
+.su-link{display:block;margin:12px auto 0;background:none;border:none;color:var(--text3);font-size:13px;cursor:pointer;text-decoration:underline;padding:6px;}
+#su-hata:not(:empty){font-size:13px;line-height:1.4;color:var(--accent);margin-top:6px;}
+.su-sonuc{text-align:center;padding:10px 4px 4px;font-size:14px;line-height:1.5;color:var(--text2);}
+.su-sonuc b{display:block;font-size:16px;color:var(--text);margin-bottom:6px;}
+.st-sifre{font-size:24px;font-weight:700;letter-spacing:1px;text-align:center;padding:14px 8px;margin:10px 0;border:1.5px solid #d9ac52a6;border-radius:14px;background:var(--surface2);user-select:all;overflow-wrap:anywhere;}
+</style>
+
+<script id="sifre-talep">
+/* ═══════ ŞİFREMİ UNUTTUM → TALEP → GEÇİCİ ŞİFRE ═══════ */
+let SU_TIP='',ST_LISTE=[],ST_BASLADI=false,ST_AKTIF=null;
+const suAd=()=>L3('Şifremi Unuttum','Forgot My Password','Забыл(а) пароль');
+const stTipAd=t=>t==='asistan'?L3('Asistan','Assistant','Ассистент'):t==='egitmen'?L3('Eğitmen','Instructor','Преподаватель'):L3('Öğrenci','Student','Ученик');
+function sifreUnuttumAc(tip){
+  SU_TIP=tip;const as=tip==='asistan',kaynak=document.getElementById(as?'login-as-kullanici':tip==='egitmen'?'login-eg-tel':'login-tel');
+  document.getElementById('m-sifre-talep-title').textContent=suAd();
+  document.getElementById('m-sifre-talep-content').innerHTML=`<div class="field"><label>${as?t('as_kullanici'):t('telefon_no')}</label><input class="eg-in" id="su-kimlik" type="${as?'text':'tel'}" maxlength="40" autocapitalize="none" autocorrect="off" spellcheck="false" oninput="suHata('')"/><div id="su-hata" role="alert"></div></div>
+    <div class="as-form-not">${L3('Talebin yönetime gider. Onaylanınca yönetim sana geçici bir şifre iletir.','Your request goes to the studio management. Once approved, they will give you a temporary password.','Запрос уйдёт администрации студии. После одобрения вам сообщат временный пароль.')}</div>
+    <div style="display:flex;gap:8px;"><button class="btn btn-ghost" style="flex:1;" onclick="closeModal('m-sifre-talep')">${t('btn_iptal')}</button><button class="btn btn-accent" style="flex:1;" id="su-gonder" onclick="sifreTalepGonder()">${L3('Talep Gönder','Send Request','Отправить')}</button></div>`;
+  document.getElementById('su-kimlik').value=(kaynak&&kaynak.value||'').trim();
+  openModal('m-sifre-talep');
+}
+const suHata=m=>{const h=document.getElementById('su-hata');if(h&&h.textContent!==m)h.textContent=m;};
+async function sifreTalepGonder(){
+  const kimlik=document.getElementById('su-kimlik').value.trim(),b=document.getElementById('su-gonder'),as=SU_TIP==='asistan';
+  if(b.disabled)return;
+  if(as?!kimlik:kimlik.replace(/\D/g,'').length<10){suHata(as?L3('Kullanıcı adını yaz','Enter your username','Введите имя пользователя'):L3('Telefon numaranı yaz','Enter your phone number','Введите номер телефона'));return;}
+  suHata('');b.disabled=true;
+  try{
+    await portalApiAnonim('sifre_talep',{tip:SU_TIP,kimlik});
+    document.getElementById('m-sifre-talep-content').innerHTML=`<div class="su-sonuc"><b>${L3('Talep Gönderildi','Request Sent','Запрос отправлен')}</b>${L3('Talebin yönetime ulaştı. Geçici şifreni yönetimden al.','Your request has reached the management. Get your temporary password from them.','Запрос получен администрацией. Она сообщит вам временный пароль.')}</div><button class="btn btn-accent" style="width:100%;margin-top:12px;" onclick="closeModal('m-sifre-talep')">${L3('Tamam','OK','ОК')}</button>`;
+  }catch(e){suHata(e.message||'Hata');b.disabled=false;}
+}
+// ── Yönetim (yalnızca sahip): çandaki talepler ──
+const stBekleyen=()=>ST_LISTE.filter(x=>x.durum==='bekliyor').sort((a,b)=>(b.zaman||0)-(a.zaman||0));
+function sifreTalepBasla(){
+  if(ST_BASLADI||!YETKI_SAHIP_MI)return;ST_BASLADI=true;
+  db.collection('sifre_talepleri').onSnapshot(s=>{ST_LISTE=s.docs.map(x=>({...x.data(),id:x.id}));notifBadgeGuncelle();},e=>console.warn('sifre-talep',e));
+}
+function sifreTalepKart(x){
+  const bekliyor=x.durum==='bekliyor',e=waHtmlEsc;
+  const alt=bekliyor?`<div style="display:flex;gap:8px;margin-top:10px;"><button class="btn btn-sm b-ok" style="flex:1;" onclick="sifreTalepOnayla('${e(x.id)}')">✓ ${t('onay_onayla')}</button><button class="btn btn-sm b-no" style="flex:1;" onclick="sifreTalepReddet('${e(x.id)}')">✕ ${t('onay_reddet')}</button></div>`
+    :`<div style="font-size:11.5px;color:var(--text3);margin-top:6px;">${onayDurumEtiket(x.durum)}${x.karar&&x.karar.kisi?' · '+e(x.karar.kisi):''}</div>`;
+  return `<div class="portal-not-item st-kart" style="--k:var(--amber);cursor:default;"><div style="display:flex;align-items:center;gap:8px;"><div style="font-size:13px;font-weight:600;flex:1;color:var(--amber);">🔑 ${L3('Şifre Sıfırlama Talebi','Password Reset Request','Запрос на сброс пароля')}</div><span style="font-size:11px;color:var(--text3);">${asEsc(asZamanYaz(x.zaman))}</span></div>
+    <div style="font-size:13.5px;font-weight:600;margin-top:4px;">${e(x.ad||'?')}</div><div style="font-size:12.5px;color:var(--text2);margin-top:2px;">${stTipAd(x.tip)} · ${e(x.kimlik||'')}</div>${alt}</div>`;
+}
+const sifreTalepHtml=()=>YETKI_SAHIP_MI?stBekleyen().map(sifreTalepKart).join(''):'';
+const sifreTalepGecmisHtml=()=>YETKI_SAHIP_MI?ST_LISTE.filter(x=>x.durum!=='bekliyor').sort((a,b)=>((b.karar||{}).zaman||0)-((a.karar||{}).zaman||0)).slice(0,20).map(sifreTalepKart).join(''):'';
+async function sifreTalepKarar(x,durum){
+  const karar={kisi:onayKendiEposta(),zaman:Date.now()};
+  await db.collection('sifre_talepleri').doc(x.id).update({durum,karar});
+  Object.assign(ST_LISTE.find(z=>z.id===x.id)||{},{durum,karar});notifBadgeGuncelle();
+}
+function sifreTalepReddet(id){
+  const x=ST_LISTE.find(z=>z.id===id);if(!x)return;
+  confirm_(L3('Talep Reddedilsin mi?','Reject the Request?','Отклонить запрос?'),x.ad+' · '+stTipAd(x.tip)+'. '+L3('Şifresi değişmez.','The password stays the same.','Пароль не изменится.'),async()=>{
+    try{await sifreTalepKarar(x,'reddedildi');toastGoster(L3('Talep reddedildi','Request rejected','Запрос отклонён'));bildirimlerAc();}catch(e){showToast(e.message||'Hata','error');}
+  });
+}
+function sifreTalepOnayla(id){
+  const x=ST_LISTE.find(z=>z.id===id);if(!x)return;ST_AKTIF=x;
+  document.getElementById('m-asistan-title').textContent=L3('Geçici Şifre Belirle','Set a Temporary Password','Задать временный пароль');
+  document.getElementById('m-asistan-content').innerHTML=`<div style="font-size:14px;font-weight:600;padding-bottom:12px;">${waHtmlEsc(x.ad)} <span style="font-weight:400;color:var(--text3);">${stTipAd(x.tip)} · ${waHtmlEsc(x.kimlik)}</span></div>
+    <div class="field"><label>${L3('Geçici şifre','Temporary password','Временный пароль')}</label><div class="as-sifre-satir"><input class="eg-in" id="asf-sifre" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="60"/><button class="btn btn-ghost" type="button" onclick="asSifreOner()">${L3('Öner','Suggest','Новый')}</button></div></div>
+    <div class="as-form-not">${L3('En az 6 karakter. Kişi bu şifreyle girince kendi şifresini belirlemek zorunda; eski şifresi ve açık oturumları kapanır.','At least 6 characters. After signing in with it, the person must set their own password; the old password and open sessions stop working.','Не короче 6 символов. После входа нужно задать свой пароль; старый пароль и открытые сеансы перестанут действовать.')}</div>
+    <div style="display:flex;gap:8px;margin-top:6px;"><button class="btn btn-ghost" style="flex:1;" onclick="closeModal('m-asistan')">${t('btn_iptal')}</button><button class="btn btn-accent" style="flex:1;" id="st-kaydet" onclick="sifreTalepKaydet()">${t('btn_kaydet')}</button></div>`;
+  openModal('m-asistan');
+}
+async function sifreTalepKaydet(){
+  const x=ST_AKTIF,sifre=document.getElementById('asf-sifre').value.trim(),b=document.getElementById('st-kaydet');
+  if(!x||b.disabled)return;
+  if(sifre.length<6){showToast(L3('Şifre en az 6 karakter olmalı.','Password must be at least 6 characters.','Пароль должен быть не короче 6 символов.'),'error');return;}
+  b.disabled=true;
+  try{
+    const tuz=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join(''),veri={hash:await asSifreOzetle(sifre,tuz),tuz,iter:100000,gecici:true};
+    if(x.tip==='asistan'){
+      const h=(await fsTumBelgeler('asistan_hesaplar')).find(z=>z.id===x.hedefId);
+      if(!h)throw new Error(L3('Bu asistan hesabı artık yok.','This assistant account no longer exists.','Этой учётной записи больше нет.'));
+      await db.collection('asistan_hesaplar').doc(h.id).update({...veri,surum:(h.surum||0)+1}); // sürüm artınca açık oturumlar düşer
+    }else{
+      const og=x.tip==='ogrenci',kisi=(og?S.ogrenciler:S.egitmenler).find(z=>z.id===x.hedefId),alan=og?'ogrenciId':'egitmenId';
+      await db.collection(og?'ogrenci_hesaplar':'egitmen_hesaplar').doc(x.hedefId).set({...veri,guncelleme:Date.now()});
+      for(const o of (await fsTumBelgeler('portal_oturum')).filter(o=>o[alan]===x.hedefId))await db.collection('portal_oturum').doc(o.id).delete();
+      const t10=String((kisi&&kisi.tel)||x.kimlik||'').replace(/\D/g,'').slice(-10);
+      if(t10)await db.collection('portal_kilit').doc((og?'tel_':'etel_')+t10).delete();
+      if(og)await ogrenciOlayEkle(x.hedefId,null,null,'sifre_gecici',null,null,{kisi:onayKendiEposta()});
+    }
+    await sifreTalepKarar(x,'onaylandi');
+    document.getElementById('m-asistan-title').textContent=L3('Geçici Şifre Hazır','Temporary Password Ready','Временный пароль готов');
+    document.getElementById('m-asistan-content').innerHTML=`<div style="font-size:14px;color:var(--text2);line-height:1.5;">${L3('Bu şifreyi ilet:','Pass this password on to:','Передайте этот пароль:')} <b style="color:var(--text);">${waHtmlEsc(x.ad)}</b></div><div class="st-sifre" id="st-sifre"></div>
+      <div class="as-form-not">${L3('Pencere kapanınca şifre bir daha görüntülenemez.','The password cannot be viewed again after closing.','После закрытия окна пароль больше не увидеть.')}</div>
+      <div style="display:flex;gap:8px;"><button class="btn btn-ghost" style="flex:1;" onclick="sifreKopyala()">${L3('Kopyala','Copy','Копировать')}</button><button class="btn btn-accent" style="flex:1;" onclick="closeModal('m-asistan')">${L3('Tamam','OK','ОК')}</button></div>`;
+    document.getElementById('st-sifre').textContent=sifre;
+    bildirimlerAc();
+  }catch(e){showToast(e.message||'Hata','error');b.disabled=false;}
+}
+async function sifreKopyala(){
+  const m=document.getElementById('st-sifre').textContent;
+  try{await navigator.clipboard.writeText(m);toastGoster('✓ '+L3('Şifre kopyalandı','Password copied','Пароль скопирован'));}
+  catch(e){showToast(L3('Kopyalanamadı, şifreyi elle yaz','Could not copy, type it manually','Не удалось скопировать'),'error');}
+}
+// Dil değişince giriş ekranındaki bağlantılar
+(function(){const ciz=()=>document.querySelectorAll('.su-link').forEach(b=>{const a=suAd();if(b.textContent!==a)b.textContent=a;});const o=window.applyLang;window.applyLang=function(){const r=o.apply(this,arguments);ciz();return r;};ciz();})();
 </script>
 </body>
 </html>

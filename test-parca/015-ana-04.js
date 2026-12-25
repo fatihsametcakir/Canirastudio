@@ -731,6 +731,13 @@ function renderOgDetay(){
             d.setDate(d.getDate()-7);
             guvenlik++;
           }
+          // Aynı aralıktaki telafi dersleri de listede
+          const _enEski=tarihler.length?tarihler[tarihler.length-1].tarih:bugunTarih(),_bg=bugunTarih();
+          [...new Set((si.telafiler||[]).map(x=>x&&x.tarih))].filter(x=>x&&x>=_enEski&&x<=_bg).forEach(ts=>gunOturumlari(si,ts).filter(o=>o.telafi).forEach(o=>{
+            const geldi=S.yoklamalar.some(y=>y.sinifId===o.id&&y.ogrenciId===og.id&&y.tarih===ts);
+            if(geldi||ts<_bg||saatGeldiMi(o.saat))tarihler.push({tarih:ts,geldi,telafi:true});
+          }));
+          tarihler.sort((a,b)=>b.tarih.localeCompare(a.tarih)||(b.telafi?1:0)-(a.telafi?1:0));
         }
         const gelenSayisi=tarihler.filter(x=>x.geldi).length;
         html+=`<div class="og-cerceve" style="margin-bottom:8px;padding:10px;">
@@ -743,7 +750,7 @@ function renderOgDetay(){
               const gd=new Date(x.tarih+'T00:00:00');
               return `<div style="text-align:center;min-width:38px;">
                 <div style="width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;background:${x.geldi?'#34d399':'#ff6b6b'};color:#0d0d14;">${x.geldi?'✓':'✕'}</div>
-                <div style="font-size:9px;color:var(--text3);margin-top:2px;">${gd.getDate()}.${gd.getMonth()+1}</div>
+                <div style="font-size:9px;color:var(--text3);margin-top:2px;">${gd.getDate()}.${gd.getMonth()+1}</div>${x.telafi?`<div style="font-size:9px;color:var(--green);">${L3('Telafi','Make-up','Отраб.')}</div>`:''}
               </div>`;
             }).join('')}
           </div>

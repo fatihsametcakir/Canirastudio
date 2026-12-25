@@ -159,7 +159,7 @@ function asKartHtml(s,zaman){
   const tel=s.telafi?`<span class="as-telafi">${L3('Telafi Dersi','Make-up Lesson','Отработка')}${s.telafi.ek&&s.telafi.saat?' '+asEsc(s.telafi.saat):''}</span>`:'';
   const alt=[etk,asEsc((s.egitmenler||[]).join(', '))].filter(Boolean).join(' · ');
   return `<div class="as-kart ${s.alindi?'k-tamam':''} ${acikMi?'acik':''}" id="as-k-${asEsc(s.id)}" data-sinif="${asEsc(s.id)}">
-    <div class="as-bas" data-bas="${asEsc(s.id)}"><span class="as-saat">${asEsc(s.saat||'—')}</span><div class="as-orta"><div class="as-ad">${asEsc(s.ad)}</div>${tel?`<div class="as-alt">${tel}</div>`:''}${alt?`<div class="as-alt">${alt}</div>`:''}</div>${rozet}<span class="chev-btn" style="--kart-renk:var(--kc)">›</span></div>
+    <div class="as-bas" data-bas="${asEsc(s.id)}"><span class="as-saat">${asEsc(s.saat||'—')}</span><div class="as-orta"><div class="as-ad tek-satir-sigdir">${asEsc(s.ad)}</div>${tel?`<div class="as-alt">${tel}</div>`:''}${alt?`<div class="as-alt">${alt}</div>`:''}</div>${rozet}<span class="chev-btn" style="--kart-renk:var(--kc)">›</span></div>
     <div class="as-govde">${acikMi?asGovdeHtml(s):''}</div></div>`;
 }
 function asGovdeHtml(s){

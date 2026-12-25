@@ -119,6 +119,17 @@ const yoklamaSayi = () => Object.keys(kol('yoklamalar')).length;
   assert.strictEqual((await cagir({ islem: 'o_yoklama', token: t1, sinifId: 's2' })).kod, 200);
   assert.strictEqual(yoklamaSayi(), 2);
   kol('yoklamalar') && Object.keys(kol('yoklamalar')).filter((k) => kol('yoklamalar')[k].sinifId === 's2').forEach((k) => delete kol('yoklamalar')[k]); delete s2.telafiler;
+  // 4c) Aynı gün normal ders + telafi: her ders için ayrı okutulur (Fatih 25 Aralık 17:16). Ders 65 dk önce başladı, telafi 5 dk önce
+  {
+    const s1 = kol('siniflar').s1, eski = s1.saat, temiz = () => Object.keys(kol('yoklamalar')).forEach((k) => { if (kol('yoklamalar')[k].sinifId.startsWith('s1~')) delete kol('yoklamalar')[k]; });
+    s1.saat = saatYaz(dk - 65); s1.telafiler = [{ id: 'b', tarih: trBugun, saat: saatYaz(dk - 5), tur: 'blok' }];
+    r = await cagir({ islem: 'o_yoklama', token: t1, sinifId: 's1' }); assert.deepStrictEqual([r.kod, r.v.zatenVar, r.v.saat], [200, false, saatYaz(dk - 5)]);
+    assert.strictEqual(yoklamaSayi(), 2); assert.ok(Object.values(kol('yoklamalar')).some((y) => y.sinifId === 's1~' + saatYaz(dk - 5) && y.anaSinifId === 's1' && y.telafi));
+    r = await cagir({ islem: 'o_yoklama', token: t1, sinifId: 's1' }); assert.strictEqual(r.v.zatenVar, true); assert.strictEqual(yoklamaSayi(), 2);
+    temiz(); s1.telafiler[0].saat = saatYaz(dk + 55); s1.saat = saatYaz(dk - 5); // telafiye 55 dk var: hâlâ normal ders
+    r = await cagir({ islem: 'o_yoklama', token: t1, sinifId: 's1' }); assert.deepStrictEqual([r.v.zatenVar, r.v.saat], [true, saatYaz(dk - 5)]);
+    s1.saat = eski; delete s1.telafiler; assert.strictEqual(yoklamaSayi(), 1);
+  }
   // 5) İkinci öğrenci kendi adına ayrı kayıt açar
   r = await cagir({ islem: 'o_yoklama', token: tokenYap('o2'), sinifId: 's1' });
   assert.strictEqual(r.kod, 200); assert.strictEqual(yoklamaSayi(), 2);

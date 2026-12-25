@@ -11,15 +11,15 @@ async function kos({ dosya = 'test.html', resim } = {}) {
         const o = [{ id: 'a', ad: 'Ayşe', soyad: 'Kaya', cinsiyet: 'k' }, { id: 'b', ad: 'Ali', soyad: 'Veli', cinsiyet: 'e' }];
         const s = (id, ad, saat, telafi) => ({ id, ad, saat, telafi, egitmenler: ['Fatih Samet ÇAKIR'], durum: 'acik', alindi: false, gelenler: [], ogrenciler: o });
         asApi = async (i, e) => { __CAG.push([i, e]); if (i === 'a_sifre') { if (e.eski === 'yanlis') throw new Error(asSrvMsg('Mevcut şifre hatalı.')); return { ok: true }; }
-          return { tarih: '2026-12-25', ad: 'Deniz', siniflar: [s('1', 'Can & Ira Çarşamba 20.00', '19:30', { ek: false, saat: '19:30' }), s('2', 'Fatih & Sidar Cuma 20.00', '20:00', { ek: true, saat: '21:00' }), s('3', 'Can & Ira Cuma 21.00', '21:00', null)] }; };
+          return { tarih: '2026-12-25', ad: 'Deniz', siniflar: [s('1', 'Can & Ira Çarşamba 20.00', '19:30', { ek: false, saat: '19:30' }), s('2', 'Fatih & Sidar Cuma 20.00', '20:00', null), s('2~21:00', 'Fatih & Sidar Cuma 20.00', '21:00', { ek: false, saat: '21:00' }), s('3', 'Can & Ira Cuma 21.00', '21:00', null)] }; };
         asistanBaslat(); await new Promise(r => setTimeout(r, 900));
         const k = i => document.getElementById('as-k-' + i), ek = document.getElementById('asistan-screen');
         const ust = [...ek.querySelectorAll('.portal-header button')].map(x => x.getBoundingClientRect()), marka = ek.querySelector('.portal-marka').getBoundingClientRect();
-        return { alt: [1, 2, 3].map(i => k(i).querySelector('.as-orta').textContent), saat: [1, 2, 3].map(i => k(i).querySelector('.as-saat').textContent), telafiGorunur: [1, 2].every(i => { const e = k(i).querySelector('.as-telafi').getBoundingClientRect(), a = k(i).querySelector('.as-orta').getBoundingClientRect(); return e.width > 0 && e.right <= a.right + 1; }),
+        return { alt: [1, '2~21:00', 3].map(i => k(i).querySelector('.as-orta').textContent), saat: [1, '2~21:00', 3].map(i => k(i).querySelector('.as-saat').textContent), telafiGorunur: [1, '2~21:00'].every(i => { const e = k(i).querySelector('.as-telafi').getBoundingClientRect(), a = k(i).querySelector('.as-orta').getBoundingClientRect(); return e.width > 0 && e.right <= a.right + 1; }),
           tasma: ek.scrollWidth > 360, ustTasma: ust.some(x => x.right > 360 || x.left < marka.right - 1), ustBin: ust.some((x, i) => i && x.left < ust[i - 1].right - 1), sifre: typeof asSifreModal === 'function' };
       }, [dil, tema]);
       const ad = { tr: 'Telafi Dersi', en: 'Make-up Lesson', ru: 'Отработка' }[dil];
-      ok(r.alt[0].includes(ad) && !r.alt[0].includes('19:30'), et + ' telafi yazısı: ' + r.alt[0]); ok(r.alt[1].includes(ad + ' 21:00'), et + ' 2. saat: ' + r.alt[1]); ok(!r.alt[2].includes(ad), et + ' normal derste telafi yazıyor');
+      ok(r.alt[0].includes(ad) && !r.alt[0].includes('19:30'), et + ' telafi yazısı: ' + r.alt[0]); ok(r.alt[1].includes(ad) && r.saat[1] === '21:00', et + ' 2. saat: ' + r.alt[1]); ok(!r.alt[2].includes(ad), et + ' normal derste telafi yazıyor');
       ok(r.saat[0] === '19:30', et + ' telafi saati'); ok(r.telafiGorunur, et + ' telafi yazısı kesik'); ok(!r.tasma && !r.ustTasma && !r.ustBin, et + ' taşma ' + JSON.stringify(r));
       if (resim) await p.screenshot({ path: `${resim}_${dil}_${tema}.png` });
       if (r.sifre) {

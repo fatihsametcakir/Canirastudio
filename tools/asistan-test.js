@@ -139,10 +139,22 @@ kol('ogrenciGecmisi').g2 = { ogrenciId: 'o4', sinifId: 's1', olay: 'dondur', tar
   assert.strictEqual((await cagir({ islem: 'a_bugun', token })).v.siniflar.length, 2);
   assert.strictEqual((await cagir({ islem: 'a_kaydet', token, sinifId: 's2', gelenler: [] })).kod, 400);
   delete kol('siniflar').s2.telafiler;
-  // aynı gün 2. saat (blok): tek kart, normal saat, telafi saati ek bilgi; normal ders iptalse telafi saati
+  // aynı gün 2. saat (blok): AYRI kart, AYRI yoklama (Fatih 25 Aralık 17:16); normal ders iptalse tek kart, telafi saatiyle
   kol('siniflar').s1.telafiler = [{ id: 'b', tarih: trBugun, saat: '21:00', tur: 'blok' }];
   r = await cagir({ islem: 'a_bugun', token });
-  assert.deepStrictEqual([r.v.siniflar.length, r.v.siniflar[1].saat, r.v.siniflar[1].telafi], [2, '20:00', { ek: true, saat: '21:00' }]);
+  assert.deepStrictEqual(r.v.siniflar.slice(1).map((s) => [s.id, s.ad, s.saat, s.telafi, s.durum]), [['s1', 'Bugün 20:00', '20:00', null, 'acik'], ['s1~21:00', 'Bugün 20:00', '21:00', { ek: false, saat: '21:00' }, 'acik']]);
+  {
+    const say = () => Object.values(kol('yoklamalar')).filter((y) => y.tarih === trBugun && String(y.sinifId).startsWith('s1')).map((y) => y.sinifId + ':' + y.ogrenciId).sort(), once1 = say().filter((x) => !x.includes('~'));
+    const kart = async (id) => (await cagir({ islem: 'a_bugun', token })).v.siniflar.find((s) => s.id === id);
+    const og = r.v.siniflar[2].ogrenciler.map((x) => x.id), n0 = (await kart('s1')).gelenler;
+    assert.strictEqual((await cagir({ islem: 'a_kaydet', token, sinifId: 's1~21:00', gelenler: [og[0]] })).kod, 200);
+    assert.deepStrictEqual(say(), once1.concat('s1~21:00:' + og[0]).sort());                       // normal dersin yoklaması değişmedi
+    const y = Object.values(kol('yoklamalar')).find((x) => x.sinifId === 's1~21:00'); assert.deepStrictEqual([y.anaSinifId, y.telafi], ['s1', true]);
+    assert.deepStrictEqual([(await kart('s1')).gelenler, (await kart('s1~21:00')).gelenler], [n0, [og[0]]]);
+    assert.strictEqual((await cagir({ islem: 'a_kaydet', token, sinifId: 's1~22:00', gelenler: [] })).kod, 400); // olmayan telafi
+    assert.strictEqual((await cagir({ islem: 'a_kaydet', token, sinifId: 's1~21:00', gelenler: [] })).kod, 200);
+    assert.deepStrictEqual(say(), once1);
+  }
   kol('siniflar').s1.iptalTarihleri = [trBugun];
   r = await cagir({ islem: 'a_bugun', token });
   assert.deepStrictEqual([r.v.siniflar[1].saat, r.v.siniflar[1].durum], ['21:00', 'acik']);
@@ -157,6 +169,13 @@ kol('ogrenciGecmisi').g2 = { ogrenciId: 'o4', sinifId: 's1', olay: 'dondur', tar
   assert.deepStrictEqual(sonra.filter((x) => x.telafi).map((x) => x.tarih), [gunOnce(3)]);
   assert.strictEqual((await cagir({ islem: 'e_yoklama_kaydet', token: et, sinifId: 's0', tarih: gunOnce(3), gelenler: ['o1'] })).kod, 200);
   assert.strictEqual((await cagir({ islem: 'e_yoklama_kaydet', token: et, sinifId: 's0', tarih: gunOnce(2), gelenler: ['o1'] })).kod, 400);
+  // aynı gün 2. saat: eğitmende de iki ayrı satır, ayrı kayıt
+  kol('siniflar').s0.telafiler = [{ tarih: trBugun, saat: '21:30', tur: 'blok' }];
+  const iki = async () => (await cagir({ islem: 'e_yoklama_liste', token: et, sinifId: 's0' })).v.tarihler.filter((x) => x.tarih === trBugun).map((x) => [x.ders, x.saat, x.telafi, x.gelenler]);
+  const n = (await iki())[1][3];
+  assert.deepStrictEqual(await iki(), [['21:30', '21:30', true, []], ['', '19:00', false, n]]);
+  assert.strictEqual((await cagir({ islem: 'e_yoklama_kaydet', token: et, sinifId: 's0', tarih: trBugun, ders: '21:30', gelenler: ['o1'] })).kod, 200);
+  assert.deepStrictEqual(await iki(), [['21:30', '21:30', true, ['o1']], ['', '19:00', false, n]]);
   delete kol('siniflar').s0.telafiler;
 
   // 5c) Asistan kendi şifresini değiştirir: eski şifre şart, diğer cihaz düşer, bu cihaz kalır

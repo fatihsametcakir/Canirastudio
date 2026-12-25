@@ -526,14 +526,14 @@ async function yoklamaBaglam(E, sinifId, sahiplikAtla) {
   const si = { id: sDoc.id, ...sDoc.data() };
   if (!sahiplikAtla && si.egitmenId !== E && si.egitmen2Id !== E) return { hata: 'Bu sınıf size ait değil.' };
   if ((si.durum || 'aktif') === 'pasif') return { hata: 'Sınıf aktif değil.' };
-  const [ogSnap, gecSnap, yokSnap, tatSnap] = await Promise.all([
+  const [ogSnap, gecSnap, yokSnap, telSnap, tatSnap] = await Promise.all([
     db.collection('ogrenciler').get(), db.collection('ogrenciGecmisi').get(),
-    db.collection('yoklamalar').where('sinifId', '==', si.id).get(), db.collection('tatiller').get(),
+    db.collection('yoklamalar').where('sinifId', '==', si.id).get(), db.collection('yoklamalar').where('anaSinifId', '==', si.id).get(), db.collection('tatiller').get(),
   ]);
   const ogMap = {}; ogSnap.docs.forEach((d) => { ogMap[d.id] = { id: d.id, ...d.data() }; });
   return {
     si, ogMap, gecmis: gecSnap.docs.map((d) => d.data()),
-    yoklamalar: yokSnap.docs.map((d) => ({ id: d.id, ...d.data() })),
+    yoklamalar: [...yokSnap.docs, ...telSnap.docs].map((d) => ({ id: d.id, ...d.data() })),
     tatiller: new Set(tatSnap.docs.map((d) => d.data().tarih)),
   };
 }
@@ -549,7 +549,7 @@ function kayitOTarihteDonuk(B, ogId, tarih) {
   const son = ol[ol.length - 1];
   return !!son && son.olay === 'dondur' && !(son.donma && son.donma.son && son.donma.son < tarih); // süreli dondurmada son günden sonra donuk değil
 }
-function yoklamaOgrenciIdleri(B, tarih) {
+function yoklamaOgrenciIdleri(B, tarih, yokId) {
   const set = new Set();
   (B.si.kayitlar || []).forEach((k) => {
     if (!B.ogMap[k.ogrenciId]) return;
@@ -563,13 +563,22 @@ function yoklamaOgrenciIdleri(B, tarih) {
     if (!B.ogMap[g.ogrenciId] || !ogOTarihteAktif(B, g.ogrenciId, tarih)) return;
     set.add(g.ogrenciId);
   });
-  B.yoklamalar.filter((y) => y.tarih === tarih && B.ogMap[y.ogrenciId]).forEach((y) => set.add(y.ogrenciId));
+  B.yoklamalar.filter((y) => y.tarih === tarih && y.sinifId === (yokId || B.si.id) && B.ogMap[y.ogrenciId]).forEach((y) => set.add(y.ogrenciId));
   return set;
 }
 // O gün sınıfın normal dersi var mı (tatil/iptal değil)
 const normalDersVar = (B, tarih) => tarihGun(tarih) === sinifGunNo(B.si) && !B.tatiller.has(tarih) && !(B.si.iptalTarihleri || []).includes(tarih);
 // O güne konmuş telafi dersleri (başka gün ya da aynı gün 2. saat); telafi günü de yoklama alınır (Fatih 25 Aralık 15:43)
 const telafiler = (si, tarih) => (si.telafiler || []).filter((x) => x && x.tarih === tarih).sort((a, b) => String(a.saat || '').localeCompare(String(b.saat || '')));
+// O günün yoklaması ayrı alınan dersleri (Fatih 25 Aralık 17:16: telafi ayrı ders olarak görünsün). İlk dersin yoklama numarası sınıfın kendisi;
+// aynı gün ikinci ders (2. saat telafi) `sınıf~saat` numarasıyla AYRI tutulur, böylece normal dersin yoklamasını okuyan hiçbir yer değişmez.
+function gunOturumlari(si, tarih, normal) {
+  const L = normal ? [{ id: si.id, saat: si.saat || '', telafi: false }] : [];
+  telafiler(si, tarih).forEach((x) => L.push({ id: L.length ? si.id + '~' + (x.saat || 'telafi') : si.id, saat: x.saat || si.saat || '', telafi: true }));
+  return L;
+}
+const oturumAlan = (o, si) => (o.id === si.id ? { sinifId: si.id } : { sinifId: o.id, anaSinifId: si.id, telafi: true });
+const gunDersiBul = (B, tarih, ek) => gunOturumlari(B.si, tarih, normalDersVar(B, tarih)).find((o) => o.id === B.si.id + (ek ? '~' + ek : ''));
 const yoklamaTarihiGecerli = (B, tarih) => TARIH_RE.test(tarih) && tarih <= trBugun() && (normalDersVar(B, tarih) || telafiler(B.si, tarih).length > 0);
 
 async function egitmenYoklamaListe(req, res, ot) {
@@ -582,16 +591,18 @@ async function egitmenYoklamaListe(req, res, ot) {
   const tarihler = [];
   for (const d of [...gunler].sort().reverse()) {
     if (!yoklamaTarihiGecerli(B, d)) continue;
-    const idler = [...yoklamaOgrenciIdleri(B, d)];
+    for (const o of gunOturumlari(B.si, d, normalDersVar(B, d)).reverse()) {
+    const idler = [...yoklamaOgrenciIdleri(B, d, o.id)];
     if (!idler.length) continue;
-    const kayit = B.yoklamalar.filter((y) => y.tarih === d);
+    const kayit = B.yoklamalar.filter((y) => y.tarih === d && y.sinifId === o.id);
     const kaydeden = kayit.map((y) => y.kaydedenAd).filter(Boolean);
     tarihler.push({
-      tarih: d, telafi: telafiler(B.si, d).length > 0, alindi: kayit.length > 0, kaydeden: kaydeden.length ? kaydeden[kaydeden.length - 1] : '',
+      tarih: d, ders: o.id.slice(B.si.id.length + 1), saat: o.saat, telafi: o.telafi, alindi: kayit.length > 0, kaydeden: kaydeden.length ? kaydeden[kaydeden.length - 1] : '',
       gelenler: kayit.map((y) => y.ogrenciId),
       ogrenciler: idler.map((id) => { const o = B.ogMap[id]; return { id, ad: o.ad || '', soyad: o.soyad || '', cinsiyet: o.cinsiyet || '' }; })
         .sort((a, b) => (a.ad + a.soyad).localeCompare(b.ad + b.soyad, 'tr')),
     });
+    }
   }
   res.json({ tarihler });
 }
@@ -600,18 +611,19 @@ async function egitmenYoklamaKaydet(req, res, ot) {
   const E = ot.egitmenId, tarih = String(req.body.tarih || '');
   const B = await yoklamaBaglam(E, req.body.sinifId); if (B.hata) return hata(res, 404, B.hata);
   if (TARIH_RE.test(tarih) && tarih > trBugun()) return hata(res, 400, 'Gelecek tarih için yoklama alınamaz.');
-  if (!yoklamaTarihiGecerli(B, tarih)) return hata(res, 400, 'Bu tarihte bu sınıfın dersi yok.');
-  const izinli = yoklamaOgrenciIdleri(B, tarih);
+  const o = yoklamaTarihiGecerli(B, tarih) && gunDersiBul(B, tarih, String(req.body.ders || ''));
+  if (!o) return hata(res, 400, 'Bu tarihte bu sınıfın dersi yok.');
+  const izinli = yoklamaOgrenciIdleri(B, tarih, o.id);
   const secilen = new Set((Array.isArray(req.body.gelenler) ? req.body.gelenler : []).map(String));
   for (const id of secilen) if (!izinli.has(id)) return hata(res, 400, 'Listede olmayan öğrenci seçildi.');
   const eg = (await db.collection('egitmenler').doc(E).get()).data() || {};
   const ad = eg.ad || 'Eğitmen';
-  const mevcut = B.yoklamalar.filter((y) => y.tarih === tarih);
+  const mevcut = B.yoklamalar.filter((y) => y.tarih === tarih && y.sinifId === o.id);
   const batch = db.batch(); let ekle = 0, cikar = 0;
-  secilen.forEach((id) => { if (!mevcut.some((y) => y.ogrenciId === id)) { batch.set(db.collection('yoklamalar').doc(), { sinifId: B.si.id, ogrenciId: id, tarih, olusturma: Date.now(), kaydeden: 'egitmen', kaydedenAd: ad, kaydedenId: E }); ekle++; } });
+  secilen.forEach((id) => { if (!mevcut.some((y) => y.ogrenciId === id)) { batch.set(db.collection('yoklamalar').doc(), { ...oturumAlan(o, B.si), ogrenciId: id, tarih, olusturma: Date.now(), kaydeden: 'egitmen', kaydedenAd: ad, kaydedenId: E }); ekle++; } });
   mevcut.forEach((y) => { if (!secilen.has(y.ogrenciId)) { batch.delete(db.collection('yoklamalar').doc(y.id)); cikar++; } });
   if (ekle || cikar) {
-    batch.set(db.collection('yoklama_log').doc(), { sinifId: B.si.id, sinifAdi: B.si.ad || '', tarih, kaydeden: 'egitmen', kaydedenAd: ad, kaydedenId: E, ekle, cikar, gelenSayisi: secilen.size, ilk: mevcut.length === 0, zaman: Date.now() });
+    batch.set(db.collection('yoklama_log').doc(), { sinifId: B.si.id, sinifAdi: B.si.ad || '', tarih, telafi: o.telafi, saat: o.saat, kaydeden: 'egitmen', kaydedenAd: ad, kaydedenId: E, ekle, cikar, gelenSayisi: secilen.size, ilk: mevcut.length === 0, zaman: Date.now() });
     await batch.commit();
   }
   res.json({ ok: true, ekle, cikar });
@@ -720,18 +732,16 @@ async function asistanBugun(req, res, ot) {
   const gun = tarihGun(tarih);
   const siniflar = siSnap.docs.map((d) => ({ id: d.id, ...d.data() }))
     .filter((si) => (si.durum || 'aktif') !== 'pasif' && (sinifGunNo(si) === gun || telafiler(si, tarih).length))
-    .map((si) => {
-      // Normal ders yoksa (başka gün, tatil, iptal) kartta telafinin saati yazar
-      const tel = telafiler(si, tarih), normal = sinifGunNo(si) === gun && !tatil && !(si.iptalTarihleri || []).includes(tarih);
-      return { si, tel, normal, saat: (!normal && tel.length && tel[0].saat) || si.saat || '' };
+    .flatMap((si) => {
+      const L = gunOturumlari(si, tarih, sinifGunNo(si) === gun && !tatil && !(si.iptalTarihleri || []).includes(tarih));
+      return (L.length ? L : [{ id: si.id, saat: si.saat || '', yok: true }]).map((o) => ({ si, o, saat: o.saat })); // her ders ayrı kart; tatil/iptal tek kart
     })
     .sort((a, b) => String(a.saat).localeCompare(String(b.saat)) || String(a.si.ad || '').localeCompare(String(b.si.ad || ''), 'tr'))
-    .map(({ si, tel, normal, saat }) => {
-      const baz = { id: si.id, ad: si.ad || '', saat, telafi: tel.length ? { ek: normal, saat: tel[0].saat || '' } : null, egitmenler: [si.egitmenId, si.egitmen2Id].filter(Boolean).map((i) => egAd[i]).filter(Boolean) };
-      if (tatil && !tel.length) return { ...baz, durum: 'tatil' };
-      if (!tel.length && (si.iptalTarihleri || []).includes(tarih)) return { ...baz, durum: 'iptal' };
-      const B = { si, ogMap, gecmis, yoklamalar: yoklamalar.filter((y) => y.sinifId === si.id), tatiller: new Set() };
-      const idler = [...yoklamaOgrenciIdleri(B, tarih)];
+    .map(({ si, o, saat }) => {
+      const baz = { id: o.id, ad: si.ad || '', saat, telafi: o.telafi ? { ek: false, saat } : null, egitmenler: [si.egitmenId, si.egitmen2Id].filter(Boolean).map((i) => egAd[i]).filter(Boolean) };
+      if (o.yok) return { ...baz, durum: tatil ? 'tatil' : 'iptal' };
+      const B = { si, ogMap, gecmis, yoklamalar: yoklamalar.filter((y) => y.sinifId === o.id), tatiller: new Set() };
+      const idler = [...yoklamaOgrenciIdleri(B, tarih, o.id)];
       if (!idler.length) return { ...baz, durum: 'bos' };
       const ky = B.yoklamalar.slice().sort((x, y) => (x.olusturma || 0) - (y.olusturma || 0));
       const son = ky[ky.length - 1];
@@ -748,17 +758,19 @@ async function asistanKaydet(req, res, ot) {
   const h = await asistanHesap(res, ot); if (!h) return;
   if (h.gecici) return hata(res, 403, 'Önce şifrenizi değiştirin.');
   const tarih = trBugun(); // yalnızca bugün: tarihi istemci belirleyemez
-  const B = await yoklamaBaglam(null, req.body.sinifId, true); if (B.hata) return hata(res, 404, B.hata);
-  if (!yoklamaTarihiGecerli(B, tarih)) return hata(res, 400, 'Bugün bu sınıfın dersi yok.');
-  const izinli = yoklamaOgrenciIdleri(B, tarih);
+  const [ana, ek] = String(req.body.sinifId || '').split('~'); // kart numarası: sınıf ya da sınıf~saat (telafi)
+  const B = await yoklamaBaglam(null, ana, true); if (B.hata) return hata(res, 404, B.hata);
+  const o = yoklamaTarihiGecerli(B, tarih) && gunDersiBul(B, tarih, ek);
+  if (!o) return hata(res, 400, 'Bugün bu sınıfın dersi yok.');
+  const izinli = yoklamaOgrenciIdleri(B, tarih, o.id);
   const secilen = new Set((Array.isArray(req.body.gelenler) ? req.body.gelenler : []).map(String));
   for (const id of secilen) if (!izinli.has(id)) return hata(res, 400, 'Listede olmayan öğrenci seçildi.');
-  const mevcut = B.yoklamalar.filter((y) => y.tarih === tarih);
+  const mevcut = B.yoklamalar.filter((y) => y.tarih === tarih && y.sinifId === o.id);
   const batch = db.batch(); let ekle = 0, cikar = 0;
-  secilen.forEach((id) => { if (!mevcut.some((y) => y.ogrenciId === id)) { batch.set(db.collection('yoklamalar').doc(), { sinifId: B.si.id, ogrenciId: id, tarih, olusturma: Date.now(), kaydeden: 'asistan', kaydedenAd: h.ad, kaydedenId: h.id }); ekle++; } });
+  secilen.forEach((id) => { if (!mevcut.some((y) => y.ogrenciId === id)) { batch.set(db.collection('yoklamalar').doc(), { ...oturumAlan(o, B.si), ogrenciId: id, tarih, olusturma: Date.now(), kaydeden: 'asistan', kaydedenAd: h.ad, kaydedenId: h.id }); ekle++; } });
   mevcut.forEach((y) => { if (!secilen.has(y.ogrenciId)) { batch.delete(db.collection('yoklamalar').doc(y.id)); cikar++; } });
   if (ekle || cikar) {
-    batch.set(db.collection('yoklama_log').doc(), { sinifId: B.si.id, sinifAdi: B.si.ad || '', tarih, kaydeden: 'asistan', kaydedenAd: h.ad, kaydedenId: h.id, ekle, cikar, gelenSayisi: secilen.size, ilk: mevcut.length === 0, zaman: Date.now() });
+    batch.set(db.collection('yoklama_log').doc(), { sinifId: B.si.id, sinifAdi: B.si.ad || '', tarih, telafi: o.telafi, saat: o.saat, kaydeden: 'asistan', kaydedenAd: h.ad, kaydedenId: h.id, ekle, cikar, gelenSayisi: secilen.size, ilk: mevcut.length === 0, zaman: Date.now() });
     await batch.commit();
   }
   res.json({ ok: true, ekle, cikar });
@@ -782,28 +794,27 @@ async function ogrenciYoklama(req, res, ot) {
   const og = B.ogMap[ogId];
   if (!og) return hata(res, 404, 'Kayıt bulunamadı.');
   const kayitli = (B.si.kayitlar || []).some((k) => k.ogrenciId === ogId);
-  const bizimki = B.yoklamalar.filter((y) => y.tarih === tarih && y.ogrenciId === ogId);
-  if (bizimki.length) return res.json({ ok: true, zatenVar: true, sinifAdi: B.si.ad || '', saat: B.si.saat || '' });
+  // Aynı gün iki ders varsa (normal + telafi) hangisi: saati açık olanlardan, başlamasına 15 dk kalan ya da başlamış SON ders; henüz yoksa ilki
+  const t = new Date(Date.now() + 3 * 3600 * 1000), simdi = t.getUTCHours() * 60 + t.getUTCMinutes();
+  const acik = gunOturumlari(B.si, tarih, normalDersVar(B, tarih)).map((x) => { const m = /^(\d{1,2}):(\d{2})/.exec(String(x.saat)); return { ...x, dk: m ? +m[1] * 60 + +m[2] : null }; })
+    .filter((x) => x.dk === null || (simdi >= x.dk - YOKLAMA_ONCE_DK && simdi <= x.dk + YOKLAMA_SONRA_DK));
+  const o = acik.filter((x) => x.dk === null || simdi >= x.dk - 15).pop() || acik[0];
+  const bizimki = B.yoklamalar.filter((y) => y.tarih === tarih && y.ogrenciId === ogId && (!o || y.sinifId === o.id));
+  if (bizimki.length) return res.json({ ok: true, zatenVar: true, sinifAdi: B.si.ad || '', saat: (o && o.saat) || B.si.saat || '' });
   if (!kayitli || !yoklamaOgrenciIdleri(B, tarih).has(ogId)) return hata(res, 403, 'Bu sınıfa kayıtlı görünmüyorsunuz.');
-  // Bugünkü ders saatleri: normal ders + telafi (telafinin saati boşsa sınıfın saati)
-  const saatler = (normalDersVar(B, tarih) ? [B.si.saat] : []).concat(telafiler(B.si, tarih).map((x) => x.saat || B.si.saat))
-    .map((x) => /^(\d{1,2}):(\d{2})/.exec(String(x || ''))).filter(Boolean).map((m) => (+m[1]) * 60 + (+m[2]));
-  if (saatler.length) {
-    const t = new Date(Date.now() + 3 * 3600 * 1000), simdi = t.getUTCHours() * 60 + t.getUTCMinutes();
-    if (!saatler.some((bas) => simdi >= bas - YOKLAMA_ONCE_DK && simdi <= bas + YOKLAMA_SONRA_DK)) return hata(res, 400, 'Yoklama, ders saatinden 1 saat önce açılır ve 2 saat sonra kapanır.');
-  }
+  if (!o) return hata(res, 400, 'Yoklama, ders saatinden 1 saat önce açılır ve 2 saat sonra kapanır.');
   const ad = ((og.ad || '') + ' ' + (og.soyad || '')).trim();
-  const bugunSayi = B.yoklamalar.filter((y) => y.tarih === tarih).length;
+  const bugunSayi = B.yoklamalar.filter((y) => y.tarih === tarih && y.sinifId === o.id).length;
   // Sabit belge numarası: çift dokunuş / iki cihaz aynı öğrenci için ikinci kayıt açamaz
-  const docRef = db.collection('yoklamalar').doc('oy_' + B.si.id + '_' + tarih + '_' + ogId);
+  const docRef = db.collection('yoklamalar').doc('oy_' + o.id + '_' + tarih + '_' + ogId);
   try {
-    await docRef.create({ sinifId: B.si.id, ogrenciId: ogId, tarih, olusturma: Date.now(), kaydeden: 'ogrenci', kaydedenAd: ad, kaydedenId: ogId });
+    await docRef.create({ ...oturumAlan(o, B.si), ogrenciId: ogId, tarih, olusturma: Date.now(), kaydeden: 'ogrenci', kaydedenAd: ad, kaydedenId: ogId });
   } catch (e) {
-    if (e && (e.code === 6 || /ALREADY_EXISTS/.test(String(e.message)))) return res.json({ ok: true, zatenVar: true, sinifAdi: B.si.ad || '', saat: B.si.saat || '' });
+    if (e && (e.code === 6 || /ALREADY_EXISTS/.test(String(e.message)))) return res.json({ ok: true, zatenVar: true, sinifAdi: B.si.ad || '', saat: o.saat });
     throw e;
   }
-  await db.collection('yoklama_log').add({ sinifId: B.si.id, sinifAdi: B.si.ad || '', tarih, kaydeden: 'ogrenci', kaydedenAd: ad, kaydedenId: ogId, ekle: 1, cikar: 0, gelenSayisi: bugunSayi + 1, ilk: bugunSayi === 0, zaman: Date.now() });
-  res.json({ ok: true, zatenVar: false, sinifAdi: B.si.ad || '', saat: B.si.saat || '' });
+  await db.collection('yoklama_log').add({ sinifId: B.si.id, sinifAdi: B.si.ad || '', tarih, telafi: o.telafi, saat: o.saat, kaydeden: 'ogrenci', kaydedenAd: ad, kaydedenId: ogId, ekle: 1, cikar: 0, gelenSayisi: bugunSayi + 1, ilk: bugunSayi === 0, zaman: Date.now() });
+  res.json({ ok: true, zatenVar: false, sinifAdi: B.si.ad || '', saat: o.saat });
 }
 
 

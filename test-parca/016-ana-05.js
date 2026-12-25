@@ -535,7 +535,7 @@ async function yoklamaKaydet(sinifId, ogrenciId){
   if(var_)return;
   setSyncing(true);
   try{
-    await db.collection('yoklamalar').add({sinifId,ogrenciId,tarih,olusturma:Date.now()});_poll('yoklamalar');
+    await db.collection('yoklamalar').add({...yokAlan(sinifId),ogrenciId,tarih,olusturma:Date.now()});_poll('yoklamalar');
   }catch(e){alert('Yoklama kaydedilemedi: '+e.message);}
   setSyncing(false);
 }
@@ -551,7 +551,8 @@ let YOK_SEC_TARIH=null;
 function yokTarihDegistir(yon){
   // Bir sonraki/önceki DERS GÜNÜNE atla (boş günleri atla), doğru yerel tarih hesabıyla
   let d=new Date((YOK_SEC_TARIH||bugunTarih())+'T00:00:00');
-  const aktifGunNolari=new Set(S.siniflar.filter(si=>(si.durum||'aktif')!=='pasif').map(si=>sinifGunNo(si)).filter(g=>g>=0));
+  const _aktif=S.siniflar.filter(si=>(si.durum||'aktif')!=='pasif'),aktifGunNolari=new Set(_aktif.map(si=>sinifGunNo(si)).filter(g=>g>=0));
+  const telGun=new Set(_aktif.flatMap(si=>(si.telafiler||[]).map(x=>x&&x.tarih))); // telafi, ders günü olmayan bir güne de konabilir
   if(!aktifGunNolari.size){
     d.setDate(d.getDate()+yon);
     YOK_SEC_TARIH=otTarihStr(d);
@@ -562,7 +563,7 @@ function yokTarihDegistir(yon){
   do{
     d.setDate(d.getDate()+yon);
     guvenlik++;
-  }while(!aktifGunNolari.has(d.getDay())&&guvenlik<14);
+  }while(!aktifGunNolari.has(d.getDay())&&!telGun.has(otTarihStr(d))&&guvenlik<14);
   YOK_SEC_TARIH=otTarihStr(d);
   renderYoklama();
 }
@@ -613,17 +614,17 @@ function renderYoklama(){
     return;
   }
 
-  gununSiniflari.forEach((si,idx)=>{
-    const aktifOgList=yoklamaOgrenciListesi(si,tarih);
-    const gelenSayisi=S.yoklamalar.filter(y=>y.sinifId===si.id&&y.tarih===tarih).length;
-    const alindiMi=S.yoklamalar.some(y=>y.sinifId===si.id&&y.tarih===tarih);
+  gununSiniflari.flatMap((si,idx)=>gunOturumlari(si,tarih).map(o=>({si,idx,o}))).forEach(({si,idx,o})=>{
+    const aktifOgList=yoklamaOgrenciListesi(si,tarih,o.id);
+    const gelenSayisi=S.yoklamalar.filter(y=>y.sinifId===o.id&&y.tarih===tarih).length;
+    const alindiMi=gelenSayisi>0;
     const renk=RENK_BAR[idx%RENK_BAR.length];
 
-    html+=`<div class="yk-kart" style="--kc:${renk};" onclick="yoklamaAlBaslat('${si.id}','${tarih}')">
+    html+=`<div class="yk-kart" style="--kc:${renk};" onclick="yoklamaAlBaslat('${o.id}','${tarih}')">
       <div class="yk-ust"><div class="yk-ad tek-satir-sigdir">${si.ad}</div><span class="chev-btn" style="--kart-renk:var(--k)">›</span></div>
-      <div class="yk-orta"><span class="yk-saat">${gunDersSaati(si,tarih)}</span><span class="yk-say">${aktifOgList.length} ${t('lbl_ogrenci_kucuk')}</span>
-        <span class="badge ${alindiMi?(gelenSayisi===aktifOgList.length&&aktifOgList.length>0?'badge-green':'badge-amber'):'badge-gray'}">${alindiMi?gelenSayisi+'/'+aktifOgList.length:t('yoklama_henuz_alinmadi')}</span></div>${telafiSatir(si,tarih)}
-      <div class="yk-alt">${alindiMi?`<button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();yoklamaAlBaslat('${si.id}','${tarih}',true)">✎ ${t('duzenle')}</button>`:''}<button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();yoklamaGecmis('${si.id}')">${t('gecmis')}</button></div>
+      <div class="yk-orta"><span class="yk-saat">${o.saat}</span><span class="yk-say">${aktifOgList.length} ${t('lbl_ogrenci_kucuk')}</span>
+        <span class="badge ${alindiMi?(gelenSayisi===aktifOgList.length&&aktifOgList.length>0?'badge-green':'badge-amber'):'badge-gray'}">${alindiMi?gelenSayisi+'/'+aktifOgList.length:t('yoklama_henuz_alinmadi')}</span></div>${telafiSatir(o)}
+      <div class="yk-alt">${alindiMi?`<button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();yoklamaAlBaslat('${o.id}','${tarih}',true)">✎ ${t('duzenle')}</button>`:''}<button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();yoklamaGecmis('${si.id}')">${t('gecmis')}</button></div>
     </div>`;
   });
 
@@ -665,7 +666,7 @@ function ogrenciOTarihteAktifMi(ogrenciId,tarih){
 // Bir sınıf + tarih için yoklamada gösterilecek öğrenci listesini hesaplar.
 // Her kayıt için, o TARİHTEKİ gerçek durum (öğrenci geçmişi günlüğüne göre) dikkate alınır —
 // şu anki dondurulmuş/çıkarılmış/pasif olması geçmiş tarihleri etkilemez.
-function yoklamaOgrenciListesi(si,tarih){
+function yoklamaOgrenciListesi(si,tarih,yokId){
   const eklenenIds=new Set();
   const liste=[];
   // 1) Hâlâ sınıfta kayıtlı olanlar
@@ -686,7 +687,7 @@ function yoklamaOgrenciListesi(si,tarih){
     if(og){eklenenIds.add(og.id);liste.push(og);}
   });
   // 3) O tarihte zaten bir yoklama kaydı varsa (son güvence)
-  S.yoklamalar.filter(y=>y.sinifId===si.id&&y.tarih===tarih).forEach(y=>{
+  S.yoklamalar.filter(y=>y.sinifId===(yokId||si.id)&&y.tarih===tarih).forEach(y=>{
     if(eklenenIds.has(y.ogrenciId))return;
     const og=S.ogrenciler.find(o=>o.id===y.ogrenciId);
     if(og){eklenenIds.add(og.id);liste.push(og);}
@@ -697,11 +698,10 @@ function yoklamaOgrenciListesi(si,tarih){
 function yoklamaAlBaslat(sinifId,tarih,zorlaEdit){
   const mevcutVarMi=S.yoklamalar.some(y=>y.sinifId===sinifId&&y.tarih===tarih);
   if(mevcutVarMi&&!zorlaEdit){yoklamaGoster(sinifId,tarih);return;}
-  const si=S.siniflar.find(s=>s.id===sinifId);if(!si)return;
-  const aktifOgList=yoklamaOgrenciListesi(si,tarih);
+  const si=S.siniflar.find(s=>s.id===yokAnaId(sinifId));if(!si)return;
+  const aktifOgList=yoklamaOgrenciListesi(si,tarih,sinifId);
   const mevcutGelenler=new Set(S.yoklamalar.filter(y=>y.sinifId===sinifId&&y.tarih===tarih).map(y=>y.ogrenciId));
-  const dObj=new Date(tarih+'T00:00:00');
-  document.getElementById('m-kayit-islem-title').textContent=si.ad+' — '+dObj.toLocaleDateString(LC(),{day:'numeric',month:'long'});
+  document.getElementById('m-kayit-islem-title').textContent=yokBaslik(sinifId,tarih);
   document.getElementById('m-kayit-islem-content').innerHTML=`
     <div style="font-size:12px;color:var(--text3);margin-bottom:12px;">${t('yoklama_al_aciklama')}</div>
     <div id="yal-liste">
@@ -718,11 +718,10 @@ function yoklamaAlBaslat(sinifId,tarih,zorlaEdit){
 
 // ── Yoklama Göster — zaten alınmış yoklamayı yeşil/kırmızı liste olarak göster ─
 function yoklamaGoster(sinifId,tarih){
-  const si=S.siniflar.find(s=>s.id===sinifId);if(!si)return;
-  const aktifOgList=yoklamaOgrenciListesi(si,tarih);
+  const si=S.siniflar.find(s=>s.id===yokAnaId(sinifId));if(!si)return;
+  const aktifOgList=yoklamaOgrenciListesi(si,tarih,sinifId);
   const gelenler=new Set(S.yoklamalar.filter(y=>y.sinifId===sinifId&&y.tarih===tarih).map(y=>y.ogrenciId));
-  const dObj=new Date(tarih+'T00:00:00');
-  document.getElementById('m-kayit-islem-title').textContent=si.ad+' — '+dObj.toLocaleDateString(LC(),{day:'numeric',month:'long'});
+  document.getElementById('m-kayit-islem-title').textContent=yokBaslik(sinifId,tarih);
   document.getElementById('m-kayit-islem-content').innerHTML=`
     <div style="font-size:12px;color:var(--text3);margin-bottom:12px;">${t('yoklama_alindi_aciklama')}</div>
     ${(()=>{const ky=S.yoklamalar.filter(y=>y.sinifId===sinifId&&y.tarih===tarih&&y.kaydedenAd).sort((a,b)=>(a.olusturma||0)-(b.olusturma||0)).pop();return ky?`<div style="font-size:11.5px;color:var(--text2);margin:-6px 0 12px;">📝 ${ky.kaydeden==='egitmen'?'Eğitmen':ky.kaydeden==='asistan'?t('as_tab'):ky.kaydeden==='ogrenci'?L3('Öğrenci','Student','Ученик'):'Yönetici'}: ${ky.kaydedenAd}</div>`:'';})()}
@@ -749,7 +748,7 @@ async function yoklamaAlKaydet(sinifId,tarih){
     let degisti=false,ekleSay=0,cikarSay=0;
     secilenler.forEach(ogId=>{
       if(!mevcut.find(y=>y.ogrenciId===ogId)){
-        batch.set({_col:'yoklamalar',_id:'yk'+Date.now()+Math.random().toString(36).slice(2)},{sinifId,ogrenciId:ogId,tarih,olusturma:Date.now(),kaydeden:'yonetici',kaydedenAd:(AUTH&&AUTH.email)||''});
+        batch.set({_col:'yoklamalar',_id:'yk'+Date.now()+Math.random().toString(36).slice(2)},{...yokAlan(sinifId),ogrenciId:ogId,tarih,olusturma:Date.now(),kaydeden:'yonetici',kaydedenAd:(AUTH&&AUTH.email)||''});
         degisti=true;ekleSay++;
       }
     });
@@ -760,8 +759,8 @@ async function yoklamaAlKaydet(sinifId,tarih){
       }
     });
     if(degisti){
-      const sObj=S.siniflar.find(x=>x.id===sinifId);
-      batch.set({_col:'yoklama_log',_id:'yl'+Date.now()+Math.random().toString(36).slice(2)},{sinifId,sinifAdi:sObj?sObj.ad:'',tarih,kaydeden:'yonetici',kaydedenAd:(AUTH&&AUTH.email)||'',ekle:ekleSay,cikar:cikarSay,gelenSayisi:secilenler.size,ilk:mevcut.length===0,zaman:Date.now()});
+      const oO=yokOturum(sinifId,tarih),sObj=oO&&oO.si;
+      batch.set({_col:'yoklama_log',_id:'yl'+Date.now()+Math.random().toString(36).slice(2)},{sinifId:yokAnaId(sinifId),sinifAdi:sObj?sObj.ad:'',tarih,telafi:!!(oO&&oO.telafi),saat:(oO&&oO.saat)||'',kaydeden:'yonetici',kaydedenAd:(AUTH&&AUTH.email)||'',ekle:ekleSay,cikar:cikarSay,gelenSayisi:secilenler.size,ilk:mevcut.length===0,zaman:Date.now()});
       await batch.commit();
     }
     _poll('yoklamalar');
@@ -884,7 +883,7 @@ function yoklamaLogCiz(){
     return `<div style="padding:11px 12px;margin-bottom:8px;border-radius:var(--radius-sm);background:var(--surface2);border-left:3px solid ${renk};">
       <div style="display:flex;align-items:center;gap:8px;"><div class="tek-satir-sigdir" style="flex:1;min-width:0;font-weight:600;font-size:14px;">${esc(l.sinifAdi||'Sınıf')}</div>
         <span class="badge ${eg?'badge-cyan':asi?'badge-green':ogr?'badge-amber':'badge-purple'}">${eg?'Eğitmen':asi?t('as_tab'):ogr?L3('Öğrenci','Student','Ученик'):'Yönetici'}</span></div>
-      <div class="tek-satir-sigdir" style="font-size:12.5px;color:var(--text);margin-top:4px;font-weight:600;">📅 ${esc(tarih)}</div>
+      <div class="tek-satir-sigdir" style="font-size:12.5px;color:var(--text);margin-top:4px;font-weight:600;">📅 ${esc(tarih)}${l.telafi?' · '+telafiAd()+(l.saat?' '+esc(l.saat):''):''}</div>
       <div style="font-size:12px;color:var(--text2);margin-top:2px;">${esc(l.kaydedenAd||'—')} · ${esc(zaman)}</div>
       <div style="font-size:12px;color:var(--text3);margin-top:2px;">${esc(ozet)} · toplam ${l.gelenSayisi||0} kişi geldi</div></div>`;
   }).join('');
@@ -900,13 +899,14 @@ function yoklamaGecmis(sinifId){
     .filter(o=>o&&(o.durum||'aktif')==='aktif')
     .sort((a,b)=>(a.ad+(a.soyad||'')).localeCompare(b.ad+(b.soyad||''),'tr'));
 
-  const kayitlar=S.yoklamalar.filter(y=>y.sinifId===sinifId);
+  const kayitlar=S.yoklamalar.filter(y=>yokAnaId(y.sinifId)===sinifId);
 
-  // Tarihlere göre grupla
+  // Derslere göre grupla (aynı günkü telafi ayrı: 'tarih~saat')
   const gunMap={};
   kayitlar.forEach(y=>{
-    if(!gunMap[y.tarih])gunMap[y.tarih]=new Set();
-    gunMap[y.tarih].add(y.ogrenciId);
+    const g=y.tarih+y.sinifId.slice(sinifId.length);
+    if(!gunMap[g])gunMap[g]=new Set();
+    gunMap[g].add(y.ogrenciId);
   });
 
   const tumTarihler=Object.keys(gunMap).sort((a,b)=>b.localeCompare(a));
@@ -930,7 +930,7 @@ function yoklamaGecmis(sinifId){
 
   const haftaMap={};
   tumTarihler.forEach(t=>{
-    const pb=haftaBaslangici(t);
+    const pb=haftaBaslangici(yokAnaId(t));
     if(!haftaMap[pb])haftaMap[pb]=[];
     haftaMap[pb].push(t);
   });
@@ -980,7 +980,7 @@ function yoklamaGecmis(sinifId){
       <div style="font-size:13px;font-weight:600;color:var(--text2);margin-bottom:10px;">📅 ${haftaLabel}</div>`;
 
     gunler.sort((a,b)=>b.localeCompare(a)).forEach(tarih=>{
-      const tarihFmt=new Date(tarih+'T00:00:00').toLocaleDateString(LC(),{weekday:'long',day:'numeric',month:'long'});
+      const tarihFmt=new Date(yokAnaId(tarih)+'T00:00:00').toLocaleDateString(LC(),{weekday:'long',day:'numeric',month:'long'})+(tarih.includes('~')?' · '+telafiAd():'');
       const gelenler=aktifOgList.filter(o=>gunMap[tarih]&&gunMap[tarih].has(o.id));
       const gelmeyenler=aktifOgList.filter(o=>!gunMap[tarih]||!gunMap[tarih].has(o.id));
 
@@ -1105,9 +1105,10 @@ function kameraKapat(){
 function yoklamaOgrenciModal(sinifId){
   const si=S.siniflar.find(s=>s.id===sinifId);
   if(!si)return;
+  const _o=suAnkiOturum(si);
   document.getElementById('m-yok-og-title').textContent=si.ad;
   document.getElementById('m-yok-og-sinif').textContent=
-    si.gun+' · '+si.saat+' — '+simdikiZaman().toLocaleDateString(LC(),{day:'numeric',month:'long'});
+    (_o.telafi?telafiAd():si.gun)+' · '+_o.saat+' — '+simdikiZaman().toLocaleDateString(LC(),{day:'numeric',month:'long'});
 
   const kayitlar=(si.kayitlar||[]);
   const aktifOgList=kayitlar
@@ -1124,7 +1125,7 @@ function yoklamaOgrenciModal(sinifId){
 
   const renderListe=()=>{
     document.getElementById('m-yok-og-liste').innerHTML=aktifOgList.map(og=>{
-      const geldi=ogBugunGeldiMi(si.id,og.id);
+      const geldi=ogBugunGeldiMi(_o.id,og.id);
       return `<div class="yoklama-og-item">
         <div style="flex:1;min-width:0;">
           <div style="font-size:14px;font-weight:500;">${og.ad} ${og.soyad||''}</div>
@@ -1132,7 +1133,7 @@ function yoklamaOgrenciModal(sinifId){
         </div>
         ${geldi
           ?`<span class="yoklama-tarih-badge">✓ Geldi</span>`
-          :`<button class="btn btn-green btn-sm" onclick="yoklamaOgrenciden('${si.id}','${og.id}')">Geldim!</button>`
+          :`<button class="btn btn-green btn-sm" onclick="yoklamaOgrenciden('${_o.id}','${og.id}')">Geldim!</button>`
         }
       </div>`;
     }).join('');
@@ -1195,14 +1196,15 @@ async function ogrenciQRYoklama(ogrenciId){
     showToast(og.ad+': '+L3('bugün dersi yok, yoklama alınmadı','no lesson today, attendance not recorded','сегодня нет занятия, посещение не отмечено'),'error');
     return;
   }
-  const alindi=si=>S.yoklamalar.some(y=>y.sinifId===si.id&&y.ogrenciId===ogrenciId&&y.tarih===tarih);
-  if(siniflar.every(alindi)){
+  // Her ders ayrı seçenek: normal ders ve aynı günkü telafi
+  const dersler=siniflar.flatMap(si=>gunOturumlari(si,tarih).map(o=>({si:o.id===si.id&&!o.telafi?si:{id:o.id,ad:si.ad+' · '+telafiAd()},saat:o.saat,alindi:S.yoklamalar.some(y=>y.sinifId===o.id&&y.ogrenciId===ogrenciId&&y.tarih===tarih)})));
+  if(dersler.every(d=>d.alindi)){
     showToast('✓ '+og.ad+': '+L3('yoklaması zaten alınmış','attendance already recorded','посещение уже отмечено'));
     return;
   }
   // Bugün tek dersi varsa doğrudan kaydet; birden fazlaysa görevli seçer
-  if(siniflar.length===1){await ogrenciQRYaz(og,siniflar,tarih);return;}
-  dersSecAc(og,siniflar.map(si=>({si,saat:bugunkuDersSaati(si,tarih),alindi:alindi(si)})),tarih);
+  if(dersler.length===1){await ogrenciQRYaz(og,[dersler[0].si],tarih);return;}
+  dersSecAc(og,dersler,tarih);
 }
 
 // O gün konmuş telafi dersi (yoksa null); normal ders de varsa (2. saat) `ek`
@@ -1211,13 +1213,22 @@ function gunTelafi(si,tarih){
   const normal=sinifGunTarihte(si,tarih)===new Date(tarih+'T00:00:00').getDay()&&sinifAcikMi(si,tarih)&&!(si.iptalTarihleri||[]).includes(tarih)&&!(S.tatiller||[]).some(z=>z.tarih===tarih);
   return {ek:normal,saat:x.saat||''};
 }
-function gunDersSaati(si,tarih){const x=gunTelafi(si,tarih);return String((x&&!x.ek&&x.saat)||si.saat||'');}
-function telafiSatir(si,tarih){const x=gunTelafi(si,tarih);return x?`<div class="yk-telafi">${L3('Telafi Dersi','Make-up Lesson','Отработка')}${x.ek&&x.saat?' '+x.saat:''}</div>`:'';}
-// Ayrı güne konan telafide telafinin saati, diğerinde sınıfın saati
-function bugunkuDersSaati(si,tarih){
-  const x=(si.telafiler||[]).find(x=>x.tarih===tarih&&x.tur!=='blok');
-  return String((x&&x.saat)||si.saat||'');
+// O günün yoklaması ayrı alınan dersleri (sunucudaki gunOturumlari ile aynı): ilk dersin yoklama numarası sınıfın kendisi, aynı gün ikinci ders (telafi) `sınıf~saat`
+function gunOturumlari(si,tarih){
+  const T=(si.telafiler||[]).filter(x=>x&&x.tarih===tarih).sort((a,b)=>String(a.saat||'').localeCompare(String(b.saat||'')));
+  const L=!T.length||gunTelafi(si,tarih).ek?[{id:si.id,si,saat:String(si.saat||''),telafi:false}]:[];
+  T.forEach(x=>L.push({id:L.length?si.id+'~'+(x.saat||'telafi'):si.id,si,saat:String(x.saat||si.saat||''),telafi:true}));
+  return L;
 }
+const yokAnaId=id=>String(id).split('~')[0];
+const yokAlan=id=>id===yokAnaId(id)?{sinifId:id}:{sinifId:id,anaSinifId:yokAnaId(id),telafi:true};
+const telafiAd=()=>L3('Telafi Dersi','Make-up Lesson','Отработка');
+const yokOturum=(yokId,tarih)=>{const si=S.siniflar.find(s=>s.id===yokAnaId(yokId));return si?gunOturumlari(si,tarih).find(o=>o.id===yokId)||{id:yokId,si,saat:si.saat||'',telafi:yokId!==si.id}:null;};
+const yokBaslik=(yokId,tarih)=>{const o=yokOturum(yokId,tarih);return o.si.ad+' — '+new Date(tarih+'T00:00:00').toLocaleDateString(LC(),{day:'numeric',month:'long'})+(o.telafi?' · '+telafiAd():'');};
+// QR okutulunca hangi ders: başlamasına 15 dk kalan ya da başlamış SON ders; henüz yoksa ilki
+function suAnkiOturum(si){const L=gunOturumlari(si,bugunTarih()),n=simdikiZaman(),dk=n.getHours()*60+n.getMinutes();return L.filter(o=>{const m=/^(\d{1,2})[:.](\d{2})/.exec(o.saat);return !m||dk>=+m[1]*60+ +m[2]-15;}).pop()||L[0];}
+function gunDersSaati(si,tarih){const x=gunTelafi(si,tarih);return String((x&&!x.ek&&x.saat)||si.saat||'');}
+const telafiSatir=o=>o.telafi?`<div class="yk-telafi">${telafiAd()}</div>`:'';
 
 let DERS_SEC=null;
 function dersSecAc(og,dersler,tarih){
@@ -1266,7 +1277,7 @@ async function ogrenciQRYaz(og,siniflar,tarih){
   setSyncing(true);
   try{
     await Promise.all(yaz.map(async si=>{
-      const y={sinifId:si.id,ogrenciId:og.id,tarih,olusturma:Date.now()};
+      const y={...yokAlan(si.id),ogrenciId:og.id,tarih,olusturma:Date.now()};
       const r=await db.collection('yoklamalar').add(y);
       S.yoklamalar.push(Object.assign({id:r&&r.id},y)); // art arda okutmada ikinci kez yazılmasın
     }));
@@ -1868,49 +1879,4 @@ function sinifKapanisTarihi(si){
   if((si.durum||'aktif')!=='pasif')return null;
   const ol=(S.sinifGecmisi||[]).filter(g=>g.sinifId===si.id&&g.olay==='sinif_pasif'&&g.tarih).map(g=>g.tarih).sort();
   return ol.length?ol[ol.length-1]:null;
-}
-// Açılıştan bugüne (kapalıysa kapanışa kadar) geçen hafta ve işlenen ders sayısı.
-// Ders sayısı: sınıf gününe denk gelen, tatil/iptal olmayan ve gerçekleşmiş dersler.
-function sinifAcilisBilgisi(si){
-  const ac=sinifAcilis(si);
-  if(!ac)return{durum:'yok'};
-  const acilis=ac.tarih;
-  const bugun=bugunTarih();
-  if(acilis>bugun)return{durum:'gelecek',acilis};
-  const kapanis=sinifKapanisTarihi(si);
-  const bitisStr=kapanis&&kapanis<bugun?kapanis:bugun;
-  const bas=new Date(acilis+'T00:00:00');
-  // Hafta = o güne kadar yapılması planlanan ders günü sayısı (ders ile AYNI sayım).
-  // Ders = bunlardan tatil/iptal olmayanlar. Böylece fark sadece iptal/tatil kadar olur.
-  // (Eskiden hafta, açılış tarihinden bugüne geçen 7 günlük süre sayılıyordu: ilk ders
-  // açılış günündeyse 10. ders günü "9 hafta (10 ders)" çıkıyordu.)
-  let hafta=Math.floor((new Date(bitisStr+'T00:00:00')-bas)/(7*86400000));
-  let ders=0;
-  const gunNo=sinifGunNo(si);
-  if(gunNo>=0){
-    const tatil=new Set([...(S.tatiller||[]).map(t=>t.tarih),...(si.iptalTarihleri||[])]);
-    const m=/^(\d{1,2}):(\d{2})/.exec(si.saat||'');
-    const saatDk=m?(+m[1])*60+(+m[2]):0;
-    const simdi=simdikiZaman();
-    const simdiDk=simdi.getHours()*60+simdi.getMinutes();
-    let planlanan=0;
-    const d=new Date(bas);
-    while(d.getDay()!==gunNo)d.setDate(d.getDate()+1);
-    for(;;){
-      const ts=otTarihStr(d);
-      if(ts>bitisStr)break;
-      const gecti=ts<bugun||(ts===bugun&&simdiDk>=saatDk);
-      if(gecti){planlanan++;if(!tatil.has(ts))ders++;}
-      d.setDate(d.getDate()+7);
-    }
-    hafta=planlanan;
-  }
-  return{durum:kapanis?'kapali':'acik',acilis,kaynak:ac.kaynak,kapanis,hafta,ders};
-}
-function sinifAcilisMetni(si){
-  const ab=sinifAcilisBilgisi(si);
-  if(ab.durum==='yok')return '📅 '+t('acilis_yok');
-  if(ab.durum==='gelecek')return '📅 '+t('acilis_lbl')+': '+formatDateTamYil(ab.acilis)+' · '+t('acilmadi_lbl');
-  const kaynak=ab.kaynak==='ilk_odeme'?' ('+t('ilk_odeme_lbl')+')':ab.kaynak==='ilk_yoklama'?' ('+t('ilk_yoklama_lbl')+')':'';
-  return '📅 '+t('acilis_lbl')+': '+formatDateTamYil(ab.acilis)+kaynak+' · '+ab.hafta+' '+t('hafta_lbl')+' ('+ab.ders+' '+t('ders')+')'+(ab.kapanis?' · '+t('kapanis_lbl')+': '+formatDateTamYil(ab.kapanis):'');
 }
