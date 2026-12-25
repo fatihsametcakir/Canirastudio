@@ -3257,7 +3257,7 @@ function bolunenDonemKalemleri(donemBasStr){
 function zararNotu(d){
   if(d.sinifGelir-d.kira-d.pratikPay-(d.bolunenPay||0)<0)return t('gg_zarar_not');
   const n=(-d.basEgitmenKar).toLocaleString(LC())+' ₺';
-  return L3('⚠ Bu ay gelir kira ve pratiği karşıladı. Eğitmen ödemeleriyle birlikte '+n+' eksiye düştü.','⚠ This month income covered rent and practice. With instructor payments it is '+n+' below zero.','⚠ В этом месяце доход покрыл аренду и практику. С выплатами преподавателям вышло на '+n+' ниже нуля.');
+  return L3('ℹ Zarar değildir. Gelir kira ve pratiği karşıladı; eğitmen ödemesinin '+n+' kadarı önceki aylarda giren paradan karşılanır.','ℹ Not a loss. Income covered rent and practice; '+n+' of the instructor payment comes from money received in earlier months.','ℹ Это не убыток. Доход покрыл аренду и практику; '+n+' из выплаты преподавателям покрывается деньгами прошлых месяцев.');
 }
 function sinifAyPayHesapla(si,ay,sinifGelir,pratikPay,gelecek,as,bolPay){
   const egitmen=S.egitmenler.find(e=>e.id===si.egitmenId);
@@ -3320,6 +3320,10 @@ async function egTutarOnayla(k){
   try{await db.collection('ayarlar').doc(giderDocId()).update({egOdemeTutarlari:yeni});}
   catch(e){GIDER_AYARLARI.egOdemeTutarlari=eski;try{renderGiderRapor();}catch(e2){}showToast('Kaydedilemedi, tekrar deneyin');}
 }
+function hesapSatir(ad,tutar,toplam){ // Sınıf Detayları hesap satırı: ad solda, tutar sağda
+  const n=Math.round(tutar||0);
+  return `<div class="gider-satir hs-satir${toplam?' hs-top':''}"><span>${ad}</span><b${n<0?' style="color:var(--sr-neg);"':''}>${(n<0?'−':'')+Math.abs(n).toLocaleString(LC())} ₺</b></div>`;
+}
 function egDonemBlokHtml(si,ay){
   const eg1=S.egitmenler.find(e=>e.id===si.egitmenId),eg2=S.egitmenler.find(e=>e.id===si.egitmen2Id);
   const asist=[eg1,eg2].filter((e,i)=>e&&!e.basEgitmen&&(i===0||(si.asistan2Pct||0)>0));
@@ -3329,25 +3333,35 @@ function egDonemBlokHtml(si,ay){
   const i1=Math.max(0,egDonemIndex(si,ds(new Date(y,m-1,1)))-1),i2=Math.max(0,egDonemIndex(si,ds(new Date(y,m,0))));
   const aktifSay=S.siniflar.filter(s=>(s.durum||'aktif')!=='pasif').length;
   const fmt=dt=>dt.toLocaleDateString(LC(),{day:'numeric',month:'long'});
-  let h='',kiraNot='';
+  let cikti='';
   for(let idx=i1;idx<=i2;idx++){
     let d;try{d=sinifDonemPayHesapla(si,idx,aktifSay);}catch(e){continue;}
     if(!d)continue;
     const odemeGunu=new Date(d.donemAralik.bitis);odemeGunu.setDate(odemeGunu.getDate()+1);
     if(ds(odemeGunu).slice(0,7)!==ay)continue; // yalnız ödeme günü bu ayda olan dönemler
-    const _aylikKira=sinifKiraTarihte(si,ds(d.donemAralik.bas));
-    kiraNot+=`<div style="font-size:10.5px;color:var(--text3);margin:2px 0;">${idx+1}. dönemde düşülen: kira <b>${d.kira.toLocaleString(LC())} ₺</b> (aylık ${_aylikKira.toLocaleString(LC())} × 12 ÷ 13) + pratik payı <b>${d.pratikPay.toLocaleString(LC())} ₺</b></div>`;
+    const _aylikKira=sinifKiraTarihte(si,ds(d.donemAralik.bas));let h='';
     [[d.egitmen,d.asistanOdeme],[d.egitmen2,d.asistan2Odeme]].forEach(([eg,tutar])=>{
       if(!eg||eg.basEgitmen||!(tutar>0))return;
       h+=`<div class="gider-satir${egSatirSinif(si.id,idx,eg.id,d.donemAralik.bitis,tutar)}" style="font-size:12px;">
-        <span style="color:var(--text2);min-width:0;flex:1 1 auto;">👤 ${eg.ad} · ${idx+1}. dönem ödemesi<br><span style="font-size:10.5px;color:var(--text3);">${fmt(d.donemAralik.bas)} – ${fmt(d.donemAralik.bitis)} · ödeme: ${fmt(odemeGunu)}'den itibaren</span></span>
+        <span style="color:var(--text2);min-width:0;flex:1 1 auto;">👤 ${eg.ad}<br><span style="font-size:10.5px;color:var(--text3);">${L3('Ödeme Günü','Payment Day','День выплаты')}: ${fmt(odemeGunu)}</span></span>
         <span style="display:flex;align-items:center;gap:8px;flex:none;white-space:nowrap;"><span style="font-weight:600;white-space:nowrap;">${tutar.toLocaleString(LC())} ₺</span>${egSatirTik(si.id,idx,eg.id,d.donemAralik.bitis,tutar)}</span>
       </div>`;
       {const _f=egTutarFarklari().find(x=>x.siId===si.id&&x.idx===idx&&x.egId===eg.id);
        if(_f)h+=`<div style="font-size:10.5px;color:var(--amber);margin:-2px 0 6px;line-height:1.4;">⚠ ${egFarkMetin(_f)} <button type="button" class="btn btn-sm btn-ghost" style="padding:1px 8px;font-size:10.5px;" onclick="egTutarOnayla('${_f.k}')">Not edildi</button></div>`;}
     });
+    if(!h)continue;
+    const _kalan=Math.max(0,d.sinifGelir-d.kira-d.pratikPay-(d.bolunenPay||0));
+    cikti+=`<div class="hs-kutu"><div class="hs-bas">${L3('Eğitmen Hak Edişi','Instructor Earnings','Заработок преподавателей')}</div><div class="hs-alt">${L3((idx+1)+'. Dönem','Period '+(idx+1),'Период '+(idx+1))} · ${fmt(d.donemAralik.bas)} – ${fmt(d.donemAralik.bitis)}</div>
+      ${hesapSatir(L3('Yapılan Derslerin Ücreti','Fees for Lessons Held','Оплата проведённых уроков'),d.sinifGelir)}
+      ${hesapSatir(t('kira')+' <small>('+_aylikKira.toLocaleString(LC())+' × 12 ÷ 13)</small>',-d.kira)}
+      ${d.pratikPay>0?hesapSatir(t('x_pratik_kira_payi'),-d.pratikPay):''}
+      ${(d.bolunenKalemler||[]).map(k=>hesapSatir(egEsc(k.ad),-k.tutar)).join('')}
+      ${hesapSatir(L3('Kalan','Left','Остаток'),_kalan,true)}
+      ${h}
+      ${hesapSatir(d.egitmen&&d.egitmen.basEgitmen?'⭐ '+d.egitmen.ad:L3('Stüdyoya Kalan','Left for Studio','Остаётся студии'),d.basEgitmenKar,true)}
+      <div class="hs-not">${L3('Eğitmen payı, yapılan derslerin ücretinin yüzdesidir. Kalan yetmezse kalan bölüşülür.','The instructor share is a percentage of the lesson fees. If what is left is not enough, it is split.','Доля преподавателя — процент от оплаты проведённых уроков. Если остатка не хватает, делится остаток.')}</div></div>`;
   }
-  return h?`<div style="margin:6px 0;padding:6px 8px;border:1px dashed var(--border2);border-radius:8px;"><div style="font-size:10.5px;color:var(--text3);margin-bottom:2px;">Eğitmen ödemesi — 4 haftalık dönemlerle (sınıf açılış tarihinden)</div><div style="font-size:10px;color:var(--text3);margin-bottom:4px;line-height:1.4;">ℹ️ Asistan payı, kira ve pratik payı düşülmeden önceki gelirin yüzdesidir; kalan para yetmezse kalan kadarı ödenir. Dönem kirası = aylık kira × 12 ÷ 13 (yılda 12 kira, 13 dönem).</div>${kiraNot}${h}</div>`:'';
+  return cikti;
 }
 function sonrakiAyKey(ay){const [y,m]=ay.split('-').map(Number);return ayKey(m===12?y+1:y,m===12?1:m+1);}
 function ayDevamMi(ay){const s=simdikiZaman();return ay===ayKey(s.getFullYear(),s.getMonth()+1);}

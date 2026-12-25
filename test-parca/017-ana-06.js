@@ -1620,8 +1620,6 @@ async function renderGiderRapor(){
           <span style="display:flex;align-items:center;gap:10px;flex-shrink:0;"><span style="font-size:14px;font-weight:700;color:var(--text);">${d.sinifGelir.toLocaleString(LC())} ₺</span><span class="odeme-sinif-chevron${kartAcik?' open':''}" id="gr-chev-${d.si.id}" style="flex-shrink:0;">›</span></span>
         </div>
         <div class="gr-kart-body${kartAcik?' open':''}" id="gr-body-${d.si.id}">
-        <div style="text-align:center;font-size:11px;color:var(--text2);font-weight:600;margin:10px 0 8px;">${ayLabel_}</div>
-
         ${false?`
         <div class="gider-satir" style="font-size:12px;">
           <span style="color:var(--text2);">👤 ${d.asistanAd} ${t('payi')} (%${d.asistanPct}) · bu ayki derslere göre</span>
@@ -1637,26 +1635,18 @@ async function renderGiderRapor(){
         ${false?`<div style="font-size:10.5px;color:var(--amber);margin:-4px 0 4px;">Kalan tutar bu payı karşılamadı</div>`:''}`:''}
 
         ${egDonemBlokHtml(d.si,buAyKey)}
+        <div class="hs-kutu"><div class="hs-bas">${(a=>L3(a+' Ayı Kasası',a+' Cash','Касса за '+a))(new Date(+GIDER_AY.slice(0,4),+GIDER_AY.slice(5,7)-1,1).toLocaleDateString(LC(),{month:'long'}))}</div><div class="hs-alt">${L3('Bu ay kasaya giren ve çıkan para','Money in and out this month','Деньги, поступившие и ушедшие за месяц')}</div>
+        ${hesapSatir(L3('Kasaya Giren','Money In','Поступило'),d.sinifGelir)}
         ${d.iade&&d.iade.toplam>0?`
         <div class="gider-satir" style="font-size:12px;">
           <span style="color:var(--text2);">↩ İade edilen dersler</span>
           <span style="color:${srRenk(-d.iade.toplam)};font-weight:600;">−${d.iade.toplam.toLocaleString(LC())} ₺</span>
         </div>
         <div style="font-size:10.5px;color:var(--text3);margin:-4px 0 4px;">Gelirden zaten düşüldü: ${d.iade.kalemler.map(x=>x.ad+' −'+x.tutar.toLocaleString(LC())+' ₺').join(' · ')}</div>`:''}
-        <div class="gider-satir" style="font-size:12px;">
-          <span style="color:var(--text2);">${t('kira')}</span>
-          <span style="color:${srRenk(-d.kira)};font-weight:600;">−${d.kira.toLocaleString(LC())} ₺</span>
-        </div>
-        ${d.pratikPay>0?`
-        <div class="gider-satir" style="font-size:12px;">
-          <span style="color:var(--text2);">🏋️ ${t('x_pratik_kira_payi')}</span>
-          <span style="color:${srRenk(-d.pratikPay)};font-weight:600;">−${d.pratikPay.toLocaleString(LC())} ₺</span>
-        </div>`:''}
-        ${(d.bolunenKalemler||[]).map(k=>`
-        <div class="gider-satir" style="font-size:12px;">
-          <span style="color:var(--text2);">🧾 ${egEsc(k.ad)} payı</span>
-          <span style="color:${srRenk(-k.tutar)};font-weight:600;">−${k.tutar.toLocaleString(LC())} ₺</span>
-        </div>`).join('')}
+        ${hesapSatir(t('kira'),-d.kira)}
+        ${d.pratikPay>0?hesapSatir(t('x_pratik_kira_payi'),-d.pratikPay):''}
+        ${(d.bolunenKalemler||[]).map(k=>hesapSatir(egEsc(k.ad),-k.tutar)).join('')}
+        ${!d.ikiBasEgitmen&&d.asistanOdeme+d.asistan2Odeme>0?hesapSatir(L3('Eğitmen Ödemeleri','Instructor Payments','Выплаты преподавателям'),-(d.asistanOdeme+d.asistan2Odeme)):''}
 
         ${d.ikiBasEgitmen?d.karPaylari.map(kp=>`
         <div class="gider-satir" style="font-size:13px;font-weight:700;border-top:1px solid var(--border2);margin-top:4px;padding-top:8px;">
@@ -1664,10 +1654,10 @@ async function renderGiderRapor(){
           <span style="color:${srRenk(kp.tutar)};">${kp.tutar.toLocaleString(LC())} ₺</span>
         </div>`).join(''):`
         <div class="gider-satir" style="font-size:13px;font-weight:700;border-top:1px solid var(--border2);margin-top:4px;padding-top:8px;">
-          <span style="color:var(--text2);">⭐ ${isAsistan?t('stuydo_kari'):(d.egitmen?.ad||basEgitmen?.ad||t('bas_egitmen'))} ${isAsistan?'':t('kari')}</span>
+          <span style="color:var(--text2);">${isAsistan?L3('Kasa Farkı','Cash Difference','Разница по кассе'):'⭐ '+(d.egitmen?.ad||basEgitmen?.ad||t('bas_egitmen'))} ${isAsistan?'':t('kari')}</span>
           <span style="color:${karRenk};">${d.basEgitmenKar.toLocaleString(LC())} ₺</span>
         </div>`}
-        ${(d.basEgitmenKar<0&&!d.ikiBasEgitmen)?'<div style="font-size:10.5px;color:var(--sr-neg);margin:2px 0 0;line-height:1.4;">'+zararNotu(d)+'</div>':''}
+        ${(d.basEgitmenKar<0&&!d.ikiBasEgitmen)?'<div style="font-size:10.5px;color:var('+(d.sinifGelir-d.kira-d.pratikPay-(d.bolunenPay||0)<0?'--sr-neg':'--text2')+');margin:2px 0 0;line-height:1.4;">'+zararNotu(d)+'</div>':''}
         ${(d.basEgitmenKar===0&&!d.ikiBasEgitmen)?(()=>{
           let neden;
           if(!(d.sinifGelir>0))neden='Bu dönem bu sınıftan ödeme alınmadığı için gelir 0 ₺; kâr da 0 ₺.';
@@ -1675,6 +1665,7 @@ async function renderGiderRapor(){
             neden='Gelir ('+d.sinifGelir.toLocaleString(LC())+' ₺) '+(kal.length?kal.join(' + ')+' ile':'giderlerle')+' tamamen karşılandığı için geriye kâr kalmadı.';}
           return '<div style="font-size:10.5px;color:var(--amber);margin:2px 0 0;line-height:1.4;">ℹ️ '+neden+'</div>';})():''}
         ${(d.sinifGelir>0&&(d.kira+d.pratikPay+(d.bolunenPay||0))>=d.sinifGelir&&(d.ikiBasEgitmen||!isAsistan))?(()=>{const gider_=d.kira+d.pratikPay+(d.bolunenPay||0);const fark_=gider_-d.sinifGelir;return `<div style="font-size:10.5px;color:var(--text3);margin:2px 0 0;">${t(fark_>0?'kira_oncelik_notu':'kira_oncelik_notu_esit').replace('{tutar}',d.sinifGelir.toLocaleString(LC())).replace('{gider}',gider_.toLocaleString(LC())).replace('{fark}',fark_.toLocaleString(LC()))}</div>`;})():''}
+        </div>
         </div>
       </div>`;
     });
