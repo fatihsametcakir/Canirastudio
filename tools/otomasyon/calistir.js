@@ -94,6 +94,7 @@ const komut = (c, a, o = {}) => { const r = spawnSync(c, a, { cwd: KOK, encoding
   for (const d of ['test.html', 'index.html']) await adim(`Sınıf Detayları: ödenmemiş eğitmen tutarı tek satır [${d}]`, () => require('./egitmen-uyari').kos({ dosya: d }));
   for (const d of ['test.html', 'index.html']) await adim(`Sınıf Detayları: 'Ödeme bekliyor' kartları sırayla gelir [${d}]`, () => require('./bekleyen-sira').kos({ dosya: d }));
   for (const d of ['test.html', 'index.html']) await adim(`Asistan paneli: telafi kartı + şifre değiştirme [${d}]`, () => require('./asistan-ekran').kos({ dosya: d }));
+  await adim('Test sayfası: inmeyen parçada kendini yeniler', () => require('./parca-yukle').kos());
   for (const d of ['test.html', 'index.html']) await adim(`Yönetim: Yoklama/Takvim'de telafi [${d}]`, () => require('./telafi-yonetim').kos({ dosya: d }));
   await adim('Şifremi Unuttum → talep → geçici şifre → değiştirme [test.html]', () => require('./sifre-talep').kos({ dosya: 'test.html' }));
   for (const d of ['test.html', 'index.html']) await adim(`hastalık (raporlu) hediye ders: pakette bir kez, hesap hediyeyle aynı [${d}]`, () => require('./hastalik-ders').kos({ dosya: d }));

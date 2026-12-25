@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
+<script id="parca-koruma">(function(){var bitti=false,n=+(/^parca:(\d)$/.exec(window.name)||[])[1]||0;
+addEventListener('error',function(e){var x=e.target,u=x&&(x.src||x.href)||'';if(bitti||u.indexOf('test-parca/')<0)return;bitti=true;
+if(n<2){window.name='parca:'+(n+1);window.stop();setTimeout(function(){location.reload();},600);return;}
+window.name='';window.stop();document.documentElement.innerHTML='<body style="background:#000;color:#eee;font:16px sans-serif;text-align:center;padding:40vh 24px 0"><p>Test sayfası tam inmedi. İnternetinizi kontrol edin.</p><button style="padding:12px 24px;font-size:16px" onclick="location.reload()">Yeniden Dene</button></body>';},true);
+addEventListener('load',function(){if(!bitti&&n)window.name='';});})();</script>
 <script src="test-parca/001.js?v=67a109b0"></script>
 
 <script src="test-parca/002.js?v=ca38c5d5"></script>
