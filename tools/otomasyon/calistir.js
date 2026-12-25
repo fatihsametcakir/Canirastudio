@@ -90,6 +90,7 @@ const komut = (c, a, o = {}) => { const r = spawnSync(c, a, { cwd: KOK, encoding
   for (const d of ['test.html', 'index.html']) await adim(`süreli dondurma: 4/8 ders hakkı, kendiliğinden çözülme, taşıma [${d}]`, () => require('./dondurma-sure').kos({ dosya: d }));
   for (const d of ['test.html', 'index.html']) await adim(`ders saatinde düşer: akşam dondurma/iade/taşıma, Türkiye saati [${d}]`, () => require('./ders-saati').kos({ dosya: d }));
   for (const d of ['test.html', 'index.html']) await adim(`yeni ödemede dönemler sırayla seçilir, '—' kutusu yok [${d}]`, () => require('./donem-sira').kos({ dosya: d }));
+  for (const d of ['test.html', 'index.html']) await adim(`hediyede açıklama zorunlu + özel ders Türkiye saatine göre düşer [${d}]`, () => require('./hediye-not-saat').kos({ dosya: d }));
   for (const d of ['test.html', 'index.html']) await adim(`hastalık (raporlu) hediye ders: pakette bir kez, hesap hediyeyle aynı [${d}]`, () => require('./hastalik-ders').kos({ dosya: d }));
   if (has('--ceviri')) {
     await adim('çeviri taraması EN (Türkçe kalan metin)', () => {

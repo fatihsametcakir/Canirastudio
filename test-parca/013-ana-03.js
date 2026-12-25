@@ -4424,7 +4424,7 @@ function toggleAy(el,k,ekler){
 let OD_BOS=false;
 function odThAdetSec(n){const h=document.getElementById('od-th-adet');if(!h)return;if(n)h.value=String(n);const v=h.value||'1';document.querySelectorAll('.od-th-kutu').forEach(b=>b.classList.toggle('sec',b.dataset.n===v));}
 function openOdemeModal(preOg,preSi,editId){odSaltOkunur(false);EDIT_ODEME=editId||null;eksikTemizle('m-odeme');{const hc=document.getElementById('od-hediye'),tu=document.getElementById('od-tutar');if(hc)hc.checked=false;if(tu){tu.disabled=false;tu.style.opacity='';}OD_HEDIYE_ONCEKI_TUTAR='';const _hs=document.getElementById('od-hasta');if(_hs)_hs.checked=false;}OD_BOS=!editId&&!preOg;document.getElementById('m-odeme-title').textContent=editId?t('odeme_duzenle'):t('odeme_ekle');document.getElementById('od-edit-sil-row').style.display=editId?'block':'none';const ss=document.getElementById('od-sinif');const _od0=editId?S.odemeler.find(o=>o.id===editId):null;const _korun=new Set([_od0&&_od0.sinifId,preSi].filter(Boolean));ss.innerHTML=S.siniflar.filter(s=>(s.durum||'aktif')!=='pasif'||_korun.has(s.id)).map(s=>`<option value="${s.id}">${s.ad}</option>`).join('');if(editId){const od=S.odemeler.find(o=>o.id===editId);if(od){ss.value=od.sinifId;odSinifChange();document.getElementById('od-ogrenci').value=od.ogrenciId;document.getElementById('od-tutar').value=od.tutar||'';document.getElementById('od-tarih').value=od.tarih||'';document.getElementById('od-yontem').value=od.yontem||'nakit';document.getElementById('od-not').value=od.not||'';setOdTip(od.odTip==='tekders'?'tekders':'aylik');buildAyGrid(od.ogrenciId,od.sinifId,editId);if(od.hediye){document.getElementById('od-hediye').checked=true;{const ad=document.getElementById('od-th-adet');if(ad&&od.dersSayisiOzel)ad.value=String(Math.min(3,Math.max(1,od.dersSayisiOzel)));}document.getElementById('od-hasta').checked=!!od.hastalik;odHediyeDegisti();}}}else{if(OD_BOS&&!preSi){ss.insertAdjacentHTML('afterbegin','<option value="">'+t('secin')+'</option>');ss.value='';}else if(preSi)ss.value=preSi;odSinifChange(true);if(OD_BOS&&!preSi)document.getElementById('od-tutar').value='';if(preOg)document.getElementById('od-ogrenci').value=preOg;odOgrenciChange();document.getElementById('od-tarih').value=bugunTarih();document.getElementById('od-not').value='';const s=S.siniflar.find(x=>x.id===ss.value);if(s)document.getElementById('od-tutar').value=s.paket||'';else document.getElementById('od-tutar').value='';}{const _kilit=!editId&&!!preOg;['od-sinif','od-ogrenci'].forEach(i=>{const e=document.getElementById(i);if(e){e.disabled=_kilit;e.style.opacity=_kilit?'.75':'';}});} // öğrenci kartından/bekleyen ödemeden gelince öğrenci ve sınıf değiştirilemez
-openModal('m-odeme');}
+odNotCiz();openModal('m-odeme');}
 // ── Hastalık (raporlu) hediye ders ── her 4 derslik pakette 1 kez; paket, ödeme tarihinden önceki (ya da o günkü) son derse göre bulunur
 function hastaPaketi(ogId,siId,tarih){ // [ilk ders, son ders] ya da null
   const p=[];hesaplaOdemeDersTarihleri(ogId,siId).forEach(x=>{if(x.od.odTip==='tekders')return;for(let i=0;i<x.tarihler.length;i+=4)p.push(x.tarihler.slice(i,i+4));});
@@ -4454,7 +4454,21 @@ function odHastaCiz(){
   const n=sat.querySelector('small');n.textContent=e||L3('1 ders. Her 4 derslik pakette bir kez.','1 lesson. Once per 4-lesson package.','1 урок. Один раз за пакет из 4 уроков.');n.classList.toggle('od-hasta-yok',!!e);
 }
 let OD_HEDIYE_ONCEKI_TUTAR='';
+// Hediyede açıklama zorunlu: etiket 'Açıklama *' olur (hediye ders, hediye dönem, hastalık)
+function odNotCiz(){
+  const l=document.getElementById('od-not-lbl'),n=document.getElementById('od-not');if(!l||!n)return;
+  const h=!!(document.getElementById('od-hediye')||{}).checked,e=h?L3('Açıklama','Reason','Причина')+' <span style="color:var(--accent);">*</span>':t('lbl_not');
+  if(h)l.removeAttribute('data-i18n');else l.setAttribute('data-i18n','lbl_not');
+  if(l.__e!==e){l.__e=e;l.innerHTML=e;}
+  const p=h?L3('Hediye nedenini yazın','Write the reason for the gift','Напишите причину подарка'):L3('Ek not...','Extra note...','Доп. заметка...');if(n.placeholder!==p)n.placeholder=p;
+  if(!h)n.classList.remove('eksik-alan');
+}
+function odHediyeNotEksik(){
+  if(!document.getElementById('od-hediye').checked||document.getElementById('od-not').value.trim())return false;
+  const o=EDIT_ODEME&&S.odemeler.find(x=>x.id===EDIT_ODEME);return !(o&&o.hediye&&!(o.not||'').trim()); // kuraldan önce açıklamasız girilmiş hediye düzenlenebilir
+}
 function odHediyeDegisti(){
+  odNotCiz();
   const hc=document.getElementById('od-hediye'),tu=document.getElementById('od-tutar');if(!hc||!tu)return;
   {const ad=document.getElementById('od-th-adet-satir');if(ad)ad.style.display=(hc.checked&&OD_TIP==='tekders')?'flex':'none';}odThAdetSec();odHastaCiz();
   if(!hc.checked&&tu.disabled===false&&tu.style.opacity===''){return;}
@@ -4533,7 +4547,8 @@ async function saveOdeme(){
     if(!ogId)eksik.push('od-ogrenci');
     if(!tutar&&!(document.getElementById('od-hediye')||{}).checked)eksik.push('od-tutar');
     if(OD_TIP==='aylik'&&!OD_AYLAR.length&&!OD_ESKI_AYLAR.length&&siId&&ogId)eksik.push('od-ay-grid');
-    if(eksik.length){eksikGoster('m-odeme',eksik);return;}
+    if(odHediyeNotEksik())eksik.push('od-not');
+    if(eksik.length){eksikGoster('m-odeme',eksik,eksik.join()==='od-not'?L3('Hediye için açıklama yazın','Write a reason for the gift','Напишите причину подарка'):undefined);return;}
     eksikTemizle('m-odeme');
     if(document.getElementById('od-hasta').checked&&OD_TIP==='tekders'){const _he=hastaEngel(ogId,siId,document.getElementById('od-tarih').value||bugunTarih(),EDIT_ODEME);if(_he){showToast(_he,'error');return;}}
     // Aynı dönem, aynı öğrencinin başka bir ödemesinde zaten varsa kaydetmeyi engelle (çift ödeme)
@@ -5696,8 +5711,8 @@ function otSeansDetay(id){
 }
 function otSeansGecmisMi(s){
   if(!s||!s.tarih)return false;
-  const dt=new Date(s.tarih+'T'+(s.saat||'00:00')+':00');
-  return !isNaN(dt.getTime())&&dt.getTime()<=Date.now();
+  const dt=new Date(s.tarih+'T'+ozelSaatDuzelt(s.saat||'00:00')+':00');
+  return !isNaN(dt.getTime())&&dt.getTime()<=simdikiZaman().getTime();
 }
 function otSeansSil(id){
   const s=S.ozelSeanslar.find(x=>x.id===id);
@@ -5729,7 +5744,8 @@ function otOtoDusKontrol(){
   if(!yazabilir('ozel'))return; // salt okunur kullanıcıda otomatik düşme yapılmaz (yetkili bir kullanıcının ekranı yapar)
   ozelPaketAktifOnar(); // bayrağı bozuk paket varsa oturum başına bir kez düzelt
   ozelPaketTutarlilikOnar(); // düşülen dersler pakete eksik işlendiyse otomatik tamamla
-  const simdi=Date.now();
+  if(SAAT_ESIT!==true)return; // sunucu saati henüz sorulmadı: düşme geri alınmadığı için telefon saatiyle acele edilmez
+  const simdi=simdikiZaman().getTime(); // telefonun saati değil, Türkiye saati (grup dersleriyle aynı)
   S.ozelSeanslar.forEach(s=>{
     if(s.dusuldu||!s.tarih||!s.saat)return;
     if(OT_ISLENEN.has(s.id))return;
