@@ -1167,6 +1167,7 @@ try{
   <div class="field" id="od-ay-alan"><label><span data-i18n="kapsanan_aylar">Kapsanan Aylar</span> <span style="color:var(--accent);">*</span></label><div style="font-size:12px;color:var(--text2);margin-bottom:7px;" data-i18n="bu_odeme_hangi_ay">Bu ödeme hangi ay(lar) için?</div><div style="font-size:11px;color:var(--text3);margin:-3px 0 7px;line-height:1.45;">ℹ️ Buradaki dönemler <b>öğrencinin kendi</b> ödeme dönemleridir (ilk ödemesinden itibaren, paket sırasına göre). Sınıfın açılış tarihine göre değildir.</div><div id="od-ay-eski-uyari" style="display:none;font-size:11px;color:var(--amber);background:var(--amberbg);border:1px solid #fbbf2430;border-radius:var(--radius-sm);padding:7px 9px;margin-bottom:7px;">⚠ Bu ödeme, dönem sistemi öncesinde eski "ay" formatıyla kaydedilmiş. Ders sayısı korunuyor ama aşağıda hangi dönem(ler) olduğu otomatik işaretlenemiyor — istersen doğru dönem(ler)i elle seçip eskisinin yerine geçirebilirsin.</div><div class="ay-grid" id="od-ay-grid"></div></div>
   <div class="field"><label data-i18n="lbl_not">Not</label><textarea id="od-not" placeholder="Ek not..."></textarea></div>
   <div id="od-edit-sil-row" style="display:none;margin-top:6px;"><button class="btn btn-danger" style="width:100%;" onclick="silOdeme()" data-i18n="bu_odemeyi_sil">Bu Ödemeyi Sil</button></div>
+  <div id="od-etki-yeni" class="tek-satir-sigdir" style="display:none;"></div>
   <div class="form-actions"><button class="btn btn-ghost" onclick="closeModal('m-odeme')" data-i18n="btn_iptal">İptal</button><button class="btn btn-accent" id="btn-save-od" onclick="saveOdeme()" data-i18n="btn_kaydet">Kaydet</button></div>
 </div></div>
 
@@ -1909,8 +1910,8 @@ try{
   <div id="ah-icerik"></div>
 </div></div>
 <script src="test-parca/112-ders-dus-js.js?v=268c1206" id="ders-dus-js"></script>
-<link rel="stylesheet" href="test-parca/211-odeme-etki-css.css?v=461fa8c6" id="odeme-etki-css">
-<script src="test-parca/113-odeme-etki-js.js?v=50efc0eb" id="odeme-etki-js"></script>
+<link rel="stylesheet" href="test-parca/211-odeme-etki-css.css?v=df73dda7" id="odeme-etki-css">
+<script src="test-parca/113-odeme-etki-js.js?v=3190c80a" id="odeme-etki-js"></script>
 
 <script src="test-parca/114.js?v=a7e8b80b"></script>
 

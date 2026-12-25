@@ -33,6 +33,11 @@ async function kos({ dosya = 'test.html' } = {}) {
       const don = async bas => { const r = pl(bas); await donmaYaz('s', 'k', { bas, son: r.son, ders: r.ders, acik: r.acik, ogr: false }); return r; };
       kur(); gun('2026-12-23', '19:00'); esit('dersten önce bugün donar', [pl('2026-12-23').ders, pl('2026-12-23').donus], [4, '2027-01-20']); await don('2026-12-23'); esit('ders geri kalır', hp(), [2, 0, '2027-01-27']);
       kur(); gun('2026-12-23', '22:00'); esit('dersten sonra bugün donmaz', typeof pl('2026-12-23').hata, 'string'); await don('2026-12-24'); esit('girdiği ders düşmüş kalır', hp(), [1, 0, '2027-01-27']); gun('2026-12-24'); donmaEsitle(); esit('ertesi gün donuk', [S.siniflar[0].kayitlar[0].donduruldu, hp()], [true, [1, 0, '2027-01-27']]);
+      // bitiş = ders günü (6 Ocak): gün başlarken çözülür, o akşamki ders sayılır (Fatih 25 Aralık 12:54)
+      kur(); gun('2026-12-28'); { const r = pl('2026-12-28', '2027-01-13'); await donmaYaz('s', 'k', { bas: '2026-12-28', son: r.son, ders: r.ders, acik: r.acik, ogr: false }); }
+      gun('2027-01-12', '23:59'); donmaEsitle(); await 0; esit('bitişten önceki gece donuk', [S.siniflar[0].kayitlar[0].donduruldu, hp()[0]], [true, 1]);
+      gun('2027-01-13', '00:01'); donmaEsitle(); await new Promise(r => setTimeout(r, 30)); esit('bitiş günü gece 12de çözüldü', [S.siniflar[0].kayitlar[0].donduruldu, hp()], [false, [1, 0, '2027-01-13']]);
+      gun('2027-01-13', '19:59'); esit('dersten önce duruyor', hp()[0], 1); gun('2027-01-13', '20:00'); esit('o akşamki ders sayıldı', hp()[0], 0);
       dondurmaAc('s', 'k'); kur(); gun('2026-12-23', '22:00'); dondurmaAc('s', 'k'); esit('pencerede en erken yarın', [document.getElementById('dnm-bas').min, document.getElementById('dnm-bas').value], ['2026-12-24', '2026-12-24']); closeModal('m-dondur');
       // 5) dondurma dersten sonra çözülünce o günün dersi yanmaz
       const coz = async () => { CUR_SINIF = 's'; CUR_KAYIT = 'k'; _DONMA_COZ_ONAY = true; const e = openKayitIslem; openKayitIslem = () => {}; await toggleDondur(); openKayitIslem = e; };
