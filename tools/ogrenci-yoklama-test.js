@@ -111,6 +111,14 @@ const yoklamaSayi = () => Object.keys(kol('yoklamalar')).length;
   assert.strictEqual((await cagir({ islem: 'o_yoklama', token: tokenYap('o2'), sinifId: 's1' })).kod, 400);
   delete kol('siniflar').s1.iptalTarihleri;
   assert.strictEqual(yoklamaSayi(), 1);
+  // 4b) Telafi (Fatih 25 Aralık 15:43): başka güne konan telafide kendi saatinde okutulur
+  const s2 = kol('siniflar').s2;
+  s2.telafiler = [{ id: 't', tarih: trBugun, saat: saatYaz(dk + 300), tur: 'ayri' }];
+  r = await cagir({ islem: 'o_yoklama', token: t1, sinifId: 's2' }); assert.strictEqual(r.kod, 400); assert.ok(/saat/.test(r.v.hata));
+  s2.telafiler[0].saat = saatYaz(dk + 10);
+  assert.strictEqual((await cagir({ islem: 'o_yoklama', token: t1, sinifId: 's2' })).kod, 200);
+  assert.strictEqual(yoklamaSayi(), 2);
+  kol('yoklamalar') && Object.keys(kol('yoklamalar')).filter((k) => kol('yoklamalar')[k].sinifId === 's2').forEach((k) => delete kol('yoklamalar')[k]); delete s2.telafiler;
   // 5) İkinci öğrenci kendi adına ayrı kayıt açar
   r = await cagir({ islem: 'o_yoklama', token: tokenYap('o2'), sinifId: 's1' });
   assert.strictEqual(r.kod, 200); assert.strictEqual(yoklamaSayi(), 2);

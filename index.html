@@ -2744,6 +2744,9 @@ button.kaydediliyor{opacity:.55!important;pointer-events:none!important}
 .as-ad{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .as-alt{font-size:12px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px;}
 .as-alt .as-simdi{color:var(--kc);font-weight:700;}
+.as-alt .as-telafi{color:var(--as-g);font-weight:700;}
+/* Giriş ekranı: seçili sekme dolu yeşil (Fatih 25 Aralık 15:47) */
+:root:root .login-mode-btn.active{background:#2f7d5f!important;color:#fff!important;font-weight:700;border-radius:9px;}
 .as-rozet{flex:none;box-sizing:border-box;height:24px;line-height:22px;padding:0 10px;border-radius:99px;font-size:11.5px;font-weight:700;white-space:nowrap;color:var(--kc);border:1px solid color-mix(in srgb,var(--kc) 50%,transparent);background:color-mix(in srgb,var(--kc) 14%,transparent);font-variant-numeric:tabular-nums;}
 .as-kart .chev-btn{transition:transform .2s;}
 .as-kart.acik .chev-btn{transform:rotate(90deg);}
@@ -4798,9 +4801,10 @@ function asKartHtml(s,zaman){
   const sayi=s.alindi?`${(AS_ORIJ[s.id]||sec).size}/${n}`:null;
   const rozet=s.alindi?`<span class="as-rozet">✓ ${sayi}</span>`:`<span class="as-rozet">${L3('Bekliyor','Pending','Ожидает')}</span>`;
   const etk=zaman==='simdi'?`<span class="as-simdi">${L3('Şimdi','Now','Сейчас')}</span>`:zaman==='sirada'?`<span class="as-simdi">${L3('Sıradaki','Up next','Следующее')}</span>`:'';
+  const tel=s.telafi?`<span class="as-telafi">${L3('Telafi Dersi','Make-up Lesson','Отработка')}${s.telafi.ek&&s.telafi.saat?' '+asEsc(s.telafi.saat):''}</span>`:'';
   const alt=[etk,asEsc((s.egitmenler||[]).join(', '))].filter(Boolean).join(' · ');
   return `<div class="as-kart ${s.alindi?'k-tamam':''} ${acikMi?'acik':''}" id="as-k-${asEsc(s.id)}" data-sinif="${asEsc(s.id)}">
-    <div class="as-bas" data-bas="${asEsc(s.id)}"><span class="as-saat">${asEsc(s.saat||'—')}</span><div class="as-orta"><div class="as-ad">${asEsc(s.ad)}</div>${alt?`<div class="as-alt">${alt}</div>`:''}</div>${rozet}<span class="chev-btn" style="--kart-renk:var(--kc)">›</span></div>
+    <div class="as-bas" data-bas="${asEsc(s.id)}"><span class="as-saat">${asEsc(s.saat||'—')}</span><div class="as-orta"><div class="as-ad">${asEsc(s.ad)}</div>${tel?`<div class="as-alt">${tel}</div>`:''}${alt?`<div class="as-alt">${alt}</div>`:''}</div>${rozet}<span class="chev-btn" style="--kart-renk:var(--kc)">›</span></div>
     <div class="as-govde">${acikMi?asGovdeHtml(s):''}</div></div>`;
 }
 function asGovdeHtml(s){
@@ -19772,6 +19776,7 @@ function egYoklamaListeCiz(){
     const g=x.gelenler.length,n=x.ogrenciler.length;
     return `<div class="card" style="padding:0;margin-bottom:8px;overflow:hidden;cursor:pointer;" onclick="egYoklamaGun(${i})"><div style="height:3px;background:${egSinifRenk(EG_YOK.sinifId)};"></div>
       <div style="display:flex;align-items:center;gap:8px;padding:12px 14px;"><div style="flex:1;min-width:0;"><div style="font-weight:600;font-size:14px;">${egYokTarihFmt(x.tarih)}${x.tarih===bugun?' <span style="font-size:11px;color:var(--cyan);">· '+t('bugun')+'</span>':''}</div>
+      ${x.telafi?`<div style="font-size:11px;font-weight:600;color:var(--green);margin-top:2px;">⏱ ${L3('Telafi Dersi','Make-up Lesson','Отработка')}</div>`:''}
       ${x.kaydeden?`<div style="font-size:11px;color:var(--text3);margin-top:2px;">📝 ${egEsc(x.kaydeden)}</div>`:''}</div>
       <span class="badge ${x.alindi?(g===n?'badge-green':'badge-amber'):'badge-gray'}">${x.alindi?g+'/'+n:t('yoklama_henuz_alinmadi')}</span><span class="chev-btn">›</span></div></div>`;
   }).join('');

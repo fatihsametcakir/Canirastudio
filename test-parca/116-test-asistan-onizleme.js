@@ -4,13 +4,15 @@ window.asApi=async function(islem,ek){
   var tarih=bugunTarih(),gun=new Date(tarih+'T00:00:00').getDay();
   if(islem==='a_bugun'){
     var tatil=(S.tatiller||[]).some(function(t){return t.tarih===tarih;});
+    var tl=function(si){return (si.telafiler||[]).filter(function(x){return x&&x.tarih===tarih;}).sort(function(a,b){return String(a.saat||'').localeCompare(String(b.saat||''));});}; // sunucudaki telafiler()
     var egAd={};(S.egitmenler||[]).forEach(function(e){egAd[e.id]=e.ad;});
-    var siniflar=(S.siniflar||[]).filter(function(si){return (si.durum||'aktif')!=='pasif'&&sinifGunNo(si)===gun;})
-      .sort(function(a,b){return String(a.saat||'').localeCompare(String(b.saat||''))||String(a.ad||'').localeCompare(String(b.ad||''),'tr');})
-      .map(function(si){
-        var baz={id:si.id,ad:si.ad,saat:si.saat||'',egitmenler:[si.egitmenId,si.egitmen2Id].filter(Boolean).map(function(i){return egAd[i];}).filter(Boolean)};
-        if(tatil)return Object.assign(baz,{durum:'tatil'});
-        if((si.iptalTarihleri||[]).indexOf(tarih)>=0)return Object.assign(baz,{durum:'iptal'});
+    var siniflar=(S.siniflar||[]).filter(function(si){return (si.durum||'aktif')!=='pasif'&&(sinifGunNo(si)===gun||tl(si).length);})
+      .map(function(si){var tel=tl(si),normal=sinifGunNo(si)===gun&&!tatil&&(si.iptalTarihleri||[]).indexOf(tarih)<0;return {si:si,tel:tel,normal:normal,saat:(!normal&&tel.length&&tel[0].saat)||si.saat||''};})
+      .sort(function(a,b){return String(a.saat).localeCompare(String(b.saat))||String(a.si.ad||'').localeCompare(String(b.si.ad||''),'tr');})
+      .map(function(z){
+        var si=z.si,tel=z.tel,baz={id:si.id,ad:si.ad,saat:z.saat,telafi:tel.length?{ek:z.normal,saat:tel[0].saat||''}:null,egitmenler:[si.egitmenId,si.egitmen2Id].filter(Boolean).map(function(i){return egAd[i];}).filter(Boolean)};
+        if(tatil&&!tel.length)return Object.assign(baz,{durum:'tatil'});
+        if(!tel.length&&(si.iptalTarihleri||[]).indexOf(tarih)>=0)return Object.assign(baz,{durum:'iptal'});
         var liste=yoklamaOgrenciListesi(si,tarih);
         if(!liste.length)return Object.assign(baz,{durum:'bos'});
         var ky=S.yoklamalar.filter(function(y){return y.sinifId===si.id&&y.tarih===tarih;}).sort(function(a,b){return (a.olusturma||0)-(b.olusturma||0);});
@@ -19,6 +21,9 @@ window.asApi=async function(islem,ek){
           ogrenciler:liste.map(function(o){return {id:o.id,ad:o.ad||'',soyad:o.soyad||'',cinsiyet:o.cinsiyet||''};}).sort(function(a,b){return (a.ad+a.soyad).localeCompare(b.ad+b.soyad,'tr');})});
       });
     return {tarih:tarih,ad:'Test Asistan',simdi:Date.now(),siniflar:siniflar};
+  }
+  if(islem==='a_sifre'){ // sunucu yok: 'yanlis' yazılırsa hata, başka her şey kabul (gerçek şifre değişmez)
+    if(ek.eski==='yanlis')throw new Error(asSrvMsg('Mevcut şifre hatalı.'));return {ok:true};
   }
   if(islem==='a_kaydet'){
     var si=S.siniflar.find(function(x){return x.id===ek.sinifId;});if(!si)throw new Error('Sınıf bulunamadı.');

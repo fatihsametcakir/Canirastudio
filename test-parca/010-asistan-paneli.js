@@ -54,6 +54,25 @@ function asistanCikis(){
   try{sessionStorage.removeItem('asistan_token');localStorage.removeItem('asistan_token');}catch(e){}
   AS_TOKEN=null;location.reload();
 }
+function asSifreModal(){
+  const alan=(id,ad,ac)=>`<div class="field"><label>${ad}</label><input class="eg-in" id="${id}" type="password" maxlength="60" autocomplete="${ac}"/></div>`;
+  document.getElementById('m-kayit-islem-title').textContent=t('sifre_degistir');
+  document.getElementById('m-kayit-islem-content').innerHTML=alan('ass-eski',t('mevcut_sifre'),'current-password')+alan('ass-yeni',t('yeni_sifre'),'new-password')+alan('ass-tekrar',t('tekrar'),'new-password')+
+    `<div class="as-form-not">${L3('En az 6 karakter. Diğer cihazlardaki oturumların kapanır.','At least 6 characters. You will be signed out on other devices.','Не короче 6 символов. На других устройствах сеансы завершатся.')}</div>
+    <div style="display:flex;gap:8px;margin-top:14px;"><button class="btn btn-ghost" style="flex:1;" onclick="closeModal('m-kayit-islem')">${t('btn_iptal')}</button><button class="btn btn-accent" style="flex:1;" id="ass-kaydet" onclick="asSifreKaydet()">${t('btn_kaydet')}</button></div>`;
+  openModal('m-kayit-islem');
+}
+async function asSifreKaydet(){
+  const v=id=>document.getElementById(id).value,eski=v('ass-eski'),yeni=v('ass-yeni'),b=document.getElementById('ass-kaydet');
+  if(b.disabled)return;
+  if(!eski){showToast(L3('Mevcut şifreni yaz','Enter your current password','Введите текущий пароль'),'error');return;}
+  if(yeni.length<6){showToast(t('en_az_6_uyari'),'error');return;}
+  if(yeni!==v('ass-tekrar')){showToast(t('sifreler_eslesmiyor'),'error');return;}
+  b.disabled=true;
+  try{await asApi('a_sifre',{eski,yeni});closeModal('m-kayit-islem');toastGoster('✓ '+t('sifre_guncellendi'));}
+  catch(e){showToast(e.message||'Hata','error');}
+  b.disabled=false;
+}
 function asistanBaslat(){
   document.body.classList.add('portal-modu');
   document.getElementById('asistan-screen').style.display='flex';
@@ -129,9 +148,10 @@ function asKartHtml(s,zaman){
   const sayi=s.alindi?`${(AS_ORIJ[s.id]||sec).size}/${n}`:null;
   const rozet=s.alindi?`<span class="as-rozet">✓ ${sayi}</span>`:`<span class="as-rozet">${L3('Bekliyor','Pending','Ожидает')}</span>`;
   const etk=zaman==='simdi'?`<span class="as-simdi">${L3('Şimdi','Now','Сейчас')}</span>`:zaman==='sirada'?`<span class="as-simdi">${L3('Sıradaki','Up next','Следующее')}</span>`:'';
+  const tel=s.telafi?`<span class="as-telafi">${L3('Telafi Dersi','Make-up Lesson','Отработка')}${s.telafi.ek&&s.telafi.saat?' '+asEsc(s.telafi.saat):''}</span>`:'';
   const alt=[etk,asEsc((s.egitmenler||[]).join(', '))].filter(Boolean).join(' · ');
   return `<div class="as-kart ${s.alindi?'k-tamam':''} ${acikMi?'acik':''}" id="as-k-${asEsc(s.id)}" data-sinif="${asEsc(s.id)}">
-    <div class="as-bas" data-bas="${asEsc(s.id)}"><span class="as-saat">${asEsc(s.saat||'—')}</span><div class="as-orta"><div class="as-ad">${asEsc(s.ad)}</div>${alt?`<div class="as-alt">${alt}</div>`:''}</div>${rozet}<span class="chev-btn" style="--kart-renk:var(--kc)">›</span></div>
+    <div class="as-bas" data-bas="${asEsc(s.id)}"><span class="as-saat">${asEsc(s.saat||'—')}</span><div class="as-orta"><div class="as-ad">${asEsc(s.ad)}</div>${tel?`<div class="as-alt">${tel}</div>`:''}${alt?`<div class="as-alt">${alt}</div>`:''}</div>${rozet}<span class="chev-btn" style="--kart-renk:var(--kc)">›</span></div>
     <div class="as-govde">${acikMi?asGovdeHtml(s):''}</div></div>`;
 }
 function asGovdeHtml(s){

@@ -125,8 +125,55 @@ kol('ogrenciGecmisi').g2 = { ogrenciId: 'o4', sinifId: 's1', olay: 'dondur', tar
   assert.strictEqual(r.v.siniflar[0].durum, 'iptal');
   delete kol('siniflar').s0.iptalTarihleri;
 
+  // 5b) Telafi dersi (Fatih 25 Aralık 15:43): başka güne konan telafi o gün panelde, telafi saatiyle
+  kol('siniflar').s2.telafiler = [{ id: 't', tarih: trBugun, saat: '19:30', tur: 'ayri' }];
+  r = await cagir({ islem: 'a_bugun', token });
+  assert.deepStrictEqual(r.v.siniflar.map((s) => [s.ad, s.saat, s.telafi]), [['Bugün 19:00', '19:00', null], ['Başka gün', '19:30', { ek: false, saat: '19:30' }], ['Bugün 20:00', '20:00', null]]);
+  assert.strictEqual(r.v.siniflar[1].durum, 'acik');
+  assert.strictEqual((await cagir({ islem: 'a_kaydet', token, sinifId: 's2', gelenler: ['o1'] })).kod, 200);
+  kol('tatiller').t1 = { tarih: trBugun }; // genel tatil günü bile telafi yapılır, diğerleri tatil
+  r = await cagir({ islem: 'a_bugun', token });
+  assert.deepStrictEqual(r.v.siniflar.map((s) => s.durum), ['tatil', 'acik', 'tatil']);
+  delete kol('tatiller').t1;
+  kol('siniflar').s2.telafiler[0].tarih = '2020-01-01'; // başka tarihin telafisi bugün görünmez
+  assert.strictEqual((await cagir({ islem: 'a_bugun', token })).v.siniflar.length, 2);
+  assert.strictEqual((await cagir({ islem: 'a_kaydet', token, sinifId: 's2', gelenler: [] })).kod, 400);
+  delete kol('siniflar').s2.telafiler;
+  // aynı gün 2. saat (blok): tek kart, normal saat, telafi saati ek bilgi; normal ders iptalse telafi saati
+  kol('siniflar').s1.telafiler = [{ id: 'b', tarih: trBugun, saat: '21:00', tur: 'blok' }];
+  r = await cagir({ islem: 'a_bugun', token });
+  assert.deepStrictEqual([r.v.siniflar.length, r.v.siniflar[1].saat, r.v.siniflar[1].telafi], [2, '20:00', { ek: true, saat: '21:00' }]);
+  kol('siniflar').s1.iptalTarihleri = [trBugun];
+  r = await cagir({ islem: 'a_bugun', token });
+  assert.deepStrictEqual([r.v.siniflar[1].saat, r.v.siniflar[1].durum], ['21:00', 'acik']);
+  delete kol('siniflar').s1.iptalTarihleri; delete kol('siniflar').s1.telafiler;
+  // Eğitmen paneli: telafi günü listede (yeniden eskiye), gelecekteki yok, kaydedilir
+  const gunOnce = (n) => new Date(Date.parse(trBugun + 'T00:00:00Z') - n * 86400000).toISOString().slice(0, 10), et = 'x'.repeat(64);
+  const once = (await cagir({ islem: 'e_yoklama_liste', token: et, sinifId: 's0' })).v.tarihler;
+  assert.ok(once.length === 12 && once.every((x) => !x.telafi));
+  kol('siniflar').s0.telafiler = [{ tarih: gunOnce(3), saat: '18:00', tur: 'ayri' }, { tarih: gunOnce(-3), saat: '18:00', tur: 'ayri' }];
+  const sonra = (await cagir({ islem: 'e_yoklama_liste', token: et, sinifId: 's0' })).v.tarihler;
+  assert.deepStrictEqual(sonra.map((x) => x.tarih), once.map((x) => x.tarih).concat(gunOnce(3)).sort().reverse());
+  assert.deepStrictEqual(sonra.filter((x) => x.telafi).map((x) => x.tarih), [gunOnce(3)]);
+  assert.strictEqual((await cagir({ islem: 'e_yoklama_kaydet', token: et, sinifId: 's0', tarih: gunOnce(3), gelenler: ['o1'] })).kod, 200);
+  assert.strictEqual((await cagir({ islem: 'e_yoklama_kaydet', token: et, sinifId: 's0', tarih: gunOnce(2), gelenler: ['o1'] })).kod, 400);
+  delete kol('siniflar').s0.telafiler;
+
+  // 5c) Asistan kendi şifresini değiştirir: eski şifre şart, diğer cihaz düşer, bu cihaz kalır
+  const diger = (await cagir({ islem: 'asistan_giris', kullanici: 'deniz', sifre: 'gizli123' })).v.token;
+  assert.strictEqual((await cagir({ islem: 'a_sifre', token, eski: 'yanlis', yeni: 'yeni1234' })).kod, 401);
+  assert.strictEqual((await cagir({ islem: 'a_sifre', token, eski: 'gizli123', yeni: '12345' })).kod, 400);
+  assert.strictEqual((await cagir({ islem: 'a_sifre', token: et, eski: 'gizli123', yeni: 'yeni1234' })).kod, 403); // eğitmen oturumu
+  assert.strictEqual((await cagir({ islem: 'a_sifre', token, eski: 'gizli123', yeni: 'yeni1234' })).kod, 200);
+  assert.strictEqual((await cagir({ islem: 'a_bugun', token })).kod, 200);
+  assert.strictEqual((await cagir({ islem: 'a_bugun', token: diger })).kod, 401);
+  assert.strictEqual((await cagir({ islem: 'asistan_giris', kullanici: 'deniz', sifre: 'gizli123' })).kod, 401);
+  assert.strictEqual((await cagir({ islem: 'asistan_giris', kullanici: 'deniz', sifre: 'yeni1234' })).kod, 200);
+  assert.ok(!JSON.stringify(kol('asistan_hesaplar')).includes('yeni1234')); // düz şifre saklanmaz
+  Object.assign(kol('asistan_hesaplar').a1, { hash: ozet('gizli123'), tuz, iter });
+
   // 6) Hesap kapanınca / şifre değişince oturum anında düşer
-  kol('asistan_hesaplar').a1.surum = 2;
+  kol('asistan_hesaplar').a1.surum = 5;
   r = await cagir({ islem: 'a_bugun', token });
   assert.strictEqual(r.kod, 401); assert.strictEqual(r.v.oturum, false);
   r = await cagir({ islem: 'asistan_giris', kullanici: 'deniz', sifre: 'gizli123' });

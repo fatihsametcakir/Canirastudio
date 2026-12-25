@@ -560,23 +560,28 @@ function yoklamaOgrenciIdleri(B, tarih) {
   B.yoklamalar.filter((y) => y.tarih === tarih && B.ogMap[y.ogrenciId]).forEach((y) => set.add(y.ogrenciId));
   return set;
 }
-const yoklamaTarihiGecerli = (B, tarih) => TARIH_RE.test(tarih) && tarih <= trBugun() && tarihGun(tarih) === sinifGunNo(B.si)
-  && !B.tatiller.has(tarih) && !(B.si.iptalTarihleri || []).includes(tarih);
+// O gün sınıfın normal dersi var mı (tatil/iptal değil)
+const normalDersVar = (B, tarih) => tarihGun(tarih) === sinifGunNo(B.si) && !B.tatiller.has(tarih) && !(B.si.iptalTarihleri || []).includes(tarih);
+// O güne konmuş telafi dersleri (başka gün ya da aynı gün 2. saat); telafi günü de yoklama alınır (Fatih 25 Aralık 15:43)
+const telafiler = (si, tarih) => (si.telafiler || []).filter((x) => x && x.tarih === tarih).sort((a, b) => String(a.saat || '').localeCompare(String(b.saat || '')));
+const yoklamaTarihiGecerli = (B, tarih) => TARIH_RE.test(tarih) && tarih <= trBugun() && (normalDersVar(B, tarih) || telafiler(B.si, tarih).length > 0);
 
 async function egitmenYoklamaListe(req, res, ot) {
   if (ot.ilkGiris) return hata(res, 403, 'Önce şifrenizi değiştirin.');
   const B = await yoklamaBaglam(ot.egitmenId, req.body.sinifId); if (B.hata) return hata(res, 404, B.hata);
-  const gn = sinifGunNo(B.si); if (gn < 0) return res.json({ tarihler: [] });
-  let d = trBugun(); while (tarihGun(d) !== gn) d = tarihEkle(d, -1);
+  const gn = sinifGunNo(B.si), bugun = trBugun(), gunler = new Set();
+  if (gn >= 0) { let g = bugun; while (tarihGun(g) !== gn) g = tarihEkle(g, -1); for (let i = 0; i < YOKLAMA_HAFTA; i++, g = tarihEkle(g, -7)) gunler.add(g); }
+  const enEski = tarihEkle(bugun, -7 * YOKLAMA_HAFTA);
+  (B.si.telafiler || []).forEach((x) => { if (x && x.tarih > enEski && x.tarih <= bugun) gunler.add(x.tarih); });
   const tarihler = [];
-  for (let i = 0; i < YOKLAMA_HAFTA; i++, d = tarihEkle(d, -7)) {
+  for (const d of [...gunler].sort().reverse()) {
     if (!yoklamaTarihiGecerli(B, d)) continue;
     const idler = [...yoklamaOgrenciIdleri(B, d)];
     if (!idler.length) continue;
     const kayit = B.yoklamalar.filter((y) => y.tarih === d);
     const kaydeden = kayit.map((y) => y.kaydedenAd).filter(Boolean);
     tarihler.push({
-      tarih: d, alindi: kayit.length > 0, kaydeden: kaydeden.length ? kaydeden[kaydeden.length - 1] : '',
+      tarih: d, telafi: telafiler(B.si, d).length > 0, alindi: kayit.length > 0, kaydeden: kaydeden.length ? kaydeden[kaydeden.length - 1] : '',
       gelenler: kayit.map((y) => y.ogrenciId),
       ogrenciler: idler.map((id) => { const o = B.ogMap[id]; return { id, ad: o.ad || '', soyad: o.soyad || '', cinsiyet: o.cinsiyet || '' }; })
         .sort((a, b) => (a.ad + a.soyad).localeCompare(b.ad + b.soyad, 'tr')),
@@ -649,6 +654,22 @@ async function asistanHesap(res, ot) {
   }
   return { id: d.id, ad: h.ad || '' };
 }
+// Asistan kendi şifresini değiştirir (Fatih 25 Aralık 15:44): eski şifre doğrulanır, `surum` artar → diğer cihazlardaki oturumlar düşer, bu oturum kalır
+async function asistanSifre(req, res, ot) {
+  const h = await asistanHesap(res, ot); if (!h) return;
+  const eski = String(req.body.eski || ''), yeni = String(req.body.yeni || '');
+  if (yeni.length < 6 || yeni.length > 60) return hata(res, 400, 'Yeni şifre en az 6 karakter olmalı.');
+  const k = 'asf_' + h.id, kilit = await kilitKontrol(k);
+  if (kilit > 0) return hata(res, 429, kilitMesaj(kilit));
+  const ref = db.collection('asistan_hesaplar').doc(h.id), v = (await ref.get()).data() || {};
+  const a = Buffer.from(asistanOzet(eski.slice(0, 100), v.tuz, v.iter), 'hex'), b = Buffer.from(String(v.hash || ''), 'hex');
+  if (!(a.length === b.length && crypto.timingSafeEqual(a, b))) { await hataKaydet(k); return hata(res, 401, 'Mevcut şifre hatalı.'); }
+  await kilitSifirla(k);
+  const tuz = crypto.randomBytes(16).toString('hex'), surum = (v.surum || 0) + 1;
+  await ref.update({ hash: asistanOzet(yeni, tuz, ASISTAN_ITER), tuz, iter: ASISTAN_ITER, surum });
+  await ot.ref.update({ surum });
+  res.json({ ok: true });
+}
 async function asistanBugun(req, res, ot) {
   const h = await asistanHesap(res, ot); if (!h) return;
   const tarih = trBugun();
@@ -663,12 +684,17 @@ async function asistanBugun(req, res, ot) {
   const tatil = tatSnap.docs.some((d) => d.data().tarih === tarih);
   const gun = tarihGun(tarih);
   const siniflar = siSnap.docs.map((d) => ({ id: d.id, ...d.data() }))
-    .filter((si) => (si.durum || 'aktif') !== 'pasif' && sinifGunNo(si) === gun)
-    .sort((a, b) => String(a.saat || '').localeCompare(String(b.saat || '')) || String(a.ad || '').localeCompare(String(b.ad || ''), 'tr'))
+    .filter((si) => (si.durum || 'aktif') !== 'pasif' && (sinifGunNo(si) === gun || telafiler(si, tarih).length))
     .map((si) => {
-      const baz = { id: si.id, ad: si.ad || '', saat: si.saat || '', egitmenler: [si.egitmenId, si.egitmen2Id].filter(Boolean).map((i) => egAd[i]).filter(Boolean) };
-      if (tatil) return { ...baz, durum: 'tatil' };
-      if ((si.iptalTarihleri || []).includes(tarih)) return { ...baz, durum: 'iptal' };
+      // Normal ders yoksa (başka gün, tatil, iptal) kartta telafinin saati yazar
+      const tel = telafiler(si, tarih), normal = sinifGunNo(si) === gun && !tatil && !(si.iptalTarihleri || []).includes(tarih);
+      return { si, tel, normal, saat: (!normal && tel.length && tel[0].saat) || si.saat || '' };
+    })
+    .sort((a, b) => String(a.saat).localeCompare(String(b.saat)) || String(a.si.ad || '').localeCompare(String(b.si.ad || ''), 'tr'))
+    .map(({ si, tel, normal, saat }) => {
+      const baz = { id: si.id, ad: si.ad || '', saat, telafi: tel.length ? { ek: normal, saat: tel[0].saat || '' } : null, egitmenler: [si.egitmenId, si.egitmen2Id].filter(Boolean).map((i) => egAd[i]).filter(Boolean) };
+      if (tatil && !tel.length) return { ...baz, durum: 'tatil' };
+      if (!tel.length && (si.iptalTarihleri || []).includes(tarih)) return { ...baz, durum: 'iptal' };
       const B = { si, ogMap, gecmis, yoklamalar: yoklamalar.filter((y) => y.sinifId === si.id), tatiller: new Set() };
       const idler = [...yoklamaOgrenciIdleri(B, tarih)];
       if (!idler.length) return { ...baz, durum: 'bos' };
@@ -723,10 +749,12 @@ async function ogrenciYoklama(req, res, ot) {
   const bizimki = B.yoklamalar.filter((y) => y.tarih === tarih && y.ogrenciId === ogId);
   if (bizimki.length) return res.json({ ok: true, zatenVar: true, sinifAdi: B.si.ad || '', saat: B.si.saat || '' });
   if (!kayitli || !yoklamaOgrenciIdleri(B, tarih).has(ogId)) return hata(res, 403, 'Bu sınıfa kayıtlı görünmüyorsunuz.');
-  const m = /^(\d{1,2}):(\d{2})/.exec(String(B.si.saat || ''));
-  if (m) {
-    const t = new Date(Date.now() + 3 * 3600 * 1000), simdi = t.getUTCHours() * 60 + t.getUTCMinutes(), bas = (+m[1]) * 60 + (+m[2]);
-    if (simdi < bas - YOKLAMA_ONCE_DK || simdi > bas + YOKLAMA_SONRA_DK) return hata(res, 400, 'Yoklama, ders saatinden 1 saat önce açılır ve 2 saat sonra kapanır.');
+  // Bugünkü ders saatleri: normal ders + telafi (telafinin saati boşsa sınıfın saati)
+  const saatler = (normalDersVar(B, tarih) ? [B.si.saat] : []).concat(telafiler(B.si, tarih).map((x) => x.saat || B.si.saat))
+    .map((x) => /^(\d{1,2}):(\d{2})/.exec(String(x || ''))).filter(Boolean).map((m) => (+m[1]) * 60 + (+m[2]));
+  if (saatler.length) {
+    const t = new Date(Date.now() + 3 * 3600 * 1000), simdi = t.getUTCHours() * 60 + t.getUTCMinutes();
+    if (!saatler.some((bas) => simdi >= bas - YOKLAMA_ONCE_DK && simdi <= bas + YOKLAMA_SONRA_DK)) return hata(res, 400, 'Yoklama, ders saatinden 1 saat önce açılır ve 2 saat sonra kapanır.');
   }
   const ad = ((og.ad || '') + ' ' + (og.soyad || '')).trim();
   const bugunSayi = B.yoklamalar.filter((y) => y.tarih === tarih).length;
@@ -756,7 +784,7 @@ exports.portal = onRequest({ region: 'europe-west1', cors: true, maxInstances: 1
     if (!ot) return hata(res, 401, 'Oturum süresi doldu. Lütfen tekrar giriş yapın.', { oturum: false });
     // Eğitmen oturumu yalnızca eğitmen işlemlerine, öğrenci oturumu yalnızca öğrenci işlemlerine izin verir
     const egIslem = { e_veri: egitmenVeri, e_sifre: egitmenSifre, e_planla: egitmenPlanla, e_plan_duzenle: egitmenPlanDuzenle, e_plan_sil: egitmenPlanSil, e_yoklama_liste: egitmenYoklamaListe, e_yoklama_kaydet: egitmenYoklamaKaydet };
-    const asIslem = { a_bugun: asistanBugun, a_kaydet: asistanKaydet };
+    const asIslem = { a_bugun: asistanBugun, a_kaydet: asistanKaydet, a_sifre: asistanSifre };
     if (asIslem[b.islem]) { if (!ot.asistanId) return hata(res, 403, 'Yetkisiz.'); return await asIslem[b.islem](req, res, ot); }
     if (egIslem[b.islem]) { if (!ot.egitmenId) return hata(res, 403, 'Yetkisiz.'); return await egIslem[b.islem](req, res, ot); }
     if (b.islem !== 'cikis' && !ot.ogrenciId) return hata(res, 403, 'Yetkisiz.');
