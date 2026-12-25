@@ -1319,7 +1319,7 @@ function egOdenmemisToplam(siId){
 }
 function egOdenmemisEtiket(siId){
   const n=egOdenmemisToplam(siId);if(!(n>0))return '';
-  return `<div class="eg-odenmemis"><span class="eg-donem-unlem2">!</span> (Ödenmemiş eğitmen tutarı: ${n.toLocaleString(LC())} ₺)</div>`;
+  return `<div class="eg-odenmemis"><span class="eg-donem-unlem2">!</span><span class="tek-satir-sigdir" style="flex:1;min-width:0;">(Ödenmemiş eğitmen tutarı: ${n.toLocaleString(LC())} ₺)</span></div>`;
 }
 function egSatirDurum(siId,idx,egId,bitis){
   if(egOdemeYapildiMi(siId,idx,egId))return 'odendi';

@@ -6251,7 +6251,7 @@ const TX_EKSTRA=[
 [`(silinmiş sınıf)`,`(deleted class)`,`(удалённый класс)`],
 [`(silinmiş öğrenci)`,`(deleted student)`,`(удалённый ученик)`],
 [`({} ödeme dönem ortasında bölündü)`,`({} payment split mid-period)`,`({} платёж разделён посреди периода)`],
-[`(Ödenmemiş eğitmen tutarı: {} ₺)`,`(Unpaid instructor amount: {} ₺)`,`(Неоплаченная сумма преподавателя: {} ₺)`],
+[`(Ödenmemiş eğitmen tutarı: {} ₺)`,`(Unpaid instructor amount: {} ₺)`,`(Долг преподавателю: {} ₺)`],
 [`) Kayıtlı yapılan:`,`) Recorded as:`,`) Записано как:`],
 [`+ Bağlantı oluştur`,`+ Create link`,`+ Создать ссылку`],
 [`. Dönem`,`. Period`,`-й период`],
@@ -18771,7 +18771,7 @@ function egOdenmemisToplam(siId){
 }
 function egOdenmemisEtiket(siId){
   const n=egOdenmemisToplam(siId);if(!(n>0))return '';
-  return `<div class="eg-odenmemis"><span class="eg-donem-unlem2">!</span> (Ödenmemiş eğitmen tutarı: ${n.toLocaleString(LC())} ₺)</div>`;
+  return `<div class="eg-odenmemis"><span class="eg-donem-unlem2">!</span><span class="tek-satir-sigdir" style="flex:1;min-width:0;">(Ödenmemiş eğitmen tutarı: ${n.toLocaleString(LC())} ₺)</span></div>`;
 }
 function egSatirDurum(siId,idx,egId,bitis){
   if(egOdemeYapildiMi(siId,idx,egId))return 'odendi';

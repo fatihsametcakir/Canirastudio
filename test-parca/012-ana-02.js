@@ -217,7 +217,7 @@ const TX_EKSTRA=[
 [`(silinmiş sınıf)`,`(deleted class)`,`(удалённый класс)`],
 [`(silinmiş öğrenci)`,`(deleted student)`,`(удалённый ученик)`],
 [`({} ödeme dönem ortasında bölündü)`,`({} payment split mid-period)`,`({} платёж разделён посреди периода)`],
-[`(Ödenmemiş eğitmen tutarı: {} ₺)`,`(Unpaid instructor amount: {} ₺)`,`(Неоплаченная сумма преподавателя: {} ₺)`],
+[`(Ödenmemiş eğitmen tutarı: {} ₺)`,`(Unpaid instructor amount: {} ₺)`,`(Долг преподавателю: {} ₺)`],
 [`) Kayıtlı yapılan:`,`) Recorded as:`,`) Записано как:`],
 [`+ Bağlantı oluştur`,`+ Create link`,`+ Создать ссылку`],
 [`. Dönem`,`. Period`,`-й период`],
