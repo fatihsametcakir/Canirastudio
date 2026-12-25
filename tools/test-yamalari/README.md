@@ -5,3 +5,4 @@
 - 99xzo-test-yarisma-test-db.py: test.html'den Jack & Jill test veritabanına bağlanır (yarisma.html?proje=test; canlıya ASLA gitmez)
 - 99xzv-test-portal-yoklama-yerel.py: YALNIZCA TEST, canlıya ASLA gitmez: test'te sunucu olmadığından portal önizlemesinde `o_yoklama` isteğinin yerel karşılığı (`PORTAL_YOKLAMA_YEREL`)
 - 99zq-test-giris-yerel.py: YALNIZCA TEST, canlıya ASLA gitmez: giriş ve şifre akışının yerel karşılığı, '🧪 Giriş ekranı' düğmesi
+- 99zs-sinif-detay-hareketler.py: Sınıf detayı → öğrenci penceresinde 'Ders Hareketleri' kartı (yalnızca gösterim)

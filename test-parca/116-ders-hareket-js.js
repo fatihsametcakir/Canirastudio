@@ -48,8 +48,8 @@ var DHK={og:'',si:'',lim:15};
     if(!portal)S.siniflar.forEach(function(s){if(!L.some(function(x){return x.id===s.id;})&&S.odemeler.some(function(o){return o.sinifId===s.id&&o.ogrenciId===ogId;}))L.push({id:s.id,ad:s.ad+' · '+L3('Eski Sınıf','Former Class','Бывшая группа')});});
     return L;
   }
-  window.dersHareketHtml=function(ogId,portal){
-    var L=siniflar(ogId,portal);
+  window.dersHareketHtml=function(ogId,portal,tekSi){ // tekSi: yalnız bu sınıf (Kayıt İşlemleri; sınıf ve bakiye zaten üstte yazar)
+    var L=siniflar(ogId,portal);if(tekSi)L=L.filter(function(x){return x.id===tekSi;});
     if(DHK.og!==ogId){DHK.og=ogId;DHK.si='';DHK.lim=15;}
     if(!L.length)return '<div class="empty" style="padding:24px 0;"><div class="empty-text">'+t('henuz_sinif_kaydi_yok')+'</div></div>';
     if(!L.some(function(x){return x.id===DHK.si;}))DHK.si=L[0].id;
@@ -57,7 +57,7 @@ var DHK={og:'',si:'',lim:15};
     if(L.length>1)html+='<select class="tema-sel dhk-sec" onchange="dersHareketSinif(this.value)">'+L.map(function(x){return '<option value="'+esc(x.id)+'"'+(x.id===DHK.si?' selected':'')+'>'+esc(x.ad)+'</option>';}).join('')+'</select>';
     if(!H)return html+'<div class="empty" style="padding:24px 0;"><div class="empty-text">'+L3('Hareket yok','No activity','Нет операций')+'</div></div>';
     var b=H.bakiye;
-    html+='<div class="dhk-ozet"><div style="min-width:0;flex:1;"><div class="dhk-sinif">'+esc(sec.ad)+'</div><div class="dhk-bitis">'+(H.tek?L3('Tek Ders','Single Lesson','Разовый урок'):H.bitis?esc(bitisKisa(H.bitis)):L3('Ders Bakiyesi','Lesson Balance','Баланс уроков'))+'</div></div>'
+    if(!tekSi)html+='<div class="dhk-ozet"><div style="min-width:0;flex:1;"><div class="dhk-sinif">'+esc(sec.ad)+'</div><div class="dhk-bitis">'+(H.tek?L3('Tek Ders','Single Lesson','Разовый урок'):H.bitis?esc(bitisKisa(H.bitis)):L3('Ders Bakiyesi','Lesson Balance','Баланс уроков'))+'</div></div>'
       +(H.tek?'':'<div class="dhk-son '+(b>0?'arti':b<0?'eksi':'')+'">'+(b<0?'−'+dersAdet(-b):dersAdet(b))+'</div>')+'</div>';
     if(H.tek)html+='<div class="dhk-not">'+L3('Tek ders kaydında ders bakiyesi tutulmaz; ödemeler listelenir.','No lesson balance is kept for single lessons; payments are listed.','Для разовых уроков баланс не ведётся; показаны оплаты.')+'</div>';
     if(!H.satirlar.length)return html+'<div class="empty" style="padding:24px 0;"><div class="empty-text">'+L3('Hareket yok','No activity','Нет операций')+'</div></div>';
@@ -70,7 +70,10 @@ var DHK={og:'',si:'',lim:15};
     if(R.length>DHK.lim)html+='<button class="btn btn-sm" style="width:100%;margin-top:4px;" onclick="dersHareketDaha()">'+L3('Daha Fazla Göster','Show More','Показать ещё')+' ('+(R.length-DHK.lim)+')</button>';
     return html;
   };
-  function ciz(){if(document.getElementById('portal-screen').style.display==='flex'&&PORTAL_OG_ID)renderPortalIcerik();else renderOgDetay();}
+  var ki=null; // Kayıt İşlemleri penceresinde açık olan kart
+  function kiCiz(){document.getElementById('ki-hareket').innerHTML=dersHareketHtml(ki[0],false,ki[1]);}
+  window.kiHareketAc=function(b,ogId,siId){if(!b.closest('.ki-kart').classList.contains('acik')){ki=[ogId,siId];DHK={og:ogId,si:siId,lim:15};kiCiz();}kiKartAc(b);};
+  function ciz(){var g=document.querySelector('#m-kayit-islem.open .ki-kart.acik #ki-hareket');if(g&&ki&&!document.querySelector('#m-og-detay.open'))kiCiz();else if(document.getElementById('portal-screen').style.display==='flex'&&PORTAL_OG_ID)renderPortalIcerik();else renderOgDetay();}
   window.dersHareketSinif=function(v){DHK.si=v;DHK.lim=15;ciz();};
   window.dersHareketDaha=function(){DHK.lim+=20;ciz();};
   var _o=window.openOgDetay;window.openOgDetay=function(){DHK.og='';return _o.apply(this,arguments);};

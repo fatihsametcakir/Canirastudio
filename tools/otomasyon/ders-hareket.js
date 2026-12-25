@@ -38,6 +38,17 @@ async function kos({ dosya = 'test.html', resim } = {}) {
       if (resim) await p.screenshot({ path: `${resim}_${dil}_${tema}_yonetim.png` });
       await p.evaluate(() => openOgDetay('b', 'hareket')); await p.waitForTimeout(500); r = await tara('#m-og-detay-content'); if (dil === 'tr') ok(/Hediye Ders · Hastalık/.test(r.L[0]) && r.L.some(x => /Hediye Ders \+2/.test(x)) && r.L.some(x => /Hediye Paket \+4/.test(x)), e(r.L)); ok(!r.kes.length, dil + ' hediye kesik ' + e(r.kes));
       await p.evaluate(() => { openOgDetay('c', 'hareket'); dersHareketSinif('sa'); }); await p.waitForTimeout(500); r = await tara('#m-og-detay-content'); ok(r.sec === 2 && r.L.length === 8 && !r.kes.length, dil + ' iki sınıf ' + r.sec + ' ' + r.L.length + e(r.kes)); if (dil === 'tr') ok(r.L.some(x => /Yanlış giriş/.test(x)), 'neden yönetimde');
+      // Sınıf detayı → öğrenci: aynı satırlar, yalnız o sınıf (Fatih 26 Aralık 00:07)
+      if (await p.evaluate(() => typeof kiHareketAc === 'function')) {
+        const bekle = await p.evaluate(() => [...document.querySelectorAll('#m-og-detay-content .dhk-satir')].map(x => x.textContent));
+        await p.evaluate(() => { closeModal('m-og-detay'); openKayitIslem('sa', 'kc'); }); await p.waitForTimeout(700); ok(await p.evaluate(() => !document.querySelector('#ki-hareket .dhk-satir')), dil + ' kart kapalı başlamalı');
+        await p.click('#ki-har-kart .ki-kart-bas'); await p.waitForTimeout(700); r = await tara('#m-kayit-islem-content');
+        ok(e(await p.evaluate(() => [...document.querySelectorAll('#ki-hareket .dhk-satir')].map(x => x.textContent))) === e(bekle) && bekle.length === 8 && r.sec === 0 && !r.kes.length, dil + ' sınıf detayı ' + r.L.length + ' seçici ' + r.sec + e(r.kes));
+        if (resim) await p.screenshot({ path: `${resim}_${dil}_${tema}_sinif.png` });
+        await p.evaluate(() => { DHK.lim = 3; dersHareketDaha(); }); ok(await p.evaluate(() => document.querySelectorAll('#ki-hareket .dhk-satir').length === 8), dil + ' daha fazla');
+        await p.click('#ki-har-kart .ki-kart-bas'); await p.waitForTimeout(400); ok(await p.evaluate(() => document.getElementById('ki-hareket').offsetHeight === 0), dil + ' kapanmalı');
+        await p.evaluate(() => closeModal('m-kayit-islem'));
+      }
       await p.evaluate(() => { closeModal('m-og-detay'); PORTAL_OG_ID = 'c'; portalAc(); portalTab('odemeler'); portalOdeSec('hareket'); dersHareketSinif('sa'); }); await p.waitForTimeout(1200); r = await tara('#portal-icerik');
       ok(r.L.length === 8 && !r.kes.length, dil + ' portal ' + r.L.length + e(r.kes)); ok(!/Yanlış giriş/.test(r.m), dil + ' iç not portalda görünmemeli');
       if (resim) await p.screenshot({ path: `${resim}_${dil}_${tema}_portal.png` });

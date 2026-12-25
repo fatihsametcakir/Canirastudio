@@ -3455,6 +3455,7 @@ function openKayitIslem(siId,kayitId){
       ${donduruldu?'':k.tip==='paket'?`<div style="font-size:12px;color:var(--text3);">${bitisEtiket(gb)}: ${formatDateUzun(gb)}</div>`:(()=>{const _so=S.odemeler.filter(o=>o.ogrenciId===k.ogrenciId&&o.sinifId===siId&&o.tarih).map(o=>o.tarih).sort().pop();return _so?`<div style="font-size:12px;color:var(--text3);">${L3('Son Ödeme','Last Payment','Последняя оплата')}: ${formatDateUzun(_so)}</div>`:'';})()}
       <div class="ki-eylem" style="display:flex;gap:8px;margin-top:10px;"><button class="btn btn-amber btn-sm tek-satir-sigdir" id="btn-pasife-al" style="flex:1 1 0;min-width:0;white-space:nowrap;" onclick="kayitOgrenciPasife()">${L3('Pasife Al','Make Inactive','В неактивные')}</button>${dondurBtn}</div>
     </div>
+    <div class="ki-kart" id="ki-har-kart"><div class="ki-kart-bas" onclick="kiHareketAc(this,'${k.ogrenciId}','${siId}')"><div class="ki-baslik">${L3('Ders Hareketleri','Lesson Activity','Движение уроков')}</div><span class="odeme-sinif-chevron">›</span></div><div class="ki-kart-govde" id="ki-hareket"></div></div>
     ${tasHTML}
     <div class="ki-kart">
       <div class="ki-baslik">${L3('Kayıt türü','Enrollment type','Тип записи')}</div>
