@@ -1,5 +1,5 @@
 """YALNIZCA TEST (canlıya ASLA alınmaz): test'te sistem tarihini ileri alma aracı. Hamburger menüde "🧪 Test tarihi": tarih seç ya da +1 gün / +7 gün, "Gerçek tarih" sıfırlar.
-`simdikiZaman()` (bugunTarih dahil) seçilen günü döndürür (saat gerçek saat); üstteki TEST ORTAMI rozetinde seçili tarih görünür. Seçim tarayıcıda kalır (test_ öneki).
+`simdikiZaman()` (bugunTarih dahil) seçilen günü döndürür (saat boşsa gerçek saat, 'Saat' girilirse o saat); üstteki TEST ORTAMI rozetinde seçili tarih görünür. Seçim tarayıcıda kalır (test_ öneki).
 Not: tarih/saat doğrudan `new Date()` ile okunan birkaç küçük yer (örn. veri yenileme zamanı) gerçek zamanda kalır; hak/borç/dönem hesapları `simdikiZaman()` kullanır.
 Test amaçlı geçmişe de alınabilir; pasife alma/aktife alma olayları seçili tarihle yazılır."""
 JS = r"""
@@ -8,14 +8,17 @@ JS = r"""
 (function(){
   var KEY='testSimTarih';
   var _gercek=window.simdikiZaman;
+  function okuSaat(){try{var x=localStorage.getItem('testSimSaat')||'';return /^\d{2}:\d{2}$/.test(x)?x:'';}catch(e){return '';}}
+  function yazSaat(x){try{if(x)localStorage.setItem('testSimSaat',x);else localStorage.removeItem('testSimSaat');}catch(e){}}
   function oku(){try{return localStorage.getItem(KEY)||'';}catch(e){return '';}}
   window.simdikiZaman=function(){
-    var d=new Date(),s=oku();
+    var d=_gercek(),s=oku(),sa=okuSaat();
     if(/^\d{4}-\d{2}-\d{2}$/.test(s)){var p=s.split('-');d.setFullYear(+p[0],+p[1]-1,+p[2]);}
+    if(sa){var q=sa.split(':');d.setHours(+q[0],+q[1],0,0);}
     return d;
   };
   function ay(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'});}
-  function rozet(){var r=document.getElementById('test-rozet');if(!r)return;var s=oku();r.textContent=s?('TEST ORTAMI · '+ay(s)):'TEST ORTAMI';r.style.whiteSpace='nowrap';}
+  function rozet(){var r=document.getElementById('test-rozet');if(!r)return;var s=oku(),sa=okuSaat();r.textContent='TEST ORTAMI'+(s?' · '+ay(s):'')+(sa?' · '+sa:'');r.style.whiteSpace='nowrap';}
   function yaz(s){try{if(s)localStorage.setItem(KEY,s);else localStorage.removeItem(KEY);}catch(e){}rozet();var g=document.getElementById('test-tarih-gir');if(g)g.value=s||'';try{renderAll();}catch(e){}}
   function ds(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
   window.testTarihAc=function(){
@@ -28,6 +31,7 @@ JS = r"""
       '<div style="font-size:17px;font-weight:600;margin-bottom:4px;">🧪 Test tarihi</div>'+
       '<div style="font-size:12px;color:var(--text3);margin-bottom:12px;">Hak, gecikme (−N) ve dönem hesapları seçilen güne göre yapılır. Yalnızca test.</div>'+
       '<label>Tarih</label><input id="test-tarih-gir" type="date" value="'+bugun+'"/>'+
+      '<label style="margin-top:8px;display:block;">Saat (boşsa gerçek saat)</label><input id="test-saat-gir" type="time" value="'+okuSaat()+'"/>'+
       '<div style="display:flex;gap:8px;margin-top:10px;"><button class="btn btn-ghost btn-sm" style="flex:1;" id="tt-1">+1 gün</button><button class="btn btn-ghost btn-sm" style="flex:1;" id="tt-7">+7 gün</button></div>'+
       '<div style="display:flex;gap:8px;margin-top:8px;"><button class="btn btn-ghost" style="flex:1;" id="tt-sifirla">Gerçek tarih</button><button class="btn btn-green" style="flex:1;" id="tt-uygula">Uygula</button></div>'+
       '<button class="btn btn-ghost" style="width:100%;margin-top:8px;" id="tt-kapat">Kapat</button></div>';
@@ -35,8 +39,8 @@ JS = r"""
     var g=function(i){return document.getElementById(i);};
     var kaydir=function(n){var d=window.simdikiZaman();d.setDate(d.getDate()+n);yaz(ds(d));};
     g('tt-1').onclick=function(){kaydir(1);};g('tt-7').onclick=function(){kaydir(7);};
-    g('tt-uygula').onclick=function(){var v=g('test-tarih-gir').value;if(v)yaz(v);o.remove();};
-    g('tt-sifirla').onclick=function(){yaz('');o.remove();};
+    g('tt-uygula').onclick=function(){var v=g('test-tarih-gir').value;yazSaat(g('test-saat-gir').value);if(v)yaz(v===ds(_gercek())?'':v);o.remove();};
+    g('tt-sifirla').onclick=function(){yazSaat('');yaz('');o.remove();};
     g('tt-kapat').onclick=function(){o.remove();};
     o.addEventListener('click',function(e){if(e.target===o)o.remove();});
   };

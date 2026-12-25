@@ -11,7 +11,7 @@
       var ods=(odemelerOgSinif(ogId,siId)||[]).filter(function(o){return o.hediye&&o.tarih;});
       if(!ods.length)return h;
       var G=0,donem=true;
-      var bg=bugunTarih();
+      var bg=dersSiniri(si);
       hesaplaOdemeDersTarihleri(ogId,siId).forEach(function(x){
         if(!x.od.hediye)return;var n=x.tarihler.filter(function(d){return d>=bg;}).length;if(!n)return;
         G+=n;if(x.od.odTip==='tekders'||(x.od.dersSayisiOzel!=null&&x.od.dersSayisiOzel%4!==0))donem=false;

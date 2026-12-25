@@ -18,7 +18,7 @@ function ddPlan(siId,ogId,n,paketOnce){
     var sira=hesaplaOdemeDersTarihleri(ogId,siId).slice().reverse();if(paketOnce)sira=sira.filter(function(x){return !x.od.hediye;}).concat(sira.filter(function(x){return x.od.hediye;}));
     sira.forEach(function(x){
       if(kal<=0)return;
-      var al=Math.min(kal,x.tarihler.filter(function(d){return d>=bugun;}).length);if(!al)return;if(x.od.hediye)hed+=al;
+      var al=Math.min(kal,x.tarihler.filter(function(d){return d>=dersSiniri(si);}).length);if(!al)return;if(x.od.hediye)hed+=al;
       ucret+=(x.od.tutar||0)*al/(x.tarihler.length+(x.dusum?x.dusum.length:0));ods.push({id:x.od.id,al:al,yeni:x.tarihler.length+((x.od.iade&&x.od.iade.ders)||0)-al});kal-=al;
     });
     S.odemeler=eskiO.map(function(o){var p=ods.find(function(q){return q.id===o.id;});return p?Object.assign({},o,{dersSayisiOzel:p.yeni,dersDusum:(o.dersDusum||[]).concat([{adet:p.al,tarih:bugun}])}):o;});
