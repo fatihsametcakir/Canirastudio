@@ -18,6 +18,11 @@ async function kos({ dosya = 'test.html', resim } = {}) {
       n++; if (!r) H.push(`  ✗ ${et} etiket çizilmedi`); else { if (r.satir !== 1 || r.tasma || r.kart) H.push(`  ✗ ${et} ${JSON.stringify(r)}`); if (!/₺\)$/.test(r.metin)) H.push(`  ✗ ${et} ₺ yok: ${r.metin}`); if (r.punto < 7.5) H.push(`  ✗ ${et} yazı çok küçük: ${r.punto}`); if (dil !== 'tr' && /Ödenmemiş/.test(r.metin)) H.push(`  ✗ ${et} Türkçe: ${r.metin}`); }
       H.push(...p.hatalar.map(x => `  ✗ ${et} ${x}`)); if (resim && tutar === 5308) await p.screenshot({ path: `${resim}_${dil}_${tema}.png` }); if (process.env.AYRINTI) console.log(et, JSON.stringify(r)); await p.context().close();
     }
+    // Eksi kâr notu nedeni doğru söyler (Fatih 26 Aralık 02:13): 27.600−19.600−5.342=2.658 kaldı, 5.308 eğitmen ödemesi −2.650 yaptı
+    const p = await sayfaAc(b, dosya, { genislik: 360, yukseklik: 780 });
+    const z = await p.evaluate(() => { const d = { sinifGelir: 27600, kira: 19600, pratikPay: 5342, bolunenPay: 0, basEgitmenKar: -2650 }; return ['tr', 'en', 'ru'].map(l => { LANG = l; return [zararNotu(d), zararNotu({ ...d, sinifGelir: 20000, basEgitmenKar: -4942 }) === t('gg_zarar_not'), zararNotu({ ...d, bolunenPay: 3000 }) === t('gg_zarar_not')]; }); });
+    n += 3; if (z[0][0] !== '⚠ Bu ay gelir kira ve pratiği karşıladı. Eğitmen ödemeleriyle birlikte 2.650 ₺ eksiye düştü.') H.push('  ✗ eksi notu ' + z[0][0]);
+    z.forEach((x, i) => { if (!/2.650 ₺/.test(x[0]) || !x[1] || !x[2] || (i && /[ğış]/.test(x[0]))) H.push('  ✗ eksi notu ' + JSON.stringify(x)); }); await p.context().close();
   } finally { await b.close(); }
   return { hatalar: H, ozet: `${n} denetim` };
 }

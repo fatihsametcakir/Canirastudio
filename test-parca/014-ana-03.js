@@ -3253,6 +3253,12 @@ function bolunenDonemKalemleri(donemBasStr){
   ekGiderlerListe().forEach(g=>{const a=ekGiderTutarAyda(g,ay);if(a>0&&ekGiderBolunurAyda(g.id,ay))out.push({ad:g.ad,tutar:Math.round(a*12/13)});});
   return out;
 }
+// Eksi stüdyo kârının nedeni: gelir kira+pratiğe mi yetmedi, yoksa eğitmen ödemesi (4 haftalık dönem) mi eksiye düşürdü
+function zararNotu(d){
+  if(d.sinifGelir-d.kira-d.pratikPay-(d.bolunenPay||0)<0)return t('gg_zarar_not');
+  const n=(-d.basEgitmenKar).toLocaleString(LC())+' ₺';
+  return L3('⚠ Bu ay gelir kira ve pratiği karşıladı. Eğitmen ödemeleriyle birlikte '+n+' eksiye düştü.','⚠ This month income covered rent and practice. With instructor payments it is '+n+' below zero.','⚠ В этом месяце доход покрыл аренду и практику. С выплатами преподавателям вышло на '+n+' ниже нуля.');
+}
 function sinifAyPayHesapla(si,ay,sinifGelir,pratikPay,gelecek,as,bolPay){
   const egitmen=S.egitmenler.find(e=>e.id===si.egitmenId);
   const egitmen2=S.egitmenler.find(e=>e.id===si.egitmen2Id);
