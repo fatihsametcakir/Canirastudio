@@ -1,84 +1,117 @@
 
-/* Ders Videoları: aktif/kapalı gruplar + sınıf filtresi */
-var VS_FILTRE='',VS_KAPALI_ACIK=false;
-function vsEsc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
-function vsNorm(x){return (x||'').toString().trim().toLocaleLowerCase('tr');}
-function vsBagliSinif(vs){
-  var l=S.siniflar||[];
-  if(vs.sinifId){var b=l.find(function(s){return s.id===vs.sinifId;});if(b)return b;}
-  var n=vsNorm(vs.ad);
-  var tam=l.filter(function(s){return vsNorm(s.ad)===n;});if(tam.length)return tam.sort(function(a,b){return (a.durum==='pasif'?1:0)-(b.durum==='pasif'?1:0);})[0];
-  if(n.length<4)return null;
-  var kismi=l.filter(function(s){var a=vsNorm(s.ad);return a.length>=4&&(a.indexOf(n)>=0||n.indexOf(a)>=0);});
-  return kismi.length===1?kismi[0]:null;
-}
-function vsKapaliMi(vs){var s=vsBagliSinif(vs);return !!(s&&s.durum==='pasif');}
-var VS_FILTRE_KAPALI='';
-var VS_LISTE='';
-function vsListeAc(k){VS_LISTE=(VS_LISTE===k?'':k);renderVideolar();}
-function vsFiltreSec(v){VS_FILTRE=v;VS_LISTE='';renderVideolar();}
-function vsFiltreKapaliSec(v){VS_FILTRE_KAPALI=v;VS_LISTE='';VS_KAPALI_ACIK=true;renderVideolar();}
-function vsKapaliToggle(){VS_KAPALI_ACIK=!VS_KAPALI_ACIK;renderVideolar();}
-function vsKartHtml(vs,i){
-  var acik=VS_ACIK.has(vs.id),renk=RENK_BAR[i%RENK_BAR.length],cached=VIDEO_CACHE[vs.playlistId];
-  var badgeMetin=cached?(cached.items.length?cached.items.length+' '+t('video'):t('henuz_video_yok')):t('yukleniyor');
-  return '<div class="video-kart'+(acik?' expanded':'')+'" id="vs-card-'+vs.id+'" style="--vk-c:'+renk+';" onclick="toggleVideoSinif(\''+vs.id+'\')">'+
-   '<div class="vk-satir"><div class="vk-ikon">🎬</div><div class="vk-metin"><div class="vk-ad">'+vs.ad+'</div><span class="vk-badge" id="vs-badge-'+vs.id+'">'+badgeMetin+'</span>'+(vsBagliSinif(vs)?'':'<span class="vk-bagsiz" onclick="event.stopPropagation();openVideoSinifModal(\''+vs.id+'\')">Sınıf bağlı değil · bağla ›</span>')+'</div>'+
-   '<span class="vk-dots" onclick="event.stopPropagation();toggleVideoMenu(\''+vs.id+'\')">⋯</span><span class="vk-chevron">⌄</span></div>'+
-   (VS_MENU_OPEN===vs.id?'<div class="vk-menu" onclick="event.stopPropagation();"><button onclick="toggleVideoMenu(null);openVideoSinifModal(\''+vs.id+'\')">'+t('btn_duzenle')+'</button><div class="vk-menu-divider"></div><button class="danger" onclick="toggleVideoMenu(null);silVideoSinif(\''+vs.id+'\')">🗑 '+t('btn_sil')+'</button></div>':'')+
-   (acik?'<div id="vs-videos-'+vs.id+'"></div>':'')+'</div>';
-}
-function vsSelectBlur(){var a=document.activeElement;if(a&&a.tagName==='SELECT'&&a.closest&&a.closest('#videolar-list'))a.blur();}
-function renderVideolar(){
-  var el=document.getElementById('videolar-list');if(!el)return;
-  /* Filtre listesi açıkken (arka plan yenilemesi) öğeyi yeniden çizme: aksi halde açılır liste ekranda asılı kalır. Seçim yapılınca zaten çizilir. */
-  var tum=[].concat(S.videoSiniflar).sort(function(a,b){return a.ad.localeCompare(b.ad,'tr');});
-  if(!tum.length){el.className='';el.innerHTML='<div class="empty"><div class="empty-icon">🎬</div><div class="empty-text">'+t('empty_sinif')+'</div>'+bosCta('İlk sınıfı ekle','openVideoSinifModal()')+'</div>';return;}
-  var idx={};tum.forEach(function(v,i){idx[v.id]=i;});
-  var tumAktif=tum.filter(function(v){return !vsKapaliMi(v);}),tumKapali=tum.filter(vsKapaliMi);
-  if(VS_FILTRE&&!tumAktif.some(function(v){return v.id===VS_FILTRE;}))VS_FILTRE='';
-  if(VS_FILTRE_KAPALI&&!tumKapali.some(function(v){return v.id===VS_FILTRE_KAPALI;}))VS_FILTRE_KAPALI='';
-  var aktif=VS_FILTRE?tumAktif.filter(function(v){return v.id===VS_FILTRE;}):tumAktif;
-  var kapali=VS_FILTRE_KAPALI?tumKapali.filter(function(v){return v.id===VS_FILTRE_KAPALI;}):tumKapali;
-  var liste=aktif.concat(kapali);
-  function sel(l,sec,fn,ad,key){
-    return '<div class="vs-filtre-kap"><select aria-label="'+ad+'" onchange="'+fn+'(this.value)"><option value="">'+ad+' ('+l.length+')</option>'+
-      l.map(function(v){return '<option value="'+v.id+'"'+(v.id===sec?' selected':'')+'>'+vsEsc(v.ad)+'</option>';}).join('')+'</select></div>';
+/* Tüm select'ler için uygulama içi açılır liste (telefonun yerel penceresi açılmaz; geri tuşu uygulamada kalır) */
+(function(){
+  window.CB_ACIK=false;
+  var ov=null;
+  function etiket(sel){
+    var t=sel.getAttribute('aria-label');if(t)return t;
+    var f=sel.closest&&sel.closest('.field,.form-group,.fld');
+    var l=f&&f.querySelector('label');if(l&&l.textContent.trim())return l.textContent.trim();
+    var p=sel.previousElementSibling;if(p&&p.tagName==='LABEL')return p.textContent.trim();
+    return '';
   }
-  var h='';
-  if(tumAktif.length)h+=sel(tumAktif,VS_FILTRE,'vsFiltreSec','Tüm aktif sınıflar','akt');
-  h+='<div class="vs-baslik"><span>Aktif sınıflar ('+aktif.length+')</span></div>';
-  h+=aktif.length?aktif.map(function(v){return vsKartHtml(v,idx[v.id]);}).join(''):'<div class="vs-bos">Aktif sınıf yok</div>';
-  if(tumKapali.length){
-    h+='<div class="vs-baslik tik" onclick="vsKapaliToggle()"><span>🔒 Kapalı sınıflar ('+tumKapali.length+')</span><span class="vs-ok" style="transform:rotate('+(VS_KAPALI_ACIK?180:0)+'deg)">⌄</span></div>';
-    if(VS_KAPALI_ACIK){h+=sel(tumKapali,VS_FILTRE_KAPALI,'vsFiltreKapaliSec','Tüm kapalı sınıflar','kap')+kapali.map(function(v){return vsKartHtml(v,idx[v.id]);}).join('');}
+  window.cbKapat=function(){if(ov){ov.remove();ov=null;}window.CB_ACIK=false;};
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#langBtn,#langBtnPortal,#langBtnEg,#langBtnAs,#langBtnLogin');if(!b)return;e.preventDefault();e.stopImmediatePropagation();window.dilCombo(b);},true);
+  window.dilCombo=function(btn){
+    var D=['tr','en','ru'],AD=['Türkçe','English','Русский'];
+    var sahte={options:AD.map(function(a){return {textContent:a};}),selectedIndex:Math.max(0,D.indexOf(LANG)),
+      getBoundingClientRect:function(){return btn.getBoundingClientRect();},
+      dispatchEvent:function(e){if(e.type==='change'){var y=D[sahte.selectedIndex];if(y&&y!==LANG){LANG=y;localStorage.setItem('appLang',LANG);applyLang();}}return true;}};
+    acCombo(sahte);
+  };
+  function sec(sel,idx){
+    sel.selectedIndex=idx;
+    try{sel.dispatchEvent(new Event('input',{bubbles:true}));}catch(e){}
+    sel.dispatchEvent(new Event('change',{bubbles:true}));
+    cbKapat();
   }
-  el.className='';el.innerHTML=h;
-  VS_ACIK.forEach(function(id){var vs=liste.find(function(v){return v.id===id;});if(vs&&document.getElementById('vs-videos-'+id))loadPlaylistInto(vs.playlistId,id);});
-  liste.forEach(function(vs){if(vs.playlistId)ensureVideoCount(vs.id,vs.playlistId);});
-}
-(function(){
-  var sp=window.showPage;
-  function sifirla(){VS_LISTE='';VS_FILTRE='';VS_FILTRE_KAPALI='';VS_KAPALI_ACIK=false;}
-  if(typeof sp==='function')window.showPage=function(p){
-    sifirla(); /* sayfaya girerken de, sayfadan çıkarken de filtreler sıfırlanır */
-    var r=sp.apply(this,arguments);
-    if(p==='videolar'){try{renderVideolar();}catch(e){}}
-    return r;
-  };
-})();
-(function(){
-  var da=window.drawerAc;
-  if(typeof da==='function')window.drawerAc=function(){VS_LISTE='';return da.apply(this,arguments);};
-})();
-(function(){
-  var orj=openVideoSinifModal;
-  openVideoSinifModal=function(id){
-    orj(id);
-    var sel=document.getElementById('vs-sinif');if(!sel)return;
-    var vs=id?S.videoSiniflar.find(function(v){return v.id===id;}):null;
-    var l=[].concat(S.siniflar).sort(function(a,b){var ap=a.durum==='pasif'?1:0,bp=b.durum==='pasif'?1:0;return ap-bp||a.ad.localeCompare(b.ad,'tr');});
-    sel.innerHTML='<option value="">Otomatik (ada göre)</option>'+l.map(function(s){return '<option value="'+s.id+'">'+vsEsc(s.ad)+(s.durum==='pasif'?' (kapalı)':'')+'</option>';}).join('');
-    sel.value=(vs&&vs.sinifId)||'';
-  };
+  /* Tüm açılır seçiciler (şube, eğitmen, sınıf, formlar…): pencere değil, seçicinin hemen altında açılan combo box (açılır liste); yer yoksa yukarı açılır */
+  function acCombo(sel){
+    cbKapat();
+    ov=document.createElement('div');ov.id='cb-ov';ov.className='cb-combo';
+    var dd=document.createElement('div');dd.className='cb-dd';
+    var opts=sel.options;
+    for(var i=0;i<opts.length;i++){(function(i){
+      var o=opts[i];
+      var b=document.createElement('button');b.type='button';b.className='cb-op'+(i===sel.selectedIndex?' sec':'');
+      var sp=document.createElement('span');sp.textContent=o.textContent;b.appendChild(sp);
+      if(i===sel.selectedIndex){var c=document.createElement('span');c.textContent='✓';b.appendChild(c);}
+      if(o.disabled)b.disabled=true;
+      b.onclick=function(){sec(sel,i);};
+      dd.appendChild(b);
+    })(i);}
+    if(opts.length>=8){
+      var _w=document.createElement('div');_w.className='search-wrap cb-ara';
+      _w.innerHTML='<input type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+(window.L3?L3('Ara...','Search...','Поиск...'):'Ara...')+'"/><button type="button" class="search-clear" aria-label="✕">✕</button><span class="cb-ara-ik">🔍</span>';
+      dd.insertBefore(_w,dd.firstChild);
+      var _bos=document.createElement('div');_bos.className='cb-ara-bos';_bos.style.display='none';_bos.textContent=(window.L3?L3('Sonuç bulunamadı','No results','Ничего не найдено'):'Sonuç bulunamadı');dd.appendChild(_bos);
+      var _in=_w.querySelector('input'),_x=_w.querySelector('.search-clear');
+      var _n=function(s){return String(s||'').toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').replace(/ş/g,'s').replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ö/g,'o').replace(/ç/g,'c');};
+      var _suz=function(){var q=_n(_in.value.trim()),say=0;dd.querySelectorAll('.cb-op').forEach(function(b){var g=!q||_n(b.textContent).indexOf(q)>=0;b.style.display=g?'':'none';if(g)say++;});_bos.style.display=say?'none':'';_x.classList.toggle('visible',_in.value.length>0);};
+      _in.addEventListener('input',_suz);
+      _x.addEventListener('click',function(){_in.value='';_suz();});
+    }
+    ov.appendChild(dd);
+    ov.addEventListener('click',function(e){if(e.target===ov)cbKapat();});
+    document.body.appendChild(ov);
+    window.CB_ACIK=true;
+    var r=sel.getBoundingClientRect(),vh=window.innerHeight;
+    var yuk=Math.min(dd.scrollHeight,Math.round(vh*.5));
+    var asagi=vh-r.bottom-12,yukari=r.top-12,acAsagi=asagi>=yuk||asagi>=yukari;
+    var mh=Math.max(120,Math.min(yuk,acAsagi?asagi:yukari));
+    var vw=window.innerWidth,gen=Math.max(r.width,Math.min(260,vw-24)),sol=Math.max(12,Math.min(r.left,vw-12-gen));
+    dd.style.cssText='left:'+Math.round(sol)+'px;width:'+Math.round(gen)+'px;max-height:'+mh+'px;'+(acAsagi?'top:'+Math.round(r.bottom+4)+'px;':'bottom:'+Math.round(vh-r.top+4)+'px;');
+    try{if(!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))dd.animate([{opacity:0,transform:'translateY('+(acAsagi?-8:8)+'px) scaleY(.96)'},{opacity:1,transform:'none'}],{duration:180,easing:'cubic-bezier(.22,.8,.2,1)'});}catch(e){}
+    var sc=dd.querySelector('.cb-op.sec');if(sc&&sc.scrollIntoView)sc.scrollIntoView({block:'nearest'});
+  }
+  function ac(sel){
+    if(!sel.hasAttribute('data-popup')){acCombo(sel);return;} /* varsayılan: seçicinin altında combo box; data-popup işaretli seçici eski pencere listesiyle açılır */
+    cbKapat();
+    ov=document.createElement('div');ov.id='cb-ov';
+    var h='<div class="cb-panel"><div class="cb-bas"><span></span><button type="button" class="cb-x" aria-label="Kapat">✕</button></div><div class="cb-liste"></div></div>';
+    ov.innerHTML=h;
+    ov.querySelector('.cb-bas span').textContent=etiket(sel);
+    var liste=ov.querySelector('.cb-liste');
+    var opts=sel.options,grup=null;
+    for(var i=0;i<opts.length;i++){(function(i){
+      var o=opts[i];
+      if(o.parentNode&&o.parentNode.tagName==='OPTGROUP'&&o.parentNode!==grup){grup=o.parentNode;var g=document.createElement('div');g.className='cb-grup';g.textContent=grup.label;liste.appendChild(g);}
+      else if(!(o.parentNode&&o.parentNode.tagName==='OPTGROUP'))grup=null;
+      var b=document.createElement('button');b.type='button';b.className='cb-op'+(i===sel.selectedIndex?' sec':'');
+      var s=document.createElement('span');s.textContent=o.textContent;b.appendChild(s);
+      if(i===sel.selectedIndex){var c=document.createElement('span');c.textContent='✓';b.appendChild(c);}
+      if(o.disabled)b.disabled=true;
+      b.onclick=function(){sec(sel,i);};
+      liste.appendChild(b);
+    })(i);}
+    ov.addEventListener('click',function(e){if(e.target===ov||e.target.classList.contains('cb-x'))cbKapat();});
+    document.body.appendChild(ov);
+    window.CB_ACIK=true;
+    /* Geri tuşu girdisi ortak mekanizmadan gelir (index.html: dokunuştan sonra geriDokunusSonrasi) */
+    var s=liste.querySelector('.cb-op.sec');if(s&&s.scrollIntoView)s.scrollIntoView({block:'center'});
+  }
+  function uygunMu(el){return el&&el.tagName==='SELECT'&&!el.disabled&&!el.multiple&&!(el.size>1)&&!el.hasAttribute('data-native');}
+  /* select'e doğrudan dokunma kapalı (CSS pointer-events:none) → yerel liste açılamaz; dokunuş üstteki öğeye düşer, altındaki select bulunup uygulama içi liste açılır */
+  function altindakiSelect(e){
+    var x=e.clientX,y=e.clientY,hedef=e.target;
+    if(uygunMu(hedef))return hedef;
+    var l=document.querySelectorAll('select');
+    for(var i=0;i<l.length;i++){
+      var s=l[i];if(!uygunMu(s))continue;
+      var r=s.getBoundingClientRect();
+      if(r.width<2||r.height<2||x<r.left||x>r.right||y<r.top||y>r.bottom)continue;
+      if(hedef&&hedef.contains&&hedef.contains(s)&&hedef!==document.body&&hedef!==document.documentElement)return s;
+    }
+    return null;
+  }
+  document.addEventListener('click',function(e){
+    if(window.CB_ACIK&&e.target.closest&&e.target.closest('#cb-ov'))return;
+    var s=altindakiSelect(e);if(s){e.preventDefault();e.stopPropagation();ac(s);}
+  },true);
+  document.addEventListener('keydown',function(e){var el=e.target;if(uygunMu(el)&&(e.key==='Enter'||e.key===' '||e.key==='ArrowDown')){e.preventDefault();ac(el);}},true);
+  ['showPage','goBack','drawerAc','drawerKapat','openModal','closeModal','goTo'].forEach(function(n){
+    var f=window[n];if(typeof f!=='function')return;
+    window[n]=function(){cbKapat();return f.apply(this,arguments);};
+  });
+  document.addEventListener('visibilitychange',cbKapat);
 })();

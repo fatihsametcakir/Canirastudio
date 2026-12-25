@@ -253,6 +253,9 @@ function renderGelirTrend(){
 const SRV_MESAJLAR={'Telefon ve şifre zorunludur.':'tel_sifre_zorunlu','Telefon numarası veya şifre hatalı.':'srv_hatali_giris','Oturum süresi doldu. Lütfen tekrar giriş yapın.':'srv_oturum','Kayıt bulunamadı.':'srv_kayit_yok','Eğitmen kaydı bulunamadı.':'srv_kayit_yok','Yeni şifre en az 6 karakter olmalı.':'en_az_6_uyari','Mevcut şifre hatalı.':'srv_eski_hatali','Yeni şifre telefon numaranızın son 4 hanesi olamaz.':'srv_son4','Önce şifrenizi değiştirin.':'srv_once_sifre','Mesaj boş olamaz.':'srv_mesaj_bos','Bugün için mesaj sınırına ulaştınız.':'srv_mesaj_limit','Yetkisiz.':'srv_yetkisiz','Sunucu hatası. Lütfen tekrar deneyin.':'srv_sunucu','Geçersiz istek.':'srv_sunucu','Bilinmeyen işlem.':'srv_sunucu','Yalnızca POST.':'srv_sunucu','Tarih ve saat geçerli olmalı.':'srv_tarih_saat','Süre 0,5 ile 4 saat arasında, yarım saat adımlarıyla olmalı.':'srv_sure','Geçmiş bir tarihe ders planlanamaz.':'srv_gecmis','Bu öğrencinin sizinle aktif bir özel ders paketi yok.':'srv_paket_yok','Bu saatte başka bir dersiniz var.':'srv_cakisma','Ders bulunamadı.':'srv_ders_yok','Paketten düşülmüş ders değiştirilemez.':'srv_dusulmus'};
 function srvMsg(m){
   if(!m)return '';
+  if(m==='Yeni şifre geçici şifreyle aynı olamaz.')return L3(m,'The new password must differ from the temporary one.','Новый пароль должен отличаться от временного.');
+  if(m==='Telefon numaranızı yazın.')return L3(m,'Enter your phone number.','Введите номер телефона.');
+  if(m==='Kullanıcı adınızı yazın.')return L3(m,'Enter your username.','Введите имя пользователя.');
   const k=SRV_MESAJLAR[m];if(k)return t(k);
   const x=/^Çok fazla hatalı deneme\. (\d+) (dakika|saniye)/.exec(m);
   if(x)return t('srv_kilit').replace('{n}',x[1]).replace('{b}',t(x[2]==='dakika'?'srv_dk':'srv_sn'));
@@ -313,7 +316,7 @@ async function egitmenBaslat(ilkGiris,ad){
   }else if(!ilkGiris){await egVeriTazele();}
   if(ilkGiris){
     document.getElementById('eg-baslik').textContent=t('merhaba')+(ad?', '+ad:'')+'!';
-    document.getElementById('eg-icerik').innerHTML=`<div class="portal-card" style="text-align:center;padding:28px 18px;"><div style="font-size:34px;margin-bottom:8px;">🔑</div><div style="font-size:15px;font-weight:600;margin-bottom:6px;">'+t('portal_devam_sifre')+'</div><button class="btn btn-purple" style="margin-top:12px;" onclick="egSifreModal(true)">${t('sifre_belirle')}</button></div>`;
+    document.getElementById('eg-icerik').innerHTML=`<div class="portal-card" style="text-align:center;padding:28px 18px;"><div style="font-size:34px;margin-bottom:8px;">🔑</div><div style="font-size:15px;font-weight:600;margin-bottom:6px;">${t('portal_devam_sifre')}</div><button class="btn btn-purple" style="margin-top:12px;" onclick="egSifreModal(true)">${t('sifre_belirle')}</button></div>`;
     document.querySelector('#egitmen-screen .bottom-nav').style.display='none';
     egSifreModal(true);return;
   }
@@ -1512,14 +1515,15 @@ function bildirimOgrenciAc(gid){
     '<div class="bd-baslik">Kayıtlı sınıflar</div>'+sinifHtml);
 }
 function notifBadgeGuncelle(){
-  const sayi=_NOTIF_N+_NOTIF_B+_NOTIF_O+bildirimYeniSayi('odeme')+bildirimYeniSayi('ogrenci'),badge=document.getElementById('notif-badge');
+  sifreTalepBasla();const sayi=stBekleyen().length+_NOTIF_N+_NOTIF_B+_NOTIF_O+bildirimYeniSayi('odeme')+bildirimYeniSayi('ogrenci'),badge=document.getElementById('notif-badge');
   if(badge){const _bd=sayi>0?'flex':'none',_bt=String(sayi>9?'9+':sayi);if(badge.style.display!==_bd)badge.style.display=_bd;if(badge.textContent!==_bt)badge.textContent=_bt;}
   const _nb=document.getElementById('notif-btn');if(_nb)_nb.classList.toggle('notif-yanip',sayi>0);
 }
 
 function bildirimlerAcBas(){
   let tab='notlar';
-  if(bildirimYeniSayi('odeme')+bildirimYeniSayi('ogrenci')>0)tab='tumu';
+  if(stBekleyen().length)tab='onay';
+  else if(bildirimYeniSayi('odeme')+bildirimYeniSayi('ogrenci')>0)tab='tumu';
   else if(_NOTIF_N+_NOTIF_B>0)tab='notlar';
   else if(_NOTIF_O>0)tab='onay';
   else if(bildirimYeniSayi('odeme')>0)tab='odeme';
@@ -1554,12 +1558,12 @@ async function bildirimlerAc(tab){
   const okunmamis=notlar.filter(n=>!n.okundu).length;
   const ust=okunmamis?`<button class="btn b-dk" style="width:100%;margin-bottom:var(--bosluk);" id="bildirim-okundu-btn" onclick="bildirimlerOkunduYap()">✓ ${t('okundu_yap')} (${okunmamis})</button>`:'';
   const sekme=(k,ad,n)=>`<button class="btn btn-sm" style="flex:1;${BILDIRIM_TAB===k?'background:var(--accent);color:#fff;':'background:var(--surface2);color:var(--text2);'}" onclick="bildirimlerAc('${k}')">${ad}${n>0?'<span class="bld-n">'+n+'</span>':''}</button>`;
-  const sekmeler=`<div class="bld-sekmeler" style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:12px;"><div style="display:flex;gap:4px;flex:1 1 100%;">${sekme('tumu',L3('Tümü','All','Все'),bildirimYeniSayi('odeme')+bildirimYeniSayi('ogrenci'))}${sekme('odeme',t('bld_odemeler'),bildirimYeniSayi('odeme'))}${sekme('ogrenci',t('bld_ogrenciler'),bildirimYeniSayi('ogrenci'))}</div><div style="display:flex;gap:4px;flex:1 1 100%;">${sekme('notlar',t('ogrenci_notlari'),_NOTIF_N+_NOTIF_B)}${sekme('onay',t('onay_bildirimleri'),_NOTIF_O)}</div><div style="display:flex;gap:4px;flex:1 1 100%;">${sekme('bekleyenlerim',t('onay_bekleyenler'),ONAY_LISTE.filter(x=>x.durum==='bekliyor'&&x.talepEden===onayKendiEposta()).length)}${sekme('onaygecmis',t('onay_gecmisi'),0)}</div></div>`;
+  const sekmeler=`<div class="bld-sekmeler" style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:12px;"><div style="display:flex;gap:4px;flex:1 1 100%;">${sekme('tumu',L3('Tümü','All','Все'),bildirimYeniSayi('odeme')+bildirimYeniSayi('ogrenci'))}${sekme('odeme',t('bld_odemeler'),bildirimYeniSayi('odeme'))}${sekme('ogrenci',t('bld_ogrenciler'),bildirimYeniSayi('ogrenci'))}</div><div style="display:flex;gap:4px;flex:1 1 100%;">${sekme('notlar',t('ogrenci_notlari'),_NOTIF_N+_NOTIF_B)}${sekme('onay',t('onay_bildirimleri'),_NOTIF_O+stBekleyen().length)}</div><div style="display:flex;gap:4px;flex:1 1 100%;">${sekme('bekleyenlerim',t('onay_bekleyenler'),ONAY_LISTE.filter(x=>x.durum==='bekliyor'&&x.talepEden===onayKendiEposta()).length)}${sekme('onaygecmis',t('onay_gecmisi'),0)}</div></div>`;
   let icerik=ust+html+'<button class="btn b-nt" style="width:100%;min-height:48px;margin-top:var(--bosluk,4px);" onclick="ogrMesajSayfaAc()">Tüm öğrenci mesajlarını yönet ›</button>';
-  if(BILDIRIM_TAB==='onay')icerik=await onayPanelHtml();
-  if(BILDIRIM_TAB==='onaygecmis')icerik=await onayGecmisiHtml();
+  if(BILDIRIM_TAB==='onay'){const st=sifreTalepHtml(),o=await onayPanelHtml();icerik=st+(st&&!ONAY_LISTE.length?'':o);}
+  if(BILDIRIM_TAB==='onaygecmis'){const st=sifreTalepGecmisHtml(),o=await onayGecmisiHtml();icerik=st+(st&&!ONAY_LISTE.some(x=>x.durum!=='bekliyor')?'':o);}
   if(BILDIRIM_TAB==='bekleyenlerim')icerik=await onayBekleyenlerimHtml();
-  if(BILDIRIM_TAB==='odeme'||BILDIRIM_TAB==='ogrenci'||BILDIRIM_TAB==='tumu'){icerik=bildirimHareketHtml(BILDIRIM_TAB);}
+  if(BILDIRIM_TAB==='odeme'||BILDIRIM_TAB==='ogrenci'||BILDIRIM_TAB==='tumu'){icerik=(BILDIRIM_TAB==='tumu'?sifreTalepHtml():'')+bildirimHareketHtml(BILDIRIM_TAB);}
   document.getElementById('bildirimler-sayfa-content').innerHTML=sekmeler+icerik;
   if(PAGE!=='bildirimler'){ // modal yerine tam ekran sayfa olarak aç (geri → önceki ekran)
     closeDrawerIfOpen();

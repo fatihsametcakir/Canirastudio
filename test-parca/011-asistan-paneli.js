@@ -54,25 +54,32 @@ function asistanCikis(){
   try{sessionStorage.removeItem('asistan_token');localStorage.removeItem('asistan_token');}catch(e){}
   AS_TOKEN=null;location.reload();
 }
+let AS_ILKG=false;
 function asSifreModal(){
   const alan=(id,ad,ac)=>`<div class="field"><label>${ad}</label><input class="eg-in" id="${id}" type="password" maxlength="60" autocomplete="${ac}"/></div>`;
-  document.getElementById('m-kayit-islem-title').textContent=t('sifre_degistir');
-  document.getElementById('m-kayit-islem-content').innerHTML=alan('ass-eski',t('mevcut_sifre'),'current-password')+alan('ass-yeni',t('yeni_sifre'),'new-password')+alan('ass-tekrar',t('tekrar'),'new-password')+
+  document.getElementById('m-kayit-islem-title').textContent=AS_ILKG?t('sifre_belirle'):t('sifre_degistir');
+  document.getElementById('m-kayit-islem-content').innerHTML=(AS_ILKG?'':alan('ass-eski',t('mevcut_sifre'),'current-password'))+alan('ass-yeni',t('yeni_sifre'),'new-password')+alan('ass-tekrar',t('tekrar'),'new-password')+
     `<div class="as-form-not">${L3('En az 6 karakter. Diğer cihazlardaki oturumların kapanır.','At least 6 characters. You will be signed out on other devices.','Не короче 6 символов. На других устройствах сеансы завершатся.')}</div>
-    <div style="display:flex;gap:8px;margin-top:14px;"><button class="btn btn-ghost" style="flex:1;" onclick="closeModal('m-kayit-islem')">${t('btn_iptal')}</button><button class="btn btn-accent" style="flex:1;" id="ass-kaydet" onclick="asSifreKaydet()">${t('btn_kaydet')}</button></div>`;
+    <div style="display:flex;gap:8px;margin-top:14px;">${AS_ILKG?'':`<button class="btn btn-ghost" style="flex:1;" onclick="closeModal('m-kayit-islem')">${t('btn_iptal')}</button>`}<button class="btn btn-accent" style="flex:1;" id="ass-kaydet" onclick="asSifreKaydet()">${t('btn_kaydet')}</button></div>`;
   openModal('m-kayit-islem');
 }
 async function asSifreKaydet(){
-  const v=id=>document.getElementById(id).value,eski=v('ass-eski'),yeni=v('ass-yeni'),b=document.getElementById('ass-kaydet');
+  const v=id=>(document.getElementById(id)||{}).value||'',eski=v('ass-eski'),yeni=v('ass-yeni'),b=document.getElementById('ass-kaydet');
   if(b.disabled)return;
-  if(!eski){showToast(L3('Mevcut şifreni yaz','Enter your current password','Введите текущий пароль'),'error');return;}
+  if(!AS_ILKG&&!eski){showToast(L3('Mevcut şifreni yaz','Enter your current password','Введите текущий пароль'),'error');return;}
   if(yeni.length<6){showToast(t('en_az_6_uyari'),'error');return;}
   if(yeni!==v('ass-tekrar')){showToast(t('sifreler_eslesmiyor'),'error');return;}
   b.disabled=true;
-  try{await asApi('a_sifre',{eski,yeni});closeModal('m-kayit-islem');toastGoster('✓ '+t('sifre_guncellendi'));}
+  try{await asApi('a_sifre',{eski,yeni});closeModal('m-kayit-islem');toastGoster('✓ '+t('sifre_guncellendi'));if(AS_ILKG){AS_ILKG=false;AS_ILK=true;await asYukle();}}
   catch(e){showToast(e.message||'Hata','error');}
   b.disabled=false;
 }
+// Geçici şifreyle giriş: şifre belirlenmeden ders listesi açılmaz
+function asIlkGiris(ad){
+  const yeni=!AS_ILKG;AS_ILKG=true;AS.ad=ad||'';AS.tarih='';AS.siniflar=[];AS_HATA='';
+  if(yeni){asRender();asSifreModal();}
+}
+const asIlkKart=()=>`<div class="as-bos"><div class="as-bos-ik">🔑</div><b>${L3('Geçici şifreyle girdin','You signed in with a temporary password','Вы вошли с временным паролем')}</b>${L3('Devam etmek için kendi şifreni belirle.','Set your own password to continue.','Чтобы продолжить, задайте свой пароль.')}<button class="btn btn-accent" style="margin-top:12px;width:100%;" onclick="asSifreModal()">${t('sifre_belirle')}</button></div>`;
 function asistanBaslat(){
   document.body.classList.add('portal-modu');
   document.getElementById('asistan-screen').style.display='flex';
@@ -84,7 +91,7 @@ const asKirli=id=>{const a=AS_SEC[id],b=AS_ORIJ[id];if(!a||!b)return false;if(a.
 const asHerhangiKirli=()=>AS.siniflar.some(s=>s.durum==='acik'&&asKirli(s.id));
 async function asYukle(){
   try{
-    const d=await asApi('a_bugun');
+    const d=await asApi('a_bugun');if(d.ilkGiris){asIlkGiris(d.ad);return;}
     AS.tarih=d.tarih;AS.ad=d.ad;AS.siniflar=(d.siniflar||[]).map(x=>guvenliDeger(x));AS_HATA='';
     AS.siniflar.forEach(s=>{
       if(s.durum!=='acik')return;
@@ -125,6 +132,7 @@ function asRender(){
   document.getElementById('as-selam').textContent=L3('Merhaba','Hello','Здравствуйте')+(AS.ad?', '+AS.ad:'')+'!';
   document.getElementById('as-tarih').textContent=AS.tarih?asTarihYaz(AS.tarih):'';
   const cb=document.getElementById('as-cikis-btn');if(cb){const x=L3('Çıkış','Log out','Выйти');cb.title=x;cb.setAttribute('aria-label',x);}
+  if(AS_ILKG){const h=asIlkKart();if(el.__ilk!==h||!el.querySelector('.as-bos')){el.innerHTML=h;el.__ilk=h;}return;}
   if(AS_HATA&&!AS.siniflar.length){
     el.innerHTML=`<div class="as-bos"><div class="as-bos-ik">⚠️</div><b>${asEsc(AS_HATA)}</b><button class="btn btn-ghost" style="margin-top:12px;" onclick="asYukle()">${L3('Tekrar dene','Try again','Повторить')}</button></div>`;return;
   }
@@ -268,7 +276,7 @@ function asHesapForm(id,sadeceSifre){
     kisimlar.push(`<div style="font-size:14px;font-weight:600;margin-bottom:10px;">${asEsc(h.ad)} <span style="font-weight:400;color:var(--text3);">@${asEsc(h.kullanici)}</span></div>`);
   }
   kisimlar.push(`<div class="field"><label>${h&&!sadeceSifre?L3('Yeni şifre (boş bırakırsan değişmez)','New password (leave empty to keep)','Новый пароль (пусто — без изменений)'):L3('Şifre','Password','Пароль')}</label><div class="as-sifre-satir"><input class="eg-in" id="asf-sifre" type="password" autocomplete="new-password" maxlength="100"/><button class="btn btn-ghost" type="button" onclick="asSifreOner()">${L3('Öner','Suggest','Подобрать')}</button></div></div>
-    <div class="as-form-not">${L3('En az 6 karakter. Şifre kaydedildikten sonra bir daha görüntülenemez; asistana kaydetmeden önce iletin. Şifre değişince asistanın açık oturumları kapanır.','At least 6 characters. The password cannot be viewed again after saving, so pass it on first. Changing it signs the assistant out everywhere.','Не менее 6 символов. После сохранения пароль посмотреть нельзя — передайте его заранее. После смены пароля все сеансы ассистента завершаются.')}</div>`);
+    <div class="as-form-not">${L3('En az 6 karakter. Şifre kaydedildikten sonra bir daha görüntülenemez; asistana kaydetmeden önce iletin. Şifre değişince asistanın açık oturumları kapanır; ilk girişte kendi şifresini belirlemek zorundadır.','At least 6 characters. The password cannot be viewed again after saving, so pass it on first. Changing it signs the assistant out everywhere.','Не менее 6 символов. После сохранения пароль посмотреть нельзя — передайте его заранее. После смены пароля все сеансы ассистента завершаются.')}</div>`);
   document.getElementById('m-asistan-content').innerHTML=kisimlar.join('')+`<div style="display:flex;gap:8px;margin-top:6px;"><button class="btn btn-ghost" style="flex:1;" onclick="closeModal('m-asistan')">${t('btn_iptal')}</button><button class="btn btn-accent" style="flex:1;" id="asf-kaydet" onclick="asHesapKaydet(${sadeceSifre?'true':'false'})">${t('btn_kaydet')}</button></div>`;
   openModal('m-asistan');
 }
@@ -290,7 +298,7 @@ async function asHesapKaydet(sadeceSifre){
     const veri={ad,kullanici};
     if(sifre){
       const tuz=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');
-      veri.tuz=tuz;veri.iter=100000;veri.hash=await asSifreOzetle(sifre,tuz);veri.surum=((h&&h.surum)||0)+1;
+      veri.tuz=tuz;veri.iter=100000;veri.hash=await asSifreOzetle(sifre,tuz);veri.surum=((h&&h.surum)||0)+1;veri.gecici=true;
     }
     if(h)await db.collection('asistan_hesaplar').doc(h.id).update(veri);
     else await db.collection('asistan_hesaplar').add({...veri,aktif:true,olusturma:Date.now()});

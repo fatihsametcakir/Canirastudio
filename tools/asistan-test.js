@@ -184,6 +184,46 @@ kol('ogrenciGecmisi').g2 = { ogrenciId: 'o4', sinifId: 's1', olay: 'dondur', tar
   assert.strictEqual((await cagir({ islem: 'asistan_giris', kullanici: 'deniz', sifre: 'gizli123' })).kod, 403); // devre dışı
   kol('asistan_hesaplar').a1.aktif = true;
 
+  // 6b) Şifremi Unuttum → geçici şifre → değiştirmeden panel açılmaz (Fatih 25 Aralık 15:47)
+  const T = () => kol('sifre_talepleri'), istek = (tip, kimlik, ip) => cagir({ islem: 'sifre_talep', tip, kimlik }, ip || '5.5.5.5');
+  kol('ogrenciler').o1.tel = '0532 111 22 33'; kol('ogrenciler').o2.tel = '+90 532 111 2233'; kol('egitmenler').e1.tel = '05551112233';
+  assert.deepStrictEqual((await istek('asistan', 'yokboyle')).v, { ok: true });             // kayıtlı olmayan: aynı yanıt, talep yok
+  assert.deepStrictEqual((await istek('ogrenci', '05990000000')).v, { ok: true });
+  assert.strictEqual(Object.keys(T()).length, 0);
+  assert.strictEqual((await istek('yonetici', 'x')).kod, 400); assert.strictEqual((await istek('ogrenci', '123')).kod, 400); assert.strictEqual((await istek('asistan', ' ')).kod, 400);
+  assert.deepStrictEqual((await istek('asistan', ' DENIZ ')).v, { ok: true });
+  await istek('ogrenci', '5321112233'); await istek('egitmen', '05551112233');
+  assert.deepStrictEqual(Object.keys(T()).sort(), ['asistan_a1', 'egitmen_e1', 'ogrenci_o1', 'ogrenci_o2']); // aynı telefonlu iki kardeş ayrı talep
+  assert.deepStrictEqual([T().asistan_a1.durum, T().asistan_a1.ad, T().asistan_a1.kimlik, T().ogrenci_o1.ad], ['bekliyor', 'Deniz', '@deniz', 'Ali Veli']);
+  const z0 = T().asistan_a1.zaman = 5; await istek('asistan', 'deniz'); assert.strictEqual(T().asistan_a1.zaman, z0); // bekleyen varken ikinci talep açılmaz
+  T().asistan_a1.durum = 'reddedildi'; await istek('asistan', 'deniz'); assert.strictEqual(T().asistan_a1.durum, 'bekliyor'); // redden sonra yeniden istenebilir
+  let kl = 0; for (let i = 0; i < 14; i++) if ((await istek('asistan', 'deniz', '6.6.6.6')).kod === 429) kl++; assert.ok(kl >= 3); // art arda talep kilitlenir
+  // Yönetici geçici şifre verdi (tarayıcıdaki asSifreOzetle ile aynı özet)
+  const gec = { hash: ozet('gecici1'), tuz, iter, gecici: true };
+  Object.assign(kol('asistan_hesaplar').a1, gec, { surum: 9 });
+  assert.strictEqual((await cagir({ islem: 'a_bugun', token: token2 })).kod, 401);           // eski oturum düştü
+  assert.strictEqual((await cagir({ islem: 'asistan_giris', kullanici: 'deniz', sifre: 'gizli123' })).kod, 401);
+  const gt = (await cagir({ islem: 'asistan_giris', kullanici: 'deniz', sifre: 'gecici1' })).v.token;
+  assert.deepStrictEqual((await cagir({ islem: 'a_bugun', token: gt })).v, { ilkGiris: true, ad: 'Deniz' });
+  assert.strictEqual((await cagir({ islem: 'a_kaydet', token: gt, sinifId: 's1', gelenler: ['o1'] })).kod, 403);
+  assert.strictEqual((await cagir({ islem: 'a_sifre', token: gt, yeni: 'gecici1' })).kod, 400); // aynısı olamaz
+  assert.strictEqual((await cagir({ islem: 'a_sifre', token: gt, yeni: 'benim123' })).kod, 200);
+  assert.ok((await cagir({ islem: 'a_bugun', token: gt })).v.siniflar.length === 2);
+  assert.strictEqual((await cagir({ islem: 'a_sifre', token: gt, yeni: 'baska123' })).kod, 401); // artık eski şifre şart
+  Object.assign(kol('asistan_hesaplar').a1, { hash: ozet('gizli123'), tuz, iter });
+  // Öğrenci ve eğitmen: aynı akış
+  for (const [giris, col, id, tel, sifreIs, veriIs] of [['giris', 'ogrenci_hesaplar', 'o1', '5321112233', 'sifre', 'veri'], ['egitmen_giris', 'egitmen_hesaplar', 'e1', '5551112233', 'e_sifre', 'e_yoklama_liste']]) {
+    kol(col)[id] = { ...gec };
+    assert.strictEqual((await cagir({ islem: giris, tel, sifre: 'yanlis9' }, '7.7.7.7')).kod, 401);
+    let g = await cagir({ islem: giris, tel, sifre: 'gecici1' }, '7.7.7.7'); assert.deepStrictEqual([g.kod, g.v.ilkGiris], [200, true]);
+    const v1 = await cagir({ islem: veriIs, token: g.v.token, sinifId: 's1' }); assert.ok(v1.v.ilkGiris === true || v1.kod === 403);
+    assert.strictEqual((await cagir({ islem: sifreIs, token: g.v.token, yeni: 'gecici1' })).kod, 400);
+    assert.strictEqual((await cagir({ islem: sifreIs, token: g.v.token, yeni: 'benim123' })).kod, 200);
+    assert.ok(!kol(col)[id].gecici && !kol(col)[id].iter);
+    assert.strictEqual((await cagir({ islem: giris, tel, sifre: 'gecici1' }, '7.7.7.8')).kod, 401);
+    g = await cagir({ islem: giris, tel, sifre: 'benim123' }, '7.7.7.8'); assert.deepStrictEqual([g.kod, g.v.ilkGiris], [200, false]);
+  }
+
   // 7) Kaba kuvvet kilidi
   let kilit = 0;
   for (let i = 0; i < 6; i++) { const x = await cagir({ islem: 'asistan_giris', kullanici: 'deniz', sifre: 'yanlis' + i }, '9.9.9.' + i); if (x.kod === 429) kilit++; }

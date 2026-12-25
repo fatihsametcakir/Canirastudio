@@ -1,100 +1,53 @@
 
-/* Temaya uygun tarih ve saat seçici: input[type=date|time] için sistemin kendi penceresi yerine kendi seçicimiz */
+/* Temaya uygun açılır liste: select.tema-sel için sistemin kendi seçici penceresi yerine kendi listemiz */
 (function(){
-  var ov=null,hedefInput=null,sonDokunma=0,ty=0,tx=0,kaydi=false;
-  var SEL='input[type=date],input[type=time]';
-  function loc(){try{return (typeof LC==='function')?LC():'tr-TR';}catch(e){return 'tr-TR';}}
-  function kapat(){if(ov){ov.remove();ov=null;}hedefInput=null;}
-  function p2(n){return (n<10?'0':'')+n;}
-  function iso(y,m,d){return y+'-'+p2(m+1)+'-'+p2(d);}
-  function degerYaz(inp,v){inp.value=v;inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}));}
-  function olustur(){
-    ov=document.createElement('div');ov.className='tema-pk-ov';
-    var sheet=document.createElement('div');sheet.className='tema-pk';ov.appendChild(sheet);
-    ov.addEventListener('mousedown',function(e){if(e.target===ov){e.preventDefault();kapat();}});
-    ov.addEventListener('touchend',function(e){if(e.target===ov){e.preventDefault();kapat();}});
-    document.body.appendChild(ov);return sheet;
-  }
-  function takvimAc(inp){
-    var sheet=olustur();
-    var min=inp.min||'',max=inp.max||'',gunler=inp.hasAttribute('data-gunler')?inp.getAttribute('data-gunler').split(',').filter(Boolean):null;
-    if(gunler){min=gunler[0]||'';max=gunler[gunler.length-1]||'';}
-    var v=/^\d{4}-\d{2}-\d{2}$/.test(inp.value)?inp.value:'';
-    var now=new Date(),bugun=iso(now.getFullYear(),now.getMonth(),now.getDate());
-    var ref=v?new Date(v+'T00:00:00'):gunler&&min?new Date(min+'T00:00:00'):now;
-    var yil=ref.getFullYear(),ay=ref.getMonth();
-    function ciz(){
-      var ad=new Date(yil,ay,1).toLocaleDateString(loc(),{month:'long',year:'numeric'});
-      var h='<div class="tema-pk-bas"><button type="button" class="tema-pk-ok" data-a="yy-">«</button><button type="button" class="tema-pk-ok" data-a="ay-">‹</button><div class="tema-pk-ad">'+ad+'</div><button type="button" class="tema-pk-ok" data-a="ay+">›</button><button type="button" class="tema-pk-ok" data-a="yy+">»</button></div>';
-      h+='<div class="tema-pk-hafta">';
-      for(var i=0;i<7;i++){var dt=new Date(2024,0,1+i);h+='<span>'+dt.toLocaleDateString(loc(),{weekday:'short'})+'</span>';}
-      h+='</div><div class="tema-pk-gun">';
-      var ilk=(new Date(yil,ay,1).getDay()+6)%7,gun=new Date(yil,ay+1,0).getDate();
-      for(var b=0;b<ilk;b++)h+='<span></span>';
-      for(var d=1;d<=gun;d++){
-        var s=iso(yil,ay,d),dis=(min&&s<min)||(max&&s>max)||(gunler&&gunler.indexOf(s)<0);
-        h+='<button type="button" data-d="'+s+'" class="'+(s===v?'sec ':'')+(s===bugun?'bugun':'')+'"'+(dis?' disabled':'')+'>'+d+'</button>';
-      }
-      h+='</div><div class="tema-pk-alt">'+(gunler&&gunler.indexOf(bugun)<0?'':'<button type="button" data-a="bugun">'+(/^en/.test(loc())?'Today':/^ru/.test(loc())?'Сегодня':'Bugün')+'</button>')+(inp.required?'':'<button type="button" data-a="temizle">'+(/^en/.test(loc())?'Clear':/^ru/.test(loc())?'Очистить':'Temizle')+'</button>')+'<button type="button" data-a="kapat">'+(/^en/.test(loc())?'Close':/^ru/.test(loc())?'Закрыть':'Kapat')+'</button></div>';
-      sheet.innerHTML=h;
-      if(gunler)sheet.querySelectorAll('.tema-pk-ok').forEach(function(b){var a=b.getAttribute('data-a'),y=yil+(a==='yy-'?-1:a==='yy+'?1:0),m=ay+(a==='ay-'?-1:a==='ay+'?1:0);if(m<0){m=11;y--;}if(m>11){m=0;y++;}var x=y+'-'+p2(m+1);b.disabled=x<min.slice(0,7)||x>max.slice(0,7);b.style.opacity=b.disabled?'.3':'';});
+  var dd=null,aktif=null;
+  function kapat(){if(dd){dd.remove();dd=null;}aktif=null;}
+  function ac(sel){
+    if(sel.disabled)return;
+    if(aktif===sel){kapat();return;}
+    kapat();aktif=sel;
+    dd=document.createElement('div');dd.className='tema-dd';dd.setAttribute('role','listbox');
+    function oge(o){
+      var b=document.createElement('div');b.className='tema-dd-item'+(o.value===sel.value?' sec':'');b.setAttribute('role','option');
+      b.textContent=o.textContent;b.dataset.v=o.value;
+      b.addEventListener('click',function(ev){ev.stopPropagation();sel.value=o.value;kapat();sel.dispatchEvent(new Event('change',{bubbles:true}));});
+      dd.appendChild(b);
     }
-    sheet.addEventListener('click',function(e){
-      var b=e.target.closest('button');if(!b)return;e.preventDefault();e.stopPropagation();
-      var a=b.getAttribute('data-a'),d=b.getAttribute('data-d');
-      if(d){degerYaz(inp,d);kapat();return;}
-      if(a==='ay-'){ay--;if(ay<0){ay=11;yil--;}ciz();}
-      else if(a==='ay+'){ay++;if(ay>11){ay=0;yil++;}ciz();}
-      else if(a==='yy-'){yil--;ciz();}
-      else if(a==='yy+'){yil++;ciz();}
-      else if(a==='bugun'){var s=bugun;if((min&&s<min)||(max&&s>max)){s=min&&s<min?min:max;}degerYaz(inp,s);kapat();}
-      else if(a==='temizle'){degerYaz(inp,'');kapat();}
-      else if(a==='kapat')kapat();
+    Array.prototype.forEach.call(sel.children,function(c){
+      if(c.tagName==='OPTGROUP'){ // grup başlığı (ör. şube adı): tıklanmaz, altındaki seçenekler girintili
+        var h=document.createElement('div');h.className='tema-dd-grup';h.textContent=c.label;h.setAttribute('role','presentation');dd.appendChild(h);
+        Array.prototype.forEach.call(c.children,oge);
+      }else oge(c);
     });
-    ciz();
+    document.body.appendChild(dd);
+    var r=sel.getBoundingClientRect(),vh=window.innerHeight,vw=window.innerWidth;
+    dd.style.minWidth=Math.min(r.width,vw-16)+'px';dd.style.maxWidth=(vw-16)+'px';
+    var dw=dd.offsetWidth;dd.style.left=Math.max(8,Math.min(r.left,vw-dw-8))+'px';
+    var altBos=vh-r.bottom-12,ustBos=r.top-12,yukari=altBos<180&&ustBos>altBos;
+    dd.style.maxHeight=Math.max(120,Math.min(yukari?ustBos:altBos,Math.round(vh*.5)))+'px';
+    if(yukari){dd.style.bottom=(vh-r.top+6)+'px';}else{dd.style.top=(r.bottom+6)+'px';}
+    var se=dd.querySelector('.sec');if(se&&se.scrollIntoView)se.scrollIntoView({block:'nearest'});
   }
-  function saatAc(inp){
-    var sheet=olustur();
-    var adim=parseInt(inp.step,10);adim=adim>0?Math.max(1,Math.round(adim/60)):5;
-    var m=/^(\d{1,2}):(\d{2})/.exec(inp.value||'');
-    var sh=m?parseInt(m[1],10):19,sm=m?parseInt(m[2],10):0;
-    var h='<div class="tema-pk-sat"><div style="flex:1;"><div class="tema-pk-kolbas">'+(/^en/.test(loc())?'Hour':/^ru/.test(loc())?'Час':'Saat')+'</div><div class="tema-pk-kol" id="tpk-s">';
-    for(var i=0;i<24;i++)h+='<button type="button" data-s="'+i+'">'+p2(i)+'</button>';
-    h+='</div></div><div style="flex:1;"><div class="tema-pk-kolbas">'+(/^en/.test(loc())?'Minute':/^ru/.test(loc())?'Минута':'Dakika')+'</div><div class="tema-pk-kol" id="tpk-d">';
-    var dk=[];for(var j=0;j<60;j+=adim)dk.push(j);if(dk.indexOf(sm)<0){dk.push(sm);dk.sort(function(a,b){return a-b;});}
-    dk.forEach(function(x){h+='<button type="button" data-m="'+x+'">'+p2(x)+'</button>';});
-    h+='</div></div></div><div class="tema-pk-alt"><button type="button" data-a="kapat">'+(/^en/.test(loc())?'Close':/^ru/.test(loc())?'Закрыть':'Kapat')+'</button><button type="button" class="ana" data-a="tamam">'+(/^en/.test(loc())?'OK':'Tamam')+'</button></div>';
-    sheet.innerHTML=h;
-    function isaretle(){
-      sheet.querySelectorAll('[data-s]').forEach(function(b){b.classList.toggle('sec',parseInt(b.getAttribute('data-s'),10)===sh);});
-      sheet.querySelectorAll('[data-m]').forEach(function(b){b.classList.toggle('sec',parseInt(b.getAttribute('data-m'),10)===sm);});
-    }
-    isaretle();
-    ['tpk-s','tpk-d'].forEach(function(id){var k=sheet.querySelector('#'+id),s=k.querySelector('.sec');if(s)k.scrollTop=s.offsetTop-k.clientHeight/2+s.offsetHeight/2;});
-    sheet.addEventListener('click',function(e){
-      var b=e.target.closest('button');if(!b)return;e.preventDefault();e.stopPropagation();
-      if(b.hasAttribute('data-s')){sh=parseInt(b.getAttribute('data-s'),10);isaretle();return;}
-      if(b.hasAttribute('data-m')){sm=parseInt(b.getAttribute('data-m'),10);isaretle();return;}
-      var a=b.getAttribute('data-a');
-      if(a==='tamam'){degerYaz(inp,p2(sh)+':'+p2(sm));kapat();}
-      else if(a==='kapat')kapat();
-    });
-  }
-  function ac(inp){
-    if(inp.disabled||inp.readOnly)return;
-    kapat();hedefInput=inp;
-    try{inp.blur();}catch(e){}
-    if(inp.type==='time')saatAc(inp);else takvimAc(inp);
-  }
-  function hedef(e){var t=e.target;if(!t||!t.closest)return null;var i=t.closest(SEL);return i&&!i.hasAttribute('data-native')?i:null;}
+  function hedef(e){var t=e.target;return t&&t.closest?t.closest('select:not([multiple]):not([data-native])'):null;}
+  var sonDokunma=0,ty=0,tx=0,kaydi=false;
   document.addEventListener('mousedown',function(e){if(hedef(e))e.preventDefault();},true);
   document.addEventListener('touchstart',function(e){var t0=e.touches&&e.touches[0];if(t0){ty=t0.clientY;tx=t0.clientX;kaydi=false;}},{capture:true,passive:true});
   document.addEventListener('touchmove',function(e){var t0=e.touches&&e.touches[0];if(t0&&(Math.abs(t0.clientY-ty)>10||Math.abs(t0.clientX-tx)>10))kaydi=true;},{capture:true,passive:true});
-  document.addEventListener('touchend',function(e){var s=hedef(e);if(s){e.preventDefault();sonDokunma=Date.now();if(!kaydi)ac(s);}},{capture:true,passive:false});
-  document.addEventListener('click',function(e){var s=hedef(e);if(s){e.preventDefault();e.stopPropagation();if(Date.now()-sonDokunma>600)ac(s);}},true);
-  document.addEventListener('keydown',function(e){
-    if(e.key==='Escape'){kapat();return;}
-    var a=document.activeElement;
-    if(a&&a.matches&&a.matches(SEL)&&!a.hasAttribute('data-native')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();ac(a);}
+  document.addEventListener('touchend',function(e){
+    var s=hedef(e);
+    if(s){e.preventDefault();sonDokunma=Date.now();if(!kaydi)ac(s);return;}
+    if(dd&&!(e.target.closest&&e.target.closest('.tema-dd')))kapat();
+  },{capture:true,passive:false});
+  document.addEventListener('click',function(e){
+    var s=hedef(e);
+    if(s){e.preventDefault();e.stopPropagation();if(Date.now()-sonDokunma>600)ac(s);return;}
+    if(dd&&!(e.target.closest&&e.target.closest('.tema-dd')))kapat();
   },true);
+  document.addEventListener('keydown',function(e){
+    var s=hedef(e)||(document.activeElement&&document.activeElement.matches&&document.activeElement.matches('select:not([multiple]):not([data-native])')?document.activeElement:null);
+    if(e.key==='Escape'){kapat();return;}
+    if(s&&(e.key==='Enter'||e.key===' '||e.key==='ArrowDown')){e.preventDefault();ac(s);}
+  },true);
+  window.addEventListener('resize',kapat);window.addEventListener('scroll',function(e){if(dd&&!(e.target&&e.target.closest&&e.target.closest('.tema-dd')))kapat();},true);
 })();

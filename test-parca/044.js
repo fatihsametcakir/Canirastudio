@@ -1,12 +1,23 @@
 
-/* TEST: grup ödemesinde tutar boş gelir */
+/* Özet kartı rakamları (Bu Ay Gelir / Net vb.): rakam ve ₺ simgesi her zaman tek satırda kalır; sığmazsa puntosu küçülür */
 (function(){
-  var tu=function(){return document.getElementById('od-tutar');};
-  var _open=window.openOdemeModal;
-  window.openOdemeModal=function(preOg,preSi,editId){var r=_open.apply(this,arguments);if(!editId&&!preOg&&!preSi){var e=tu();if(e)e.value='';}return r;};
-  var _sc=window.odSinifChange;
-  window.odSinifChange=function(){var e=tu(),cur=e?e.value:'';var r=_sc.apply(this,arguments);e=tu();if(e&&OD_BOS&&!EDIT_ODEME&&!e.disabled)e.value=cur;return r;};
-  var _hd=window.odHediyeDegisti;
-  window.odHediyeDegisti=function(){var e=tu(),oncekiDisabled=e&&e.disabled,prev=OD_HEDIYE_ONCEKI_TUTAR;var r=_hd.apply(this,arguments);e=tu();
-    if(e&&oncekiDisabled&&!e.disabled&&OD_BOS&&!EDIT_ODEME&&!(prev&&prev!=='0'))e.value='';return r;};
+  function sig(e){
+    if(!e.offsetParent)return;
+    if(e.dataset.f0===undefined)e.dataset.f0=e.style.fontSize||'';
+    var cur=parseFloat(getComputedStyle(e).fontSize)||24;
+    if(!e.__fb||e.style.fontSize===e.dataset.f0)e.__fb=cur;
+    var kart=e.parentElement,cs=getComputedStyle(kart);
+    function kul(){return kart.clientWidth-(parseFloat(cs.paddingLeft)||0)-(parseFloat(cs.paddingRight)||0);}
+    function gen(){var r=document.createRange();r.selectNodeContents(e);return r.getBoundingClientRect().width;}
+    // Denemeden hesaplar; yalnız sonuç değişirse yazar (pırpır yasağı)
+    var w=gen()*e.__fb/cur,yer=kul(),yaz=w>yer+0.5&&yer>0?Math.max(10,Math.floor(e.__fb*yer/w))+'px':e.dataset.f0;
+    if(e.style.fontSize!==yaz)e.style.fontSize=yaz;
+  }
+  function hepsi(){document.querySelectorAll('.stat-card .stat-val').forEach(sig);}
+  var t=null;
+  document.addEventListener('DOMContentLoaded',function(){
+    new MutationObserver(function(){clearTimeout(t);t=setTimeout(function(){try{hepsi();}catch(e){}},50);}).observe(document.body,{childList:true,subtree:true,characterData:true});
+  });
+  window.addEventListener('resize',function(){try{hepsi();}catch(e){}});
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){try{hepsi();}catch(e){}});
 })();

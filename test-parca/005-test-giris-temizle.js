@@ -1,0 +1,1 @@
+['asistan_token','egitmen_token','portal_token'].forEach(k=>{try{[sessionStorage,localStorage].forEach(d=>{if((d.getItem(k)||'').startsWith('L:'))d.removeItem(k);});}catch(e){}});

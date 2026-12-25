@@ -1,35 +1,15 @@
 
-/* Öğrenci Detayı işlem düğmeleri (20-og-detay-islem-dugmeleri) */
-function ogDetayDurumDegistir(id){toggleOgrenciDurum(id);}
-function ogDetayHak(ogId,siId){
-  var h=hesaplaKayit(ogId,siId);if(!h)return '';
-  var _si=S.siniflar.find(function(x){return x.id===siId;}),_k=_si&&(_si.kayitlar||[]).find(function(x){return x.ogrenciId===ogId;});
-  if(_k&&_k.tip!=='paket')return L3('Tek ders','Drop-in','Разовое занятие'); /* tek ders kaydında paket hakkı yok; eski k.hak değeri '4 ders kaldı' diye görünüyordu */
-  var n=(h.hak||0);if(n<=0&&h.borc>0)return L3('Ödeme bekliyor (−'+h.borc+')','Payment due (−'+h.borc+')','Ждёт оплаты (−'+h.borc+')');
-  return L3(n+' ders kaldı',n+' lesson'+(n===1?'':'s')+' left','Осталось занятий: '+n);
-}
-function ogDetayDondurKayit(siId,kayitId){
-  var si=S.siniflar.find(function(x){return x.id===siId;});var k=si&&si.kayitlar.find(function(x){return x.id===kayitId;});if(!k)return;
-  var og=S.ogrenciler.find(function(o){return o.id===k.ogrenciId;});
-  if(!k.donduruldu){dondurmaAc(siId,kayitId);return;}
-  confirm_('Devam Ettir',(og?og.ad+' '+(og.soyad||''):'')+' · '+si.ad+'\n'+ogDetayHak(k.ogrenciId,siId)+'. '+L3('Kayıt yeniden başlatılacak.','The registration will be resumed.','Участие будет возобновлено.')+donmaCozMetni(k.ogrenciId,siId),async function(){
-    CUR_SINIF=siId;CUR_KAYIT=kayitId;_DONMA_COZ_ONAY=true;
-    await toggleDondur();
-    closeModal('m-kayit-islem');
-    try{renderAll();renderOgDetay();}catch(e){}
-  });
-}
-function ogDetayDondur(ogId){
-  var liste=[];S.siniflar.forEach(function(si){if((si.durum||'aktif')==='pasif')return;var k=(si.kayitlar||[]).find(function(x){return x.ogrenciId===ogId;});if(k)liste.push({si:si,k:k});});
-  if(!liste.length)return;
-  if(liste.length===1){ogDetayDondurKayit(liste[0].si.id,liste[0].k.id);return;}
-  document.getElementById('dondur-sec-baslik').textContent=L3('Hangi sınıf?','Which class?','Какая группа?');
-  document.getElementById('dondur-sec-liste').innerHTML=liste.map(function(x){
+/* Dondurma bilgisi: hangi sınıfta donuk, hangisinde aktif (99xzx) */
+function donukBilgiAc(ogId){
+  var og=S.ogrenciler.find(function(o){return o.id===ogId;});if(!og)return;
+  var l=ogAcikKayitlar(ogId);if(!l.length)return;
+  l.sort(function(a,b){return (b.k.donduruldu?1:0)-(a.k.donduruldu?1:0);});
+  document.getElementById('donuk-bilgi-baslik').textContent=og.ad+' '+(og.soyad||'');
+  document.getElementById('donuk-bilgi-liste').innerHTML=l.map(function(x){
     var d=!!x.k.donduruldu;
-    return '<button class="btn '+(d?'btn-green':'btn-cyan')+'" style="width:100%;justify-content:space-between;display:flex;align-items:center;gap:10px;padding:12px 16px;min-height:48px;" onclick="closeModal(\'m-dondur-sec\');ogDetayDondurKayit(\''+x.si.id+'\',\''+x.k.id+'\')">'
-      +'<span style="min-width:0;flex:1;text-align:left;display:flex;flex-direction:column;gap:2px;"><span class="tek-satir-sigdir" style="white-space:nowrap;">'+x.si.ad+'</span><span class="tek-satir-sigdir" style="white-space:nowrap;font-size:11px;opacity:.85;font-weight:500;">'+ogDetayHak(ogId,x.si.id)+'</span></span>'
-      +'<span style="flex-shrink:0;white-space:nowrap;">'+(d?L3('▶ Çöz','▶ Unfreeze','▶ Разморозить'):L3('🥶 Dondur','🥶 Freeze','🥶 Заморозить'))+'</span></button>';
-  }).join('');
-  openModal('m-dondur-sec');
+    return '<div class="db-satir'+(d?' donuk':'')+'"><div class="db-orta"><div class="db-ad tek-satir-sigdir">'+x.si.ad+'</div><div class="db-hak">'+ogDetayHak(ogId,x.si.id)+(donmaKisa(ogId,x.si.id)?'<br>'+donmaKisa(ogId,x.si.id):'')+'</div></div>'
+      +'<span class="badge '+(d?'badge-amber':'badge-green')+'">'+(d?'🥶 '+L3('Donduruldu','Frozen','Заморожен'):L3('Aktif','Active','Активен'))+'</span></div>';
+  }).join('')+'<div class="db-not">'+L3('Dondurulmuş hakkı olduğu için bu öğrenci pasife alınamaz. Pasife almak için önce dondurmayı çözün.','This student has a frozen class, so they can’t be made inactive. Unfreeze it first.','У ученика есть замороженная группа, поэтому его нельзя сделать неактивным. Сначала разморозьте.')+'</div>';
+  openModal('m-donuk-bilgi');
   try{odemeSatirSigdir();}catch(e){}
 }

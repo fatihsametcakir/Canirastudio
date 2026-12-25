@@ -64,6 +64,11 @@ service cloud.firestore {
     match /asistan_hesaplar/{id} {
       allow read, create, update, delete: if sahip();
     }
+    // Şifre sıfırlama talepleri (giriş ekranındaki 'Şifremi Unuttum'): sunucu yazar; yalnızca sahip görür ve karara bağlar
+    match /sifre_talepleri/{id} {
+      allow read, update, delete: if sahip();
+      allow create: if false;
+    }
     // Portal oturum/kilit kayıtları: sunucu fonksiyonu yazar; yönetici yalnızca şifre sıfırlarken listeleyip siler
     match /portal_oturum/{id} {
       allow read, delete: if yaz('ogrenci') || yaz('ayar');

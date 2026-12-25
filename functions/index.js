@@ -36,7 +36,8 @@ function sifreOzetle(sifre, tuz) {
   return { hash, tuz };
 }
 function sifreDogruMu(sifre, kayit) {
-  const { hash } = sifreOzetle(sifre, kayit.tuz);
+  // `iter` varsa geçici şifredir: yönetici tarayıcıda PBKDF2 ile özetler (şifre sıfırlama talebi); yoksa scrypt
+  const hash = kayit.iter ? asistanOzet(sifre, kayit.tuz, kayit.iter) : sifreOzetle(sifre, kayit.tuz).hash;
   const a = Buffer.from(hash, 'hex'), b = Buffer.from(kayit.hash, 'hex');
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
@@ -130,6 +131,7 @@ async function giris(req, res) {
     let ok = false, ilk = false;
     if (h.hash && h.tuz) {
       ok = sifreDogruMu(sifre, h);
+      ilk = !!h.gecici; // yönetimin verdiği geçici şifre: girişte değiştirilmek zorunda
     } else if (h.sifre) {
       // Eski düz metin şifre: doğrulanırsa özetli forma çevir, düz metni sil
       ok = String(h.sifre) === sifre;
@@ -214,6 +216,8 @@ async function sifreDegistir(req, res, ot) {
   } else {
     const ogDoc = await db.collection('ogrenciler').doc(ot.ogrenciId).get();
     if (yeni === son4((ogDoc.data() || {}).tel)) return hata(res, 400, 'Yeni şifre telefon numaranızın son 4 hanesi olamaz.');
+    const gh = (await hesapRef.get()).data() || {};
+    if (gh.gecici && sifreDogruMu(yeni, gh)) return hata(res, 400, 'Yeni şifre geçici şifreyle aynı olamaz.');
   }
   const o = sifreOzetle(yeni);
   await hesapRef.set({ hash: o.hash, tuz: o.tuz, guncelleme: Date.now() });
@@ -271,7 +275,7 @@ async function egitmenGiris(req, res) {
   for (const aday of adaylar) {
     const h = ((await db.collection('egitmen_hesaplar').doc(aday.id).get()).data()) || {};
     let ok = false, ilk = false;
-    if (h.hash && h.tuz) ok = sifreDogruMu(sifre, h);
+    if (h.hash && h.tuz) { ok = sifreDogruMu(sifre, h); ilk = !!h.gecici; }
     else { ok = sifre === son4(aday.tel); ilk = true; } // ilk şifre: telefonun son 4 hanesi, ilk girişte değiştirilir
     if (ok) { eg = aday; ilkGiris = ilk; break; }
   }
@@ -429,6 +433,8 @@ async function egitmenSifre(req, res, ot) {
   } else {
     const eg = (await db.collection('egitmenler').doc(ot.egitmenId).get()).data() || {};
     if (yeni === son4(eg.tel)) return hata(res, 400, 'Yeni şifre telefon numaranızın son 4 hanesi olamaz.');
+    const gh = (await ref.get()).data() || {};
+    if (gh.gecici && sifreDogruMu(yeni, gh)) return hata(res, 400, 'Yeni şifre geçici şifreyle aynı olamaz.');
   }
   const o = sifreOzetle(yeni);
   await ref.set({ hash: o.hash, tuz: o.tuz, guncelleme: Date.now() });
@@ -652,7 +658,7 @@ async function asistanHesap(res, ot) {
     hata(res, 401, 'Oturum süresi doldu. Lütfen tekrar giriş yapın.', { oturum: false });
     return null;
   }
-  return { id: d.id, ad: h.ad || '' };
+  return { id: d.id, ad: h.ad || '', gecici: !!h.gecici };
 }
 // Asistan kendi şifresini değiştirir (Fatih 25 Aralık 15:44): eski şifre doğrulanır, `surum` artar → diğer cihazlardaki oturumlar düşer, bu oturum kalır
 async function asistanSifre(req, res, ot) {
@@ -662,16 +668,43 @@ async function asistanSifre(req, res, ot) {
   const k = 'asf_' + h.id, kilit = await kilitKontrol(k);
   if (kilit > 0) return hata(res, 429, kilitMesaj(kilit));
   const ref = db.collection('asistan_hesaplar').doc(h.id), v = (await ref.get()).data() || {};
-  const a = Buffer.from(asistanOzet(eski.slice(0, 100), v.tuz, v.iter), 'hex'), b = Buffer.from(String(v.hash || ''), 'hex');
-  if (!(a.length === b.length && crypto.timingSafeEqual(a, b))) { await hataKaydet(k); return hata(res, 401, 'Mevcut şifre hatalı.'); }
+  const uyar = (x) => { const a = Buffer.from(asistanOzet(x.slice(0, 100), v.tuz, v.iter), 'hex'), b = Buffer.from(String(v.hash || ''), 'hex'); return a.length === b.length && crypto.timingSafeEqual(a, b); };
+  // Geçici şifreyle girişte eskisi sorulmaz (az önce girdi) ama yenisi ondan farklı olmalı
+  if (h.gecici) { if (uyar(yeni)) return hata(res, 400, 'Yeni şifre geçici şifreyle aynı olamaz.'); } else if (!uyar(eski)) { await hataKaydet(k); return hata(res, 401, 'Mevcut şifre hatalı.'); }
   await kilitSifirla(k);
   const tuz = crypto.randomBytes(16).toString('hex'), surum = (v.surum || 0) + 1;
-  await ref.update({ hash: asistanOzet(yeni, tuz, ASISTAN_ITER), tuz, iter: ASISTAN_ITER, surum });
+  await ref.update({ hash: asistanOzet(yeni, tuz, ASISTAN_ITER), tuz, iter: ASISTAN_ITER, surum, gecici: false });
   await ot.ref.update({ surum });
+  res.json({ ok: true });
+}
+// ── Şifremi Unuttum (giriş ekranı; Fatih 25 Aralık 15:47–15:48) ──
+// Talep `sifre_talepleri/{tip}_{id}` olarak yazılır, sahibin çanına düşer; onaylarsa geçici şifre belirler (`gecici: true` → girişte değiştirmek zorunlu).
+// Bilgi kayıtlı olsun olmasın AYNI yanıt döner (kimin kayıtlı olduğu sızmasın). Bekleyen talep varsa ikincisi açılmaz.
+const TALEP_ESIK = 10;
+async function sifreTalep(req, res) {
+  const tip = String(req.body.tip || ''), kimlik = String(req.body.kimlik || '').slice(0, 60);
+  if (!['ogrenci', 'egitmen', 'asistan'].includes(tip)) return hata(res, 400, 'Geçersiz istek.');
+  const k = 'talep_' + sha(req.ip || 'bilinmiyor').slice(0, 24), kilit = await kilitKontrol(k);
+  if (kilit > 0) return hata(res, 429, kilitMesaj(kilit), { kilit });
+  let bulunan = [];
+  if (tip === 'asistan') {
+    const ku = kullaniciNorm(kimlik); if (!ku) return hata(res, 400, 'Kullanıcı adınızı yazın.');
+    bulunan = (await db.collection('asistan_hesaplar').where('kullanici', '==', ku).limit(1).get()).docs.map((x) => ({ id: x.id, ...x.data() })).filter((x) => x.aktif !== false);
+  } else {
+    const tel = son10(kimlik); if (tel.length < 10) return hata(res, 400, 'Telefon numaranızı yazın.');
+    bulunan = (await db.collection(tip === 'ogrenci' ? 'ogrenciler' : 'egitmenler').get()).docs.map((x) => ({ id: x.id, ...x.data() })).filter((x) => son10(x.tel) === tel);
+  }
+  await hataKaydet(k, TALEP_ESIK);
+  for (const x of bulunan.slice(0, 5)) { // aynı telefonu paylaşan aile üyeleri ayrı talep olur; yanlış olan reddedilir
+    const ref = db.collection('sifre_talepleri').doc(tip + '_' + x.id), v = await ref.get();
+    if (v.exists && v.data().durum === 'bekliyor') continue;
+    await ref.set({ tip, hedefId: x.id, ad: metinTemizle(`${x.ad || ''} ${x.soyad || ''}`, 80), kimlik: tip === 'asistan' ? '@' + x.kullanici : son10(x.tel), durum: 'bekliyor', zaman: Date.now() });
+  }
   res.json({ ok: true });
 }
 async function asistanBugun(req, res, ot) {
   const h = await asistanHesap(res, ot); if (!h) return;
+  if (h.gecici) return res.json({ ilkGiris: true, ad: h.ad });
   const tarih = trBugun();
   const [siSnap, ogSnap, gecSnap, yokSnap, tatSnap, egSnap] = await Promise.all([
     db.collection('siniflar').get(), db.collection('ogrenciler').get(), db.collection('ogrenciGecmisi').get(),
@@ -711,6 +744,7 @@ async function asistanBugun(req, res, ot) {
 }
 async function asistanKaydet(req, res, ot) {
   const h = await asistanHesap(res, ot); if (!h) return;
+  if (h.gecici) return hata(res, 403, 'Önce şifrenizi değiştirin.');
   const tarih = trBugun(); // yalnızca bugün: tarihi istemci belirleyemez
   const B = await yoklamaBaglam(null, req.body.sinifId, true); if (B.hata) return hata(res, 404, B.hata);
   if (!yoklamaTarihiGecerli(B, tarih)) return hata(res, 400, 'Bugün bu sınıfın dersi yok.');
@@ -779,6 +813,7 @@ exports.portal = onRequest({ region: 'europe-west1', cors: true, maxInstances: 1
     if (b.islem === 'giris') return await giris(req, res);
     if (b.islem === 'egitmen_giris') return await egitmenGiris(req, res);
     if (b.islem === 'asistan_giris') return await asistanGiris(req, res);
+    if (b.islem === 'sifre_talep') return await sifreTalep(req, res);
 
     const ot = await oturumBul(b.token);
     if (!ot) return hata(res, 401, 'Oturum süresi doldu. Lütfen tekrar giriş yapın.', { oturum: false });

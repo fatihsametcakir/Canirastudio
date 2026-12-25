@@ -1730,6 +1730,7 @@ function openOgrenciGecmisi(ogId){
     soyad_degisti:{ikon:'✎',renk:'var(--cyan)',metin:t('olay_soyad_degisti_og')},
     tel_degisti:{ikon:'📞',renk:'var(--cyan)',metin:t('olay_tel_degisti')},
     cinsiyet_degisti:{ikon:'✎',renk:'var(--purple)',metin:t('olay_cinsiyet_degisti')},
+    sifre_gecici:{ikon:'🔑',renk:'var(--amber)',metin:L3('Geçici Şifre Verildi','Temporary Password Set','Выдан временный пароль')},
     uye_turu_degisti:{ikon:'✎',renk:'var(--purple)',metin:L3('Üye türü değişti','Member type changed','Тип участника изменён')},
     odeme_eklendi:{ikon:'💳',renk:'var(--green)',metin:t('olay_odeme_eklendi')},
     odeme_duzenlendi:{ikon:'✎',renk:'var(--amber)',metin:t('olay_odeme_duzenlendi')},
