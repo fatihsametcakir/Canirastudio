@@ -13,6 +13,7 @@ Bu depo, Can & Irina Studio (bachata dans okulu) yönetim uygulamasıdır. Proje
 
 ## Yayına alma
 - Değişiklikleri doğrudan commit/push et; Fatih'ten dosya yüklemesini isteme
+- Push'tan sonra Pages derlemesinin sürümü denetlenir: `pages build and deployment` kaydı bazen ÖNCEKİ commit numarasıyla etiketlenir (26 Aralık, v748). Emin olunamazsa küçük bir not commit'iyle yeniden tetiklenir
 - `functions/**` veya `firestore.rules` değişince `.github/workflows/firebase-deploy.yml` otomatik deploy eder. Fatih'ten asla deploy etmesini isteme
 - `backup.yml`: günlük Firestore yedeği, AES-256 şifreli (secret `BACKUP_PASSPHRASE`). YALNIZCA şifreli `.enc` yedekler ve `ozet.json` (kişisel veri yok, yalnız kayıt sayıları) depoda tutulur. Depo herkese açık olduğundan `backups/` içine ASLA düz metin (şifrelenmemiş) kişisel veri yazılmaz/commit'lenmez. Eski düz metin yedekler (3 Kasım–2 Aralık) güvenlik için git geçmişi dahil tamamen kaldırıldı (`git filter-repo` + force-push)
 - Yeni Firestore koleksiyonu eklenirse yedeklemeye dahil et
