@@ -1,4 +1,49 @@
 
+function odSaltOkunur(on){
+  const m=document.getElementById('m-odeme');if(!m)return;
+  m.classList.toggle('od-salt-okunur',!!on);
+  const kayit=document.getElementById('btn-save-od'),sil=document.getElementById('od-edit-sil-row'),iptal=m.querySelector('.form-actions .btn-ghost');
+  if(on){
+    m.querySelectorAll('input,select,textarea').forEach(e=>{e.disabled=true;});
+    if(kayit)kayit.style.display='none';if(sil)sil.style.display='none';if(iptal)iptal.textContent='Kapat';
+    const bs=document.getElementById('m-odeme-title');if(bs)bs.textContent='Ödeme Detayı';
+  }else{
+    if(kayit)kayit.style.display='';if(iptal)iptal.textContent=t('btn_iptal');
+  }
+}
+function bildirimOlay(gid){return (S.ogrenciGecmisi||[]).find(x=>x.id===gid);}
+function bildirimDetayAc(baslik,html){document.getElementById('m-bld-detay-title').textContent=baslik;document.getElementById('m-bld-detay-content').innerHTML=html;openModal('m-bld-detay');}
+function bildirimSatir(et,deg){return '<div style="display:flex;gap:8px;padding:7px 0;border-bottom:1px solid var(--border2);font-size:13px;"><span style="color:var(--text3);flex:0 0 38%;">'+et+'</span><span style="flex:1;font-weight:600;word-break:break-word;">'+deg+'</span></div>';}
+function bildirimOdemeAc(gid){
+  const g=bildirimOlay(gid);if(!g)return;
+  if(g.olay==='ozel_odeme_eklendi'){bildirimOzelOdemeAc(g);return;}
+  let od=g.odemeId?S.odemeler.find(o=>o.id===g.odemeId):null;
+  if(!od){
+    od=S.odemeler.filter(o=>o.ogrenciId===g.ogrenciId&&(!g.sinifId||o.sinifId===g.sinifId)&&(!g.odemeTarih||o.tarih===g.odemeTarih))
+      .sort((a,b)=>Math.abs((a.olusturma||0)-(g.olusturma||0))-Math.abs((b.olusturma||0)-(g.olusturma||0)))[0];
+  }
+  if(!od){showToast('Ödeme kaydı bulunamadı (silinmiş ya da değiştirilmiş olabilir).','error');return;}
+  openOdemeModal(od.ogrenciId,od.sinifId,od.id);
+  odSaltOkunur(true);
+}
+function bdHero(emoji,renk,baslik,alt,sag){
+  return '<div class="bd-hero" style="--bd-c:'+renk+';"><div class="bd-emoji">'+emoji+'</div><div style="flex:1;min-width:0;"><div class="bd-hero-baslik">'+baslik+'</div><div class="bd-hero-alt">'+alt+'</div></div>'+(sag||'')+'</div>';
+}
+function bdBilgi(ikon,et,deg){return '<div class="bd-bilgi"><span class="bd-bilgi-ikon">'+ikon+'</span><div style="min-width:0;flex:1;"><div class="bd-bilgi-et">'+et+'</div><div class="bd-bilgi-deg">'+deg+'</div></div></div>';}
+function bildirimOzelOdemeAc(g){
+  const og=S.ogrenciler.find(o=>o.id===g.ogrenciId),ad=og?(og.ad+' '+(og.soyad||'')).trim():'—';
+  let paket=g.paketId?S.ozelPaketler.find(x=>x.id===g.paketId):null,od=null;
+  if(paket)od=ozelPaketOdemeleri(paket).find(o=>o.id===g.odemeId)||null;
+  if(!od)for(const pk of S.ozelPaketler.filter(x=>x.ogrenciId===g.ogrenciId)){const o=ozelPaketOdemeleri(pk).find(x=>!g.odemeTarih||x.tarih===g.odemeTarih);if(o){paket=pk;od=o;break;}}
+  if(!od||!paket){showToast('Ödeme kaydı bulunamadı (silinmiş ya da değiştirilmiş olabilir).','error');return;}
+  const tl=n=>(Number(n)||0).toLocaleString(LC())+' ₺',yontemAd={nakit:'💵 Nakit',kart:'💳 Kart',havale:'🏦 Havale/EFT'};
+  const toplam=Number(paket.tutar)||0,odenen=ozelPaketOdenen(paket),kalan=Math.max(0,toplam-odenen),yuzde=toplam>0?Math.min(100,Math.round(odenen/toplam*100)):100;
+  bildirimDetayAc('Özel Ders Ödemesi',
+    bdHero('🎓','var(--cyan)',tl(od.tutar),waHtmlEsc(ad)+' · '+formatDateTamYil(od.tarih))+
+    '<div class="bd-baslik">Ödeme</div><div class="bd-kart">'+bdBilgi('📅','Tarih',formatDateTamYil(od.tarih))+bdBilgi('💰','Yöntem',yontemAd[od.yontem]||od.yontem||'—')+'</div>'+
+    '<div class="bd-baslik">Paket</div><div class="bd-kart"><div style="font-size:14px;font-weight:600;">'+fmtSaat(paket.toplamSaat)+' saatlik paket · '+tl(toplam)+'</div>'+
+    '<div class="bd-bar"><div style="width:'+yuzde+'%;"></div></div><div style="display:flex;justify-content:space-between;font-size:12.5px;"><span style="color:var(--green);font-weight:600;">Ödenen '+tl(odenen)+'</span><span style="color:'+(kalan>0?'var(--accent)':'var(--text3)')+';font-weight:600;">Kalan '+tl(kalan)+'</span></div></div>');
+}
 function bildirimOgrenciAc(gid){
   const g=bildirimOlay(gid);if(!g)return;
   const og=S.ogrenciler.find(o=>o.id===g.ogrenciId);

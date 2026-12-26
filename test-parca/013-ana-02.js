@@ -146,6 +146,8 @@ function LC(){return LANG==='en'?'en-US':LANG==='ru'?'ru-RU':'tr-TR';}
    1) TRANSLATIONS sözlüğündeki değerler otomatik eşlenir.  2) TX_EKSTRA: [tr,en,ru] — {} boşlukları değişkenleri (sayı/ad) temsil eder,
    çeviride sıra değişirse {1},{2} yazılır.  3) Tam eşleşme yoksa metin parçaları (kısa ifadeler) tek tek çevrilir. */
 const TX_EKSTRA=[
+  ['Ödeme iptali (grup)','Payment cancellation (group)','Отмена платежа (группа)'],['Özel ders ödemesi iptali','Private lesson payment cancellation','Отмена платежа за частный урок'],['Özel ders paketi iptali','Private lesson package cancellation','Отмена пакета частных уроков'],
+  ['Eğitmen Sil','Delete Instructor','Удалить преподавателя'],['Asistan Sil','Delete Assistant','Удалить ассистента'],['Dans Türü Sil','Delete Dance Type','Удалить тип танца'],['Kayıt Formu Sil','Delete Registration Form','Удалить анкету'],['Paketten düşülmüş dersler düzenlenemez.','Lessons deducted from the package cannot be edited.','Списанные с пакета уроки изменить нельзя.'],['Erişimi Kapat','Close Access','Закрыть доступ'],['Erişimi Aç','Open Access','Открыть доступ'],['Erişimi Kapalı','Access Closed','Доступ закрыт'],
   ['Hastalık (Raporlu)','Sick (With Report)','Болезнь (со справкой)'],
 [`Yeni Gündeki İlk Ders`,`First Lesson On New Day`,`Первый урок в новый день`],
 [`Yeni gündeki ilk ders`,`First lesson on new day`,`Первый урок в новый день`],

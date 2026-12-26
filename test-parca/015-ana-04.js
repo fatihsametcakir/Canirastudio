@@ -236,7 +236,7 @@ function renderOzel(){
           <button class="btn pk-btn btn-accent btn-sm" onclick="event.stopPropagation();openOzelSaatModal('${p.id}')">－ ${t('saat_dus_ekle')}</button>
           <button class="btn pk-btn btn-sm" style="background:var(--greenbg);color:var(--green);border:1px solid #34d39950;" onclick="event.stopPropagation();openOzelOdemeModal('${p.id}')">💰 Ödemeler</button>
           <button class="btn pk-btn btn-cyan btn-sm" onclick="event.stopPropagation();openOzelPaketModal('${og.id}','${p.id}')">✎ ${t('btn_duzenle_kisa')}</button>
-          <div style="grid-column:1/-1;display:flex;">${ozelPaketSilinebilir(p)?`<button class="btn pk-btn btn-danger btn-sm" style="flex:1;" onclick="event.stopPropagation();silOzelPaket('${p.id}')">🗑 ${t('btn_sil')}</button>`:`<button class="btn pk-btn btn-danger btn-sm" style="flex:1;opacity:.4;cursor:not-allowed;" disabled title="Başlamış paket silinemez" onclick="event.stopPropagation();">🗑 ${t('btn_sil')}</button>`}</div>
+          <div style="grid-column:1/-1;display:flex;">${ozelPaketSilinebilir(p)?`<button class="btn pk-btn btn-danger btn-sm" style="flex:1;" onclick="event.stopPropagation();silOzelPaket('${p.id}')">✕ ${L3('İptal Et','Cancel','Отменить')}</button>`:`<button class="btn pk-btn btn-danger btn-sm" style="flex:1;opacity:.4;cursor:not-allowed;" disabled title="Başlamış paket iptal edilemez" onclick="event.stopPropagation();">✕ ${L3('İptal Et','Cancel','Отменить')}</button>`}</div>
         </div>`:''}
       </div>`;
     }).join(''):`<div style="font-size:13px;color:var(--text3);padding:8px 0;">${t('henuz_paket_yok')}</div>`;
@@ -280,7 +280,7 @@ function openPaketDersler(paketId){
           <div style="font-size:13px;font-weight:600;">${formatDate(s.tarih)}${s.saat?' · '+s.saat:''}${planli?' <span class="badge badge-amber" style="font-size:10px;">'+t('ders_planli_rozet')+'</span>':' <span class="badge badge-green" style="font-size:10px;">'+t('eg_islendi')+'</span>'}</div>
           <div style="font-size:11px;color:var(--text3);">${fmtSaat(ozelDersPaketSaati(s,paketId))} ${t('saat')}${Array.isArray(s.dusumler)&&Math.abs(ozelDersPaketSaati(s,paketId)-(s.sure||1))>0.01?' (toplam '+fmtSaat(s.sure||1)+' saatlik ders, kalanı diğer paketten)':''}${eg?' · '+eg.ad:''}${s.kaynak==='takvim'?' · '+t('takvimden'):''}</div>
         </div>
-        <button class="btn btn-danger btn-sm" onclick="dersKaydiSil('${s.id}')">${t('btn_sil')}</button>
+        <button class="btn btn-danger btn-sm" style="white-space:nowrap;${ozelDersBekliyorMu(s.id)?'opacity:.45;':''}" onclick="dersKaydiSil('${s.id}')">${ozelDersBekliyorMu(s.id)?L3('Onay Bekliyor','Awaiting','Ждёт'):ozelDersKilitliMi(s)?L3('İptal Et','Cancel','Отменить'):t('btn_sil')}</button>
       </div>`;
     };
     const yapilan=seanslar.filter(x=>x.dusuldu),planli=seanslar.filter(x=>!x.dusuldu).sort((a,b)=>(a.tarih||'').localeCompare(b.tarih||'')||(a.saat||'').localeCompare(b.saat||''));
@@ -677,6 +677,7 @@ function renderOgDetay(){
       }).join('');
       if(odemeler.length>OG_ODE_LIM)html+=`<button class="btn btn-sm" style="width:100%;margin-top:4px;" onclick="ogOdeDahaFazla()">${L3('Daha Fazla Göster','Show More','Показать ещё')} (${odemeler.length-OG_ODE_LIM})</button>`;
     }
+    html+=iptalListeHtml((g,i)=>g.ogrenciId===og.id&&i.tur!=='ozel_ders');
   } else if(OG_DETAY_TAB==='hareket'){
     html+=dersHareketHtml(og.id);
   } else if(OG_DETAY_TAB==='siniflar'){
@@ -773,6 +774,7 @@ function renderOgDetay(){
 
 
 async function tatilSil(id){
+  {const _t=S.tatiller.find(x=>x.id===id);if(_t&&!await gecmisIzin(_t.tarih<bugunTarih(),(_t.ad||L3('Tatil','Holiday','Выходной'))+' · '+formatDate(_t.tarih)))return;}
   setSyncing(true);
   try{
     const _y=yedekAl([['tatiller',id]]);
@@ -1082,6 +1084,7 @@ async function yetkiYukle(){
       // Kendi yetki belgesini doğrudan oku (veritabanı kuralları yalnızca sahibin tüm listeyi okumasına izin verir)
       const ds=await db.collection('yoneticiler').doc(yetkiJwtUid(tk)).get();
       const k=ds.exists?ds.data():null;
+      if(k&&k.kapali===true){if(typeof erisimKapandi==='function')erisimKapandi();return;}
       gizli=(k&&Array.isArray(k.gizli))?k.gizli:YETKI_VARSAYILAN_GIZLI;
       yazma=(k&&Array.isArray(k.yazma))?k.yazma:null; // alan yok: kısıtsız
       try{if(k&&k.ad)localStorage.setItem('kullanici_ad',k.ad);}catch(e){}
@@ -1198,13 +1201,13 @@ async function kullaniciListele(){
     window._kullaniciListesi=liste;
     kutu.innerHTML=liste.length?liste.map(k=>`<div style="padding:9px 10px;margin-bottom:6px;background:var(--surface2);border:1px solid var(--border2);border-radius:10px;">
       <div style="display:flex;align-items:center;gap:8px;">
-        <div style="flex:1;min-width:0;"><div class="tek-satir-sigdir" style="font-size:14px;font-weight:600;line-height:1.3;">${waHtmlEsc(k.ad||'—')}</div><div class="tek-satir-sigdir" style="font-size:11px;color:var(--text3);line-height:1.3;">${waHtmlEsc(k.email||'')}</div></div>
+        <div style="flex:1;min-width:0;"><div class="tek-satir-sigdir" style="font-size:14px;font-weight:600;line-height:1.3;">${waHtmlEsc(k.ad||'—')}</div><div class="tek-satir-sigdir" style="font-size:11px;color:var(--text3);line-height:1.3;">${waHtmlEsc(k.email||'')}</div></div>${k.kapali?'<span class="badge badge-red" style="flex:none;">Erişimi Kapalı</span>':''}
         <button class="btn btn-ghost btn-sm" title="${t('btn_duzenle_kisa')}" style="flex:none;width:28px;height:28px;min-height:0;padding:0;border-radius:50%;font-size:13px;line-height:1;" onclick="kullaniciAdDuzenle('${k.id}')">✏️</button>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:8px;">
         <button class="btn btn-purple btn-sm" style="grid-column:1/-1;width:100%;min-height:0;height:36px;padding:0 8px;font-size:13px;" onclick="yetkiPanelAc('${k.id}')">Yetkiler</button>
         <button class="btn btn-ghost btn-sm" style="width:100%;min-height:0;height:36px;padding:0 6px;font-size:12px;white-space:nowrap;overflow:hidden;" onclick="kullaniciSifreSifirla('${k.id}')"><span class="tek-satir-sigdir">Şifre e-postası</span></button>
-        <button class="btn btn-danger btn-sm" style="width:100%;min-height:0;height:36px;padding:0 6px;font-size:12px;white-space:nowrap;overflow:hidden;" onclick="kullaniciKaldir('${k.id}')"><span class="tek-satir-sigdir">Kaldır</span></button>
+        <button class="btn btn-danger btn-sm" style="width:100%;min-height:0;height:36px;padding:0 6px;font-size:12px;white-space:nowrap;overflow:hidden;" onclick="kullaniciErisim('${k.id}')"><span class="tek-satir-sigdir">${k.kapali?'Erişimi Aç':'Erişimi Kapat'}</span></button>
       </div>
       <div id="ad-duzen-${k.id}"></div>
       <div id="yetki-panel-${k.id}"></div>
@@ -1364,5 +1367,3 @@ function temaKontrastUygula(t){
   const ac=_hex2rgb(getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||t.accent);
   r.setProperty('--on-accent',_kontrast(ac,[255,255,255])>=_kontrast(ac,[13,13,20])?'#fff':'#0d0d14');
 }
-
-function sistemKoyuMu(){try{return window.matchMedia('(prefers-color-scheme: dark)').matches;}catch(e){return true;}}

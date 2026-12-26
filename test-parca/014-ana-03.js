@@ -357,7 +357,7 @@ function seansKisi(id){
 function dpEgitmenCombo(secili){
   const el=document.getElementById('dp-ogrenci-eg');if(!el)return;
   const seciliEg=(document.getElementById('dp-egitmen-select')||{}).value||''; // dersi veren eğitmen, ders alan listesinde çıkmaz
-  el.innerHTML='<option value="">'+t('secin')+'</option>'+S.egitmenler.filter(e=>e.id!==seciliEg).map(e=>`<option value="eg:${e.id}" ${('eg:'+e.id)===secili?'selected':''}>${e.ad} ★</option>`).join('');
+  el.innerHTML='<option value="">'+t('secin')+'</option>'+egSecilir([String(secili||'').slice(3)]).filter(e=>e.id!==seciliEg).map(e=>`<option value="eg:${e.id}" ${('eg:'+e.id)===secili?'selected':''}>${e.ad} ★</option>`).join('');
   dpOgrenciKilit();
 }
 // Ders alan kişi öğrenci listesinden seçildiyse 'Eğitmen ★' pasif olur, eğitmenlerden seçildiyse öğrenci pasif olur
@@ -490,7 +490,7 @@ function geriAlBildirimi(mesaj,geriAl){
   const c=document.getElementById('toast-container');if(!c)return;
   const t=document.createElement('div');t.className='toast toast-success';t.style.pointerEvents='auto';t.style.display='flex';t.style.alignItems='center';t.style.gap='12px';
   const m=document.createElement('span');m.textContent=mesaj;
-  const b=document.createElement('button');b.textContent='Geri al';b.style.cssText='background:transparent;color:#fff;border:1.5px solid #ffffffb0;border-radius:99px;padding:4px 12px;font:inherit;font-size:13px;cursor:pointer;';
+  const b=document.createElement('button');b.textContent=L3('Geri al','Undo','Вернуть');b.style.cssText='background:transparent;color:#fff;border:1.5px solid #ffffffb0;border-radius:99px;padding:4px 12px;font:inherit;font-size:13px;cursor:pointer;';
   const kapat=()=>{t.classList.remove('show');setTimeout(()=>t.remove(),300);};
   b.onclick=async()=>{b.disabled=true;kapat();try{await geriAl();showToast('Geri alındı ✓');}catch(e){showToast('Geri alınamadı: '+(e.message||e),'error');}};
   t.append(m,b);c.appendChild(t);
@@ -1316,7 +1316,7 @@ function kayitBasvuruHtml(){
       <div style="margin-top:4px;font-size:12px;color:var(--text2);">Aydınlatma: ${(b.onaylar||{}).aydinlatma?'✔':'✖'} · Kurallar: ${(b.onaylar||{}).kural?'✔':'✖'}${rz?'<br>'+rz:''}</div>
       <details style="margin-top:6px;font-size:11px;color:var(--text2);"><summary style="cursor:pointer;">Kanıt bilgisi</summary>
         Sunucu zamanı: ${_kEsc(k.sunucuZamaniISO)}<br>IP: ${_kEsc(k.ip)}<br>Cihaz: ${_kEsc(k.userAgent)}<br>Dil/Saat dilimi: ${_kEsc(k.dil)} / ${_kEsc(k.saatDilimi)} · Ekran: ${_kEsc(k.ekran)}<br>${kayitCihazHtml(k)}Metin sürümü: ${_kEsc(k.metinSurum)}<br>Özet (SHA-256) aydınlatma: ${_kEsc(((k.ozetler||{}).aydinlatma||'').slice(0,16))}…</details>
-      ${b.durum==='beklemede'?`<div style="display:flex;gap:6px;margin-top:8px;"><button class="btn btn-sm" style="background:#22d3ee1c;color:var(--cyan);border:1px solid #22d3ee40;" onclick="kayitBasvuruEkle('${b.id}')">Öğrenci olarak ekle</button><button class="btn btn-danger btn-sm" onclick="kayitBasvuruReddet('${b.id}')">Reddet</button><button class="btn btn-danger btn-sm" onclick="kayitBasvuruSil('${b.id}')">Sil</button></div>`:`<div style="margin-top:6px;"><button class="btn btn-danger btn-sm" onclick="kayitBasvuruSil('${b.id}')">Kaydı sil</button></div>`}
+      ${b.durum==='beklemede'?`<div style="display:flex;gap:6px;margin-top:8px;"><button class="btn btn-sm" style="background:#22d3ee1c;color:var(--cyan);border:1px solid #22d3ee40;" onclick="kayitBasvuruEkle('${b.id}')">Öğrenci olarak ekle</button><button class="btn btn-danger btn-sm" onclick="kayitBasvuruReddet('${b.id}')">Reddet</button></div>`:''}
     </div>`;}).join('');
 }
 function kayitLinkHtml(){
@@ -1701,10 +1701,10 @@ function openSinifModal(id){
   EDIT_SINIF=id||null;eksikTemizle('m-sinif');
   const egSel=document.getElementById('si-egitmen');
   egSel.innerHTML='<option value="">'+t('secin')+'</option>'+
-    S.egitmenler.map(e=>`<option value="${e.id}">${e.ad}${e.basEgitmen?' ⭐':''}</option>`).join('');
+    egSecilir((x=>x?[x.egitmenId,x.egitmen2Id]:[])(id&&S.siniflar.find(z=>z.id===id))).map(e=>`<option value="${e.id}">${e.ad}${e.basEgitmen?' ⭐':''}</option>`).join('');
   const egSel2=document.getElementById('si-egitmen2');
   egSel2.innerHTML='<option value="">'+t('x_yok')+'</option>'+
-    S.egitmenler.map(e=>`<option value="${e.id}">${e.ad}${e.basEgitmen?' ⭐':''}</option>`).join('');
+    egSecilir((x=>x?[x.egitmenId,x.egitmen2Id]:[])(id&&S.siniflar.find(z=>z.id===id))).map(e=>`<option value="${e.id}">${e.ad}${e.basEgitmen?' ⭐':''}</option>`).join('');
 
   const guncelleSinifAlani=()=>{
     const seciliId=egSel.value;
@@ -1803,6 +1803,10 @@ async function saveSinif(){
         const _k=kaymaFormOku(eski,data.gun);
         if(_k.hata){btn.disabled=false;setSyncing(false);eksikGoster('m-sinif',['si-kayma'],_k.hata);return;}
         if(String(_k.liste)!==String(eski.donemGunKayma||[]))data.donemGunKayma=_k.liste;
+      }
+      if(eski){ // hak edişi ödenmemiş eğitmen sınıftan ayrılırsa borcu kaybolur: önce ödenir
+        let _b=[];try{egOdemeBekleyenler().filter(x=>x.siId===sid).forEach(x=>x.kisiler.forEach(k=>{if(!k.odendi&&![data.egitmenId,data.egitmen2Id].includes(k.egId))_b.push(k);}));}catch(e){}
+        if(_b.length){btn.disabled=false;setSyncing(false);alert(_b[0].ad+': '+Math.round(_b.reduce((a,k)=>a+k.tutar,0)).toLocaleString(LC())+' ₺ '+L3('ödenmemiş hak edişi var. Önce Sınıf Detayları\'nda ödendi işaretleyin, sonra eğitmeni değiştirin.','unpaid. Mark it as paid in Class Details first, then change the instructor.','не выплачено. Сначала отметьте выплату, затем меняйте преподавателя.'));return;}
       }
       const farklar=eski?sinifFarklar({...eski,dansTuru:dansTuruId(eski)},data):[];
       btn.disabled=false;setSyncing(false);
@@ -4098,7 +4102,7 @@ async function dersIptalKaydet(){
   setSyncing(false);
 }
 function dersIptalKaldir(siId,tarih){
-  confirm_('İptali Kaldır',formatDate(tarih)+' tarihli ders iptali kaldırılacak; ders zinciri o haftayı tekrar sayar. Daha önce düşülen manuel haklar geri eklenmez.',async()=>{
+  gecmisOnay(tarih<bugunTarih(),'İptali Kaldır',formatDate(tarih)+' tarihli ders iptali kaldırılacak; ders zinciri o haftayı tekrar sayar. Daha önce düşülen manuel haklar geri eklenmez.',async()=>{/*iptal-kaldir*/
     setSyncing(true);
     try{
       const fresh=await db.collection('siniflar').doc(siId).get();
@@ -4111,7 +4115,7 @@ function dersIptalKaldir(siId,tarih){
       if(_IPTAL_CTX)dersIptalCiz();
     }catch(e){alert('Hata: '+e.message);}
     setSyncing(false);
-  });
+  },((S.siniflar.find(x=>x.id===siId)||{}).ad||'')+' · '+L3('Ders İptali','Cancelled Lesson','Отмена урока')+' · '+formatDate(tarih));
 }
 
 // ── İADE VE PASİFE ALMA ────────────────────────────────────────────────
@@ -4881,7 +4885,7 @@ function openOzelPaketModal(ogId,paketId){
     document.getElementById('m-ozel-paket-title').textContent=t('yeni_paket');
   }
   const egListEl=document.getElementById('op-egitmen-list');
-  egListEl.innerHTML=S.egitmenler.length?S.egitmenler.map(e=>`<label class="eg-check-row"><input type="checkbox" class="op-egitmen-cb" value="${e.id}" ${secili.includes(e.id)?'checked':''}/> ${e.ad}${e.basEgitmen?' ⭐':''}</label>`).join(''):'<div style="font-size:12px;color:var(--text3);">Henüz eğitmen eklenmedi.</div>';
+  egListEl.innerHTML=S.egitmenler.length?egSecilir(secili).map(e=>`<label class="eg-check-row"><input type="checkbox" class="op-egitmen-cb" value="${e.id}" ${secili.includes(e.id)?'checked':''}/> ${e.ad}${e.basEgitmen?' ⭐':''}</label>`).join(''):'<div style="font-size:12px;color:var(--text3);">Henüz eğitmen eklenmedi.</div>';
   egListEl.querySelectorAll('.op-egitmen-cb').forEach(c=>c.addEventListener('change',opKaydetKontrol));
   openModal('m-ozel-paket');
   opKaydetKontrol();
@@ -5179,7 +5183,7 @@ function ooCiz(){
   document.getElementById('oo-liste').innerHTML=liste.map(o=>`<div style="display:flex;align-items:center;gap:8px;padding:9px 11px;margin-bottom:6px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);">
       <div style="flex:1;min-width:0;"><div style="font-size:14px;font-weight:600;">${tl(o.tutar)}</div><div style="font-size:11px;color:var(--text3);">${formatDateTamYil(o.tarih)} · ${yontemAd[o.yontem]||o.yontem||''}</div></div>
       <button class="btn btn-sm btn-ghost" style="padding:4px 9px;" onclick="ooDuzenle('${o.id}')">✎</button>
-      <button class="btn btn-sm btn-danger" style="padding:4px 9px;" onclick="ooSil('${o.id}')">🗑</button></div>`).join('')||'<div style="font-size:13px;color:var(--text3);">Henüz ödeme yok.</div>';
+      <button class="btn btn-sm btn-danger" style="padding:4px 9px;" aria-label="İptal Et" onclick="ooSil('${o.id}')">✕</button></div>`).join('')||'<div style="font-size:13px;color:var(--text3);">Henüz ödeme yok.</div>';
   ooFormHazirla();
 }
 function ooFormHazirla(){
@@ -5723,12 +5727,12 @@ function dpOgrenciChange(){
   const paket=og?dpAktifPaket(ogId):null;
   const asistanMi=ogAsistanMi(og);
   // Asistanın paketi yoktur: eğitmen tüm eğitmenlerden seçilir
-  const paketEgitmenler=(asistanMi?[...S.egitmenler]:(paket&&paket.egitmenIds||[]).map(id=>S.egitmenler.find(e=>e.id===id)).filter(Boolean)).filter(e=>'eg:'+e.id!==ogId); // eğitmen kendi kendine ders veremez
+  const paketEgitmenler=(asistanMi?egSecilir():(paket&&paket.egitmenIds||[]).map(id=>S.egitmenler.find(e=>e.id===id)).filter(Boolean)).filter(e=>'eg:'+e.id!==ogId); // eğitmen kendi kendine ders veremez
   // Eğitmen seçici: öğrenci seçilince eğitmeni otomatik atanır (tek eğitmen), birden çoksa mevcut seçim korunur
   const sel=document.getElementById('dp-egitmen-select');
   const onceki=sel.value;
   const atanmamis=!!og&&!asistanMi&&paketEgitmenler.length===0;
-  sel.innerHTML='<option value="">'+(atanmamis?L3('— Eğitmen atanmamış —','— No instructor assigned —','— Преподаватель не назначен —'):t('secin'))+'</option>'+S.egitmenler.filter(e=>'eg:'+e.id!==ogId).map(e=>`<option value="${e.id}">${e.ad}</option>`).join('');
+  sel.innerHTML='<option value="">'+(atanmamis?L3('— Eğitmen atanmamış —','— No instructor assigned —','— Преподаватель не назначен —'):t('secin'))+'</option>'+egSecilir((paket&&paket.egitmenIds)||[]).filter(e=>'eg:'+e.id!==ogId).map(e=>`<option value="${e.id}">${e.ad}</option>`).join('');
   let yeni=onceki;
   if(og&&!asistanMi){
     if(paketEgitmenler.length===1)yeni=paketEgitmenler[0].id;
@@ -5755,7 +5759,7 @@ async function saveDersPlan(){
   const asistanMi=ogAsistanMi(og);
   const paket=asistanMi?null:dpAktifPaket(ogId);
   if(ogId&&!paket&&!asistanMi){dpEksikGoster(['dp-ogrenci'],t('aktif_paket_olmadan_ders_engel'));return;}
-  const paketEgitmenler=(asistanMi?[...S.egitmenler]:(paket&&paket.egitmenIds||[]).map(id=>S.egitmenler.find(e=>e.id===id)).filter(Boolean)).filter(e=>'eg:'+e.id!==ogId); // eğitmen kendi kendine ders veremez
+  const paketEgitmenler=(asistanMi?egSecilir():(paket&&paket.egitmenIds||[]).map(id=>S.egitmenler.find(e=>e.id===id)).filter(Boolean)).filter(e=>'eg:'+e.id!==ogId); // eğitmen kendi kendine ders veremez
   let egitmenId=null;
   if(paketEgitmenler.length>=2){
     egitmenId=document.getElementById('dp-egitmen-select').value;
@@ -5830,9 +5834,9 @@ function otSeansDetay(id){
     </div>
     <div style="display:flex;gap:8px;">
       <button class="btn btn-ghost" style="flex:1;${s.dusuldu?'opacity:.5;':''}" ${s.dusuldu?'disabled':''} onclick="otSeansDuzenle('${id}')">✎ Düzenle</button>
-      <button class="btn btn-danger" style="flex:1;${otSeansGecmisMi(s)?'opacity:.45;':''}" ${otSeansGecmisMi(s)?'disabled':''} onclick="otSeansSil('${id}')">🗑 Sil</button>
+      <button class="btn btn-danger" style="flex:1;${ozelDersBekliyorMu(id)?'opacity:.45;':''}" onclick="otSeansSil('${id}')">${ozelDersBekliyorMu(id)?L3('Onay Bekliyor','Awaiting Approval','Ждёт подтверждения'):ozelDersKilitliMi(s)?L3('✕ İptal Et','✕ Cancel','✕ Отменить'):'🗑 '+t('btn_sil')}</button>
     </div>
-    ${otSeansGecmisMi(s)?'<div style="font-size:11px;color:var(--text3);margin-top:10px;">Geçmiş dersler silinemez.</div>':''}
+    ${ozelDersKilitliMi(s)?'<div style="font-size:11px;color:var(--text3);margin-top:10px;">'+L3('Ders yapılmadıysa iptal edin; başka bir yönetici onaylar.','If the lesson did not happen, cancel it; another manager approves.','Если урока не было, отмените; подтвердит другой руководитель.')+'</div>':''}
     ${s.dusuldu?'<div style="font-size:11px;color:var(--text3);margin-top:10px;">Paketten düşülmüş dersler düzenlenemez.</div>':''}
   `;
   openModal('m-seans-detay');

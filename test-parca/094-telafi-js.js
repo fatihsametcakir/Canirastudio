@@ -75,7 +75,8 @@ async function telafiKaydet(){
   setSyncing(false);
 }
 function telafiSil(siId,id){
-  confirm_(L3('Telafi Silinsin mi?','Delete Make-up?','Удалить отработку?'),L3('Telafi kaldırılırsa öğrencilerin hakkına ve paket bitişine geri yansır (1 ders geri eklenir).','If the make-up is removed, students’ lessons and package end revert (1 lesson is added back).','Если отработку удалить, занятия и окончание пакета вернутся (1 занятие добавится обратно).'),async()=>{
+  const _si=S.siniflar.find(x=>x.id===siId)||{},_t=(_si.telafiler||[]).find(x=>x.id===id)||{};
+  gecmisOnay(!!_t.tarih&&(_t.tarih<bugunTarih()||(_t.tarih===bugunTarih()&&saatGeldiMi(_t.saat))),L3('Telafi Silinsin mi?','Delete Make-up?','Удалить отработку?'),L3('Telafi kaldırılırsa öğrencilerin hakkına ve paket bitişine geri yansır (1 ders geri eklenir).','If the make-up is removed, students’ lessons and package end revert (1 lesson is added back).','Если отработку удалить, занятия и окончание пакета вернутся (1 занятие добавится обратно).'),async()=>{
     setSyncing(true);
     try{
       const fresh=await db.collection('siniflar').doc(siId).get();
@@ -90,5 +91,5 @@ function telafiSil(siId,id){
       if(_TEL)telafiCiz();
     }catch(e){alert('Hata: '+e.message);}
     setSyncing(false);
-  });
+  },(_si.ad||'')+' · '+L3('Telafi Dersi','Make-up Lesson','Отработка')+' · '+(_t.tarih?formatDate(_t.tarih):''));
 }

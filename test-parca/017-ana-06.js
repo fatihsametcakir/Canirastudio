@@ -1,4 +1,32 @@
 
+
+// ── SINIF AÇILIŞ TARİHİ ────────────────────────────────────────────────
+// Açılış tarihi: formda girilmişse (si.acilisTarihi) o kullanılır. Girilmemişse
+// sınıfın İLK ÖDEME HAFTASI açılış sayılır (o haftadaki sınıf günü). Daha önce
+// yoklama kaydı varsa sınıf o zaman da çalışıyordur, onda en eski olan alınır.
+// ("Dönem Başlangıç Tarihi" hakediş dönemleri içindir, açılış tarihi değildir.)
+function sinifAcilis(si){
+  if(!si)return null;
+  if(si.acilisTarihi)return{tarih:si.acilisTarihi,kaynak:'girildi'};
+  const adaylar=[];
+  const odemeTarihleri=S.odemeler.filter(o=>o.sinifId===si.id&&o.tarih).map(o=>o.tarih);
+  if(odemeTarihleri.length){
+    const ilk=odemeTarihleri.reduce((m,x)=>x<m?x:m);
+    const gunNo=sinifGunNo(si);
+    let tarih=ilk;
+    if(gunNo>=0){
+      const p=new Date(ilk+'T00:00:00');
+      const d=new Date(p);
+      d.setDate(p.getDate()-((p.getDay()+6)%7)+((gunNo+6)%7)); // aynı haftanın (Pzt-Paz) sınıf günü
+      tarih=otTarihStr(d);
+    }
+    adaylar.push({tarih,kaynak:'ilk_odeme'});
+  }
+  const yoklamaTarihleri=(S.yoklamalar||[]).filter(y=>y.sinifId===si.id&&y.tarih).map(y=>y.tarih);
+  if(yoklamaTarihleri.length)adaylar.push({tarih:yoklamaTarihleri.reduce((m,x)=>x<m?x:m),kaynak:'ilk_yoklama'});
+  if(!adaylar.length)return null;
+  return adaylar.reduce((m,x)=>x.tarih<m.tarih?x:m);
+}
 function sinifAcilisTarihi(si){const a=sinifAcilis(si);return a?a.tarih:null;}
 // Açılış tarihinden önceki günlerde sınıfın dersi yoktur
 function sinifAcikMi(si,tarihStr){const a=sinifAcilisTarihi(si);return !a||tarihStr>=a;}
@@ -572,7 +600,8 @@ async function ekGelirKaydet(){
 async function ekGelirSil(id){
   const eski=JSON.parse(JSON.stringify(ekGelirlerListe()));
   const g=eski.find(x=>x.id===id);if(!g)return;
-  if(!confirm(L3('"{}" silinsin mi? Girildiği ayın gelirinden de düşer.','Delete "{}"? It will also be removed from that month\'s income.','Удалить «{}»? Она также будет убрана из дохода этого месяца.').replace('{}',ekGelirAdGoster(g))))return;
+  if((g.tarih||'')<=bugunTarih()){if(!await gecmisIzin(true,ekGelirAdGoster(g)+' · '+formatDate(g.tarih)))return;}
+  else if(!confirm(L3('"{}" silinsin mi? Girildiği ayın gelirinden de düşer.','Delete "{}"? It will also be removed from that month\'s income.','Удалить «{}»? Она также будет убрана из дохода этого месяца.').replace('{}',ekGelirAdGoster(g))))return;
   await ekGelirKaydetListe(eski.filter(x=>x.id!==id));
   geriAlBildirimi(L3('Gelir silindi','Income deleted','Доход удалён'),()=>ekGelirKaydetListe(eski));
 }
@@ -648,6 +677,9 @@ async function giderAyarlariTazele(force){
 }
 
 const EGL_ACIK=new Set();
+function egSecilir(dahil){return S.egitmenler.filter(e=>e.durum!=='pasif'||(dahil||[]).includes(e.id));}
+const EG_KAPALI_BORC_TARIHI='2026-12-26'; // bu tarihten itibaren kapanan sınıfın ödenmemiş dönemi uyarıda kalır (Fatih 26 Aralık 01:47)
+function egKapaliBorcMu(si){return si.durum==='pasif'&&(si.kapanisTarihi||'')>=EG_KAPALI_BORC_TARIHI;}
 function egNorm(x){return String(x||'').toLocaleLowerCase('tr').replace(/ı/g,'i').replace(/ş/g,'s').replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ö/g,'o').replace(/ç/g,'c');}
 function egSatirHtml(e){
   const ac=EGL_ACIK.has(e.id);
@@ -835,6 +867,7 @@ async function gaGrupKiraKaydet(){
   await gaGrupKiraKaydetListe(liste);
 }
 async function gaGrupKiraSil(i){
+  {const _k=(GIDER_AYARLARI.grupKiraGecmisi||[])[i];if(_k&&!await gecmisIzin(_k.tarih<=bugunTarih(),L3('Grup dersleri kirası','Group class rent','Аренда групп')+' · '+formatDate(_k.tarih)))return;}
   const liste=(GIDER_AYARLARI.grupKiraGecmisi||[]).slice();
   const _eski=(GIDER_AYARLARI.grupKiraGecmisi||[]).slice();
   liste.splice(i,1);
@@ -900,6 +933,7 @@ async function gaOzelKiraKaydet(){
   await gaOzelKiraKaydetListe(liste);
 }
 async function gaOzelKiraSil(i){
+  {const _k=(GIDER_AYARLARI.ozelKiraGecmisi||[])[i];if(_k&&!await gecmisIzin(_k.tarih<=bugunTarih(),L3('Özel ders stüdyo kirası','Private studio rent','Аренда студии')+' · '+formatDate(_k.tarih)))return;}
   const liste=(GIDER_AYARLARI.ozelKiraGecmisi||[]).slice();
   const _eski=(GIDER_AYARLARI.ozelKiraGecmisi||[]).slice();
   liste.splice(i,1);
@@ -967,6 +1001,7 @@ async function gaPratikKiraKaydet(){
   await gaPratikKiraKaydetListe(liste);
 }
 async function gaPratikKiraSil(i){
+  {const _k=(GIDER_AYARLARI.pratikKiraGecmisi||[])[i];if(_k&&!await gecmisIzin(_k.tarih<=bugunTarih(),L3('Pratik kirası','Practice rent','Аренда практики')+' · '+formatDate(_k.tarih)))return;}
   const liste=(GIDER_AYARLARI.pratikKiraGecmisi||[]).slice();
   const _eski=(GIDER_AYARLARI.pratikKiraGecmisi||[]).slice();
   liste.splice(i,1);
@@ -1015,6 +1050,7 @@ async function gaPratikIptalKaydet(tarih,ad){
   setSyncing(false);
 }
 async function gaPratikIptalSil(tarih){
+  if(!await gecmisIzin(tarih<bugunTarih(),L3('Pratik yapılmayan gün','No-practice day','День без практики')+' · '+formatDate(tarih)))return;
   const liste=(GIDER_AYARLARI.pratikIptalTarihleri||[]).filter(x=>x!==tarih);
   const acik={...(GIDER_AYARLARI.pratikIptalAciklamalari||{})};delete acik[tarih];
   const _eskiL=(GIDER_AYARLARI.pratikIptalTarihleri||[]).slice(),_eskiA={...(GIDER_AYARLARI.pratikIptalAciklamalari||{})};
@@ -1304,7 +1340,7 @@ function egOdemeBekleyenler(){
   if(!GIDER_AYARLARI_YUKLENDI)return sonuc;
   const bugun=bugunTarih();
   const aktifler=S.siniflar.filter(si=>(si.durum||'aktif')!=='pasif');
-  aktifler.forEach(si=>{
+  aktifler.concat(S.siniflar.filter(egKapaliBorcMu)).forEach(si=>{
     let guncel;try{guncel=egGuncelDonemIndex(si);}catch(e){return;}
     for(let idx=0;idx<guncel;idx++){
       let d;try{d=sinifDonemPayHesapla(si,idx,aktifler.length);}catch(e){continue;}
@@ -1344,7 +1380,7 @@ function egBekleyenPopupAc(ev){
       const od=new Date(r.x.bitis);od.setHours(0,0,0,0);od.setDate(od.getDate()+1);
       const gec=Math.round((bg-od)/86400000);
       h+='<div class="eg-pp-donem"><div class="eg-pp-dbas"><span>'+L.d+' '+(r.x.idx+1)+' · '+fm(r.x.bas)+' – '+fm(r.x.bitis)+'</span><span class="eg-pp-gec">'+(gec>0?gec+' '+L.gun:L.bugun)+'</span></div>';
-      r.k.forEach(q=>{h+='<div class="eg-pp-kisi"><span>'+waHtmlEsc(q.ad)+'</span><b>'+Math.round(Number(q.tutar)||0).toLocaleString(LC())+' ₺</b></div>';});
+      r.k.forEach(q=>{h+='<div class="eg-pp-kisi"><span>'+waHtmlEsc(q.ad)+'</span><b>'+Math.round(Number(q.tutar)||0).toLocaleString(LC())+' ₺</b>'+(egKapaliBorcMu(S.siniflar.find(z=>z.id===r.x.siId)||{})?'<button class="btn btn-green btn-sm" style="flex:none;margin-left:8px;" onclick="egOdemeIsaretle(\''+r.x.siId+'\','+r.x.idx+',\''+q.egId+'\',true).then(()=>egBekleyenPopupAc())">✓ '+L3('Ödendi','Paid','Оплачено')+'</button>':'')+'</div>';});
       h+='</div>';
     });
     h+='</div>';
@@ -1684,76 +1720,4 @@ async function renderGiderRapor(){
   giderRaporSigdir();
   {const el2=document.getElementById('sinif-detaylari-content');if(el2)el2.innerHTML=sinifHtml||`<div style="font-size:13px;color:var(--text2);text-align:center;padding:16px 0;">${t('bu_ay_kayit_yok')}</div>`;}
   {const el3=document.getElementById('sinif-detaylari-content');if(el3)el3.insertAdjacentHTML('afterbegin',`<div class="gider-ay-nav">${egYolDugme('geri',oncekiAy)}<div class="gider-ay-ad">${ayLabel_}</div>${egYolDugme('ileri',sonrakiAy)}</div>`);}
-}
-
-// Gider Raporu ekrana sığacak şekilde ölçeklenir (scroll olmasın). Satır sayısı değişirse (özel ders, asistan vb.) otomatik küçülür.
-function srRenk(v){return v>0?'var(--sr-pos)':(v<0?'var(--sr-neg)':'var(--sr-zero)');}
-function giderRaporSigdir(){
-  const el=document.getElementById('gider-rapor-content');if(!el)return;
-  const uygula=()=>{
-    el.style.zoom='';
-    const nav=el.querySelector('.gider-ay-nav');if(nav)nav.style.zoom='';
-    if(!el.offsetParent)return; // sayfa gizliyken ölçülemez
-    const ust=el.getBoundingClientRect().top;
-    const alt=parseFloat(getComputedStyle(document.querySelector('.app')).paddingBottom)||82;
-    const musait=window.innerHeight-ust-alt-4;
-    // Ay başlığı (‹ Aralık 2026 ›) ölçekten muaf: ay değişince başlık büyüklüğü/konumu sabit kalır
-    const navBlok=nav?nav.offsetHeight+24:0;
-    const h=el.scrollHeight-navBlok, m=musait-navBlok;
-    const uyg=z=>{el.style.zoom=z<1?String(z):'';if(nav)nav.style.zoom=z<1?String(Math.round(100/z)/100):'';};
-    let z=1;
-    if(h>m&&h>0)z=Math.max(0.5,Math.floor(m/h*100)/100);
-    uyg(z);
-    // Güvenlik: hâlâ sayfa kayıyorsa, kayma bitene kadar %2'şer küçült
-    let g=0;
-    while(document.documentElement.scrollHeight>window.innerHeight+1&&z>0.5&&g++<30){z=Math.round((z-0.02)*100)/100;uyg(z);}
-  };
-  requestAnimationFrame(()=>requestAnimationFrame(uygula));
-  [200,600,1200,2200].forEach(ms=>setTimeout(uygula,ms)); // yazı tipleri/veri geç yüklenirse tekrar ölç
-}
-window.addEventListener('resize',()=>{try{giderRaporSigdir();}catch(e){}});
-function giderAyDegis(ay){
-  GIDER_AY=ay;
-  GIDER_DONEM_IDX={}; // ay değişince sınıf bazlı dönem seçimleri sıfırlanır, seçilen aya göre belirlenir
-  renderGiderRapor();
-}
-
-// Bırakanların hangi haftada ayrıldığı: kayıt/giriş tarihinden pasife alınma tarihine kadar geçen hafta
-function retKapaliToggle(){window._retKapaliAcik=!window._retKapaliAcik;renderRetention();}
-function retDetayToggle(id){if(!window._retAcik)window._retAcik=new Set();if(window._retAcik.has(id))window._retAcik.delete(id);else window._retAcik.add(id);renderRetention();}
-function retHaftaDetayi(si,ayrilanlar){
-  const gunMs=86400000;
-  const tarihMs=(t)=>{if(!t)return null;const d=new Date(String(t).length<=10?t+'T00:00:00':t);return isNaN(d)?null:d.getTime();};
-  const kovalar={},bilinmeyen=[];let enSon=4;
-  ayrilanlar.forEach(k=>{
-    const og=S.ogrenciler.find(o=>o.id===k.ogrenciId);
-    const ad=og?((og.ad||'')+' '+(og.soyad||'')).trim():'Silinmiş öğrenci';
-    const odL=(S.odemeler||[]).filter(o=>o.ogrenciId===k.ogrenciId&&o.sinifId===si.id);
-    // Başlangıç: ilk ödeme tarihi, kayıt başlangıcı ve 'giris' olaylarından en erken olan
-    const girisler=(S.ogrenciGecmisi||[]).filter(e=>e.ogrenciId===k.ogrenciId&&e.olay==='giris'&&(!e.sinifId||e.sinifId===si.id)).map(e=>tarihMs(e.tarih)).filter(x=>x!=null);
-    const adaylar=[tarihMs(k.basTarih),...girisler,...odL.map(o=>tarihMs(o.tarih))].filter(x=>x!=null);
-    const bas=adaylar.length?Math.min(...adaylar):null;
-    // Ayrılış: pasife alınma kaydı varsa o; yoksa son yoklama günü; o da yoksa son ödenen dönemin bitişi
-    let pas=og&&og.pasifTarih?og.pasifTarih:null;
-    if(!pas){let m=0;(S.ogrenciGecmisi||[]).forEach(e=>{if(e.ogrenciId===k.ogrenciId&&e.olay==='pasif'&&(e.olusturma||0)>m)m=e.olusturma;});pas=m||null;}
-    if(!pas){let m=0;(S.yoklamalar||[]).forEach(y=>{if(y.ogrenciId===k.ogrenciId&&y.sinifId===si.id){const x=tarihMs(y.tarih);if(x&&x>m)m=x;}});pas=m||null;}
-    if(!pas){let m=0;odL.forEach(o=>(o.aylar||[]).forEach(a=>{
-      const de=/^d(\d+)$/.exec(a);let x=null;
-      if(de){try{x=sinifDonemAraligi(si,parseInt(de[1],10)).bitis.getTime();}catch(e){}}
-      else{const ay=/^(\d{4})-(\d{2})$/.exec(a);if(ay)x=new Date(+ay[1],+ay[2],0).getTime();}
-      if(x&&x>m)m=x;}));pas=m||null;}
-    if(!pas)pas=tarihMs(k.bitisTarih); // hiç ödeme/yoklama yoksa kaydın kendi bitiş tarihi
-    if(bas==null||pas==null||pas<bas){bilinmeyen.push(ad);return;}
-    const hafta=Math.floor((pas-bas)/(7*gunMs))+1;
-    (kovalar[hafta]=kovalar[hafta]||[]).push(ad);if(hafta>enSon)enSon=hafta;
-  });
-  const satir=(baslik,liste)=>`<div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:5px 0;border-top:1px dashed var(--border2);">
-      <span style="color:var(--text2);white-space:nowrap;">${baslik}</span>
-      <span style="flex:1 1 0;min-width:0;text-align:right;overflow-wrap:anywhere;color:${liste.length?'var(--accent)':'var(--text3)'};font-weight:${liste.length?600:400};">${liste.length?t('reten_kisi_birakti').replace('{n}',liste.length):t('reten_birakan_yok')}${liste.length?'<div style="font-size:10px;font-weight:400;color:var(--text3);">'+liste.join(', ')+'</div>':''}</span>
-    </div>`;
-  let h='<div onclick="event.stopPropagation()" style="margin-top:8px;"><div style="font-size:11px;font-weight:600;color:var(--text2);margin-bottom:2px;text-transform:uppercase;letter-spacing:.06em;">Kaçıncı haftada bıraktı</div>';
-  for(let n=1;n<=enSon;n++)h+=satir(t('reten_hafta_n').replace('{n}',n),kovalar[n]||[]);
-  h+='<div style="font-size:10px;color:var(--text3);margin-top:6px;line-height:1.4;">Başlangıç: ilk ödeme/kayıt tarihi. Ayrılış: pasife alınma kaydı yoksa son yoklama, o da yoksa son ödenen dönemin bitişi, o da yoksa kaydın bitiş tarihi esas alınır (tahmini).</div>';
-  if(bilinmeyen.length)h+=satir('Tarihi bilinmeyen',bilinmeyen);
-  return h+'</div>';
 }

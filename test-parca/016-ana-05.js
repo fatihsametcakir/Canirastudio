@@ -1,4 +1,6 @@
 
+
+function sistemKoyuMu(){try{return window.matchMedia('(prefers-color-scheme: dark)').matches;}catch(e){return true;}}
 function temaUygula(secim){
   if(secim!=='sistem'&&!TEMALAR[secim])secim='varsayilan'; // kaldırılan eski temalar koyu temaya düşer
   AKTİF_TEMA=secim;
@@ -1606,7 +1608,7 @@ function sinifGuncelAd(sinifId,eskiAd){
 }
 function pasifOgrencileriGrupla(){
   const gruplar={};
-  S.ogrenciler.filter(o=>o.durum==='pasif'&&!o.asistan).forEach(og=>{
+  S.ogrenciler.filter(o=>o.durum==='pasif'&&!o.asistan&&!o.yildizli).forEach(og=>{
     const adlar=pasifOgrenciSinifAdlari(og);
     (adlar.length?adlar:[t('sinifsiz')]).forEach(ad=>{(gruplar[ad]=gruplar[ad]||[]).push(og);});
   });
@@ -1782,6 +1784,11 @@ function openOgrenciGecmisi(ogId){
     odeme_eklendi:{ikon:'💳',renk:'var(--green)',metin:t('olay_odeme_eklendi')},
     odeme_duzenlendi:{ikon:'✎',renk:'var(--amber)',metin:t('olay_odeme_duzenlendi')},
     odeme_silindi:{ikon:'🗑',renk:'var(--accent)',metin:t('olay_odeme_silindi')},
+    odeme_iptal:{ikon:'✕',renk:'var(--accent)',metin:L3('Ödeme iptal edildi','Payment cancelled','Платёж отменён')},
+    ozel_odeme_iptal:{ikon:'✕',renk:'var(--accent)',metin:L3('Özel ders ödemesi iptal edildi','Private lesson payment cancelled','Платёж за частные уроки отменён')},
+    ozel_paket_iptal:{ikon:'✕',renk:'var(--accent)',metin:L3('Özel ders paketi iptal edildi','Private lesson package cancelled','Пакет частных уроков отменён')},
+    ozel_ders_iptal:{ikon:'✕',renk:'var(--accent)',metin:L3('Yapılmayan özel ders iptal edildi','Missed private lesson cancelled','Несостоявшийся урок отменён')},
+    bilgi_yildizlandi:{ikon:'✱',renk:'var(--text2)',metin:L3('Bilgiler yıldızlandı','Details masked','Данные скрыты')},
     odeme_talep_red:{ikon:'⛔',renk:'var(--text2)',metin:t('olay_odeme_red')},
     odeme_iade:{ikon:'↩',renk:'var(--amber)',metin:t('olay_odeme_iade')},
     ozel_paket_silindi:{ikon:'🗑',renk:'var(--accent)',metin:t('olay_ozel_paket_silindi')},
@@ -1864,32 +1871,4 @@ function openSinifGecmisi(sinifId){
     </div>`;
   }).join('')+'</div>';
   openModal('m-sinif-gecmisi');
-}
-
-// ── SINIF AÇILIŞ TARİHİ ────────────────────────────────────────────────
-// Açılış tarihi: formda girilmişse (si.acilisTarihi) o kullanılır. Girilmemişse
-// sınıfın İLK ÖDEME HAFTASI açılış sayılır (o haftadaki sınıf günü). Daha önce
-// yoklama kaydı varsa sınıf o zaman da çalışıyordur, onda en eski olan alınır.
-// ("Dönem Başlangıç Tarihi" hakediş dönemleri içindir, açılış tarihi değildir.)
-function sinifAcilis(si){
-  if(!si)return null;
-  if(si.acilisTarihi)return{tarih:si.acilisTarihi,kaynak:'girildi'};
-  const adaylar=[];
-  const odemeTarihleri=S.odemeler.filter(o=>o.sinifId===si.id&&o.tarih).map(o=>o.tarih);
-  if(odemeTarihleri.length){
-    const ilk=odemeTarihleri.reduce((m,x)=>x<m?x:m);
-    const gunNo=sinifGunNo(si);
-    let tarih=ilk;
-    if(gunNo>=0){
-      const p=new Date(ilk+'T00:00:00');
-      const d=new Date(p);
-      d.setDate(p.getDate()-((p.getDay()+6)%7)+((gunNo+6)%7)); // aynı haftanın (Pzt-Paz) sınıf günü
-      tarih=otTarihStr(d);
-    }
-    adaylar.push({tarih,kaynak:'ilk_odeme'});
-  }
-  const yoklamaTarihleri=(S.yoklamalar||[]).filter(y=>y.sinifId===si.id&&y.tarih).map(y=>y.tarih);
-  if(yoklamaTarihleri.length)adaylar.push({tarih:yoklamaTarihleri.reduce((m,x)=>x<m?x:m),kaynak:'ilk_yoklama'});
-  if(!adaylar.length)return null;
-  return adaylar.reduce((m,x)=>x.tarih<m.tarih?x:m);
 }

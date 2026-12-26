@@ -251,8 +251,7 @@ function asistanSayfaCiz(){
       <span class="as-rozet" style="--kc:${aktif?'var(--as-g)':'var(--as-n)'};">${aktif?L3('Aktif','Active','Активен'):L3('Devre dışı','Disabled','Отключён')}</span></div>
       <div class="as-hs-btn"><button class="btn btn-ghost btn-sm" onclick="asHesapForm('${asEsc(h.id)}')">✎ ${L3('Düzenle','Edit','Изменить')}</button>
       <button class="btn btn-ghost btn-sm" onclick="asHesapForm('${asEsc(h.id)}',true)">🔑 ${L3('Şifre','Password','Пароль')}</button>
-      <button class="btn btn-ghost btn-sm" onclick="asHesapDurum('${asEsc(h.id)}')">${aktif?L3('Kapat','Disable','Отключить'):L3('Aç','Enable','Включить')}</button>
-      <button class="btn btn-danger btn-sm as-dar" onclick="asHesapSil('${asEsc(h.id)}')" aria-label="${L3('Sil','Delete','Удалить')}">🗑</button></div></div>`;
+      <button class="btn btn-ghost btn-sm" onclick="asHesapDurum('${asEsc(h.id)}')">${aktif?L3('Kapat','Disable','Отключить'):L3('Aç','Enable','Включить')}</button></div></div>`;
   }).join(''):`<div style="text-align:center;color:var(--text3);padding:26px 0;">${L3('Henüz asistan eklenmedi.','No assistants yet.','Ассистентов пока нет.')}</div>`);
 }
 async function asSifreOzetle(sifre,tuz){
