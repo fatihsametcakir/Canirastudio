@@ -1648,23 +1648,23 @@ async function renderGiderRapor(){
         ${(d.bolunenKalemler||[]).map(k=>hesapSatir(egEsc(k.ad),-k.tutar)).join('')}
         ${!d.ikiBasEgitmen&&d.asistanOdeme+d.asistan2Odeme>0?hesapSatir(L3('Eğitmen Ödemeleri','Instructor Payments','Выплаты преподавателям'),-(d.asistanOdeme+d.asistan2Odeme)):''}
 
-        ${d.ikiBasEgitmen?d.karPaylari.map(kp=>`
+        ${d.ikiBasEgitmen&&d.basEgitmenKar>=0?d.karPaylari.map(kp=>`
         <div class="gider-satir" style="font-size:13px;font-weight:700;border-top:1px solid var(--border2);margin-top:4px;padding-top:8px;">
           <span style="color:var(--text2);">⭐ ${kp.ad} ${t('kari')}</span>
           <span style="color:${srRenk(kp.tutar)};">${kp.tutar.toLocaleString(LC())} ₺</span>
         </div>`).join(''):`
         <div class="gider-satir" style="font-size:13px;font-weight:700;border-top:1px solid var(--border2);margin-top:4px;padding-top:8px;">
-          <span style="color:var(--text2);">${isAsistan?L3('Kasa Farkı','Cash Difference','Разница по кассе'):'⭐ '+(d.egitmen?.ad||basEgitmen?.ad||t('bas_egitmen'))} ${isAsistan?'':t('kari')}</span>
-          <span style="color:${isAsistan&&d.basEgitmenKar<0&&d.sinifGelir-d.kira-d.pratikPay-(d.bolunenPay||0)>=0?'var(--text)':karRenk};">${(d.basEgitmenKar<0?'−':'')+Math.abs(d.basEgitmenKar).toLocaleString(LC())} ₺</span>
+          <span style="color:var(--text2);">${isAsistan||d.basEgitmenKar<0?L3('Kasa Farkı','Cash Difference','Разница по кассе'):'⭐ '+(d.egitmen?.ad||basEgitmen?.ad||t('bas_egitmen'))} ${isAsistan||d.basEgitmenKar<0?'':t('kari')}</span>
+          <span style="color:${d.basEgitmenKar<0&&Math.max(d.sinifGelir,d.hakedis||0)>=d.kira+d.pratikPay+(d.bolunenPay||0)?'var(--text)':karRenk};">${(d.basEgitmenKar<0?'−':'')+Math.abs(d.basEgitmenKar).toLocaleString(LC())} ₺</span>
         </div>`}
-        ${(d.basEgitmenKar<0&&!d.ikiBasEgitmen)?'<div style="font-size:10.5px;color:var('+(d.sinifGelir-d.kira-d.pratikPay-(d.bolunenPay||0)<0?'--sr-neg':'--text2')+');margin:2px 0 0;line-height:1.4;">'+zararNotu(d)+'</div>':''}
+        ${d.basEgitmenKar<0?'<div style="font-size:10.5px;color:var('+(d.sinifGelir-d.kira-d.pratikPay-(d.bolunenPay||0)<0&&(d.hakedis||0)<d.kira+d.pratikPay+(d.bolunenPay||0)?'--sr-neg':'--text2')+');margin:2px 0 0;line-height:1.4;">'+zararNotu(d)+'</div>':''}
         ${(d.basEgitmenKar===0&&!d.ikiBasEgitmen)?(()=>{
           let neden;
           if(!(d.sinifGelir>0))neden='Bu dönem bu sınıftan ödeme alınmadığı için gelir 0 ₺; kâr da 0 ₺.';
           else{const kal=[];if(d.kira>0)kal.push('kira ('+d.kira.toLocaleString(LC())+' ₺)');if(d.pratikPay>0)kal.push('pratik kirası payı ('+d.pratikPay.toLocaleString(LC())+' ₺)');(d.bolunenKalemler||[]).forEach(k=>kal.push(k.ad+' payı ('+k.tutar.toLocaleString(LC())+' ₺)'));if(isAsistan&&d.asistanOdeme>0)kal.push((d.asistanAd||'asistan')+' payı ('+d.asistanOdeme.toLocaleString(LC())+' ₺)');if(d.asistan2Odeme>0)kal.push((d.asistan2Ad||'2. asistan')+' payı ('+d.asistan2Odeme.toLocaleString(LC())+' ₺)');
             neden='Gelir ('+d.sinifGelir.toLocaleString(LC())+' ₺) '+(kal.length?kal.join(' + ')+' ile':'giderlerle')+' tamamen karşılandığı için geriye kâr kalmadı.';}
           return '<div style="font-size:10.5px;color:var(--amber);margin:2px 0 0;line-height:1.4;">ℹ️ '+neden+'</div>';})():''}
-        ${(d.sinifGelir>0&&(d.kira+d.pratikPay+(d.bolunenPay||0))>=d.sinifGelir&&(d.ikiBasEgitmen||!isAsistan))?(()=>{const gider_=d.kira+d.pratikPay+(d.bolunenPay||0);const fark_=gider_-d.sinifGelir;return `<div style="font-size:10.5px;color:var(--text3);margin:2px 0 0;">${t(fark_>0?'kira_oncelik_notu':'kira_oncelik_notu_esit').replace('{tutar}',d.sinifGelir.toLocaleString(LC())).replace('{gider}',gider_.toLocaleString(LC())).replace('{fark}',fark_.toLocaleString(LC()))}</div>`;})():''}
+        ${(d.sinifGelir>0&&(d.kira+d.pratikPay+(d.bolunenPay||0))===d.sinifGelir&&(d.ikiBasEgitmen||!isAsistan))?(()=>{const gider_=d.kira+d.pratikPay+(d.bolunenPay||0);const fark_=gider_-d.sinifGelir;return `<div style="font-size:10.5px;color:var(--text3);margin:2px 0 0;">${t(fark_>0?'kira_oncelik_notu':'kira_oncelik_notu_esit').replace('{tutar}',d.sinifGelir.toLocaleString(LC())).replace('{gider}',gider_.toLocaleString(LC())).replace('{fark}',fark_.toLocaleString(LC()))}</div>`;})():''}
         </div>
         </div>
       </div>`;

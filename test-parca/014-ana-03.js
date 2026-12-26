@@ -3255,7 +3255,13 @@ function bolunenDonemKalemleri(donemBasStr){
 }
 // Eksi stüdyo kârının nedeni: gelir kira+pratiğe mi yetmedi, yoksa eğitmen ödemesi (4 haftalık dönem) mi eksiye düşürdü
 function zararNotu(d){
-  if(d.sinifGelir-d.kira-d.pratikPay-(d.bolunenPay||0)<0)return t('gg_zarar_not');
+  const gider=d.kira+d.pratikPay+(d.bolunenPay||0),f=x=>Math.round(x).toLocaleString(LC())+' ₺';
+  if(d.sinifGelir<gider){ // giren para kira+pratiğe yetmedi: ders ücretleri (hak ediş) karşılıyorsa zarar değil, ödeme zamanı farkı
+    const a=f(gider-d.sinifGelir),h=f(d.hakedis||0);
+    return L3('Bu ay giren para kira ve pratiğe '+a+' yetmedi.','Money in this month was '+a+' short of rent and practice.','Поступлений за месяц не хватило на аренду и практику: '+a+'.')+' '
+      +((d.hakedis||0)>=gider?L3('Zarar değildir: bu ayki derslerin ücreti ('+h+') giderleri karşılıyor.','Not a loss: fees for this month\'s lessons ('+h+') cover the costs.','Это не убыток: оплата уроков месяца ('+h+') покрывает расходы.')
+        :L3('Bu ayki derslerin ücreti '+h+'.','Fees for this month\'s lessons: '+h+'.','Оплата уроков месяца: '+h+'.')+(ayDevamMi(d.donemIdx)?' '+L3('Ay bitmedi, yeni ödemelerle değişir.','The month is not over; new payments will change this.','Месяц не закончен, новые платежи изменят сумму.'):''));
+  }
   const n=(-d.basEgitmenKar).toLocaleString(LC())+' ₺';
   return L3('('+n+' önceki aylarda giren paradan karşılandı)','('+n+' covered by money received in earlier months)','('+n+' покрыто деньгами прошлых месяцев)');
 }
