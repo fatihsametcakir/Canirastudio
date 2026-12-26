@@ -3241,7 +3241,7 @@ function sinifAcikGun(si,bas,bit){
   return gun>0?gun:0;
 }
 // ── Cumartesi pratik kirası: her Cumartesinin kirası yalnız o gün AÇIK olan sınıflara eşit bölünür (Fatih 26 Aralık 2026) ──
-const PRATIK_CMT_ZAMAN=new Date('2026-12-26T13:06:00+03:00').getTime();
+const PRATIK_CMT_ZAMAN=new Date('2026-12-26T13:45:00+03:00').getTime();
 // [{n: o gün açık sınıf sayısı, ben: bu sınıf o gün açık mı}] — pratik yapılmayan Cumartesiler hariç
 function pratikCumartesileri(si,bas,bit){
   const L=[],d=new Date(bas);
@@ -5553,7 +5553,7 @@ const OT_GUN_ADLARI_MAP={
   ru:['Вс','Пн','Вт','Ср','Чт','Пт','Сб'],
 };
 function OT_GUN_ADLARI_F(){return OT_GUN_ADLARI_MAP[LANG]||OT_GUN_ADLARI_MAP.tr;}
-const OT_BASLANGIC=10, OT_BITIS=22; // 10:00 - 22:00
+const OT_BASLANGIC=9, OT_BITIS=22; // 09:00 - 22:00
 const OT_TOPLAM_SLOT=(OT_BITIS-OT_BASLANGIC)*2; // yarım saatlik slot sayısı
 
 function otSlotIndex(saatStr){

@@ -12715,7 +12715,7 @@ const OT_GUN_ADLARI_MAP={
   ru:['Вс','Пн','Вт','Ср','Чт','Пт','Сб'],
 };
 function OT_GUN_ADLARI_F(){return OT_GUN_ADLARI_MAP[LANG]||OT_GUN_ADLARI_MAP.tr;}
-const OT_BASLANGIC=10, OT_BITIS=22; // 10:00 - 22:00
+const OT_BASLANGIC=9, OT_BITIS=22; // 09:00 - 22:00
 const OT_TOPLAM_SLOT=(OT_BITIS-OT_BASLANGIC)*2; // yarım saatlik slot sayısı
 
 function otSlotIndex(saatStr){
@@ -27104,7 +27104,7 @@ function ogOdeDahaFazla(){OG_ODE_LIM+=10;renderOgDetay();}
 
 <script id="eg-ozel-takvim">
 (function(){
-  var B=10,S=22,SLOT=(S-B)*2; // 10:00 - 22:00, yarım saatlik
+  var B=9,S=22,SLOT=(S-B)*2; // 09:00 - 22:00, yarım saatlik
   var HAFTA=null;
   function esc(x){return egEsc(x);}
   function yaz(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
