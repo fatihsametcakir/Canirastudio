@@ -273,6 +273,10 @@ const kalanSaat = (p) => (Number(p.toplamSaat) || 0) - (Number(p.yapilanSaat) ||
 const paketAktif = (p) => kalanSaat(p) > 0.0001;
 const TARIH_RE = /^\d{4}-\d{2}-\d{2}$/, SAAT_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 
+// Saati geçmiş özel dersi eğitmen değiştiremez/silemez (silme kilidi)
+const GECMIS_OZEL_KILIT = true;
+// Pasife alınan eğitmen giriş yapamaz, açık oturumu da kapanır (Fatih 26 Aralık 01:47)
+const egitmenPasifMi = async (id) => ((await db.collection('egitmenler').doc(id).get()).data() || {}).durum === 'pasif';
 async function egitmenGiris(req, res) {
   const tel = son10(req.body.tel);
   const sifre = String(req.body.sifre || '').trim();
@@ -296,6 +300,7 @@ async function egitmenGiris(req, res) {
     if (ok) { eg = aday; ilkGiris = ilk; break; }
   }
   if (!eg) { await hataKaydet(ipAnahtar, IP_ESIK); await hataKaydet(telAnahtar); return hata(res, 401, GENEL); }
+  if (eg.durum === 'pasif') return hata(res, 403, 'Bu hesap kapalı. Stüdyo yönetimiyle iletişime geçin.');
   await kilitSifirla(telAnahtar);
   const anahtar = await oturumAc(null, ilkGiris, !!req.body.hatirla, eg.id);
   res.json({ ok: true, token: anahtar, ilkGiris, ad: eg.ad || '' });
@@ -510,6 +515,8 @@ async function benimPlanSeansi(req, res, ot) {
   const snap = await ref.get();
   if (!snap.exists || snap.data().egitmenId !== ot.egitmenId) { hata(res, 404, 'Ders bulunamadı.'); return null; }
   if (snap.data().dusuldu) { hata(res, 400, 'Paketten düşülmüş ders değiştirilemez.'); return null; }
+  if (GECMIS_OZEL_KILIT) { const s = snap.data(), z = new Date(Date.now() + 3 * 3600 * 1000).toISOString(); // saati geçen ders değişmez: yapılmadıysa yönetim iptal eder
+    if (String(s.tarih || '') + 'T' + String(s.saat || '00:00').padStart(5, '0') <= z.slice(0, 16)) { hata(res, 400, 'Saati geçmiş ders değiştirilemez. Ders yapılmadıysa yönetime bildirin.'); return null; } }
   return { ref, d: snap.data() };
 }
 async function egitmenPlanDuzenle(req, res, ot) {
@@ -724,7 +731,7 @@ async function sifreTalep(req, res) {
     bulunan = (await db.collection('asistan_hesaplar').where('kullanici', '==', ku).limit(1).get()).docs.map((x) => ({ id: x.id, ...x.data() })).filter((x) => x.aktif !== false);
   } else {
     const tel = son10(kimlik); if (tel.length < 10) return hata(res, 400, 'Telefon numaranızı yazın.');
-    bulunan = (await db.collection(tip === 'ogrenci' ? 'ogrenciler' : 'egitmenler').get()).docs.map((x) => ({ id: x.id, ...x.data() })).filter((x) => son10(x.tel) === tel);
+    bulunan = (await db.collection(tip === 'ogrenci' ? 'ogrenciler' : 'egitmenler').get()).docs.map((x) => ({ id: x.id, ...x.data() })).filter((x) => son10(x.tel) === tel && !(tip === 'egitmen' && x.durum === 'pasif'));
   }
   await hataKaydet(k, TALEP_ESIK);
   if (!bulunan.length) return hata(res, 404, tip === 'asistan' ? 'Bu kullanıcı adı kayıtlı değil.' : 'Bu telefon numarası kayıtlı değil.');
@@ -853,7 +860,7 @@ exports.portal = onRequest({ region: 'europe-west1', cors: true, maxInstances: 1
     const egIslem = { e_veri: egitmenVeri, e_sifre: egitmenSifre, e_planla: egitmenPlanla, e_plan_duzenle: egitmenPlanDuzenle, e_plan_sil: egitmenPlanSil, e_yoklama_liste: egitmenYoklamaListe, e_yoklama_kaydet: egitmenYoklamaKaydet };
     const asIslem = { a_bugun: asistanBugun, a_kaydet: asistanKaydet, a_sifre: asistanSifre };
     if (asIslem[b.islem]) { if (!ot.asistanId) return hata(res, 403, 'Yetkisiz.'); return await asIslem[b.islem](req, res, ot); }
-    if (egIslem[b.islem]) { if (!ot.egitmenId) return hata(res, 403, 'Yetkisiz.'); return await egIslem[b.islem](req, res, ot); }
+    if (egIslem[b.islem]) { if (!ot.egitmenId) return hata(res, 403, 'Yetkisiz.'); if (await egitmenPasifMi(ot.egitmenId)) { await ot.ref.delete().catch(() => {}); return hata(res, 401, 'Bu hesap kapalı. Stüdyo yönetimiyle iletişime geçin.', { oturum: false }); } return await egIslem[b.islem](req, res, ot); }
     if (b.islem !== 'cikis' && !ot.ogrenciId) return hata(res, 403, 'Yetkisiz.');
     if (b.islem === 'veri') return await veri(req, res, ot);
     if (b.islem === 'sifre') return await sifreDegistir(req, res, ot);

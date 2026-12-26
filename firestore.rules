@@ -13,9 +13,9 @@ service cloud.firestore {
     function yPath() {
       return /databases/$(database)/documents/yoneticiler/$(request.auth.uid);
     }
-    // Uygulamadaki Kullanıcılar listesinde olanlar
+    // Uygulamadaki Kullanıcılar listesinde olanlar (erişimi kapatılan yönetici hariç: kaydı durur, hiçbir veriye erişemez)
     function yonetici() {
-      return girisYapmis() && exists(yPath());
+      return girisYapmis() && exists(yPath()) && yd().get('kapali', false) != true;
     }
     function yd() {
       return get(yPath()).data;
@@ -193,6 +193,9 @@ service cloud.firestore {
           || (resource.data.talepEden == request.auth.token.email.lower()
             && request.resource.data.durum == 'geri_cekildi')
         );
+      // Bilgi yıldızlama (KVKK talebi): yalnız sahip, karar alanlarına dokunmadan adı/numarayı maskeler
+      allow update: if sahip()
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['durum', 'karar', 'talepEden', 'talepZaman', 'tip', 'islem', 'anahtar']);
       allow delete: if sahip();
     }
 
