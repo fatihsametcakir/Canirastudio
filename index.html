@@ -4021,7 +4021,7 @@ try{
         <button class="drawer-btn" id="yedek-indir-btn" onclick="yedekal()" data-i18n="json_yedek_indir">↓ JSON Yedek İndir</button>
         <div class="drawer-sep"></div>
         <input type="file" id="restore-file" accept=".json" style="display:none;" onchange="geriYukle(this)"/>
-        <button class="drawer-btn" onclick="document.getElementById('restore-file').click()" data-i18n="yedekten_geri_yukle">↑ Yedekten Geri Yükle</button>
+        <button class="drawer-btn" onclick="yedekGeriSec()" data-i18n="yedekten_geri_yukle">↑ Yedekten Geri Yükle</button>
         <div class="drawer-sep"></div>
         <button class="drawer-btn" onclick="githubYedekTetikle()" id="gh-backup-btn" data-i18n="github_simdi_yedekle">☁ GitHub'a Şimdi Yedekle</button>
         <button class="drawer-btn" onclick="githubTokenSifirla()" style="font-size:12px;opacity:.7;" data-i18n="github_token_sifirla">🔑 GitHub Token Sıfırla</button>
@@ -4096,9 +4096,13 @@ try{
         <button class="btn" style="width:100%;margin-bottom:10px;background:#34d39922;color:var(--green,#34d399);border:1px solid #34d39945;" onclick="ozelSaatDenetimi()">⏱ Özel Paket Saatlerini Denetle</button>
         <button class="btn btn-danger" style="width:100%;margin-bottom:10px;" onclick="veriSilAc('ogrenci')">👤 Öğrenci Sil</button>
         <button class="btn btn-danger" style="width:100%;margin-bottom:10px;" onclick="veriSilAc('sinif')">🏫 Sınıf Sil</button>
+        <button class="btn btn-danger" style="width:100%;margin-bottom:10px;" onclick="skSilAc('egitmen')">⭐ Eğitmen Sil</button>
+        <button class="btn btn-danger" style="width:100%;margin-bottom:10px;" onclick="skSilAc('asistan')">👤 Asistan Sil</button>
         <button class="btn btn-danger" style="width:100%;margin-bottom:10px;" onclick="subeSilAc()">🏢 Şube Sil</button>
         <button class="btn btn-danger" style="width:100%;margin-bottom:10px;" onclick="studyoSilAc()">🎭 Stüdyo Sil</button>
         <button class="btn btn-danger" style="width:100%;margin-bottom:10px;" onclick="ozStudyoSilAc()">🎓 Özel Ders Stüdyosu Sil</button>
+        <button class="btn btn-danger" style="width:100%;margin-bottom:10px;" onclick="skSilAc('dans')">🎵 Dans Türü Sil</button>
+        <button class="btn btn-danger" style="width:100%;margin-bottom:10px;" onclick="skSilAc('form')">📋 Kayıt Formu Sil</button>
       </div>
     </div>
 
@@ -4231,7 +4235,7 @@ try{
   </div>
   <div class="field" id="od-ay-alan"><label><span data-i18n="kapsanan_aylar">Kapsanan Aylar</span> <span style="color:var(--accent);">*</span></label><div style="font-size:12px;color:var(--text2);margin-bottom:7px;" data-i18n="bu_odeme_hangi_ay">Bu ödeme hangi ay(lar) için?</div><div style="font-size:11px;color:var(--text3);margin:-3px 0 7px;line-height:1.45;">ℹ️ Buradaki dönemler <b>öğrencinin kendi</b> ödeme dönemleridir (ilk ödemesinden itibaren, paket sırasına göre). Sınıfın açılış tarihine göre değildir.</div><div id="od-ay-eski-uyari" style="display:none;font-size:11px;color:var(--amber);background:var(--amberbg);border:1px solid #fbbf2430;border-radius:var(--radius-sm);padding:7px 9px;margin-bottom:7px;">⚠ Bu ödeme, dönem sistemi öncesinde eski "ay" formatıyla kaydedilmiş. Ders sayısı korunuyor ama aşağıda hangi dönem(ler) olduğu otomatik işaretlenemiyor — istersen doğru dönem(ler)i elle seçip eskisinin yerine geçirebilirsin.</div><div class="ay-grid" id="od-ay-grid"></div></div>
   <div class="field"><label id="od-not-lbl" data-i18n="lbl_not">Not</label><textarea id="od-not" placeholder="Ek not..."></textarea></div>
-  <div id="od-edit-sil-row" style="display:none;margin-top:6px;"><button class="btn btn-danger" style="width:100%;" onclick="silOdeme()" data-i18n="bu_odemeyi_sil">Bu Ödemeyi Sil</button></div>
+  <div id="od-edit-sil-row" style="display:none;margin-top:6px;"><button class="btn btn-danger" style="width:100%;" onclick="silOdeme()" data-i18n="bu_odemeyi_sil">Bu Ödemeyi İptal Et</button></div>
   <div id="od-etki-yeni" class="tek-satir-sigdir" style="display:none;"></div>
   <div class="form-actions"><button class="btn btn-ghost" onclick="closeModal('m-odeme')" data-i18n="btn_iptal">İptal</button><button class="btn btn-accent" id="btn-save-od" onclick="saveOdeme()" data-i18n="btn_kaydet">Kaydet</button></div>
 </div></div>
@@ -4660,7 +4664,7 @@ try{
   <div class="field"><label data-i18n="x_gecerli_tarih">Hangi Tarihten İtibaren Geçerli</label><input id="pk-tarih" type="date"/></div>
   <div class="field"><label data-i18n="x_pk_saat">Kaç Saat (Her Cumartesi)</label><input id="pk-saat" type="number" placeholder="3" inputmode="decimal"/></div>
   <div class="field"><label data-i18n="x_pk_ucret">Saatlik Ücret (₺)</label><input id="pk-saatlik-ucret" type="number" placeholder="1000" inputmode="decimal"/></div>
-  <label class="bol-kutu" for="pk-bol"><input type="checkbox" id="pk-bol"/><span class="bol-ik"></span><span class="bol-metin"><b>Sınıflara bölünsün</b><small>İşaretliyse aktif sınıflara, açık kaldıkları gün oranında paylaştırılır; sınıfın kârından ve asistan payından düşer. İşaretli değilse yalnızca toplam gelirden düşer. Aralık 2026 ve sonrası için geçerlidir.</small></span></label>
+  <label class="bol-kutu" for="pk-bol"><input type="checkbox" id="pk-bol"/><span class="bol-ik"></span><span class="bol-metin"><b>Sınıflara bölünsün</b><small>İşaretliyse her Cumartesinin kirası o gün açık olan sınıflara eşit bölünür; sınıfın kârından ve asistan payından düşer. İşaretli değilse yalnızca toplam gelirden düşer.</small></span></label>
   <div style="display:flex;gap:10px;margin-top:6px;">
     <button class="btn btn-ghost" style="flex:1;padding:13px;" onclick="closeModal('m-pratik-kira')" data-i18n="btn_iptal">İptal</button>
     <button class="btn btn-accent" style="flex:1;padding:13px;" id="pk-kaydet" onclick="gaPratikKiraKaydet()" data-i18n="btn_kaydet">Kaydet</button>
@@ -4958,8 +4962,7 @@ function asistanSayfaCiz(){
       <span class="as-rozet" style="--kc:${aktif?'var(--as-g)':'var(--as-n)'};">${aktif?L3('Aktif','Active','Активен'):L3('Devre dışı','Disabled','Отключён')}</span></div>
       <div class="as-hs-btn"><button class="btn btn-ghost btn-sm" onclick="asHesapForm('${asEsc(h.id)}')">✎ ${L3('Düzenle','Edit','Изменить')}</button>
       <button class="btn btn-ghost btn-sm" onclick="asHesapForm('${asEsc(h.id)}',true)">🔑 ${L3('Şifre','Password','Пароль')}</button>
-      <button class="btn btn-ghost btn-sm" onclick="asHesapDurum('${asEsc(h.id)}')">${aktif?L3('Kapat','Disable','Отключить'):L3('Aç','Enable','Включить')}</button>
-      <button class="btn btn-danger btn-sm as-dar" onclick="asHesapSil('${asEsc(h.id)}')" aria-label="${L3('Sil','Delete','Удалить')}">🗑</button></div></div>`;
+      <button class="btn btn-ghost btn-sm" onclick="asHesapDurum('${asEsc(h.id)}')">${aktif?L3('Kapat','Disable','Отключить'):L3('Aç','Enable','Включить')}</button></div></div>`;
   }).join(''):`<div style="text-align:center;color:var(--text3);padding:26px 0;">${L3('Henüz asistan eklenmedi.','No assistants yet.','Ассистентов пока нет.')}</div>`);
 }
 async function asSifreOzetle(sifre,tuz){
@@ -5267,9 +5270,9 @@ window.db={
   // Hepsi birden ya da hiçbiri. ops=[{col,id,update}|{col,add}]; yeni belgenin numarası burada üretilir, tekrar denemede ikinci kayıt açılmaz
   atomik:async(ops)=>{
     const kok='projects/'+FS_PROJECT+'/databases/(default)/documents/',H='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-    for(const o of ops){const red=yazmaReddi(o.col,o.add?'add':'update',o.add||o.update);if(red)await red;}
+    for(const o of ops){const red=yazmaReddi(o.col,o.sil?'delete':o.add?'add':'update',o.add||o.update);if(red)await red;}
     const ids=ops.map(o=>o.add&&!o.id?Array.from(crypto.getRandomValues(new Uint8Array(20)),b=>H[b%62]).join(''):o.id);
-    await fsTopluCommit(ops.map((o,i)=>o.add?{update:{name:kok+o.col+'/'+ids[i],fields:objToFields(o.add)},...(o.id?{currentDocument:{exists:false}}:{})}
+    await fsTopluCommit(ops.map((o,i)=>o.sil?{delete:kok+o.col+'/'+o.id,currentDocument:{exists:true}}:o.add?{update:{name:kok+o.col+'/'+ids[i],fields:objToFields(o.add)},...(o.id?{currentDocument:{exists:false}}:{})}
       :{update:{name:kok+o.col+'/'+o.id,fields:objToFields(o.update)},updateMask:{fieldPaths:Object.keys(o.update)},currentDocument:{exists:true}}));
     return ids;
   },
@@ -5628,7 +5631,7 @@ const TRANSLATIONS={
     kayit_islemleri:'Kayıt İşlemleri', odeme_ekle:'Ödeme Ekle', aylik_paket:'Aylık Paket', tek_ders:'Tek Ders',
     lbl_ogrenci:'Öğrenci', lbl_tutar:'Tutar (₺)', odeme_tarihi:'Ödeme Tarihi',
     nakit:'Nakit', kart:'Kart', havale:'Havale/EFT', kapsanan_aylar:'Kapsanan Aylar', bu_odeme_hangi_ay:'Bu ödeme hangi ay(lar) için?',
-    bu_odemeyi_sil:'Bu Ödemeyi Sil', odeme_gecmisi:'Ödeme Geçmişi',
+    bu_odemeyi_sil:'Bu Ödemeyi İptal Et', odeme_gecmisi:'Ödeme Geçmişi',
     not_istege_bagli:'Not (isteğe bağlı)', bu_ogrenciyi_sil:'Bu Öğrenciyi Sil',
     sadece_ozel_ders_flag:'Sadece özel ders öğrencisi (sınıfa kayıtlı değil, bekleyen ödeme listesine düşmesin)',
     sinif_adi:'Sınıf Adı', egitmen:'Eğitmen', secin:'— Seçin —', aylik_kira:'Aylık Kira (₺)',
@@ -5697,7 +5700,7 @@ const TRANSLATIONS={
     ogrenci_gecmisi:'📜 Öğrenci Geçmişi', gecmis_kaydi_yok:'Henüz kayıtlı bir geçmiş yok.',
     olay_giris:'Sınıfa katıldı', olay_cikis:'Sınıftan çıkarıldı', olay_dondur:'Kayıt donduruldu', olay_coz:'Dondurma çözüldü',
     olay_genel_aktif:'Öğrenci aktif edildi', olay_genel_pasif:'Öğrenci pasife alındı',
-    olay_ad_degisti_og:'Ad değişti', olay_soyad_degisti_og:'Soyad değişti', olay_tel_degisti:'Telefon değişti', olay_cinsiyet_degisti:'Cinsiyet değişti', olay_ogrenci_eklendi:'Yeni öğrenci eklendi', bld_odemeler:'Ödemeler', bld_ogrenciler:'Öğrenciler', bld_yok:'Yeni bildirim yok', bld_ekleyen:'işlemi yapan', onay_pop_baslik:'Onaya gönderildi', onay_pop_desc:'Talebiniz başka bir yöneticinin onayına gönderildi. Zil simgesinden durumunu takip edebilirsiniz.', onay_pop_tamam:'Tamam', onay_i_sube_ayar:'Şube değişikliği talebi', onay_i_studyo_ayar:'Stüdyo değişikliği talebi', onay_i_ozel_studyo_ayar:'Özel ders stüdyosu değişikliği talebi', olay_ozel_ders_silindi:'Özel ders silindi', onay_i_sinif_cikar:'Sınıftan çıkarma talebi', onay_i_sinif_duzenle:'Sınıf düzenleme talebi', onay_i_sinif_birlestir:'Sınıf birleştirme talebi', onay_i_ogrenci_tasi:'Öğrenci taşıma talebi', onay_i_ogrenci_pasif:'Öğrenci pasife alma talebi', onay_i_sinif_kapat:'Sınıf kapatma talebi', onay_i_sinif_ac:'Sınıf yeniden açma talebi', onay_i_egitmen_duzenle:'Eğitmen düzenleme talebi', onay_i_gider_ayar:'Kira/gider ayarı değişikliği talebi', onay_i_ozel_paket_sil:'Özel ders paketi silme talebi', onay_i_ozel_odeme_duzenle:'Özel ders ödemesi düzenleme talebi', onay_i_ozel_odeme_sil:'Özel ders ödemesi silme talebi', onay_gonderilecek:'Bu işlem onaya gönderilecektir.', onay_sube_farkli:'Bu talep başka bir şubeye ait. Şubeyi değiştirip tekrar deneyin:', onay_tumu:'Tüm geçmişi göster', olay_ozel_paket_silindi:'Özel ders paketi silindi', olay_ozel_paket_esitlendi:'Paket saati derslerle eşitlendi', olay_ozel_odeme_eklendi:'Özel ders ödemesi eklendi', olay_ozel_odeme_duzenlendi:'Özel ders ödemesi düzenlendi', olay_ozel_odeme_silindi:'Özel ders ödemesi silindi', olay_hak_degisti:'Ders hakkı değişti', olay_sinif_birlesti:'Sınıf birleştirildi', olay_ders_iptal:'Ders iptali', olay_odeme_eklendi:'Ödeme eklendi', olay_odeme_duzenlendi:'Ödeme düzenlendi', olay_odeme_silindi:'Ödeme silindi', olay_odeme_red:'Ödeme değişiklik talebi reddedildi', olay_odeme_iade:'Ödeme iadesi', bildirimler_baslik:'Bildirimler', onay_bildirimleri:'Onay Bildirimleri', onay_yok:'Onay bekleyen işlem yok', onay_duzenleme_talebi:'Ödeme düzenleme talebi', onay_silme_talebi:'Ödeme silme talebi', onay_isteyen:'İsteyen', onay_onaylayan:'Onaylayan', onay_onayla:'Onayla', onay_reddet:'Reddet', onay_geri_cek:'Talebi İptal Et', onay_benim_bekleyen:'Onayda Bekleyen İşlemlerim', onay_kendi:'Kendi talebin; başka bir yöneticinin onayı bekleniyor', onay_gonderildi:'Talebiniz onaya gönderildi ✓', onay_baslik:'Onaya Gönder', onay_duzenle_desc:'Değişiklik talebiniz onaya gönderilecektir.', onay_sil_desc:'Ödeme silme talebiniz onaya gönderilecektir.', onay_zaten:'Bu ödeme için onay bekleyen bir talep zaten var.', onay_degisiklik_yok:'Hiçbir değişiklik yapılmadı.', onay_kendi_yasak:'Kendi talebinizi onaylayamazsınız.', onay_gecersiz:'Ödeme talepten sonra değişmiş veya silinmiş; talep geçersiz sayıldı.', onay_ok_uygulandi:'Talep onaylandı ve uygulandı ✓', onay_red_ok:'Talep reddedildi', onay_geri_ok:'Talep iptal edildi', onay_bekleyenler:'Bekleyen Onaylar',onay_bekleyen_yok:'Onayını bekleyen işlemin yok',onay_gecmisi:'Onay Geçmişi',onay_gecmisi_yok:'Henüz sonuçlanmış onay yok',onay_son:'Son sonuçlanan talepler', onay_d_onaylandi:'Onaylandı', onay_d_reddedildi:'Reddedildi', onay_d_geri_cekildi:'İptal edildi', onay_d_gecersiz:'Geçersiz', onay_a_ogrenci:'Öğrenci', onay_a_sinif:'Sınıf', onay_a_tutar:'Tutar', onay_a_tarih:'Tarih', onay_a_yontem:'Yöntem', onay_a_aylar:'Dönemler', onay_a_not:'Not',
+    olay_ad_degisti_og:'Ad değişti', olay_soyad_degisti_og:'Soyad değişti', olay_tel_degisti:'Telefon değişti', olay_cinsiyet_degisti:'Cinsiyet değişti', olay_ogrenci_eklendi:'Yeni öğrenci eklendi', bld_odemeler:'Ödemeler', bld_ogrenciler:'Öğrenciler', bld_yok:'Yeni bildirim yok', bld_ekleyen:'işlemi yapan', onay_pop_baslik:'Onaya gönderildi', onay_pop_desc:'Talebiniz başka bir yöneticinin onayına gönderildi. Zil simgesinden durumunu takip edebilirsiniz.', onay_pop_tamam:'Tamam', onay_i_sube_ayar:'Şube değişikliği talebi', onay_i_studyo_ayar:'Stüdyo değişikliği talebi', onay_i_ozel_studyo_ayar:'Özel ders stüdyosu değişikliği talebi', olay_ozel_ders_silindi:'Özel ders silindi', onay_i_sinif_cikar:'Sınıftan çıkarma talebi', onay_i_sinif_duzenle:'Sınıf düzenleme talebi', onay_i_sinif_birlestir:'Sınıf birleştirme talebi', onay_i_ogrenci_tasi:'Öğrenci taşıma talebi', onay_i_ogrenci_pasif:'Öğrenci pasife alma talebi', onay_i_sinif_kapat:'Sınıf kapatma talebi', onay_i_sinif_ac:'Sınıf yeniden açma talebi', onay_i_egitmen_duzenle:'Eğitmen düzenleme talebi', onay_i_gider_ayar:'Kira/gider ayarı değişikliği talebi', onay_i_ozel_paket_sil:'Özel ders paketi iptal talebi', onay_i_ozel_odeme_duzenle:'Özel ders ödemesi düzenleme talebi', onay_i_ozel_odeme_sil:'Özel ders ödemesi iptal talebi', onay_gonderilecek:'Bu işlem onaya gönderilecektir.', onay_sube_farkli:'Bu talep başka bir şubeye ait. Şubeyi değiştirip tekrar deneyin:', onay_tumu:'Tüm geçmişi göster', olay_ozel_paket_silindi:'Özel ders paketi silindi', olay_ozel_paket_esitlendi:'Paket saati derslerle eşitlendi', olay_ozel_odeme_eklendi:'Özel ders ödemesi eklendi', olay_ozel_odeme_duzenlendi:'Özel ders ödemesi düzenlendi', olay_ozel_odeme_silindi:'Özel ders ödemesi silindi', olay_hak_degisti:'Ders hakkı değişti', olay_sinif_birlesti:'Sınıf birleştirildi', olay_ders_iptal:'Ders iptali', olay_odeme_eklendi:'Ödeme eklendi', olay_odeme_duzenlendi:'Ödeme düzenlendi', olay_odeme_silindi:'Ödeme silindi', olay_odeme_red:'Ödeme değişiklik talebi reddedildi', olay_odeme_iade:'Ödeme iadesi', bildirimler_baslik:'Bildirimler', onay_bildirimleri:'Onay Bildirimleri', onay_yok:'Onay bekleyen işlem yok', onay_duzenleme_talebi:'Ödeme düzenleme talebi', onay_silme_talebi:'Ödeme iptal talebi', onay_isteyen:'İsteyen', onay_onaylayan:'Onaylayan', onay_onayla:'Onayla', onay_reddet:'Reddet', onay_geri_cek:'Talebi İptal Et', onay_benim_bekleyen:'Onayda Bekleyen İşlemlerim', onay_kendi:'Kendi talebin; başka bir yöneticinin onayı bekleniyor', onay_gonderildi:'Talebiniz onaya gönderildi ✓', onay_baslik:'Onaya Gönder', onay_duzenle_desc:'Değişiklik talebiniz onaya gönderilecektir.', onay_sil_desc:'Ödeme silme talebiniz onaya gönderilecektir.', onay_zaten:'Bu ödeme için onay bekleyen bir talep zaten var.', onay_degisiklik_yok:'Hiçbir değişiklik yapılmadı.', onay_kendi_yasak:'Kendi talebinizi onaylayamazsınız.', onay_gecersiz:'Ödeme talepten sonra değişmiş veya silinmiş; talep geçersiz sayıldı.', onay_ok_uygulandi:'Talep onaylandı ve uygulandı ✓', onay_red_ok:'Talep reddedildi', onay_geri_ok:'Talep iptal edildi', onay_bekleyenler:'Bekleyen Onaylar',onay_bekleyen_yok:'Onayını bekleyen işlemin yok',onay_gecmisi:'Onay Geçmişi',onay_gecmisi_yok:'Henüz sonuçlanmış onay yok',onay_son:'Son sonuçlanan talepler', onay_d_onaylandi:'Onaylandı', onay_d_reddedildi:'Reddedildi', onay_d_geri_cekildi:'İptal edildi', onay_d_gecersiz:'Geçersiz', onay_a_ogrenci:'Öğrenci', onay_a_sinif:'Sınıf', onay_a_tutar:'Tutar', onay_a_tarih:'Tarih', onay_a_yontem:'Yöntem', onay_a_aylar:'Dönemler', onay_a_not:'Not',
     onay_a_odtip:'Ödeme türü', onay_a_hediye:'Hediye', onay_a_hasta:'Hastalık (Raporlu)', onay_a_adet:'Ders adedi', sinif_gecmisi:'📜 Sınıf Geçmişi',
     olay_ad_degisti:'Sınıf adı değişti', olay_gun_degisti:'Ders günü değişti', olay_saat_degisti:'Ders saati değişti',
     olay_egitmen_degisti:'Eğitmen değişti', olay_kira_degisti:'Kira tutarı değişti',
@@ -5819,7 +5822,7 @@ const TRANSLATIONS={
     kayit_islemleri:'Enrollment Actions', odeme_ekle:'Add Payment', aylik_paket:'Monthly Package', tek_ders:'Drop-in',
     lbl_ogrenci:'Student', lbl_tutar:'Amount (₺)', odeme_tarihi:'Payment Date',
     nakit:'Cash', kart:'Card', havale:'Bank Transfer', kapsanan_aylar:'Covered Months', bu_odeme_hangi_ay:'Which month(s) is this payment for?',
-    bu_odemeyi_sil:'Delete This Payment', odeme_gecmisi:'Payment History',
+    bu_odemeyi_sil:'Cancel This Payment', odeme_gecmisi:'Payment History',
     not_istege_bagli:'Note (optional)', bu_ogrenciyi_sil:'Delete This Student',
     sadece_ozel_ders_flag:'Private-lesson-only student (not in a class, exclude from pending payments list)',
     sinif_adi:'Class Name', egitmen:'Instructor', secin:'— Select —', aylik_kira:'Monthly Rent (₺)',
@@ -5888,7 +5891,7 @@ const TRANSLATIONS={
     ogrenci_gecmisi:'📜 Student History', gecmis_kaydi_yok:'No history recorded yet.',
     olay_giris:'Joined class', olay_cikis:'Removed from class', olay_dondur:'Enrollment frozen', olay_coz:'Freeze lifted',
     olay_genel_aktif:'Student activated', olay_genel_pasif:'Student deactivated',
-    olay_ad_degisti_og:'Name changed', olay_soyad_degisti_og:'Surname changed', olay_tel_degisti:'Phone changed', olay_cinsiyet_degisti:'Gender changed', olay_ogrenci_eklendi:'New student added', bld_odemeler:'Payments', bld_ogrenciler:'Students', bld_yok:'No new notifications', bld_ekleyen:'by', onay_pop_baslik:'Sent for approval', onay_pop_desc:'Your request was sent to another manager for approval. You can follow its status from the bell icon.', onay_pop_tamam:'OK', onay_i_sube_ayar:'Branch change request', onay_i_studyo_ayar:'Studio change request', onay_i_ozel_studyo_ayar:'Private studio change request', olay_ozel_ders_silindi:'Private lesson deleted', onay_i_sinif_cikar:'Remove-from-class request', onay_i_sinif_duzenle:'Class edit request', onay_i_sinif_birlestir:'Class merge request', onay_i_ogrenci_tasi:'Student transfer request', onay_i_ogrenci_pasif:'Student deactivation request', onay_i_sinif_kapat:'Class closing request', onay_i_sinif_ac:'Class reopening request', onay_i_egitmen_duzenle:'Instructor edit request', onay_i_gider_ayar:'Rent/expense setting change request', onay_i_ozel_paket_sil:'Private package deletion request', onay_i_ozel_odeme_duzenle:'Private payment edit request', onay_i_ozel_odeme_sil:'Private payment deletion request', onay_gonderilecek:'This action will be sent for approval.', onay_sube_farkli:'This request belongs to another branch. Switch branch and try again:', onay_tumu:'Show full history', olay_ozel_paket_silindi:'Private package deleted', olay_ozel_paket_esitlendi:'Package hours synced with lessons', olay_ozel_odeme_eklendi:'Private payment added', olay_ozel_odeme_duzenlendi:'Private payment edited', olay_ozel_odeme_silindi:'Private payment deleted', olay_hak_degisti:'Lesson credit changed', olay_sinif_birlesti:'Class merged', olay_ders_iptal:'Lesson cancelled', olay_odeme_eklendi:'Payment added', olay_odeme_duzenlendi:'Payment edited', olay_odeme_silindi:'Payment deleted', olay_odeme_red:'Payment change request rejected', olay_odeme_iade:'Payment refund', bildirimler_baslik:'Notifications', onay_bildirimleri:'Approvals', onay_yok:'Nothing waiting for approval', onay_duzenleme_talebi:'Payment edit request', onay_silme_talebi:'Payment delete request', onay_isteyen:'Requested by', onay_onaylayan:'Approved by', onay_onayla:'Approve', onay_reddet:'Reject', onay_geri_cek:'Cancel Request', onay_benim_bekleyen:'My Requests Awaiting Approval', onay_kendi:'Your own request; waiting for another manager to approve', onay_gonderildi:'Your request was sent for approval ✓', onay_baslik:'Send for Approval', onay_duzenle_desc:'Your change request will be sent for approval.', onay_sil_desc:'Your payment deletion request will be sent for approval.', onay_zaten:'There is already a pending request for this payment.', onay_degisiklik_yok:'Nothing was changed.', onay_kendi_yasak:'You cannot approve your own request.', onay_gecersiz:'The payment changed or was deleted after the request; the request is void.', onay_ok_uygulandi:'Request approved and applied ✓', onay_red_ok:'Request rejected', onay_geri_ok:'Request cancelled', onay_bekleyenler:'Pending Approvals',onay_bekleyen_yok:'You have no requests awaiting approval',onay_gecmisi:'Approval History',onay_gecmisi_yok:'No completed approvals yet',onay_son:'Recently resolved requests', onay_d_onaylandi:'Approved', onay_d_reddedildi:'Rejected', onay_d_geri_cekildi:'Cancelled', onay_d_gecersiz:'Void', onay_a_ogrenci:'Student', onay_a_sinif:'Class', onay_a_tutar:'Amount', onay_a_tarih:'Date', onay_a_yontem:'Method', onay_a_aylar:'Periods', onay_a_not:'Note',
+    olay_ad_degisti_og:'Name changed', olay_soyad_degisti_og:'Surname changed', olay_tel_degisti:'Phone changed', olay_cinsiyet_degisti:'Gender changed', olay_ogrenci_eklendi:'New student added', bld_odemeler:'Payments', bld_ogrenciler:'Students', bld_yok:'No new notifications', bld_ekleyen:'by', onay_pop_baslik:'Sent for approval', onay_pop_desc:'Your request was sent to another manager for approval. You can follow its status from the bell icon.', onay_pop_tamam:'OK', onay_i_sube_ayar:'Branch change request', onay_i_studyo_ayar:'Studio change request', onay_i_ozel_studyo_ayar:'Private studio change request', olay_ozel_ders_silindi:'Private lesson deleted', onay_i_sinif_cikar:'Remove-from-class request', onay_i_sinif_duzenle:'Class edit request', onay_i_sinif_birlestir:'Class merge request', onay_i_ogrenci_tasi:'Student transfer request', onay_i_ogrenci_pasif:'Student deactivation request', onay_i_sinif_kapat:'Class closing request', onay_i_sinif_ac:'Class reopening request', onay_i_egitmen_duzenle:'Instructor edit request', onay_i_gider_ayar:'Rent/expense setting change request', onay_i_ozel_paket_sil:'Private package deletion request', onay_i_ozel_odeme_duzenle:'Private payment edit request', onay_i_ozel_odeme_sil:'Private payment deletion request', onay_gonderilecek:'This action will be sent for approval.', onay_sube_farkli:'This request belongs to another branch. Switch branch and try again:', onay_tumu:'Show full history', olay_ozel_paket_silindi:'Private package deleted', olay_ozel_paket_esitlendi:'Package hours synced with lessons', olay_ozel_odeme_eklendi:'Private payment added', olay_ozel_odeme_duzenlendi:'Private payment edited', olay_ozel_odeme_silindi:'Private payment deleted', olay_hak_degisti:'Lesson credit changed', olay_sinif_birlesti:'Class merged', olay_ders_iptal:'Lesson cancelled', olay_odeme_eklendi:'Payment added', olay_odeme_duzenlendi:'Payment edited', olay_odeme_silindi:'Payment deleted', olay_odeme_red:'Payment change request rejected', olay_odeme_iade:'Payment refund', bildirimler_baslik:'Notifications', onay_bildirimleri:'Approvals', onay_yok:'Nothing waiting for approval', onay_duzenleme_talebi:'Payment edit request', onay_silme_talebi:'Payment cancel request', onay_isteyen:'Requested by', onay_onaylayan:'Approved by', onay_onayla:'Approve', onay_reddet:'Reject', onay_geri_cek:'Cancel Request', onay_benim_bekleyen:'My Requests Awaiting Approval', onay_kendi:'Your own request; waiting for another manager to approve', onay_gonderildi:'Your request was sent for approval ✓', onay_baslik:'Send for Approval', onay_duzenle_desc:'Your change request will be sent for approval.', onay_sil_desc:'Your payment deletion request will be sent for approval.', onay_zaten:'There is already a pending request for this payment.', onay_degisiklik_yok:'Nothing was changed.', onay_kendi_yasak:'You cannot approve your own request.', onay_gecersiz:'The payment changed or was deleted after the request; the request is void.', onay_ok_uygulandi:'Request approved and applied ✓', onay_red_ok:'Request rejected', onay_geri_ok:'Request cancelled', onay_bekleyenler:'Pending Approvals',onay_bekleyen_yok:'You have no requests awaiting approval',onay_gecmisi:'Approval History',onay_gecmisi_yok:'No completed approvals yet',onay_son:'Recently resolved requests', onay_d_onaylandi:'Approved', onay_d_reddedildi:'Rejected', onay_d_geri_cekildi:'Cancelled', onay_d_gecersiz:'Void', onay_a_ogrenci:'Student', onay_a_sinif:'Class', onay_a_tutar:'Amount', onay_a_tarih:'Date', onay_a_yontem:'Method', onay_a_aylar:'Periods', onay_a_not:'Note',
     onay_a_odtip:'Payment type', onay_a_hediye:'Gift', onay_a_hasta:'Sick (With Report)', onay_a_adet:'Lessons', sinif_gecmisi:'📜 Class History',
     olay_ad_degisti:'Class name changed', olay_gun_degisti:'Class day changed', olay_saat_degisti:'Class time changed',
     olay_egitmen_degisti:'Instructor changed', olay_kira_degisti:'Rent amount changed',
@@ -6010,7 +6013,7 @@ const TRANSLATIONS={
     kayit_islemleri:'Действия с записью', odeme_ekle:'Добавить платёж', aylik_paket:'Месячный пакет', tek_ders:'Разовое занятие',
     lbl_ogrenci:'Ученик', lbl_tutar:'Сумма (₺)', odeme_tarihi:'Дата платежа',
     nakit:'Наличные', kart:'Карта', havale:'Банковский перевод', kapsanan_aylar:'Оплаченные месяцы', bu_odeme_hangi_ay:'За какой месяц(ы) этот платёж?',
-    bu_odemeyi_sil:'Удалить этот платёж', odeme_gecmisi:'История платежей',
+    bu_odemeyi_sil:'Отменить этот платёж', odeme_gecmisi:'История платежей',
     not_istege_bagli:'Заметка (необязательно)', bu_ogrenciyi_sil:'Удалить этого ученика',
     sadece_ozel_ders_flag:'Только ученик частных занятий (не состоит в группе, исключить из списка ожидающих оплату)',
     sinif_adi:'Название группы', egitmen:'Преподаватель', secin:'— Выбрать —', aylik_kira:'Аренда в месяц (₺)',
@@ -6082,7 +6085,7 @@ const TRANSLATIONS={
     ogrenci_gecmisi:'📜 История ученика', gecmis_kaydi_yok:'История пока не записана.',
     olay_giris:'Присоединился к группе', olay_cikis:'Удалён из группы', olay_dondur:'Запись заморожена', olay_coz:'Заморозка снята',
     olay_genel_aktif:'Ученик активирован', olay_genel_pasif:'Ученик деактивирован',
-    olay_ad_degisti_og:'Имя изменено', olay_soyad_degisti_og:'Фамилия изменена', olay_tel_degisti:'Телефон изменён', olay_cinsiyet_degisti:'Пол изменён', olay_ogrenci_eklendi:'Добавлен новый ученик', bld_odemeler:'Платежи', bld_ogrenciler:'Ученики', bld_yok:'Нет новых уведомлений', bld_ekleyen:'сделал(а)', onay_pop_baslik:'Отправлено на подтверждение', onay_pop_desc:'Ваш запрос отправлен другому руководителю на подтверждение. Статус можно отслеживать через значок колокольчика.', onay_pop_tamam:'ОК', onay_i_sube_ayar:'Запрос на изменение филиалов', onay_i_studyo_ayar:'Запрос на изменение студий', onay_i_ozel_studyo_ayar:'Запрос на изменение студий частных уроков', olay_ozel_ders_silindi:'Частный урок удалён', onay_i_sinif_cikar:'Запрос на исключение из группы', onay_i_sinif_duzenle:'Запрос на изменение группы', onay_i_sinif_birlestir:'Запрос на объединение групп', onay_i_ogrenci_tasi:'Запрос на перевод ученика', onay_i_ogrenci_pasif:'Запрос на деактивацию ученика', onay_i_sinif_kapat:'Запрос на закрытие группы', onay_i_sinif_ac:'Запрос на повторное открытие группы', onay_i_egitmen_duzenle:'Запрос на изменение преподавателя', onay_i_gider_ayar:'Запрос на изменение аренды/расходов', onay_i_ozel_paket_sil:'Запрос на удаление пакета частных уроков', onay_i_ozel_odeme_duzenle:'Запрос на изменение платежа за частные уроки', onay_i_ozel_odeme_sil:'Запрос на удаление платежа за частные уроки', onay_gonderilecek:'Это действие будет отправлено на подтверждение.', onay_sube_farkli:'Запрос относится к другому филиалу. Смените филиал и повторите:', onay_tumu:'Показать всю историю', olay_ozel_paket_silindi:'Пакет частных уроков удалён', olay_ozel_paket_esitlendi:'Часы пакета сверены с уроками', olay_ozel_odeme_eklendi:'Платёж за частные уроки добавлен', olay_ozel_odeme_duzenlendi:'Платёж за частные уроки изменён', olay_ozel_odeme_silindi:'Платёж за частные уроки удалён', olay_hak_degisti:'Количество занятий изменено', olay_sinif_birlesti:'Группы объединены', olay_ders_iptal:'Занятие отменено', olay_odeme_eklendi:'Платёж добавлен', olay_odeme_duzenlendi:'Платёж изменён', olay_odeme_silindi:'Платёж удалён', olay_odeme_red:'Запрос на изменение платежа отклонён', olay_odeme_iade:'Возврат платежа', bildirimler_baslik:'Уведомления', onay_bildirimleri:'Подтверждения', onay_yok:'Нет операций, ожидающих подтверждения', onay_duzenleme_talebi:'Запрос на изменение платежа', onay_silme_talebi:'Запрос на удаление платежа', onay_isteyen:'Запросил', onay_onaylayan:'Подтвердил', onay_onayla:'Подтвердить', onay_reddet:'Отклонить', onay_geri_cek:'Отменить запрос', onay_benim_bekleyen:'Мои запросы на подтверждении', onay_kendi:'Ваш запрос; ожидает подтверждения другим менеджером', onay_gonderildi:'Запрос отправлен на подтверждение ✓', onay_baslik:'Отправить на подтверждение', onay_duzenle_desc:'Ваш запрос на изменение будет отправлен на подтверждение.', onay_sil_desc:'Ваш запрос на удаление платежа будет отправлен на подтверждение.', onay_zaten:'По этому платежу уже есть ожидающий запрос.', onay_degisiklik_yok:'Ничего не изменено.', onay_kendi_yasak:'Нельзя подтвердить собственный запрос.', onay_gecersiz:'Платёж изменён или удалён после запроса; запрос недействителен.', onay_ok_uygulandi:'Запрос подтверждён и применён ✓', onay_red_ok:'Запрос отклонён', onay_geri_ok:'Запрос отменён', onay_bekleyenler:'Ожидают согласования',onay_bekleyen_yok:'У вас нет запросов на согласовании',onay_gecmisi:'История согласований',onay_gecmisi_yok:'Завершённых согласований пока нет',onay_son:'Недавно обработанные запросы', onay_d_onaylandi:'Подтверждён', onay_d_reddedildi:'Отклонён', onay_d_geri_cekildi:'Отменён', onay_d_gecersiz:'Недействителен', onay_a_ogrenci:'Ученик', onay_a_sinif:'Группа', onay_a_tutar:'Сумма', onay_a_tarih:'Дата', onay_a_yontem:'Способ', onay_a_aylar:'Периоды', onay_a_not:'Заметка',
+    olay_ad_degisti_og:'Имя изменено', olay_soyad_degisti_og:'Фамилия изменена', olay_tel_degisti:'Телефон изменён', olay_cinsiyet_degisti:'Пол изменён', olay_ogrenci_eklendi:'Добавлен новый ученик', bld_odemeler:'Платежи', bld_ogrenciler:'Ученики', bld_yok:'Нет новых уведомлений', bld_ekleyen:'сделал(а)', onay_pop_baslik:'Отправлено на подтверждение', onay_pop_desc:'Ваш запрос отправлен другому руководителю на подтверждение. Статус можно отслеживать через значок колокольчика.', onay_pop_tamam:'ОК', onay_i_sube_ayar:'Запрос на изменение филиалов', onay_i_studyo_ayar:'Запрос на изменение студий', onay_i_ozel_studyo_ayar:'Запрос на изменение студий частных уроков', olay_ozel_ders_silindi:'Частный урок удалён', onay_i_sinif_cikar:'Запрос на исключение из группы', onay_i_sinif_duzenle:'Запрос на изменение группы', onay_i_sinif_birlestir:'Запрос на объединение групп', onay_i_ogrenci_tasi:'Запрос на перевод ученика', onay_i_ogrenci_pasif:'Запрос на деактивацию ученика', onay_i_sinif_kapat:'Запрос на закрытие группы', onay_i_sinif_ac:'Запрос на повторное открытие группы', onay_i_egitmen_duzenle:'Запрос на изменение преподавателя', onay_i_gider_ayar:'Запрос на изменение аренды/расходов', onay_i_ozel_paket_sil:'Запрос на удаление пакета частных уроков', onay_i_ozel_odeme_duzenle:'Запрос на изменение платежа за частные уроки', onay_i_ozel_odeme_sil:'Запрос на удаление платежа за частные уроки', onay_gonderilecek:'Это действие будет отправлено на подтверждение.', onay_sube_farkli:'Запрос относится к другому филиалу. Смените филиал и повторите:', onay_tumu:'Показать всю историю', olay_ozel_paket_silindi:'Пакет частных уроков удалён', olay_ozel_paket_esitlendi:'Часы пакета сверены с уроками', olay_ozel_odeme_eklendi:'Платёж за частные уроки добавлен', olay_ozel_odeme_duzenlendi:'Платёж за частные уроки изменён', olay_ozel_odeme_silindi:'Платёж за частные уроки удалён', olay_hak_degisti:'Количество занятий изменено', olay_sinif_birlesti:'Группы объединены', olay_ders_iptal:'Занятие отменено', olay_odeme_eklendi:'Платёж добавлен', olay_odeme_duzenlendi:'Платёж изменён', olay_odeme_silindi:'Платёж удалён', olay_odeme_red:'Запрос на изменение платежа отклонён', olay_odeme_iade:'Возврат платежа', bildirimler_baslik:'Уведомления', onay_bildirimleri:'Подтверждения', onay_yok:'Нет операций, ожидающих подтверждения', onay_duzenleme_talebi:'Запрос на изменение платежа', onay_silme_talebi:'Запрос на отмену платежа', onay_isteyen:'Запросил', onay_onaylayan:'Подтвердил', onay_onayla:'Подтвердить', onay_reddet:'Отклонить', onay_geri_cek:'Отменить запрос', onay_benim_bekleyen:'Мои запросы на подтверждении', onay_kendi:'Ваш запрос; ожидает подтверждения другим менеджером', onay_gonderildi:'Запрос отправлен на подтверждение ✓', onay_baslik:'Отправить на подтверждение', onay_duzenle_desc:'Ваш запрос на изменение будет отправлен на подтверждение.', onay_sil_desc:'Ваш запрос на удаление платежа будет отправлен на подтверждение.', onay_zaten:'По этому платежу уже есть ожидающий запрос.', onay_degisiklik_yok:'Ничего не изменено.', onay_kendi_yasak:'Нельзя подтвердить собственный запрос.', onay_gecersiz:'Платёж изменён или удалён после запроса; запрос недействителен.', onay_ok_uygulandi:'Запрос подтверждён и применён ✓', onay_red_ok:'Запрос отклонён', onay_geri_ok:'Запрос отменён', onay_bekleyenler:'Ожидают согласования',onay_bekleyen_yok:'У вас нет запросов на согласовании',onay_gecmisi:'История согласований',onay_gecmisi_yok:'Завершённых согласований пока нет',onay_son:'Недавно обработанные запросы', onay_d_onaylandi:'Подтверждён', onay_d_reddedildi:'Отклонён', onay_d_geri_cekildi:'Отменён', onay_d_gecersiz:'Недействителен', onay_a_ogrenci:'Ученик', onay_a_sinif:'Группа', onay_a_tutar:'Сумма', onay_a_tarih:'Дата', onay_a_yontem:'Способ', onay_a_aylar:'Периоды', onay_a_not:'Заметка',
     onay_a_odtip:'Тип платежа', onay_a_hediye:'Подарок', onay_a_hasta:'Болезнь (со справкой)', onay_a_adet:'Кол-во уроков', sinif_gecmisi:'📜 История группы',
     olay_ad_degisti:'Название группы изменено', olay_gun_degisti:'День занятия изменён', olay_saat_degisti:'Время занятия изменено',
     olay_egitmen_degisti:'Преподаватель изменён', olay_kira_degisti:'Сумма аренды изменена',
@@ -6128,7 +6131,7 @@ Object.assign(TRANSLATIONS.tr,{
   x_kira_ekle:'Kira Değişikliği Ekle',
   x_kira_duzenle:'Kira Değişikliğini Düzenle',
   x_pratik_kira_baslik:'🏋️ Cumartesi Pratik Kirası',
-  x_pratik_kira_acik:'Cumartesi pratik günü için kiralanan stüdyonun kaç saatliğine, saatte ne kadar ödendiği. Her sınıfın 4 haftalık dönemi normalde tam 4 Cumartesi içerir (aşağıda pratik yapılmayan bir Cumartesi işaretlemediğin sürece), tutar aktif tüm grup sınıfları arasında eşit bölünüp, kira gibi eğitmenlere pay dağıtılmadan önce gelirden düşülür. Tutar değişirse buraya yeni bir kayıt ekle — geçmiş dönemler eski tutarla hesaplanmaya devam eder.',
+  x_pratik_kira_acik:'Cumartesi pratik günü için kiralanan stüdyonun kaç saatliğine, saatte ne kadar ödendiği. Her sınıfın 4 haftalık dönemi normalde tam 4 Cumartesi içerir (aşağıda pratik yapılmayan bir Cumartesi işaretlemediğin sürece), her Cumartesinin tutarı o gün açık olan grup sınıflarına eşit bölünüp, kira gibi eğitmenlere pay dağıtılmadan önce gelirden düşülür. Tutar değişirse buraya yeni bir kayıt ekle — geçmiş dönemler eski tutarla hesaplanmaya devam eder.',
   x_pratik_kira_btn:'＋ Pratik Kirası Değişikliği Ekle',
   x_pratik_kira_ekle:'Pratik Kirası Değişikliği Ekle',
   x_pratik_kira_duzenle:'Pratik Kirası Değişikliğini Düzenle',
@@ -6174,7 +6177,7 @@ Object.assign(TRANSLATIONS.en,{
   x_kira_ekle:'Add Rent Change',
   x_kira_duzenle:'Edit Rent Change',
   x_pratik_kira_baslik:'🏋️ Saturday Practice Rent',
-  x_pratik_kira_acik:'For how many hours the studio is rented for Saturday practice and how much is paid per hour. Each class\'s 4-week period normally contains exactly 4 Saturdays (unless you mark a no-practice Saturday below); the amount is split equally among all active group classes and deducted from income before instructor shares, like rent. If the amount changes, add a new record here — past periods keep the old amount.',
+  x_pratik_kira_acik:'For how many hours the studio is rented for Saturday practice and how much is paid per hour. Each class\'s 4-week period normally contains exactly 4 Saturdays (unless you mark a no-practice Saturday below); each Saturday\'s amount is split equally among the group classes open that day and deducted from income before instructor shares, like rent. If the amount changes, add a new record here — past periods keep the old amount.',
   x_pratik_kira_btn:'＋ Add Practice Rent Change',
   x_pratik_kira_ekle:'Add Practice Rent Change',
   x_pratik_kira_duzenle:'Edit Practice Rent Change',
@@ -6220,7 +6223,7 @@ Object.assign(TRANSLATIONS.ru,{
   x_kira_ekle:'Добавить изменение аренды',
   x_kira_duzenle:'Изменить запись об аренде',
   x_pratik_kira_baslik:'🏋️ Аренда субботней практики',
-  x_pratik_kira_acik:'Сколько часов арендуется студия для субботней практики и сколько платят за час. 4-недельный период каждой группы обычно включает ровно 4 субботы (если ниже не отмечена суббота без практики); сумма делится поровну между всеми активными группами и вычитается из дохода до выплат преподавателям, как аренда. Если сумма изменится, добавьте новую запись — прошлые периоды считаются по старой.',
+  x_pratik_kira_acik:'Сколько часов арендуется студия для субботней практики и сколько платят за час. 4-недельный период каждой группы обычно включает ровно 4 субботы (если ниже не отмечена суббота без практики); сумма каждой субботы делится поровну между группами, открытыми в этот день, и вычитается из дохода до выплат преподавателям, как аренда. Если сумма изменится, добавьте новую запись — прошлые периоды считаются по старой.',
   x_pratik_kira_btn:'＋ Добавить изменение аренды практики',
   x_pratik_kira_ekle:'Добавить изменение аренды практики',
   x_pratik_kira_duzenle:'Изменить запись об аренде практики',
@@ -6247,6 +6250,8 @@ function LC(){return LANG==='en'?'en-US':LANG==='ru'?'ru-RU':'tr-TR';}
    1) TRANSLATIONS sözlüğündeki değerler otomatik eşlenir.  2) TX_EKSTRA: [tr,en,ru] — {} boşlukları değişkenleri (sayı/ad) temsil eder,
    çeviride sıra değişirse {1},{2} yazılır.  3) Tam eşleşme yoksa metin parçaları (kısa ifadeler) tek tek çevrilir. */
 const TX_EKSTRA=[
+  ['Ödeme iptali (grup)','Payment cancellation (group)','Отмена платежа (группа)'],['Özel ders ödemesi iptali','Private lesson payment cancellation','Отмена платежа за частный урок'],['Özel ders paketi iptali','Private lesson package cancellation','Отмена пакета частных уроков'],
+  ['Eğitmen Sil','Delete Instructor','Удалить преподавателя'],['Asistan Sil','Delete Assistant','Удалить ассистента'],['Dans Türü Sil','Delete Dance Type','Удалить тип танца'],['Kayıt Formu Sil','Delete Registration Form','Удалить анкету'],['Paketten düşülmüş dersler düzenlenemez.','Lessons deducted from the package cannot be edited.','Списанные с пакета уроки изменить нельзя.'],['Erişimi Kapat','Close Access','Закрыть доступ'],['Erişimi Aç','Open Access','Открыть доступ'],['Erişimi Kapalı','Access Closed','Доступ закрыт'],
   ['Hastalık (Raporlu)','Sick (With Report)','Болезнь (со справкой)'],
 [`Yeni Gündeki İlk Ders`,`First Lesson On New Day`,`Первый урок в новый день`],
 [`Yeni gündeki ilk ders`,`First lesson on new day`,`Первый урок в новый день`],
@@ -6306,6 +6311,7 @@ const TX_EKSTRA=[
 [`Ev kirası, reklam, ek maaş…`,`House rent, advertising, extra salary…`,`Аренда жилья, реклама, доп. зарплата…`],
 [`Aylık Tutar (₺)`,`Monthly amount (₺)`,`Сумма в месяц (₺)`],
 [`Sınıflara bölünsün`,`Split between classes`,`Разделить между группами`],
+[`İşaretliyse her Cumartesinin kirası o gün açık olan sınıflara eşit bölünür; sınıfın kârından ve asistan payından düşer. İşaretli değilse yalnızca toplam gelirden düşer.`,`If checked, each Saturday's rent is split equally among the classes open that day and deducted from the class profit and the assistant share. If unchecked, it is deducted only from total income.`,`Если отмечено, аренда каждой субботы делится поровну между группами, открытыми в этот день, и вычитается из прибыли группы и доли ассистента. Если нет, вычитается только из общего дохода.`],
 [`İşaretliyse aktif sınıflara, açık kaldıkları gün oranında paylaştırılır; sınıfın kârından ve asistan payından düşer. İşaretli değilse yalnızca toplam gelirden düşer. Aralık 2026 ve sonrası için geçerlidir.`,`If checked, it is shared between active classes in proportion to the days they were open, and deducted from the class profit and the assistant share. If unchecked, it is deducted only from total income. Applies from December 2026 onwards.`,`Если отмечено, сумма распределяется между активными группами пропорционально дням работы и вычитается из прибыли группы и доли ассистента. Если не отмечено, вычитается только из общего дохода. Действует с декабря 2026 года.`],
 [`Tutar, seçtiğin tarihin içinde bulunduğu aydan itibaren her ay gidere yazılır. Gideri bitirmek için, bitmesini istediğin aydan itibaren 0 ₺ gir.`,`The amount is recorded as an expense every month starting from the month of the selected date. To end the expense, enter 0 ₺ from the month you want it to stop.`,`Сумма записывается в расходы каждый месяц, начиная с месяца выбранной даты. Чтобы закончить расход, введите 0 ₺ начиная с месяца, когда он должен прекратиться.`],
 [`" adına kayıtlı.`,`" is registered under this name.`,`» уже записан на это имя.`],
@@ -7513,7 +7519,7 @@ function seansKisi(id){
 function dpEgitmenCombo(secili){
   const el=document.getElementById('dp-ogrenci-eg');if(!el)return;
   const seciliEg=(document.getElementById('dp-egitmen-select')||{}).value||''; // dersi veren eğitmen, ders alan listesinde çıkmaz
-  el.innerHTML='<option value="">'+t('secin')+'</option>'+S.egitmenler.filter(e=>e.id!==seciliEg).map(e=>`<option value="eg:${e.id}" ${('eg:'+e.id)===secili?'selected':''}>${e.ad} ★</option>`).join('');
+  el.innerHTML='<option value="">'+t('secin')+'</option>'+egSecilir([String(secili||'').slice(3)]).filter(e=>e.id!==seciliEg).map(e=>`<option value="eg:${e.id}" ${('eg:'+e.id)===secili?'selected':''}>${e.ad} ★</option>`).join('');
   dpOgrenciKilit();
 }
 // Ders alan kişi öğrenci listesinden seçildiyse 'Eğitmen ★' pasif olur, eğitmenlerden seçildiyse öğrenci pasif olur
@@ -7646,7 +7652,7 @@ function geriAlBildirimi(mesaj,geriAl){
   const c=document.getElementById('toast-container');if(!c)return;
   const t=document.createElement('div');t.className='toast toast-success';t.style.pointerEvents='auto';t.style.display='flex';t.style.alignItems='center';t.style.gap='12px';
   const m=document.createElement('span');m.textContent=mesaj;
-  const b=document.createElement('button');b.textContent='Geri al';b.style.cssText='background:transparent;color:#fff;border:1.5px solid #ffffffb0;border-radius:99px;padding:4px 12px;font:inherit;font-size:13px;cursor:pointer;';
+  const b=document.createElement('button');b.textContent=L3('Geri al','Undo','Вернуть');b.style.cssText='background:transparent;color:#fff;border:1.5px solid #ffffffb0;border-radius:99px;padding:4px 12px;font:inherit;font-size:13px;cursor:pointer;';
   const kapat=()=>{t.classList.remove('show');setTimeout(()=>t.remove(),300);};
   b.onclick=async()=>{b.disabled=true;kapat();try{await geriAl();showToast('Geri alındı ✓');}catch(e){showToast('Geri alınamadı: '+(e.message||e),'error');}};
   t.append(m,b);c.appendChild(t);
@@ -8472,7 +8478,7 @@ function kayitBasvuruHtml(){
       <div style="margin-top:4px;font-size:12px;color:var(--text2);">Aydınlatma: ${(b.onaylar||{}).aydinlatma?'✔':'✖'} · Kurallar: ${(b.onaylar||{}).kural?'✔':'✖'}${rz?'<br>'+rz:''}</div>
       <details style="margin-top:6px;font-size:11px;color:var(--text2);"><summary style="cursor:pointer;">Kanıt bilgisi</summary>
         Sunucu zamanı: ${_kEsc(k.sunucuZamaniISO)}<br>IP: ${_kEsc(k.ip)}<br>Cihaz: ${_kEsc(k.userAgent)}<br>Dil/Saat dilimi: ${_kEsc(k.dil)} / ${_kEsc(k.saatDilimi)} · Ekran: ${_kEsc(k.ekran)}<br>${kayitCihazHtml(k)}Metin sürümü: ${_kEsc(k.metinSurum)}<br>Özet (SHA-256) aydınlatma: ${_kEsc(((k.ozetler||{}).aydinlatma||'').slice(0,16))}…</details>
-      ${b.durum==='beklemede'?`<div style="display:flex;gap:6px;margin-top:8px;"><button class="btn btn-sm" style="background:#22d3ee1c;color:var(--cyan);border:1px solid #22d3ee40;" onclick="kayitBasvuruEkle('${b.id}')">Öğrenci olarak ekle</button><button class="btn btn-danger btn-sm" onclick="kayitBasvuruReddet('${b.id}')">Reddet</button><button class="btn btn-danger btn-sm" onclick="kayitBasvuruSil('${b.id}')">Sil</button></div>`:`<div style="margin-top:6px;"><button class="btn btn-danger btn-sm" onclick="kayitBasvuruSil('${b.id}')">Kaydı sil</button></div>`}
+      ${b.durum==='beklemede'?`<div style="display:flex;gap:6px;margin-top:8px;"><button class="btn btn-sm" style="background:#22d3ee1c;color:var(--cyan);border:1px solid #22d3ee40;" onclick="kayitBasvuruEkle('${b.id}')">Öğrenci olarak ekle</button><button class="btn btn-danger btn-sm" onclick="kayitBasvuruReddet('${b.id}')">Reddet</button></div>`:''}
     </div>`;}).join('');
 }
 function kayitLinkHtml(){
@@ -8857,10 +8863,10 @@ function openSinifModal(id){
   EDIT_SINIF=id||null;eksikTemizle('m-sinif');
   const egSel=document.getElementById('si-egitmen');
   egSel.innerHTML='<option value="">'+t('secin')+'</option>'+
-    S.egitmenler.map(e=>`<option value="${e.id}">${e.ad}${e.basEgitmen?' ⭐':''}</option>`).join('');
+    egSecilir((x=>x?[x.egitmenId,x.egitmen2Id]:[])(id&&S.siniflar.find(z=>z.id===id))).map(e=>`<option value="${e.id}">${e.ad}${e.basEgitmen?' ⭐':''}</option>`).join('');
   const egSel2=document.getElementById('si-egitmen2');
   egSel2.innerHTML='<option value="">'+t('x_yok')+'</option>'+
-    S.egitmenler.map(e=>`<option value="${e.id}">${e.ad}${e.basEgitmen?' ⭐':''}</option>`).join('');
+    egSecilir((x=>x?[x.egitmenId,x.egitmen2Id]:[])(id&&S.siniflar.find(z=>z.id===id))).map(e=>`<option value="${e.id}">${e.ad}${e.basEgitmen?' ⭐':''}</option>`).join('');
 
   const guncelleSinifAlani=()=>{
     const seciliId=egSel.value;
@@ -8959,6 +8965,10 @@ async function saveSinif(){
         const _k=kaymaFormOku(eski,data.gun);
         if(_k.hata){btn.disabled=false;setSyncing(false);eksikGoster('m-sinif',['si-kayma'],_k.hata);return;}
         if(String(_k.liste)!==String(eski.donemGunKayma||[]))data.donemGunKayma=_k.liste;
+      }
+      if(eski){ // hak edişi ödenmemiş eğitmen sınıftan ayrılırsa borcu kaybolur: önce ödenir
+        let _b=[];try{egOdemeBekleyenler().filter(x=>x.siId===sid).forEach(x=>x.kisiler.forEach(k=>{if(!k.odendi&&![data.egitmenId,data.egitmen2Id].includes(k.egId))_b.push(k);}));}catch(e){}
+        if(_b.length){btn.disabled=false;setSyncing(false);alert(_b[0].ad+': '+Math.round(_b.reduce((a,k)=>a+k.tutar,0)).toLocaleString(LC())+' ₺ '+L3('ödenmemiş hak edişi var. Önce Sınıf Detayları\'nda ödendi işaretleyin, sonra eğitmeni değiştirin.','unpaid. Mark it as paid in Class Details first, then change the instructor.','не выплачено. Сначала отметьте выплату, затем меняйте преподавателя.'));return;}
       }
       const farklar=eski?sinifFarklar({...eski,dansTuru:dansTuruId(eski)},data):[];
       btn.disabled=false;setSyncing(false);
@@ -10392,6 +10402,37 @@ function sinifAcikGun(si,bas,bit){
   const gun=Math.round((bt-bs)/86400000)+1;
   return gun>0?gun:0;
 }
+// ── Cumartesi pratik kirası: her Cumartesinin kirası yalnız o gün AÇIK olan sınıflara eşit bölünür (Fatih 26 Aralık 2026) ──
+const PRATIK_CMT_ZAMAN=new Date('2026-12-26T13:45:00+03:00').getTime();
+// [{n: o gün açık sınıf sayısı, ben: bu sınıf o gün açık mı}] — pratik yapılmayan Cumartesiler hariç
+function pratikCumartesileri(si,bas,bit){
+  const L=[],d=new Date(bas);
+  for(;d<=bit;d.setDate(d.getDate()+1)){
+    if(d.getDay()!==6||!pratikCumartesiSayisi(d,d))continue;
+    const g=new Date(d.getFullYear(),d.getMonth(),d.getDate()),acik=S.siniflar.filter(c=>sinifAcikGun(c,g,g)>0);
+    L.push({n:acik.length,ben:acik.some(c=>c.id===si.id)});
+  }
+  return L;
+}
+// Bu sınıfın [bas,bit] aralığındaki payı. Kuruş yuvarlaması toplamı bozmaz: artan liralar küsuratı büyük sınıflara yazılır
+function pratikCmtPay(si,bas,bit,cmtTutar){
+  const say=S.siniflar.map(c=>({id:c.id,p:0}));let top=0;
+  for(const d=new Date(bas);d<=bit;d.setDate(d.getDate()+1)){
+    if(d.getDay()!==6||!pratikCumartesiSayisi(d,d))continue;
+    const g=new Date(d.getFullYear(),d.getMonth(),d.getDate()),ac=say.filter((x,i)=>sinifAcikGun(S.siniflar[i],g,g)>0);
+    if(!ac.length)continue;top+=cmtTutar;ac.forEach(x=>{x.p+=cmtTutar/ac.length;});
+  }
+  let kal=Math.round(top);say.forEach(x=>{x.t=Math.floor(x.p+1e-6);x.f=x.p-x.t;kal-=x.t;});
+  say.slice().sort((a,b)=>b.f-a.f).slice(0,Math.max(0,kal)).forEach(x=>x.t++);
+  const m=say.find(x=>x.id===si.id);return m?m.t:0;
+}
+// Dönem eski hesapla mı kalır: kural gelmeden ödenmiş, ya da asistanı olmayan sınıfın kuraldan önce bitmiş dönemi
+function pratikEskiKural(si,idx,bit){
+  const o=(GIDER_AYARLARI&&GIDER_AYARLARI.egOdemeler)||{},on=si.id+'|'+idx+'|';
+  if(Object.keys(o).some(k=>k.startsWith(on)&&o[k]&&Number(o[k])<PRATIK_CMT_ZAMAN))return true;
+  const e1=S.egitmenler.find(e=>e.id===si.egitmenId),e2=S.egitmenler.find(e=>e.id===si.egitmen2Id);
+  return !((e1&&!e1.basEgitmen)||(e2&&!e2.basEgitmen&&(si.asistan2Pct||0)>0))&&bit.getTime()+86400000<=PRATIK_CMT_ZAMAN;
+}
 // Tutarı açık kalınan gün oranında sınıflara paylaştırır (toplam tam tutar eder); bu sınıfın payını döndürür
 function bolunmusPay(si,bas,bit,tutar){
   tutar=Math.round(tutar||0);
@@ -10486,6 +10527,11 @@ async function egTutarOnayla(k){
 function pratikHesapNot(si,bas,bit,toplam,pay){
   const f=n=>n.toLocaleString(LC()),yaz=x=>' <small>('+f(Math.round(toplam))+' '+x+')</small>',tut=n=>Math.abs(n-pay)<=1.01;
   if(!(toplam>0)||!(pay>0))return '';
+  { // '(3 Cumartesi × 8.400 ÷ 6 sınıf + 1 Cumartesi × 8.400 ÷ 7 sınıf)'
+    const L=pratikCumartesileri(si,bas,bit),c=toplam/(L.length||1),g=[];
+    L.filter(x=>x.ben).forEach(x=>{const q=g.find(y=>y.n===x.n);if(q)q.k++;else g.push({n:x.n,k:1});});
+    if(g.length&&tut(g.reduce((a,x)=>a+x.k*c/x.n,0)))return ' <small style="white-space:normal;">('+g.map((x,i)=>'<span style="white-space:nowrap;">'+(i?'+ ':'')+x.k+' '+L3('Cumartesi',x.k===1?'Saturday':'Saturdays','суб.')+' × '+f(Math.round(c))+' ÷ '+x.n+' '+L3('sınıf',x.n===1?'class':'classes','гр.')+(i===g.length-1?')':'')+'</span>').join(' ')+'</small>';
+  }
   const w=S.siniflar.map(c=>({id:c.id,g:sinifAcikGun(c,bas,bit)})).filter(x=>x.g>0),sg=w.reduce((a,x)=>a+x.g,0),ben=(w.find(x=>x.id===si.id)||{}).g||0;
   const bolum=n=>'÷ '+n+' '+L3('sınıf',n===1?'class':'classes','гр.');
   if(w.length&&w.every(x=>x.g===w[0].g)&&tut(toplam/w.length))return yaz(bolum(w.length));
@@ -10601,7 +10647,7 @@ function ayHesapla(ay,bilgi){
   const siniflar=dahil.map((x,i)=>{
     const si_=x.b.si;
     let pp=yeniMantik?0:taban+(i<artan?1:0);
-    if(pratikBol)pp=bolunmusPay(si_,aBas,aBit,pratikToplam)||0;
+    if(pratikBol)pp=pratikCmtPay(si_,aBas,aBit,pratikToplam/pratikCumartesiSayisi(aBas,aBit));
     const kal=[];bolKalemler.forEach(k=>{const v=bolunmusPay(si_,aBas,aBit,k.tutar);if(v)kal.push({ad:k.ad,tutar:v});});
     const d=sinifAyPayHesapla(si_,ay,x.n,pp,gelecek,x.as,kal.reduce((s,k)=>s+k.tutar,0));
     d.bolunenKalemler=kal;
@@ -11254,7 +11300,7 @@ async function dersIptalKaydet(){
   setSyncing(false);
 }
 function dersIptalKaldir(siId,tarih){
-  confirm_('İptali Kaldır',formatDate(tarih)+' tarihli ders iptali kaldırılacak; ders zinciri o haftayı tekrar sayar. Daha önce düşülen manuel haklar geri eklenmez.',async()=>{
+  gecmisOnay(tarih<bugunTarih(),'İptali Kaldır',formatDate(tarih)+' tarihli ders iptali kaldırılacak; ders zinciri o haftayı tekrar sayar. Daha önce düşülen manuel haklar geri eklenmez.',async()=>{/*iptal-kaldir*/
     setSyncing(true);
     try{
       const fresh=await db.collection('siniflar').doc(siId).get();
@@ -11267,7 +11313,7 @@ function dersIptalKaldir(siId,tarih){
       if(_IPTAL_CTX)dersIptalCiz();
     }catch(e){alert('Hata: '+e.message);}
     setSyncing(false);
-  });
+  },((S.siniflar.find(x=>x.id===siId)||{}).ad||'')+' · '+L3('Ders İptali','Cancelled Lesson','Отмена урока')+' · '+formatDate(tarih));
 }
 
 // ── İADE VE PASİFE ALMA ────────────────────────────────────────────────
@@ -12037,7 +12083,7 @@ function openOzelPaketModal(ogId,paketId){
     document.getElementById('m-ozel-paket-title').textContent=t('yeni_paket');
   }
   const egListEl=document.getElementById('op-egitmen-list');
-  egListEl.innerHTML=S.egitmenler.length?S.egitmenler.map(e=>`<label class="eg-check-row"><input type="checkbox" class="op-egitmen-cb" value="${e.id}" ${secili.includes(e.id)?'checked':''}/> ${e.ad}${e.basEgitmen?' ⭐':''}</label>`).join(''):'<div style="font-size:12px;color:var(--text3);">Henüz eğitmen eklenmedi.</div>';
+  egListEl.innerHTML=S.egitmenler.length?egSecilir(secili).map(e=>`<label class="eg-check-row"><input type="checkbox" class="op-egitmen-cb" value="${e.id}" ${secili.includes(e.id)?'checked':''}/> ${e.ad}${e.basEgitmen?' ⭐':''}</label>`).join(''):'<div style="font-size:12px;color:var(--text3);">Henüz eğitmen eklenmedi.</div>';
   egListEl.querySelectorAll('.op-egitmen-cb').forEach(c=>c.addEventListener('change',opKaydetKontrol));
   openModal('m-ozel-paket');
   opKaydetKontrol();
@@ -12335,7 +12381,7 @@ function ooCiz(){
   document.getElementById('oo-liste').innerHTML=liste.map(o=>`<div style="display:flex;align-items:center;gap:8px;padding:9px 11px;margin-bottom:6px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);">
       <div style="flex:1;min-width:0;"><div style="font-size:14px;font-weight:600;">${tl(o.tutar)}</div><div style="font-size:11px;color:var(--text3);">${formatDateTamYil(o.tarih)} · ${yontemAd[o.yontem]||o.yontem||''}</div></div>
       <button class="btn btn-sm btn-ghost" style="padding:4px 9px;" onclick="ooDuzenle('${o.id}')">✎</button>
-      <button class="btn btn-sm btn-danger" style="padding:4px 9px;" onclick="ooSil('${o.id}')">🗑</button></div>`).join('')||'<div style="font-size:13px;color:var(--text3);">Henüz ödeme yok.</div>';
+      <button class="btn btn-sm btn-danger" style="padding:4px 9px;" aria-label="İptal Et" onclick="ooSil('${o.id}')">✕</button></div>`).join('')||'<div style="font-size:13px;color:var(--text3);">Henüz ödeme yok.</div>';
   ooFormHazirla();
 }
 function ooFormHazirla(){
@@ -12879,12 +12925,12 @@ function dpOgrenciChange(){
   const paket=og?dpAktifPaket(ogId):null;
   const asistanMi=ogAsistanMi(og);
   // Asistanın paketi yoktur: eğitmen tüm eğitmenlerden seçilir
-  const paketEgitmenler=(asistanMi?[...S.egitmenler]:(paket&&paket.egitmenIds||[]).map(id=>S.egitmenler.find(e=>e.id===id)).filter(Boolean)).filter(e=>'eg:'+e.id!==ogId); // eğitmen kendi kendine ders veremez
+  const paketEgitmenler=(asistanMi?egSecilir():(paket&&paket.egitmenIds||[]).map(id=>S.egitmenler.find(e=>e.id===id)).filter(Boolean)).filter(e=>'eg:'+e.id!==ogId); // eğitmen kendi kendine ders veremez
   // Eğitmen seçici: öğrenci seçilince eğitmeni otomatik atanır (tek eğitmen), birden çoksa mevcut seçim korunur
   const sel=document.getElementById('dp-egitmen-select');
   const onceki=sel.value;
   const atanmamis=!!og&&!asistanMi&&paketEgitmenler.length===0;
-  sel.innerHTML='<option value="">'+(atanmamis?L3('— Eğitmen atanmamış —','— No instructor assigned —','— Преподаватель не назначен —'):t('secin'))+'</option>'+S.egitmenler.filter(e=>'eg:'+e.id!==ogId).map(e=>`<option value="${e.id}">${e.ad}</option>`).join('');
+  sel.innerHTML='<option value="">'+(atanmamis?L3('— Eğitmen atanmamış —','— No instructor assigned —','— Преподаватель не назначен —'):t('secin'))+'</option>'+egSecilir((paket&&paket.egitmenIds)||[]).filter(e=>'eg:'+e.id!==ogId).map(e=>`<option value="${e.id}">${e.ad}</option>`).join('');
   let yeni=onceki;
   if(og&&!asistanMi){
     if(paketEgitmenler.length===1)yeni=paketEgitmenler[0].id;
@@ -12911,7 +12957,7 @@ async function saveDersPlan(){
   const asistanMi=ogAsistanMi(og);
   const paket=asistanMi?null:dpAktifPaket(ogId);
   if(ogId&&!paket&&!asistanMi){dpEksikGoster(['dp-ogrenci'],t('aktif_paket_olmadan_ders_engel'));return;}
-  const paketEgitmenler=(asistanMi?[...S.egitmenler]:(paket&&paket.egitmenIds||[]).map(id=>S.egitmenler.find(e=>e.id===id)).filter(Boolean)).filter(e=>'eg:'+e.id!==ogId); // eğitmen kendi kendine ders veremez
+  const paketEgitmenler=(asistanMi?egSecilir():(paket&&paket.egitmenIds||[]).map(id=>S.egitmenler.find(e=>e.id===id)).filter(Boolean)).filter(e=>'eg:'+e.id!==ogId); // eğitmen kendi kendine ders veremez
   let egitmenId=null;
   if(paketEgitmenler.length>=2){
     egitmenId=document.getElementById('dp-egitmen-select').value;
@@ -12986,9 +13032,9 @@ function otSeansDetay(id){
     </div>
     <div style="display:flex;gap:8px;">
       <button class="btn btn-ghost" style="flex:1;${s.dusuldu?'opacity:.5;':''}" ${s.dusuldu?'disabled':''} onclick="otSeansDuzenle('${id}')">✎ Düzenle</button>
-      <button class="btn btn-danger" style="flex:1;${otSeansGecmisMi(s)?'opacity:.45;':''}" ${otSeansGecmisMi(s)?'disabled':''} onclick="otSeansSil('${id}')">🗑 Sil</button>
+      <button class="btn btn-danger" style="flex:1;${ozelDersBekliyorMu(id)?'opacity:.45;':''}" onclick="otSeansSil('${id}')">${ozelDersBekliyorMu(id)?L3('Onay Bekliyor','Awaiting Approval','Ждёт подтверждения'):ozelDersKilitliMi(s)?L3('✕ İptal Et','✕ Cancel','✕ Отменить'):'🗑 '+t('btn_sil')}</button>
     </div>
-    ${otSeansGecmisMi(s)?'<div style="font-size:11px;color:var(--text3);margin-top:10px;">Geçmiş dersler silinemez.</div>':''}
+    ${ozelDersKilitliMi(s)?'<div style="font-size:11px;color:var(--text3);margin-top:10px;">'+L3('Ders yapılmadıysa iptal edin; başka bir yönetici onaylar.','If the lesson did not happen, cancel it; another manager approves.','Если урока не было, отмените; подтвердит другой руководитель.')+'</div>':''}
     ${s.dusuldu?'<div style="font-size:11px;color:var(--text3);margin-top:10px;">Paketten düşülmüş dersler düzenlenemez.</div>':''}
   `;
   openModal('m-seans-detay');
@@ -14574,7 +14620,7 @@ function renderOzel(){
           <button class="btn pk-btn btn-accent btn-sm" onclick="event.stopPropagation();openOzelSaatModal('${p.id}')">－ ${t('saat_dus_ekle')}</button>
           <button class="btn pk-btn btn-sm" style="background:var(--greenbg);color:var(--green);border:1px solid #34d39950;" onclick="event.stopPropagation();openOzelOdemeModal('${p.id}')">💰 Ödemeler</button>
           <button class="btn pk-btn btn-cyan btn-sm" onclick="event.stopPropagation();openOzelPaketModal('${og.id}','${p.id}')">✎ ${t('btn_duzenle_kisa')}</button>
-          <div style="grid-column:1/-1;display:flex;">${ozelPaketSilinebilir(p)?`<button class="btn pk-btn btn-danger btn-sm" style="flex:1;" onclick="event.stopPropagation();silOzelPaket('${p.id}')">🗑 ${t('btn_sil')}</button>`:`<button class="btn pk-btn btn-danger btn-sm" style="flex:1;opacity:.4;cursor:not-allowed;" disabled title="Başlamış paket silinemez" onclick="event.stopPropagation();">🗑 ${t('btn_sil')}</button>`}</div>
+          <div style="grid-column:1/-1;display:flex;">${ozelPaketSilinebilir(p)?`<button class="btn pk-btn btn-danger btn-sm" style="flex:1;" onclick="event.stopPropagation();silOzelPaket('${p.id}')">✕ ${L3('İptal Et','Cancel','Отменить')}</button>`:`<button class="btn pk-btn btn-danger btn-sm" style="flex:1;opacity:.4;cursor:not-allowed;" disabled title="Başlamış paket iptal edilemez" onclick="event.stopPropagation();">✕ ${L3('İptal Et','Cancel','Отменить')}</button>`}</div>
         </div>`:''}
       </div>`;
     }).join(''):`<div style="font-size:13px;color:var(--text3);padding:8px 0;">${t('henuz_paket_yok')}</div>`;
@@ -14618,7 +14664,7 @@ function openPaketDersler(paketId){
           <div style="font-size:13px;font-weight:600;">${formatDate(s.tarih)}${s.saat?' · '+s.saat:''}${planli?' <span class="badge badge-amber" style="font-size:10px;">'+t('ders_planli_rozet')+'</span>':' <span class="badge badge-green" style="font-size:10px;">'+t('eg_islendi')+'</span>'}</div>
           <div style="font-size:11px;color:var(--text3);">${fmtSaat(ozelDersPaketSaati(s,paketId))} ${t('saat')}${Array.isArray(s.dusumler)&&Math.abs(ozelDersPaketSaati(s,paketId)-(s.sure||1))>0.01?' (toplam '+fmtSaat(s.sure||1)+' saatlik ders, kalanı diğer paketten)':''}${eg?' · '+eg.ad:''}${s.kaynak==='takvim'?' · '+t('takvimden'):''}</div>
         </div>
-        <button class="btn btn-danger btn-sm" onclick="dersKaydiSil('${s.id}')">${t('btn_sil')}</button>
+        <button class="btn btn-danger btn-sm" style="white-space:nowrap;${ozelDersBekliyorMu(s.id)?'opacity:.45;':''}" onclick="dersKaydiSil('${s.id}')">${ozelDersBekliyorMu(s.id)?L3('Onay Bekliyor','Awaiting','Ждёт'):ozelDersKilitliMi(s)?L3('İptal Et','Cancel','Отменить'):t('btn_sil')}</button>
       </div>`;
     };
     const yapilan=seanslar.filter(x=>x.dusuldu),planli=seanslar.filter(x=>!x.dusuldu).sort((a,b)=>(a.tarih||'').localeCompare(b.tarih||'')||(a.saat||'').localeCompare(b.saat||''));
@@ -15015,6 +15061,7 @@ function renderOgDetay(){
       }).join('');
       if(odemeler.length>OG_ODE_LIM)html+=`<button class="btn btn-sm" style="width:100%;margin-top:4px;" onclick="ogOdeDahaFazla()">${L3('Daha Fazla Göster','Show More','Показать ещё')} (${odemeler.length-OG_ODE_LIM})</button>`;
     }
+    html+=iptalListeHtml((g,i)=>g.ogrenciId===og.id&&i.tur!=='ozel_ders');
   } else if(OG_DETAY_TAB==='hareket'){
     html+=dersHareketHtml(og.id);
   } else if(OG_DETAY_TAB==='siniflar'){
@@ -15111,6 +15158,7 @@ function renderOgDetay(){
 
 
 async function tatilSil(id){
+  {const _t=S.tatiller.find(x=>x.id===id);if(_t&&!await gecmisIzin(_t.tarih<bugunTarih(),(_t.ad||L3('Tatil','Holiday','Выходной'))+' · '+formatDate(_t.tarih)))return;}
   setSyncing(true);
   try{
     const _y=yedekAl([['tatiller',id]]);
@@ -15420,6 +15468,7 @@ async function yetkiYukle(){
       // Kendi yetki belgesini doğrudan oku (veritabanı kuralları yalnızca sahibin tüm listeyi okumasına izin verir)
       const ds=await db.collection('yoneticiler').doc(yetkiJwtUid(tk)).get();
       const k=ds.exists?ds.data():null;
+      if(k&&k.kapali===true){if(typeof erisimKapandi==='function')erisimKapandi();return;}
       gizli=(k&&Array.isArray(k.gizli))?k.gizli:YETKI_VARSAYILAN_GIZLI;
       yazma=(k&&Array.isArray(k.yazma))?k.yazma:null; // alan yok: kısıtsız
       try{if(k&&k.ad)localStorage.setItem('kullanici_ad',k.ad);}catch(e){}
@@ -15536,13 +15585,13 @@ async function kullaniciListele(){
     window._kullaniciListesi=liste;
     kutu.innerHTML=liste.length?liste.map(k=>`<div style="padding:9px 10px;margin-bottom:6px;background:var(--surface2);border:1px solid var(--border2);border-radius:10px;">
       <div style="display:flex;align-items:center;gap:8px;">
-        <div style="flex:1;min-width:0;"><div class="tek-satir-sigdir" style="font-size:14px;font-weight:600;line-height:1.3;">${waHtmlEsc(k.ad||'—')}</div><div class="tek-satir-sigdir" style="font-size:11px;color:var(--text3);line-height:1.3;">${waHtmlEsc(k.email||'')}</div></div>
+        <div style="flex:1;min-width:0;"><div class="tek-satir-sigdir" style="font-size:14px;font-weight:600;line-height:1.3;">${waHtmlEsc(k.ad||'—')}</div><div class="tek-satir-sigdir" style="font-size:11px;color:var(--text3);line-height:1.3;">${waHtmlEsc(k.email||'')}</div></div>${k.kapali?'<span class="badge badge-red" style="flex:none;">Erişimi Kapalı</span>':''}
         <button class="btn btn-ghost btn-sm" title="${t('btn_duzenle_kisa')}" style="flex:none;width:28px;height:28px;min-height:0;padding:0;border-radius:50%;font-size:13px;line-height:1;" onclick="kullaniciAdDuzenle('${k.id}')">✏️</button>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:8px;">
         <button class="btn btn-purple btn-sm" style="grid-column:1/-1;width:100%;min-height:0;height:36px;padding:0 8px;font-size:13px;" onclick="yetkiPanelAc('${k.id}')">Yetkiler</button>
         <button class="btn btn-ghost btn-sm" style="width:100%;min-height:0;height:36px;padding:0 6px;font-size:12px;white-space:nowrap;overflow:hidden;" onclick="kullaniciSifreSifirla('${k.id}')"><span class="tek-satir-sigdir">Şifre e-postası</span></button>
-        <button class="btn btn-danger btn-sm" style="width:100%;min-height:0;height:36px;padding:0 6px;font-size:12px;white-space:nowrap;overflow:hidden;" onclick="kullaniciKaldir('${k.id}')"><span class="tek-satir-sigdir">Kaldır</span></button>
+        <button class="btn btn-danger btn-sm" style="width:100%;min-height:0;height:36px;padding:0 6px;font-size:12px;white-space:nowrap;overflow:hidden;" onclick="kullaniciErisim('${k.id}')"><span class="tek-satir-sigdir">${k.kapali?'Erişimi Aç':'Erişimi Kapat'}</span></button>
       </div>
       <div id="ad-duzen-${k.id}"></div>
       <div id="yetki-panel-${k.id}"></div>
@@ -17311,7 +17360,7 @@ function sinifGuncelAd(sinifId,eskiAd){
 }
 function pasifOgrencileriGrupla(){
   const gruplar={};
-  S.ogrenciler.filter(o=>o.durum==='pasif'&&!o.asistan).forEach(og=>{
+  S.ogrenciler.filter(o=>o.durum==='pasif'&&!o.asistan&&!o.yildizli).forEach(og=>{
     const adlar=pasifOgrenciSinifAdlari(og);
     (adlar.length?adlar:[t('sinifsiz')]).forEach(ad=>{(gruplar[ad]=gruplar[ad]||[]).push(og);});
   });
@@ -17487,6 +17536,11 @@ function openOgrenciGecmisi(ogId){
     odeme_eklendi:{ikon:'💳',renk:'var(--green)',metin:t('olay_odeme_eklendi')},
     odeme_duzenlendi:{ikon:'✎',renk:'var(--amber)',metin:t('olay_odeme_duzenlendi')},
     odeme_silindi:{ikon:'🗑',renk:'var(--accent)',metin:t('olay_odeme_silindi')},
+    odeme_iptal:{ikon:'✕',renk:'var(--accent)',metin:L3('Ödeme iptal edildi','Payment cancelled','Платёж отменён')},
+    ozel_odeme_iptal:{ikon:'✕',renk:'var(--accent)',metin:L3('Özel ders ödemesi iptal edildi','Private lesson payment cancelled','Платёж за частные уроки отменён')},
+    ozel_paket_iptal:{ikon:'✕',renk:'var(--accent)',metin:L3('Özel ders paketi iptal edildi','Private lesson package cancelled','Пакет частных уроков отменён')},
+    ozel_ders_iptal:{ikon:'✕',renk:'var(--accent)',metin:L3('Yapılmayan özel ders iptal edildi','Missed private lesson cancelled','Несостоявшийся урок отменён')},
+    bilgi_yildizlandi:{ikon:'✱',renk:'var(--text2)',metin:L3('Bilgiler yıldızlandı','Details masked','Данные скрыты')},
     odeme_talep_red:{ikon:'⛔',renk:'var(--text2)',metin:t('olay_odeme_red')},
     odeme_iade:{ikon:'↩',renk:'var(--amber)',metin:t('olay_odeme_iade')},
     ozel_paket_silindi:{ikon:'🗑',renk:'var(--accent)',metin:t('olay_ozel_paket_silindi')},
@@ -18171,7 +18225,8 @@ async function ekGelirKaydet(){
 async function ekGelirSil(id){
   const eski=JSON.parse(JSON.stringify(ekGelirlerListe()));
   const g=eski.find(x=>x.id===id);if(!g)return;
-  if(!confirm(L3('"{}" silinsin mi? Girildiği ayın gelirinden de düşer.','Delete "{}"? It will also be removed from that month\'s income.','Удалить «{}»? Она также будет убрана из дохода этого месяца.').replace('{}',ekGelirAdGoster(g))))return;
+  if((g.tarih||'')<=bugunTarih()){if(!await gecmisIzin(true,ekGelirAdGoster(g)+' · '+formatDate(g.tarih)))return;}
+  else if(!confirm(L3('"{}" silinsin mi? Girildiği ayın gelirinden de düşer.','Delete "{}"? It will also be removed from that month\'s income.','Удалить «{}»? Она также будет убрана из дохода этого месяца.').replace('{}',ekGelirAdGoster(g))))return;
   await ekGelirKaydetListe(eski.filter(x=>x.id!==id));
   geriAlBildirimi(L3('Gelir silindi','Income deleted','Доход удалён'),()=>ekGelirKaydetListe(eski));
 }
@@ -18247,6 +18302,9 @@ async function giderAyarlariTazele(force){
 }
 
 const EGL_ACIK=new Set();
+function egSecilir(dahil){return S.egitmenler.filter(e=>e.durum!=='pasif'||(dahil||[]).includes(e.id));}
+const EG_KAPALI_BORC_TARIHI='2026-12-26'; // bu tarihten itibaren kapanan sınıfın ödenmemiş dönemi uyarıda kalır (Fatih 26 Aralık 01:47)
+function egKapaliBorcMu(si){return si.durum==='pasif'&&(si.kapanisTarihi||'')>=EG_KAPALI_BORC_TARIHI;}
 function egNorm(x){return String(x||'').toLocaleLowerCase('tr').replace(/ı/g,'i').replace(/ş/g,'s').replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ö/g,'o').replace(/ç/g,'c');}
 function egSatirHtml(e){
   const ac=EGL_ACIK.has(e.id);
@@ -18434,6 +18492,7 @@ async function gaGrupKiraKaydet(){
   await gaGrupKiraKaydetListe(liste);
 }
 async function gaGrupKiraSil(i){
+  {const _k=(GIDER_AYARLARI.grupKiraGecmisi||[])[i];if(_k&&!await gecmisIzin(_k.tarih<=bugunTarih(),L3('Grup dersleri kirası','Group class rent','Аренда групп')+' · '+formatDate(_k.tarih)))return;}
   const liste=(GIDER_AYARLARI.grupKiraGecmisi||[]).slice();
   const _eski=(GIDER_AYARLARI.grupKiraGecmisi||[]).slice();
   liste.splice(i,1);
@@ -18499,6 +18558,7 @@ async function gaOzelKiraKaydet(){
   await gaOzelKiraKaydetListe(liste);
 }
 async function gaOzelKiraSil(i){
+  {const _k=(GIDER_AYARLARI.ozelKiraGecmisi||[])[i];if(_k&&!await gecmisIzin(_k.tarih<=bugunTarih(),L3('Özel ders stüdyo kirası','Private studio rent','Аренда студии')+' · '+formatDate(_k.tarih)))return;}
   const liste=(GIDER_AYARLARI.ozelKiraGecmisi||[]).slice();
   const _eski=(GIDER_AYARLARI.ozelKiraGecmisi||[]).slice();
   liste.splice(i,1);
@@ -18566,6 +18626,7 @@ async function gaPratikKiraKaydet(){
   await gaPratikKiraKaydetListe(liste);
 }
 async function gaPratikKiraSil(i){
+  {const _k=(GIDER_AYARLARI.pratikKiraGecmisi||[])[i];if(_k&&!await gecmisIzin(_k.tarih<=bugunTarih(),L3('Pratik kirası','Practice rent','Аренда практики')+' · '+formatDate(_k.tarih)))return;}
   const liste=(GIDER_AYARLARI.pratikKiraGecmisi||[]).slice();
   const _eski=(GIDER_AYARLARI.pratikKiraGecmisi||[]).slice();
   liste.splice(i,1);
@@ -18614,6 +18675,7 @@ async function gaPratikIptalKaydet(tarih,ad){
   setSyncing(false);
 }
 async function gaPratikIptalSil(tarih){
+  if(!await gecmisIzin(tarih<bugunTarih(),L3('Pratik yapılmayan gün','No-practice day','День без практики')+' · '+formatDate(tarih)))return;
   const liste=(GIDER_AYARLARI.pratikIptalTarihleri||[]).filter(x=>x!==tarih);
   const acik={...(GIDER_AYARLARI.pratikIptalAciklamalari||{})};delete acik[tarih];
   const _eskiL=(GIDER_AYARLARI.pratikIptalTarihleri||[]).slice(),_eskiA={...(GIDER_AYARLARI.pratikIptalAciklamalari||{})};
@@ -18806,9 +18868,10 @@ function sinifDonemPayHesapla(si,donemIdx,aktifSinifSayisi){
   const pratikCumartesiSay=pratikCumartesiSayisi(donemAralik.bas,donemAralik.bitis);
   const pratikDonemTutari=(pratikBilgi.saat||0)*(pratikBilgi.saatlikUcret||0)*pratikCumartesiSay;
   // BOL_YENI_BASLANGIC'ten itibaren başlayan dönemlerde pratik, sınıfların açık kaldığı gün oranında (ve "bölünür" ise) paylaşılır;
-  // öncesi eski mantık: aktif sınıf sayısına eşit bölünür.
+  // öncesi eski mantık: aktif sınıf sayısına eşit bölünür. Bu ikisi artık yalnız eski kuralla kapanmış dönemler içindir (pratikEskiKural).
   let pratikPay;
-  if(donemBasStr>=BOL_YENI_BASLANGIC)pratikPay=pratikBolunurMu(donemBasStr)?(bolunmusPay(si,donemAralik.bas,donemAralik.bitis,pratikDonemTutari)||0):0;
+  if(!pratikEskiKural(si,donemIdx,donemAralik.bitis))pratikPay=pratikBolunurMu(donemBasStr)?pratikCmtPay(si,donemAralik.bas,donemAralik.bitis,(pratikBilgi.saat||0)*(pratikBilgi.saatlikUcret||0)):0;
+  else if(donemBasStr>=BOL_YENI_BASLANGIC)pratikPay=pratikBolunurMu(donemBasStr)?(bolunmusPay(si,donemAralik.bas,donemAralik.bitis,pratikDonemTutari)||0):0;
   else pratikPay=aktifSinifSayisi>0?Math.round(pratikDonemTutari/aktifSinifSayisi):0;
   // Özel ders stüdyo kirası ve ek giderlerden "bölünür" işaretli olanların dönem payı (aylık × 12 ÷ 13, gün oranlı)
   const bolunenKalemler=[];
@@ -18903,7 +18966,7 @@ function egOdemeBekleyenler(){
   if(!GIDER_AYARLARI_YUKLENDI)return sonuc;
   const bugun=bugunTarih();
   const aktifler=S.siniflar.filter(si=>(si.durum||'aktif')!=='pasif');
-  aktifler.forEach(si=>{
+  aktifler.concat(S.siniflar.filter(egKapaliBorcMu)).forEach(si=>{
     let guncel;try{guncel=egGuncelDonemIndex(si);}catch(e){return;}
     for(let idx=0;idx<guncel;idx++){
       let d;try{d=sinifDonemPayHesapla(si,idx,aktifler.length);}catch(e){continue;}
@@ -18943,7 +19006,7 @@ function egBekleyenPopupAc(ev){
       const od=new Date(r.x.bitis);od.setHours(0,0,0,0);od.setDate(od.getDate()+1);
       const gec=Math.round((bg-od)/86400000);
       h+='<div class="eg-pp-donem"><div class="eg-pp-dbas"><span>'+L.d+' '+(r.x.idx+1)+' · '+fm(r.x.bas)+' – '+fm(r.x.bitis)+'</span><span class="eg-pp-gec">'+(gec>0?gec+' '+L.gun:L.bugun)+'</span></div>';
-      r.k.forEach(q=>{h+='<div class="eg-pp-kisi"><span>'+waHtmlEsc(q.ad)+'</span><b>'+Math.round(Number(q.tutar)||0).toLocaleString(LC())+' ₺</b></div>';});
+      r.k.forEach(q=>{h+='<div class="eg-pp-kisi"><span>'+waHtmlEsc(q.ad)+'</span><b>'+Math.round(Number(q.tutar)||0).toLocaleString(LC())+' ₺</b>'+(egKapaliBorcMu(S.siniflar.find(z=>z.id===r.x.siId)||{})?'<button class="btn btn-green btn-sm" style="flex:none;margin-left:8px;" onclick="egOdemeIsaretle(\''+r.x.siId+'\','+r.x.idx+',\''+q.egId+'\',true).then(()=>egBekleyenPopupAc())">✓ '+L3('Ödendi','Paid','Оплачено')+'</button>':'')+'</div>';});
       h+='</div>';
     });
     h+='</div>';
@@ -20545,9 +20608,7 @@ async function onayTalepGonder(tip,od,yeni){
       const ben=onayKendiEposta(),ek={talepEden:ben,onaylayan:ben,onaysiz:true};
       const og0=S.ogrenciler.find(o=>o.id===od.ogrenciId),si0=S.siniflar.find(x=>x.id===od.sinifId);
       if(tip==='odeme_sil'){
-        await db.collection('odemeler').doc(od.id).delete();
-        S.odemeler=S.odemeler.filter(o=>o.id!==od.id);
-        await ogrenciOlayEkle(od.ogrenciId,od.sinifId,si0?si0.ad:'?','odeme_silindi',null,null,{...ek,ozet:onayOdemeOzet(od)+(od.iade?' · ↩ '+onayTL(od.iade.tutar):'')});
+        await odemeIptalEt(od,si0?si0.ad:'?',ek);
       }else{
         await db.collection('odemeler').doc(od.id).update(yeni);
         const i=S.odemeler.findIndex(o=>o.id===od.id);
@@ -20575,8 +20636,8 @@ const ONAY_BASLIK_RENK={sinif_birlestir:'var(--purple)',ogrenci_tasi:'var(--cyan
 // ── ONAY AYARLARI (yalnızca yetkili kişi): işlem türü bazında onay gerekli mi? ──
 const ONAY_AYAR_EPOSTA='fatihsametcakir@gmail.com';
 const ONAY_TURLER=[
-  {k:'odeme_duzenle',ad:'Ödeme düzenleme (grup)'},{k:'odeme_sil',ad:'Ödeme silme (grup)'},
-  {k:'ozel_odeme_duzenle',ad:'Özel ders ödemesi düzenleme'},{k:'ozel_odeme_sil',ad:'Özel ders ödemesi silme'},{k:'ozel_paket_sil',ad:'Özel ders paketi silme'},
+  {k:'odeme_duzenle',ad:'Ödeme düzenleme (grup)'},{k:'odeme_sil',ad:'Ödeme iptali (grup)'},
+  {k:'ozel_odeme_duzenle',ad:'Özel ders ödemesi düzenleme'},{k:'ozel_odeme_sil',ad:'Özel ders ödemesi iptali'},{k:'ozel_paket_sil',ad:'Özel ders paketi iptali'},
   {k:'ogrenci_pasif',ad:'Öğrenciyi pasife alma'},{k:'sinif_cikar',ad:'Öğrenciyi sınıftan çıkarma'},{k:'ogrenci_tasi',ad:'Öğrenci taşıma'},
   {k:'sinif_duzenle',ad:'Sınıf düzenleme'},{k:'sinif_kapat',ad:'Sınıf kapatma / yeniden açma'},
   {k:'gider_ayar',ad:'Kira / gider ayarları'},{k:'egitmen_duzenle',ad:'Eğitmen düzenleme'},
@@ -20597,6 +20658,7 @@ setTimeout(()=>{try{onayKapaliYukle();}catch(e){}},5000);setInterval(()=>{try{if
 async function onayGerekliMi(tur){
   try{
     if(tur==='sinif_ac')tur='sinif_kapat';
+    if(tur==='ozel_ders_iptal')return true; // yapılmayan geçmiş özel dersin iptali her zaman onaya gider (Fatih 26 Aralık)
     const d=await db.collection('ayarlar').doc('onayAyarlari').get();
     ONAY_KAPALI_ONBELLEK=(d.exists&&d.data()&&d.data().kapali)||{};
     return !(d.exists&&d.data()&&d.data().kapali&&d.data().kapali[tur]===true);
@@ -20725,6 +20787,7 @@ function onayKartHtml(x,bekliyor){
     detay=(x.satirlar||[]).map(z=>/^Açıklama: /.test(z)?`<div style="font-size:12.5px;color:var(--text);margin-top:4px;padding:6px 8px;border-left:3px solid var(--amber);background:var(--surface2);border-radius:var(--radius-sm);white-space:pre-line;">💬 ${waHtmlEsc(z.slice(10))}</div>`:`<div style="font-size:12.5px;color:var(--text2);margin-top:2px;">${waHtmlEsc(z)}</div>`).join('')+(x.farklar||[]).map(d=>`<div style="font-size:12.5px;color:var(--text2);margin-top:3px;">${waHtmlEsc(d.ad)}: <s style="opacity:.7;">${waHtmlEsc(onayDonemMetni(d.eski))}</s> → <b style="color:var(--text);">${waHtmlEsc(onayDonemMetni(d.yeni))}</b></div>`).join('');
   }else if(x.tip==='odeme_sil'){
     detay=ONAY_ALANLAR.filter(al=>al.k!=='ogrenciId'&&al.k!=='sinifId'&&al.f((x.eski||{})[al.k])!=='—').map(al=>`<div style="font-size:12.5px;color:var(--text2);margin-top:2px;">${t(al.a)}: <b style="color:var(--text);">${waHtmlEsc(al.f((x.eski||{})[al.k]))}</b></div>`).join('');
+    if(x.eski&&x.eski.iptalNeden)detay+=`<div style="font-size:12.5px;color:var(--text);margin-top:3px;">${L3('Neden','Reason','Причина')}: ${waHtmlEsc(x.eski.iptalNeden)}</div>`;
     if(x.eski&&x.eski.iade)detay+=`<div style="font-size:12px;color:var(--amber);margin-top:3px;">↩ ${onayTL(x.eski.iade.tutar)}</div>`;
   }else{
     detay=(x.farklar||[]).map(d=>`<div style="font-size:12.5px;color:var(--text2);margin-top:3px;">${waHtmlEsc(d.ad)}: <s style="opacity:.7;">${waHtmlEsc(d.eski)}</s> → <b style="color:var(--text);">${waHtmlEsc(d.yeni)}</b></div>`).join('');
@@ -20804,9 +20867,7 @@ async function onayKarar(id,karar){
         showToast(t('onay_gecersiz'),'error');
       }else{
         if(x.tip==='odeme_sil'){
-          await db.collection('odemeler').doc(x.odemeId).delete();
-          S.odemeler=S.odemeler.filter(o=>o.id!==x.odemeId);
-          await ogrenciOlayEkle(x.ogrenciId,x.sinifId,x.sinifAd,'odeme_silindi',null,null,{...ek,ozet:onayOdemeOzet(x.eski)+(x.eski.iade?' · ↩ '+onayTL(x.eski.iade.tutar):'')});
+          await odemeIptalEt({...x.eski,id:x.odemeId},x.sinifAd,ek);
         }else{
           await db.collection('odemeler').doc(x.odemeId).update(x.yeni);
           const i=S.odemeler.findIndex(o=>o.id===x.odemeId);
@@ -26623,7 +26684,8 @@ async function telafiKaydet(){
   setSyncing(false);
 }
 function telafiSil(siId,id){
-  confirm_(L3('Telafi Silinsin mi?','Delete Make-up?','Удалить отработку?'),L3('Telafi kaldırılırsa öğrencilerin hakkına ve paket bitişine geri yansır (1 ders geri eklenir).','If the make-up is removed, students’ lessons and package end revert (1 lesson is added back).','Если отработку удалить, занятия и окончание пакета вернутся (1 занятие добавится обратно).'),async()=>{
+  const _si=S.siniflar.find(x=>x.id===siId)||{},_t=(_si.telafiler||[]).find(x=>x.id===id)||{};
+  gecmisOnay(!!_t.tarih&&(_t.tarih<bugunTarih()||(_t.tarih===bugunTarih()&&saatGeldiMi(_t.saat))),L3('Telafi Silinsin mi?','Delete Make-up?','Удалить отработку?'),L3('Telafi kaldırılırsa öğrencilerin hakkına ve paket bitişine geri yansır (1 ders geri eklenir).','If the make-up is removed, students’ lessons and package end revert (1 lesson is added back).','Если отработку удалить, занятия и окончание пакета вернутся (1 занятие добавится обратно).'),async()=>{
     setSyncing(true);
     try{
       const fresh=await db.collection('siniflar').doc(siId).get();
@@ -26638,7 +26700,7 @@ function telafiSil(siId,id){
       if(_TEL)telafiCiz();
     }catch(e){alert('Hata: '+e.message);}
     setSyncing(false);
-  });
+  },(_si.ad||'')+' · '+L3('Telafi Dersi','Make-up Lesson','Отработка')+' · '+(_t.tarih?formatDate(_t.tarih):''));
 }
 </script>
 
@@ -28178,5 +28240,427 @@ var DHK={og:'',si:'',lim:15};
 .hs-satir>b{flex:none;white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums}
 .hs-satir.hs-top>span,.hs-satir.hs-top>b{font-weight:700;color:var(--text)}
 </style>
+<div class="overlay" id="m-neden"><div class="confirm-sheet">
+  <div class="sheet-handle"></div>
+  <div class="sk-bas" id="nd-baslik"></div>
+  <div class="sk-metin" id="nd-mesaj"></div>
+  <div id="nd-satirlar"></div>
+  <div class="field" style="margin-top:8px;"><label for="nd-neden" id="nd-etiket"></label><textarea id="nd-neden" rows="2" maxlength="300"></textarea></div>
+  <div class="sk-hata" id="nd-hata"></div>
+  <div class="sk-ikili"><button class="btn btn-ghost" id="nd-vazgec" onclick="nedenBitir(false)"></button><button class="btn btn-danger" id="nd-tamam" onclick="nedenBitir(true)"></button></div>
+</div></div>
+<div class="overlay" id="m-eg-pasif"><div class="sheet">
+  <div class="sheet-handle"></div><button class="sheet-close" onclick="closeModal('m-eg-pasif')">✕</button>
+  <div class="sheet-title" id="ep-baslik"></div>
+  <div id="ep-icerik"></div>
+</div></div>
+<style id="silme-kilidi-css">
+.sk-bas{font-size:18px;font-weight:600;line-height:1.3;margin-bottom:4px}
+.sk-metin{font-size:13px;color:var(--text2);line-height:1.5;overflow-wrap:anywhere}
+.sk-satir{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:8px 12px;margin-top:var(--bosluk,4px);border:1px solid var(--border2);border-radius:var(--radius-sm);background:var(--surface2);font-size:13px;line-height:1.4}
+.sk-satir>span{min-width:0;overflow-wrap:anywhere;color:var(--text2)}.sk-satir>b{flex:none;font-variant-numeric:tabular-nums}
+.sk-satir.uyari{border-color:color-mix(in srgb,var(--amber) 55%,transparent)}.sk-satir.engel{border-color:color-mix(in srgb,var(--accent) 55%,transparent)}
+.sk-hata{display:none;color:var(--accent);font-size:12.5px;margin:-4px 0 8px}
+.sk-ikili{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.sk-ikili .btn{width:100%;min-width:0;padding:12px 6px;white-space:nowrap}
+.sk-alt{font-size:12px;font-weight:700;color:var(--text3);margin:12px 2px 0}
+.sk-kutu{display:flex;align-items:center;gap:10px;padding:10px 12px;margin-top:var(--bosluk,4px);border:1px solid var(--border2);border-radius:var(--radius-sm);background:var(--surface2);font-size:13.5px;cursor:pointer}
+.sk-kutu input{width:20px;height:20px;flex:none;accent-color:var(--green)}
+.ipt-bas{font-size:12px;font-weight:700;color:var(--text3);margin:12px 2px 0}
+.ipt-satir{padding:9px 12px;margin-top:var(--bosluk,4px)!important;border:1px dashed var(--border2);border-radius:var(--radius-sm);background:transparent;font-size:12.5px;color:var(--text3);line-height:1.45}
+.ipt-ust{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--text2)}.ipt-ust s{font-size:14px;font-weight:600;min-width:0}
+.ipt-hap{flex:none;padding:1px 8px;border:1px solid var(--border2);border-radius:9px;font-size:10.5px;font-weight:600;white-space:nowrap}
+.ipt-satir>div{overflow-wrap:anywhere}
+.egs.k-pasif{opacity:.65}
+#nd-neden{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:var(--radius-sm);border:1px solid var(--border2);background:var(--surface2);color:var(--text);font:inherit;font-size:14px;resize:none}
+</style>
+<script id="silme-kilidi-js">
+(function(){
+  const esc=x=>waHtmlEsc(x),tl=n=>Math.round(Number(n)||0).toLocaleString(LC())+' ₺';
+  const ham=k=>{const r=(typeof S_RAW!=='undefined'&&S_RAW&&S_RAW[k])||null;return r&&r.length>=(S[k]||[]).length?r:(S[k]||[]);};
+  const saf=o=>{const r=JSON.parse(JSON.stringify(o));delete r._ct;return r;};
+  const kisiAd=o=>o?((o.ad||'')+' '+(o.soyad||'')).trim():'?';
+  const TESTTE=FS_PROJECT==='caniratest'; // test veritabanının izin kuralları depodan güncellenmez; yıldızlamanın yarım kalmaması için
+  const sahipMi=()=>typeof YETKI_SAHIP_MI!=='undefined'&&!!YETKI_SAHIP_MI;
+  const sahipUyari=()=>{if(sahipMi())return true;showToast(L3('Bunu yalnızca işletme sahibi yapabilir.','Only the owner can do this.','Это может сделать только владелец.'),'error');return false;};
+  const IPT=()=>L3('İptal Et','Cancel It','Отменить'),VAZ=()=>L3('Vazgeç','Back','Назад'),NEDEN=()=>L3('Neden','Reason','Причина');
+  const adet=(n,a)=>n+' '+a;
+
+  /* ── Neden penceresi (ortada): boş neden kabul edilmez. Vazgeçilirse null döner ── */
+  let NC=null;
+  window.nedenSor=function(o){
+    if(NC){const f=NC;NC=null;f(null);}
+    const g=i=>document.getElementById(i);
+    g('nd-baslik').textContent=o.baslik;g('nd-mesaj').textContent=o.mesaj||'';g('nd-etiket').textContent=NEDEN()+' *';
+    g('nd-satirlar').innerHTML=(o.satirlar||[]).filter(Boolean).map(x=>typeof x==='string'?'<div class="sk-satir"><span>'+esc(x)+'</span></div>':'<div class="sk-satir'+(x.uyari?' uyari':'')+'"><span>'+esc(x.a)+'</span><b>'+esc(x.b)+'</b></div>').join('');
+    g('nd-neden').value='';g('nd-neden').placeholder=o.ornek||L3('Örn. yanlış girildi','E.g. entered by mistake','Напр. введено по ошибке');
+    g('nd-hata').style.display='none';g('nd-hata').textContent=L3('Neden yazın','Enter a reason','Укажите причину');
+    g('nd-vazgec').textContent=VAZ();g('nd-tamam').textContent=o.tamam||IPT();
+    openModal('m-neden');
+    return new Promise(r=>{NC=r;});
+  };
+  window.nedenBitir=function(ok){
+    const v=document.getElementById('nd-neden').value.trim();
+    if(ok&&!v){document.getElementById('nd-hata').style.display='block';document.getElementById('nd-neden').focus();return;}
+    const f=NC;NC=null;closeModal('m-neden');if(f)f(ok?v:null);
+  };
+
+  /* ── Yapılan silme/iptalin izi: Onay Geçmişi ── */
+  function gunluk(baslik,satirlar){
+    const ben=onayKendiEposta(),z=Date.now();
+    return db.collection('onay_talepleri').add({tip:'genel',islem:'kayit_silindi',anahtar:'sil:'+z,hedefAd:baslik,satirlar:satirlar||[],farklar:[],args:{},talepEden:ben,talepZaman:z,durum:'onaylandi',karar:{kisi:ben,zaman:z}}).catch(()=>{});
+  }
+  /* Geçmişe işlemiş tatil / iptal / telafi / kira / ek gelir: yalnız sahip, neden yazarak. Gelecekteki kayıt eskisi gibi kaldırılır */
+  window.gecmisIzin=async function(gecmis,ad){
+    if(!gecmis)return true;
+    if(!sahipMi()){showToast(L3('Geçmişe işlemiş kayıt kaldırılamaz.','A past record cannot be removed.','Прошедшую запись нельзя убрать.'),'error');return false;}
+    const n=await nedenSor({baslik:L3('Geçmiş Kayıt İptal Edilsin mi?','Cancel This Past Record?','Отменить прошедшую запись?'),mesaj:ad,satirlar:[L3('Geçmişteki dersleri ve tutarları değiştirebilir.','It may change past lessons and amounts.','Может изменить прошлые уроки и суммы.')]});
+    if(n===null)return false;
+    gunluk(L3('İptal edildi','Cancelled','Отменено')+': '+ad,[NEDEN()+': '+n]);return true;
+  };
+  window.gecmisOnay=async function(gecmis,baslik,mesaj,cb,ad){
+    if(!gecmis)return confirm_(baslik,mesaj,cb);
+    if(await gecmisIzin(true,ad))cb();
+  };
+
+  /* ═══ ÖDEME İPTALİ ═══ */
+  function hakSayi(o,s){const si=S.siniflar.find(x=>x.id===s),k=si&&(si.kayitlar||[]).find(x=>x.ogrenciId===o);if(!k||k.tip!=='paket')return null;try{const h=hesaplaKayit(o,s);return h?(h.hak>0?h.hak:-(h.borc||0)):null;}catch(e){return null;}}
+  window.odemeIptalEtki=function(od){ // ödeme iptal edilirse kalan ders: önce → sonra (bellekte denenir)
+    const a=hakSayi(od.ogrenciId,od.sinifId),l=S.odemeler;let b;
+    try{S.odemeler=l.filter(x=>x.id!==od.id);b=hakSayi(od.ogrenciId,od.sinifId);}finally{S.odemeler=l;}
+    return a===null||b===null?null:[a,b];
+  };
+  const eksi=n=>n<0?'−'+(-n):String(n);
+  window.silOdeme=async function(){
+    if(!EDIT_ODEME)return;const od=S.odemeler.find(o=>o.id===EDIT_ODEME);if(!od)return;
+    const og=S.ogrenciler.find(o=>o.id===od.ogrenciId),e=odemeIptalEtki(od);
+    const n=await nedenSor({baslik:L3('Ödeme İptal Edilsin mi?','Cancel This Payment?','Отменить этот платёж?'),mesaj:kisiAd(og)+' · '+onayOdemeOzet(od),
+      satirlar:[e&&{a:L3('Kalan Ders','Lessons Left','Осталось уроков'),b:eksi(e[0])+' → '+eksi(e[1]),uyari:e[0]!==e[1]},L3('Gelirden düşer. Listede "İptal Edildi" diye kalır.','Removed from income. It stays in the list as "Cancelled".','Вычитается из дохода. Остаётся в списке как «Отменён».'),onayKapaliMi('odeme_sil')?null:t('onay_gonderilecek')]});
+    if(n===null)return;
+    setSyncing(true);const ok=await onayTalepGonder('odeme_sil',{...od,iptalNeden:n},null);setSyncing(false);
+    if(ok){closeModal('m-odeme');onayGonderildiPopup();}
+  };
+  window.odemeIptalEt=async function(od,sinifAd,ek){
+    const veri=saf(od),neden=veri.iptalNeden||'';delete veri.iptalNeden;
+    const g=ogrenciOlayKaydi(od.ogrenciId,od.sinifId,sinifAd,'odeme_iptal',null,null,{...ek,ozet:onayOdemeOzet(veri)+(veri.iade?' · ↩ '+onayTL(veri.iade.tutar):'')+(neden?' · '+NEDEN()+': '+neden:''),iptal:{tur:'odeme',neden,veri}});
+    const ids=await db.atomik([{col:'odemeler',id:od.id,sil:true},{col:'ogrenciGecmisi',add:g}]);
+    S.odemeler=S.odemeler.filter(o=>o.id!==od.id);S.ogrenciGecmisi.push({...g,id:ids[1]});
+  };
+
+  /* ═══ ÖZEL DERS: taksit, başlamamış paket, saati geçmiş ders ═══ */
+  window.ooSil=async function(id){
+    const p=S.ozelPaketler.find(x=>x.id===OO_PAKET);if(!p)return;
+    const L=ozelPaketOdemeleri(p),o=L.find(x=>x.id===id);if(!o)return;
+    if(L.length<2){showToast(ozelPaketSilinebilir(p)?L3('Tek ödeme iptal edilemez, paketi iptal edin.','The only payment cannot be cancelled; cancel the package.','Единственный платёж отменить нельзя, отмените пакет.'):L3('Tek ödeme iptal edilemez, düzenleyin.','The only payment cannot be cancelled; edit it.','Единственный платёж отменить нельзя, измените его.'),'error');return;}
+    const oz=tl(o.tutar)+' · '+(o.tarih?formatDate(o.tarih):'—')+' · '+(o.yontem||'—');
+    const n=await nedenSor({baslik:L3('Ödeme İptal Edilsin mi?','Cancel This Payment?','Отменить этот платёж?'),mesaj:ooAdi(p)+' · '+oz,satirlar:[L3('Gelirden düşer. Listede "İptal Edildi" diye kalır.','Removed from income. It stays in the list as "Cancelled".','Вычитается из дохода. Остаётся в списке как «Отменён».'),onayKapaliMi('ozel_odeme_sil')?null:t('onay_gonderilecek')]});
+    if(n===null)return;
+    if(await onayIste('ozel_odeme_sil',p.id+':'+id,ooAdi(p),[oz,NEDEN()+': '+n],[],{paketId:p.id,odemeId:id,sil:true,neden:n}))try{ooCiz();}catch(e){}
+  };
+  ONAY_ISLEM.ozel_odeme_sil=async(a,ek)=>{
+    const pd=await db.collection('ozelPaketler').doc(a.paketId).get();if(!pd.exists)throw new OnayGecersiz();
+    const p={...pd.data(),id:a.paketId},L=ozelPaketOdemeleri(p),o=L.find(x=>x.id===a.odemeId);if(!o||L.length<2)throw new OnayGecersiz();
+    const kalan=L.filter(x=>x.id!==o.id).map(x=>({...x,id:x.id==='legacy'?ooYeniId():x.id})),tarih=kalan.map(x=>x.tarih||'').sort()[0];
+    const g=ogrenciOlayKaydi(p.ogrenciId,null,null,'ozel_odeme_iptal',null,null,{...ek,ozet:tl(o.tutar)+' · '+(o.tarih?formatDate(o.tarih):'—')+' · '+(o.yontem||'—')+(a.neden?' · '+NEDEN()+': '+a.neden:''),iptal:{tur:'ozel_odeme',paketId:p.id,neden:a.neden||'',veri:saf(o)}});
+    const ids=await db.atomik([{col:'ozelPaketler',id:p.id,update:{odemeler:kalan,tarih}},{col:'ogrenciGecmisi',add:g}]);
+    const lp=S.ozelPaketler.find(x=>x.id===p.id);if(lp){lp.odemeler=kalan;lp.tarih=tarih;}
+    S.ogrenciGecmisi.push({...g,id:ids[1]});_poll('ozelPaketler');
+  };
+  window.silOzelPaket=async function(id){
+    const p=S.ozelPaketler.find(x=>x.id===id);if(!p)return;
+    if(!ozelPaketSilinebilir(p)){showToast(L3('Başlamış paket iptal edilemez.','A started package cannot be cancelled.','Начатый пакет отменить нельзя.'),'error');return;}
+    const ders=S.ozelSeanslar.filter(s=>s.paketId===id).length;
+    const n=await nedenSor({baslik:L3('Paket İptal Edilsin mi?','Cancel This Package?','Отменить этот пакет?'),mesaj:ooAdi(p)+' · '+fmtSaat(p.toplamSaat)+' '+t('saatlik_paket'),
+      satirlar:[{a:L3('Gelirden Düşecek','Removed From Income','Вычтется из дохода'),b:tl(ozelPaketOdenen(p)),uyari:ozelPaketOdenen(p)>0},ders?{a:L3('Kalkacak Planlı Ders','Planned Lessons Removed','Снимется занятий'),b:String(ders)}:null,onayKapaliMi('ozel_paket_sil')?null:t('onay_gonderilecek')]});
+    if(n===null)return;
+    if(await onayIste('ozel_paket_sil',id,ooAdi(p)+' · '+tl(p.tutar),[L3('Planlı ders','Planned lessons','Запланировано занятий')+': '+ders,NEDEN()+': '+n],[],{id,neden:n}))closeModal('m-ozel-saat');
+  };
+  ONAY_ISLEM.ozel_paket_sil=async(a,ek)=>{
+    const pd=await db.collection('ozelPaketler').doc(a.id).get();if(!pd.exists)throw new OnayGecersiz();
+    const p={...pd.data(),id:a.id};if(!ozelPaketSilinebilir(p))throw new OnayGecersiz();
+    const ds=S.ozelSeanslar.filter(s=>s.paketId===p.id);
+    const g=ogrenciOlayKaydi(p.ogrenciId,null,null,'ozel_paket_iptal',null,null,{...ek,ozet:tl(p.tutar)+' · '+fmtSaat(p.toplamSaat)+' '+t('saatlik_paket')+(ds.length?' · '+ds.length+' '+L3('planlı ders','planned lessons','запл. занятий'):'')+(a.neden?' · '+NEDEN()+': '+a.neden:''),iptal:{tur:'ozel_paket',paketId:p.id,neden:a.neden||'',veri:saf(p),dersler:ds.map(saf)}});
+    const ids=await db.atomik([{col:'ozelPaketler',id:p.id,sil:true},...ds.map(s=>({col:'ozelSeanslar',id:s.id,sil:true})),{col:'ogrenciGecmisi',add:g}]);
+    S.ozelPaketler=S.ozelPaketler.filter(x=>x.id!==p.id);S.ozelSeanslar=S.ozelSeanslar.filter(s=>s.paketId!==p.id);
+    S.ogrenciGecmisi.push({...g,id:ids[ids.length-1]});_poll('ozelPaketler');_poll('ozelSeanslar');
+  };
+  // Saati geçmiş ders: silinmez, HER ZAMAN başka yöneticinin onayıyla iptal edilir (Onay Ayarları'ndan bağımsız)
+  window.ozelDersKilitliMi=s=>!!s&&(!!s.dusuldu||otSeansGecmisMi(s));
+  window.ozelDersBekliyorMu=id=>ONAY_LISTE.some(x=>x.durum==='bekliyor'&&x.anahtar==='ozel_ders_iptal:'+id);
+  const dersOzet=s=>(s.tarih?formatDate(s.tarih):'—')+(s.saat?' '+s.saat:'')+' · '+fmtSaat(s.sure||1)+' '+t('saat');
+  window.ozelDersIptalAc=async function(id){
+    const s=S.ozelSeanslar.find(x=>x.id===id);if(!s)return;
+    if(ozelDersBekliyorMu(id)){showToast(L3('Bu ders için iptal talebi onay bekliyor.','A cancel request for this lesson awaits approval.','Запрос на отмену этого урока ждёт подтверждения.'),'error');return;}
+    const saat=ozelIadePlani(s).reduce((a,d)=>a+d.saat,0),ad=kisiAd(seansKisi(s.ogrenciId));
+    const n=await nedenSor({baslik:L3('Yapılmayan Ders İptal Edilsin mi?','Cancel This Missed Lesson?','Отменить несостоявшееся занятие?'),mesaj:ad+' · '+dersOzet(s),ornek:L3('Örn. eğitmen gelmedi, iptal unutuldu','E.g. instructor absent, not cancelled in time','Напр. преподаватель не пришёл'),
+      satirlar:[s.dusuldu?{a:L3('Pakete Geri Dönecek','Returned To Package','Вернётся в пакет'),b:fmtSaat(Math.round(saat*10)/10)+' '+t('saat')}:null,{a:L3('Başka bir yönetici onaylayınca iptal olur.','It is cancelled once another manager approves.','Отменится после подтверждения другим руководителем.'),b:'',uyari:true}]});
+    if(n===null)return;
+    if(await onayIste('ozel_ders_iptal',id,ad,[dersOzet(s),NEDEN()+': '+n],[],{id,neden:n})){ONAY_LISTE.push({durum:'bekliyor',anahtar:'ozel_ders_iptal:'+id});closeModal('m-seans-detay');if(document.querySelector('#m-paket-dersler.open')&&s.paketId)openPaketDersler(s.paketId);}
+  };
+  ONAY_ISLEM.ozel_ders_iptal=async(a,ek)=>{
+    const d=await db.collection('ozelSeanslar').doc(a.id).get();if(!d.exists)throw new OnayGecersiz();
+    const s={...d.data(),id:a.id},ops=[],plan=s.dusuldu?ozelIadePlani(s):[],yeni=[];
+    _ozelKilitSon=Date.now()+25000;
+    for(const x of plan){
+      const pd=await db.collection('ozelPaketler').doc(x.paketId).get();if(!pd.exists)continue;
+      const v=pd.data(),y=Math.round(Math.max(0,(Number(v.yapilanSaat)||0)-x.saat)*10)/10,al={yapilanSaat:y,aktif:y<(Number(v.toplamSaat)||0)};
+      ops.push({col:'ozelPaketler',id:x.paketId,update:al});yeni.push([x.paketId,al]);
+    }
+    const g=ogrenciOlayKaydi(s.ogrenciId,null,null,'ozel_ders_iptal',null,null,{...ek,ozet:dersOzet(s)+(a.neden?' · '+NEDEN()+': '+a.neden:''),iptal:{tur:'ozel_ders',paketId:s.paketId||null,paketler:plan.map(x=>x.paketId),neden:a.neden||'',veri:saf(s)}});
+    ops.push({col:'ozelSeanslar',id:s.id,sil:true},{col:'ogrenciGecmisi',add:g});
+    const ids=await db.atomik(ops);
+    yeni.forEach(([id,al])=>{const p=S.ozelPaketler.find(x=>x.id===id);if(p)Object.assign(p,al);});
+    S.ozelSeanslar=S.ozelSeanslar.filter(x=>x.id!==s.id);S.ogrenciGecmisi.push({...g,id:ids[ids.length-1]});
+    _poll('ozelPaketler');_poll('ozelSeanslar');
+  };
+  ['otSeansSil','dersKaydiSil'].forEach(f=>{const o=window[f];window[f]=function(id){const s=S.ozelSeanslar.find(x=>x.id===id);return ozelDersKilitliMi(s)?ozelDersIptalAc(id):o.apply(this,arguments);};});
+
+  /* ═══ İptal edilenler listelerde kalır ═══ */
+  const TURAD=()=>({odeme:L3('Ödeme','Payment','Платёж'),ozel_odeme:L3('Özel Ders Ödemesi','Private Lesson Payment','Платёж за частные уроки'),ozel_paket:L3('Özel Ders Paketi','Private Lesson Package','Пакет частных уроков'),ozel_ders:L3('Özel Ders','Private Lesson','Частный урок')});
+  window.iptalListeHtml=function(suz){
+    const L=(S.ogrenciGecmisi||[]).filter(g=>g.iptal&&suz(g,g.iptal)).sort((a,b)=>(b.olusturma||0)-(a.olusturma||0));
+    return L.length?'<div class="ipt-bas">'+L3('İptal Edilenler','Cancelled','Отменённые')+' · '+L.length+'</div>'+L.map(g=>{const i=g.iptal,v=i.veri||{},si=v.sinifId&&S.siniflar.find(x=>x.id===v.sinifId);
+      return '<div class="ipt-satir"><div class="ipt-ust"><s>'+(i.tur==='ozel_ders'?esc(dersOzet(v)):tl(v.tutar))+'</s><span class="ipt-hap">'+L3('İptal Edildi','Cancelled','Отменён')+'</span></div><div>'+[TURAD()[i.tur],si&&si.ad,i.tur!=='ozel_ders'&&v.tarih&&formatDate(v.tarih)].filter(Boolean).map(esc).join(' · ')+'</div>'
+        +(i.neden?'<div>'+NEDEN()+': '+esc(i.neden)+'</div>':'')+'<div>'+esc(formatDate(g.tarih))+(g.kullanici?' · '+esc(g.kullanici):'')+'</div></div>';}).join(''):'';
+  };
+  const ekle=(f,kutu,suz)=>{const o=window[f];window[f]=function(){const r=o.apply(this,arguments),e=document.getElementById(kutu),a=arguments;if(e){const h=iptalListeHtml((g,i)=>suz(g,i,a));if(h)e.insertAdjacentHTML('beforeend',h);}return r;};};
+  ekle('openOdemeDetay','m-odeme-detay-content',(g,i,a)=>i.tur==='odeme'&&g.ogrenciId===a[0]&&g.sinifId===a[1]);
+  ekle('ooCiz','oo-liste',(g,i)=>i.tur==='ozel_odeme'&&i.paketId===OO_PAKET);
+  ekle('openPaketDersler','m-paket-dersler-content',(g,i,a)=>i.tur==='ozel_ders'&&(i.paketId===a[0]||(i.paketler||[]).includes(a[0])));
+
+  /* ═══ NEDEN SİLİNEMEZ? Boş dizi = hiç kullanılmamış, silinebilir ═══ */
+  window.kullanimNedenleri=function(tur,id){
+    const r=[],say=(n,a)=>{if(n)r.push(adet(n,a));},iptal=f=>(S.ogrenciGecmisi||[]).filter(g=>g.iptal&&f(g)).length;
+    const YOK=L3('yoklama','attendance','посещений'),ODE=L3('ödeme','payments','платежей'),PAK=L3('özel ders paketi','private packages','пакетов'),OZD=L3('özel ders','private lessons','частных уроков'),IP=L3('iptal kaydı','cancelled records','отменённых записей');
+    if(tur==='ogrenci'){
+      const o=ham('ogrenciler').find(x=>x.id===id)||{};
+      say(ham('odemeler').filter(x=>x.ogrenciId===id).length,ODE);say(ham('ozelPaketler').filter(x=>x.ogrenciId===id).length,PAK);say(ham('ozelSeanslar').filter(x=>x.ogrenciId===id).length,OZD);
+      say(ham('yoklamalar').filter(x=>x.ogrenciId===id).length,YOK);say(iptal(g=>g.ogrenciId===id),IP);if(o.kayitBasvuruId)r.push(L3('kayıt formu','registration form','анкета'));
+    }else if(tur==='sinif'){
+      say(ham('odemeler').filter(x=>x.sinifId===id).length,ODE);say(ham('yoklamalar').filter(x=>yokAnaId(x.sinifId)===id).length,YOK);say(iptal(g=>g.sinifId===id),IP);
+    }else if(tur==='egitmen'){
+      say(ham('siniflar').filter(x=>x.egitmenId===id||x.egitmen2Id===id).length,L3('sınıf','classes','групп'));say(ham('ozelPaketler').filter(x=>(x.egitmenIds||[]).includes(id)).length,PAK);
+      say(ham('ozelSeanslar').filter(x=>x.egitmenId===id||x.ogrenciId==='eg:'+id).length,OZD);say(ham('yoklamalar').filter(x=>x.kaydedenId===id).length,YOK);
+      say(Object.keys((GIDER_AYARLARI&&GIDER_AYARLARI.egOdemeler)||{}).filter(k=>k.split('|')[2]===id).length,L3('hak ediş ödemesi','paid fees','выплат'));
+      say(iptal(g=>g.iptal.veri&&(g.iptal.veri.egitmenId===id||(g.iptal.veri.egitmenIds||[]).includes(id))),IP);
+    }else if(tur==='asistan')say(ham('yoklamalar').filter(x=>x.kaydedenId===id).length,YOK);
+    return r;
+  };
+  const kilitMetni=l=>'🔒 '+l.join(', ');
+
+  /* ── Öğrenci / Sınıf Sil ── */
+  const _ac=window.veriSilAc;window.veriSilAc=function(){if(sahipUyari())_ac.apply(this,arguments);};
+  window.veriSilListele=function(){
+    const n=s=>String(s||'').toLocaleLowerCase('tr-TR'),q=n(document.getElementById('veri-sil-ara').value).trim(),og=_VERI_SIL.tur==='ogrenci';
+    const L=(og?ham('ogrenciler').map(o=>({id:o.id,ad:kisiAd(o),d:[(o.durum||'aktif')==='pasif'?L3('Pasif','Inactive','Неактивен'):L3('Aktif','Active','Активен'),ham('siniflar').filter(s=>(s.kayitlar||[]).some(k=>k.ogrenciId===o.id)).map(s=>s.ad).join(', ')||L3('Sınıfsız','No Class','Без группы')]}))
+      :veriSilSiniflar().filter(s=>_VERI_SIL.sinif==='hepsi'||s.id===_VERI_SIL.sinif).map(s=>({id:s.id,ad:s.ad,d:[(s.durum||'aktif')==='pasif'?L3('Kapalı','Closed','Закрыта'):L3('Açık','Open','Открыта'),adet((s.kayitlar||[]).length,L3('öğrenci','students','учеников'))]})))
+      .filter(x=>!q||n(x.ad).includes(q)).map(x=>({...x,k:kullanimNedenleri(_VERI_SIL.tur,x.id)})).sort((a,b)=>(!!a.k.length-!!b.k.length)||a.ad.localeCompare(b.ad,'tr'));
+    document.getElementById('veri-sil-liste').innerHTML=L.length?L.slice(0,80).map(x=>'<div class="th-satir'+(x.k.length?' th-kilit':'')+'" onclick="veriSilSec(\''+x.id+'\')"><b>'+esc(x.ad)+'</b><span>'+esc(x.k.length?kilitMetni(x.k):x.d.join(' · '))+'</span></div>').join('')+(L.length>80?'<div class="th-yok">'+L3('Daha fazlası için isim arayın','Search by name for more','Ищите по имени')+' ('+(L.length-80)+')</div>':''):'<div class="th-yok">'+L3('Sonuç bulunamadı','No results','Ничего не найдено')+'</div>';
+  };
+  window.veriSilSec=function(id){
+    const og=_VERI_SIL.tur==='ogrenci',x=(og?ham('ogrenciler'):veriSilSiniflar()).find(z=>z.id===id);if(!x)return;_VERI_SIL.id=id;
+    const k=kullanimNedenleri(_VERI_SIL.tur,id),g=i=>document.getElementById(i),kay=og?ham('siniflar').filter(s=>(s.kayitlar||[]).some(z=>z.ogrenciId===id)).length:(x.kayitlar||[]).length;
+    g('veri-sil-ozet').innerHTML='<div class="sk-bas">'+esc(og?kisiAd(x):x.ad)+'</div>'+(k.length
+      ?'<div class="sk-metin">'+L3('Kullanılmış kayıt silinemez:','A used record cannot be deleted:','Использованную запись удалить нельзя:')+'</div>'+k.map(z=>'<div class="sk-satir engel"><span>'+esc(z)+'</span></div>').join('')+'<div class="sk-metin" style="margin-top:8px;">'+(og?L3('Bırakan öğrenciyi pasife alın.','Make a student who leaves inactive.','Ушедшего ученика сделайте неактивным.'):L3('Kullanılmayan sınıfı kapatın.','Close a class you no longer use.','Закройте неиспользуемую группу.'))+'</div>'
+        +(og&&!x.yildizli?'<button class="btn btn-ghost" style="width:100%;margin-top:8px;" id="yildizla-btn" onclick="ogrenciYildizla(\''+id+'\')">'+L3('Bilgilerini Yıldızla','Mask Personal Details','Скрыть личные данные')+'</button>':'')
+      :'<div class="sk-metin">'+L3('Hiç kullanılmamış, kalıcı olarak silinecek.','Never used; it will be deleted permanently.','Не использовалась, будет удалена навсегда.')+(kay?' '+(og?L3('Sınıf kaydı da kalkar: ','Class records also removed: ','Записи в группах: '):L3('Öğrenci kaydı da kalkar: ','Student records also removed: ','Записи учеников: '))+kay:'')+'</div>');
+    g('veri-sil-sifre-alani').style.display=g('veri-sil-btn').style.display=k.length?'none':'block';
+    g('veri-sil-liste-alani').style.display='none';g('veri-sil-onay-alani').style.display='block';g('veri-sil-sifre').value='';g('veri-sil-hata').style.display='none';
+  };
+  const _on=window.veriSilOnayla;window.veriSilOnayla=function(){
+    const k=_VERI_SIL.id?kullanimNedenleri(_VERI_SIL.tur,_VERI_SIL.id):[];
+    if(!sahipUyari())return;if(k.length){showToast(kilitMetni(k),'error');return;}return _on.apply(this,arguments);
+  };
+
+  /* ── Eğitmen / Asistan / Dans Türü / Kayıt Formu Sil (Tehlikeli İşlemler) ── */
+  let SK_TUR='',SK_L=[];
+  const SKB=()=>({egitmen:L3('Eğitmen Sil','Delete Instructor','Удалить преподавателя'),asistan:L3('Asistan Sil','Delete Assistant','Удалить ассистента'),dans:L3('Dans Türü Sil','Delete Dance Type','Удалить тип танца'),form:L3('Kayıt Formu Sil','Delete Registration Form','Удалить анкету')});
+  window.skSilAc=async function(tur){
+    if(!sahipUyari())return;try{drawerKapat();}catch(e){}
+    SK_TUR=tur;SK_L=null;document.getElementById('th-baslik').textContent=SKB()[tur];
+    document.getElementById('th-not').textContent=tur==='form'?L3('Öğrenci olan kişinin formu silinemez.','A form that became a student cannot be deleted.','Анкету, ставшую учеником, удалить нельзя.'):L3('Yalnızca hiç kullanılmamış kayıt silinir. Silinen geri alınamaz.','Only never-used records can be deleted. This cannot be undone.','Удаляются только неиспользованные записи. Отменить нельзя.');
+    document.getElementById('th-liste').innerHTML='<div class="th-yok">…</div>';openModal('m-th-sec');
+    try{
+      if(tur==='egitmen')SK_L=ham('egitmenler').map(e=>({id:e.id,ad:e.ad,k:kullanimNedenleri('egitmen',e.id)}));
+      else if(tur==='dans')SK_L=dansListe().map(d=>{const n=ham('siniflar').filter(s=>dansTuruId(s)===String(d.id)).length;return{id:String(d.id),ad:dansAdCevir(d.ad),k:n?[adet(n,L3('sınıf','classes','групп'))]:dansListe().length<2?[L3('en az bir tür kalmalı','at least one must remain','должен остаться один')]:[]};});
+      else if(tur==='asistan'){const[a,l]=await Promise.all([fsTumBelgeler('asistan_hesaplar'),fsTumBelgeler('yoklama_log')]);SK_L=a.map(h=>{const n=l.filter(x=>x.kaydedenId===h.id).length;const k=kullanimNedenleri('asistan',h.id);return{id:h.id,ad:h.ad+' (@'+h.kullanici+')',k:k.length?k:n?[adet(n,L3('yoklama','attendance','посещений'))]:[]};});}
+      else SK_L=(await fsTumBelgeler('kayit_basvurulari')).sort((a,b)=>(b.olusturma||0)-(a.olusturma||0)).map(b=>{const u=b.durum==='onaylandi'||ham('ogrenciler').some(o=>o.kayitBasvuruId===b.id);return{id:b.id,ad:kisiAd(b.ogrenci),alt:b.durum==='reddedildi'?L3('Reddedildi','Rejected','Отклонена'):L3('Bekliyor','Pending','Ожидает'),k:u?[L3('öğrenci olarak eklendi','added as a student','добавлен как ученик')]:[]};});
+    }catch(e){SK_L=[];showToast(e.message,'error');}
+    if(SK_TUR===tur)skCiz();
+  };
+  function skCiz(){
+    SK_L.sort((a,b)=>!!a.k.length-!!b.k.length);
+    document.getElementById('th-liste').innerHTML=SK_L.length?SK_L.map((x,i)=>'<div class="th-satir'+(x.k.length?' th-kilit':'')+'" onclick="skSec('+i+')"><b>'+esc(x.ad)+'</b><span>'+esc(x.k.length?kilitMetni(x.k):x.alt||L3('Hiç kullanılmamış','Never used','Не использовалась'))+'</span></div>').join(''):'<div class="th-yok">'+L3('Kayıt yok','No records','Нет записей')+'</div>';
+  }
+  window.skSec=function(i){
+    const x=SK_L[i],tur=SK_TUR;if(!x)return;if(x.k.length){showToast(kilitMetni(x.k),'error');return;}
+    confirm_(L3('Kalıcı Olarak Silinsin mi?','Delete Permanently?','Удалить навсегда?'),x.ad,async()=>{
+      try{
+        if(tur==='dans'){const l=dansListe(),y=l.filter(d=>String(d.id)!==x.id);if(await onayIste('dans_ayar','danslar',L3('Dans türü değişikliği talebi','Dance type change request','Запрос на изменение типов танца'),[],listeFarklari(l,y,L3('Dans türü','Dance type','Тип танца')),{liste:y}))closeModal('m-th-sec');return;}
+        await db.collection({egitmen:'egitmenler',asistan:'asistan_hesaplar',form:'kayit_basvurulari'}[tur]).doc(x.id).delete();
+        gunluk(L3('Silindi','Deleted','Удалено')+': '+x.ad,[SKB()[tur]]);SK_L=SK_L.filter(z=>z!==x);skCiz();toastGoster('✓ '+L3('Silindi','Deleted','Удалено'));
+        if(tur==='egitmen'){S.egitmenler=S.egitmenler.filter(e=>e.id!==x.id);_poll('egitmenler');}
+      }catch(e){showToast(e.message,'error');}
+    },false,L3('Sil','Delete','Удалить'));
+  };
+  const _dc=window.dansCiz;window.dansCiz=function(){ // kayıtlı türde ✕ yok: silme Tehlikeli İşlemler'de
+    _dc.apply(this,arguments);const el=document.getElementById('dans-liste'),kay=new Set(dansListe().map(d=>String(d.id)));
+    if(el)[...el.children].forEach((r,i)=>{const b=r.querySelectorAll('button');if(DANS_TASLAK[i]&&kay.has(String(DANS_TASLAK[i].id))&&b.length>1)b[b.length-1].remove();});
+  };
+
+  /* ═══ YÖNETİCİ: Kaldır yerine Erişimi Kapat ═══ */
+  window.kullaniciErisim=function(id){
+    const k=(window._kullaniciListesi||[]).find(x=>x.id===id);if(!k)return;const kapat=!k.kapali;
+    confirm_(kapat?L3('Erişim Kapatılsın mı?','Close Access?','Закрыть доступ?'):L3('Erişim Açılsın mı?','Open Access?','Открыть доступ?'),(k.ad||k.email||'')+'\n'+(kapat?L3('Uygulamaya giremez. Kaydı ve geçmişi durur.','They cannot use the app. The record and history stay.','Не сможет войти. Запись и история останутся.'):L3('Eski yetkileriyle yeniden girer.','They can sign in again with the same permissions.','Сможет войти с прежними правами.')),async()=>{
+      try{await db.collection('yoneticiler').doc(id).update({kapali:kapat});k.kapali=kapat;gunluk((kapat?L3('Erişim kapatıldı','Access closed','Доступ закрыт'):L3('Erişim açıldı','Access opened','Доступ открыт'))+': '+(k.ad||k.email||''));toastGoster('✓ '+(kapat?L3('Erişim kapatıldı','Access closed','Доступ закрыт'):L3('Erişim açıldı','Access opened','Доступ открыт')));kullaniciListele();}
+      catch(e){showToast(e.message,'error');}
+    },false,kapat?L3('Erişimi Kapat','Close Access','Закрыть'):L3('Erişimi Aç','Open Access','Открыть'));
+  };
+  window.erisimKapandi=async function(){ // kapatılan yönetici açık oturumdaysa çıkar
+    await uyariPencere({baslik:L3('Erişiminiz Kapatıldı','Your Access Is Closed','Доступ закрыт'),mesaj:L3('Stüdyo sahibiyle görüşün.','Please contact the studio owner.','Свяжитесь с владельцем студии.')});
+    sessionStorage.removeItem('giris_yapildi');localStorage.removeItem('giris_kalici');authTemizle();location.reload();
+  };
+
+  /* ═══ YEDEKTEN GERİ YÜKLEME: yalnız sahip ═══ */
+  const _gy=window.geriYukle;window.geriYukle=function(i){if(!sahipUyari()){i.value='';return;}return _gy.apply(this,arguments);};
+  window.yedekGeriSec=function(){if(sahipUyari())document.getElementById('restore-file').click();};
+
+  /* ═══ EĞİTMENİ PASİFE ALMA ═══ */
+  window.egSatirHtml=function(e){
+    const ac=EGL_ACIK.has(e.id),p=e.durum==='pasif',rol=(e.basEgitmen?t('bas_egitmen'):t('asistan_egitmen'))+(p?(e.pasifTarih?' · '+formatDate(e.pasifTarih):''):egOzelPayPct(e)!==null?' · '+t('ozel_dersler')+' %'+egOzelPayPct(e):'');
+    return '<div class="egs'+(ac?' acik':'')+(p?' k-pasif':'')+'" data-id="'+e.id+'" style="background:'+(e.basEgitmen?'var(--purplebg)':'var(--surface2)')+';border-color:'+(e.basEgitmen?'#a78bfa40':'var(--border2)')+';"><div class="egs-ust" onclick="egSatirAc(\''+e.id+'\')"><div class="egs-simge">'+(e.basEgitmen?'⭐':'👤')+'</div><div class="egs-metin"><div class="egs-ad">'+esc(e.ad)+'</div><div class="egs-rol">'+rol+'</div></div><span class="egs-ok"></span></div>'
+      +'<div class="egs-alt">'+(p?'':'<button class="btn btn-sm" style="background:#22d3ee1c;color:var(--cyan);border:1px solid #22d3ee40;" onclick="egitmenDuzenle(\''+e.id+'\')">'+t('btn_duzenle_kisa')+'</button>')
+      +'<button class="btn btn-sm '+(p?'btn-green':'btn-amber')+'"'+(sahipMi()?'':' disabled style="opacity:.4;"')+' onclick="'+(p?'egitmenAktifEt':'egitmenPasifAc')+'(\''+e.id+'\')">'+(p?L3('Aktife Al','Make Active','В активные'):L3('Pasife Al','Make Inactive','В неактивные'))+'</button></div></div>';
+  };
+  window.egSatirlarHtml=function(){
+    const q=egNorm((document.getElementById('eg-liste-ara')||{}).value||'').trim(),h=[...S.egitmenler].sort((x,y)=>(x.ad||'').localeCompare(y.ad||'',LC()));
+    const l=q?h.filter(e=>egNorm(e.ad).includes(q)||String(e.tel||'').replace(/\D/g,'').includes(q.replace(/\D/g,'')||'\u0000')):h;
+    if(!l.length)return '<div style="font-size:13px;color:var(--text2);padding:8px 0 4px;">'+(h.length?L3('Sonuç bulunamadı.','No results found.','Ничего не найдено.'):t('henuz_egitmen_yok'))+'</div>';
+    const G=[[L3('Baş Eğitmenler','Head Instructors','Главные тренеры'),l.filter(e=>e.durum!=='pasif'&&e.basEgitmen)],[L3('Asistan Eğitmenler','Assistant Instructors','Тренеры-ассистенты'),l.filter(e=>e.durum!=='pasif'&&!e.basEgitmen)],[L3('Pasif Eğitmenler','Inactive Instructors','Неактивные тренеры'),l.filter(e=>e.durum==='pasif')]].filter(g=>g[1].length);
+    return G.map(g=>(G.length>1?'<div class="egs-grup">'+g[0]+' · '+g[1].length+'</div>':'')+g[1].map(egSatirHtml).join('')).join('');
+  };
+  // Eğitmenin ödenmemiş hak edişi: biten dönemler + bitmemiş dönemde sınıfın kapandığı güne kadar verilen dersler
+  window.egitmenAlacak=function(egId){
+    const r=[],bg=bugunTarih(),ds=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0'),say=S.siniflar.filter(s=>(s.durum||'aktif')!=='pasif').length;
+    S.siniflar.filter(s=>(s.egitmenId===egId||s.egitmen2Id===egId)&&((s.durum||'aktif')!=='pasif'||egKapaliBorcMu(s))).forEach(si=>{
+      let g;try{g=egGuncelDonemIndex(si);}catch(e){return;}
+      const son=(si.durum==='pasif'&&si.kapanisTarihi)||bg;
+      for(let i=0;i<=g;i++){
+        if(egOdemeYapildiMi(si.id,i,egId))continue;
+        let d;const o=window.sinifGelirDonemProrated;
+        try{const a=egDonemAraligi(si,i),bit=ds(a.bitis);if(bit<EG_ODEME_BASLANGIC)continue;
+          if(son<bit)window.sinifGelirDonemProrated=(x,n)=>sinifGelirGuneKadar(x,n,son);
+          d=sinifDonemPayHesapla(si,i,say);
+        }catch(e){continue;}finally{window.sinifGelirDonemProrated=o;}
+        const t=!d?0:d.egitmen&&d.egitmen.id===egId?d.asistanOdeme:d.egitmen2&&d.egitmen2.id===egId?d.asistan2Odeme:0;
+        if(t>0)r.push({siId:si.id,ad:si.ad,idx:i,bas:d.donemAralik.bas,bitis:d.donemAralik.bitis,surer:ds(d.donemAralik.bitis)>=bg,tutar:Math.round(t)});
+      }
+    });
+    return r;
+  };
+  window.sinifGelirGuneKadar=function(si,idx,son){ // sinifGelirDonemProrated ile aynı, yalnız 'son' gününe kadar verilen dersler
+    let top=0;
+    sinifIlgiliOgrenciIdleri(si).forEach(o=>{
+      const k=(si.kayitlar||[]).find(x=>x.ogrenciId===o),L=odemelerOgSinif(o,si.id);
+      if(!(k?k.tip==='paket':L.some(x=>x.paketTipi===true))){L.forEach(x=>{if(x.tarih&&x.tarih<=son&&egDonemIndex(si,x.tarih)===idx)top+=x.tutar||0;});return;}
+      hesaplaOdemeDersTarihleri(o,si.id).forEach(({od,tarihler,dusum})=>{if(dusum)tarihler=tarihler.concat(dusum);const n=tarihler.filter(d=>d<=son&&egDonemIndex(si,d)===idx).length;if(n)top+=(od.tutar||0)*n/tarihler.length;});
+    });
+    return Math.round(top);
+  };
+  let EP=null;
+  window.egitmenPasifAc=async function(id){
+    if(!sahipUyari())return;const e=S.egitmenler.find(x=>x.id===id);if(!e)return;
+    try{await giderAyarlariTazele(true);}catch(_){}
+    if(!GIDER_AYARLARI_YUKLENDI){showToast(L3('Hak ediş bilgisi okunamadı, tekrar deneyin.','Could not read fees, try again.','Не удалось загрузить выплаты, повторите.'),'error');return;}
+    const eng=[],ek=(a,b)=>eng.push([a,b]);
+    ham('siniflar').filter(s=>(s.durum||'aktif')!=='pasif'&&(s.egitmenId===id||s.egitmen2Id===id)).forEach(s=>ek(s.ad,L3('Açık Sınıf','Open Class','Открытая группа')));
+    ham('ozelPaketler').filter(p=>(p.egitmenIds||[]).includes(id)&&ozelPaketAktifMi(p)).forEach(p=>ek(ooAdi(p),L3('Özel Ders Paketi','Private Package','Пакет')));
+    ham('ozelSeanslar').filter(s=>s.egitmenId===id&&!ozelDersKilitliMi(s)&&!ham('ozelPaketler').some(p=>p.id===s.paketId&&(p.egitmenIds||[]).includes(id)&&ozelPaketAktifMi(p))).forEach(s=>ek(kisiAd(seansKisi(s.ogrenciId)),L3('Planlı Ders','Planned Lesson','Занятие')));
+    if(e.basEgitmen&&!S.egitmenler.some(x=>x.id!==id&&x.basEgitmen&&x.durum!=='pasif'))ek(L3('Tek baş eğitmen','Only head instructor','Единственный главный'),'');
+    const al=e.basEgitmen||eng.length?[]:egitmenAlacak(id),oz=!e.basEgitmen&&ozelGelirKalemleri().some(p=>{const k=ozelKalemKomisyon(p);return k&&k.egitmen.id===id&&k.pay>0;}),top=al.reduce((a,x)=>a+x.tutar,0);
+    EP={id,al,oz};const fm=d=>d.toLocaleDateString(LC(),{day:'numeric',month:'long'});
+    const z=simdikiZaman(),onc=new Date(z.getFullYear(),z.getMonth()-1,1),pay=d=>((ozelKomisyonAy(ayKey(d.getFullYear(),d.getMonth()+1))[id])||{pay:0}).pay,ayAd=d=>d.toLocaleDateString(LC(),{month:'long'});
+    document.getElementById('ep-baslik').textContent=e.ad;
+    document.getElementById('ep-icerik').innerHTML=eng.length
+      ?'<div class="sk-metin">'+L3('Şu an pasife alınamaz. Önce sınıfını kapatın ya da başka eğitmene verin, özel ders paketini bitirin:','Cannot be made inactive yet. First close or hand over the class and finish private packages:','Пока нельзя. Сначала закройте или передайте группу и завершите пакеты:')+'</div>'+eng.map(x=>'<div class="sk-satir engel"><span>'+esc(x[0])+'</span><b style="font-weight:500;color:var(--text3);">'+esc(x[1])+'</b></div>').join('')
+      :'<div class="sk-metin">'+L3('Girişi kapanır, yeni sınıf ve derste seçilemez. Geçmişi ve raporları durur.','Sign-in closes and they cannot be chosen for new classes or lessons. History and reports stay.','Вход закроется, выбрать для новых занятий нельзя. История и отчёты останутся.')+'</div>'
+        +(al.length?'<div class="sk-alt">'+L3('Alacağı','Amount Due','К выплате')+'</div>'+al.map(x=>'<div class="sk-satir"><span>'+esc(x.ad)+'<br>'+fm(x.bas)+' – '+fm(x.bitis)+(x.surer?' · '+L3('Bitmemiş Dönem','Unfinished Period','Незавершённый период'):'')+'</span><b>'+tl(x.tutar)+'</b></div>').join('')+'<div class="sk-satir uyari"><span>'+L3('Toplam','Total','Итого')+'</span><b>'+tl(top)+'</b></div>':'')
+        +(oz?'<div class="sk-alt">'+L3('Özel Ders Payı','Private Lesson Share','Доля за частные уроки')+'</div><div class="sk-satir"><span>'+ayAd(onc)+'</span><b>'+tl(pay(onc))+'</b></div><div class="sk-satir"><span>'+ayAd(z)+'</span><b>'+tl(pay(z))+'</b></div><label class="sk-kutu"><input type="checkbox" id="ep-ozel" onchange="epDugme()">'+L3('Özel ders payı ödendi','Private lesson share paid','Доля за частные уроки выплачена')+'</label>':'')
+        +'<button class="btn btn-amber" style="width:100%;padding:13px;margin-top:10px;" id="ep-tamam" onclick="egitmenPasifUygula()">'+(al.length?L3('Ödendi, Pasife Al','Paid, Make Inactive','Выплачено, деактивировать'):L3('Pasife Al','Make Inactive','В неактивные'))+'</button>';
+    epDugme();openModal('m-eg-pasif');
+  };
+  window.epDugme=function(){const b=document.getElementById('ep-tamam'),k=document.getElementById('ep-ozel');if(b){b.disabled=!!k&&!k.checked;b.style.opacity=b.disabled?'.45':'';}};
+  window.egitmenPasifUygula=async function(){
+    if(!EP||!sahipUyari())return;const {id,al}=EP,e=S.egitmenler.find(x=>x.id===id),b=document.getElementById('ep-tamam');if(!e||b.disabled)return;b.disabled=true;setSyncing(true);
+    try{
+      if(al.length){
+        const od={...(GIDER_AYARLARI.egOdemeler||{})},tu={...(GIDER_AYARLARI.egOdemeTutarlari||{})};
+        al.forEach(x=>{const k=egOdemeAnahtar(x.siId,x.idx,id);od[k]=Date.now();tu[k]=x.tutar;});
+        await db.collection('ayarlar').doc(giderDocId()).update({egOdemeler:od,egOdemeTutarlari:tu});GIDER_AYARLARI.egOdemeler=od;GIDER_AYARLARI.egOdemeTutarlari=tu;
+      }
+      const v={durum:'pasif',pasifTarih:bugunTarih()};await db.collection('egitmenler').doc(id).update(v);Object.assign(e,v);
+      try{for(const o of (await fsTumBelgeler('portal_oturum')).filter(o=>o.egitmenId===id))await db.collection('portal_oturum').doc(o.id).delete();}catch(_){}
+      gunluk(L3('Eğitmen pasife alındı','Instructor made inactive','Преподаватель деактивирован')+': '+e.ad,al.map(x=>x.ad+' · '+(x.idx+1)+'. '+L3('dönem','period','период')+' · '+tl(x.tutar)+' '+L3('ödendi','paid','выплачено')).concat(EP.oz?[L3('Özel ders payı ödendi','Private lesson share paid','Доля за частные уроки выплачена')]:[]));
+      closeModal('m-eg-pasif');_poll('egitmenler');try{egBildirimGuncelle();renderEgitmenlerSayfa();renderAll();}catch(_){}toastGoster('✓ '+L3('Pasife alındı','Made inactive','Деактивирован'));
+    }catch(x){b.disabled=false;showToast(L3('Kaydedilemedi, tekrar deneyin','Could not save, try again','Не сохранено, повторите'),'error');}
+    setSyncing(false);
+  };
+  window.egitmenAktifEt=function(id){
+    const e=S.egitmenler.find(x=>x.id===id);if(!e||!sahipUyari())return;
+    confirm_(L3('Aktife Alınsın mı?','Make Active?','Активировать?'),e.ad,async()=>{try{await db.collection('egitmenler').doc(id).update({durum:'aktif',pasifTarih:null});e.durum='aktif';e.pasifTarih=null;gunluk(L3('Eğitmen aktife alındı','Instructor made active','Преподаватель активирован')+': '+e.ad);_poll('egitmenler');renderEgitmenlerSayfa();}catch(x){showToast(x.message,'error');}},false,L3('Aktife Al','Make Active','В активные'));
+  };
+  window.egitmenSil=function(id){return egitmenPasifAc(id);};
+
+  /* ═══ BİLGİLERİ YILDIZLAMA (data masking): kayıtlı veride, geri dönüşü yok ═══ */
+  const yAd=s=>{s=String(s||'').trim();return s?[...s][0].toLocaleUpperCase('tr-TR')+'****':'';};
+  const yTel=s=>{let d=String(s||'').replace(/\D/g,'').slice(-10);return d.length===10?'0'+d.slice(0,3)+' *** ** **':(s?'****':'');};
+  const kacis=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  window.yildizFn=function(og){ // (değer, kendi belgesi mi) → adı ve numarası yıldızlanmış kopya
+    const ad=String(og.ad||'').trim(),so=String(og.soyad||'').trim(),d=String(og.tel||'').replace(/\D/g,'').slice(-10),h=s=>[...s].map(c=>{const a=new Set([c,c.toLocaleLowerCase('tr-TR'),c.toLocaleUpperCase('tr-TR')]);return a.size>1?'['+[...a].map(kacis).join('')+']':/\s/.test(c)?'\\s+':kacis(c);}).join('');
+    const S1='(?<![\\p{L}])',S2='(?![\\p{L}])',L=[];
+    if(ad&&so)L.push([new RegExp(S1+h(ad+' '+so)+S2,'gu'),yAd(ad)+' '+yAd(so)]);
+    if(d.length===10)L.push([new RegExp('(?:\\+?90|0)?[\\s(-]*'+[...d].join('[\\s()-]*'),'g'),yTel(d)]);
+    const K=[ad,so,...ad.split(/\s+/)].filter(x=>x.length>1).map(x=>[new RegExp(S1+h(x)+S2,'gu'),yAd(x)]),ATLA=new Set(['kullanici','talepEden','onaylayan','kisi','id','ogrenciId','sinifId','sinifAdi','sinifAd','olay','tur','tarih']);
+    const yaz=(v,k)=>typeof v==='string'?[...L,...(k?K:[])].reduce((a,[r,y])=>a.replace(r,y),v):Array.isArray(v)?v.map(x=>yaz(x,k)):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([a,x])=>[a,ATLA.has(a)?x:yaz(x,k)])):v;
+    return yaz;
+  };
+  window.ogrenciYildizla=function(id){
+    if(!sahipUyari())return;const og=ham('ogrenciler').find(o=>o.id===id);if(!og)return;
+    if((og.durum||'aktif')!=='pasif'){showToast(L3('Önce öğrenciyi pasife alın.','Make the student inactive first.','Сначала сделайте ученика неактивным.'),'error');return;}
+    if(ham('ozelPaketler').some(p=>p.ogrenciId===id&&ozelPaketAktifMi(p))||ham('siniflar').some(s=>(s.kayitlar||[]).some(k=>k.ogrenciId===id)&&(hakSayi(id,s.id)||0)>0)){showToast(L3('Kalan dersi var, yıldızlanamaz.','Lessons remain; cannot mask.','Остались уроки, скрыть нельзя.'),'error');return;}
+    closeModal('m-veri-sil');
+    sifreliOnayAc(L3('Bilgiler Yıldızlansın mı?','Mask These Details?','Скрыть данные?'),kisiAd(og)+' → '+yAd(og.ad)+' '+yAd(og.soyad)+(og.tel?'\n'+yTel(og.tel):''),async()=>{
+      setSyncing(true);try{await yildizUygula(og);showToast(L3('Bilgiler yıldızlandı','Details masked','Данные скрыты'),'success');}catch(e){showToast(L3('Tamamlanamadı, tekrar deneyin: ','Not finished, try again: ','Не завершено, повторите: ')+(e.message||e),'error');}setSyncing(false);
+    },{tehlike:true,ikon:'✱',btn:L3('Yıldızla','Mask','Скрыть'),satirlar:[{t:L3('Bu işlem GERİ ALINAMAZ.','This CANNOT be undone.','Это НЕЛЬЗЯ отменить.'),uyari:true},{t:L3('Kayıt formu, geçmiş ve notlar da yıldızlanır, portal girişi kapanır.','The form, history and notes are masked too; portal sign-in closes.','Анкета, история и заметки тоже скрываются, вход закрывается.')},{t:L3('Ödemeler ve raporlar değişmez.','Payments and reports do not change.','Платежи и отчёты не меняются.')}]});
+  };
+  window.yildizUygula=async function(og){
+    const y=yildizFn(og),id=og.id,degis=[],fark=(col,x,kendi,ozel)=>{const {id:bid,_ct,...v}=x,n=ozel?{...y(v,kendi),...ozel}:y(v,kendi),u={};Object.keys(n).forEach(k=>{if(JSON.stringify(n[k])!==JSON.stringify(v[k]))u[k]=n[k];});if(Object.keys(u).length)degis.push([col,bid,u]);};
+    const [gec,sg,on,no,ba,li,od,op,os]=await Promise.all(['ogrenciGecmisi','sinifGecmisi','onay_talepleri','ogrenci_notlar','kayit_basvurulari','kayit_linkleri','odemeler','ozelPaketler','ozelSeanslar'].map(k=>fsTumBelgeler(k).catch(e=>{if(TESTTE)return [];throw e;})));
+    gec.forEach(g=>fark('ogrenciGecmisi',g,g.ogrenciId===id));sg.forEach(g=>fark('sinifGecmisi',g,false));
+    const ilgili=x=>x.ogrenciId===id||JSON.stringify(x.args||{}).includes('"'+id+'"');
+    const onay=[];{const b=degis.length;on.forEach(x=>fark('onay_talepleri',x,ilgili(x)));onay.push(...degis.splice(b));}
+    no.filter(n=>n.ogrenciId===id).forEach(n=>fark('ogrenci_notlar',n,true,{ad:yAd(og.ad)+' '+yAd(og.soyad),mesaj:'****'}));
+    ba.filter(b=>b.id===og.kayitBasvuruId||b.ogrenciId===id).forEach(b=>{const o=b.ogrenci||{},v=b.veli,k=b.kanit||{};fark('kayit_basvurulari',b,true,{ogrenci:{ad:yAd(o.ad),soyad:yAd(o.soyad),cinsiyet:o.cinsiyet||'',tel:yTel(o.tel),dogum:'****',eposta:'',acil:o.acil?'****':''},veli:v?{ad:'****',tel:yTel(v.tel),yakinlik:v.yakinlik||''}:null,kanit:{...(k.sunucuZamaniISO?{sunucuZamaniISO:k.sunucuZamaniISO}:{}),...(k.metinSurum?{metinSurum:k.metinSurum}:{}),...(k.ozetler?{ozetler:k.ozetler}:{}),ip:'****',userAgent:'****'}});});
+    [['odemeler',od],['ozelPaketler',op],['ozelSeanslar',os]].forEach(([c,L])=>L.filter(x=>x.ogrenciId===id).forEach(x=>fark(c,x,true)));
+    const yazGrup=async L=>{for(let i=0;i<L.length;i+=300)await db.atomik(L.slice(i,i+300).map(([col,bid,update])=>({col,id:bid,update})));};
+    await yazGrup(degis);
+    for(const l of li)if(y(l.not||'',false)!==(l.not||''))await db.collection('kayit_linkleri').doc(l.id).delete();
+    let onayOk=true;try{await yazGrup(onay);}catch(e){onayOk=false;}
+    const t10=String(og.tel||'').replace(/\D/g,'').slice(-10);
+    try{await db.collection('ogrenci_hesaplar').doc(id).delete();for(const o of (await fsTumBelgeler('portal_oturum')).filter(o=>o.ogrenciId===id))await db.collection('portal_oturum').doc(o.id).delete();if(t10)await db.collection('portal_kilit').doc('tel_'+t10).delete();await db.collection('sifre_talepleri').doc('ogrenci_'+id).delete();}catch(e){}
+    // En son öğrenci belgesi: yarıda kalırsa ad hâlâ bilindiği için yeniden denenebilir
+    const v={ad:yAd(og.ad),soyad:yAd(og.soyad),tel:yTel(og.tel),not:'',yildizli:true};['eposta','email','dogum','acil','adres'].forEach(k=>{if(og[k])v[k]='';});
+    if(!onayOk&&!TESTTE)throw new Error(L3('Onay Geçmişi güncellenemedi','Approval history not updated','История подтверждений не обновлена'));
+    const g=ogrenciOlayKaydi(id,null,null,'bilgi_yildizlandi',null,null,{});
+    const ids=await db.atomik([{col:'ogrenciler',id,update:v},{col:'ogrenciGecmisi',add:g}]);
+    [S.ogrenciler,ham('ogrenciler')].forEach(L=>{const o=L.find(x=>x.id===id);if(o)Object.assign(o,v);});
+    degis.forEach(([c,b,u])=>[S[c],ham(c)].forEach(L=>{const o=(L||[]).find(x=>x.id===b);if(o)Object.assign(o,u);}));
+    S.ogrenciGecmisi.push({...g,id:ids[1]});['ogrenciler','ogrenciGecmisi','sinifGecmisi','odemeler'].forEach(k=>_poll(k));try{renderAll();}catch(e){}
+  };
+  ['openOgrenciModal','toggleOgrenciDurum'].forEach(f=>{const o=window[f];window[f]=function(id){const x=id&&S.ogrenciler.find(z=>z.id===id);if(x&&x.yildizli){showToast(L3('Bilgileri yıldızlanmış öğrenci değiştirilemez.','A masked student cannot be changed.','Скрытого ученика изменить нельзя.'),'error');return;}return o.apply(this,arguments);};});
+
+  [['tr',0],['en',1],['ru',2]].forEach(([d,i])=>Object.assign(TRANSLATIONS[d],{onay_i_ozel_ders_iptal:['Yapılmayan özel ders iptal talebi','Missed private lesson cancel request','Запрос на отмену несостоявшегося урока'][i]}));
+  ONAY_BASLIK_RENK.ozel_ders_iptal='var(--accent)';
+})();
+</script>
 </body>
 </html>

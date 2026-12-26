@@ -1,2 +1,0 @@
-
-html:not([lang="ru"]) :is(.badge,.bil-hap,.sd-hap,.oc-tip){text-transform:capitalize}

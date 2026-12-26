@@ -1,6 +1,0 @@
-
-.th-satir{padding:10px 12px;border-radius:var(--radius-sm);margin-bottom:var(--bosluk,4px);cursor:pointer;background:var(--surface2)}
-.th-satir.th-kilit{opacity:.6}
-.th-satir b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.th-satir span{display:block;font-size:11.5px;color:var(--text3);margin-top:2px}
-.th-yok{padding:16px;text-align:center;font-size:13px;color:var(--text3)}

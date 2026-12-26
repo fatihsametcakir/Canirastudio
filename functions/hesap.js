@@ -688,6 +688,27 @@ function sinifAcikGun(si,bas,bit){
   return gun>0?gun:0;
 }
 
+const PRATIK_CMT_ZAMAN=new Date('2026-12-26T13:45:00+03:00').getTime();
+
+function pratikCmtPay(si,bas,bit,cmtTutar){
+  const say=S.siniflar.map(c=>({id:c.id,p:0}));let top=0;
+  for(const d=new Date(bas);d<=bit;d.setDate(d.getDate()+1)){
+    if(d.getDay()!==6||!pratikCumartesiSayisi(d,d))continue;
+    const g=new Date(d.getFullYear(),d.getMonth(),d.getDate()),ac=say.filter((x,i)=>sinifAcikGun(S.siniflar[i],g,g)>0);
+    if(!ac.length)continue;top+=cmtTutar;ac.forEach(x=>{x.p+=cmtTutar/ac.length;});
+  }
+  let kal=Math.round(top);say.forEach(x=>{x.t=Math.floor(x.p+1e-6);x.f=x.p-x.t;kal-=x.t;});
+  say.slice().sort((a,b)=>b.f-a.f).slice(0,Math.max(0,kal)).forEach(x=>x.t++);
+  const m=say.find(x=>x.id===si.id);return m?m.t:0;
+}
+
+function pratikEskiKural(si,idx,bit){
+  const o=(GIDER_AYARLARI&&GIDER_AYARLARI.egOdemeler)||{},on=si.id+'|'+idx+'|';
+  if(Object.keys(o).some(k=>k.startsWith(on)&&o[k]&&Number(o[k])<PRATIK_CMT_ZAMAN))return true;
+  const e1=S.egitmenler.find(e=>e.id===si.egitmenId),e2=S.egitmenler.find(e=>e.id===si.egitmen2Id);
+  return !((e1&&!e1.basEgitmen)||(e2&&!e2.basEgitmen&&(si.asistan2Pct||0)>0))&&bit.getTime()+86400000<=PRATIK_CMT_ZAMAN;
+}
+
 function bolunmusPay(si,bas,bit,tutar){
   tutar=Math.round(tutar||0);
   const ws=S.siniflar.map(c=>({id:c.id,w:sinifAcikGun(c,bas,bit)})).filter(x=>x.w>0);
@@ -831,9 +852,10 @@ function sinifDonemPayHesapla(si,donemIdx,aktifSinifSayisi){
   const pratikCumartesiSay=pratikCumartesiSayisi(donemAralik.bas,donemAralik.bitis);
   const pratikDonemTutari=(pratikBilgi.saat||0)*(pratikBilgi.saatlikUcret||0)*pratikCumartesiSay;
   // BOL_YENI_BASLANGIC'ten itibaren başlayan dönemlerde pratik, sınıfların açık kaldığı gün oranında (ve "bölünür" ise) paylaşılır;
-  // öncesi eski mantık: aktif sınıf sayısına eşit bölünür.
+  // öncesi eski mantık: aktif sınıf sayısına eşit bölünür. Bu ikisi artık yalnız eski kuralla kapanmış dönemler içindir (pratikEskiKural).
   let pratikPay;
-  if(donemBasStr>=BOL_YENI_BASLANGIC)pratikPay=pratikBolunurMu(donemBasStr)?(bolunmusPay(si,donemAralik.bas,donemAralik.bitis,pratikDonemTutari)||0):0;
+  if(!pratikEskiKural(si,donemIdx,donemAralik.bitis))pratikPay=pratikBolunurMu(donemBasStr)?pratikCmtPay(si,donemAralik.bas,donemAralik.bitis,(pratikBilgi.saat||0)*(pratikBilgi.saatlikUcret||0)):0;
+  else if(donemBasStr>=BOL_YENI_BASLANGIC)pratikPay=pratikBolunurMu(donemBasStr)?(bolunmusPay(si,donemAralik.bas,donemAralik.bitis,pratikDonemTutari)||0):0;
   else pratikPay=aktifSinifSayisi>0?Math.round(pratikDonemTutari/aktifSinifSayisi):0;
   // Özel ders stüdyo kirası ve ek giderlerden "bölünür" işaretli olanların dönem payı (aylık × 12 ÷ 13, gün oranlı)
   const bolunenKalemler=[];

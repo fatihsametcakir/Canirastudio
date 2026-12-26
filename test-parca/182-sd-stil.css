@@ -1,3 +1,0 @@
-
-.overlay>.sheet::before{content:"";position:absolute;top:7px;left:50%;width:34px;height:4px;margin-left:-17px;border-radius:99px;background:color-mix(in srgb,var(--text) 22%,transparent);pointer-events:none;}
-.overlay>.sheet.sd-surukle{will-change:transform,opacity;}

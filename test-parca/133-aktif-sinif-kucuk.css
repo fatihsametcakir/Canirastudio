@@ -1,7 +1,0 @@
-
-:root:root:root:root #anasayfa-stats-row .stat-card.s2>#st-sinif-detay{grid-row:1/3;align-self:start;line-height:1.2!important}
-:root:root:root:root #anasayfa-stats-row .stat-card.s2>.stat-label{grid-column:1;grid-row:1}
-:root:root:root:root #anasayfa-stats-row .stat-card.s2>.stat-val{grid-row:2}
-#st-sinif-detay .bil-hap{min-height:0!important;height:18px!important;padding:0 7px!important;font-size:10.5px!important;line-height:18px!important}
-#st-sinif-detay>div{margin-bottom:3px!important}
-#st-sinif-detay>div:first-child{margin-bottom:2px!important;font-size:10px!important}

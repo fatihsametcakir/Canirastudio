@@ -1,8 +1,0 @@
-
-/* Öğrenciler: açılan sınıf listesinde ilk satırın üstüne ve son satırın altına da satır ayırıcı çizgisi */
-:root:root .og-grup-liste .student-item:first-child{border-top:1px solid color-mix(in srgb,var(--sr) 30%,transparent)!important}
-:root:root .og-grup-liste .student-item:last-child{border-bottom:1px solid color-mix(in srgb,var(--sr) 30%,transparent)!important}
-:root:root .og-grup-liste{padding-top:6px!important;padding-bottom:6px!important}
-/* Özel Ders / Sınıfsız / Asistan / Kapalı sınıf grupları da aynı: çerçeve ile ilk-son satır arası boşluk (satırlar kutu ise alttaki 6px satır boşluğu zaten var) */
-:root:root .og-gruplar-kutu .card[style*="padding:0 16px"]{padding-top:6px!important;padding-bottom:6px!important}
-:root:root .og-gruplar-kutu .card[style*="padding:0 16px"]:has(.og-satir){padding-bottom:0!important}

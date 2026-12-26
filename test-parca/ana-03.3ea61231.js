@@ -3240,6 +3240,37 @@ function sinifAcikGun(si,bas,bit){
   const gun=Math.round((bt-bs)/86400000)+1;
   return gun>0?gun:0;
 }
+// ── Cumartesi pratik kirası: her Cumartesinin kirası yalnız o gün AÇIK olan sınıflara eşit bölünür (Fatih 26 Aralık 2026) ──
+const PRATIK_CMT_ZAMAN=new Date('2026-12-26T13:45:00+03:00').getTime();
+// [{n: o gün açık sınıf sayısı, ben: bu sınıf o gün açık mı}] — pratik yapılmayan Cumartesiler hariç
+function pratikCumartesileri(si,bas,bit){
+  const L=[],d=new Date(bas);
+  for(;d<=bit;d.setDate(d.getDate()+1)){
+    if(d.getDay()!==6||!pratikCumartesiSayisi(d,d))continue;
+    const g=new Date(d.getFullYear(),d.getMonth(),d.getDate()),acik=S.siniflar.filter(c=>sinifAcikGun(c,g,g)>0);
+    L.push({n:acik.length,ben:acik.some(c=>c.id===si.id)});
+  }
+  return L;
+}
+// Bu sınıfın [bas,bit] aralığındaki payı. Kuruş yuvarlaması toplamı bozmaz: artan liralar küsuratı büyük sınıflara yazılır
+function pratikCmtPay(si,bas,bit,cmtTutar){
+  const say=S.siniflar.map(c=>({id:c.id,p:0}));let top=0;
+  for(const d=new Date(bas);d<=bit;d.setDate(d.getDate()+1)){
+    if(d.getDay()!==6||!pratikCumartesiSayisi(d,d))continue;
+    const g=new Date(d.getFullYear(),d.getMonth(),d.getDate()),ac=say.filter((x,i)=>sinifAcikGun(S.siniflar[i],g,g)>0);
+    if(!ac.length)continue;top+=cmtTutar;ac.forEach(x=>{x.p+=cmtTutar/ac.length;});
+  }
+  let kal=Math.round(top);say.forEach(x=>{x.t=Math.floor(x.p+1e-6);x.f=x.p-x.t;kal-=x.t;});
+  say.slice().sort((a,b)=>b.f-a.f).slice(0,Math.max(0,kal)).forEach(x=>x.t++);
+  const m=say.find(x=>x.id===si.id);return m?m.t:0;
+}
+// Dönem eski hesapla mı kalır: kural gelmeden ödenmiş, ya da asistanı olmayan sınıfın kuraldan önce bitmiş dönemi
+function pratikEskiKural(si,idx,bit){
+  const o=(GIDER_AYARLARI&&GIDER_AYARLARI.egOdemeler)||{},on=si.id+'|'+idx+'|';
+  if(Object.keys(o).some(k=>k.startsWith(on)&&o[k]&&Number(o[k])<PRATIK_CMT_ZAMAN))return true;
+  const e1=S.egitmenler.find(e=>e.id===si.egitmenId),e2=S.egitmenler.find(e=>e.id===si.egitmen2Id);
+  return !((e1&&!e1.basEgitmen)||(e2&&!e2.basEgitmen&&(si.asistan2Pct||0)>0))&&bit.getTime()+86400000<=PRATIK_CMT_ZAMAN;
+}
 // Tutarı açık kalınan gün oranında sınıflara paylaştırır (toplam tam tutar eder); bu sınıfın payını döndürür
 function bolunmusPay(si,bas,bit,tutar){
   tutar=Math.round(tutar||0);
@@ -3334,6 +3365,11 @@ async function egTutarOnayla(k){
 function pratikHesapNot(si,bas,bit,toplam,pay){
   const f=n=>n.toLocaleString(LC()),yaz=x=>' <small>('+f(Math.round(toplam))+' '+x+')</small>',tut=n=>Math.abs(n-pay)<=1.01;
   if(!(toplam>0)||!(pay>0))return '';
+  { // '(3 Cumartesi × 8.400 ÷ 6 sınıf + 1 Cumartesi × 8.400 ÷ 7 sınıf)'
+    const L=pratikCumartesileri(si,bas,bit),c=toplam/(L.length||1),g=[];
+    L.filter(x=>x.ben).forEach(x=>{const q=g.find(y=>y.n===x.n);if(q)q.k++;else g.push({n:x.n,k:1});});
+    if(g.length&&tut(g.reduce((a,x)=>a+x.k*c/x.n,0)))return ' <small style="white-space:normal;">('+g.map((x,i)=>'<span style="white-space:nowrap;">'+(i?'+ ':'')+x.k+' '+L3('Cumartesi',x.k===1?'Saturday':'Saturdays','суб.')+' × '+f(Math.round(c))+' ÷ '+x.n+' '+L3('sınıf',x.n===1?'class':'classes','гр.')+(i===g.length-1?')':'')+'</span>').join(' ')+'</small>';
+  }
   const w=S.siniflar.map(c=>({id:c.id,g:sinifAcikGun(c,bas,bit)})).filter(x=>x.g>0),sg=w.reduce((a,x)=>a+x.g,0),ben=(w.find(x=>x.id===si.id)||{}).g||0;
   const bolum=n=>'÷ '+n+' '+L3('sınıf',n===1?'class':'classes','гр.');
   if(w.length&&w.every(x=>x.g===w[0].g)&&tut(toplam/w.length))return yaz(bolum(w.length));
@@ -3449,7 +3485,7 @@ function ayHesapla(ay,bilgi){
   const siniflar=dahil.map((x,i)=>{
     const si_=x.b.si;
     let pp=yeniMantik?0:taban+(i<artan?1:0);
-    if(pratikBol)pp=bolunmusPay(si_,aBas,aBit,pratikToplam)||0;
+    if(pratikBol)pp=pratikCmtPay(si_,aBas,aBit,pratikToplam/pratikCumartesiSayisi(aBas,aBit));
     const kal=[];bolKalemler.forEach(k=>{const v=bolunmusPay(si_,aBas,aBit,k.tutar);if(v)kal.push({ad:k.ad,tutar:v});});
     const d=sinifAyPayHesapla(si_,ay,x.n,pp,gelecek,x.as,kal.reduce((s,k)=>s+k.tutar,0));
     d.bolunenKalemler=kal;
