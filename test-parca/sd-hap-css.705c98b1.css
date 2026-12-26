@@ -1,0 +1,9 @@
+
+.sinif-detay-header{padding:12px 14px!important}
+.sinif-detay-header .sinif-detay-adi{margin-bottom:6px}
+.sinif-detay-header .sd-hapler{display:flex;flex-wrap:wrap;gap:4px}
+.sinif-detay-header .sd-hap{box-sizing:border-box;max-width:100%;height:22px;line-height:20px;padding:0 9px;border-radius:99px;font-size:11.5px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  background:color-mix(in srgb,var(--text) 9%,transparent);border:1px solid color-mix(in srgb,var(--text) 24%,transparent)}
+.sinif-detay-header .sd-hap b{font-weight:700;font-variant-numeric:tabular-nums}
+.sinif-detay-header .sd-hap.sd-g{font-weight:700}
+.sinif-detay-header .sd-hap.sd-uzun{white-space:normal;height:auto;line-height:1.3;padding:3px 10px;border-radius:12px;overflow:visible}

@@ -1,0 +1,22 @@
+
+/* ── Kaydet düğmesi durumu ── */
+button.kaydediliyor.km-yuk{opacity:1!important;cursor:default}
+.km-spin{display:inline-block;width:16px;height:16px;border-radius:50%;border:2px solid color-mix(in srgb,currentColor 28%,transparent);border-top-color:currentColor;animation:kmDon .7s linear infinite;vertical-align:middle}
+@keyframes kmDon{to{transform:rotate(360deg)}}
+button.km-ok{background:color-mix(in srgb,var(--green) 72%,var(--bg))!important;border-color:var(--green)!important;color:var(--bg)!important;opacity:1!important;box-shadow:none!important}
+.km-tik{display:inline-block;font-weight:800;font-size:1.15em;line-height:1;animation:kmTik .26s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes kmTik{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.km-spin{animation:none;border-color:transparent;width:auto;height:auto}.km-spin::before{content:"…";font-weight:800}.km-tik{animation:none}}
+/* ── İskelet yükleme ── */
+#iskelet{position:fixed;inset:0;z-index:1000;background:var(--bg);opacity:1;transition:opacity .25s ease;pointer-events:none}
+#iskelet.kapan{opacity:0}
+#iskelet .is-kap{max-width:480px;margin:0 auto;position:relative;height:100%}
+#iskelet .is-blok{background:color-mix(in srgb,var(--text) 7%,var(--surface));border:1px solid color-mix(in srgb,var(--text) 11%,transparent);border-radius:var(--radius)}
+#iskelet .is-ust{position:absolute;top:max(10px,calc(env(safe-area-inset-top) + 4px));left:10px;right:10px;max-width:456px;margin:0 auto;height:56px;border-radius:999px}
+#iskelet .is-alt{position:absolute;bottom:max(12px,calc(env(safe-area-inset-bottom) - 6px));left:10px;right:10px;max-width:456px;margin:0 auto;height:68px;border-radius:999px}
+#iskelet .is-ic{position:absolute;left:14px;right:14px;top:calc(70px + env(safe-area-inset-top) + 8px);display:flex;flex-direction:column;gap:var(--bosluk)}
+#iskelet .is-iki{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:10px}
+#iskelet .is-iki .is-blok{height:68px}
+#iskelet .is-baslik{height:14px;width:42%;border-radius:7px;margin:8px 2px 6px}
+#iskelet .is-kart{height:132px;margin-bottom:10px}
+#iskelet .is-satir{height:46px}

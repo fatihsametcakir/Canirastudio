@@ -19,8 +19,8 @@ const HEDEF = 110 * 1024;       // ana bloğun parça hedef boyutu (bayt, yakla�
 const BUYUK = 300 * 1024;       // bundan büyük script = ana blok
 
 let h = fs.readFileSync(girdi, 'utf8');
-fs.rmSync(klasor, { recursive: true, force: true });
 fs.mkdirSync(klasor, { recursive: true });
+const YENI = new Set(); // bu üretimin dosyaları
 
 /* ---------- ana bloğu üst düzey sınırlardan parçalara ayır ---------- */
 function anaBolumle(kod) {
@@ -127,9 +127,12 @@ function anaBolumle(kod) {
 }
 
 /* ---------- HTML'deki satır içi blokları çıkar ---------- */
-let sira = 0, scriptSay = 0, stilSay = 0, anaBoyut = 0;
-const adla = (s) => String(++sira).padStart(3, '0');
-function guvenliAd(id) { return id ? '-' + id.replace(/[^A-Za-z0-9_-]/g, '') : ''; }
+let scriptSay = 0, stilSay = 0, anaBoyut = 0;
+// Dosya adı içeriğe bağlıdır (sıra numarası YOK): araya yeni blok girince öbür dosyaların adı değişmez, eski sayfa eski dosyasını bulur
+function yazParca(ad, uz, icerik) {
+  const f = `${(ad || 'p').replace(/[^A-Za-z0-9_-]/g, '')}.${ozet(icerik)}.${uz}`;
+  fs.writeFileSync(path.join(klasor, f), icerik, 'utf8'); YENI.add(f); return `${klasorAd}/${f}`;
+}
 
 h = h.replace(/<script([^>]*)>([\s\S]*?)<\/script>/g, (tam, attr, kod) => {
   if (/\bsrc\s*=/.test(attr) || /type\s*=\s*["']?(module|application\/json|importmap)/i.test(attr)) return tam;
@@ -141,14 +144,12 @@ h = h.replace(/<script([^>]*)>([\s\S]*?)<\/script>/g, (tam, attr, kod) => {
   if (kod.length > BUYUK) {
     const parcalar = anaBolumle(kod); anaBoyut = kod.length;
     return parcalar.map((p, k) => {
-      const ad = `${adla()}-ana-${String(k + 1).padStart(2, '0')}.js`;
-      fs.writeFileSync(path.join(klasor, ad), p, 'utf8'); scriptSay++;
-      return `<script src="${klasorAd}/${ad}?v=${ozet(p)}"${k === 0 ? idAttr : ''}${digerAttr}></script>`;
+      const yol = yazParca(`ana-${String(k + 1).padStart(2, '0')}`, 'js', p); scriptSay++;
+      return `<script src="${yol}"${k === 0 ? idAttr : ''}${digerAttr}></script>`;
     }).join('\n');
   }
-  const ad = `${adla()}${guvenliAd(id)}.js`;
-  fs.writeFileSync(path.join(klasor, ad), kod, 'utf8'); scriptSay++;
-  return `<script src="${klasorAd}/${ad}?v=${ozet(kod)}"${idAttr}${digerAttr}></script>`;
+  const yol = yazParca(id, 'js', kod); scriptSay++;
+  return `<script src="${yol}"${idAttr}${digerAttr}></script>`;
 });
 
 h = h.replace(/<style([^>]*)>([\s\S]*?)<\/style>/g, (tam, attr, css) => {
@@ -156,15 +157,14 @@ h = h.replace(/<style([^>]*)>([\s\S]*?)<\/style>/g, (tam, attr, css) => {
   const idm = attr.match(/\bid="([^"]+)"/); const id = idm ? idm[1] : '';
   const kalan = attr.replace(/\bid="[^"]*"/, '').trim();
   if (kalan) return tam; // media vb. özel öznitelik: yerinde bırak
-  const ad = `${adla()}${guvenliAd(id)}.css`;
-  fs.writeFileSync(path.join(klasor, ad), css, 'utf8'); stilSay++;
-  return `<link rel="stylesheet" href="${klasorAd}/${ad}?v=${ozet(css)}"${id ? ` id="${id}"` : ''}>`;
+  const yol = yazParca(id, 'css', css); stilSay++;
+  return `<link rel="stylesheet" href="${yol}"${id ? ` id="${id}"` : ''}>`;
 });
 
 /* Bir parça inmezse (bağlantı koptu) sayfa yarım çalışmasın: en çok 2 kez kendisi yeniler, yine inmezse uyarı gösterir. Satır içi kalmalı.
  * Sayaç window.name'de: test sayfası sessionStorage anahtarlarını sonradan 'test_' önekiyle değiştiriyor, orada sayaç hep sıfırlanır. */
 const KORUMA = `<script id="parca-koruma">(function(){var bitti=false,n=+(/^parca:(\\d)$/.exec(window.name)||[])[1]||0;
-addEventListener('error',function(e){var x=e.target,u=x&&(x.src||x.href)||'';if(bitti||u.indexOf('${klasorAd}/')<0)return;bitti=true;
+addEventListener('error',function(e){if(bitti&&e.target===window){e.stopImmediatePropagation();e.preventDefault();return;}var x=e.target,u=x&&(x.src||x.href)||'';if(bitti||u.indexOf('${klasorAd}/')<0)return;bitti=true;
 if(n<2){window.name='parca:'+(n+1);window.stop();setTimeout(function(){location.reload();},600);return;}
 window.name='';window.stop();document.documentElement.innerHTML='<body style="background:#000;color:#eee;font:16px sans-serif;text-align:center;padding:40vh 24px 0"><p>Test sayfası tam inmedi. İnternetinizi kontrol edin.</p><button style="padding:12px 24px;font-size:16px" onclick="location.reload()">Yeniden Dene</button></body>';},true);
 addEventListener('load',function(){if(!bitti&&n)window.name='';});})();</script>`;
@@ -172,4 +172,12 @@ if (!/<head[^>]*>/.test(h)) throw new Error('<head> yok');
 h = h.replace(/<head[^>]*>/, (m) => m + '\n' + KORUMA);
 
 fs.writeFileSync(girdi, h, 'utf8');
+/* Yayındaki sayfa telefonda/GitHub'da ≈10 dk önbellekte kalır: bir önceki yayının (git HEAD) dosyaları silinmez, ondan eskiler silinir.
+ * Sayfa HEAD ile aynıysa git'teki dosyalara dokunulmaz (yeniden üretim fark çıkarmasın). */
+const git = (...a) => { try { return require('child_process').execFileSync('git', a, { cwd: path.dirname(girdi), maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] }).toString(); } catch (e) { return null; } };
+const bas = git('show', 'HEAD:./' + path.basename(girdi));
+const kalsin = new Set(bas === h ? (git('ls-files', klasorAd) || '').split('\n').map(x => path.basename(x)) : [...(bas || '').matchAll(new RegExp(klasorAd + '/([^"?]+)', 'g'))].map(x => x[1]));
+let eskiSay = 0;
+for (const f of fs.readdirSync(klasor)) { if (YENI.has(f)) continue; if (kalsin.has(f)) { eskiSay++; continue; } fs.unlinkSync(path.join(klasor, f)); }
+console.log(`önceki yayından korunan dosya: ${eskiSay}`);
 console.log(`bölündü: ${scriptSay} script dosyası, ${stilSay} stil dosyası -> ${klasorAd}/ ; sayfa ${Math.round(h.length / 1024)} KB`);

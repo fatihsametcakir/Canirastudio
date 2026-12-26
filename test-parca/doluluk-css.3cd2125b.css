@@ -1,0 +1,33 @@
+
+#pg-doluluk .dl-nav{display:flex;align-items:center;gap:8px;margin:0 0 var(--bosluk,4px)}
+#pg-doluluk .dl-nav button{flex:none;width:var(--ok-boy,28px);height:var(--ok-boy,28px);border-radius:50%;border:1.5px solid color-mix(in srgb,var(--text) 50%,transparent);background:color-mix(in srgb,var(--text) 8%,transparent);color:color-mix(in srgb,var(--text) 70%,transparent);font-size:20px;font-weight:700;line-height:1;padding:0 0 2px;cursor:pointer}
+#pg-doluluk .dl-ay{flex:1;min-width:0;text-align:center;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pg-doluluk .dl-sube{font-size:11.5px;color:var(--text3);text-align:center;margin:-2px 0 var(--bosluk,4px)}
+#pg-doluluk .dl-kutu{padding:8px 6px 8px}
+#pg-doluluk .dl-scroll{position:relative;max-height:min(46vh,320px);overflow-y:auto;overscroll-behavior:contain;margin:0 -2px;padding:0 2px}
+#pg-doluluk .dl-grid{display:grid;grid-template-columns:34px repeat(7,minmax(0,1fr));gap:3px 3px}
+#pg-doluluk .dl-ust{position:sticky;top:0;z-index:2;background:var(--surface)}
+#pg-doluluk .dl-gun{text-align:center;font-size:12px;font-weight:600;line-height:1.15;color:var(--text);padding:2px 0 4px;white-space:nowrap;overflow:hidden}
+#pg-doluluk .dl-gun b{display:block;font-size:13px;font-weight:600;color:var(--text)}
+#pg-doluluk .dl-gun.dl-bugun b{color:var(--green)}
+#pg-doluluk .dl-gun.dl-tatil{opacity:.5}
+#pg-doluluk .dl-saat{font-size:10.5px;color:var(--text3);display:flex;align-items:center;justify-content:flex-end;padding-right:3px;white-space:nowrap}
+#pg-doluluk .dl-h{position:relative;box-sizing:border-box;height:30px;border-radius:8px;border:1px dashed color-mix(in srgb,var(--text) 14%,transparent);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--text);cursor:pointer;padding:0;background:transparent;font-family:inherit}
+#pg-doluluk .dl-h.dl-part{border:1px solid color-mix(in srgb,var(--green) 55%,transparent);background:linear-gradient(to top,color-mix(in srgb,var(--green) 38%,transparent) var(--dl-o,50%),transparent var(--dl-o,50%));color:var(--text)}
+#pg-doluluk .dl-h.dl-full{border:1px solid color-mix(in srgb,var(--accent,#c0504d) 65%,transparent);background:color-mix(in srgb,var(--accent,#c0504d) 30%,transparent);color:var(--text)}
+#pg-doluluk .dl-not i.dl-k0{border:1px dashed color-mix(in srgb,var(--text) 30%,transparent)}
+#pg-doluluk .dl-not i.dl-k1{background:linear-gradient(to top,color-mix(in srgb,var(--green) 45%,transparent) 50%,transparent 50%);border:1px solid color-mix(in srgb,var(--green) 55%,transparent)}
+#pg-doluluk .dl-not i.dl-k2{background:color-mix(in srgb,var(--accent,#c0504d) 40%,transparent);border:1px solid color-mix(in srgb,var(--accent,#c0504d) 65%,transparent)}
+#pg-doluluk .dl-h.dl-sec{outline:2px solid var(--text);outline-offset:1px}
+#pg-doluluk .dl-not{font-size:11.5px;color:var(--text3);margin:6px 2px 0;display:flex;gap:10px;flex-wrap:wrap}
+#pg-doluluk .dl-not i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+#pg-doluluk .dl-det{margin-top:var(--bosluk,4px)}
+#pg-doluluk .dl-det-b{font-size:13.5px;font-weight:600;margin:0 0 6px}
+#pg-doluluk .dl-sat{display:flex;align-items:center;gap:8px;padding:5px 0;border-top:1px solid color-mix(in srgb,var(--text) 12%,transparent);font-size:13px}
+#pg-doluluk .dl-sat:first-of-type{border-top:0}
+#pg-doluluk .dl-sat .dl-ad{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pg-doluluk .dl-sat .dl-alt{display:block;font-size:11px;color:var(--text3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pg-doluluk .dl-tip{flex:none;font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:9px;white-space:nowrap}
+#pg-doluluk .dl-tip.g{color:var(--green);background:color-mix(in srgb,var(--green) 14%,transparent);border:1px solid color-mix(in srgb,var(--green) 45%,transparent)}
+#pg-doluluk .dl-tip.o{color:var(--cyan,#22d3ee);background:color-mix(in srgb,var(--cyan,#22d3ee) 12%,transparent);border:1px solid color-mix(in srgb,var(--cyan,#22d3ee) 45%,transparent)}
+#pg-doluluk .dl-bos{font-size:12.5px;color:var(--text3);padding:2px 0}

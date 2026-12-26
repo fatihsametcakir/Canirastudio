@@ -1,0 +1,3 @@
+
+.oc-ust-sag{display:flex;align-items:center;justify-content:flex-end;gap:4px}
+.oc-tip{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:99px;font-size:11px;font-weight:700;line-height:1;color:var(--text2);background:color-mix(in srgb,var(--text) 7%,transparent);border:1px solid color-mix(in srgb,var(--text) 22%,transparent)}

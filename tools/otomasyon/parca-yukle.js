@@ -6,7 +6,7 @@ async function kos() {
   await new Promise(r => sun.listen(0, '127.0.0.1', r)); const KOKU = `http://127.0.0.1:${sun.address().port}/`;
   const b = await tarayici(), H = []; let n = 0; const ok = (k, m) => { n++; if (!k) H.push('  ✗ ' + m); };
   try {
-    for (const [ad, desen, kac] of [['ana parça bir kez', /ana-02\.js/, 1], ['üç ana parça iki kez', /ana-0[123]\.js/, 6], ['stil bir kez', /162-.*\.css/, 1], ['hiç inmiyor', /ana-01\.js/, 1e9]]) {
+    for (const [ad, desen, kac] of [['ana parça bir kez', /ana-02\./, 1], ['üç ana parça iki kez', /ana-0[123]\./, 6], ['stil bir kez', /test-ana-ust-sik\..*css/, 1], ['hiç inmiyor', /ana-01\./, 1e9]]) {
       const c = await b.newContext({ serviceWorkers: 'block', viewport: { width: 360, height: 780 } }), p = await c.newPage(), E = []; let k = 0, acilis = 0;
       p.on('pageerror', e => E.push(e.message)); p.on('dialog', d => d.dismiss().catch(() => {}));
       await p.route('**/*', r => { const u = r.request().url(); if (!u.startsWith(KOKU)) return r.abort(); if (/test\.html/.test(u)) acilis++; if (desen.test(u) && k < kac) { k++; return r.abort(); } return r.continue(); });
@@ -16,6 +16,10 @@ async function kos() {
       const x = E.filter(e => /is not defined/.test(e)); ok(!x.length, `${ad}: hata yağdı ${x.length}: ${x.slice(0, 3).join(' | ')}`);
       await c.close();
     }
+    // Yeni sürüm yayınlandıktan sonra önbellekteki ESKİ sayfa kendi dosyalarını bulur (Fatih 26 Aralık 13:08): git'teki sayfanın tüm dosyaları yerinde
+    { const c = require('child_process'), v = f => [...f.matchAll(/test-parca\/([^"?']+\.(?:js|css))/g)].map(x => x[1]), yok = l => l.filter(x => !fs.existsSync(path.join(KOK, 'test-parca', x)));
+      let e = ''; try { e = c.execFileSync('git', ['show', 'HEAD:test.html'], { cwd: KOK, maxBuffer: 1 << 28 }).toString(); } catch (_) {}
+      const a = yok(v(fs.readFileSync(path.join(KOK, 'test.html'), 'utf8'))), b2 = yok(v(e)); ok(!a.length, 'sayfanın dosyası yok: ' + a.slice(0, 3)); ok(!b2.length, 'önceki sayfanın dosyası yok: ' + b2.slice(0, 3)); }
   } finally { await b.close(); sun.close(); }
   return { hatalar: H, ozet: `${n} denetim` };
 }
