@@ -3320,6 +3320,17 @@ async function egTutarOnayla(k){
   try{await db.collection('ayarlar').doc(giderDocId()).update({egOdemeTutarlari:yeni});}
   catch(e){GIDER_AYARLARI.egOdemeTutarlari=eski;try{renderGiderRapor();}catch(e2){}showToast('Kaydedilemedi, tekrar deneyin');}
 }
+// Pratik payının hesabı: '(43.200 ÷ 9 sınıf)'; sınıflar farklı gün açık kaldıysa '(43.200 × 31 ÷ 251 gün)'. Tutarı tam vermeyen açıklama yazılmaz
+function pratikHesapNot(si,bas,bit,toplam,pay){
+  const f=n=>n.toLocaleString(LC()),yaz=x=>' <small>('+f(Math.round(toplam))+' '+x+')</small>',tut=n=>Math.abs(n-pay)<=1.01;
+  if(!(toplam>0)||!(pay>0))return '';
+  const w=S.siniflar.map(c=>({id:c.id,g:sinifAcikGun(c,bas,bit)})).filter(x=>x.g>0),sg=w.reduce((a,x)=>a+x.g,0),ben=(w.find(x=>x.id===si.id)||{}).g||0;
+  const bolum=n=>'÷ '+n+' '+L3('sınıf',n===1?'class':'classes','гр.');
+  if(w.length&&w.every(x=>x.g===w[0].g)&&tut(toplam/w.length))return yaz(bolum(w.length));
+  if(ben&&tut(toplam*ben/sg))return yaz('× '+ben+' ÷ '+f(sg)+' '+L3('gün','days','дн.'));
+  const a=S.siniflar.filter(s=>(s.durum||'aktif')!=='pasif').length;
+  return a&&tut(toplam/a)?yaz(bolum(a)):'';
+}
 function hesapSatir(ad,tutar,toplam){ // Sınıf Detayları hesap satırı: ad solda, tutar sağda
   const n=Math.round(tutar||0);
   return `<div class="gider-satir hs-satir${toplam?' hs-top':''}"><span>${ad}</span><b${n<0?' style="color:var(--sr-neg);"':''}>${(n<0?'−':'')+Math.abs(n).toLocaleString(LC())} ₺</b></div>`;
@@ -3354,7 +3365,7 @@ function egDonemBlokHtml(si,ay){
     cikti+=`<div class="hs-kutu"><div class="hs-bas">${L3('Eğitmen Hak Edişi','Instructor Earnings','Заработок преподавателей')}</div><div class="hs-alt">${L3((idx+1)+'. Dönem','Period '+(idx+1),'Период '+(idx+1))} · ${fmt(d.donemAralik.bas)} – ${fmt(d.donemAralik.bitis)}</div>
       ${hesapSatir(L3('Yapılan Derslerin Ücreti','Fees for Lessons Held','Оплата проведённых уроков'),d.sinifGelir)}
       ${hesapSatir(t('kira')+' <small>('+_aylikKira.toLocaleString(LC())+' × 12 ÷ 13)</small>',-d.kira)}
-      ${d.pratikPay>0?hesapSatir(t('x_pratik_kira_payi'),-d.pratikPay):''}
+      ${d.pratikPay>0?hesapSatir(t('x_pratik_kira_payi')+(p=>pratikHesapNot(si,d.donemAralik.bas,d.donemAralik.bitis,(p.saat||0)*(p.saatlikUcret||0)*pratikCumartesiSayisi(d.donemAralik.bas,d.donemAralik.bitis),d.pratikPay))(pratikKiraTarihte(ds(d.donemAralik.bas))),-d.pratikPay):''}
       ${(d.bolunenKalemler||[]).map(k=>hesapSatir(egEsc(k.ad),-k.tutar)).join('')}
       ${hesapSatir(L3('Kalan','Left','Остаток'),_kalan,true)}
       ${h}

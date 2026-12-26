@@ -1644,7 +1644,7 @@ async function renderGiderRapor(){
         </div>
         <div style="font-size:10.5px;color:var(--text3);margin:-4px 0 4px;">Gelirden zaten düşüldü: ${d.iade.kalemler.map(x=>x.ad+' −'+x.tutar.toLocaleString(LC())+' ₺').join(' · ')}</div>`:''}
         ${hesapSatir(t('kira'),-d.kira)}
-        ${d.pratikPay>0?hesapSatir(t('x_pratik_kira_payi'),-d.pratikPay):''}
+        ${d.pratikPay>0?hesapSatir(t('x_pratik_kira_payi')+pratikHesapNot(d.si,d.donemAralik.bas,d.donemAralik.bitis,pratikKiraAyToplami(GIDER_AY+'-01'),d.pratikPay),-d.pratikPay):''}
         ${(d.bolunenKalemler||[]).map(k=>hesapSatir(egEsc(k.ad),-k.tutar)).join('')}
         ${!d.ikiBasEgitmen&&d.asistanOdeme+d.asistan2Odeme>0?hesapSatir(L3('Eğitmen Ödemeleri','Instructor Payments','Выплаты преподавателям'),-(d.asistanOdeme+d.asistan2Odeme)):''}
 
