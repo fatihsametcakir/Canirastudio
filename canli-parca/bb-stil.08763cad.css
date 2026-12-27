@@ -1,0 +1,5 @@
+
+.bb-baslik{font-family:'Cormorant Garamond','Fraunces',serif;font-weight:700;font-size:30px;line-height:1.1;letter-spacing:.01em;color:var(--text);padding:2px 2px 6px;margin:0 0 var(--bosluk,4px);white-space:nowrap;overflow:hidden;text-overflow:clip;transform-origin:left center;will-change:transform,opacity;}
+.bb-yigin{display:grid;align-items:center;min-width:0;}
+.bb-yigin>*{grid-area:1/1;}
+.bb-mini{font-family:'Cormorant Garamond','Fraunces',serif;font-weight:700;font-size:17px;letter-spacing:.03em;line-height:1.1;color:var(--text);white-space:nowrap;opacity:0;pointer-events:none;will-change:opacity,transform;}

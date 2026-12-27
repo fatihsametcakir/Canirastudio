@@ -1,0 +1,12 @@
+
+.student-name.donuk-karma{display:flex;align-items:center;gap:6px;overflow:visible;}
+.student-name.donuk-karma>.og-hap{flex:0 1 auto;min-width:0;}
+.student-name.donuk-karma>span:not(.og-hap){flex:none;}
+.donuk-i{flex:none;margin:-4px 0;width:22px;height:22px;min-height:0;padding:0;box-sizing:border-box;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--amber) 70%,transparent);background:color-mix(in srgb,var(--amber) 14%,transparent);color:var(--amber);font:600 13px/1 Fraunces,serif;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;}
+#m-donuk-bilgi .db-satir{--k:var(--green);display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--k) 35%,transparent);border-left:3px solid var(--k);background:color-mix(in srgb,var(--k) 8%,transparent);}
+:root:root:root #m-donuk-bilgi .db-satir.donuk{--k:var(--amber);border-color:color-mix(in srgb,var(--amber) 35%,transparent);border-left-color:var(--amber);}
+#m-donuk-bilgi .db-orta{flex:1;min-width:0;}
+#m-donuk-bilgi .db-ad{font-size:14px;font-weight:600;white-space:nowrap;}
+#m-donuk-bilgi .db-hak{font-size:12px;color:var(--text2);margin-top:2px;white-space:nowrap;}
+#m-donuk-bilgi .badge{flex:none;gap:4px;white-space:nowrap;}
+#m-donuk-bilgi .db-not{font-size:12.5px;line-height:1.5;color:var(--text2);padding:8px 2px 4px;}

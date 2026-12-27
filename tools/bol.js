@@ -134,6 +134,11 @@ function yazParca(ad, uz, icerik) {
   fs.writeFileSync(path.join(klasor, f), icerik, 'utf8'); YENI.add(f); return `${klasorAd}/${f}`;
 }
 
+const CANLI = klasorAd === 'canli-parca';
+// Canlıda <head> içi yerinde kalır (critical inline CSS): ayrılsaydı yavaş ağda açılış ekranı ≈4 sn boş beklerdi (ölçüldü)
+const BASLIK = CANLI ? h.indexOf('</head>') : 0; if (BASLIK < 0) throw new Error('</head> yok');
+const bas0 = h.slice(0, BASLIK); h = h.slice(BASLIK);
+
 h = h.replace(/<script([^>]*)>([\s\S]*?)<\/script>/g, (tam, attr, kod) => {
   if (/\bsrc\s*=/.test(attr) || /type\s*=\s*["']?(module|application\/json|importmap)/i.test(attr)) return tam;
   if (!kod.trim()) return tam;
@@ -163,10 +168,15 @@ h = h.replace(/<style([^>]*)>([\s\S]*?)<\/style>/g, (tam, attr, css) => {
 
 /* Bir parça inmezse (bağlantı koptu) sayfa yarım çalışmasın: en çok 2 kez kendisi yeniler, yine inmezse uyarı gösterir. Satır içi kalmalı.
  * Sayaç window.name'de: test sayfası sessionStorage anahtarlarını sonradan 'test_' önekiyle değiştiriyor, orada sayaç hep sıfırlanır. */
+h = bas0 + h;
+const METIN = CANLI ? { tr: ['Sayfa tam inmedi. İnternetinizi kontrol edin.', 'Yeniden Dene'], en: ['The page did not load fully. Check your internet connection.', 'Try Again'], ru: ['Страница загрузилась не полностью. Проверьте интернет.', 'Повторить'] } : { tr: ['Test sayfası tam inmedi. İnternetinizi kontrol edin.', 'Yeniden Dene'] };
+// Canlıda 2 yenileme de yetmezse tek dosyalık yedek sayfa (kaynak.html) açılır; o da açılamazsa uyarı (graceful fallback)
+const YEDEK = CANLI ? `if(n===2){window.name='parca:3';window.stop();location.replace('kaynak.html'+location.search+location.hash);return;}` : '';
 const KORUMA = `<script id="parca-koruma">(function(){var bitti=false,n=+(/^parca:(\\d)$/.exec(window.name)||[])[1]||0;
 addEventListener('error',function(e){if(bitti&&e.target===window){e.stopImmediatePropagation();e.preventDefault();return;}var x=e.target,u=x&&(x.src||x.href)||'';if(bitti||u.indexOf('${klasorAd}/')<0)return;bitti=true;
 if(n<2){window.name='parca:'+(n+1);window.stop();setTimeout(function(){location.reload();},600);return;}
-window.name='';window.stop();document.documentElement.innerHTML='<body style="background:#000;color:#eee;font:16px sans-serif;text-align:center;padding:40vh 24px 0"><p>Test sayfası tam inmedi. İnternetinizi kontrol edin.</p><button style="padding:12px 24px;font-size:16px" onclick="location.reload()">Yeniden Dene</button></body>';},true);
+${YEDEK}var M=${JSON.stringify(METIN)},d='tr';try{d=localStorage.getItem('appLang')||d;}catch(_){}M=M[d]||M.tr;
+window.name='';window.stop();document.documentElement.innerHTML='<body style="background:#000;color:#eee;font:16px sans-serif;text-align:center;padding:40vh 24px 0"><p>'+M[0]+'</p><button style="padding:12px 24px;font-size:16px" onclick="location.reload()">'+M[1]+'</button></body>';},true);
 addEventListener('load',function(){if(!bitti&&n)window.name='';});})();</script>`;
 if (!/<head[^>]*>/.test(h)) throw new Error('<head> yok');
 h = h.replace(/<head[^>]*>/, (m) => m + '\n' + KORUMA);
@@ -176,7 +186,9 @@ fs.writeFileSync(girdi, h, 'utf8');
  * Sayfa HEAD ile aynıysa git'teki dosyalara dokunulmaz (yeniden üretim fark çıkarmasın). */
 const git = (...a) => { try { return require('child_process').execFileSync('git', a, { cwd: path.dirname(girdi), maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] }).toString(); } catch (e) { return null; } };
 const bas = git('show', 'HEAD:./' + path.basename(girdi));
-const kalsin = new Set(bas === h ? (git('ls-files', klasorAd) || '').split('\n').map(x => path.basename(x)) : [...(bas || '').matchAll(new RegExp(klasorAd + '/([^"?]+)', 'g'))].map(x => x[1]));
+const adlar = t => [...(t || '').matchAll(new RegExp(klasorAd + '/([^"?]+)', 'g'))].map(x => x[1]);
+// Yayındaki sayfa = origin/main (daldayken HEAD ondan farklı olabilir): ikisinin de dosyaları korunur
+const kalsin = new Set(bas === h ? (git('ls-files', klasorAd) || '').split('\n').map(x => path.basename(x)) : [...adlar(bas), ...adlar(git('show', 'origin/main:./' + path.basename(girdi)))]);
 let eskiSay = 0;
 for (const f of fs.readdirSync(klasor)) { if (YENI.has(f)) continue; if (kalsin.has(f)) { eskiSay++; continue; } fs.unlinkSync(path.join(klasor, f)); }
 console.log(`önceki yayından korunan dosya: ${eskiSay}`);

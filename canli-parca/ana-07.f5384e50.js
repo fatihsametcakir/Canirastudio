@@ -827,7 +827,7 @@ function toggleOgSifreGoster(){
 
 // Portal oturum kontrolü
 // Güvenli portal: tüm işlemler sunucu fonksiyonundan geçer (veritabanına doğrudan erişim yok)
-const PORTAL_API='https://test-ortami-sunucu-fonksiyonu-yok.invalid/portal';
+const PORTAL_API='https://europe-west1-canirinastudio.cloudfunctions.net/portal';
 let PORTAL_TOKEN=null;
 async function portalApi(islem,ekstra){
   let r;
@@ -853,6 +853,7 @@ async function portalVeriYukle(){
   for(const k of ['ogrenciler','siniflar','odemeler','yoklamalar','ozelPaketler','ozelSeanslar','ogrenciGecmisi','tatiller','egitmenler'])S[k]=(d[k]||[]).map(x=>g(x));
   S._portalNotlar=(d.notlarim||[]).map(x=>g(x));
   S._portalHareket=d.hareketler?g(d.hareketler):null;
+  S._portalOzel=d.ozel?g(d.ozel):null;
   return {ilkGiris:false};
 }
 function portalLoginKontrol(){

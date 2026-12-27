@@ -1,0 +1,11 @@
+
+.egtt{--grup-renk:var(--amber)}
+.egtt-liste{padding:2px 12px 12px;display:flex;flex-direction:column;gap:var(--bosluk,4px)}
+.egtt-satir{display:flex;align-items:stretch;gap:10px;border:1px solid color-mix(in srgb,var(--rc) 34%,var(--border2));background:color-mix(in srgb,var(--rc) 7%,var(--surface));border-radius:10px;padding:8px 10px;min-width:0}
+.egtt-bar{flex:none;width:3px;border-radius:3px;background:var(--rc)}
+.egtt-ic{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.egtt-ust{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.egtt-tarih{font-size:13px;font-weight:600;color:var(--text);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.egtt-ust .badge{flex:none;min-width:88px;text-align:center;justify-content:center}
+.egtt-alt{font-size:12px;color:var(--text2);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.egtt-bos{font-size:12px;color:var(--text3)}

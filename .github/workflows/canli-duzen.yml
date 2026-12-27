@@ -1,0 +1,50 @@
+name: Canlıyı Geri Al (Tek Dosya)
+
+# Mekanik bölmede sorun çıkarsa canlı sayfayı yeniden TEK DOSYA yapar (rollback). Veritabanına, ödemelere, ders haklarına dokunmaz.
+# Actions → 'Canlıyı Geri Al (Tek Dosya)' → Run workflow. ≈2-3 dk sonra yayında; telefonda uygulamayı kapatıp açmak yeter.
+on:
+  workflow_dispatch:
+    inputs:
+      duzen:
+        description: 'tek = geri al (tek dosya) · bolunmus = bölünmüş düzene dön'
+        type: choice
+        options: [tek, bolunmus]
+        default: tek
+      kuru:
+        description: 'Yalnızca prova (yayına almaz)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  duzen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Üret
+        env:
+          DUZEN: ${{ inputs.duzen }}
+        run: |
+          if [ "$DUZEN" = "bolunmus" ]; then (cd tools && npm install --no-save --no-audit --no-fund acorn); fi
+          python3 -B tools/canli-uret.py "--$DUZEN" --surum
+          if [ "$DUZEN" = "tek" ]; then cmp index.html kaynak.html; fi
+          git status --short | head
+      - name: Yayına al
+        if: ${{ !inputs.kuru }}
+        env:
+          DUZEN: ${{ inputs.duzen }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add index.html sw.js tools/canli-mod.txt canli-parca
+          git commit -m "Canlı sayfa düzeni: $DUZEN"
+          git pull --rebase
+          git push

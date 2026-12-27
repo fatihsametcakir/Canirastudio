@@ -6,7 +6,9 @@ on:
   push:
     branches: [main]
     paths:
+      - 'kaynak.html'
       - 'index.html'
+      - 'canli-parca/**'
       - 'test.html'
       - 'test-parca/**'
       - 'sw.js'

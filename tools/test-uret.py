@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""index.html'den TEST ortamı sayfasını (test.html) üretir.
-Kullanım:  python3 tools/test-uret.py [kaynak.html] [--tek]   (varsayılan: index.html; --tek = bölme yok)
+"""kaynak.html'den TEST ortamı sayfasını (test.html) üretir.
+Kullanım:  python3 tools/test-uret.py [kaynak.html] [--tek]   (varsayılan: kaynak.html; --tek = bölme yok)
 
 Test sayfası canlı veritabanına ASLA dokunmaz:
   - Firestore projesi  : caniratest (canlı: canirinastudio)
@@ -13,7 +13,7 @@ import re, sys, pathlib
 KOK = pathlib.Path(__file__).resolve().parent.parent
 _arg = [a for a in sys.argv[1:] if not a.startswith('--')]
 TEK = '--tek' in sys.argv   # --tek: bölme aşamasını atla (karşılaştırma için tek dosyalık test.html)
-kaynak = pathlib.Path(_arg[0]) if _arg else KOK / 'index.html'
+kaynak = pathlib.Path(_arg[0]) if _arg else KOK / 'kaynak.html'
 s = kaynak.read_text(encoding='utf-8')
 
 def degistir(eski, yeni, adet=1):

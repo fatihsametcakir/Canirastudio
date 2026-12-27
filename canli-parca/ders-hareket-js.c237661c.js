@@ -46,7 +46,7 @@ var DHK={og:'',si:'',lim:15};
   function siniflar(ogId,portal){
     var L=S.siniflar.filter(function(s){return (s.kayitlar||[]).some(function(k){return k.ogrenciId===ogId;});}).map(function(s){return {id:s.id,ad:s.ad};});
     if(!portal)S.siniflar.forEach(function(s){if(!L.some(function(x){return x.id===s.id;})&&S.odemeler.some(function(o){return o.sinifId===s.id&&o.ogrenciId===ogId;}))L.push({id:s.id,ad:s.ad+' · '+L3('Eski Sınıf','Former Class','Бывшая группа')});});
-    if(!portal&&ozelHareketVar(ogId))L.push({id:'__ozel',ad:t('ozel_dersler')});
+    if(ozelHareketVar(ogId))L.push({id:'__ozel',ad:t('ozel_dersler')});
     return L;
   }
   window.dersHareketHtml=function(ogId,portal,tekSi){ // tekSi: yalnız bu sınıf (Kayıt İşlemleri; sınıf ve bakiye zaten üstte yazar)
@@ -56,7 +56,7 @@ var DHK={og:'',si:'',lim:15};
     if(!L.some(function(x){return x.id===DHK.si;}))DHK.si=L[0].id;
     var sec=L.find(function(x){return x.id===DHK.si;}),H=portal&&PORTAL_TOKEN?(S._portalHareket||{})[DHK.si]:DHK.si==='__ozel'?null:dersHareketleri(ogId,DHK.si),html='';
     if(L.length>1)html+='<select class="tema-sel dhk-sec" onchange="dersHareketSinif(this.value)">'+L.map(function(x){return '<option value="'+esc(x.id)+'"'+(x.id===DHK.si?' selected':'')+'>'+esc(x.ad)+'</option>';}).join('')+'</select>';
-    if(DHK.si==='__ozel')return html+ozelHareketHtml(ogId,null,DHK.lim,'dersHareketDaha()');
+    if(DHK.si==='__ozel')return html+ozelHareketHtml(ogId,null,DHK.lim,'dersHareketDaha()',portal);
     if(!H)return html+'<div class="empty" style="padding:24px 0;"><div class="empty-text">'+L3('Hareket yok','No activity','Нет операций')+'</div></div>';
     var b=H.bakiye;
     if(!tekSi)html+='<div class="dhk-ozet"><div style="min-width:0;flex:1;"><div class="dhk-sinif">'+esc(sec.ad)+'</div><div class="dhk-bitis">'+(H.tek?L3('Tek Ders','Single Lesson','Разовый урок'):H.bitis?esc(bitisKisa(H.bitis)):L3('Ders Bakiyesi','Lesson Balance','Баланс уроков'))+'</div></div>'
@@ -84,7 +84,7 @@ var DHK={og:'',si:'',lim:15};
   window.portalOdeSec=function(x){PORTAL_ODE_TAB=x;DHK.lim=15;renderPortalIcerik();};
   var _r=window.renderPortalOdemeler;
   window.renderPortalOdemeler=async function(el,og){
-    var var_=!PORTAL_TOKEN||!!S._portalHareket; // sunucu göndermiyorsa sekme çıkmaz
+    var var_=!PORTAL_TOKEN||!!S._portalHareket||!!S._portalOzel; // sunucu göndermiyorsa sekme çıkmaz
     var ust=var_?'<div class="detay-tab-row" style="margin-bottom:8px;">'+[['odemeler',t('nav_odemeler')],['hareket',L3('Ders Hareketleri','Lesson Activity','Движение уроков')]].map(function(x){return '<div class="detay-tab'+(PORTAL_ODE_TAB===x[0]?' active':'')+'" onclick="portalOdeSec(\''+x[0]+'\')">'+x[1]+'</div>';}).join('')+'</div>':'';
     if(var_&&PORTAL_ODE_TAB==='hareket'){el.innerHTML=ust+'<div class="portal-card dhk-kart">'+dersHareketHtml(og.id,true)+'</div>';return;}
     var k=document.createElement('div');await _r.call(this,k,og);if(PORTAL_TAB==='odemeler'&&!(var_&&PORTAL_ODE_TAB==='hareket'))el.innerHTML=ust+k.innerHTML; // bu arada başka bölüme geçildiyse üzerine yazma

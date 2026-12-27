@@ -1,0 +1,7 @@
+
+#m-sifre-talep{z-index:10001!important}
+.su-link{display:block;margin:12px auto 0;background:none;border:none;color:var(--text3);font-size:13px;cursor:pointer;text-decoration:underline;padding:6px;}
+#su-hata:not(:empty){font-size:13px;line-height:1.4;color:var(--accent);margin-top:6px;}
+.su-sonuc{text-align:center;padding:10px 4px 4px;font-size:14px;line-height:1.5;color:var(--text2);}
+.su-sonuc b{display:block;font-size:16px;color:var(--text);margin-bottom:6px;}
+.st-sifre{font-size:24px;font-weight:700;letter-spacing:1px;text-align:center;padding:14px 8px;margin:10px 0;border:1.5px solid #d9ac52a6;border-radius:14px;background:var(--surface2);user-select:all;overflow-wrap:anywhere;}

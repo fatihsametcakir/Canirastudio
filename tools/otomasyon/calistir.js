@@ -27,6 +27,12 @@ const komut = (c, a, o = {}) => { const r = spawnSync(c, a, { cwd: KOK, encoding
 
 (async () => {
   if (has('--uretim')) {
+    await adim('canlı index.html üretimi güncel mi (canli-uret.py → git farkı yok)', () => {
+      const u = komut('python3', ['-B', 'tools/canli-uret.py']);
+      if (u.kod !== 0) return { hatalar: ['  ✗ üretim başarısız:\n' + u.cikti.split('\n').slice(-6).join('\n')] };
+      const g = komut('git', ['status', '--porcelain', '--', 'index.html', 'canli-parca']);
+      return { hatalar: g.cikti ? ['  ✗ index.html/canli-parca üretimden farklı (elle düzenlenmez; kaynak.html düzenlenip üretilir):\n' + g.cikti.split('\n').slice(0, 6).join('\n')] : [] };
+    });
     await adim('test.html üretimi güncel mi (test-uret.py → git farkı yok)', () => {
       const u = komut('python3', ['tools/test-uret.py']);
       if (u.kod !== 0) return { hatalar: ['  ✗ üretim başarısız:\n' + u.cikti.split('\n').slice(-6).join('\n')] };
@@ -34,17 +40,16 @@ const komut = (c, a, o = {}) => { const r = spawnSync(c, a, { cwd: KOK, encoding
       return { hatalar: g.cikti ? ['  ✗ test.html/test-parca üretimden farklı (üretip commit etmek gerekir):\n' + g.cikti.split('\n').slice(0, 6).join('\n')] : [] };
     });
   }
-  await adim('JS sözdizimi (index.html + test-parca/*.js)', () => {
+  await adim('JS sözdizimi (kaynak.html + index.html + parçalar)', () => {
     const hatalar = []; let n = 0;
-    const html = fs.readFileSync(path.join(KOK, 'index.html'), 'utf8');
-    for (const m of html.matchAll(/<script(\s[^>]*)?>([\s\S]*?)<\/script>/g)) {
+    for (const sf of ['kaynak.html', 'index.html']) for (const m of fs.readFileSync(path.join(KOK, sf), 'utf8').matchAll(/<script(\s[^>]*)?>([\s\S]*?)<\/script>/g)) {
       const at = m[1] || ''; if (/\ssrc=|type=["']?(module|application\/json|importmap)/.test(at) || !m[2].trim()) continue;
-      n++; try { new vm.Script(m[2]); } catch (e) { hatalar.push('  ✗ index.html script #' + n + ': ' + e.message); }
+      n++; try { new vm.Script(m[2]); } catch (e) { hatalar.push('  ✗ ' + sf + ' script #' + n + ': ' + e.message); }
     }
-    const pd = path.join(KOK, 'test-parca');
+    for (const kl of ['test-parca', 'canli-parca']) { const pd = path.join(KOK, kl);
     if (fs.existsSync(pd)) for (const f of fs.readdirSync(pd).filter(x => x.endsWith('.js'))) {
-      n++; try { new vm.Script(fs.readFileSync(path.join(pd, f), 'utf8'), { filename: f }); } catch (e) { hatalar.push('  ✗ test-parca/' + f + ': ' + e.message); }
-    }
+      n++; try { new vm.Script(fs.readFileSync(path.join(pd, f), 'utf8'), { filename: f }); } catch (e) { hatalar.push('  ✗ ' + kl + '/' + f + ': ' + e.message); }
+    } }
     for (const f of ['sw.js', 'functions/index.js', 'functions/hesap.js', 'functions/eg-odeme.js']) {
       if (!fs.existsSync(path.join(KOK, f))) continue; n++;
       try { new vm.Script(fs.readFileSync(path.join(KOK, f), 'utf8').replace(/^#!.*/, ''), { filename: f }); } catch (e) { if (!/import|export|await/.test(e.message)) hatalar.push('  ✗ ' + f + ': ' + e.message); }
@@ -97,6 +102,7 @@ const komut = (c, a, o = {}) => { const r = spawnSync(c, a, { cwd: KOK, encoding
   for (const d of ['test.html', 'index.html']) await adim(`Sınıf Detayları: ödenmemiş eğitmen tutarı tek satır [${d}]`, () => require('./egitmen-uyari').kos({ dosya: d }));
   for (const d of ['test.html', 'index.html']) await adim(`Sınıf Detayları: 'Ödeme bekliyor' kartları sırayla gelir [${d}]`, () => require('./bekleyen-sira').kos({ dosya: d }));
   for (const d of ['test.html', 'index.html']) await adim(`Asistan paneli: telafi kartı + şifre değiştirme [${d}]`, () => require('./asistan-ekran').kos({ dosya: d }));
+  await adim('Canlı sayfa bölünmesi: kaynakla birebir + geri dönüş provası', () => require('./canli-bolme').kos());
   await adim('Test sayfası: inmeyen parçada kendini yeniler', () => require('./parca-yukle').kos());
   for (const d of ['test.html', 'index.html']) await adim(`Yönetim: Yoklama/Takvim'de telafi [${d}]`, () => require('./telafi-yonetim').kos({ dosya: d }));
   for (const d of ['test.html', 'index.html']) await adim(`Ders Hareketleri: satırlar kuraldan, son bakiye = ekrandaki hak [${d}]`, () => require('./ders-hareket').kos({ dosya: d }));

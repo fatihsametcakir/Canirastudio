@@ -1,11 +1,11 @@
 /**
  * functions/hesap.js üretici.
- * Eğitmen gelir hesabı, yönetici uygulamasındaki (index.html) hesapla BİREBİR aynı olmalı. Hesap kodunu elle kopyalamak yerine
- * index.html'deki ilgili fonksiyonlar (sinifDonemPayHesapla ve bağımlıları) otomatik ayıklanıp functions/hesap.js'e yazılır.
- * index.html'de kira/gelir/dönem hesabı değişirse şunu çalıştırın:   cd tools && npm i --no-save acorn acorn-walk && node hesap-uret.js
+ * Eğitmen gelir hesabı, yönetici uygulamasındaki (kaynak.html) hesapla BİREBİR aynı olmalı. Hesap kodunu elle kopyalamak yerine
+ * kaynak.html'deki ilgili fonksiyonlar (sinifDonemPayHesapla ve bağımlıları) otomatik ayıklanıp functions/hesap.js'e yazılır.
+ * kaynak.html'de kira/gelir/dönem hesabı değişirse şunu çalıştırın:   cd tools && npm i --no-save acorn acorn-walk && node hesap-uret.js
  */
 const acorn = require('acorn'), walk = require('acorn-walk'), fs = require('fs'), path = require('path');
-const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '..', 'kaynak.html'), 'utf8');
 const src = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).sort((a, b) => b.length - a.length)[0];
 const ast = acorn.parse(src, { ecmaVersion: 2022, sourceType: 'script' });
 const top = new Map();
