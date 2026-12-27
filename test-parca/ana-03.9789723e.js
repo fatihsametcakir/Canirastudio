@@ -974,6 +974,8 @@ document.addEventListener('DOMContentLoaded',()=>{
   });
 });
 window.addEventListener('resize',()=>{try{odemeSatirSigdir();}catch(e){}});
+// Yazı tipi geç inerse (ilk açılış) yedek yazı tipiyle alınan ölçü yanlış kalıp yazı kesiliyordu: inince bir kez daha
+if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',()=>{try{odemeSatirSigdir();}catch(e){}});
 function toggleOdemeSinif(id){try{setTimeout(odemeSatirSigdir,30);}catch(e){}if(ODEME_ACIK.has(id))ODEME_ACIK.delete(id);else ODEME_ACIK.add(id);const body=document.getElementById('odeme-body-'+id),chev=document.getElementById('odeme-chev-'+id);if(!body||!chev)return;const a=ODEME_ACIK.has(id);body.classList.toggle('open',a);chev.classList.toggle('open',a);}
 function toggleGiderKart(id){if(GIDER_RAPOR_ACIK.has(id))GIDER_RAPOR_ACIK.delete(id);else GIDER_RAPOR_ACIK.add(id);const body=document.getElementById('gr-body-'+id),chev=document.getElementById('gr-chev-'+id);if(!body||!chev)return;const a=GIDER_RAPOR_ACIK.has(id);body.classList.toggle('open',a);chev.classList.toggle('open',a);}
 function toggleGelirSinif(id){
@@ -5553,7 +5555,7 @@ const OT_GUN_ADLARI_MAP={
   ru:['Вс','Пн','Вт','Ср','Чт','Пт','Сб'],
 };
 function OT_GUN_ADLARI_F(){return OT_GUN_ADLARI_MAP[LANG]||OT_GUN_ADLARI_MAP.tr;}
-const OT_BASLANGIC=10, OT_BITIS=22; // 10:00 - 22:00
+const OT_BASLANGIC=9, OT_BITIS=22; // 09:00 - 22:00
 const OT_TOPLAM_SLOT=(OT_BITIS-OT_BASLANGIC)*2; // yarım saatlik slot sayısı
 
 function otSlotIndex(saatStr){
@@ -6442,9 +6444,9 @@ function veriKontrolAc(){
       +'</div>';
   }).join('');
   const ov=document.createElement('div');ov.id='veri-kontrol';
-  ov.style.cssText='position:fixed;inset:0;z-index:9000;background:rgba(8,8,14,.72);display:flex;align-items:flex-start;justify-content:center;padding:16px 14px;';
+  ov.style.cssText='position:fixed;inset:0;z-index:9000;background:rgba(8,8,14,.72);display:flex;align-items:flex-start;justify-content:center;padding:max(16px,calc(env(safe-area-inset-top,0px) + 8px)) 14px max(16px,env(safe-area-inset-bottom,0px));';
   ov.onclick=e=>{if(e.target===ov)ov.remove();};
-  ov.innerHTML='<div style="background-color:var(--surface);border:2px solid #d9ac52b0;border-radius:var(--radius);width:100%;max-width:420px;max-height:calc(100dvh - 32px);display:flex;flex-direction:column;box-shadow:0 18px 50px rgba(0,0,0,.6);">'
+  ov.innerHTML='<div style="background-color:var(--surface);border:2px solid #d9ac52b0;border-radius:var(--radius);width:100%;max-width:420px;max-height:100%;display:flex;flex-direction:column;box-shadow:0 18px 50px rgba(0,0,0,.6);">'
     +'<div style="padding:14px 16px 8px;border-bottom:1px solid #d9ac52a6;"><div style="font-family:Fraunces,serif;font-size:19px;font-weight:600;color:#d9ac52;">Veri Kontrolü</div>'
     +'<div style="font-size:12px;color:var(--text2);margin-top:2px;">'+(toplam?toplam+' şüpheli kayıt bulundu. Bu ekran yalnızca gösterir, hiçbir veriyi değiştirmez.':'Şüpheli kayıt bulunamadı.')+'</div></div>'
     +'<div style="overflow-y:auto;padding:12px 14px;flex:1;">'+html+'</div>'
@@ -6457,7 +6459,7 @@ function ogKartBilgiAc(ev){
   const T=OG_BILGI_METIN[LANG]||OG_BILGI_METIN.tr;
   const d=ogDagilimHesapla();
   const ov=document.createElement('div');ov.id='og-kart-bilgi';
-  ov.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(8,8,14,.72);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:20px;';
+  ov.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(8,8,14,.72);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:max(20px,calc(env(safe-area-inset-top,0px) + 8px)) 20px max(20px,env(safe-area-inset-bottom,0px));';
   ov.onclick=()=>ov.remove();
   const satir=(sayi,etiket,renk)=>'<div style="display:flex;align-items:center;gap:10px;padding:5px 10px;margin-bottom:4px;background:var(--surface2);border:1.5px solid color-mix(in srgb,'+renk+' 60%,transparent);border-left:4px solid '+renk+';border-radius:var(--radius-sm);">'
     +'<span style="font-family:Fraunces,serif;font-size:18px;font-weight:600;color:var(--text);min-width:30px;">'+sayi+'</span>'
@@ -6468,7 +6470,7 @@ function ogKartBilgiAc(ev){
   const cokluListe=d.coklu.length?d.coklu.map(c=>'<div style="padding:5px 0;border-top:1px solid var(--border);font-size:12.5px;"><b style="font-weight:600;">'+waHtmlEsc(c.ad)+'</b><div style="color:var(--text3);font-size:11.5px;">'+c.siniflar.map(waHtmlEsc).join(' · ')+'</div></div>').join(''):'<div style="font-size:12px;color:var(--text3);">'+T.yok+'</div>';
   const tekListe=d.tekDers.length?d.tekDers.map(c=>'<div style="padding:5px 0;border-top:1px solid var(--border);font-size:12.5px;"><b style="font-weight:600;">'+waHtmlEsc(c.ad)+'</b><div style="color:var(--text3);font-size:11.5px;">'+c.siniflar.map(waHtmlEsc).join(' · ')+'</div></div>').join(''):'<div style="font-size:12px;color:var(--text3);padding:4px 0;">'+T.tekYok+'</div>';
   const dondurListe=d.dondurulmus.length?d.dondurulmus.map(c=>'<div style="padding:5px 0;border-top:1px solid var(--border);font-size:12.5px;"><b style="font-weight:600;">'+waHtmlEsc(c.ad)+'</b><div style="color:var(--text3);font-size:11.5px;">'+c.siniflar.map(waHtmlEsc).join(' · ')+'</div></div>').join(''):'<div style="font-size:12px;color:var(--text3);">'+T.dondurYok+'</div>';
-  ov.innerHTML='<div class="ogb" onclick="event.stopPropagation()" style="background:linear-gradient(160deg,#ff6b6b14,transparent 55%);background-color:var(--surface);border:2px solid #ff6b6bb0;border-radius:var(--radius);padding:14px;width:100%;max-height:calc(100dvh - 24px);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 30px #ff6b6b30;"><div class="ogb-ic">'
+  ov.innerHTML='<div class="ogb" onclick="event.stopPropagation()" style="background:linear-gradient(160deg,#ff6b6b14,transparent 55%);background-color:var(--surface);border:2px solid #ff6b6bb0;border-radius:var(--radius);padding:14px;width:100%;max-height:100%;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 30px #ff6b6b30;"><div class="ogb-ic">'
     +'<div class="ogb-grid"><div class="ogb-sol">'+'<div style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text2);">'+T.baslik+etiket(T.kisi,'#ff6b6b')+'</div>'
     +'<div style="font-family:Fraunces,serif;font-size:42px;font-weight:600;color:var(--text);line-height:1.1;margin:2px 0;">'+d.toplam+'</div>'
     +'<div style="font-size:11.5px;color:var(--text3);margin-bottom:12px;">'+T.alt+'</div>'

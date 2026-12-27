@@ -109,6 +109,7 @@
   label{font-size:11px;font-weight:600;color:var(--text2);display:block;margin:14px 0 6px;letter-spacing:.08em;text-transform:uppercase;}
   label:first-of-type{margin-top:0;}
   input[type=text],input[type=date],textarea,select{width:100%;padding:12px 14px;border-radius:var(--radius-sm);border:1px solid var(--border2);font-family:'DM Sans',sans-serif;font-size:15px;background:var(--surface2);color:var(--text);transition:border-color .2s;outline:none;}
+  @supports (-webkit-touch-callout:none){input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;box-sizing:border-box;max-width:100%;min-width:0;text-align:left;}input::-webkit-date-and-time-value{text-align:left;margin:0;min-height:1.35em;}} /* iPhone: tarih kutusu taşmasın */
   .card.dark input[type=text],.card.dark input[type=date],.card.dark textarea,.card.dark select{background:var(--surface);}
   select option{background:var(--surface2);color:var(--text);}
   textarea{resize:vertical;min-height:90px;line-height:1.6;font-size:14px;}
