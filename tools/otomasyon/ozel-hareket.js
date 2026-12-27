@@ -43,6 +43,19 @@ async function kos({ dosya = 'test.html', resim } = {}) {
       ok(dg.length === 12 && dg.every(x => !x.t && x.w === dg[0].w && x.h === dg[0].h), dil + ' paket düğmeleri ' + e(dg.map(x => [x.m, x.w, x.h, x.t]))); if (resim) await p.screenshot({ path: `${resim}_${dil}_${tema}_kart.png` });
       const du = await p.$('#ozel-list .pk-btn[onclick*="openOzelHareket(\'p2\')"]'); await du.scrollIntoViewIfNeeded(); await du.click(); await p.waitForTimeout(900); r = await tara('#m-ozel-hareket-content');
       ok(r.L.length === 5 && !r.kes.length && !trVar(r.L.slice(1).join(' ')), `${dil} paket penceresi ${r.L.length} ${e(r.kes)}`); if (resim) await p.screenshot({ path: `${resim}_${dil}_${tema}_paket.png` });
+      // Öğrenci portalı (Fatih 28 Aralık 00:34 'Görebilir'): önizleme + gerçek giriş (veri yalnız sunucudan); neden ve kişi görünmez
+      await p.evaluate(() => { document.querySelectorAll('.overlay.open').forEach(o => o.classList.remove('open')); PORTAL_OG_ID = 'a'; portalAc(); portalTab('odemeler'); portalOdeSec('hareket'); dersHareketSinif('__ozel'); }); await p.waitForTimeout(1200); r = await tara('#portal-icerik');
+      ok(r.L.length === 9 && r.sec === 2 && !r.kes.length && r.son === { tr: '11 Saat', en: '11 Hours', ru: '11 ч' }[dil], `${dil} portal ${r.L.length} ${r.sec} ${r.son} ${e(r.kes)}`); ok(!/gelmedi|x@y/.test(r.m), dil + ' portalda iç bilgi'); ok(!trVar(r.L.join(' ')), dil + ' portal Türkçe kalan ' + r.m.slice(0, 400));
+      if (resim) await p.screenshot({ path: `${resim}_${dil}_${tema}_portal.png` });
+      const sv = await p.evaluate(async () => {
+        const once = document.querySelector('#portal-icerik').innerHTML, yed = [S.ozelPaketler, S.ozelSeanslar, S.ogrenciGecmisi, S.siniflar, portalApi], bek = () => new Promise(r => setTimeout(r, 300));
+        const v = JSON.parse(JSON.stringify({ paketler: yed[0], seanslar: yed[1], iptaller: yed[2].filter(g => g.iptal) })); ['paketler', 'seanslar', 'iptaller'].forEach(k => v[k] = v[k].filter(x => x.ogrenciId === 'a')); v.seanslar.forEach(x => x.studyoAd = 'Moda');
+        portalApi = async () => ({ ogrenciler: S.ogrenciler, siniflar: [], odemeler: [], yoklamalar: [], ozelPaketler: [], ozelSeanslar: [], ogrenciGecmisi: [], tatiller: [], egitmenler: S.egitmenler, ozel: v });
+        PORTAL_TOKEN = 'x'; await portalVeriYukle(); renderPortalIcerik(); await bek(); const k = document.querySelector('#portal-icerik'), a = [k.querySelectorAll('.dhk-satir').length, k.querySelector('.dhk-son').textContent, k.querySelectorAll('.dhk-sec').length, /Moda/.test(k.innerText), S.ozelPaketler.length];
+        S._portalOzel = null; S._portalHareket = null; renderPortalIcerik(); await bek(); a.push(k.querySelectorAll('.dhk-satir').length); // sunucu göndermezse bölüm çıkmaz
+        PORTAL_TOKEN = null; PORTAL_OG_ID = null; portalApi = yed[4]; [S.ozelPaketler, S.ozelSeanslar, S.ogrenciGecmisi, S.siniflar] = yed; document.getElementById('portal-screen').style.display = 'none'; return a;
+      });
+      ok(e(sv) === e([9, { tr: '11 Saat', en: '11 Hours', ru: '11 ч' }[dil], 0, true, 0, 0]), dil + ' gerçek giriş ' + e(sv));
       if (dil === 'tr' && tema === 'white') {
         // Gerçek akışlar: +1,5 saat ekle, elle düzeltme, ders düş, onayla iptal (sahte veritabanı)
         const g = await p.evaluate(async () => {

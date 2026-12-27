@@ -165,5 +165,19 @@ const yoklamaSayi = () => Object.keys(kol('yoklamalar')).length;
   assert.deepStrictEqual(r.v.hareketler.h.satirlar.map((x) => [x.t, x.tur, x.n, x.b, x.y || '']), [[geri(28), 'odeme', 6, 6, ''], [geri(28), 'ders', -1, 5, 'gelmedi'], [geri(27), 'dusum', -1, 4, ''],
     [geri(21), 'ders', -1, 3, 'yok'], [geri(14), 'ders', -1, 2, 'geldi'], [geri(7), 'ders', -1, 1, 'yok'], [geri(7), 'telafi', -1, 0, 'gelmedi']]);
   assert.deepStrictEqual([r.v.hareketler.h.bakiye, r.v.hareketler.h.fark], [0, 0]);
+  // 9) Özel ders saat hareketleri (Fatih 28 Aralık 00:34): yalnız kendi paketi/dersi, yalnız gösterilen alanlar
+  ['ozelPaketler', 'ozelSeanslar', 'ogrenciGecmisi', 'ayarlar'].forEach((c) => { DB[c] = {}; });
+  kol('ayarlar').ozelStudyolar = { liste: [{ id: 1, ad: 'Moda' }] }; kol('ayarlar').subeler = { liste: [{ id: 'k', ad: 'Kadıköy', studyolar: [{ id: 2, ad: 'Salon 2' }] }] };
+  kol('ozelPaketler').p = { ogrenciId: 'o1', toplamSaat: 12, yapilanSaat: 1, tutar: 9000, tarih: '2026-12-01', egitmenIds: ['e1'], bazSaat: 0, not: 'GIZLI13', odemeler: [{ id: 'x', tarih: '2026-12-01', tutar: 4000, yontem: 'Nakit', ekleyen: 'GIZLI14' }], saatGecmis: [{ tur: 'toplam', n: 2, tarih: '2026-12-05', olusturma: 3, kullanici: 'GIZLI15' }] };
+  kol('ozelPaketler').b = { ogrenciId: 'o2', toplamSaat: 5, not: 'GIZLI16' };
+  kol('ozelSeanslar').s = { ogrenciId: 'o1', paketId: 'p', egitmenId: 'e1', tarih: '2026-12-10', saat: '19:00', sure: 1, studyo: 1, dusuldu: true, dusumler: [{ paketId: 'p', saat: 1 }], kaynak: 'GIZLI17' };
+  kol('ozelSeanslar').t = { ogrenciId: 'o2', paketId: 'b', tarih: '2026-12-10', not: 'GIZLI18' };
+  kol('ogrenciGecmisi').g = { ogrenciId: 'o1', olay: 'ozel_ders_iptal', ozet: 'GIZLI19', kullanici: 'GIZLI20', tarih: '2026-12-21', olusturma: 9, iptal: { tur: 'ozel_ders', paketId: 'p', neden: 'GIZLI21', veri: { id: 'q', ogrenciId: 'o1', paketId: 'p', tarih: '2026-12-18', saat: '20:00', sure: 1, studyo: 'b2', dusuldu: true, dusumler: [{ paketId: 'p', saat: 1 }], not: 'GIZLI22' } } };
+  kol('ogrenciGecmisi').h = { ogrenciId: 'o1', olay: 'odeme_iptal', tarih: '2026-12-21', iptal: { tur: 'odeme', neden: 'GIZLI23', veri: { not: 'GIZLI24' } } };
+  r = await cagir({ islem: 'veri', token: t1 }); assert.strictEqual(r.kod, 200); assert.ok(!/GIZLI|"o2"/.test(JSON.stringify(r.v)), 'özel ders iç bilgi: ' + JSON.stringify(r.v.ozel));
+  assert.deepStrictEqual(r.v.ozel, {
+    paketler: [{ id: 'p', ogrenciId: 'o1', tarih: '2026-12-01', toplamSaat: 12, yapilanSaat: 1, tutar: 9000, egitmenIds: ['e1'], odemeler: [{ tarih: '2026-12-01', tutar: 4000 }], saatGecmis: [{ tur: 'toplam', n: 2, tarih: '2026-12-05', olusturma: 3 }] }],
+    seanslar: [{ id: 's', ogrenciId: 'o1', paketId: 'p', egitmenId: 'e1', tarih: '2026-12-10', saat: '19:00', sure: 1, dusuldu: true, studyo: 1, studyoAd: 'Moda', dusumler: [{ paketId: 'p', saat: 1 }] }],
+    iptaller: [{ id: 'g', ogrenciId: 'o1', tarih: '2026-12-21', olusturma: 9, iptal: { tur: 'ozel_ders', veri: { id: 'q', ogrenciId: 'o1', paketId: 'p', tarih: '2026-12-18', saat: '20:00', sure: 1, dusuldu: true, studyo: 'b2', studyoAd: 'Salon 2', dusumler: [{ paketId: 'p', saat: 1 }] } } }] });
   console.log('ogrenci-yoklama: tüm kontroller geçti');
 })().catch((e) => { console.error(e); process.exit(1); });

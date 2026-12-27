@@ -164,6 +164,12 @@ const PORTAL_KAYIT = ['id', 'ogrenciId', 'tip', 'donduruldu'];
 // Süreli dondurma: tarihleri kayıtta duruyorsa bugüne bakılır (yönetici uygulamayı açmasa da süresi dolan çözülmüş görünür)
 const kayitDonukMu = (k) => (k.donmaSon ? trBugun() >= (k.donmaBas || '') && trBugun() <= k.donmaSon : !!k.donduruldu);
 const PORTAL_YOKLAMA = ['id', 'ogrenciId', 'sinifId', 'tarih'];
+// Özel ders saat hareketleri: yalnız öğrencinin kendi paketi/dersi; not, neden, işlemi yapan GİTMEZ
+const ozelPaketSec = (p) => ({ ...sec(p, ['id', 'ogrenciId', 'tarih', 'toplamSaat', 'yapilanSaat', 'tutar', 'egitmenIds']),
+  ...(Array.isArray(p.odemeler) ? { odemeler: p.odemeler.map((x) => sec(x, ['tarih', 'tutar'])) } : {}),
+  ...(Array.isArray(p.saatGecmis) ? { saatGecmis: p.saatGecmis.map((x) => sec(x, ['tur', 'n', 'tarih', 'olusturma'])) } : {}) });
+const ozelSeansSec = (s, studyoAd) => ({ ...sec(s, ['id', 'ogrenciId', 'paketId', 'egitmenId', 'tarih', 'saat', 'sure', 'dusuldu', 'fazla', 'studyo']), ...(s.studyo && studyoAd(s.studyo) ? { studyoAd: studyoAd(s.studyo) } : {}),
+  ...(Array.isArray(s.dusumler) ? { dusumler: s.dusumler.map((x) => sec(x, ['paketId', 'saat'])) } : {}) });
 
 async function veri(req, res, ot) {
   if (ot.ilkGiris) return res.json({ ilkGiris: true });
@@ -206,13 +212,24 @@ async function veri(req, res, ot) {
     }));
     hareketler = hareketHesapla(id, { ogrenciler: [{ ...o, id }], siniflar: ham, odemeler, tatiller, ogrenciGecmisi: gecmis, yoklamalar: yoklamalar.concat(alinan) });
   } catch (e) { console.error('Ders hareketleri', e); }
+  let ozel = null; // hata verirse portal yine açılır, bölüm çıkmaz
+  try {
+    const [paketler, seanslar, gecmis, stdDoc, subeDoc] = await Promise.all([q('ozelPaketler'), q('ozelSeanslar'), q('ogrenciGecmisi'),
+      db.collection('ayarlar').doc('ozelStudyolar').get(), db.collection('ayarlar').doc('subeler').get()]);
+    const std = {}; (((stdDoc.exists && stdDoc.data().liste) || [])).forEach((x) => { if (x) std[x.id] = String(x.ad || ''); });
+    ((subeDoc.exists && subeDoc.data().liste) || []).forEach((b) => ((b && b.studyolar) || []).forEach((x) => { if (x) std['b' + x.id] = String(x.ad || ''); }));
+    const ad = (s) => std[s] || '';
+    ozel = { paketler: paketler.map(ozelPaketSec), seanslar: seanslar.map((s) => ozelSeansSec(s, ad)),
+      iptaller: gecmis.filter((g) => g.iptal && (g.iptal.tur === 'ozel_ders' || g.iptal.tur === 'ozel_paket')).map((g) => ({ ...sec(g, ['id', 'ogrenciId', 'tarih', 'olusturma']),
+        iptal: { tur: g.iptal.tur, veri: g.iptal.tur === 'ozel_ders' ? ozelSeansSec(g.iptal.veri || {}, ad) : ozelPaketSec(g.iptal.veri || {}) } })) };
+  } catch (e) { console.error('Özel ders hareketleri', e); }
   const notlarim = (await q('ogrenci_notlar')).sort((a, b) => (b.olusturma || 0) - (a.olusturma || 0)).slice(0, 10)
     .map((n) => ({ id: n.id, ogrenciId: id, mesaj: n.mesaj, tarih: n.tarih, olusturma: n.olusturma }));
   res.json({
     ogrenciler: [ogrenci], siniflar, odemeler: odemeler.map((x) => sec(x, PORTAL_ODEME)), yoklamalar: yoklamalar.map((x) => sec(x, PORTAL_YOKLAMA)),
     ozelPaketler: [], ozelSeanslar: [], ogrenciGecmisi: [], // portal ekranlarında kullanılmıyor
     tatiller: tatillerSnap.docs.map((d) => ({ id: d.id, tarih: d.data().tarih || '', ad: d.data().ad || '' })),
-    egitmenler, notlarim, ...(hareketler ? { hareketler } : {}),
+    egitmenler, notlarim, ...(hareketler ? { hareketler } : {}), ...(ozel ? { ozel } : {}),
   });
 }
 
