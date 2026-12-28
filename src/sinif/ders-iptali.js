@@ -3,6 +3,7 @@ import { S } from '../cekirdek/durum.js';
 import { bugunTarih, formatDate, otTarihStr } from '../cekirdek/tarih.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { L3 } from '../dil/ceviri.js';
+import { saatGeldiMi } from '../hesap/ders-saati.js';
 import { sinifGunNo } from '../hesap/sinif-gunleri.js';
 import { ogrenciOlayEkle } from '../ogrenci/ogrenci-gecmisi.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
@@ -67,7 +68,7 @@ function dersIptalCiz() {
     .sort()
     .map(
       ts =>
-        `<div class="ip-satir ip-var"><span>🚫</span><span class="ip-ad">${formatDate(ts)}</span><button class="btn btn-ghost btn-sm" onclick="dersIptalKaldir('${si.id}','${ts}')">Kaldır</button></div>`
+        `<div class="ip-satir ip-var"><span>🚫</span><span class="ip-ad">${formatDate(ts)}</span>${iptalGectiMi(si, ts) ? '<span class="ip-etiket">' + L3('Geçti', 'Past', 'Прошло') + '</span>' : `<button class="btn btn-ghost btn-sm" onclick="dersIptalKaldir('${si.id}','${ts}')">Kaldır</button>`}</div>`
     )
     .join('');
   // Aynı gün başka sınıflar
@@ -179,9 +180,16 @@ export async function dersIptalKaydet() {
   }
   setSyncing(false);
 }
+// Saati gelmiş iptal geçmiştir: listede 'Geçti' yazar, kimse kaldıramaz
+export function iptalGectiMi(si, ts) {
+  return ts < bugunTarih() || (ts === bugunTarih() && !!(si && si.saat) && saatGeldiMi(si.saat));
+}
 export function dersIptalKaldir(siId, tarih) {
   gecmisOnay(
-    tarih < bugunTarih(),
+    iptalGectiMi(
+      S.siniflar.find(x => x.id === siId),
+      tarih
+    ),
     'İptali Kaldır',
     formatDate(tarih) +
       ' tarihli ders iptali kaldırılacak; ders zinciri o haftayı tekrar sayar. Daha önce düşülen manuel haklar geri eklenmez.',
@@ -202,11 +210,6 @@ export function dersIptalKaldir(siId, tarih) {
         alert('Hata: ' + e.message);
       }
       setSyncing(false);
-    },
-    ((S.siniflar.find(x => x.id === siId) || {}).ad || '') +
-      ' · ' +
-      L3('Ders İptali', 'Cancelled Lesson', 'Отмена урока') +
-      ' · ' +
-      formatDate(tarih)
+    }
   );
 }

@@ -3453,16 +3453,23 @@ function asistanBirikenHtml(){
     if(bitisStr<bugun)return; // bitmiş dönem zaten gider yazıldı
     const odeme=new Date(d.donemAralik.bitis);odeme.setDate(odeme.getDate()+1);
     if(odeme.getFullYear()+'-'+String(odeme.getMonth()+1).padStart(2,'0')<=bugun.slice(0,7))return; // ödeme günü bu ay: bu ayın giderinde
-    top+=tutar;satirlar.push({ad:si.ad,tutar,odeme:fmt(odeme),no:idx+1});
+    top+=tutar;satirlar.push({ad:si.ad,tutar,odeme:fmt(odeme),tarih:odeme,no:idx+1});
   });
   if(!(top>0))return '';
-  return `<div class="gider-ozet-kart" style="background:linear-gradient(135deg,var(--amberbg),transparent);border:1px solid #fbbf2440;margin-bottom:10px;">
-    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;">
-      <div style="font-size:13px;font-weight:700;">🧑‍🏫 Biriken asistan payı</div>
-      <div style="font-size:16px;font-weight:700;color:var(--amber);">${top.toLocaleString(LC())} ₺</div>
+  // Ödeme günü hep bir sonraki aydadır. Tutar ders verildikçe değil, yeni ödeme girildikçe artar (dönemin 4 dersine düşen gelir baştan sayılır)
+  const ayAd=dt=>dt.toLocaleDateString(LC(),{month:'long'}),simdi=new Date(+bugun.slice(0,4),+bugun.slice(5,7)-1,1),bu=ayAd(simdi),ay=ayAd(satirlar[0].tarih);
+  const gunler=[...new Set(satirlar.map(x=>x.odeme))],tek=gunler.length===1?gunler[0]:'';
+  const ek=["'ta","'ta","'ta","'da","'ta","'da","'da","'ta","'de","'de","'da","'ta"][satirlar[0].tarih.getMonth()];
+  const not=L3(bu+' giderine dahil değil. '+(tek?tek+ek:ay+' ayında')+' ödenecek, '+ay+' giderine yazılacak. Yeni ödeme girildikçe artar.',
+    'Not included in '+bu+' expenses. To be paid '+(tek?'on '+tek:'in '+ay)+' and recorded in '+ay+' expenses. Grows as new payments are entered.',
+    'Не входит в расходы за '+bu+'. Выплата '+(tek||'за '+ay)+', войдёт в расходы за '+ay+'. Растёт по мере новых оплат.');
+  return `<div class="gider-ozet-kart" id="gr-ayrilacak" style="background:linear-gradient(135deg,var(--amberbg),transparent);border:1px solid #fbbf2440;margin-bottom:10px;">
+    <div style="display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;justify-content:space-between;align-items:baseline;gap:8px;">
+      <div class="tek-satir-sigdir" style="font-size:13px;font-weight:700;white-space:nowrap;min-width:0;">🧑‍🏫 ${L3('Eğitmenler İçin Ayrılacak Para','To Set Aside for Instructors','Отложить для преподавателей')}</div>
+      <div style="font-size:16px;font-weight:700;color:var(--amber);white-space:nowrap;">${top.toLocaleString(LC())} ₺</div>
     </div>
-    <div style="font-size:10.5px;color:var(--text3);margin:3px 0 6px;line-height:1.4;">Ödeme günü sonraki aylara düşüyor, o ayın giderine yazılır. Bu para eğitmenlere ödenmek üzere şimdiden ayrılmalı (dersler verildikçe artar). Para şimdiden ayrılmalı (şu ana kadarki hesap, dersler verildikçe artar).</div>
-    ${satirlar.map(x=>`<div class="gider-satir" style="font-size:12px;"><span style="color:var(--text2);">${x.ad} · ${x.no}. dönem<br><span style="font-size:10.5px;color:var(--text3);">ödeme: ${x.odeme}'den itibaren</span></span><span style="font-weight:600;">${x.tutar.toLocaleString(LC())} ₺</span></div>`).join('')}
+    <div style="font-size:10.5px;color:var(--text3);margin:3px 0 6px;line-height:1.4;">${not}</div>
+    ${satirlar.map(x=>`<div class="gider-satir" style="font-size:12px;"><span style="color:var(--text2);">${x.ad} · ${L3(x.no+'. Dönem','Period '+x.no,'Период '+x.no)}<br><span style="font-size:10.5px;color:var(--text3);">${L3('Ödeme: ','Payment: ','Выплата: ')+x.odeme}</span></span><span style="font-weight:600;">${x.tutar.toLocaleString(LC())} ₺</span></div>`).join('')}
   </div>`;
 }
 // Bir takvim ayının tüm gelir/gider tablosu — Ana Sayfa, Aylık Gelir, Gider Raporu, Trend hep bunu kullanır
@@ -4088,7 +4095,7 @@ function dersIptalCiz(){
     if(tatilli.has(ts))return `<div class="ip-hucre ip-tatil"><span class="ip-ad">${formatDate(ts)}</span><span class="ip-etiket">${L3('Tatil','Holiday','Праздник')}</span></div>`;
     return `<label class="ip-hucre${gecti?' ip-gecti':''}"><input type="checkbox" class="iptal-tarih" data-tarih="${ts}" onchange="dersIptalOnizle()"/><span class="ip-ad">${formatDate(ts)}</span>${gecti?'<span class="ip-etiket">'+L3('Geçti','Past','Прошло')+'</span>':''}</label>`;
   };
-  const mevcut=[...iptalli].sort().map(ts=>`<div class="ip-satir ip-var"><span>🚫</span><span class="ip-ad">${formatDate(ts)}</span><button class="btn btn-ghost btn-sm" onclick="dersIptalKaldir('${si.id}','${ts}')">Kaldır</button></div>`).join('');
+  const mevcut=[...iptalli].sort().map(ts=>`<div class="ip-satir ip-var"><span>🚫</span><span class="ip-ad">${formatDate(ts)}</span>${iptalGectiMi(si,ts)?'<span class="ip-etiket">'+L3('Geçti','Past','Прошло')+'</span>':`<button class="btn btn-ghost btn-sm" onclick="dersIptalKaldir('${si.id}','${ts}')">Kaldır</button>`}</div>`).join('');
   // Aynı gün başka sınıflar
   const gunNo=sinifGunNo(si);
   const digerler=S.siniflar.filter(x=>x.id!==si.id&&(x.durum||'aktif')!=='pasif'&&sinifGunNo(x)===gunNo);
@@ -4149,8 +4156,10 @@ async function dersIptalKaydet(){
   }catch(e){alert('Hata: '+e.message);}
   setSyncing(false);
 }
+// Saati gelmiş iptal geçmiştir: listede 'Geçti' yazar, kimse kaldıramaz (Fatih 28 Aralık 22:58)
+function iptalGectiMi(si,ts){return ts<bugunTarih()||(ts===bugunTarih()&&!!(si&&si.saat)&&saatGeldiMi(si.saat));}
 function dersIptalKaldir(siId,tarih){
-  gecmisOnay(tarih<bugunTarih(),'İptali Kaldır',formatDate(tarih)+' tarihli ders iptali kaldırılacak; ders zinciri o haftayı tekrar sayar. Daha önce düşülen manuel haklar geri eklenmez.',async()=>{/*iptal-kaldir*/
+  gecmisOnay(iptalGectiMi(S.siniflar.find(x=>x.id===siId),tarih),'İptali Kaldır',formatDate(tarih)+' tarihli ders iptali kaldırılacak; ders zinciri o haftayı tekrar sayar. Daha önce düşülen manuel haklar geri eklenmez.',async()=>{/*iptal-kaldir*/
     setSyncing(true);
     try{
       const fresh=await db.collection('siniflar').doc(siId).get();
@@ -4163,7 +4172,7 @@ function dersIptalKaldir(siId,tarih){
       if(_IPTAL_CTX)dersIptalCiz();
     }catch(e){alert('Hata: '+e.message);}
     setSyncing(false);
-  },((S.siniflar.find(x=>x.id===siId)||{}).ad||'')+' · '+L3('Ders İptali','Cancelled Lesson','Отмена урока')+' · '+formatDate(tarih));
+  });
 }
 
 // ── İADE VE PASİFE ALMA ────────────────────────────────────────────────

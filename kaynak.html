@@ -11275,7 +11275,7 @@ function dersIptalCiz(){
     if(tatilli.has(ts))return `<div class="ip-hucre ip-tatil"><span class="ip-ad">${formatDate(ts)}</span><span class="ip-etiket">${L3('Tatil','Holiday','Праздник')}</span></div>`;
     return `<label class="ip-hucre${gecti?' ip-gecti':''}"><input type="checkbox" class="iptal-tarih" data-tarih="${ts}" onchange="dersIptalOnizle()"/><span class="ip-ad">${formatDate(ts)}</span>${gecti?'<span class="ip-etiket">'+L3('Geçti','Past','Прошло')+'</span>':''}</label>`;
   };
-  const mevcut=[...iptalli].sort().map(ts=>`<div class="ip-satir ip-var"><span>🚫</span><span class="ip-ad">${formatDate(ts)}</span><button class="btn btn-ghost btn-sm" onclick="dersIptalKaldir('${si.id}','${ts}')">Kaldır</button></div>`).join('');
+  const mevcut=[...iptalli].sort().map(ts=>`<div class="ip-satir ip-var"><span>🚫</span><span class="ip-ad">${formatDate(ts)}</span>${iptalGectiMi(si,ts)?'<span class="ip-etiket">'+L3('Geçti','Past','Прошло')+'</span>':`<button class="btn btn-ghost btn-sm" onclick="dersIptalKaldir('${si.id}','${ts}')">Kaldır</button>`}</div>`).join('');
   // Aynı gün başka sınıflar
   const gunNo=sinifGunNo(si);
   const digerler=S.siniflar.filter(x=>x.id!==si.id&&(x.durum||'aktif')!=='pasif'&&sinifGunNo(x)===gunNo);
@@ -11336,8 +11336,10 @@ async function dersIptalKaydet(){
   }catch(e){alert('Hata: '+e.message);}
   setSyncing(false);
 }
+// Saati gelmiş iptal geçmiştir: listede 'Geçti' yazar, kimse kaldıramaz (Fatih 28 Aralık 22:58)
+function iptalGectiMi(si,ts){return ts<bugunTarih()||(ts===bugunTarih()&&!!(si&&si.saat)&&saatGeldiMi(si.saat));}
 function dersIptalKaldir(siId,tarih){
-  gecmisOnay(tarih<bugunTarih(),'İptali Kaldır',formatDate(tarih)+' tarihli ders iptali kaldırılacak; ders zinciri o haftayı tekrar sayar. Daha önce düşülen manuel haklar geri eklenmez.',async()=>{/*iptal-kaldir*/
+  gecmisOnay(iptalGectiMi(S.siniflar.find(x=>x.id===siId),tarih),'İptali Kaldır',formatDate(tarih)+' tarihli ders iptali kaldırılacak; ders zinciri o haftayı tekrar sayar. Daha önce düşülen manuel haklar geri eklenmez.',async()=>{/*iptal-kaldir*/
     setSyncing(true);
     try{
       const fresh=await db.collection('siniflar').doc(siId).get();
@@ -11350,7 +11352,7 @@ function dersIptalKaldir(siId,tarih){
       if(_IPTAL_CTX)dersIptalCiz();
     }catch(e){alert('Hata: '+e.message);}
     setSyncing(false);
-  },((S.siniflar.find(x=>x.id===siId)||{}).ad||'')+' · '+L3('Ders İptali','Cancelled Lesson','Отмена урока')+' · '+formatDate(tarih));
+  });
 }
 
 // ── İADE VE PASİFE ALMA ────────────────────────────────────────────────
@@ -26351,7 +26353,7 @@ function kayitOzet(ogId,siId,donmaGoster){
         var d=new Date(ts+'T00:00:00'),gecti=ts<bugun;
         var fmt=d.toLocaleDateString(LC(),{weekday:'long',day:'numeric',month:'long',year:'numeric'});
         return '<div class="tk-satir"><div class="tk-bilgi"><div style="font-size:12px;color:var(--text3);'+(gecti?'opacity:.7':'')+'">'+esc(fmt)+(gecti?' · '+t('gecti'):'')+'</div>'
-          +g[ts].map(function(si){return '<span class="tk-s">'+esc(si.ad)+'<button type="button" title="'+L3('Kaldır','Remove','Убрать')+'" onclick="dersIptalKaldir(\''+si.id+'\',\''+ts+'\')">✕</button></span>';}).join('')+'</div></div>';
+          +g[ts].map(function(si){return '<span class="tk-s">'+esc(si.ad)+(iptalGectiMi(si,ts)?'':'<button type="button" title="'+L3('Kaldır','Remove','Убрать')+'" onclick="dersIptalKaldir(\''+si.id+'\',\''+ts+'\')">✕</button>')+'</span>';}).join('')+'</div></div>';
       }).join(''));
     }catch(e){}
   };
@@ -26751,6 +26753,9 @@ async function renderTumSubeler(){
 #m-ders-iptal .ip-hucre,#m-ders-iptal .ip-satir{display:flex;align-items:center;gap:10px;min-height:44px;box-sizing:border-box;padding:0 12px;margin:0;border:1px solid var(--border2);border-radius:var(--radius-sm);background:var(--surface2);font-size:13px;line-height:1.25;cursor:pointer;min-width:0;}
 #m-ders-iptal .ip-hucre:has(input:checked),#m-ders-iptal .ip-satir:has(input:checked){border-color:#d9ac52;background:#d9ac5214;}
 #m-ders-iptal .ip-gecti{opacity:.62;}
+#m-ders-iptal .ip-izgara .ip-gecti{gap:4px;padding:0 7px;font-size:11.5px;}
+#m-ders-iptal .ip-gecti .ip-etiket{font-size:9.5px;}
+#m-ders-iptal #iptal-icerik{padding-right:8px;}
 #m-ders-iptal .ip-tatil{border-style:dashed;background:transparent;cursor:default;color:var(--text3);}
 #m-ders-iptal .ip-ad{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 #m-ders-iptal .ip-etiket{flex-shrink:0;margin-left:auto;font-size:11px;color:var(--text3);white-space:nowrap;}
@@ -26758,6 +26763,8 @@ async function renderTumSubeler(){
 #m-ders-iptal .ip-satir .btn{min-height:30px!important;padding:0 12px;margin-left:auto;}
 html:not([lang="tr"]) #m-ders-iptal .ip-izgara .ip-hucre{gap:8px;padding:0 9px;font-size:12px;}
 html:not([lang="tr"]) #m-ders-iptal .ip-izgara .ip-etiket{font-size:10px;}
+html:not([lang="tr"]) #m-ders-iptal .ip-izgara .ip-gecti{gap:4px;padding:0 6px;font-size:11px;}
+html:not([lang="tr"]) #m-ders-iptal .ip-izgara .ip-gecti .ip-etiket{font-size:9.5px;}
 #m-ders-iptal #iptal-ozet:not(:empty){padding:10px 12px;border-radius:var(--radius-sm);background:var(--surface2);border:1px solid var(--border);}
 </style>
 
@@ -26787,7 +26794,6 @@ function telafiCiz(){
   const blok=telafiBlokTarihleri(si);
   const liste=(si.telafiler||[]).slice().sort((a,b)=>(b.tarih+b.saat).localeCompare(a.tarih+a.saat));
   const seg=(k,ad)=>'<button type="button" class="btn btn-sm '+(c.tur===k?'btn-accent':'btn-ghost')+'" style="flex:1;padding:10px 6px;" onclick="telafiTur(\''+k+'\')">'+ad+'</button>';
-  const gec=L3('(geçti)','(past)','(прошло)');
   document.getElementById('tel-icerik').innerHTML=
     '<div style="display:flex;gap:var(--bosluk,4px);margin-bottom:10px;">'+seg('ayri',L3('Başka Gün / Saat','Other Day / Time','Другой день / время'))+seg('blok',L3('Ders Günü 2 Saat','2-Hour Block','2 часа в день занятия'))+'</div>'+
     (c.tur==='ayri'
@@ -26798,7 +26804,7 @@ function telafiCiz(){
          '<div class="field"><label>'+L3('2. saatin başlangıcı','Start of the 2nd hour','Начало 2-го часа')+'</label><input id="tel-saat" type="time" step="900" value="'+telafiSaatArti(si.saat||'19:00',60)+'" onchange="telafiOnizle()"/></div>'
         :'<div style="font-size:12.5px;color:var(--text3);margin:6px 0;">'+L3('Önümüzdeki haftalarda uygun ders günü yok','No suitable class day in the coming weeks','Нет подходящих дней занятий в ближайшие недели')+'</div>'))+
     (iptalAdaylari.length?'<div class="field"><label>'+L3('Hangi dersin telafisi (isteğe bağlı)','Which lesson (optional)','Какое занятие (по желанию)')+'</label><select id="tel-iptal"><option value="">'+L3('Seçilmedi','Not selected','Не выбрано')+'</option>'+iptalAdaylari.map(ts=>'<option value="'+ts+'">'+telafiGunAd(ts)+', '+formatDate(ts)+'</option>').join('')+'</select></div>':'')+
-    (liste.length?'<div style="font-size:13px;font-weight:600;margin:12px 0 6px;">'+L3('Planlı Telafiler','Planned Make-ups','Запланированные отработки')+'</div>'+liste.map(x=>'<div style="display:flex;align-items:center;gap:8px;padding:6px 10px;margin-bottom:var(--bosluk,4px);border-radius:var(--radius-sm);background:var(--surface2);font-size:12.5px;"><span style="flex:1;min-width:0;">⏱ '+telafiGunAd(x.tarih)+', '+formatDate(x.tarih)+' · '+(x.saat||'')+'<span style="display:block;font-size:11px;color:var(--text3);">'+(x.tur==='blok'?L3('2 Saat Blok','2-Hour Block','Блок 2 часа'):L3('Ayrı Gün','Separate Day','Отдельный день'))+(x.tarih<bugunTarih()?' '+gec:'')+'</span></span><button class="btn btn-ghost btn-sm" style="flex-shrink:0;min-height:26px;padding:2px 9px;" onclick="telafiSil(\''+si.id+'\',\''+x.id+'\')">✕</button></div>').join(''):'');
+    (liste.length?'<div style="font-size:13px;font-weight:600;margin:12px 0 6px;">'+L3('Planlı Telafiler','Planned Make-ups','Запланированные отработки')+'</div>'+liste.map(x=>'<div style="display:flex;align-items:center;gap:8px;padding:6px 10px;margin-bottom:var(--bosluk,4px);border-radius:var(--radius-sm);background:var(--surface2);font-size:12.5px;"><span style="flex:1;min-width:0;">⏱ '+telafiGunAd(x.tarih)+', '+formatDate(x.tarih)+' · '+(x.saat||'')+'<span style="display:block;font-size:11px;color:var(--text3);">'+(x.tur==='blok'?L3('2 Saat Blok','2-Hour Block','Блок 2 часа'):L3('Ayrı Gün','Separate Day','Отдельный день'))+'</span></span>'+(telafiGectiMi(x)?'<span class="tel-gecti" style="flex-shrink:0;font-size:11px;color:var(--text3);">'+L3('Geçti','Past','Прошло')+'</span>':'<button class="btn btn-ghost btn-sm" style="flex-shrink:0;min-height:26px;padding:2px 9px;" onclick="telafiSil(\''+si.id+'\',\''+x.id+'\')">✕</button>')+'</div>').join(''):'');
   telafiOnizle();
 }
 function telafiTur(k){if(!_TEL)return;_TEL.tur=k;telafiCiz();}
@@ -26837,9 +26843,10 @@ async function telafiKaydet(){
   }catch(e){alert('Hata: '+e.message);}
   setSyncing(false);
 }
+const telafiGectiMi=x=>!!x.tarih&&(x.tarih<bugunTarih()||(x.tarih===bugunTarih()&&saatGeldiMi(x.saat)));
 function telafiSil(siId,id){
   const _si=S.siniflar.find(x=>x.id===siId)||{},_t=(_si.telafiler||[]).find(x=>x.id===id)||{};
-  gecmisOnay(!!_t.tarih&&(_t.tarih<bugunTarih()||(_t.tarih===bugunTarih()&&saatGeldiMi(_t.saat))),L3('Telafi Silinsin mi?','Delete Make-up?','Удалить отработку?'),L3('Telafi kaldırılırsa öğrencilerin hakkına ve paket bitişine geri yansır (1 ders geri eklenir).','If the make-up is removed, students’ lessons and package end revert (1 lesson is added back).','Если отработку удалить, занятия и окончание пакета вернутся (1 занятие добавится обратно).'),async()=>{
+  gecmisOnay(telafiGectiMi(_t),L3('Telafi Silinsin mi?','Delete Make-up?','Удалить отработку?'),L3('Telafi kaldırılırsa öğrencilerin hakkına ve paket bitişine geri yansır (1 ders geri eklenir).','If the make-up is removed, students’ lessons and package end revert (1 lesson is added back).','Если отработку удалить, занятия и окончание пакета вернутся (1 занятие добавится обратно).'),async()=>{
     setSyncing(true);
     try{
       const fresh=await db.collection('siniflar').doc(siId).get();
@@ -26854,7 +26861,7 @@ function telafiSil(siId,id){
       if(_TEL)telafiCiz();
     }catch(e){alert('Hata: '+e.message);}
     setSyncing(false);
-  },(_si.ad||'')+' · '+L3('Telafi Dersi','Make-up Lesson','Отработка')+' · '+(_t.tarih?formatDate(_t.tarih):''));
+  });
 }
 </script>
 
@@ -28577,7 +28584,7 @@ var DHK={og:'',si:'',lim:15};
     const ben=onayKendiEposta(),z=Date.now();
     return db.collection('onay_talepleri').add({tip:'genel',islem:'kayit_silindi',anahtar:'sil:'+z,hedefAd:baslik,satirlar:satirlar||[],farklar:[],args:{},talepEden:ben,talepZaman:z,durum:'onaylandi',karar:{kisi:ben,zaman:z}}).catch(()=>{});
   }
-  /* Geçmişe işlemiş tatil / iptal / telafi / kira / ek gelir: yalnız sahip, neden yazarak. Gelecekteki kayıt eskisi gibi kaldırılır */
+  /* Geçmişe işlemiş tatil / kira / ek gelir: yalnız sahip, neden yazarak. Gelecekteki kayıt eskisi gibi kaldırılır */
   window.gecmisIzin=async function(gecmis,ad){
     if(!gecmis)return true;
     if(!sahipMi()){showToast(L3('Geçmişe işlemiş kayıt kaldırılamaz.','A past record cannot be removed.','Прошедшую запись нельзя убрать.'),'error');return false;}
@@ -28585,11 +28592,11 @@ var DHK={og:'',si:'',lim:15};
     if(n===null)return false;
     gunluk(L3('İptal edildi','Cancelled','Отменено')+': '+ad,[NEDEN()+': '+n]);return true;
   };
-  window.gecmisOnay=async function(gecmis,baslik,mesaj,cb,ad){
-    if(!gecmis)return confirm_(baslik,mesaj,cb);
-    if(await gecmisIzin(true,ad))cb();
+  /* Ders iptali ve telafi: günü/saati geçtiyse sahip dahil kimse kaldıramaz */
+  window.gecmisOnay=function(gecmis,baslik,mesaj,cb){
+    if(gecmis){showToast(L3('Geçmişe işlemiş kayıt kaldırılamaz.','A past record cannot be removed.','Прошедшую запись нельзя убрать.'),'error');return;}
+    return confirm_(baslik,mesaj,cb);
   };
-
   /* ═══ ÖDEME İPTALİ ═══ */
   function hakSayi(o,s){const si=S.siniflar.find(x=>x.id===s),k=si&&(si.kayitlar||[]).find(x=>x.ogrenciId===o);if(!k||k.tip!=='paket')return null;try{const h=hesaplaKayit(o,s);return h?(h.hak>0?h.hak:-(h.borc||0)):null;}catch(e){return null;}}
   window.odemeIptalEtki=function(od){ // ödeme iptal edilirse kalan ders: önce → sonra (bellekte denenir)

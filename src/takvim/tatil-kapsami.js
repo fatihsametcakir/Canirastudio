@@ -1,3 +1,4 @@
+import { iptalGectiMi } from '../sinif/ders-iptali.js';
 import { renderTatilListe } from './tatiller.js';
 import { S } from '../cekirdek/durum.js';
 import { sarmala } from '../cekirdek/ekler.js';
@@ -238,13 +239,16 @@ export function baslat() {
                         return (
                           '<span class="tk-s">' +
                           esc(si.ad) +
-                          '<button type="button" title="' +
-                          L3('Kaldır', 'Remove', 'Убрать') +
-                          '" onclick="dersIptalKaldir(\'' +
-                          si.id +
-                          "','" +
-                          ts +
-                          '\')">✕</button></span>'
+                          (iptalGectiMi(si, ts)
+                            ? ''
+                            : '<button type="button" title="' +
+                              L3('Kaldır', 'Remove', 'Убрать') +
+                              '" onclick="dersIptalKaldir(\'' +
+                              si.id +
+                              "','" +
+                              ts +
+                              '\')">✕</button>') +
+                          '</span>'
                         );
                       })
                       .join('') +

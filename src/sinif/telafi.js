@@ -85,7 +85,6 @@ function telafiCiz() {
     '\')">' +
     ad +
     '</button>';
-  const gec = L3('(geçti)', '(past)', '(прошло)');
   document.getElementById('tel-icerik').innerHTML =
     '<div style="display:flex;gap:var(--bosluk,4px);margin-bottom:10px;">' +
     seg('ayri', L3('Başka Gün / Saat', 'Other Day / Time', 'Другой день / время')) +
@@ -148,12 +147,17 @@ function telafiCiz() {
               (x.tur === 'blok'
                 ? L3('2 Saat Blok', '2-Hour Block', 'Блок 2 часа')
                 : L3('Ayrı Gün', 'Separate Day', 'Отдельный день')) +
-              (x.tarih < bugunTarih() ? ' ' + gec : '') +
-              '</span></span><button class="btn btn-ghost btn-sm" style="flex-shrink:0;min-height:26px;padding:2px 9px;" onclick="telafiSil(\'' +
-              si.id +
-              "','" +
-              x.id +
-              '\')">✕</button></div>'
+              '</span></span>' +
+              (telafiGectiMi(x)
+                ? '<span class="tel-gecti" style="flex-shrink:0;font-size:11px;color:var(--text3);">' +
+                  L3('Geçti', 'Past', 'Прошло') +
+                  '</span>'
+                : '<button class="btn btn-ghost btn-sm" style="flex-shrink:0;min-height:26px;padding:2px 9px;" onclick="telafiSil(\'' +
+                  si.id +
+                  "','" +
+                  x.id +
+                  '\')">✕</button>') +
+              '</div>'
           )
           .join('')
       : '');
@@ -253,11 +257,14 @@ export async function telafiKaydet() {
   }
   setSyncing(false);
 }
+function telafiGectiMi(x) {
+  return !!x.tarih && (x.tarih < bugunTarih() || (x.tarih === bugunTarih() && saatGeldiMi(x.saat)));
+}
 export function telafiSil(siId, id) {
   const _si = S.siniflar.find(x => x.id === siId) || {},
     _t = (_si.telafiler || []).find(x => x.id === id) || {};
   gecmisOnay(
-    !!_t.tarih && (_t.tarih < bugunTarih() || (_t.tarih === bugunTarih() && saatGeldiMi(_t.saat))),
+    telafiGectiMi(_t),
     L3('Telafi Silinsin mi?', 'Delete Make-up?', 'Удалить отработку?'),
     L3(
       'Telafi kaldırılırsa öğrencilerin hakkına ve paket bitişine geri yansır (1 ders geri eklenir).',
@@ -290,11 +297,6 @@ export function telafiSil(siId, id) {
         alert('Hata: ' + e.message);
       }
       setSyncing(false);
-    },
-    (_si.ad || '') +
-      ' · ' +
-      L3('Telafi Dersi', 'Make-up Lesson', 'Отработка') +
-      ' · ' +
-      (_t.tarih ? formatDate(_t.tarih) : '')
+    }
   );
 }

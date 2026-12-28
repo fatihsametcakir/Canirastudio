@@ -280,6 +280,14 @@
 #m-ders-iptal .ip-gecti {
   opacity: 0.62;
 }
+#m-ders-iptal .ip-izgara .ip-gecti {
+  gap: 4px;
+  padding: 0 7px;
+  font-size: 11.5px;
+}
+#m-ders-iptal #iptal-icerik {
+  padding-right: 8px;
+}
 #m-ders-iptal .ip-tatil {
   border-style: dashed;
   background: transparent;
@@ -293,6 +301,9 @@
   color: var(--text3);
   white-space: nowrap;
 }
+#m-ders-iptal .ip-gecti .ip-etiket {
+  font-size: 9.5px;
+}
 html:not([lang='tr']) #m-ders-iptal .ip-izgara .ip-hucre {
   gap: 8px;
   padding: 0 9px;
@@ -300,4 +311,12 @@ html:not([lang='tr']) #m-ders-iptal .ip-izgara .ip-hucre {
 }
 html:not([lang='tr']) #m-ders-iptal .ip-izgara .ip-etiket {
   font-size: 10px;
+}
+html:not([lang='tr']) #m-ders-iptal .ip-izgara .ip-gecti {
+  gap: 4px;
+  padding: 0 6px;
+  font-size: 11px;
+}
+html:not([lang='tr']) #m-ders-iptal .ip-izgara .ip-gecti .ip-etiket {
+  font-size: 9.5px;
 }
