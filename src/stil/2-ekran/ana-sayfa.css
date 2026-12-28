@@ -1,19 +1,98 @@
-.ara-baslik{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--text3);padding:6px 4px 2px;font-weight:600}
-.ara-alt{font-size:12px;color:var(--text3);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ara-bol-et{font-size:11px;color:var(--text3);margin-bottom:3px}
-.ara-chip b{font-weight:600;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ara-daha{font-size:12px;color:var(--text3);padding:2px 6px}
-.ara-bos{font-size:13px;color:var(--text3);padding:14px 6px;text-align:center}
-#bugun-akis .ba-alt{font-size:11px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#bugun-akis .ba-grup{color:var(--green);background:color-mix(in srgb,var(--green) 12%,transparent);border:1px solid color-mix(in srgb,var(--green) 45%,transparent)}
-#bugun-akis .ba-ozel{color:var(--cyan,#22d3ee);background:color-mix(in srgb,var(--cyan,#22d3ee) 12%,transparent);border:1px solid color-mix(in srgb,var(--cyan,#22d3ee) 45%,transparent)}
-#bugun-akis .ba-ad-grup{color:var(--green)}
-#bugun-akis .ba-ad-e{color:#86aee6}
-#bugun-akis .ba-ad-k{color:#dc93b2}
-#bugun-akis .ba-ad-as{color:#e0a36a}
-#bugun-akis .ba-ad-eg{color:#b4a3e6}
-#bugun-akis .ba-simdi{color:var(--bg);background:var(--green);border:1px solid var(--green)}
-#bugun-akis .ba-bitti{opacity:.45}
-#bugun-akis .ba-bos{font-size:12.5px;color:var(--text3);padding:2px 0 4px}
-#bugun-akis .ba-tarih{font-size:11px;color:var(--text3);white-space:nowrap}
-.ara-chipler .ara-sk{flex:1 1 100%;border:1px solid var(--border2);background:var(--surface2);border-radius:12px;padding:7px 10px;cursor:pointer;min-width:0}
+.ara-baslik {
+  font-size: 11px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--text3);
+  padding: 6px 4px 2px;
+  font-weight: 600;
+}
+.ara-alt {
+  font-size: 12px;
+  color: var(--text3);
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ara-bol-et {
+  font-size: 11px;
+  color: var(--text3);
+  margin-bottom: 3px;
+}
+.ara-chip b {
+  font-weight: 600;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ara-daha {
+  font-size: 12px;
+  color: var(--text3);
+  padding: 2px 6px;
+}
+.ara-bos {
+  font-size: 13px;
+  color: var(--text3);
+  padding: 14px 6px;
+  text-align: center;
+}
+#bugun-akis .ba-alt {
+  font-size: 11px;
+  color: var(--text3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#bugun-akis .ba-grup {
+  color: var(--green);
+  background: color-mix(in srgb, var(--green) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--green) 45%, transparent);
+}
+#bugun-akis .ba-ozel {
+  color: var(--cyan, #22d3ee);
+  background: color-mix(in srgb, var(--cyan, #22d3ee) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--cyan, #22d3ee) 45%, transparent);
+}
+#bugun-akis .ba-ad-grup {
+  color: var(--green);
+}
+#bugun-akis .ba-ad-e {
+  color: #86aee6;
+}
+#bugun-akis .ba-ad-k {
+  color: #dc93b2;
+}
+#bugun-akis .ba-ad-as {
+  color: #e0a36a;
+}
+#bugun-akis .ba-ad-eg {
+  color: #b4a3e6;
+}
+#bugun-akis .ba-simdi {
+  color: var(--bg);
+  background: var(--green);
+  border: 1px solid var(--green);
+}
+#bugun-akis .ba-bitti {
+  opacity: 0.45;
+}
+#bugun-akis .ba-bos {
+  font-size: 12.5px;
+  color: var(--text3);
+  padding: 2px 0 4px;
+}
+#bugun-akis .ba-tarih {
+  font-size: 11px;
+  color: var(--text3);
+  white-space: nowrap;
+}
+.ara-chipler .ara-sk {
+  flex: 1 1 100%;
+  border: 1px solid var(--border2);
+  background: var(--surface2);
+  border-radius: 12px;
+  padding: 7px 10px;
+  cursor: pointer;
+  min-width: 0;
+}

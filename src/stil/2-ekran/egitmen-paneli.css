@@ -1,19 +1,141 @@
-.eg-chip{padding:7px 14px;border-radius:99px;border:1px solid var(--border2);background:var(--surface2);color:var(--text2);font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;}
-.eg-ogsatir{display:flex;align-items:center;gap:10px;padding:9px 12px;margin-bottom:7px;background:var(--surface2);border:1px solid var(--border2);border-left:4px solid var(--border2);border-radius:12px;font-size:14px;}
-.eg-chev{color:var(--text3);font-size:12px;transition:transform .2s;}
-.eg-in{width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:11px 13px;color:var(--text);font-family:inherit;font-size:14px;outline:none;box-sizing:border-box;}
-.eg-check-row{display:flex;align-items:center;gap:10px;text-transform:none;letter-spacing:normal;font-size:14px;font-weight:400;color:var(--text);margin-bottom:0;padding:9px 2px;border-bottom:1px solid var(--border);}
-.eg-tik.on{background:var(--green);border-color:var(--green);color:#fff;}
-.gg-card.eg-uyari .eg-rozet{min-width:28px;height:28px;line-height:28px;font-size:17px;border-radius:14px;top:8px;right:10px;box-shadow:0 0 10px var(--accent,#ff6b6b);}
-.eg-odenmemis{margin-top:4px;font-size:11.5px;font-weight:700;color:#ff6b6b;display:flex;align-items:center;gap:6px;line-height:1.3;}
-.eg-chev{font-size:16px;}
-.eg-dd-gun{font-size:11px;color:var(--text3)}
-.eg-dd-fark{margin-top:6px;font-size:11px;line-height:1.45;color:var(--amber)}
-.eg-pp-genel b{color:var(--accent);font-family:'Fraunces',serif;font-size:17px}
-.eg-pp-top{font-size:13px;font-weight:700;color:var(--accent);white-space:nowrap}
-.eg-pp-gec{font-size:11.5px;font-weight:600;color:var(--accent)}
-.eg-pp-kisi b{color:var(--text);font-weight:700;white-space:nowrap}
-.egtt-tarih{font-size:13px;font-weight:600;color:var(--text);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.egtt-alt{font-size:12px;color:var(--text2);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.egtt-bos{font-size:12px;color:var(--text3)}
-.egot-aciklama i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:5px;}
+.eg-chip {
+  padding: 7px 14px;
+  border-radius: 99px;
+  border: 1px solid var(--border2);
+  background: var(--surface2);
+  color: var(--text2);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+}
+.eg-ogsatir {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  margin-bottom: 7px;
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-left: 4px solid var(--border2);
+  border-radius: 12px;
+  font-size: 14px;
+}
+.eg-chev {
+  color: var(--text3);
+  font-size: 12px;
+  transition: transform 0.2s;
+}
+.eg-in {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-sm);
+  padding: 11px 13px;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+  box-sizing: border-box;
+}
+.eg-check-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-transform: none;
+  letter-spacing: normal;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--text);
+  margin-bottom: 0;
+  padding: 9px 2px;
+  border-bottom: 1px solid var(--border);
+}
+.eg-tik.on {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
+}
+.gg-card.eg-uyari .eg-rozet {
+  min-width: 28px;
+  height: 28px;
+  line-height: 28px;
+  font-size: 17px;
+  border-radius: 14px;
+  top: 8px;
+  right: 10px;
+  box-shadow: 0 0 10px var(--accent, #ff6b6b);
+}
+.eg-odenmemis {
+  margin-top: 4px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #ff6b6b;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  line-height: 1.3;
+}
+.eg-chev {
+  font-size: 16px;
+}
+.eg-dd-gun {
+  font-size: 11px;
+  color: var(--text3);
+}
+.eg-dd-fark {
+  margin-top: 6px;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--amber);
+}
+.eg-pp-genel b {
+  color: var(--accent);
+  font-family: 'Fraunces', serif;
+  font-size: 17px;
+}
+.eg-pp-top {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+  white-space: nowrap;
+}
+.eg-pp-gec {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--accent);
+}
+.eg-pp-kisi b {
+  color: var(--text);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.egtt-tarih {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.egtt-alt {
+  font-size: 12px;
+  color: var(--text2);
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.egtt-bos {
+  font-size: 12px;
+  color: var(--text3);
+}
+.egot-aciklama i {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  vertical-align: -2px;
+  margin-right: 5px;
+}

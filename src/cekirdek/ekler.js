@@ -6,9 +6,14 @@ const ZINCIR = new Map();
 
 export function sarmala(ad, yap) {
   const asil = window[ad];
-  if (typeof asil !== 'function') { console.warn('sarmala: işlev yok', ad); return false; }
+  if (typeof asil !== 'function') {
+    console.warn('sarmala: işlev yok', ad);
+    return false;
+  }
   window[ad] = yap(asil);
   ZINCIR.set(ad, (ZINCIR.get(ad) || 0) + 1);
   return true;
 }
-export function ekler() { return Object.fromEntries([...ZINCIR].sort((a, b) => b[1] - a[1])); }
+export function ekler() {
+  return Object.fromEntries([...ZINCIR].sort((a, b) => b[1] - a[1]));
+}

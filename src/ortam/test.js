@@ -5,5 +5,5 @@ export const ORTAM = {
   anahtar: 'AIzaSyBRiPIkZfgrZ7OiKNrZ8y3QrMHi763I7B8',
   sunucu: 'https://test-ortami-sunucu-fonksiyonu-yok.invalid/portal',
   yarisma: './yarisma.html?proje=test',
-  servisCalisani: false,
+  servisCalisani: false
 };

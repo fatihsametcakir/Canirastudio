@@ -21,7 +21,7 @@ async function gez(b, dosya, hizli, al) {
   const sayfalar = await p.evaluate(() => [...document.querySelectorAll('.page')].map(x => x.id.replace('pg-', ''))), modaller = await p.evaluate(() => [...document.querySelectorAll('.overlay[id]')].map(x => x.id).sort());
   const temizle = () => p.evaluate(() => { document.querySelectorAll('.overlay.open').forEach(x => x.classList.remove('open')); try { drawerKapat(); } catch (e) { } });
   const cag = f => p.evaluate(k => { try { (0, eval)(k); } catch (e) { return String(e.message); } }, f);
-  for (const [dil, tema] of hizli ? [['tr', 'varsayilan']] : [['tr', 'varsayilan'], ['ru', 'white']]) {
+  for (const [dil, tema] of hizli === 'ru' ? [['ru', 'white']] : hizli ? [['tr', 'varsayilan']] : [['tr', 'varsayilan'], ['ru', 'white']]) {
     await cag(`LANG='${dil}';applyLang();temaUygula('${tema}');renderAll()`);
     // Yazı sığdırma / dokunma alanı betikleri gecikmeli çalışır: ekran durulana kadar beklenir (art arda iki ölçüm aynı)
     const E = async ad => { let son = '', v; for (let i = 0; i < 14; i++) { await p.waitForTimeout(i ? 180 : 120); v = await p.evaluate(cekF); const y = JSON.stringify(v); if (y === son) break; son = y; } await al(`${dil}|${ad}`, v); };
@@ -54,4 +54,4 @@ async function kos({ eski = 'test.html', yeni = 'test2.html', hizli = false } = 
   return { hatalar: H, ozet: `${ekran} ekran, ${oge} öğe birebir karşılaştırıldı` };
 }
 module.exports = { kos };
-if (require.main === module) { const a = process.argv.slice(2), h = a.filter(x => x.endsWith('.html')); kos({ eski: h[0], yeni: h[1], hizli: a.includes('--hizli') }).then(r => { console.log(r.hatalar.length ? r.hatalar.length + ' ekran farklı\n' + r.hatalar.slice(0, 14).join('\n') : 'tamam', r.ozet); process.exit(r.hatalar.length ? 1 : 0); }); }
+if (require.main === module) { const a = process.argv.slice(2), h = a.filter(x => x.endsWith('.html')); kos({ eski: h[0], yeni: h[1], hizli: a.includes('--ru') ? 'ru' : a.includes('--hizli') }).then(r => { console.log(r.hatalar.length ? r.hatalar.length + ' ekran farklı\n' + r.hatalar.slice(0, 14).join('\n') : 'tamam', r.ozet); process.exit(r.hatalar.length ? 1 : 0); }); }

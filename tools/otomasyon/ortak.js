@@ -12,6 +12,7 @@ async function sayfaAc(b, dosya = 'test.html', { genislik = 390, yukseklik = 844
   const p = await ctx.newPage();
   p.hatalar = [];
   p.on('pageerror', e => p.hatalar.push(String(e.message || e).slice(0, 200)));
+  p.on('console', m => { if (m.text().startsWith('Başlatılamadı')) p.hatalar.push(m.text().slice(0, 300)); }); // modüler sürümde bir adımın kurulamaması
   p.on('dialog', d => { d.dismiss().catch(() => {}); });
   await p.route('**/*', r => (r.request().url().startsWith('file:') ? r.continue() : r.abort()));
   await p.goto('file://' + path.join(KOK, dosya));

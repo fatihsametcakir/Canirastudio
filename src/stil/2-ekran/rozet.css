@@ -1,7 +1,35 @@
-.badge-red{background:#ff6b6b18;color:var(--accent);border:1px solid #ff6b6b25;}
-.badge-cyan{background:var(--cyanbg);color:var(--cyan);border:1px solid #22d3ee25;}
-.badge-green{background:var(--greenbg);color:var(--green);border:1px solid #34d39925;}
-.badge-amber{background:var(--amberbg);color:var(--amber);border:1px solid #fbbf2425;}
-.badge-pink{background:var(--pinkbg);color:var(--pink);border:1px solid #f472b625;}
-.badge-gray{background:var(--surface2);color:var(--text3);border:1px solid var(--border2);}
-.badge-purple{background:var(--purplebg);color:var(--purple);border:1px solid #a78bfa25;}
+.badge-red {
+  background: #ff6b6b18;
+  color: var(--accent);
+  border: 1px solid #ff6b6b25;
+}
+.badge-cyan {
+  background: var(--cyanbg);
+  color: var(--cyan);
+  border: 1px solid #22d3ee25;
+}
+.badge-green {
+  background: var(--greenbg);
+  color: var(--green);
+  border: 1px solid #34d39925;
+}
+.badge-amber {
+  background: var(--amberbg);
+  color: var(--amber);
+  border: 1px solid #fbbf2425;
+}
+.badge-pink {
+  background: var(--pinkbg);
+  color: var(--pink);
+  border: 1px solid #f472b625;
+}
+.badge-gray {
+  background: var(--surface2);
+  color: var(--text3);
+  border: 1px solid var(--border2);
+}
+.badge-purple {
+  background: var(--purplebg);
+  color: var(--purple);
+  border: 1px solid #a78bfa25;
+}

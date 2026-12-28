@@ -5,5 +5,5 @@ export const ORTAM = {
   anahtar: 'AIzaSyCzk-_5P70Xd6wBgOVZwkfQO8zn6_Vk2gY',
   sunucu: 'https://europe-west1-canirinastudio.cloudfunctions.net/portal',
   yarisma: './yarisma.html',
-  servisCalisani: true,
+  servisCalisani: true
 };

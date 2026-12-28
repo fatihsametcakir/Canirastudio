@@ -132,6 +132,7 @@ import { baslat as kYonetimSilmeKilidi } from './yonetim/silme-kilidi.js';
 
 // Yalnız ekrandaki düğmelerden çağrılan modüller
 import './ana-sayfa/ogrenci-dagilimi.js';
+import './ogrenci/bilgi-yildizlama.js';
 import './yoklama/yoklama-al.js';
 import './sinif/telafi.js';
 import './egitmen-paneli/yoklama.js';
@@ -269,12 +270,17 @@ const ADIMLAR = [
   ['odeme/odeme-etkisi', kOdemeOdemeEtkisi],
   ['giris/sifre-talebi', kGirisSifreTalebi],
   ['ogrenci/ders-hareketleri-ekrani', kOgrenciDersHareketleriEkrani],
-  ['yonetim/silme-kilidi', kYonetimSilmeKilidi],
+  ['yonetim/silme-kilidi', kYonetimSilmeKilidi]
 ];
 
 export function baslat() {
   for (const [ad, kur] of ADIMLAR) {
     // Bir adımın hatası uygulamanın kalanını durdurmaz; Hata Günlüğü'ne yazılır
-    try { kur(); } catch (e) { console.error('Başlatılamadı: ' + ad, e); if (window.hataKaydet) window.hataKaydet('Başlatma', ad + ': ' + (e && e.message), '', e && e.stack); }
+    try {
+      kur();
+    } catch (e) {
+      console.error('Başlatılamadı: ' + ad, e);
+      if (window.hataKaydet) window.hataKaydet('Başlatma', ad + ': ' + (e && e.message), '', e && e.stack);
+    }
   }
 }

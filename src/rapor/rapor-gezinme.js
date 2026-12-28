@@ -12,19 +12,69 @@ import { ata_DEVAMSIZ_ACIK } from '../yoklama/devamsizlar.js';
 
 // Gelir/Gider ekranındaki rapor kartları: popup yerine tam sayfa olarak açılır
 // (mobil ve masaüstünde aynı — sadece geri tuşu/topbar back ile kapanır).
-export function openRaporSayfa(id,i18nKey,renderFn){
-  if(MASAUSTU()&&PAGE==='gelirgider'&&ggInline(id,renderFn))return;
-  if(GG_INLINE){inlineKaldir(GG_INLINE);ata_GG_INLINE(null);}
-  ata_PREV_PAGE(PAGE);ata_PAGE(id);showPage(id);setTopbar(true,t(i18nKey));
-  const fab=document.getElementById('mainFab');if(fab)fab.style.display='none';
-  if(renderFn)renderFn();
+export function openRaporSayfa(id, i18nKey, renderFn) {
+  if (MASAUSTU() && PAGE === 'gelirgider' && ggInline(id, renderFn)) return;
+  if (GG_INLINE) {
+    inlineKaldir(GG_INLINE);
+    ata_GG_INLINE(null);
+  }
+  ata_PREV_PAGE(PAGE);
+  ata_PAGE(id);
+  showPage(id);
+  setTopbar(true, t(i18nKey));
+  const fab = document.getElementById('mainFab');
+  if (fab) fab.style.display = 'none';
+  if (renderFn) renderFn();
   // Kira/gider ayarları başka cihazda değişmiş ya da yüklenememiş olabilir: güncelini oku, değiştiyse yeniden çiz
-  giderAyarlariTazele(true).then(ch=>{if(ch&&renderFn&&PAGE===id)renderFn();});
+  giderAyarlariTazele(true).then(ch => {
+    if (ch && renderFn && PAGE === id) renderFn();
+  });
 }
-export function openAylikGelir(){openRaporSayfa('aylik-gelir','aylik_gelir',renderGelir);}
-export function openGiderRaporu(){openRaporSayfa('gider-rapor','gider_raporu',renderGiderRapor);}
-export function openSinifDetaylari(){openRaporSayfa('sinif-detaylari','sinif_detaylari',renderGiderRapor);}
-export function openAylikGelirTrend(){openRaporSayfa('gelir-trend','aylik_gelir_trendi',renderGelirTrend);}
-export function openTutmaOrani(){openRaporSayfa('tutma-orani','ogrenci_tutma_orani',renderRetention);}
-export function openPasifOgrRapor(){ata_DEVAMSIZ_SECIM(new Set());ata_DEVAMSIZ_ACIK(new Set());openRaporSayfa('pasif-ogr','devamsiz_tab_pasif',renderDevamsizPasif);}
-export const RAPOR_SAYFA_ID_LISTESI=['ders-dus','yedek','veri','tehlike','guvenlik','doluluk','dans-gelir','tum-subeler','studyolar','subeler','asistanlar','aylik-gelir','gider-rapor','sinif-detaylari','gelir-trend','egitmen-panel','egitmenler','odeme-bilgi-ayar','tutma-orani','pasif-ogr','tel-eksik','ozel-saat','devamsiz','yoklama-log','wa-sablon','hata-log'];
+export function openAylikGelir() {
+  openRaporSayfa('aylik-gelir', 'aylik_gelir', renderGelir);
+}
+export function openGiderRaporu() {
+  openRaporSayfa('gider-rapor', 'gider_raporu', renderGiderRapor);
+}
+export function openSinifDetaylari() {
+  openRaporSayfa('sinif-detaylari', 'sinif_detaylari', renderGiderRapor);
+}
+export function openAylikGelirTrend() {
+  openRaporSayfa('gelir-trend', 'aylik_gelir_trendi', renderGelirTrend);
+}
+export function openTutmaOrani() {
+  openRaporSayfa('tutma-orani', 'ogrenci_tutma_orani', renderRetention);
+}
+export function openPasifOgrRapor() {
+  ata_DEVAMSIZ_SECIM(new Set());
+  ata_DEVAMSIZ_ACIK(new Set());
+  openRaporSayfa('pasif-ogr', 'devamsiz_tab_pasif', renderDevamsizPasif);
+}
+export const RAPOR_SAYFA_ID_LISTESI = [
+  'ders-dus',
+  'yedek',
+  'veri',
+  'tehlike',
+  'guvenlik',
+  'doluluk',
+  'dans-gelir',
+  'tum-subeler',
+  'studyolar',
+  'subeler',
+  'asistanlar',
+  'aylik-gelir',
+  'gider-rapor',
+  'sinif-detaylari',
+  'gelir-trend',
+  'egitmen-panel',
+  'egitmenler',
+  'odeme-bilgi-ayar',
+  'tutma-orani',
+  'pasif-ogr',
+  'tel-eksik',
+  'ozel-saat',
+  'devamsiz',
+  'yoklama-log',
+  'wa-sablon',
+  'hata-log'
+];

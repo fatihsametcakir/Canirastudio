@@ -1,63 +1,325 @@
-.og-grup-liste{background:linear-gradient(135deg,color-mix(in srgb,var(--sr) 11%,var(--surface)),color-mix(in srgb,var(--sr) 4%,var(--surface)) 80%);border:1px solid color-mix(in srgb,var(--sr) 38%,var(--border2));}
-.student-meta{font-size:11px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.og-bilgi-pil{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:5px 10px 5px 6px;border-radius:999px;border:1px solid #ff6b6b66;background:linear-gradient(135deg,#ff6b6b33,#ff6b6b14);color:var(--accent);font-size:11.5px;font-weight:600;cursor:pointer;font-family:inherit;animation:ogPil 2.4s ease-in-out infinite;}
-.og-bilgi-i{width:18px;height:18px;border-radius:50%;background:#ff6b6b;color:#1a1a24;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;font-family:Georgia,serif;font-style:italic;}
-@media (prefers-reduced-motion:reduce) {
-  .og-bilgi-pil{animation:none;}
+.og-grup-liste {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--sr) 11%, var(--surface)),
+    color-mix(in srgb, var(--sr) 4%, var(--surface)) 80%
+  );
+  border: 1px solid color-mix(in srgb, var(--sr) 38%, var(--border2));
 }
-.kt-baslik{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text);margin-bottom:12px;}
+.student-meta {
+  font-size: 11px;
+  color: var(--text3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.og-bilgi-pil {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 5px 10px 5px 6px;
+  border-radius: 999px;
+  border: 1px solid #ff6b6b66;
+  background: linear-gradient(135deg, #ff6b6b33, #ff6b6b14);
+  color: var(--accent);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  animation: ogPil 2.4s ease-in-out infinite;
+}
+.og-bilgi-i {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ff6b6b;
+  color: #1a1a24;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 800;
+  font-family: Georgia, serif;
+  font-style: italic;
+}
+@media (prefers-reduced-motion: reduce) {
+  .og-bilgi-pil {
+    animation: none;
+  }
+}
+.kt-baslik {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text);
+  margin-bottom: 12px;
+}
 /* Öğrenci satırı butonları: belirgin çerçeve */
-.student-actions .btn{border-width:1.5px;border-style:solid;}
-.student-actions .btn-ghost{border-color:color-mix(in srgb,var(--text2) 60%,transparent);color:var(--text);}
-.student-actions .btn-amber{border-color:color-mix(in srgb,var(--amber) 75%,transparent);}
-.student-actions .btn-green{border-color:color-mix(in srgb,var(--green) 75%,transparent);}
-:root[data-acik="1"] .og-filtre-kutu{border-color:#9a6f1c80;box-shadow:0 6px 16px -10px #3a2c0f55;}
-#m-og-detay .detay-tab.active{border-color:#ff6b6bb0!important;}
-#m-og-detay .btn[disabled]{border-color:#d9ac5255!important;}
-:root[data-acik="1"] #m-og-detay :is(.btn,.detay-tab,.chev-btn){border-color:#9a6f1ca0!important;}
-#m-kayit-islem-content .yg-satir.geldi{border-color:color-mix(in srgb,var(--b-ok-k) 45%,var(--border2))!important;border-left-color:var(--b-ok-k)!important;background:color-mix(in srgb,var(--b-ok) 14%,var(--surface))!important}
-#m-kayit-islem-content .yg-satir.gelmedi{border-color:color-mix(in srgb,var(--b-no-k) 45%,var(--border2))!important;border-left-color:var(--b-no-k)!important;background:color-mix(in srgb,var(--b-no) 14%,var(--surface))!important}
-#m-kayit-islem-content .yg-satir>span:first-child{color:var(--text)!important;font-size:16px!important}
-#m-kayit-islem-content .yg-satir>span:last-child{width:30px!important;height:30px!important;color:#fff!important}
-#m-kayit-islem-content .yg-satir.geldi>span:last-child{background:var(--b-ok)!important}
-#m-kayit-islem-content .yg-satir.gelmedi>span:last-child{background:var(--b-no)!important}
-@media(max-width:899px) {
-  :root:root:root :is(#m-sinif,#m-ogrenci)>.sheet{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:8px;align-content:start}
-  :root:root:root :is(#m-sinif,#m-ogrenci)>.sheet>*{grid-column:1/-1;min-width:0}
-  :root:root:root :is(#m-sinif,#m-ogrenci)>.sheet>:is(.sheet-close,.sheet-handle){grid-column:auto/auto;grid-row:auto/auto}
-  :root:root:root :is(#m-sinif,#m-ogrenci)>.sheet>.fs-y{grid-column:auto}
-  :root:root:root :is(#m-sinif,#m-ogrenci)>.sheet>.fs-y.fs-bas{grid-column-start:1}
-  :root:root:root :is(#m-sinif,#m-ogrenci)>.sheet>.sheet-title{margin-bottom:6px!important;padding-bottom:8px!important}
-  :root:root:root :is(#m-sinif,#m-ogrenci)>.sheet .field{margin-bottom:5px!important}
-  :root:root:root :is(#m-sinif,#m-ogrenci)>.sheet .field>label{display:flex;align-items:center;gap:5px;height:18px;font-size:12px;letter-spacing:0;text-transform:none;white-space:nowrap;margin-bottom:1px!important}
-  :root:root:root :is(#m-sinif,#m-ogrenci)>.sheet .field>label>.fs-ad{min-width:0;overflow:hidden}
-  :root:root:root :is(#m-sinif,#m-ogrenci)>.sheet .field :is(input:not([type=checkbox]):not([type=radio]),select){height:40px;min-height:0;padding-top:4px!important;padding-bottom:4px!important;font-size:15px}
-  :root:root:root :is(#m-sinif,#m-ogrenci)>.sheet .field select{padding-left:10px;padding-right:4px;text-overflow:ellipsis}
-  :root:root:root :is(#m-sinif,#m-ogrenci)>.sheet .seg-btn{min-height:40px;height:40px;padding-top:0!important;padding-bottom:0!important}
-  :root:root:root :is(#m-sinif,#m-ogrenci)>.sheet .field textarea{min-height:0;height:48px!important}
-  :root:root:root :is(#m-sinif,#m-ogrenci)>.sheet .form-actions{margin-top:8px!important}
-  :root:root:root :is(#m-sinif,#m-ogrenci)>.sheet .form-actions .btn{min-height:44px}
-  :root:root:root :is(#m-sinif,#m-ogrenci)>.sheet .dy-grup{margin-top:4px}
+.student-actions .btn {
+  border-width: 1.5px;
+  border-style: solid;
 }
-.dhk-ay{font-size:11px;font-weight:700;letter-spacing:.05em;color:var(--text3);padding:10px 2px 4px}
-.dhk-alt{margin-top:2px;font-size:11px;color:var(--text3);line-height:1.75}
-.dhk-hap.k{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
-.dhk-n{font-size:15px;font-weight:700;line-height:1.3;color:var(--text3)}
-.dhk-b{font-size:11px;color:var(--text3);white-space:nowrap}
-.dhk-not{font-size:12px;color:var(--text3);line-height:1.5;padding:4px 2px 8px}
-#m-dondur .dnm-alt{font-size:12.5px;color:var(--text2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#m-dondur .dnm-tur b{font-size:14px;font-weight:600;line-height:1.25;color:var(--text);white-space:nowrap}
-#m-dondur .dnm-sat{display:flex;justify-content:space-between;gap:10px;font-size:13px;line-height:1.35;color:var(--text2);padding:3px 0}
-#m-dondur .dnm-not{font-size:12px;line-height:1.45;color:var(--text2);margin-top:5px;padding-top:6px;border-top:1px solid var(--border2)}
-#m-dondur .dnm-uyari{font-size:13px;line-height:1.45;color:var(--text);margin-top:4px}
-#m-pasif-uyari .pu-metin{font-size:14px;color:var(--text2);line-height:1.55;margin-bottom:14px;}
-#m-pasif-uyari .pu-hak{white-space:pre-line;font-size:12.5px;color:var(--text3);margin:-6px 0 14px;line-height:1.5;}
-#m-pasif-uyari .pu-btnler .btn{width:100%;padding:13px;white-space:nowrap;}
-:root:root :is(#og-cins-row,#og-siralama-row) button{border-radius:12px!important}
-:root[data-acik="1"] .kt-sw{box-shadow:inset 0 2px 5px #00000024;}
-.kt-not{font-size:11.5px;color:var(--text3);line-height:1.3;}
-#pg-ders-dus .dd-not{font-size:12.5px;line-height:1.5;color:var(--text2);margin:2px 2px 8px}
-.dd-alt{font-size:12px;color:var(--text2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dd-satir .badge,.dd-uy .badge{min-width:66px;justify-content:center;text-align:center;box-sizing:border-box}
-.dd-say button{width:46px;height:46px;min-height:0;padding:0;font-size:22px;line-height:1}
-.dd-et{font-size:12px;color:var(--text2);margin:0 0 6px}
+.student-actions .btn-ghost {
+  border-color: color-mix(in srgb, var(--text2) 60%, transparent);
+  color: var(--text);
+}
+.student-actions .btn-amber {
+  border-color: color-mix(in srgb, var(--amber) 75%, transparent);
+}
+.student-actions .btn-green {
+  border-color: color-mix(in srgb, var(--green) 75%, transparent);
+}
+:root[data-acik='1'] .og-filtre-kutu {
+  border-color: #9a6f1c80;
+  box-shadow: 0 6px 16px -10px #3a2c0f55;
+}
+#m-og-detay .detay-tab.active {
+  border-color: #ff6b6bb0 !important;
+}
+#m-og-detay .btn[disabled] {
+  border-color: #d9ac5255 !important;
+}
+:root[data-acik='1'] #m-og-detay :is(.btn, .detay-tab, .chev-btn) {
+  border-color: #9a6f1ca0 !important;
+}
+#m-kayit-islem-content .yg-satir.geldi {
+  border-color: color-mix(in srgb, var(--b-ok-k) 45%, var(--border2)) !important;
+  border-left-color: var(--b-ok-k) !important;
+  background: color-mix(in srgb, var(--b-ok) 14%, var(--surface)) !important;
+}
+#m-kayit-islem-content .yg-satir.gelmedi {
+  border-color: color-mix(in srgb, var(--b-no-k) 45%, var(--border2)) !important;
+  border-left-color: var(--b-no-k) !important;
+  background: color-mix(in srgb, var(--b-no) 14%, var(--surface)) !important;
+}
+#m-kayit-islem-content .yg-satir > span:first-child {
+  color: var(--text) !important;
+  font-size: 16px !important;
+}
+#m-kayit-islem-content .yg-satir > span:last-child {
+  width: 30px !important;
+  height: 30px !important;
+  color: #fff !important;
+}
+#m-kayit-islem-content .yg-satir.geldi > span:last-child {
+  background: var(--b-ok) !important;
+}
+#m-kayit-islem-content .yg-satir.gelmedi > span:last-child {
+  background: var(--b-no) !important;
+}
+@media (max-width: 899px) {
+  :root:root:root :is(#m-sinif, #m-ogrenci) > .sheet {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 8px;
+    align-content: start;
+  }
+  :root:root:root :is(#m-sinif, #m-ogrenci) > .sheet > * {
+    grid-column: 1/-1;
+    min-width: 0;
+  }
+  :root:root:root :is(#m-sinif, #m-ogrenci) > .sheet > :is(.sheet-close, .sheet-handle) {
+    grid-column: auto/auto;
+    grid-row: auto/auto;
+  }
+  :root:root:root :is(#m-sinif, #m-ogrenci) > .sheet > .fs-y {
+    grid-column: auto;
+  }
+  :root:root:root :is(#m-sinif, #m-ogrenci) > .sheet > .fs-y.fs-bas {
+    grid-column-start: 1;
+  }
+  :root:root:root :is(#m-sinif, #m-ogrenci) > .sheet > .sheet-title {
+    margin-bottom: 6px !important;
+    padding-bottom: 8px !important;
+  }
+  :root:root:root :is(#m-sinif, #m-ogrenci) > .sheet .field {
+    margin-bottom: 5px !important;
+  }
+  :root:root:root :is(#m-sinif, #m-ogrenci) > .sheet .field > label {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    height: 18px;
+    font-size: 12px;
+    letter-spacing: 0;
+    text-transform: none;
+    white-space: nowrap;
+    margin-bottom: 1px !important;
+  }
+  :root:root:root :is(#m-sinif, #m-ogrenci) > .sheet .field > label > .fs-ad {
+    min-width: 0;
+    overflow: hidden;
+  }
+  :root:root:root
+    :is(#m-sinif, #m-ogrenci)
+    > .sheet
+    .field
+    :is(input:not([type='checkbox']):not([type='radio']), select) {
+    height: 40px;
+    min-height: 0;
+    padding-top: 4px !important;
+    padding-bottom: 4px !important;
+    font-size: 15px;
+  }
+  :root:root:root :is(#m-sinif, #m-ogrenci) > .sheet .field select {
+    padding-left: 10px;
+    padding-right: 4px;
+    text-overflow: ellipsis;
+  }
+  :root:root:root :is(#m-sinif, #m-ogrenci) > .sheet .seg-btn {
+    min-height: 40px;
+    height: 40px;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+  }
+  :root:root:root :is(#m-sinif, #m-ogrenci) > .sheet .field textarea {
+    min-height: 0;
+    height: 48px !important;
+  }
+  :root:root:root :is(#m-sinif, #m-ogrenci) > .sheet .form-actions {
+    margin-top: 8px !important;
+  }
+  :root:root:root :is(#m-sinif, #m-ogrenci) > .sheet .form-actions .btn {
+    min-height: 44px;
+  }
+  :root:root:root :is(#m-sinif, #m-ogrenci) > .sheet .dy-grup {
+    margin-top: 4px;
+  }
+}
+.dhk-ay {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--text3);
+  padding: 10px 2px 4px;
+}
+.dhk-alt {
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--text3);
+  line-height: 1.75;
+}
+.dhk-hap.k {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.dhk-n {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text3);
+}
+.dhk-b {
+  font-size: 11px;
+  color: var(--text3);
+  white-space: nowrap;
+}
+.dhk-not {
+  font-size: 12px;
+  color: var(--text3);
+  line-height: 1.5;
+  padding: 4px 2px 8px;
+}
+#m-dondur .dnm-alt {
+  font-size: 12.5px;
+  color: var(--text2);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#m-dondur .dnm-tur b {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--text);
+  white-space: nowrap;
+}
+#m-dondur .dnm-sat {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--text2);
+  padding: 3px 0;
+}
+#m-dondur .dnm-not {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text2);
+  margin-top: 5px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border2);
+}
+#m-dondur .dnm-uyari {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text);
+  margin-top: 4px;
+}
+#m-pasif-uyari .pu-metin {
+  font-size: 14px;
+  color: var(--text2);
+  line-height: 1.55;
+  margin-bottom: 14px;
+}
+#m-pasif-uyari .pu-hak {
+  white-space: pre-line;
+  font-size: 12.5px;
+  color: var(--text3);
+  margin: -6px 0 14px;
+  line-height: 1.5;
+}
+#m-pasif-uyari .pu-btnler .btn {
+  width: 100%;
+  padding: 13px;
+  white-space: nowrap;
+}
+:root:root :is(#og-cins-row, #og-siralama-row) button {
+  border-radius: 12px !important;
+}
+:root[data-acik='1'] .kt-sw {
+  box-shadow: inset 0 2px 5px #00000024;
+}
+.kt-not {
+  font-size: 11.5px;
+  color: var(--text3);
+  line-height: 1.3;
+}
+#pg-ders-dus .dd-not {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text2);
+  margin: 2px 2px 8px;
+}
+.dd-alt {
+  font-size: 12px;
+  color: var(--text2);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dd-satir .badge,
+.dd-uy .badge {
+  min-width: 66px;
+  justify-content: center;
+  text-align: center;
+  box-sizing: border-box;
+}
+.dd-say button {
+  width: 46px;
+  height: 46px;
+  min-height: 0;
+  padding: 0;
+  font-size: 22px;
+  line-height: 1;
+}
+.dd-et {
+  font-size: 12px;
+  color: var(--text2);
+  margin: 0 0 6px;
+}

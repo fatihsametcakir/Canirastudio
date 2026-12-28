@@ -1,12 +1,68 @@
-.as-tarih{font-size:13px;color:var(--text3);margin-top:2px;}
-.as-ozet-ust b{font-size:17px;color:var(--text);font-variant-numeric:tabular-nums;}
-.as-alt{font-size:12px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px;}
-.as-say b{font-size:15px;color:var(--text);font-variant-numeric:tabular-nums;}
-.as-og.on{background:color-mix(in srgb,var(--as-g) 12%,var(--surface));border-color:color-mix(in srgb,var(--as-g) 50%,var(--border2));}
-.as-kaydeden{font-size:11.5px;color:var(--text3);margin-top:8px;text-align:center;}
-.as-kirli{font-size:11.5px;color:var(--as-a);margin-top:6px;text-align:center;font-weight:600;}
-.as-bos{text-align:center;color:var(--text3);padding:44px 18px;line-height:1.55;}
-.as-bos b{display:block;font-size:16px;color:var(--text);margin-bottom:4px;}
-.as-not{font-size:11.5px;color:var(--text3);line-height:1.5;margin:14px 2px 0;text-align:center;}
-.as-hs-ust .as-orta b{font-size:15px;}
-.as-form-not{font-size:12px;color:var(--text3);line-height:1.5;margin:2px 0 12px;}
+.as-tarih {
+  font-size: 13px;
+  color: var(--text3);
+  margin-top: 2px;
+}
+.as-ozet-ust b {
+  font-size: 17px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.as-alt {
+  font-size: 12px;
+  color: var(--text3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 1px;
+}
+.as-say b {
+  font-size: 15px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.as-og.on {
+  background: color-mix(in srgb, var(--as-g) 12%, var(--surface));
+  border-color: color-mix(in srgb, var(--as-g) 50%, var(--border2));
+}
+.as-kaydeden {
+  font-size: 11.5px;
+  color: var(--text3);
+  margin-top: 8px;
+  text-align: center;
+}
+.as-kirli {
+  font-size: 11.5px;
+  color: var(--as-a);
+  margin-top: 6px;
+  text-align: center;
+  font-weight: 600;
+}
+.as-bos {
+  text-align: center;
+  color: var(--text3);
+  padding: 44px 18px;
+  line-height: 1.55;
+}
+.as-bos b {
+  display: block;
+  font-size: 16px;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+.as-not {
+  font-size: 11.5px;
+  color: var(--text3);
+  line-height: 1.5;
+  margin: 14px 2px 0;
+  text-align: center;
+}
+.as-hs-ust .as-orta b {
+  font-size: 15px;
+}
+.as-form-not {
+  font-size: 12px;
+  color: var(--text3);
+  line-height: 1.5;
+  margin: 2px 0 12px;
+}

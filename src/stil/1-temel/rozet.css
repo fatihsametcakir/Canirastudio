@@ -1,21 +1,93 @@
-.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:500;}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 500;
+}
 /* Rozet ve yumuşak düğme çerçeveleri belirgin */
-.badge{border-width:1.5px!important;border-style:solid!important;}
-.badge-red{border-color:color-mix(in srgb,var(--accent) 70%,transparent)!important;}
-.badge-cyan{border-color:color-mix(in srgb,var(--cyan) 70%,transparent)!important;}
-.badge-green{border-color:color-mix(in srgb,var(--green) 70%,transparent)!important;}
-.badge-amber{border-color:color-mix(in srgb,var(--amber) 70%,transparent)!important;}
-.badge-pink{border-color:color-mix(in srgb,var(--pink) 70%,transparent)!important;}
-.badge-purple{border-color:color-mix(in srgb,var(--purple) 70%,transparent)!important;}
-.badge-gray{border-color:color-mix(in srgb,var(--text3) 60%,transparent)!important;}
-:root[data-acik="1"] .badge-orange{background:#ea580c1c;color:#c2410c;border-color:#c2410cb0!important;}
-:root .bil-hap.bil-yen-bitti{color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);border-color:color-mix(in srgb,var(--accent) 48%,transparent)}
-:root .bil-hap.bil-yen-son{color:var(--amber);background:color-mix(in srgb,var(--amber) 14%,transparent);border-color:color-mix(in srgb,var(--amber) 50%,transparent)}
-:root .bil-hap.bil-yen-manuel{color:var(--green);background:color-mix(in srgb,var(--green) 12%,transparent);border-color:color-mix(in srgb,var(--green) 45%,transparent)}
-.bil-satir.bil-sar>.bil-hap{flex:0 0 auto!important;max-width:100%}
+.badge {
+  border-width: 1.5px !important;
+  border-style: solid !important;
+}
+.badge-red {
+  border-color: color-mix(in srgb, var(--accent) 70%, transparent) !important;
+}
+.badge-cyan {
+  border-color: color-mix(in srgb, var(--cyan) 70%, transparent) !important;
+}
+.badge-green {
+  border-color: color-mix(in srgb, var(--green) 70%, transparent) !important;
+}
+.badge-amber {
+  border-color: color-mix(in srgb, var(--amber) 70%, transparent) !important;
+}
+.badge-pink {
+  border-color: color-mix(in srgb, var(--pink) 70%, transparent) !important;
+}
+.badge-purple {
+  border-color: color-mix(in srgb, var(--purple) 70%, transparent) !important;
+}
+.badge-gray {
+  border-color: color-mix(in srgb, var(--text3) 60%, transparent) !important;
+}
+:root[data-acik='1'] .badge-orange {
+  background: #ea580c1c;
+  color: #c2410c;
+  border-color: #c2410cb0 !important;
+}
+:root .bil-hap.bil-yen-bitti {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 48%, transparent);
+}
+:root .bil-hap.bil-yen-son {
+  color: var(--amber);
+  background: color-mix(in srgb, var(--amber) 14%, transparent);
+  border-color: color-mix(in srgb, var(--amber) 50%, transparent);
+}
+:root .bil-hap.bil-yen-manuel {
+  color: var(--green);
+  background: color-mix(in srgb, var(--green) 12%, transparent);
+  border-color: color-mix(in srgb, var(--green) 45%, transparent);
+}
+.bil-satir.bil-sar > .bil-hap {
+  flex: 0 0 auto !important;
+  max-width: 100%;
+}
 /* (3) ₺ işareti */
-.para-b{font-size:.6em;font-weight:500;opacity:.62;margin-left:.04em;letter-spacing:0}
-.para-b.para-k{font-size:.8em;opacity:.7}
-.bil-ode-ust>.bil-tutar{flex:none;white-space:nowrap;color:var(--green);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
-.bil-ode-ust>.bil-sag{display:flex;gap:5px;align-items:center;min-width:0;flex:1 1 auto;justify-content:flex-end}
-.bil-ode-ust .bil-sinif{min-width:0;flex:0 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.para-b {
+  font-size: 0.6em;
+  font-weight: 500;
+  opacity: 0.62;
+  margin-left: 0.04em;
+  letter-spacing: 0;
+}
+.para-b.para-k {
+  font-size: 0.8em;
+  opacity: 0.7;
+}
+.bil-ode-ust > .bil-tutar {
+  flex: none;
+  white-space: nowrap;
+  color: var(--green);
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.bil-ode-ust > .bil-sag {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  min-width: 0;
+  flex: 1 1 auto;
+  justify-content: flex-end;
+}
+.bil-ode-ust .bil-sinif {
+  min-width: 0;
+  flex: 0 1 auto;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

@@ -12,69 +12,166 @@ import { otTarihStr } from '../ozel-ders/haftalik-takvim.js';
 // Öğrencinin KENDİ dönemleri ÖDEME SIRASINA göre zincirlenir: 1. ödeme 1. Dönem, 2. ödeme 2. Dönem...
 // Her ödemenin dönemi, ödeme gününden (önceki dönem bitmemişse onun bittiği günden) başlar.
 // Ara/boşluk dönem numarasını kaydırmaz. Yalnızca GÖSTERİM — saklanan anahtarlar (d0, d1...) sınıf dönemine bağlıdır.
-export function ogDonemZinciri(ogId,siId,ovr){ // ovr={id,tarih}: düzenlenen ödemenin formdaki (henüz kaydedilmemiş) tarihi — zincir önizlemesi için
-  const harita={};let sayac=0,sonBitis=null,ilkIdx=null,sonIdx=null;
-  const ods=ogSiOd(ogId,siId).map(o=>{if(!(ovr&&ovr.id&&o.id===ovr.id))return o;const x={...o};if(/^\d{4}-\d{2}-\d{2}$/.test(ovr.tarih||''))x.tarih=ovr.tarih;if(ovr.aylar)x.aylar=ovr.aylar;return x;}).filter(o=>o.tarih).slice().sort((x,y)=>x.tarih<y.tarih?-1:x.tarih>y.tarih?1:0);
-  ods.forEach(o=>{
-    const keys=[...new Set((o.aylar||[]).filter(a=>/^d\d+$/.test(a)&&!harita[a]))].sort((x,y)=>parseInt(x.slice(1),10)-parseInt(y.slice(1),10));
-    if(!keys.length){
+export function ogDonemZinciri(ogId, siId, ovr) {
+  // ovr={id,tarih}: düzenlenen ödemenin formdaki (henüz kaydedilmemiş) tarihi — zincir önizlemesi için
+  const harita = {};
+  let sayac = 0,
+    sonBitis = null,
+    ilkIdx = null,
+    sonIdx = null;
+  const ods = ogSiOd(ogId, siId)
+    .map(o => {
+      if (!(ovr && ovr.id && o.id === ovr.id)) return o;
+      const x = { ...o };
+      if (/^\d{4}-\d{2}-\d{2}$/.test(ovr.tarih || '')) x.tarih = ovr.tarih;
+      if (ovr.aylar) x.aylar = ovr.aylar;
+      return x;
+    })
+    .filter(o => o.tarih)
+    .slice()
+    .sort((x, y) => (x.tarih < y.tarih ? -1 : x.tarih > y.tarih ? 1 : 0));
+  ods.forEach(o => {
+    const keys = [...new Set((o.aylar || []).filter(a => /^d\d+$/.test(a) && !harita[a]))].sort(
+      (x, y) => parseInt(x.slice(1), 10) - parseInt(y.slice(1), 10)
+    );
+    if (!keys.length) {
       // Hediye tek ders (1–3 ders): dönem numarası almaz, ama sonraki dönemlerin tarihlerini ders sayısı kadar hafta öteler
-      if(o.odTip==='tekders'&&o.hediye&&sonBitis){
-        const n=Math.max(1,parseInt(o.dersSayisiOzel,10)||1);
-        let b=new Date(o.tarih+'T00:00:00');const g=new Date(sonBitis);g.setDate(g.getDate()+1);if(g>b)b=g;
-        const e=new Date(b);e.setDate(e.getDate()+n*7-1);sonBitis=e;
+      if (o.odTip === 'tekders' && o.hediye && sonBitis) {
+        const n = Math.max(1, parseInt(o.dersSayisiOzel, 10) || 1);
+        let b = new Date(o.tarih + 'T00:00:00');
+        const g = new Date(sonBitis);
+        g.setDate(g.getDate() + 1);
+        if (g > b) b = g;
+        const e = new Date(b);
+        e.setDate(e.getDate() + n * 7 - 1);
+        sonBitis = e;
       }
       return;
     }
-    let bas=new Date(o.tarih+'T00:00:00');
-    if(sonBitis){const g=new Date(sonBitis);g.setDate(g.getDate()+1);if(g>bas)bas=g;}
+    let bas = new Date(o.tarih + 'T00:00:00');
+    if (sonBitis) {
+      const g = new Date(sonBitis);
+      g.setDate(g.getDate() + 1);
+      if (g > bas) bas = g;
+    }
     sayac++;
     // Taşıma/bölme ile tam dönemden az ders taşıyan ödeme (dersSayisiOzel < dönem×4): kaç ders ise o kadar haftalık TEK dönem gösterilir
     // (takvimde boş dönem yemez). Yalnızca gösterim; ders/hak hesabı bu fonksiyonu kullanmaz.
-    const nOz=o.dersSayisiOzel!=null?parseInt(o.dersSayisiOzel,10):0;
-    const tekDonem=nOz>0&&nOz<keys.length*4;
-    keys.forEach((k,j)=>{
-      let b,e;
-      if(tekDonem){b=new Date(bas);e=new Date(bas);e.setDate(e.getDate()+nOz*7-1);harita[k]={no:sayac,bas:b,bitis:e,ek:j>0,ana:keys[0]};}
-      else{b=new Date(bas);b.setDate(b.getDate()+j*DONEM_GUN);e=new Date(b);e.setDate(e.getDate()+DONEM_GUN-1);harita[k]={no:sayac+j,bas:b,bitis:e};}
-      sonBitis=e;
-      const ix=parseInt(k.slice(1),10);if(ilkIdx==null||ix<ilkIdx)ilkIdx=ix;if(sonIdx==null||ix>sonIdx)sonIdx=ix;
+    const nOz = o.dersSayisiOzel != null ? parseInt(o.dersSayisiOzel, 10) : 0;
+    const tekDonem = nOz > 0 && nOz < keys.length * 4;
+    keys.forEach((k, j) => {
+      let b, e;
+      if (tekDonem) {
+        b = new Date(bas);
+        e = new Date(bas);
+        e.setDate(e.getDate() + nOz * 7 - 1);
+        harita[k] = { no: sayac, bas: b, bitis: e, ek: j > 0, ana: keys[0] };
+      } else {
+        b = new Date(bas);
+        b.setDate(b.getDate() + j * DONEM_GUN);
+        e = new Date(b);
+        e.setDate(e.getDate() + DONEM_GUN - 1);
+        harita[k] = { no: sayac + j, bas: b, bitis: e };
+      }
+      sonBitis = e;
+      const ix = parseInt(k.slice(1), 10);
+      if (ilkIdx == null || ix < ilkIdx) ilkIdx = ix;
+      if (sonIdx == null || ix > sonIdx) sonIdx = ix;
     });
-    if(!tekDonem)sayac+=keys.length-1;
+    if (!tekDonem) sayac += keys.length - 1;
   });
-  return{harita,adet:sayac,sonBitis,ilkIdx,sonIdx};
+  return { harita, adet: sayac, sonBitis, ilkIdx, sonIdx };
 }
 // Dönem kartlarının tarihleri GERÇEK ders zincirinden (ilk ders–son ders): 'Bitiş' ile aynı hesap (geç ödeme, tatil, dondurma, taşınan ders dahil).
 // Sıradaki dönemler, ödeme bugün/formdaki tarihle girilseydi ne olacaksa odur. Yalnızca gösterim; bulunamazsa null (eski takvim tarihleri kalır).
-export function ogDonemGercek(ogId,siId,z,ovr,formTarih){
-  const yedek=S.odemeler;
-  try{
-    const si=S.siniflar.find(x=>x.id===siId),k=si&&(si.kayitlar||[]).find(x=>x.ogrenciId===ogId);if(!si||(k&&k.donduruldu&&!donmaAktif(ogId,siId)))return null; // süresiz (eski) dondurmada dönüş belli değil; süreli dondurmada dönüş günü bilinir
-    const tg=x=>new Date(x+'T00:00:00'),ar=l=>l.length?{bas:tg(l[0]),bitis:tg(l[l.length-1])}:null,gecerli=x=>/^\d{4}-\d{2}-\d{2}$/.test(x||'');
-    if(ovr)S.odemeler=yedek.map(o=>o.id===ovr.id?{...o,...(gecerli(ovr.tarih)?{tarih:ovr.tarih}:{}),...(ovr.aylar?{aylar:ovr.aylar}:{})}:o);
-    const od=_hodAsil(ogId,siId),harita={},hep=ogSiOd(ogId,siId).filter(o=>o.tarih);let sonL=null,sonK=[];
-    od.forEach(r=>{
-      const keys=[...new Set((r.od.aylar||[]).filter(a=>z.harita[a]&&!harita[a]))].sort((x,y)=>parseInt(x.slice(1),10)-parseInt(y.slice(1),10));
-      const tek=keys.length>1&&keys.some(a=>z.harita[a].ek);
-      keys.forEach((a,j)=>{const l=tek?r.tarihler:r.tarihler.slice(j*4,j===keys.length-1?undefined:(j+1)*4),g=ar(l);harita[a]=g||{};if(g){sonL=l;sonK=tek?keys:[a];}});
+export function ogDonemGercek(ogId, siId, z, ovr, formTarih) {
+  const yedek = S.odemeler;
+  try {
+    const si = S.siniflar.find(x => x.id === siId),
+      k = si && (si.kayitlar || []).find(x => x.ogrenciId === ogId);
+    if (!si || (k && k.donduruldu && !donmaAktif(ogId, siId))) return null; // süresiz (eski) dondurmada dönüş belli değil; süreli dondurmada dönüş günü bilinir
+    const tg = x => new Date(x + 'T00:00:00'),
+      ar = l => (l.length ? { bas: tg(l[0]), bitis: tg(l[l.length - 1]) } : null),
+      gecerli = x => /^\d{4}-\d{2}-\d{2}$/.test(x || '');
+    if (ovr)
+      S.odemeler = yedek.map(o =>
+        o.id === ovr.id
+          ? { ...o, ...(gecerli(ovr.tarih) ? { tarih: ovr.tarih } : {}), ...(ovr.aylar ? { aylar: ovr.aylar } : {}) }
+          : o
+      );
+    const od = _hodAsil(ogId, siId),
+      harita = {},
+      hep = ogSiOd(ogId, siId).filter(o => o.tarih);
+    let sonL = null,
+      sonK = [];
+    od.forEach(r => {
+      const keys = [...new Set((r.od.aylar || []).filter(a => z.harita[a] && !harita[a]))].sort(
+        (x, y) => parseInt(x.slice(1), 10) - parseInt(y.slice(1), 10)
+      );
+      const tek = keys.length > 1 && keys.some(a => z.harita[a].ek);
+      keys.forEach((a, j) => {
+        const l = tek ? r.tarihler : r.tarihler.slice(j * 4, j === keys.length - 1 ? undefined : (j + 1) * 4),
+          g = ar(l);
+        harita[a] = g || {};
+        if (g) {
+          sonL = l;
+          sonK = tek ? keys : [a];
+        }
+      });
     });
-    const t=[...hep.map(o=>o.tarih),ovr?'':(gecerli(formTarih)?formTarih:bugunTarih())].sort().pop()||bugunTarih();
-    const sim={id:'__sim',ogrenciId:ogId,sinifId:siId,tutar:1,tarih:t,odTip:'aylik',aylar:Array.from({length:14},(_,i)=>'d'+(9000+i)),paketTipi:true,zincirDevam:true,sinir4:true};
-    try{manuelKuralEkle(sim);}catch(e){}
-    S.odemeler=[...S.odemeler,sim];
-    let l=(_hodAsil(ogId,siId).find(r=>r.od.id==='__sim')||{tarihler:[]}).tarihler;
-    S.odemeler=S.odemeler.filter(o=>o!==sim);
-    if(sonL&&(si.telafiler||[]).length){ // telafi dersi paketin sonunu geri çeker: kesilen günler sonraki döneme kayar
-      const h=hesaplaKayit(ogId,siId,true),kes=h&&h.bitisTarih?sonL.filter(d=>d>h.bitisTarih):[];
-      if(kes.length&&kes.length<sonL.length){const g=ar(sonL.slice(0,-kes.length));sonK.forEach(a=>{harita[a]=g;});if(l[0]&&otTarihStr(sinifSonrakiDers(si,tg(kes[kes.length-1])))===l[0])l=[...kes,...l];}
+    const t =
+      [...hep.map(o => o.tarih), ovr ? '' : gecerli(formTarih) ? formTarih : bugunTarih()].sort().pop() || bugunTarih();
+    const sim = {
+      id: '__sim',
+      ogrenciId: ogId,
+      sinifId: siId,
+      tutar: 1,
+      tarih: t,
+      odTip: 'aylik',
+      aylar: Array.from({ length: 14 }, (_, i) => 'd' + (9000 + i)),
+      paketTipi: true,
+      zincirDevam: true,
+      sinir4: true
+    };
+    try {
+      manuelKuralEkle(sim);
+    } catch (e) {}
+    S.odemeler = [...S.odemeler, sim];
+    let l = (_hodAsil(ogId, siId).find(r => r.od.id === '__sim') || { tarihler: [] }).tarihler;
+    S.odemeler = S.odemeler.filter(o => o !== sim);
+    if (sonL && (si.telafiler || []).length) {
+      // telafi dersi paketin sonunu geri çeker: kesilen günler sonraki döneme kayar
+      const h = hesaplaKayit(ogId, siId, true),
+        kes = h && h.bitisTarih ? sonL.filter(d => d > h.bitisTarih) : [];
+      if (kes.length && kes.length < sonL.length) {
+        const g = ar(sonL.slice(0, -kes.length));
+        sonK.forEach(a => {
+          harita[a] = g;
+        });
+        if (l[0] && otTarihStr(sinifSonrakiDers(si, tg(kes[kes.length - 1]))) === l[0]) l = [...kes, ...l];
+      }
     }
-    const sonraki=[];for(let i=0;i+4<=l.length;i+=4)sonraki.push(ar(l.slice(i,i+4)));
-    return {harita,sonraki};
-  }catch(e){return null;}finally{S.odemeler=yedek;}
+    const sonraki = [];
+    for (let i = 0; i + 4 <= l.length; i += 4) sonraki.push(ar(l.slice(i, i + 4)));
+    return { harita, sonraki };
+  } catch (e) {
+    return null;
+  } finally {
+    S.odemeler = yedek;
+  }
 }
 // Gösterim için: '3. Dönem' → EN 'Period 3', RU 'Период 3' (kayıtlı/onay metinleri Türkçe kalır)
-export function ogDonemNoG(a,ogId,siId){const x=ogDonemNo(a,ogId,siId),m=/^(\d+)\. Dönem$/.exec(x);return m?L3(x,'Period '+m[1],'Период '+m[1]):x;}
-export function ogDonemNo(a,ogId,siId){const m=/^d(\d+)$/.exec(a);if(!m)return ayLabel(a);const z=ogDonemZinciri(ogId,siId).harita[a];return z?z.no+'. Dönem':ayLabel(a);}
+export function ogDonemNoG(a, ogId, siId) {
+  const x = ogDonemNo(a, ogId, siId),
+    m = /^(\d+)\. Dönem$/.exec(x);
+  return m ? L3(x, 'Period ' + m[1], 'Период ' + m[1]) : x;
+}
+export function ogDonemNo(a, ogId, siId) {
+  const m = /^d(\d+)$/.exec(a);
+  if (!m) return ayLabel(a);
+  const z = ogDonemZinciri(ogId, siId).harita[a];
+  return z ? z.no + '. Dönem' : ayLabel(a);
+}
 // ── Sınıf değişikliğinde (Sınıf Birleştir / Bu Sınıfa Taşı) ödemeleri
 // GERÇEKTEN VERİLEN DERSE göre eski/yeni sınıf arasında böler. Hakediş usulü
 // eğitmen ödemesi ders tarihine göre hesaplandığı için (bkz. sinifGelirDonemProrated),
@@ -96,7 +193,7 @@ export function ogDonemNo(a,ogId,siId){const m=/^d(\d+)$/.exec(a);if(!m)return a
 // sınıftaki "d3" anahtarı yeni sınıfta apayrı bir takvim aralığına denk
 // gelebilir, bu da "ödendi mi" / "kaç ders kaldı" göstergelerinin yeni
 // sınıfta yanlış (çoğu zaman sıfır) çıkmasına yol açar.
-export function donemAnahtarlariniHesapla(si,tarihler){
-  const set=new Set(tarihler.map(t=>'d'+sinifDonemIndex(si,t)));
-  return[...set].sort((a,b)=>parseInt(a.slice(1),10)-parseInt(b.slice(1),10));
+export function donemAnahtarlariniHesapla(si, tarihler) {
+  const set = new Set(tarihler.map(t => 'd' + sinifDonemIndex(si, t)));
+  return [...set].sort((a, b) => parseInt(a.slice(1), 10) - parseInt(b.slice(1), 10));
 }

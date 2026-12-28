@@ -1,12 +1,57 @@
-.nav-item:not(.active) .nav-icon-wrap{border:1.2px solid #d9ac5290;background:radial-gradient(circle at 35% 30%,#d9ac5214,transparent 70%)}
-.nav-item.active .nav-icon-wrap{box-shadow:0 0 0 1.8px #d9ac52,0 5px 14px -2px var(--item-color,var(--accent))}
+.nav-item:not(.active) .nav-icon-wrap {
+  border: 1.2px solid #d9ac5290;
+  background: radial-gradient(circle at 35% 30%, #d9ac5214, transparent 70%);
+}
+.nav-item.active .nav-icon-wrap {
+  box-shadow:
+    0 0 0 1.8px #d9ac52,
+    0 5px 14px -2px var(--item-color, var(--accent));
+}
 /* Alt navigasyon: seçili olmayan simgeler, seçilince alacakları rengin %20'si kadar tonlu */
-.nav-item:not(.active) .nav-icon-wrap,:root[data-acik="1"] .nav-item:not(.active) .nav-icon-wrap{background:color-mix(in srgb,var(--item-color,var(--accent)) 20%,transparent);}
-:root:root .bottom-nav .nav-item .nav-icon-wrap,:root:root .bottom-nav .nav-item:not(.active) .nav-icon-wrap,:root:root .bottom-nav .nav-item.active .nav-icon-wrap{width:28px;height:26px;margin-top:0;border:0;border-radius:0;background:transparent;box-shadow:none;animation:none;color:var(--text2)}
-:root:root .bottom-nav .nav-item.active .nav-icon-wrap{color:var(--item-color,var(--accent))}
-:root:root .bottom-nav .nav-item .nav-icon-wrap,:root:root .bottom-nav .nav-item:not(.active) .nav-icon-wrap,:root:root .bottom-nav .nav-item.active .nav-icon-wrap{width:52px;height:32px;margin:0;border:0;border-radius:16px;background:transparent;box-shadow:none;animation:none;color:var(--text2)}
-:root:root .bottom-nav .nav-item.active .nav-icon-wrap{background:color-mix(in srgb,var(--item-color,var(--accent)) 26%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--item-color,var(--accent)) 45%,transparent);color:var(--item-color,var(--accent))}
-@media(max-width:380px) {
-  :root:root .bottom-nav .nav-item .nav-icon-wrap{width:46px}
-  :root:root .bottom-nav .nav-item .nav-label{font-size:9px;letter-spacing:-.03em}
+.nav-item:not(.active) .nav-icon-wrap,
+:root[data-acik='1'] .nav-item:not(.active) .nav-icon-wrap {
+  background: color-mix(in srgb, var(--item-color, var(--accent)) 20%, transparent);
+}
+:root:root .bottom-nav .nav-item .nav-icon-wrap,
+:root:root .bottom-nav .nav-item:not(.active) .nav-icon-wrap,
+:root:root .bottom-nav .nav-item.active .nav-icon-wrap {
+  width: 28px;
+  height: 26px;
+  margin-top: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  animation: none;
+  color: var(--text2);
+}
+:root:root .bottom-nav .nav-item.active .nav-icon-wrap {
+  color: var(--item-color, var(--accent));
+}
+:root:root .bottom-nav .nav-item .nav-icon-wrap,
+:root:root .bottom-nav .nav-item:not(.active) .nav-icon-wrap,
+:root:root .bottom-nav .nav-item.active .nav-icon-wrap {
+  width: 52px;
+  height: 32px;
+  margin: 0;
+  border: 0;
+  border-radius: 16px;
+  background: transparent;
+  box-shadow: none;
+  animation: none;
+  color: var(--text2);
+}
+:root:root .bottom-nav .nav-item.active .nav-icon-wrap {
+  background: color-mix(in srgb, var(--item-color, var(--accent)) 26%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--item-color, var(--accent)) 45%, transparent);
+  color: var(--item-color, var(--accent));
+}
+@media (max-width: 380px) {
+  :root:root .bottom-nav .nav-item .nav-icon-wrap {
+    width: 46px;
+  }
+  :root:root .bottom-nav .nav-item .nav-label {
+    font-size: 9px;
+    letter-spacing: -0.03em;
+  }
 }
