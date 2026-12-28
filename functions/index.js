@@ -16,6 +16,7 @@ const { hareketHesapla } = require('./hesap');
 const { subeliGelirHesapla } = require('./sube-gelir'); // hesap.js (yönetici uygulamasından otomatik üretilir) + şube ayrımı
 const { odemeDurumEkle, ozelPayAlirMi } = require('./eg-odeme'); // ödeme durumu / özel ders komisyonu (yöneticiyle aynı kural)
 const crypto = require('crypto');
+const IK = require('./islem-kaydi'); // İşlem Kayıtları (silinemez kayıt)
 
 admin.initializeApp();
 const db = admin.firestore();
@@ -154,6 +155,7 @@ async function giris(req, res) {
   }
   await kilitSifirla(telAnahtar);
   const anahtar = await oturumAc(og.id, ilkGiris, !!req.body.hatirla);
+  await IK.olay(db, 'giris', { tip: 'ogrenci', id: og.id });
   res.json({ ok: true, token: anahtar, ilkGiris, ad: og.ad || '', soyad: og.soyad || '' });
 }
 
@@ -256,6 +258,7 @@ async function sifreDegistir(req, res, ot) {
   await hesapRef.set({ hash: o.hash, tuz: o.tuz, guncelleme: Date.now() });
   await ot.ref.update({ ilkGiris: false });
   // Diğer açık oturumları kapat (bu oturum kalsın)
+  await IK.olay(db, 'sifre', { tip: 'ogrenci', id: ot.ogrenciId });
   const digerleri = await db.collection('portal_oturum').where('ogrenciId', '==', ot.ogrenciId).get();
   await Promise.all(digerleri.docs.filter((d) => d.id !== ot.ref.id).map((d) => d.ref.delete()));
   res.json({ ok: true });
@@ -320,6 +323,7 @@ async function egitmenGiris(req, res) {
   if (eg.durum === 'pasif') return hata(res, 403, 'Bu hesap kapalı. Stüdyo yönetimiyle iletişime geçin.');
   await kilitSifirla(telAnahtar);
   const anahtar = await oturumAc(null, ilkGiris, !!req.body.hatirla, eg.id);
+  await IK.olay(db, 'giris', { tip: 'egitmen', id: eg.id, ad: eg.ad });
   res.json({ ok: true, token: anahtar, ilkGiris, ad: eg.ad || '' });
 }
 
@@ -477,6 +481,7 @@ async function egitmenSifre(req, res, ot) {
   const o = sifreOzetle(yeni);
   await ref.set({ hash: o.hash, tuz: o.tuz, guncelleme: Date.now() });
   await ot.ref.update({ ilkGiris: false });
+  await IK.olay(db, 'sifre', { tip: 'egitmen', id: ot.egitmenId, ad: ((await db.collection('egitmenler').doc(ot.egitmenId).get()).data() || {}).ad });
   const digerleri = await db.collection('portal_oturum').where('egitmenId', '==', ot.egitmenId).get();
   await Promise.all(digerleri.docs.filter((d) => d.id !== ot.ref.id).map((d) => d.ref.delete()));
   res.json({ ok: true });
@@ -510,6 +515,7 @@ async function cakisma(E, tarih, saat, sure, haricId, studyo) {
   return kendi ? 'kendi' : (studyoDolu ? 'studyo' : null);
 }
 const cakismaMesaj = (c) => (c === 'studyo' ? 'Bu saatte seçtiğiniz stüdyo dolu. Başka bir stüdyo ya da saat seçin.' : 'Bu saatte başka bir dersiniz var.');
+const egitmenKim = async (id) => ({ tip: 'egitmen', id, ad: ((await db.collection('egitmenler').doc(id).get()).data() || {}).ad });
 async function egitmenPlanla(req, res, ot) {
   if (ot.ilkGiris) return hata(res, 403, 'Önce şifrenizi değiştirin.');
   const E = ot.egitmenId, b = req.body;
@@ -521,10 +527,13 @@ async function egitmenPlanla(req, res, ot) {
   const paket = paketler[0];
   if (!paket) return hata(res, 400, 'Bu öğrencinin sizinle aktif bir özel ders paketi yok.');
   { const c = await cakisma(E, f.tarih, f.saat, f.sure, null, f.studyo); if (c) return hata(res, 409, cakismaMesaj(c)); }
-  const ref = await db.collection('ozelSeanslar').add({
+  const ref = db.collection('ozelSeanslar').doc(), yeni = {
     ogrenciId, egitmenId: E, paketId: paket.id, tarih: f.tarih, saat: f.saat, sure: f.sure, studyo: f.studyo,
     dusuldu: false, olusturma: Date.now(), kaynak: 'takvim', planlayan: 'egitmen',
-  });
+  };
+  const batch = db.batch(); batch.set(ref, yeni);
+  IK.ekle(db, batch, 'ozel', await egitmenKim(E), IK.seansFarki(ref.id, null, yeni), paket.subeId);
+  await batch.commit();
   res.json({ ok: true, id: ref.id });
 }
 async function benimPlanSeansi(req, res, ot) {
@@ -541,13 +550,18 @@ async function egitmenPlanDuzenle(req, res, ot) {
   const s = await benimPlanSeansi(req, res, ot); if (!s) return;
   const f = planAlanlari(req.body); if (f.hata) return hata(res, 400, f.hata);
   { const c = await cakisma(ot.egitmenId, f.tarih, f.saat, f.sure, s.ref.id, f.studyo); if (c) return hata(res, 409, cakismaMesaj(c)); }
-  await s.ref.update({ tarih: f.tarih, saat: f.saat, sure: f.sure, studyo: f.studyo });
+  const yeni = { tarih: f.tarih, saat: f.saat, sure: f.sure, studyo: f.studyo }, fark = IK.seansFarki(s.ref.id, s.d, { ...s.d, ...yeni });
+  const batch = db.batch(); batch.update(s.ref, yeni);
+  if (fark[0].a.length) IK.ekle(db, batch, 'ozel', await egitmenKim(ot.egitmenId), fark, s.d.subeId);
+  await batch.commit();
   res.json({ ok: true });
 }
 async function egitmenPlanSil(req, res, ot) {
   if (ot.ilkGiris) return hata(res, 403, 'Önce şifrenizi değiştirin.');
   const s = await benimPlanSeansi(req, res, ot); if (!s) return;
-  await s.ref.delete();
+  const batch = db.batch(); batch.delete(s.ref);
+  IK.ekle(db, batch, 'ozel', await egitmenKim(ot.egitmenId), IK.seansFarki(s.ref.id, s.d, null), s.d.subeId);
+  await batch.commit();
   res.json({ ok: true });
 }
 
@@ -662,11 +676,12 @@ async function egitmenYoklamaKaydet(req, res, ot) {
   const eg = (await db.collection('egitmenler').doc(E).get()).data() || {};
   const ad = eg.ad || 'Eğitmen';
   const mevcut = B.yoklamalar.filter((y) => y.tarih === tarih && y.sinifId === o.id);
-  const batch = db.batch(); let ekle = 0, cikar = 0;
-  secilen.forEach((id) => { if (!mevcut.some((y) => y.ogrenciId === id)) { batch.set(db.collection('yoklamalar').doc(), { ...oturumAlan(o, B.si), ogrenciId: id, tarih, olusturma: Date.now(), kaydeden: 'egitmen', kaydedenAd: ad, kaydedenId: E }); ekle++; } });
-  mevcut.forEach((y) => { if (!secilen.has(y.ogrenciId)) { batch.delete(db.collection('yoklamalar').doc(y.id)); cikar++; } });
+  const batch = db.batch(), eklenen = [], cikan = []; let ekle = 0, cikar = 0;
+  secilen.forEach((id) => { if (!mevcut.some((y) => y.ogrenciId === id)) { const ref = db.collection('yoklamalar').doc(); batch.set(ref, { ...oturumAlan(o, B.si), ogrenciId: id, tarih, olusturma: Date.now(), kaydeden: 'egitmen', kaydedenAd: ad, kaydedenId: E }); eklenen.push({ id: ref.id, og: id }); ekle++; } });
+  mevcut.forEach((y) => { if (!secilen.has(y.ogrenciId)) { batch.delete(db.collection('yoklamalar').doc(y.id)); cikan.push({ id: y.id, og: y.ogrenciId }); cikar++; } });
   if (ekle || cikar) {
     batch.set(db.collection('yoklama_log').doc(), { sinifId: B.si.id, sinifAdi: B.si.ad || '', tarih, telafi: o.telafi, saat: o.saat, kaydeden: 'egitmen', kaydedenAd: ad, kaydedenId: E, ekle, cikar, gelenSayisi: secilen.size, ilk: mevcut.length === 0, zaman: Date.now() });
+    IK.ekle(db, batch, 'yoklama', { tip: 'egitmen', id: E, ad }, IK.yoklamaFarki(B.si.id, tarih, eklenen, cikan), B.si.subeId);
     await batch.commit();
   }
   res.json({ ok: true, ekle, cikar });
@@ -702,6 +717,7 @@ async function asistanGiris(req, res) {
   await kilitSifirla(kAnahtar);
   await doc.ref.update({ sonGiris: Date.now() }).catch(() => {});
   const anahtar = await oturumAc(null, false, !!req.body.hatirla, null, { id: doc.id, surum: h.surum || 0 });
+  await IK.olay(db, 'giris', { tip: 'asistan', id: doc.id, ad: h.ad });
   res.json({ ok: true, token: anahtar, ad: h.ad || '' });
 }
 // Oturumun hesabı hâlâ geçerli mi (silinmiş, kapatılmış ya da şifresi değişmişse oturum düşer)
@@ -730,6 +746,7 @@ async function asistanSifre(req, res, ot) {
   const tuz = crypto.randomBytes(16).toString('hex'), surum = (v.surum || 0) + 1;
   await ref.update({ hash: asistanOzet(yeni, tuz, ASISTAN_ITER), tuz, iter: ASISTAN_ITER, surum, gecici: false });
   await ot.ref.update({ surum });
+  await IK.olay(db, 'sifre', { tip: 'asistan', id: h.id, ad: h.ad });
   res.json({ ok: true });
 }
 // ── Şifremi Unuttum (giriş ekranı; Fatih 25 Aralık 15:47–15:48) ──
@@ -809,11 +826,12 @@ async function asistanKaydet(req, res, ot) {
   const secilen = new Set((Array.isArray(req.body.gelenler) ? req.body.gelenler : []).map(String));
   for (const id of secilen) if (!izinli.has(id)) return hata(res, 400, 'Listede olmayan öğrenci seçildi.');
   const mevcut = B.yoklamalar.filter((y) => y.tarih === tarih && y.sinifId === o.id);
-  const batch = db.batch(); let ekle = 0, cikar = 0;
-  secilen.forEach((id) => { if (!mevcut.some((y) => y.ogrenciId === id)) { batch.set(db.collection('yoklamalar').doc(), { ...oturumAlan(o, B.si), ogrenciId: id, tarih, olusturma: Date.now(), kaydeden: 'asistan', kaydedenAd: h.ad, kaydedenId: h.id }); ekle++; } });
-  mevcut.forEach((y) => { if (!secilen.has(y.ogrenciId)) { batch.delete(db.collection('yoklamalar').doc(y.id)); cikar++; } });
+  const batch = db.batch(), eklenen = [], cikan = []; let ekle = 0, cikar = 0;
+  secilen.forEach((id) => { if (!mevcut.some((y) => y.ogrenciId === id)) { const ref = db.collection('yoklamalar').doc(); batch.set(ref, { ...oturumAlan(o, B.si), ogrenciId: id, tarih, olusturma: Date.now(), kaydeden: 'asistan', kaydedenAd: h.ad, kaydedenId: h.id }); eklenen.push({ id: ref.id, og: id }); ekle++; } });
+  mevcut.forEach((y) => { if (!secilen.has(y.ogrenciId)) { batch.delete(db.collection('yoklamalar').doc(y.id)); cikan.push({ id: y.id, og: y.ogrenciId }); cikar++; } });
   if (ekle || cikar) {
     batch.set(db.collection('yoklama_log').doc(), { sinifId: B.si.id, sinifAdi: B.si.ad || '', tarih, telafi: o.telafi, saat: o.saat, kaydeden: 'asistan', kaydedenAd: h.ad, kaydedenId: h.id, ekle, cikar, gelenSayisi: secilen.size, ilk: mevcut.length === 0, zaman: Date.now() });
+    IK.ekle(db, batch, 'yoklama', { tip: 'asistan', id: h.id, ad: h.ad }, IK.yoklamaFarki(B.si.id, tarih, eklenen, cikan), B.si.subeId);
     await batch.commit();
   }
   res.json({ ok: true, ekle, cikar });
@@ -851,7 +869,10 @@ async function ogrenciYoklama(req, res, ot) {
   // Sabit belge numarası: çift dokunuş / iki cihaz aynı öğrenci için ikinci kayıt açamaz
   const docRef = db.collection('yoklamalar').doc('oy_' + o.id + '_' + tarih + '_' + ogId);
   try {
-    await docRef.create({ ...oturumAlan(o, B.si), ogrenciId: ogId, tarih, olusturma: Date.now(), kaydeden: 'ogrenci', kaydedenAd: ad, kaydedenId: ogId });
+    const batch = db.batch();
+    batch.create(docRef, { ...oturumAlan(o, B.si), ogrenciId: ogId, tarih, olusturma: Date.now(), kaydeden: 'ogrenci', kaydedenAd: ad, kaydedenId: ogId });
+    IK.ekle(db, batch, 'yoklama', { tip: 'ogrenci', id: ogId }, IK.yoklamaFarki(B.si.id, tarih, [{ id: docRef.id, og: ogId }], []), B.si.subeId);
+    await batch.commit();
   } catch (e) {
     if (e && (e.code === 6 || /ALREADY_EXISTS/.test(String(e.message)))) return res.json({ ok: true, zatenVar: true, sinifAdi: B.si.ad || '', saat: o.saat });
     throw e;

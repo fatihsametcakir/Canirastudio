@@ -79,6 +79,18 @@ service cloud.firestore {
       allow create, update: if false;
     }
 
+    // ───────── İşlem Kayıtları: yalnızca eklenir. Sahip dahil kimse değiştiremez/silemez; kişi ve saat uydurulamaz ─────────
+    match /islem_kayitlari/{id} {
+      allow read: if sahip() || (yonetici() && yd().get('islemKayit', false) == true);
+      allow create: if oku()
+        && request.resource.data.keys().hasOnly(['konu', 'zaman', 'kisi', 'is', 'sube', 'oto', 'talep', 'deg', 's'])
+        && request.resource.data.kisi == request.auth.token.email.lower()
+        && request.resource.data.konu is string && request.resource.data.deg is string
+        && request.resource.data.s.keys().hasOnly([request.resource.data.konu])
+        && request.resource.data.s[request.resource.data.konu] == request.time;
+      allow update, delete: if false;
+    }
+
     // ───────── Veri koleksiyonları ─────────
     match /ogrenciler/{id} {
       allow read: if oku();

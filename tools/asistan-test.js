@@ -10,6 +10,7 @@ const kol = (n) => (DB[n] = DB[n] || {});
 function snapDoc(c, id) { const v = kol(c)[id]; return { id, exists: v !== undefined, data: () => (v === undefined ? undefined : JSON.parse(JSON.stringify(v))), ref: docRef(c, id) }; }
 function docRef(c, id) {
   return {
+    id,
     get: async () => snapDoc(c, id),
     set: async (v) => { kol(c)[id] = JSON.parse(JSON.stringify(v)); },
     update: async (v) => { kol(c)[id] = Object.assign(kol(c)[id] || {}, v); },
@@ -31,7 +32,7 @@ function sorgu(c, filtreler, lim) {
 }
 const fakeDb = {
   collection: (c) => Object.assign(sorgu(c, [], 0), { doc: (id) => docRef(c, id || 'oto' + (++oto)) }),
-  batch: () => { const is = []; return { set: (r, v) => is.push(() => r.set(v)), delete: (r) => is.push(() => r.delete()), commit: async () => { for (const f of is) await f(); } }; },
+  batch: () => { const is = []; return { set: (r, v) => is.push(() => r.set(v)), delete: (r) => is.push(() => r.delete()), update: (r, v) => is.push(() => r.update(v)), create: (r, v) => is.push(() => r.create(v)), commit: async () => { for (const f of is) await f(); } }; },
   runTransaction: async (fn) => fn({ get: (r) => r.get(), set: (r, v) => r.set(v) }),
 };
 const orig = Module._load;
@@ -97,6 +98,9 @@ kol('ogrenciGecmisi').g2b = { ogrenciId: 'o4', sinifId: 's1', olay: 'coz', tarih
   const yk = Object.values(kol('yoklamalar'));
   assert.ok(yk.length === 2 && yk.every((y) => y.tarih === trBugun && y.kaydeden === 'asistan' && y.kaydedenAd === 'Deniz' && y.kaydedenId === 'a1'));
   assert.strictEqual(Object.values(kol('yoklama_log'))[0].kaydeden, 'asistan');
+  { const ik = Object.values(kol('islem_kayitlari')).find((x) => x.konu === 'yoklama'), d = JSON.parse(ik.deg); // İşlem Kayıtları: kişi, öğrenciler; öğrenci adı yazılmaz
+    assert.deepStrictEqual([ik.kisi, ik.kisiAd, d.map((x) => [x.c, x.t, x.og, x.si, x.b.tarih]), !!ik.s.yoklama], ['asistan:a1', 'Deniz', [['yoklamalar', 'e', 'o1', 's1', trBugun], ['yoklamalar', 'e', 'o2', 's1', trBugun]], true]);
+    assert.ok(!/Ali|Veli/.test(ik.deg)); assert.ok(Object.values(kol('islem_kayitlari')).some((x) => x.konu === 'giris' && x.kisi === 'asistan:a1')); }
   // aynı gün güncelleme: Ayşe'yi çıkar
   r = await cagir({ islem: 'a_kaydet', token, sinifId: 's1', gelenler: ['o1'] });
   assert.deepStrictEqual([r.v.ekle, r.v.cikar], [0, 1]);

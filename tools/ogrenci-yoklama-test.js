@@ -14,6 +14,7 @@ const kol = (n) => (DB[n] = DB[n] || {});
 function snapDoc(c, id) { const v = kol(c)[id]; return { id, exists: v !== undefined, data: () => (v === undefined ? undefined : JSON.parse(JSON.stringify(v))), ref: docRef(c, id) }; }
 function docRef(c, id) {
   return {
+    id,
     get: async () => snapDoc(c, id),
     set: async (v) => { kol(c)[id] = JSON.parse(JSON.stringify(v)); },
     create: async (v) => { if (kol(c)[id] !== undefined) { const e = new Error('ALREADY_EXISTS'); e.code = 6; throw e; } kol(c)[id] = JSON.parse(JSON.stringify(v)); },
@@ -36,7 +37,7 @@ function sorgu(c, filtreler, lim) {
 }
 const fakeDb = {
   collection: (c) => Object.assign(sorgu(c, [], 0), { doc: (id) => docRef(c, id || 'oto' + (++oto)), add: async (v) => { const id = 'oto' + (++oto); kol(c)[id] = JSON.parse(JSON.stringify(v)); return { id }; } }),
-  batch: () => { const is = []; return { set: (r, v) => is.push(() => r.set(v)), delete: (r) => is.push(() => r.delete()), commit: async () => { for (const f of is) await f(); } }; },
+  batch: () => { const is = []; return { set: (r, v) => is.push(() => r.set(v)), delete: (r) => is.push(() => r.delete()), update: (r, v) => is.push(() => r.update(v)), create: (r, v) => is.push(() => r.create(v)), commit: async () => { for (const f of is) await f(); } }; },
   runTransaction: async (fn) => fn({ get: (r) => r.get(), set: (r, v) => r.set(v) }),
 };
 const orig = Module._load;
