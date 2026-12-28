@@ -1,6 +1,8 @@
+import { bildirimIptalHaritasi, iptalAdi, iptalTurAdi, iptalTutari } from './bildirim-iptal.js';
+import { bildirimBenden } from './bildirim-olaylari.js';
 import { S } from '../cekirdek/durum.js';
 import { bitisCumle, formatDateTamYil } from '../cekirdek/tarih.js';
-import { LC, t } from '../dil/ceviri.js';
+import { L3, LC, t } from '../dil/ceviri.js';
 import { hesaplaKayit } from '../hesap/ders-hakki.js';
 import { ozelPaketOdemeleri, ozelPaketOdenen } from '../hesap/ozel-ders.js';
 import { openOdemeModal } from '../odeme/odeme-formu.js';
@@ -40,9 +42,47 @@ function bildirimDetayAc(baslik, html) {
   document.getElementById('m-bld-detay-content').innerHTML = html;
   openModal('m-bld-detay');
 }
+function bildirimIptalAc(g) {
+  const v = (g.iptal && g.iptal.veri) || {},
+    og = S.ogrenciler.find(o => o.id === g.ogrenciId),
+    ad = og ? (og.ad + ' ' + (og.soyad || '')).trim() : '—';
+  const kim = bildirimBenden(g) ? L3('Siz', 'You', 'Вы') : g.kullanici ? String(g.kullanici).split('@')[0] : '—';
+  bildirimDetayAc(
+    iptalAdi(g),
+    bdHero('✕', 'var(--accent)', '<s>' + iptalTutari(g) + '</s>', waHtmlEsc(ad) + ' · ' + iptalTurAdi(g)) +
+      '<div class="bd-kart">' +
+      (g.sinifAdi ? bdBilgi('🏫', L3('Sınıf', 'Class', 'Группа'), waHtmlEsc(g.sinifAdi)) : '') +
+      bdBilgi('📅', L3('Ödeme Tarihi', 'Payment Date', 'Дата платежа'), v.tarih ? formatDateTamYil(v.tarih) : '—') +
+      bdBilgi('📝', L3('İptal Nedeni', 'Reason', 'Причина отмены'), waHtmlEsc((g.iptal && g.iptal.neden) || '—')) +
+      bdBilgi(
+        '👤',
+        L3('İptal Eden', 'Cancelled By', 'Отменил(а)'),
+        waHtmlEsc(kim) +
+          (g.olusturma
+            ? ' · ' +
+              new Date(g.olusturma).toLocaleString(LC(), {
+                day: 'numeric',
+                month: 'long',
+                hour: '2-digit',
+                minute: '2-digit'
+              })
+            : '')
+      ) +
+      '</div>' +
+      '<div style="font-size:12.5px;color:var(--text3);margin-top:8px;">' +
+      L3('Bu tutar gelire dahil değildir.', 'This amount is not included in income.', 'Эта сумма не входит в доход.') +
+      '</div>'
+  );
+}
 export function bildirimOdemeAc(gid) {
   const g = bildirimOlay(gid);
   if (!g) return;
+  /* iptal kaydı ya da sonradan iptal edilen ödeme: iptal ayrıntısı */
+  const ip = g.iptal ? g : bildirimIptalHaritasi().get(g.id);
+  if (ip) {
+    bildirimIptalAc(ip);
+    return;
+  }
   if (g.olay === 'ozel_odeme_eklendi') {
     bildirimOzelOdemeAc(g);
     return;

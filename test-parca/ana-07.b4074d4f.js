@@ -1560,9 +1560,9 @@ function adminNotifBaslat(){
   },err=>console.warn('notif-kayit',err));}catch(e){}
 }
 let _NOTIF_N=0,_NOTIF_B=0,_NOTIF_O=0,BILDIRIM_TAB='notlar';
-// ── Hareket bildirimleri (Ödemeler / Öğrenciler): herkese düşer, işlemi yapan hariç; okundu durumu her kullanıcıda ayrı ──
+// ── Hareket bildirimleri (Ödemeler / Öğrenciler): listede HERKESİN işlemi görünür (kendi yaptığı 'Siz' yazar), zil sayısı ve 'Yeni' yalnız başkasının işlemi içindir; okundu durumu her kullanıcıda ayrı ──
 const BILDIRIM_BASLANGIC=Date.UTC(2026,10,28,13,40); // 28 Kas 2026 16:40 (TR): bundan önceki hareketler bildirimde gösterilmez
-const BILDIRIM_OLAYLAR={odeme:['odeme_eklendi','ozel_odeme_eklendi'],ogrenci:['ogrenci_eklendi','pasif','aktif','dondur','coz']};
+const BILDIRIM_OLAYLAR={odeme:['odeme_eklendi','ozel_odeme_eklendi','odeme_iptal','ozel_odeme_iptal','ozel_paket_iptal'],ogrenci:['ogrenci_eklendi','pasif','aktif','dondur','coz']};
 function bildirimAnahtar(tab){return 'bgoruldu_'+tab+'_'+String(onayKendiEposta()||'').toLowerCase();}
 function bildirimGoruldu(tab){
   try{const a=bildirimAnahtar(tab);let v=localStorage.getItem(a);if(v===null){localStorage.setItem(a,String(Date.now()));return Date.now();}return parseInt(v,10)||0;}catch(e){return Date.now();}
@@ -1577,50 +1577,45 @@ function bildirimSubedeMi(g){
     return S.ogrenciler.some(o=>o.id===g.ogrenciId);
   }catch(e){return true;}
 }
+function bildirimBenden(g){const ben=String(onayKendiEposta()||'').toLowerCase();return !!ben&&String(g.kullanici||'').toLowerCase()===ben;}
 function bildirimOlaylari(tab,sinirsiz){
-  const ben=String(onayKendiEposta()||'').toLowerCase(),lim=BLD_ESKI?BILDIRIM_BASLANGIC:Math.max(Date.now()-14*86400000,BILDIRIM_BASLANGIC);
-  const l=(S.ogrenciGecmisi||[]).filter(g=>BILDIRIM_OLAYLAR[tab].includes(g.olay)&&(g.olay!=='coz'||!g.iptal)&&(g.olusturma||0)>lim&&String(g.kullanici||'').toLowerCase()!==ben&&bildirimSubedeMi(g))
+  const lim=BLD_ESKI?BILDIRIM_BASLANGIC:Math.max(Date.now()-14*86400000,BILDIRIM_BASLANGIC);
+  const l=(S.ogrenciGecmisi||[]).filter(g=>BILDIRIM_OLAYLAR[tab].includes(g.olay)&&(g.olay!=='coz'||!g.iptal)&&(g.olusturma||0)>lim&&bildirimSubedeMi(g))
     .sort((a,b)=>(b.olusturma||0)-(a.olusturma||0));
   return sinirsiz?l:l.slice(0,BLD_LIM);
 }
-function bildirimDahaEski(){BLD_ESKI=true;BLD_LIM+=60;try{bildirimlerAc(BILDIRIM_TAB);}catch(e){}}
-function bildirimDahaEskiVarMi(tab){
-  try{
-    const ts=tab==='tumu'?['odeme','ogrenci']:[tab];let n=0;
-    ts.forEach(x=>{n+=bildirimOlaylari(x,true).length;});
-    if(n>BLD_LIM)return true;
-    if(!BLD_ESKI){const _e=BLD_ESKI;BLD_ESKI=true;let m=0;ts.forEach(x=>{m+=bildirimOlaylari(x,true).length;});BLD_ESKI=_e;return m>n;}
-  }catch(e){}
-  return false;
+const bildirimOdemeMi=g=>BILDIRIM_OLAYLAR.odeme.includes(g.olay);
+/* İptal kaydındaki ödemeler (paket iptalinde paketin bütün taksitleri) */
+function iptalOdemeleri(g){
+  const i=g.iptal,v=(i&&i.veri)||{};
+  if(!i||!['odeme','ozel_odeme','ozel_paket'].includes(i.tur))return [];
+  return (i.tur==='ozel_paket'?ozelPaketOdemeleri(v):[v]).map(o=>({id:o.id,tarih:o.tarih||'',tutar:Number(o.tutar)||0,paketId:i.paketId||null}));
 }
-function bildirimYeniSayi(tab){try{const g=bildirimGoruldu(tab);return bildirimOlaylari(tab).filter(x=>(x.olusturma||0)>g).length;}catch(e){return 0;}}
-function bildirimHareketHtml(tab){
-  const _tm=tab==='tumu',g0=_tm?0:bildirimGoruldu(tab),liste=_tm?bildirimOlaylari('odeme',true).concat(bildirimOlaylari('ogrenci',true)).sort((a,b)=>(b.olusturma||0)-(a.olusturma||0)).slice(0,BLD_LIM):bildirimOlaylari(tab);
-  if(!liste.length)return '<div class="empty" style="padding:24px 0;"><div class="empty-text">'+t('bld_yok')+'</div></div>';
-  const bilgi={odeme_eklendi:['👥',L3('Grup dersi ödemesi eklendi','Group lesson payment added','Платёж за групповое занятие добавлен'),'var(--green)'],ozel_odeme_eklendi:['🎓',t('olay_ozel_odeme_eklendi'),'var(--cyan)'],ogrenci_eklendi:['🥳',t('olay_ogrenci_eklendi'),'var(--green)'],pasif:['⏸',t('olay_genel_pasif'),'var(--accent)'],dondur:['🥶',t('olay_dondur'),'var(--amber)'],aktif:['✅',t('olay_genel_aktif'),'var(--green)']};
-  return liste.map(g=>{
-    const og=S.ogrenciler.find(o=>o.id===g.ogrenciId),ad=og?(og.ad+' '+(og.soyad||'')).trim():'—';
-    const b=g.olay==='coz'?['▶',donmaCozAd(g),'var(--green)']:bilgi[g.olay]||['•',g.olay,'var(--text3)'],yeni=(g.olusturma||0)>(_tm?bildirimGoruldu(g.olay.indexOf('odeme')>=0?'odeme':'ogrenci'):g0);
-    const kim=g.kullanici?String(g.kullanici).split('@')[0]:'';
-    const zaman=g.olusturma?new Date(g.olusturma).toLocaleString(LC(),{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):'';
-    const tik=(g.olay.indexOf('odeme')>=0?'bildirimOdemeAc':'bildirimOgrenciAc')+"('"+g.id+"')";
-    const _od=g.olay.indexOf('odeme')>=0,_ch=(_od&&g.ozet?String(g.ozet).split(' · '):[]).filter(Boolean);
-    const _ti=_ch.findIndex(c=>c.indexOf('₺')>=0),_tutar=_ti>=0?_ch.splice(_ti,1)[0]:'';
-    const _tip=g.olay==='ozel_odeme_eklendi'?L3('Özel Ders','Private','Частный'):L3('Grup Dersi','Group','Группа');
-    const _hp=(m,c)=>'<span class="bld-hp'+(c?' bld-hp-r':'')+'">'+m+'</span>';
-    let _h=_od?_hp(_tip,1):_hp(b[1],1);
-    if(_od&&g.sinifAdi)_h+=_hp(waHtmlEsc(g.sinifAdi));
-    _ch.forEach(c=>{_h+=_hp(waHtmlEsc(c));});
-    let _hedEt='';
-    if(g.olay==='odeme_eklendi'){ // hediye ödeme: paket mi (dönem) tek ders mi belirt
-      const _o=g.odemeId?(S.odemeler||[]).find(x=>x.id===g.odemeId):null;
-      const _hd=_o?!!_o.hediye:(_tutar&&parseFloat(String(_tutar).replace(/[^0-9]/g,''))===0);
-      if(_hd){
-        const _ders=_o&&_o.odTip==='tekders'?(parseInt(_o.dersSayisiOzel,10)||1):0;
-        _hedEt='🎁 '+(_o&&_o.hastalik?L3('1 Ders','1 Lesson','1 урок'):_ders?L3('Hediye '+_ders+' Ders','Gift: '+_ders+(_ders>1?' Lessons':' Lesson'),'Подарок: '+_ders+' '+(_ders>1?'урока':'урок')):L3('Hediye Paket','Gift Package','Подарочный пакет'));
-      }
-    }
-    if(g.odemeTarih&&g.odemeTarih>bugunTarih())_h+='<span class="bld-hp bld-hp-a">⏳ '+L3('İleri Tarihli','Future-Dated','Будущая дата')+'</span>';
-    return `<div class="portal-not-item${yeni?' bld-yeni':''}" style="cursor:pointer;--k:${b[2]};" onclick="${tik}"><div class="bld-ust"><span class="bld-ik">${b[0]}</span><div class="bld-ad">${waHtmlEsc(ad)}</div>${_tutar?'<div class="bld-tutar">'+(_hedEt?'<span class="bld-hed">'+_hedEt+'</span>':'')+waHtmlEsc(_tutar)+'</div>':''}${yeni?'<span class="badge badge-purple" style="font-size:10px;flex:none;">'+t('yeni')+'</span>':''}</div><div class="bld-haplar">${_h}</div><div class="bld-alt">${zaman}${kim?' · '+waHtmlEsc(kim):''}</div></div>`;
-  }).join('')+(bildirimDahaEskiVarMi(tab)?'<button class="btn b-nt bld-eski" onclick="bildirimDahaEski()">'+L3('Daha Eski Bildirimler','Older Notifications','Более ранние уведомления')+'</button>':'');
+/* 'Ödeme eklendi' bildirimi → onu iptal eden kayıt (Map). Ödeme numarası olmayan eski kayıtta (yeni paketin ilk ödemesi) tarih + tutarla bulunur;
+   aynı tarih ve tutarda DURAN bir ödeme varsa hangisi olduğu bilinemez, işaretlenmez */
+function bildirimIptalHaritasi(){
+  const m=new Map(),G=S.ogrenciGecmisi||[],kalan=[];
+  G.forEach(g=>iptalOdemeleri(g).forEach(o=>kalan.push({...o,g})));
+  if(!kalan.length)return m;
+  const ekl=G.filter(g=>g.olay==='odeme_eklendi'||g.olay==='ozel_odeme_eklendi'),bagla=(e,i)=>{m.set(e.id,kalan[i].g);kalan.splice(i,1);};
+  ekl.forEach(e=>{if(!e.odemeId)return;const i=kalan.findIndex(k=>k.id===e.odemeId);if(i>=0)bagla(e,i);});
+  const tutarYaz=n=>n.toLocaleString('tr-TR')+' ₺';
+  ekl.filter(e=>!e.odemeId&&e.olay==='ozel_odeme_eklendi').forEach(e=>{
+    const ayni=o=>(o.tarih||'')===(e.odemeTarih||'')&&String(e.ozet||'').split(' · ')[0]===tutarYaz(Number(o.tutar)||0);
+    if((S.ozelPaketler||[]).some(p=>p.ogrenciId===e.ogrenciId&&ozelPaketOdemeleri(p).some(ayni)))return;
+    const i=kalan.findIndex(k=>k.g.ogrenciId===e.ogrenciId&&k.g.olay!=='odeme_iptal'&&(k.g.olusturma||0)>=(e.olusturma||0)&&ayni(k));if(i>=0)bagla(e,i);
+  });
+  return m;
+}
+const iptalTutari=g=>iptalOdemeleri(g).reduce((t,o)=>t+o.tutar,0).toLocaleString(LC())+' ₺';
+const iptalTurAdi=g=>g.olay==='odeme_iptal'?L3('Grup Dersi','Group','Группа'):L3('Özel Ders','Private','Частный');
+function bildirimIptalAc(g){
+  const v=(g.iptal&&g.iptal.veri)||{},og=S.ogrenciler.find(o=>o.id===g.ogrenciId),ad=og?(og.ad+' '+(og.soyad||'')).trim():'—';
+  const kim=bildirimBenden(g)?L3('Siz','You','Вы'):g.kullanici?String(g.kullanici).split('@')[0]:'—';
+  const ne=g.olay==='ozel_paket_iptal'?L3('Paket İptal Edildi','Package Cancelled','Пакет отменён'):L3('Ödeme İptal Edildi','Payment Cancelled','Платёж отменён');
+  bildirimDetayAc(ne,bdHero('✕','var(--accent)','<s>'+iptalTutari(g)+'</s>',waHtmlEsc(ad)+' · '+iptalTurAdi(g))+
+    '<div class="bd-kart">'+(g.sinifAdi?bdBilgi('🏫',L3('Sınıf','Class','Группа'),waHtmlEsc(g.sinifAdi)):'')+bdBilgi('📅',L3('Ödeme Tarihi','Payment Date','Дата платежа'),v.tarih?formatDateTamYil(v.tarih):'—')+
+    bdBilgi('📝',L3('İptal Nedeni','Reason','Причина отмены'),waHtmlEsc(g.iptal&&g.iptal.neden||'—'))+
+    bdBilgi('👤',L3('İptal Eden','Cancelled By','Отменил(а)'),waHtmlEsc(kim)+(g.olusturma?' · '+new Date(g.olusturma).toLocaleString(LC(),{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):''))+'</div>'+
+    '<div style="font-size:12.5px;color:var(--text3);margin-top:8px;">'+L3('Bu tutar gelire dahil değildir.','This amount is not included in income.','Эта сумма не входит в доход.')+'</div>');
 }

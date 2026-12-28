@@ -163,24 +163,27 @@ export async function saveOzelPaket() {
       }
       const ilkTarih = document.getElementById('op-tarih').value,
         ilkYontem = document.getElementById('op-yontem').value;
-      await db.collection('ozelPaketler').add({
-        ogrenciId: CUR_OZEL_OG,
-        toplamSaat: toplam,
-        yapilanSaat: 0,
-        tutar,
-        odemeler: [{ id: ooYeniId(), tarih: ilkTarih, tutar: odenen, yontem: ilkYontem }],
-        tarih: ilkTarih,
-        yontem: ilkYontem,
-        not: document.getElementById('op-not').value,
-        egitmenIds,
-        olusturma: Date.now(),
-        aktif: true
-      });
+      const _oid = ooYeniId(),
+        _pr = await db.collection('ozelPaketler').add({
+          ogrenciId: CUR_OZEL_OG,
+          toplamSaat: toplam,
+          yapilanSaat: 0,
+          tutar,
+          odemeler: [{ id: _oid, tarih: ilkTarih, tutar: odenen, yontem: ilkYontem }],
+          tarih: ilkTarih,
+          yontem: ilkYontem,
+          not: document.getElementById('op-not').value,
+          egitmenIds,
+          olusturma: Date.now(),
+          aktif: true
+        });
       // Yeni pakette alınan ilk ödeme de bildirim/geçmişte görünsün
       if ((Number(odenen) || 0) > 0)
         ogrenciOlayEkle(CUR_OZEL_OG, null, null, 'ozel_odeme_eklendi', null, null, {
           ozet: (Number(odenen) || 0).toLocaleString('tr-TR') + ' ₺ · ' + formatDate(ilkTarih) + ' · ' + ilkYontem,
-          odemeTarih: ilkTarih
+          odemeTarih: ilkTarih,
+          odemeId: _oid,
+          ...(_pr && _pr.id ? { paketId: _pr.id } : {})
         });
     }
     closeModal('m-ozel-paket');

@@ -4486,6 +4486,10 @@ async function tasiKayitYap(c){
 
 // ── GRUP ÖDEME ─────────────────────────────────────────
 function ogSiOd(ogId,siId){return odemelerOgSinif(ogId,siId);}
+const donemKartAd=x=>{const m=/^(\d+)\. Dönem$/.exec(x);return m?L3(x,'Period '+m[1],'Период '+m[1]):x;};
+function donemTarihEni(el,liste){ // en uzun tarihin eni, punto başına (em); seçili kutu kalın yazdığından kalın ölçülür
+  try{const c=donemTarihEni.c||(donemTarihEni.c=document.createElement('canvas').getContext('2d'));c.font='600 100px '+getComputedStyle(el).fontFamily;return (Math.max(1,...liste.map(x=>c.measureText(x).width))/100*1.05).toFixed(2);}catch(e){return '13';}
+}
 function buildAyGrid(ogId,siId,editId,koru){ // koru: tarih değişince kartları yenile, seçili dönemleri koru
   if(!koru){OD_AYLAR=[];OD_ONCEKI=new Set();OD_ESKI_AYLAR=[];}
   const si=S.siniflar.find(s=>s.id===siId);
@@ -4571,6 +4575,7 @@ function buildAyGrid(ogId,siId,editId,koru){ // koru: tarih değişince kartlar�
     OD_AYLAR=OD_TIP==='aylik'?OD_SIRA.slice(0,koru?OD_AYLAR.length:1).map(d=>d.key):[];
   }
   const siraKapali=new Set(editId?[]:OD_SIRA.slice(OD_AYLAR.length+1).map(d=>d.key));
+  grid.style.setProperty('--en',donemTarihEni(grid,donemler.map(d=>d.altLabel)));
   grid.innerHTML=donemler.map(d=>{
     const odendi=odenenDonemler.has(d.key);
     const sec=OD_AYLAR.includes(d.key);
@@ -4579,7 +4584,7 @@ function buildAyGrid(ogId,siId,editId,koru){ // koru: tarih değişince kartlar�
     if(sec)cls+=' active';
     else if(odendi)cls+=' odendi';
     else if(siraKapali.has(d.key))cls+=' sira-degil';
-    return `<div class="${cls}" data-d="${d.key}" onclick="toggleAy(this,'${d.key}'${d.ekler.length?`,'${d.ekler.join()}'`:''})" title="${odendi&&!sec?'Bu dönem zaten ödendi — yine de seçebilirsiniz':''}">${d.label}${odendi&&!sec?'✓':''}<div style="font-size:9px;opacity:.75;margin-top:1px;">${d.altLabel}</div></div>`;
+    return `<div class="${cls}" data-d="${d.key}" onclick="toggleAy(this,'${d.key}'${d.ekler.length?`,'${d.ekler.join()}'`:''})" title="${odendi&&!sec?'Bu dönem zaten ödendi — yine de seçebilirsiniz':''}">${donemKartAd(d.label)}${odendi&&!sec?' ✓':''}<div class="ay-tarih">${d.altLabel}</div></div>`;
   }).join('');
   const uyariEl=document.getElementById('od-ay-eski-uyari');
   if(uyariEl)uyariEl.style.display=eskiFormatliUyari?'block':'none';
@@ -4983,9 +4988,9 @@ async function saveOzelPaket(){
       if(!(odenen>0)){alert('Alınan ödeme 0\'dan büyük olmalı. Ödeme alınmadıysa paket oluşturma.');btn.disabled=false;setSyncing(false);return;}
       if(odenen>tutar){alert('Alınan ödeme paket tutarından büyük olamaz.');btn.disabled=false;setSyncing(false);return;}
       const ilkTarih=document.getElementById('op-tarih').value,ilkYontem=document.getElementById('op-yontem').value;
-      await db.collection('ozelPaketler').add({ogrenciId:CUR_OZEL_OG,toplamSaat:toplam,yapilanSaat:0,tutar,odemeler:[{id:ooYeniId(),tarih:ilkTarih,tutar:odenen,yontem:ilkYontem}],tarih:ilkTarih,yontem:ilkYontem,not:document.getElementById('op-not').value,egitmenIds,olusturma:Date.now(),aktif:true});
+      const _oid=ooYeniId(),_pr=await db.collection('ozelPaketler').add({ogrenciId:CUR_OZEL_OG,toplamSaat:toplam,yapilanSaat:0,tutar,odemeler:[{id:_oid,tarih:ilkTarih,tutar:odenen,yontem:ilkYontem}],tarih:ilkTarih,yontem:ilkYontem,not:document.getElementById('op-not').value,egitmenIds,olusturma:Date.now(),aktif:true});
       // Yeni pakette alınan ilk ödeme de bildirim/geçmişte görünsün
-      if((Number(odenen)||0)>0)ogrenciOlayEkle(CUR_OZEL_OG,null,null,'ozel_odeme_eklendi',null,null,{ozet:(Number(odenen)||0).toLocaleString('tr-TR')+' ₺ · '+formatDate(ilkTarih)+' · '+ilkYontem,odemeTarih:ilkTarih});
+      if((Number(odenen)||0)>0)ogrenciOlayEkle(CUR_OZEL_OG,null,null,'ozel_odeme_eklendi',null,null,{ozet:(Number(odenen)||0).toLocaleString('tr-TR')+' ₺ · '+formatDate(ilkTarih)+' · '+ilkYontem,odemeTarih:ilkTarih,odemeId:_oid,...(_pr&&_pr.id?{paketId:_pr.id}:{})});
     }
     closeModal('m-ozel-paket');_poll('ozelPaketler');
   }catch(e){alert('Hata: '+e.message);}
@@ -6617,7 +6622,7 @@ function renderAnasayfa(){
     yaklasanlar.forEach(it=>{const m=(_yMap[it.sinif.id]=_yMap[it.sinif.id]||{si:it.sinif,b:0,s:0});if(yenHak(it)<=0)m.b++;else m.s++;});
     const _yHap=(n,renk)=>`<span style="display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:34px;height:30px;border-radius:99px;font-size:12px;font-weight:700;font-family:'Fraunces',serif;${n?`color:${renk};background:color-mix(in srgb,${renk} 14%,transparent);border:1px solid color-mix(in srgb,${renk} 50%,transparent);`:'color:var(--text3);background:color-mix(in srgb,var(--text3) 8%,transparent);border:1px solid color-mix(in srgb,var(--text3) 32%,transparent);'}">${n||'–'}</span>`;
     const _yHap2=(n,renk,et,w)=>`<span class="tek-satir-sigdir" style="display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:${w}px;height:26px;padding:0 6px;border-radius:99px;font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;font-family:'Fraunces',serif;${n?`color:${renk};background:color-mix(in srgb,${renk} 14%,transparent);border:1px solid color-mix(in srgb,${renk} 50%,transparent);`:'color:var(--text3);background:color-mix(in srgb,var(--text3) 8%,transparent);border:1px solid color-mix(in srgb,var(--text3) 32%,transparent);'}">${n?n+' '+et:'–'}</span>`;
-    const _yEtB=L3('Paket Bitti','Finished','Закончили пакет'),_yEtS=L3('Son Ders','Last Lesson','Последний урок');
+    const _yEtB=L3('Paket Bitti','Finished','Закончен'),_yEtS=L3('Son Ders','Last Lesson','Посл. урок');
     const _yTop=`<div class="yen-top" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px;"><span style="flex:1;"></span><span style="display:flex;gap:6px;flex-shrink:0;">${_yHap2(_yT.bitti,'var(--accent)',_yEtB,84)}${_yHap2(_yT.son,'var(--amber)',_yEtS,74)}</span></div>`;
     const _ySatir=Object.values(_yMap).sort((a,b)=>yenGunIdx(a.si)-yenGunIdx(b.si)||String(a.si.saat||'').localeCompare(String(b.si.saat||''))||a.si.ad.localeCompare(b.si.ad,'tr'))
       .map(m=>{const _bg=yenGunIdx(m.si)===((simdikiZaman().getDay()+6)%7);return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:var(--bosluk,4px);">

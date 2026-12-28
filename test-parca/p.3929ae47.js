@@ -18,6 +18,9 @@
     }
     return kendi;
   }
+  // Pencere açılırken ya da düğmeye basılıyken kutu geçici olarak küçük çizilir (transform: scale); ölçü her zaman küçülmemiş gerçek boydan alınır
+  function olcek(el){var w=el.offsetWidth,r=w?el.getBoundingClientRect().width:0;return r&&Math.abs(r-w)>.75?r/w:1;}
+  function boy(el){var r=el.getBoundingClientRect(),o=olcek(el);return o===1?{width:r.width,height:r.height}:{width:el.offsetWidth,height:el.offsetHeight};}
   function satirSay(el){
     var r=document.createRange();r.selectNodeContents(el);
     var t={};[].forEach.call(r.getClientRects(),function(q){if(q.width>1)t[Math.round(q.top/3)]=1;});
@@ -44,10 +47,10 @@
     if(/flex/.test(cs.display)&&el.children.length>=2&&!el.firstChild.nodeValue){ // iki parçalı hap: justify-content:space-between aralığı uzattığından parçaların doğal genişliği toplanır
       var g=parseFloat(cs.columnGap)||0,tw=g*(el.children.length-1);
       [].forEach.call(el.children,function(c){tw+=c.getBoundingClientRect().width;});
-      return tw>cw-1;
+      return tw/olcek(el)>cw-1;
     }
     var r=document.createRange();r.selectNodeContents(el);var b=r.getBoundingClientRect();
-    return b.width>cw-1;
+    return b.width/olcek(el)>cw-1;
   }
   function uzunMu(el){return (el.textContent||'').replace(/\s+/g,' ').trim().length>40;}
   function disTasar(el){ // yazı, onu kırpan/saran üst kutunun (kart, açılır grup, pencere) sağ kenarından taşıyor mu
@@ -96,7 +99,7 @@
         d.l.push({e:el,f:parseFloat(cs.fontSize),h:lhOlc(el,cs)});
         el.querySelectorAll('*').forEach(function(c){if(c.closest('svg'))return;var cc=getComputedStyle(c),f=parseFloat(cc.fontSize);if(f&&!c.children.length)d.l.push({e:c,f:f,h:lhOlc(c,cc)});});
         el.__ds=d;kayit.add(el);
-        if(cs.display!=='inline'){x.h0=el.getBoundingClientRect().height;if(cs.boxSizing!=='border-box')x.h0-=(parseFloat(cs.paddingTop)||0)+(parseFloat(cs.paddingBottom)||0)+(parseFloat(cs.borderTopWidth)||0)+(parseFloat(cs.borderBottomWidth)||0);}
+        if(cs.display!=='inline'){x.h0=boy(el).height;if(cs.boxSizing!=='border-box')x.h0-=(parseFloat(cs.paddingTop)||0)+(parseFloat(cs.paddingBottom)||0)+(parseFloat(cs.borderTopWidth)||0)+(parseFloat(cs.borderBottomWidth)||0);}
       });
       enBuyuk(L,11,function(x,k){var oran=1-k*.035;x.d.l.forEach(function(q){sp(q.e,'font-size',(Math.round(q.f*oran*2)/2)+'px',1);if(q.h)sp(q.e,'line-height',q.h+'px',1);});},function(x){return !sorunlu(x.el);});
       L.forEach(function(x){x.ok=x.k>=0;});
@@ -150,7 +153,7 @@
     var tum=document.body.querySelectorAll('*'),C=[];
     for(var i=0;i<tum.length;i++){
       var el=tum[i];
-      if(YOK.test(el.tagName)||el.closest('svg,#toast-container,.toast,.drawer-hizli,.stat-val,#portal-hos-geldin'))continue;
+      if(YOK.test(el.tagName)||el.closest('svg,#toast-container,.toast,.drawer-hizli,.stat-val,#portal-hos-geldin,.bil-satir,.oc-ust-sag,.bld-haplar,#od-ay-grid,.sg-sayac,#ben-ad-btn'))continue;
       if(!oz(el)||!(el.offsetWidth||el.offsetHeight))continue;
       var m=(el.textContent||'').replace(/\s+/g,' ').trim();
       if(!m||m.length>600)continue;
@@ -168,7 +171,7 @@
     var ol;
     try{
       sw.forEach(function(x){x[0].nodeValue=x[2];});
-      ol=C.map(function(el){var r=el.getBoundingClientRect();return {w:r.width,h:r.height,l:satirSay(el)};});
+      ol=C.map(function(el){var r=boy(el);return {w:r.width,h:r.height,l:satirSay(el)};});
     }finally{
       sw.forEach(function(x){x[0].nodeValue=x[1];}); // hata olsa bile metinler eski haline döner
     }
@@ -183,7 +186,7 @@
     for(var tur=0;tur<6&&bek.length;tur++){
       var sapan=[],dogru=[];
       bek.forEach(function(x){
-        var r=x.el.getBoundingClientRect();
+        var r=boy(x.el);
         (Math.abs(r.width-x.T.w)<1.5&&Math.abs(r.height-x.T.h)<.9&&satirSay(x.el)<=x.T.l?dogru:sapan).push(x);
       });
       if(!sapan.length)break;
@@ -223,7 +226,7 @@
     var adaylar=[],tum=document.body.querySelectorAll('*');
     for(var i=0;i<tum.length;i++){
       var el=tum[i];
-      if(YOK.test(el.tagName)||el.closest('svg,.drawer-hizli,.stat-val,#portal-hos-geldin'))continue;
+      if(YOK.test(el.tagName)||el.closest('svg,.drawer-hizli,.stat-val,#portal-hos-geldin,.bil-satir,.oc-ust-sag,.bld-haplar,#od-ay-grid'))continue;
       if(el.__trk||el.closest('[data-trk]'))continue;
       if(el.__ds&&el.__dk&&el.__dk.split('|')[0]===(el.textContent||'').replace(/\s+/g,' ').trim()&&el.__dk.indexOf('|'+innerWidth+'|'+LANG+'|')>0&&el.__fg===FG)continue; // zaten sığdırıldı
       if(!oz(el))continue;

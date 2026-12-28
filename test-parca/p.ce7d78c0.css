@@ -1397,11 +1397,16 @@ select#sube-sel,select#std-sube-sel{border-radius:99px!important;padding:11px 30
 #gider-rapor-content .gider-ozet-kart>div[style*="justify-content:space-between"]>div:last-child{flex:0 0 42%;text-align:right;align-self:stretch;display:flex;align-items:center;justify-content:flex-end;border-left:1px solid var(--border2);padding-left:12px;white-space:nowrap}
 #gider-rapor-content [style*="font-size:22px"]{font-size:24px!important}
 #gider-rapor-content [style*="font-size:18px"]{font-size:19px!important}
+/* Boş tarih kutusu: uygulamanın dilinde kalıp */
+input[type=date].tarih-bos::-webkit-datetime-edit{opacity:0}
+input[type=date].tarih-bos::-webkit-date-and-time-value{opacity:0}
+input[type=date].tarih-bos::before{content:attr(data-bos);position:absolute;pointer-events:none;white-space:nowrap}
 /* Formlarda "Diğer ayarlar" */
 .dy-grup{margin:8px 0 12px;border:1px solid var(--border2);border-radius:var(--kart-r);overflow:hidden;background:color-mix(in srgb,var(--sade-g) 6%,var(--surface))}
 .dy-bas{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;padding:8px 12px;background:none;border:none;color:var(--text);font-family:inherit;font-size:13px;font-weight:600;letter-spacing:.04em;cursor:pointer;text-align:left}
 .dy-bas small{font-weight:400;font-size:11px;color:var(--text3);margin-left:8px;letter-spacing:0}
-.dy-bas .dy-ok{color:var(--text3);font-size:18px;transition:transform .2s}
+.dy-bas>span:first-child{flex:1 1 auto;min-width:0}
+.dy-bas .dy-ok{flex:none;margin-left:8px;color:var(--text3);font-size:18px;transition:transform .2s}
 .dy-grup.acik .dy-ok{transform:rotate(90deg)}
 .dy-govde{display:none;padding:2px 12px 10px;border-top:1px solid var(--border2)}
 .dy-grup.acik .dy-govde{display:block}
@@ -1428,6 +1433,8 @@ select#sube-sel,select#std-sube-sel{border-radius:99px!important;padding:11px 30
 #bildirimler-sayfa-content .bld-hp-r{color:var(--km);background:color-mix(in srgb,var(--km) 16%,transparent);border-color:color-mix(in srgb,var(--km) 50%,transparent)}
 #bildirimler-sayfa-content .bld-hp-a{color:var(--amber);background:color-mix(in srgb,var(--amber) 14%,transparent);border-color:color-mix(in srgb,var(--amber) 45%,transparent)}
 html[lang="ru"] #bildirimler-sayfa-content .bld-hp{text-transform:none}
+#bildirimler-sayfa-content .bld-hp-i{color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+#bildirimler-sayfa-content .bld-neden{font-size:12px;color:var(--text2);margin:6px 0 0 24px;overflow-wrap:anywhere}
 #bildirimler-sayfa-content .bld-alt{font-size:11px;color:var(--text3);margin:6px 0 0 24px}
 #bildirimler-sayfa-content .portal-not-item [style*="font-size:13px"]{font-size:15px!important}
 #bildirimler-sayfa-content .portal-not-item [style*="font-size:13.5px"]{font-size:15.5px!important}
