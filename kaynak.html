@@ -10633,16 +10633,23 @@ function asistanBirikenHtml(){
     if(bitisStr<bugun)return; // bitmiş dönem zaten gider yazıldı
     const odeme=new Date(d.donemAralik.bitis);odeme.setDate(odeme.getDate()+1);
     if(odeme.getFullYear()+'-'+String(odeme.getMonth()+1).padStart(2,'0')<=bugun.slice(0,7))return; // ödeme günü bu ay: bu ayın giderinde
-    top+=tutar;satirlar.push({ad:si.ad,tutar,odeme:fmt(odeme),no:idx+1});
+    top+=tutar;satirlar.push({ad:si.ad,tutar,odeme:fmt(odeme),tarih:odeme,no:idx+1});
   });
   if(!(top>0))return '';
-  return `<div class="gider-ozet-kart" style="background:linear-gradient(135deg,var(--amberbg),transparent);border:1px solid #fbbf2440;margin-bottom:10px;">
-    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;">
-      <div style="font-size:13px;font-weight:700;">🧑‍🏫 Biriken asistan payı</div>
-      <div style="font-size:16px;font-weight:700;color:var(--amber);">${top.toLocaleString(LC())} ₺</div>
+  // Ödeme günü hep bir sonraki aydadır. Tutar ders verildikçe değil, yeni ödeme girildikçe artar (dönemin 4 dersine düşen gelir baştan sayılır)
+  const ayAd=dt=>dt.toLocaleDateString(LC(),{month:'long'}),simdi=new Date(+bugun.slice(0,4),+bugun.slice(5,7)-1,1),bu=ayAd(simdi),ay=ayAd(satirlar[0].tarih);
+  const gunler=[...new Set(satirlar.map(x=>x.odeme))],tek=gunler.length===1?gunler[0]:'';
+  const ek=["'ta","'ta","'ta","'da","'ta","'da","'da","'ta","'de","'de","'da","'ta"][satirlar[0].tarih.getMonth()];
+  const not=L3(bu+' giderine dahil değil. '+(tek?tek+ek:ay+' ayında')+' ödenecek, '+ay+' giderine yazılacak. Yeni ödeme girildikçe artar.',
+    'Not included in '+bu+' expenses. To be paid '+(tek?'on '+tek:'in '+ay)+' and recorded in '+ay+' expenses. Grows as new payments are entered.',
+    'Не входит в расходы за '+bu+'. Выплата '+(tek||'за '+ay)+', войдёт в расходы за '+ay+'. Растёт по мере новых оплат.');
+  return `<div class="gider-ozet-kart" id="gr-ayrilacak" style="background:linear-gradient(135deg,var(--amberbg),transparent);border:1px solid #fbbf2440;margin-bottom:10px;">
+    <div style="display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;justify-content:space-between;align-items:baseline;gap:8px;">
+      <div class="tek-satir-sigdir" style="font-size:13px;font-weight:700;white-space:nowrap;min-width:0;">🧑‍🏫 ${L3('Eğitmenler İçin Ayrılacak Para','To Set Aside for Instructors','Отложить для преподавателей')}</div>
+      <div style="font-size:16px;font-weight:700;color:var(--amber);white-space:nowrap;">${top.toLocaleString(LC())} ₺</div>
     </div>
-    <div style="font-size:10.5px;color:var(--text3);margin:3px 0 6px;line-height:1.4;">Ödeme günü sonraki aylara düşüyor, o ayın giderine yazılır. Bu para eğitmenlere ödenmek üzere şimdiden ayrılmalı (dersler verildikçe artar). Para şimdiden ayrılmalı (şu ana kadarki hesap, dersler verildikçe artar).</div>
-    ${satirlar.map(x=>`<div class="gider-satir" style="font-size:12px;"><span style="color:var(--text2);">${x.ad} · ${x.no}. dönem<br><span style="font-size:10.5px;color:var(--text3);">ödeme: ${x.odeme}'den itibaren</span></span><span style="font-weight:600;">${x.tutar.toLocaleString(LC())} ₺</span></div>`).join('')}
+    <div style="font-size:10.5px;color:var(--text3);margin:3px 0 6px;line-height:1.4;">${not}</div>
+    ${satirlar.map(x=>`<div class="gider-satir" style="font-size:12px;"><span style="color:var(--text2);">${x.ad} · ${L3(x.no+'. Dönem','Period '+x.no,'Период '+x.no)}<br><span style="font-size:10.5px;color:var(--text3);">${L3('Ödeme: ','Payment: ','Выплата: ')+x.odeme}</span></span><span style="font-weight:600;">${x.tutar.toLocaleString(LC())} ₺</span></div>`).join('')}
   </div>`;
 }
 // Bir takvim ayının tüm gelir/gider tablosu — Ana Sayfa, Aylık Gelir, Gider Raporu, Trend hep bunu kullanır

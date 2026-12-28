@@ -983,6 +983,11 @@ window.addEventListener('resize',()=>{try{odemeSatirSigdir();}catch(e){}});
 if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',()=>{try{odemeSatirSigdir();}catch(e){}});
 function toggleOdemeSinif(id){try{setTimeout(odemeSatirSigdir,30);}catch(e){}if(ODEME_ACIK.has(id))ODEME_ACIK.delete(id);else ODEME_ACIK.add(id);const body=document.getElementById('odeme-body-'+id),chev=document.getElementById('odeme-chev-'+id);if(!body||!chev)return;const a=ODEME_ACIK.has(id);body.classList.toggle('open',a);chev.classList.toggle('open',a);}
 function toggleGiderKart(id){if(GIDER_RAPOR_ACIK.has(id))GIDER_RAPOR_ACIK.delete(id);else GIDER_RAPOR_ACIK.add(id);const body=document.getElementById('gr-body-'+id),chev=document.getElementById('gr-chev-'+id);if(!body||!chev)return;const a=GIDER_RAPOR_ACIK.has(id);body.classList.toggle('open',a);chev.classList.toggle('open',a);}
+// Aylık Gelir: ayın sınıfları güne (Pazartesi → Pazar), sonra saate, sonra ada göre; günü bilinmeyen en sonda
+function gelirSinifSirala(gruplar){
+  const sira=ad=>{const si=S.siniflar.find(x=>x.ad===ad)||{},g=SINIF_GUNLER.indexOf(si.gun);return [g<0?99:g,saatSiraDegeri(si.saat)];};
+  return Object.entries(gruplar).map(x=>[x,sira(x[0])]).sort((a,b)=>a[1][0]-b[1][0]||a[1][1]-b[1][1]||a[0][0].localeCompare(b[0][0],'tr')).map(x=>x[0]);
+}
 function toggleGelirSinif(id){
   if(GELIR_ACIK.has(id))GELIR_ACIK.delete(id);
   else GELIR_ACIK.add(id);
@@ -3448,16 +3453,23 @@ function asistanBirikenHtml(){
     if(bitisStr<bugun)return; // bitmiş dönem zaten gider yazıldı
     const odeme=new Date(d.donemAralik.bitis);odeme.setDate(odeme.getDate()+1);
     if(odeme.getFullYear()+'-'+String(odeme.getMonth()+1).padStart(2,'0')<=bugun.slice(0,7))return; // ödeme günü bu ay: bu ayın giderinde
-    top+=tutar;satirlar.push({ad:si.ad,tutar,odeme:fmt(odeme),no:idx+1});
+    top+=tutar;satirlar.push({ad:si.ad,tutar,odeme:fmt(odeme),tarih:odeme,no:idx+1});
   });
   if(!(top>0))return '';
-  return `<div class="gider-ozet-kart" style="background:linear-gradient(135deg,var(--amberbg),transparent);border:1px solid #fbbf2440;margin-bottom:10px;">
-    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;">
-      <div style="font-size:13px;font-weight:700;">🧑‍🏫 Biriken asistan payı</div>
-      <div style="font-size:16px;font-weight:700;color:var(--amber);">${top.toLocaleString(LC())} ₺</div>
+  // Ödeme günü hep bir sonraki aydadır. Tutar ders verildikçe değil, yeni ödeme girildikçe artar (dönemin 4 dersine düşen gelir baştan sayılır)
+  const ayAd=dt=>dt.toLocaleDateString(LC(),{month:'long'}),simdi=new Date(+bugun.slice(0,4),+bugun.slice(5,7)-1,1),bu=ayAd(simdi),ay=ayAd(satirlar[0].tarih);
+  const gunler=[...new Set(satirlar.map(x=>x.odeme))],tek=gunler.length===1?gunler[0]:'';
+  const ek=["'ta","'ta","'ta","'da","'ta","'da","'da","'ta","'de","'de","'da","'ta"][satirlar[0].tarih.getMonth()];
+  const not=L3(bu+' giderine dahil değil. '+(tek?tek+ek:ay+' ayında')+' ödenecek, '+ay+' giderine yazılacak. Yeni ödeme girildikçe artar.',
+    'Not included in '+bu+' expenses. To be paid '+(tek?'on '+tek:'in '+ay)+' and recorded in '+ay+' expenses. Grows as new payments are entered.',
+    'Не входит в расходы за '+bu+'. Выплата '+(tek||'за '+ay)+', войдёт в расходы за '+ay+'. Растёт по мере новых оплат.');
+  return `<div class="gider-ozet-kart" id="gr-ayrilacak" style="background:linear-gradient(135deg,var(--amberbg),transparent);border:1px solid #fbbf2440;margin-bottom:10px;">
+    <div style="display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;justify-content:space-between;align-items:baseline;gap:8px;">
+      <div class="tek-satir-sigdir" style="font-size:13px;font-weight:700;white-space:nowrap;min-width:0;">🧑‍🏫 ${L3('Eğitmenler İçin Ayrılacak Para','To Set Aside for Instructors','Отложить для преподавателей')}</div>
+      <div style="font-size:16px;font-weight:700;color:var(--amber);white-space:nowrap;">${top.toLocaleString(LC())} ₺</div>
     </div>
-    <div style="font-size:10.5px;color:var(--text3);margin:3px 0 6px;line-height:1.4;">Ödeme günü sonraki aylara düşüyor, o ayın giderine yazılır. Bu para eğitmenlere ödenmek üzere şimdiden ayrılmalı (dersler verildikçe artar). Para şimdiden ayrılmalı (şu ana kadarki hesap, dersler verildikçe artar).</div>
-    ${satirlar.map(x=>`<div class="gider-satir" style="font-size:12px;"><span style="color:var(--text2);">${x.ad} · ${x.no}. dönem<br><span style="font-size:10.5px;color:var(--text3);">ödeme: ${x.odeme}'den itibaren</span></span><span style="font-weight:600;">${x.tutar.toLocaleString(LC())} ₺</span></div>`).join('')}
+    <div style="font-size:10.5px;color:var(--text3);margin:3px 0 6px;line-height:1.4;">${not}</div>
+    ${satirlar.map(x=>`<div class="gider-satir" style="font-size:12px;"><span style="color:var(--text2);">${x.ad} · ${L3(x.no+'. Dönem','Period '+x.no,'Период '+x.no)}<br><span style="font-size:10.5px;color:var(--text3);">${L3('Ödeme: ','Payment: ','Выплата: ')+x.odeme}</span></span><span style="font-weight:600;">${x.tutar.toLocaleString(LC())} ₺</span></div>`).join('')}
   </div>`;
 }
 // Bir takvim ayının tüm gelir/gider tablosu — Ana Sayfa, Aylık Gelir, Gider Raporu, Trend hep bunu kullanır
