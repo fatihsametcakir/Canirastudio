@@ -12151,7 +12151,6 @@ async function saveOzelPaket(){
       if((Number(odenen)||0)>0)ogrenciOlayEkle(CUR_OZEL_OG,null,null,'ozel_odeme_eklendi',null,null,{ozet:(Number(odenen)||0).toLocaleString('tr-TR')+' ₺ · '+formatDate(ilkTarih)+' · '+ilkYontem,odemeTarih:ilkTarih});
     }
     closeModal('m-ozel-paket');_poll('ozelPaketler');
-    if(EDIT_OZEL_PAKET)setTimeout(()=>openOzelSaatModal(EDIT_OZEL_PAKET),300);
   }catch(e){alert('Hata: '+e.message);}
   btn.disabled=false;setSyncing(false);opKaydetKontrol();
 }
