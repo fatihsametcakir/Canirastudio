@@ -3,6 +3,7 @@ import { onayKendiEposta } from '../onay/onay-talebi.js';
 import { sarmala } from '../cekirdek/ekler.js';
 import { PAGE, S, S_RAW } from '../cekirdek/durum.js';
 import { FS_API, FS_KEY, FS_PROJECT } from '../cekirdek/ortam.js';
+import { authToken } from '../cekirdek/oturum.js';
 import { formatDate } from '../cekirdek/tarih.js';
 import { fromFS, fsFetch, toFS } from '../cekirdek/veritabani.js';
 import { L3, LANG, LC, t } from '../dil/ceviri.js';
@@ -353,6 +354,7 @@ function ikAyrinti(f, olaylar) {
 async function ikYaz(asil, url, opts) {
   const ist = IK.dur ? null : ikIstek(url, opts);
   if (!ist) return asil(url, opts);
+  if (!onayKendiEposta()) await authToken(); // kişi, giriş anahtarından okunur
   const w = ist.w.filter(x => {
     const [c] = ikYer(x);
     return c && !IK_ATLA.includes(c) && !(['ogrenciGecmisi', 'sinifGecmisi'].includes(c) && !x.delete);
@@ -638,8 +640,16 @@ const ikNorm = x =>
     .replace(/ı/g, 'i')
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '');
-const ikKisiAd = k =>
-  k ? (k === String(onayKendiEposta() || '').toLowerCase() ? L3('Siz', 'You', 'Вы') : k.split('@')[0]) : '—';
+/* Yönetici e-postayla, panelden girenler 'egitmen:<id>' / 'asistan:<id>' / 'ogrenci:<id>' ile yazılır (sunucu: functions/islem-kaydi.js) */
+const ikKisiAd = k => {
+  if (!k) return '—';
+  const [, tip, id] = /^(egitmen|asistan|ogrenci):(.+)$/.exec(k) || [];
+  if (!tip) return k === String(onayKendiEposta() || '').toLowerCase() ? L3('Siz', 'You', 'Вы') : k.split('@')[0];
+  const ad = (IK.kayit.find(x => x.kisi === k && x.kisiAd) || {}).kisiAd;
+  if (tip === 'ogrenci') return ikOg(id) + ' (' + L3('Öğrenci', 'Student', 'Ученик') + ')';
+  if (tip === 'asistan') return (ad || '—') + ' (' + L3('Asistan', 'Assistant', 'Ассистент') + ')';
+  return (ad || ikEg(id)) + ' (' + L3('Eğitmen', 'Instructor', 'Преподаватель') + ')';
+};
 function ikKartlar() {
   const r = [],
     grup = []; // aynı işlemin parçaları (ör. bir yoklamadaki öğrenciler) birlikte anlatılır
@@ -1100,6 +1110,7 @@ function ikAnlat(l) {
         ekle(
           {
             giris: L3('Giriş Yapıldı', 'Signed In', 'Выполнен вход'),
+            sifre: L3('Şifre Değiştirildi', 'Password Changed', 'Пароль изменён'),
             yedek_indir: L3('Yedek İndirildi', 'Backup Downloaded', 'Копия скачана'),
             yedek_yukle: L3('Yedekten Geri Yüklendi', 'Restored From Backup', 'Восстановлено из копии'),
             excel: L3("Excel'e Aktarıldı", 'Exported to Excel', 'Экспорт в Excel')

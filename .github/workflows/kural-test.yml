@@ -1,0 +1,32 @@
+name: Veritabanı Kuralı ve İşlem Kayıtları Testi
+
+# Gerçek Firestore benzeticisinde (emulator) firestore.rules + canlı sayfanın kendisi + sunucu fonksiyonu birlikte denenir. Canlı veriye dokunmaz.
+on:
+  push:
+    paths: ['firestore.rules', 'functions/**', 'kaynak.html', 'tools/kural-test.js', '.github/workflows/kural-test.yml']
+  workflow_dispatch: {}
+
+concurrency:
+  group: kural-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Bağımlılıkları kur
+        run: |
+          npm install --prefix functions --no-audit --no-fund
+          cd tools && npm install --no-save --no-audit --no-fund playwright
+          npx playwright install --with-deps chromium
+      - name: Testi çalıştır
+        run: npx --yes firebase-tools@latest emulators:exec --only firestore --project canirinastudio "node tools/kural-test.js"

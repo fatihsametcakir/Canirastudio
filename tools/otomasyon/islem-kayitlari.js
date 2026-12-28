@@ -4,6 +4,8 @@ const { tarayici, sayfaAc, bugunKur } = require('./ortak');
 async function kos({ dosya = 'test.html' } = {}) {
   const b = await tarayici(), H = []; let n = 0; const esit = (ad, v, bek) => { n++; if (JSON.stringify(v) !== JSON.stringify(bek)) H.push(`  ✗ ${ad}: ${JSON.stringify(v)} (beklenen ${JSON.stringify(bek)})`); };
   try { const p = await sayfaAc(b, dosya, { genislik: 360, yukseklik: 780 }); await bugunKur(p, '2026-12-28');
+    // Canlı sayfada kayıtlar sunucuya gider; burada test sayfasındaki telefon deposu takılır (sunucuyla uçtan uca: tools/kural-test.js)
+    if (!/^test/.test(dosya)) await p.evaluate(require('fs').readFileSync(require('path').join(__dirname, '../test-yamalari/99zy-test-islem-yerel.py'), 'utf8').match(/<script[^>]*>([\s\S]*?)<\/script>/)[1]);
     const r = await p.evaluate(async () => {
       localStorage.clear(); _poll = () => { }; SAAT_ESIT = true; YETKI_SAHIP_MI = true; authToken = async () => 'x'; Object.assign(AUTH, { email: 'sidar@x.y' }); IK.dokunus = Date.now();
       const V = window.V = {}, ist = window.IST = [], kol = 'projects/' + FS_PROJECT + '/databases/(default)/documents/'; window.BOZ = false;
