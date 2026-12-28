@@ -1,3 +1,4 @@
+import { ogrenciAdet } from '../ortak/metin.js';
 import { yoklamaOgrenciListesi } from './yoklama-listesi.js';
 import { S } from '../cekirdek/durum.js';
 import { bugunTarih, otTarihStr } from '../cekirdek/tarih.js';
@@ -130,7 +131,7 @@ export function renderYoklama() {
 
       html += `<div class="yk-kart" style="--kc:${renk};" onclick="yoklamaAlBaslat('${o.id}','${tarih}')">
       <div class="yk-ust"><div class="yk-ad tek-satir-sigdir">${si.ad}</div><span class="chev-btn" style="--kart-renk:var(--k)">›</span></div>
-      <div class="yk-orta"><span class="yk-saat">${o.saat}</span><span class="yk-say">${aktifOgList.length} ${t('lbl_ogrenci_kucuk')}</span>
+      <div class="yk-orta"><span class="yk-saat">${o.saat}</span><span class="yk-say">${ogrenciAdet(aktifOgList.length)}</span>
         <span class="badge ${alindiMi ? (gelenSayisi === aktifOgList.length && aktifOgList.length > 0 ? 'badge-green' : 'badge-amber') : 'badge-gray'}">${alindiMi ? gelenSayisi + '/' + aktifOgList.length : t('yoklama_henuz_alinmadi')}</span></div>${telafiSatir(o)}
       <div class="yk-alt">${alindiMi ? `<button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();yoklamaAlBaslat('${o.id}','${tarih}',true)">✎ ${t('duzenle')}</button>` : ''}<button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();yoklamaGecmis('${si.id}')">${t('gecmis')}</button></div>
     </div>`;

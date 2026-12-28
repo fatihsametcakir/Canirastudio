@@ -1,3 +1,4 @@
+import { ogrenciAdet } from '../ortak/metin.js';
 import { S } from '../cekirdek/durum.js';
 import { L3, t } from '../dil/ceviri.js';
 import { RENK_BAR } from '../ortak/renkler.js';
@@ -151,7 +152,7 @@ export function renderDevamsizPasif() {
       <div class="odeme-sinif-baslik" onclick="toggleDevamsizGrup('${key}')" style="--grup-renk:${grupRenk};">
         <div style="display:flex;align-items:center;gap:10px;min-width:0;">
           <input type="checkbox" ${grupSecili ? 'checked' : ''} onclick="event.stopPropagation()" onchange="devamsizPasifGrupSec(${idx},this.checked)" style="width:18px;height:18px;accent-color:var(--green);flex-shrink:0;"/>
-          <div><div class="odeme-sinif-adi">${waHtmlEsc(g.ad)}</div><div style="display:flex;gap:5px;margin-top:3px;flex-wrap:wrap;"><span class="badge badge-gray" style="font-size:10px;">${g.ogrenciler.length} ${t('lbl_ogrenci_kucuk')}</span></div></div>
+          <div><div class="odeme-sinif-adi">${waHtmlEsc(g.ad)}</div><div style="display:flex;gap:5px;margin-top:3px;flex-wrap:wrap;"><span class="badge badge-gray" style="font-size:10px;">${ogrenciAdet(g.ogrenciler.length)}</span></div></div>
         </div>
         <span class="odeme-sinif-chevron${acik ? ' open' : ''}" id="devamsiz-chev-${key}">›</span>
       </div>

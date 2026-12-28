@@ -1,3 +1,4 @@
+import { ogrenciAdet } from '../ortak/metin.js';
 import { gunDersSaati, gunOturumlari, gunTelafi, telafiSatir } from './ders-oturumlari.js';
 import { GUN_KISA_PAZ_BASI_F } from './gunler.js';
 import { renderTatilListe } from './tatiller.js';
@@ -251,7 +252,7 @@ function renderTakvimGunDetay() {
           : '';
       html += `<div class="yk-kart" style="--kc:${renk};" onclick="yoklamaAlBaslat('${o.id}','${tarih}')">
       <div class="yk-ust"><div class="yk-ad tek-satir-sigdir">${si.ad}</div><span class="chev-btn" style="--kart-renk:var(--k)">›</span></div>
-      <div class="yk-orta"><span class="yk-saat">${o.saat}</span><span class="yk-say">${egitmen ? egitmen.ad + ' · ' : ''}${aktifOgList.length} ${t('lbl_ogrenci_kucuk')}</span>${durumRozet}</div>${telafiSatir(o)}
+      <div class="yk-orta"><span class="yk-saat">${o.saat}</span><span class="yk-say">${egitmen ? egitmen.ad + ' · ' : ''}${ogrenciAdet(aktifOgList.length)}</span>${durumRozet}</div>${telafiSatir(o)}
       ${yoklamaYapildi ? `<div class="yk-alt"><button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();yoklamaAlBaslat('${o.id}','${tarih}',true)">✎ ${t('duzenle')}</button></div>` : ''}
     </div>`;
     });

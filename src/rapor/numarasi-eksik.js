@@ -1,3 +1,4 @@
+import { ogrenciAdet } from '../ortak/metin.js';
 import { S } from '../cekirdek/durum.js';
 import { L3, t } from '../dil/ceviri.js';
 import { RENK_BAR } from '../ortak/renkler.js';
@@ -101,7 +102,7 @@ export function renderTelEksik() {
         _bh +
         `<div class="odeme-sinif-grup">
       <div class="odeme-sinif-baslik" onclick="toggleTelEksikGrup('${key}')" style="--grup-renk:${renk};">
-        <div><div class="odeme-sinif-adi">${waHtmlEsc(g.ad)}</div><div style="display:flex;gap:5px;margin-top:3px;"><span class="badge badge-amber" style="font-size:10px;">${g.ogrenciler.length} ${t('lbl_ogrenci_kucuk')}</span></div></div>
+        <div><div class="odeme-sinif-adi">${waHtmlEsc(g.ad)}</div><div style="display:flex;gap:5px;margin-top:3px;"><span class="badge badge-amber" style="font-size:10px;">${ogrenciAdet(g.ogrenciler.length)}</span></div></div>
         <span class="odeme-sinif-chevron${acik ? ' open' : ''}" id="tel-eksik-chev-${key}">›</span>
       </div>
       <div class="odeme-sinif-body${acik ? ' open' : ''}" id="tel-eksik-body-${key}">

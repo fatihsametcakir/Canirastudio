@@ -1,3 +1,4 @@
+import { ogrenciAdet } from '../ortak/metin.js';
 import { ogDansKutu } from './dans-suzgeci.js';
 import { ogAcikKayitlar, ogDonukMu } from './ogrenci-bilgi.js';
 import { S } from '../cekirdek/durum.js';
@@ -255,9 +256,9 @@ export function renderOgrenciler() {
       hepsi: sayilan.length
     };
     const ad = {
-      aktif: t('filter_aktif'),
-      pasif: t('og_seg_pasif') || t('filter_pasif'),
-      dondu: t('donuk_kisa'),
+      aktif: t('og_seg_aktif'),
+      pasif: t('og_seg_pasif'),
+      dondu: t('og_seg_dondu'),
       hepsi: t('tumu') || 'Tümü'
     };
     document.querySelectorAll('#og-seg-durum button').forEach(b => {
@@ -468,9 +469,7 @@ export function renderOgrenciler() {
           ';"><span>' +
           baslik +
           '</span><span style="font-size:12px;color:var(--text2);font-weight:400;">' +
-          arr.length +
-          ' ' +
-          t('lbl_ogrenci_kucuk') +
+          ogrenciAdet(arr.length) +
           '</span></div><div class="card" style="padding:8px 6px;">' +
           arr.map(rowTum).join('') +
           '</div>'
@@ -512,9 +511,7 @@ export function renderOgrenciler() {
         ad +
         '</div>' +
         '<div style="display:flex;align-items:center;gap:8px;flex-shrink:0;"><span style="font-size:12px;color:var(--text2);font-weight:400;">' +
-        sayi +
-        ' ' +
-        t('lbl_ogrenci_kucuk') +
+        ogrenciAdet(sayi) +
         '</span><span class="chev-btn" style="--kart-renk:' +
         grupRenk +
         ';transform:' +
@@ -542,9 +539,7 @@ export function renderOgrenciler() {
         t('sadece_ozel_ders') +
         '</div>' +
         '<div style="display:flex;align-items:center;gap:8px;flex-shrink:0;"><span style="font-size:12px;color:var(--text2);font-weight:400;">' +
-        sadeceOzel.length +
-        ' ' +
-        t('lbl_ogrenci_kucuk') +
+        ogrenciAdet(sadeceOzel.length) +
         '</span><span class="chev-btn" style="--kart-renk:var(--purple);transform:' +
         (soAcik ? 'rotate(90deg)' : 'rotate(0deg)') +
         ';">›</span></div>' +
@@ -568,9 +563,7 @@ export function renderOgrenciler() {
         t('sinifsiz') +
         '</div>' +
         '<div style="display:flex;align-items:center;gap:8px;flex-shrink:0;"><span style="font-size:12px;color:var(--text2);font-weight:400;">' +
-        sinifsizlar.length +
-        ' ' +
-        t('lbl_ogrenci_kucuk') +
+        ogrenciAdet(sinifsizlar.length) +
         '</span><span class="chev-btn" style="--kart-renk:var(--text3);transform:' +
         (sfAcik ? 'rotate(90deg)' : 'rotate(0deg)') +
         ';">›</span></div>' +
@@ -626,9 +619,7 @@ export function renderOgrenciler() {
           t('kapali_sinif_etiket') +
           '</span></div>' +
           '<div style="display:flex;align-items:center;gap:8px;flex-shrink:0;"><span style="font-size:12px;color:var(--text3);font-weight:400;">' +
-          gruplar[ad].length +
-          ' ' +
-          t('lbl_ogrenci_kucuk') +
+          ogrenciAdet(gruplar[ad].length) +
           '</span><span class="chev-btn" style="--kart-renk:var(--text3);' +
           (acik ? 'transform:rotate(90deg);' : '') +
           '">›</span></div>' +

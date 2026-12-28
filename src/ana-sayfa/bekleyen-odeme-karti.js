@@ -1,3 +1,4 @@
+import { ogrenciAdet } from '../ortak/metin.js';
 import { renderAnasayfa } from './ana-sayfa.js';
 import { S } from '../cekirdek/durum.js';
 import { simdikiZaman } from '../cekirdek/saat.js';
@@ -150,7 +151,7 @@ export function bekleyenOdemeHtml(yaklasanlar) {
       // Yeni kayıt grubu
       if (bekYeniKayit.length) {
         const items = bekYeniKayit.map(og => ({ og, si: null, yeniKayit: true, hicOdeme: true }));
-        const badge = `<div style="margin-top:3px;"><span class="badge badge-amber" style="font-size:10px;">${bekYeniKayit.length} ${t('lbl_ogrenci_kucuk')}</span></div>`;
+        const badge = `<div style="margin-top:3px;"><span class="badge badge-amber" style="font-size:10px;">${ogrenciAdet(bekYeniKayit.length)}</span></div>`;
         html += accordionGrup('__yeni__', t('yeni_kayit'), items, badge, 'var(--amber)');
       }
       // Sınıf grupları — sınıf renk çubuğuyla
@@ -215,7 +216,7 @@ export function bekleyenOdemeHtml(yaklasanlar) {
       });
       gruplama.forEach(g => {
         if (!g.items.length) return;
-        const badge = `<div style="margin-top:3px;"><span class="badge ${g.badge}" style="font-size:10px;">${g.items.length} ${t('lbl_ogrenci_kucuk')}</span></div>`;
+        const badge = `<div style="margin-top:3px;"><span class="badge ${g.badge}" style="font-size:10px;">${ogrenciAdet(g.items.length)}</span></div>`;
         html += accordionGrup(g.id, g.baslik, g.items, badge, g.renk);
       });
     }

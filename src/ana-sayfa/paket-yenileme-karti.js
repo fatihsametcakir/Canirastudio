@@ -1,3 +1,4 @@
+import { ogrenciAdet } from '../ortak/metin.js';
 import { renderAnasayfa } from './ana-sayfa.js';
 import { YEN_OZET_ACIK } from './paket-yenileme-ozeti.js';
 import { yenHak, yenSay } from './paket-yenileme.js';
@@ -229,7 +230,7 @@ export function paketYenilemeHtml(yaklasanlar) {
       });
       gruplar.forEach(g => {
         if (!g.items.length) return;
-        const badge = `<div style="margin-top:3px;"><span class="badge badge-${g.id === 'yen_bitti' ? 'red' : 'amber'}" style="font-size:10px;">${g.items.length} ${t('lbl_ogrenci_kucuk')}</span></div>`;
+        const badge = `<div style="margin-top:3px;"><span class="badge badge-${g.id === 'yen_bitti' ? 'red' : 'amber'}" style="font-size:10px;">${ogrenciAdet(g.items.length)}</span></div>`;
         html += yenAccordion(g.id, g.baslik, g.items, badge, g.renk);
       });
     }

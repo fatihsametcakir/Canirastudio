@@ -350,7 +350,7 @@ function renderOdemeler(){try{setTimeout(odemeSatirSigdir,0);}catch(e){}
   {const _ek=og=>S.ozelPaketler.filter(p=>p.ogrenciId===og.id).reduce((t0,p)=>t0+ozelPaketEksikTutar(p),0)>0?0:1;const _s=ozelListe.map((og,i)=>({og,i,k:_ek(og)}));_s.sort((x,y)=>x.k-y.k||x.i-y.i);ozelListe.splice(0,ozelListe.length,..._s.map(x=>x.og));}
   if(ozelListe.length){
     const acik=aramaKucuk?true:ODEME_ACIK.has('_ozel_');
-    html+=`<div class="odeme-sinif-grup" style="--grup-renk:var(--purple);"><div class="odeme-sinif-baslik" onclick="toggleOdemeSinif('_ozel_')" style="--grup-renk:var(--purple);"><div><div class="odeme-sinif-adi" style="color:var(--purple);">${t('ozel_dersler')}</div><div style="font-size:12px;color:var(--text2);margin-top:2px;">${ozelListe.length} ${t('lbl_ogrenci_kucuk')}</div></div><span class="odeme-sinif-chevron${acik?' open':''}" id="odeme-chev-_ozel_">›</span></div><div class="odeme-sinif-body${acik?' open':''}" id="odeme-body-_ozel_">`;
+    html+=`<div class="odeme-sinif-grup" style="--grup-renk:var(--purple);"><div class="odeme-sinif-baslik" onclick="toggleOdemeSinif('_ozel_')" style="--grup-renk:var(--purple);"><div><div class="odeme-sinif-adi" style="color:var(--purple);">${t('ozel_dersler')}</div><div style="font-size:12px;color:var(--text2);margin-top:2px;">${ogrenciAdet(ozelListe.length)}</div></div><span class="odeme-sinif-chevron${acik?' open':''}" id="odeme-chev-_ozel_">›</span></div><div class="odeme-sinif-body${acik?' open':''}" id="odeme-body-_ozel_">`;
     ozelListe.forEach(og=>{
       const paketler=S.ozelPaketler.filter(p=>p.ogrenciId===og.id).sort((a,b)=>b.olusturma-a.olusturma);
       const topOzel=paketler.reduce((s,p)=>s+ozelPaketOdenen(p),0);
@@ -407,11 +407,13 @@ function renderOdemeler(){try{setTimeout(odemeSatirSigdir,0);}catch(e){}
       const bAy=ods.some(o=>{const tr=o.tarih;if(!tr)return false;const d=new Date(tr+'T00:00:00');return ayKey(d.getFullYear(),d.getMonth()+1)===bk;});
       const h=k._eski?null:hesaplaKayit(og.id,si.id);const gh=h?h.hak:k.hak;
       // Aktif ders hakkı varsa (paket bu ay içinde geçerliyse) "Ödendi" göster
-      const odendi=bAy||(k.tip==='paket'&&gh>0);
+      // Paketi bitmişse bu ay ödemesi olsa da ödeme bekler (kart ve 'Ödeme Al' düğmesi rozetle aynı şeyi söylesin)
+      const _y=(kapali||donduruldu||k._eski)?null:_yenTum.find(x=>x.og.id===og.id&&x.sinif.id===si.id);
+      const odendi=!(_y&&yenHak(_y)<=0)&&(bAy||(k.tip==='paket'&&gh>0));
       const statusBadge=k._eski?'<span class="badge badge-gray">Eski kayıt</span>':donduruldu
         ?`<span class="badge badge-amber">🥶 ${t('donduruldu')}</span>`
         :(kapali&&!odendi)?`<span class="badge badge-gray">${t('kapali_kisa')}</span>`
-        :(()=>{const _y=kapali?null:_yenTum.find(x=>x.og.id===og.id&&x.sinif.id===si.id);if(_y&&yenHak(_y)<=0)return `<span class="badge badge-red">${t('paket_bitti')}</span>`;
+        :(()=>{if(_y&&yenHak(_y)<=0)return `<span class="badge badge-red">${t('paket_bitti')}</span>`;
           if(_y&&yenHak(_y)===1)return `<span class="badge badge-amber">${t('son_ders_kaldi')}</span>`;
           return `<span class="badge ${odendi?'badge-green':'badge-red'}">${odendi?t('odendi'):t('bekliyor')}</span>`;})();
       html+=`<div class="odeme-card oc-${k._eski?'eski':donduruldu?'dondu':(kapali&&!odendi)?'kapali':odendi?'odendi':'bekliyor'}" style="${donduruldu?'opacity:.7;':''}">

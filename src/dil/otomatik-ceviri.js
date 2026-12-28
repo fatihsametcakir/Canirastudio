@@ -327,6 +327,19 @@ const TX_SOZ_RE =
 export const TX_ORJ = new WeakMap(),
   TX_ATTR = ['placeholder', 'title', 'aria-label'];
 let TX_MESGUL = false;
+// Metin zaten seçili dildeki bir çeviriyse (ör. kısa etiket 'Неакт.') yeniden çevrilmez; yoksa uzun haline dönüp kutudan taşıyordu
+function txHazir(core) {
+  if (!TX.hazir || TX.hazir.l !== LANG)
+    TX.hazir = {
+      l: LANG,
+      s: new Set(
+        Object.values(TRANSLATIONS[LANG] || {})
+          .filter(v => typeof v === 'string')
+          .map(txNorm)
+      )
+    };
+  return TX.hazir.s.has(core);
+}
 function txMetin(n) {
   const v = n.nodeValue,
     o = TX_ORJ.get(n);
@@ -338,7 +351,7 @@ function txMetin(n) {
   } else {
     if (LANG !== 'tr' && !o) {
       const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(v);
-      const k = TX.rev && TX.rev.get(txNorm(m[2]));
+      const k = TX.rev && !txHazir(txNorm(m[2])) && TX.rev.get(txNorm(m[2]));
       if (k) {
         const r2 = txCevir(m[1] + k + m[3]);
         TX_ORJ.set(n, { tr: m[1] + k + m[3], out: r2 });

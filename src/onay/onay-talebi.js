@@ -210,21 +210,19 @@ export async function onayIste(islem, hedefId, hedefAd, satirlar, farklar, args)
       showToast(t('onay_zaten'), 'error');
       return false;
     }
-    await db
-      .collection('onay_talepleri')
-      .add({
-        tip: 'genel',
-        islem,
-        anahtar,
-        hedefAd: hedefAd || '',
-        satirlar: satirlar || [],
-        farklar: farklar || [],
-        args: JSON.parse(JSON.stringify(args || {})),
-        sube: SUBE.aktif || null,
-        talepEden: onayKendiEposta(),
-        talepZaman: Date.now(),
-        durum: 'bekliyor'
-      });
+    await db.collection('onay_talepleri').add({
+      tip: 'genel',
+      islem,
+      anahtar,
+      hedefAd: hedefAd || '',
+      satirlar: satirlar || [],
+      farklar: farklar || [],
+      args: JSON.parse(JSON.stringify(args || {})),
+      sube: SUBE.aktif || null,
+      talepEden: onayKendiEposta(),
+      talepZaman: Date.now(),
+      durum: 'bekliyor'
+    });
     onayGonderildiPopup();
     return true;
   } catch (e) {

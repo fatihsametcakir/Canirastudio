@@ -1,3 +1,4 @@
+import { ogrenciAdet } from '../ortak/metin.js';
 import { S } from '../cekirdek/durum.js';
 import { t } from '../dil/ceviri.js';
 import { sinifSonDersTarihleri } from '../hesap/sinif-gunleri.js';
@@ -72,7 +73,7 @@ function renderDevamsiz() {
       const grupRenk = RENK_BAR[S.siniflar.indexOf(grp.si) % RENK_BAR.length] || 'var(--border2)';
       return `<div class="odeme-sinif-grup">
       <div class="odeme-sinif-baslik" onclick="toggleDevamsizGrup('${key}')" style="--grup-renk:${grupRenk};">
-        <div><div class="odeme-sinif-adi">${grp.si.ad}</div><div style="display:flex;gap:5px;margin-top:3px;flex-wrap:wrap;"><span class="badge badge-red" style="font-size:10px;">${grp.ogrenciler.length} ${t('lbl_ogrenci_kucuk')}</span></div></div>
+        <div><div class="odeme-sinif-adi">${grp.si.ad}</div><div style="display:flex;gap:5px;margin-top:3px;flex-wrap:wrap;"><span class="badge badge-red" style="font-size:10px;">${ogrenciAdet(grp.ogrenciler.length)}</span></div></div>
         <span class="odeme-sinif-chevron${acik ? ' open' : ''}" id="devamsiz-chev-${key}">›</span>
       </div>
       <div class="odeme-sinif-body${acik ? ' open' : ''}" id="devamsiz-body-${key}">

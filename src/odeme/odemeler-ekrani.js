@@ -1,3 +1,4 @@
+import { ogrenciAdet } from '../ortak/metin.js';
 import { getYaklasanlar, yenHak, yenSay } from '../ana-sayfa/paket-yenileme.js';
 import { S } from '../cekirdek/durum.js';
 import { simdikiZaman } from '../cekirdek/saat.js';
@@ -97,7 +98,7 @@ export function renderOdemeler() {
   }
   if (ozelListe.length) {
     const acik = aramaKucuk ? true : ODEME_ACIK.has('_ozel_');
-    html += `<div class="odeme-sinif-grup" style="--grup-renk:var(--purple);"><div class="odeme-sinif-baslik" onclick="toggleOdemeSinif('_ozel_')" style="--grup-renk:var(--purple);"><div><div class="odeme-sinif-adi" style="color:var(--purple);">${t('ozel_dersler')}</div><div style="font-size:12px;color:var(--text2);margin-top:2px;">${ozelListe.length} ${t('lbl_ogrenci_kucuk')}</div></div><span class="odeme-sinif-chevron${acik ? ' open' : ''}" id="odeme-chev-_ozel_">›</span></div><div class="odeme-sinif-body${acik ? ' open' : ''}" id="odeme-body-_ozel_">`;
+    html += `<div class="odeme-sinif-grup" style="--grup-renk:var(--purple);"><div class="odeme-sinif-baslik" onclick="toggleOdemeSinif('_ozel_')" style="--grup-renk:var(--purple);"><div><div class="odeme-sinif-adi" style="color:var(--purple);">${t('ozel_dersler')}</div><div style="font-size:12px;color:var(--text2);margin-top:2px;">${ogrenciAdet(ozelListe.length)}</div></div><span class="odeme-sinif-chevron${acik ? ' open' : ''}" id="odeme-chev-_ozel_">›</span></div><div class="odeme-sinif-body${acik ? ' open' : ''}" id="odeme-body-_ozel_">`;
     ozelListe.forEach(og => {
       const paketler = S.ozelPaketler.filter(p => p.ogrenciId === og.id).sort((a, b) => b.olusturma - a.olusturma);
       const topOzel = paketler.reduce((s, p) => s + ozelPaketOdenen(p), 0);

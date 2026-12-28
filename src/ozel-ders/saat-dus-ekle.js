@@ -128,21 +128,19 @@ export async function osUygula() {
     setSyncing(true);
     await ozelDusumUygula(plan, tarih);
     try {
-      await db
-        .collection('ozelSeanslar')
-        .add({
-          ogrenciId: p.ogrenciId,
-          paketId: p.id,
-          egitmenId: egitmenId || null,
-          tarih,
-          saat: null,
-          sure: miktar,
-          olusturma: Date.now(),
-          kaynak: 'paket',
-          dusuldu: true,
-          dusumler: plan.dusumler,
-          ...(plan.fazla > 0 ? { fazla: plan.fazla } : {})
-        });
+      await db.collection('ozelSeanslar').add({
+        ogrenciId: p.ogrenciId,
+        paketId: p.id,
+        egitmenId: egitmenId || null,
+        tarih,
+        saat: null,
+        sure: miktar,
+        olusturma: Date.now(),
+        kaynak: 'paket',
+        dusuldu: true,
+        dusumler: plan.dusumler,
+        ...(plan.fazla > 0 ? { fazla: plan.fazla } : {})
+      });
     } catch (e) {}
     _poll('ozelPaketler');
     _poll('ozelSeanslar');
