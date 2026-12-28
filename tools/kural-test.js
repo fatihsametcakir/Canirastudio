@@ -34,7 +34,7 @@ const loglar = async () => (await adm.collection('islem_kayitlari').get()).docs.
     await p.goto('file://' + path.resolve(__dirname, '../kaynak.html')); await p.waitForFunction(() => typeof hesaplaKayit === 'function' && document.readyState === 'complete');
     await p.evaluate(async ([t, e]) => {
       ['splash', 'login-screen'].forEach(i => { const x = document.getElementById(i); if (x) x.style.display = 'none'; }); document.getElementById('app').style.display = 'block';
-      Object.assign(AUTH, { idToken: t, exp: Date.now() + 36e5, email: null }); for (const k of ['ogrenciler', 'siniflar', 'egitmenler', 'odemeler', 'ogrenciGecmisi']) { S[k] = await fsTumBelgeler(k); S_RAW[k] = S[k]; } IK.dokunus = Date.now(); renderAll = () => {}; }, [jeton(uid, email), email]);
+      Object.assign(AUTH, { idToken: t, exp: Date.now() + 36e5, email: null }); for (const k of ['ogrenciler', 'siniflar', 'egitmenler', 'odemeler', 'ogrenciGecmisi']) { S[k] = await fsTumBelgeler(k); S_RAW[k] = S[k]; } IK.dokunus = Date.now(); renderAll = () => {}; await yetkiYukle(); }, [jeton(uid, email), email]);
     return p;
   };
   const sonLog = async f => { const l = (await loglar()).filter(f); return l.map(x => ({ kisi: x.kisi, konu: x.konu, t: JSON.parse(x.deg).map(d => d.c + ':' + d.t).join(), saat: Object.keys(x.s).join() + ':' + (Math.abs(x.s[x.konu].toMillis() - Date.now()) < 6e4) })); };
@@ -51,7 +51,6 @@ const loglar = async () => (await adm.collection('islem_kayitlari').get()).docs.
   esit('aktife alma', [await dene(p, async () => { let f; confirm_ = (a, c, g) => { f = g; }; aktifHakUyari = () => {}; await toggleOgrenciDurum('o1'); await f(); }), (await adm.collection('ogrenciler').doc('o1').get()).data().durum], ['oldu', 'aktif']);
   esit('sınıf düzenleme', [await dene(p, async () => { await db.collection('siniflar').doc('s1').update({ paket: 2000 }); }), (await adm.collection('siniflar').doc('s1').get()).data().paket], ['oldu', 2000]);
   esit('ayar (belge yokken set)', [await dene(p, async () => { await db.collection('ayarlar').doc('giderAyarlari').set({ kira: 100 }); }), (await adm.collection('ayarlar').doc('giderAyarlari').get()).data()], ['oldu', { kira: 100 }]);
-  // Büyük toplu işlem (kural başına belge okuma sınırı aşılmasın)
   // Diğer yöneticiler
   const m = await sayfa('uM', 'Sidar@x.com');
   const mid = await dene(m, async t => (await db.collection('odemeler').add({ ogrenciId: 'o1', sinifId: 's1', tutar: 900, tarih: t })).id, br);
@@ -60,8 +59,10 @@ const loglar = async () => (await adm.collection('islem_kayitlari').get()).docs.
   esit('yönetici şifre sıfırlar (eski halini okuyamaz)', [await dene(m, async () => { await db.collection('ogrenci_hesaplar').doc('o1').delete(); }), (await adm.collection('ogrenci_hesaplar').doc('o1').get()).exists, (await sonLog(x => x.konu === 'yetki')).length], ['oldu', false, 1]);
   esit('izinsiz yönetici kayıtları okuyamaz', String(await dene(m, async t => (await ikDepo.getir('odeme', null, t, t)).length, br)).slice(0, 4), 'HATA');
   const i = await sayfa('uI', 'izinli@x.com'); esit('izinli yönetici okur', await dene(i, async t => (await ikDepo.getir('odeme', null, t, t)).length > 3, br), true);
+  esit('menü: sahip ve izinli görür, diğeri görmez', await Promise.all([p, i, m].map(x => x.evaluate(() => document.getElementById('drawerBtnIslem').style.display !== 'none'))), [true, true, false]);
   // Yazma yetkisi olmayan: ne veri ne kayıt
   const r = await sayfa('uR', 'okur@x.com'), once = (await loglar()).length;
+  // (arayüz engeli değil, veritabanı kuralı denenir)
   esit('salt okunur yazamaz, kayıt da düşmez', [String(await dene(r, async () => { await db.collection('odemeler').doc('p1').update({ tutar: 1 }); })).slice(0, 4), (await adm.collection('odemeler').doc('p1').get()).data().tutar, (await loglar()).length - once], ['HATA', 901, 0]);
   // Kayıt değiştirilemez, silinemez, uydurulamaz
   const T = jeton('uS', SAHIP), k0 = (await loglar())[0], yol = KOK + '/islem_kayitlari/' + k0.id, f = (o, sunucu = true) => istek(T, KOK + ':commit', 'POST', { writes: [{ update: { name: KOK.slice(4) + '/islem_kayitlari/z' + Math.random(), fields: { konu: { stringValue: 'odeme' }, zaman: { integerValue: '1' }, kisi: { stringValue: SAHIP }, is: { stringValue: 'a' }, deg: { stringValue: '[]' }, ...o } }, ...(sunucu ? { updateTransforms: [{ fieldPath: 's.odeme', setToServerValue: 'REQUEST_TIME' }] } : {}) }] });
