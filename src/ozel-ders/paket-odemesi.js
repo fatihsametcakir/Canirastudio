@@ -201,7 +201,7 @@ export function baslat() {
     } else {
       liste = mevcut.map(o => (o.id === a.odemeId ? { ...o, ...a.yeni } : o));
       olay = 'ozel_odeme_duzenlendi';
-      extra = { detay: a.farklar || [] };
+      extra = { detay: a.farklar || [], paketId: a.paketId, odemeId: a.odemeId };
     }
     await ooYazCekirdek(p, liste);
     if (p.ogrenciId) await ogrenciOlayEkle(p.ogrenciId, null, null, olay, null, null, { ...ek, ...extra });

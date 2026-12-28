@@ -1,3 +1,4 @@
+import { duzenleAdi, duzenleDetay, duzenleNedeni, duzenleTutari, duzenlemeMi } from './bildirim-duzenleme.js';
 import { bildirimIptalHaritasi, iptalAdi, iptalTurAdi, iptalTutari } from './bildirim-iptal.js';
 import { bildirimBenden } from './bildirim-olaylari.js';
 import { S } from '../cekirdek/durum.js';
@@ -74,9 +75,52 @@ function bildirimIptalAc(g) {
       '</div>'
   );
 }
+function bildirimDuzenleAc(g) {
+  const og = S.ogrenciler.find(o => o.id === g.ogrenciId),
+    ad = og ? (og.ad + ' ' + (og.soyad || '')).trim() : '—',
+    kisa = k => (k ? String(k).split('@')[0] : '—');
+  const kim = bildirimBenden(g) ? L3('Siz', 'You', 'Вы') : kisa(g.kullanici),
+    tt = duzenleTutari(g),
+    ned = duzenleNedeni(g);
+  bildirimDetayAc(
+    duzenleAdi(g),
+    bdHero('✎', 'var(--amber)', tt ? waHtmlEsc(tt) : duzenleAdi(g), waHtmlEsc(ad) + ' · ' + iptalTurAdi(g)) +
+      '<div class="bd-kart">' +
+      duzenleDetay(g)
+        .map(d =>
+          bdBilgi('✎', waHtmlEsc(d.ad), '<s style="opacity:.7;">' + waHtmlEsc(d.eski) + '</s> → ' + waHtmlEsc(d.yeni))
+        )
+        .join('') +
+      (g.sinifAdi ? bdBilgi('🏫', L3('Sınıf', 'Class', 'Группа'), waHtmlEsc(g.sinifAdi)) : '') +
+      (ned ? bdBilgi('📝', L3('Neden', 'Reason', 'Причина'), waHtmlEsc(ned)) : '') +
+      bdBilgi(
+        '👤',
+        L3('Düzenleyen', 'Edited By', 'Изменил(а)'),
+        waHtmlEsc(
+          g.talepEden && !g.onaysiz
+            ? kisa(g.talepEden) + ' · ' + L3('Onaylayan', 'Approved by', 'Одобрил(а)') + ': ' + kim
+            : kim
+        ) +
+          (g.olusturma
+            ? ' · ' +
+              new Date(g.olusturma).toLocaleString(LC(), {
+                day: 'numeric',
+                month: 'long',
+                hour: '2-digit',
+                minute: '2-digit'
+              })
+            : '')
+      ) +
+      '</div>'
+  );
+}
 export function bildirimOdemeAc(gid) {
   const g = bildirimOlay(gid);
   if (!g) return;
+  if (duzenlemeMi(g)) {
+    bildirimDuzenleAc(g);
+    return;
+  }
   /* iptal kaydı ya da sonradan iptal edilen ödeme: iptal ayrıntısı */
   const ip = g.iptal ? g : bildirimIptalHaritasi().get(g.id);
   if (ip) {

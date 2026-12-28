@@ -138,7 +138,7 @@ export async function onayTalepGonder(tip, od, yeni) {
           'odeme_duzenlendi',
           null,
           null,
-          { ...ek, detay: _farklar }
+          { ...ek, odemeId: od.id, detay: _farklar }
         );
       }
       _poll('odemeler');

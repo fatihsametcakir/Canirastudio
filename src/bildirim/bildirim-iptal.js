@@ -56,7 +56,7 @@ export const iptalTutari = g =>
     .reduce((t, o) => t + o.tutar, 0)
     .toLocaleString(LC()) + ' ₺';
 export const iptalTurAdi = g =>
-  g.olay === 'odeme_iptal' ? L3('Grup Dersi', 'Group', 'Группа') : L3('Özel Ders', 'Private', 'Частный');
+  String(g.olay).startsWith('ozel') ? L3('Özel Ders', 'Private', 'Частный') : L3('Grup Dersi', 'Group', 'Группа');
 export const iptalAdi = g =>
   g.olay === 'ozel_paket_iptal'
     ? L3('Paket İptal Edildi', 'Package Cancelled', 'Пакет отменён')

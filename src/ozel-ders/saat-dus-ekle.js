@@ -5,6 +5,7 @@ import { LC, t } from '../dil/ceviri.js';
 import { ozelDusumPlani, ozelDusumUygula } from '../hesap/ozel-ders.js';
 import { openModal } from '../ortak/pencere.js';
 import { fmtSaat } from './paket-formu.js';
+import { ozelPaketDuzenIzi, ozelPaketFarklar } from './paket-duzenleme-izi.js';
 import { ozelSaatIz } from './saat-hareketleri.js';
 import { setSyncing } from '../uygulama/veri-akisi.js';
 
@@ -158,6 +159,7 @@ export async function osUygula() {
       .collection('ozelPaketler')
       .doc(CUR_OZEL_PAKET)
       .update({ toplamSaat: yeniToplam, aktif: true, saatGecmis: (p.saatGecmis = ozelSaatIz(p, 'toplam', miktar)) });
+    await ozelPaketDuzenIzi(p, ozelPaketFarklar({ toplamSaat: yeniToplam - miktar }, { toplamSaat: yeniToplam }));
     _poll('ozelPaketler');
     setSyncing(false);
   }

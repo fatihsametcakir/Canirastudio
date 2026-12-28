@@ -105,7 +105,7 @@ export async function onayKarar(id, karar) {
             'odeme_duzenlendi',
             null,
             null,
-            { ...ek, detay: x.farklar || [] }
+            { ...ek, odemeId: x.odemeId, detay: x.farklar || [] }
           );
         }
         await db

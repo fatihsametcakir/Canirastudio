@@ -5,7 +5,17 @@ import { subeAktifMi } from '../sube/sube.js';
 
 // 28 Kas 2026 16:40 (TR): bundan önceki hareketler bildirimde gösterilmez
 const BILDIRIM_OLAYLAR = {
-  odeme: ['odeme_eklendi', 'ozel_odeme_eklendi', 'odeme_iptal', 'ozel_odeme_iptal', 'ozel_paket_iptal'],
+  odeme: [
+    'odeme_eklendi',
+    'ozel_odeme_eklendi',
+    'odeme_iptal',
+    'ozel_odeme_iptal',
+    'ozel_paket_iptal',
+    'odeme_duzenlendi',
+    'ozel_odeme_duzenlendi',
+    'ozel_paket_duzenlendi',
+    'ders_dusuldu'
+  ],
   ogrenci: ['ogrenci_eklendi', 'pasif', 'aktif', 'dondur', 'coz']
 };
 export const bildirimOdemeMi = g => BILDIRIM_OLAYLAR.odeme.includes(g.olay);

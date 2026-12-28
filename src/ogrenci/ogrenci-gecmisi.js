@@ -145,6 +145,11 @@ export function openOgrenciGecmisi(ogId) {
     odeme_talep_red: { ikon: '⛔', renk: 'var(--text2)', metin: t('olay_odeme_red') },
     odeme_iade: { ikon: '↩', renk: 'var(--amber)', metin: t('olay_odeme_iade') },
     ozel_paket_silindi: { ikon: '🗑', renk: 'var(--accent)', metin: t('olay_ozel_paket_silindi') },
+    ozel_paket_duzenlendi: {
+      ikon: '✎',
+      renk: 'var(--amber)',
+      metin: L3('Özel ders paketi düzenlendi', 'Private lesson package edited', 'Пакет частных уроков изменён')
+    },
     ozel_paket_esitlendi: { ikon: '⚖', renk: 'var(--cyan)', metin: t('olay_ozel_paket_esitlendi') },
     ozel_odeme_eklendi: { ikon: '💳', renk: 'var(--green)', metin: t('olay_ozel_odeme_eklendi') },
     ozel_odeme_duzenlendi: { ikon: '✎', renk: 'var(--amber)', metin: t('olay_ozel_odeme_duzenlendi') },

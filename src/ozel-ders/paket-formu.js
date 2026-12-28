@@ -6,6 +6,7 @@ import { ozelPaketTazele } from '../hesap/ozel-ders.js';
 import { ogrenciOlayEkle } from '../ogrenci/ogrenci-gecmisi.js';
 import { ONAY_ISLEM, OnayGecersiz } from '../onay/onay-islemleri.js';
 import { closeModal, openModal } from '../ortak/pencere.js';
+import { ozelPaketDuzenIzi, ozelPaketFarklar } from './paket-duzenleme-izi.js';
 import { ooYeniId } from './paket-odemesi.js';
 import { ozelSaatIz } from './saat-hareketleri.js';
 import { ozelIadeUygula } from './saat-islemleri.js';
@@ -145,7 +146,9 @@ export async function saveOzelPaket() {
           ];
         }
       }
+      const _pf = mevcut ? ozelPaketFarklar(mevcut, alanlar) : [];
       await db.collection('ozelPaketler').doc(EDIT_OZEL_PAKET).update(alanlar);
+      await ozelPaketDuzenIzi(mevcut, _pf);
     } else {
       const odenenHam = document.getElementById('op-odenen').value.trim();
       const odenen = parseFloat(odenenHam);
