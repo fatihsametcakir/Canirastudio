@@ -21,10 +21,10 @@ export function baslat() {
         } catch (e) {}
       }
     },
-    getir: async (konu, son, gun) => {
+    getir: async (konu, son, bas, bit) => {
       const g = z => new Date(z + 10800000).toISOString().slice(0, 10);
       return islemYerelOku()
-        .filter(k => k.konu === konu && (!gun || g(k.zaman) === gun))
+        .filter(k => k.konu === konu && g(k.zaman) >= bas && g(k.zaman) <= bit)
         .filter((k, i) => i >= (Number(son) || 0))
         .map((k, i) => ({ ...k, imlec: String((Number(son) || 0) + i + 1) }))
         .slice(0, 100);

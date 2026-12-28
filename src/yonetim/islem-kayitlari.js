@@ -1,3 +1,4 @@
+import { showToast } from '../ortak/bildirim-kutusu.js';
 import { onayKendiEposta } from '../onay/onay-talebi.js';
 import { sarmala } from '../cekirdek/ekler.js';
 import { PAGE, S, S_RAW } from '../cekirdek/durum.js';
@@ -23,7 +24,8 @@ export let IK = {
   bitti: false,
   ara: '',
   kisi: '',
-  gun: '',
+  bas: '',
+  bit: '',
   yuk: false,
   dokunus: 0,
   oto: 0,
@@ -51,17 +53,17 @@ export let ikDepo = {
     currentDocument: { exists: false }
   }),
   yazildi: () => {},
-  getir: async (konu, son, gun) => {
+  getir: async (konu, son, bas, bit) => {
     const al = { fieldPath: 's.' + konu },
       z = ms => ({ timestampValue: new Date(ms).toISOString() }),
       f = (op, v) => ({ fieldFilter: { field: al, op, value: v } }),
       s = { from: [{ collectionId: IK_KOL }], orderBy: [{ field: al, direction: 'DESCENDING' }], limit: 100 };
-    if (gun) {
-      const b = Date.parse(gun + 'T00:00:00+03:00');
-      s.where = {
-        compositeFilter: { op: 'AND', filters: [f('GREATER_THAN_OR_EQUAL', z(b)), f('LESS_THAN', z(b + 86400000))] }
-      };
-    }
+    // Türkiye saatiyle ilk günün başından son günün sonuna
+    const z1 = Date.parse(bas + 'T00:00:00+03:00'),
+      z2 = Date.parse(bit + 'T00:00:00+03:00') + 86400000;
+    s.where = {
+      compositeFilter: { op: 'AND', filters: [f('GREATER_THAN_OR_EQUAL', z(z1)), f('LESS_THAN', z(z2))] }
+    };
     if (son) s.startAt = { values: [{ timestampValue: son }], before: false };
     const r = await fsFetch(FS_API + ':runQuery?key=' + FS_KEY, {
       method: 'POST',
@@ -424,9 +426,21 @@ export const IK_KONU = [
   ]
 ];
 export const ikGorebilir = () => !!(YETKI_SAHIP_MI || IK.izin);
+/* Tarih aralığı: varsayılan son 7 gün, en fazla 1 yıl (bugün dahil) */
+const IK_GUN = 7,
+  IK_EN_COK = 365,
+  ikGunEkle = (g, n) => new Date(Date.parse(g + 'T00:00:00Z') + n * 86400000).toISOString().slice(0, 10),
+  ikBugun = () => new Date(Date.now() + 10800000).toISOString().slice(0, 10), // kayıt saati gerçektir: 'Test tarihi' buraya karışmaz
+  ikSonGunler = n => ({ bas: ikGunEkle(ikBugun(), 1 - n), bit: ikBugun() }),
+  ikHazir = () => [
+    [1, L3('Bugün', 'Today', 'Сегодня')],
+    [7, L3('7 Gün', '7 Days', '7 дней')],
+    [30, L3('30 Gün', '30 Days', '30 дней')],
+    [365, L3('1 Yıl', '1 Year', '1 год')]
+  ];
 export function islemKayitAc() {
   if (!ikGorebilir()) return;
-  Object.assign(IK, { konu: '' });
+  Object.assign(IK, { konu: '', ...ikSonGunler(IK_GUN) });
   openRaporSayfa('islem', 'ik_baslik', ikCiz);
 }
 function ikCiz() {
@@ -458,7 +472,7 @@ function ikCiz() {
     '</div>';
 }
 export function ikKonuAc(k) {
-  Object.assign(IK, { konu: k, kayit: [], son: null, bitti: false, ara: '', kisi: '', gun: '', hata: '' });
+  Object.assign(IK, { konu: k, kayit: [], son: null, bitti: false, ara: '', kisi: '', yuk: false, hata: '' });
   setTopbar(true, L3(...IK_KONU.find(x => x[0] === k)[3]));
   ikCiz();
   window.scrollTo(0, 0);
@@ -469,40 +483,81 @@ function ikKonuCiz(el) {
     '<div class="search-wrap"><input id="ik-ara" type="text" autocomplete="off" placeholder="' +
     L3('İsim, sınıf ya da işlem ara', 'Search name, class or action', 'Поиск: имя, группа, действие') +
     '" oninput="ikAra(this.value)"/><button type="button" class="search-clear" id="ik-ara-clear" aria-label="✕" onclick="document.getElementById(\'ik-ara\').value=\'\';ikAra(\'\')">✕</button><span style="position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:14px;pointer-events:none;">🔍</span></div>' +
-    '<div class="ik-suz"><div class="field"><label>' +
+    '<div class="ik-hazir" id="ik-hazir"></div><div class="ik-suz"><div class="field"><label>' +
+    L3('Başlangıç', 'From', 'С') +
+    '</label><input type="date" id="ik-bas" onchange="ikAralik(\'bas\',this.value)"/></div><div class="field"><label>' +
+    L3('Bitiş', 'To', 'По') +
+    '</label><input type="date" id="ik-bit" onchange="ikAralik(\'bit\',this.value)"/></div></div><div class="field ik-kisi"><select id="ik-kisi" aria-label="' +
     L3('Kişi', 'Person', 'Кто') +
-    '</label><select id="ik-kisi" onchange="IK.kisi=this.value;ikListe()"></select></div><div class="field"><label>' +
-    L3('Gün', 'Day', 'День') +
-    '</label><input type="date" id="ik-gun" value="' +
-    IK.gun +
-    '" onchange="ikGun(this.value)"/></div></div><div id="ik-liste"></div>';
+    '" onchange="ikKisi(this.value)"></select></div><div id="ik-liste"></div>';
+  ikTarihYaz();
   ikListe();
+}
+function ikTarihYaz() {
+  ['bas', 'bit'].forEach(k => {
+    const e = document.getElementById('ik-' + k);
+    if (!e) return;
+    e.max = ikBugun();
+    if (e.value !== IK[k]) e.value = IK[k];
+  });
+  const h = document.getElementById('ik-hazir');
+  if (h)
+    h.innerHTML = ikHazir()
+      .map(([n, ad]) => {
+        const a = ikSonGunler(n);
+        return `<button type="button" class="${a.bas === IK.bas && a.bit === IK.bit ? 'act' : ''}" onclick="ikSon(${n})">${ad}</button>`;
+      })
+      .join('');
+}
+function ikAralikKur(a) {
+  Object.assign(IK, a, { kayit: [], son: null, bitti: false });
+  ikTarihYaz();
+  ikYukle();
+}
+export const ikSon = n => ikAralikKur(ikSonGunler(n));
+export function ikAralik(hangi, v) {
+  if (!v) return ikTarihYaz(); // tarih boş bırakılamaz
+  const a = { bas: IK.bas, bit: IK.bit };
+  a[hangi] = v > ikBugun() ? ikBugun() : v;
+  if (a.bas > a.bit) a[hangi === 'bas' ? 'bit' : 'bas'] = a[hangi];
+  if (ikGunEkle(a.bas, IK_EN_COK - 1) < a.bit) {
+    if (hangi === 'bas') a.bit = ikGunEkle(a.bas, IK_EN_COK - 1);
+    else a.bas = ikGunEkle(a.bit, 1 - IK_EN_COK);
+    showToast(L3('En fazla 1 yıl seçilebilir', 'Up to 1 year can be selected', 'Не более 1 года'), 'error');
+  }
+  ikAralikKur(a);
+}
+export function ikKisi(v) {
+  IK.kisi = v;
+  ikListe();
+  ikTamamla();
+}
+/* Arama ve kişi seçimi, aralığın henüz inmemiş kayıtlarında da arasın */
+function ikTamamla() {
+  if ((IK.ara.trim() || IK.kisi) && IK.konu && !IK.yuk && !IK.hata && !IK.bitti && IK.kayit.length < 3000) ikYukle();
 }
 export function ikAra(v) {
   IK.ara = v;
   const c = document.getElementById('ik-ara-clear');
   if (c) c.style.display = v ? 'block' : 'none';
   ikListe();
-}
-export function ikGun(v) {
-  Object.assign(IK, { gun: v || '', kayit: [], son: null, bitti: false });
-  ikListe();
-  ikYukle();
+  ikTamamla();
 }
 export async function ikYukle() {
   const konu = IK.konu,
-    gun = IK.gun;
-  if (IK.yuk === konu + gun) return;
-  IK.yuk = konu + gun;
+    { bas, bit } = IK,
+    is = konu + bas + bit;
+  if (IK.yuk === is) return;
+  IK.yuk = is;
   IK.hata = '';
   ikListe();
   let l = null;
   try {
-    l = await ikDepo.getir(konu, IK.son, gun);
+    l = await ikDepo.getir(konu, IK.son, bas, bit);
   } catch (e) {
     l = null;
   }
-  if (IK.konu !== konu || IK.gun !== gun) return;
+  if (IK.yuk !== is) return;
   IK.yuk = false;
   if (!l) IK.hata = 1;
   else {
@@ -512,6 +567,7 @@ export async function ikYukle() {
     if (l.length) IK.son = l[l.length - 1].imlec;
   }
   ikListe();
+  ikTamamla();
 }
 const ikNorm = x =>
   String(x || '')
@@ -551,7 +607,7 @@ export function ikListe() {
   if (ks) {
     const h =
       '<option value="">' +
-      L3('Herkes', 'Everyone', 'Все') +
+      L3('Tüm Kişiler', 'Everyone', 'Все сотрудники') +
       '</option>' +
       [...new Set(IK.kayit.map(x => x.kisi).filter(Boolean))]
         .sort()
@@ -627,7 +683,7 @@ export function ikListe() {
         : (l.length
             ? ''
             : '<div class="empty" style="padding:28px 0;"><div class="empty-icon">📋</div><div class="empty-text">' +
-              L3('Kayıt bulunamadı', 'No records found', 'Записей не найдено') +
+              L3('Bu tarihlerde kayıt yok', 'No records in these dates', 'За эти даты записей нет') +
               '</div></div>') +
           (IK.bitti || !IK.kayit.length
             ? ''
