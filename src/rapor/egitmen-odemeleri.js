@@ -262,6 +262,7 @@ export function egBekleyenAyKey(b) {
   d.setDate(d.getDate() + 1);
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
 }
+// Ok hep BİR ay gider; '!' işareti, o yönde ödenmemiş eğitmen tutarı olan aya varana kadar kalır (Fatih 28 Aralık)
 export function egYolDugme(yon, adimAy) {
   const anahtarlar = [...new Set(EG_BEKLEYEN.filter(b => b.kisiler.some(k => !k.odendi)).map(egBekleyenAyKey))].sort();
   const hedef = yon === 'geri' ? anahtarlar.filter(k => k < GIDER_AY).pop() : anahtarlar.find(k => k > GIDER_AY);
@@ -269,7 +270,7 @@ export function egYolDugme(yon, adimAy) {
   if (!hedef) return `<button class="btn btn-ghost btn-sm" onclick="giderAyDegis('${adimAy}')">${sembol}</button>`;
   const [y, m] = hedef.split('-').map(Number);
   const ad = new Date(y, m - 1, 1).toLocaleDateString(LC(), { month: 'long', year: 'numeric' });
-  return `<button class="btn btn-ghost btn-sm eg-yol" title="${ad}: ödenmemiş eğitmen tutarı var" aria-label="${ad}: ödenmemiş eğitmen tutarı var" onclick="giderAyDegis('${hedef}')">${sembol}</button>`;
+  return `<button class="btn btn-ghost btn-sm eg-yol" title="${ad}: ödenmemiş eğitmen tutarı var" aria-label="${ad}: ödenmemiş eğitmen tutarı var" onclick="giderAyDegis('${adimAy}')">${sembol}</button>`;
 }
 export function egOdenmemisToplam(siId) {
   return EG_BEKLEYEN.filter(b => b.siId === siId && egBekleyenAyKey(b) === GIDER_AY).reduce(
