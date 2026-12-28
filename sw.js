@@ -1,4 +1,4 @@
-const CACHE = 'dans-studio-v755';
+const CACHE = 'dans-studio-v756';
 const PARCA = 'dans-parca'; // bölünmüş sayfanın dosyaları (canli-parca/, test-parca/): adı içeriğine bağlı, içeriği hiç değişmez; sürümler arasında kalır
 const URLS = ['./index.html', './manifest.json'];
 const PARCA_RE = /\/(canli|test)-parca\/[^/]+\.(js|css)$/;

@@ -34,11 +34,20 @@ function sinifUstDuzenle(){
   el.innerHTML='';el.style.display='block';el.appendChild(wrap);
 }
 
+// Sınıf detayı + Ödemeler sınıf listesi sırası: kalan ders azdan çoğa (−2, −1, 0, 1…), eşitse ada göre; hiç ödemesi olmayan 0'ların başında; ders sayısı olmayan Tek Ders en altta (Ödemeler aramasındaki eski kayıtlar onun da altında)
+function sinifKalanSira(kayitlar,siId){
+  return kayitlar.map(k=>{
+    if(k._eski)return{k,ad:'',n:Infinity,hic:false,eski:1};
+    const og=S.ogrenciler.find(o=>o.id===k.ogrenciId)||{},h=hesaplaKayit(k.ogrenciId,siId),hak=Number(h?h.hak:k.hak)||0;
+    const hic=!S.odemeler.some(o=>o.ogrenciId===k.ogrenciId&&o.sinifId===siId);
+    return{k,ad:(og.ad||'')+' '+(og.soyad||''),n:k.tip!=='paket'&&!hic&&!k.donduruldu?Infinity:hak>0?(hic?0:hak):-(Number(h&&h.borc)||0),hic};
+  }).sort((a,b)=>(a.n===b.n?0:a.n-b.n)||((a.eski||0)-(b.eski||0))||(b.hic-a.hic)||a.ad.localeCompare(b.ad,'tr')).map(x=>x.k);
+}
 function renderSinifDetay(siId){
   const si=S.siniflar.find(s=>s.id===siId);if(!si){document.getElementById('sinif-detay-content').innerHTML='';return;}
   const kayitlar=(si.kayitlar||[]).filter((k,i,a)=>a.findIndex(x=>x.ogrenciId===k.ogrenciId)===i);const idx=S.siniflar.indexOf(si);const gc=RENK_GC[idx%RENK_GC.length];
   const bk=ayKey(simdikiZaman().getFullYear(),simdikiZaman().getMonth()+1);
-  const kHTML=kayitlar.length?kayitlar.map(k=>{
+  const kHTML=kayitlar.length?sinifKalanSira(kayitlar,siId).map(k=>{
     const og=S.ogrenciler.find(o=>o.id===k.ogrenciId);if(!og||(og.durum||'aktif')==='pasif')return'';
     const donduruldu=!!k.donduruldu;
     const h=hesaplaKayit(k.ogrenciId,siId);
@@ -389,7 +398,7 @@ function renderOdemeler(){try{setTimeout(odemeSatirSigdir,0);}catch(e){}
     const acik=aramaKucuk?true:ODEME_ACIK.has(si.id);
     const _ys0=yenSay(_yenTum.filter(x=>x.sinif.id===si.id));
     html+=`<div class="odeme-sinif-grup" style="--grup-renk:${grupRenk};"><div class="odeme-sinif-baslik" onclick="toggleOdemeSinif('${si.id}')" style="--grup-renk:${grupRenk};"><div><div class="odeme-sinif-adi">${si.ad}</div><div style="display:flex;gap:5px;margin-top:3px;flex-wrap:wrap;">${kapali?`<span class="badge badge-gray" style="font-size:10px;">${t('kapali_kisa')}</span>`:(_ys0.bitti||_ys0.son)?(_ys0.bitti?`<span class="badge badge-red" style="font-size:10px;">${_ys0.bitti} ${t('paket_bitti_kucuk')}</span>`:'')+(_ys0.son?`<span class="badge badge-amber" style="font-size:10px;">${_ys0.son} ${t('son_ders_kucuk')}</span>`:''):'<span class="badge badge-green" style="font-size:10px;">'+t('hepsi_odedi')+'</span>'}</div></div><div style="display:flex;align-items:center;gap:7px;"><span class="odeme-sinif-chevron${acik?' open':''}" id="odeme-chev-${si.id}">›</span></div></div><div class="odeme-sinif-body${acik?' open':''}" id="odeme-body-${si.id}">`;
-    if(!kapali){const _bek=k=>{if(k._eski||k.donduruldu)return 1;const og=S.ogrenciler.find(o=>o.id===k.ogrenciId);if(!og)return 1;const ods=ogSiOd(og.id,si.id);const bAy=ods.some(o=>{const tr=o.tarih;if(!tr)return false;const d=new Date(tr+'T00:00:00');return ayKey(d.getFullYear(),d.getMonth()+1)===bk;});const h=hesaplaKayit(og.id,si.id);const gh=h?h.hak:k.hak;return (bAy||gh>0)?1:0;};const _r=new Map(kayitlar.map(k=>[k,_bek(k)]));kayitlar.sort((a,b)=>_r.get(a)-_r.get(b));} // Ödeme bekleyenler en üstte (kararlı sıralama)
+    {const _s=sinifKalanSira(kayitlar,si.id);kayitlar.splice(0,kayitlar.length,..._s);}
     kayitlar.forEach(k=>{
       const og=S.ogrenciler.find(o=>o.id===k.ogrenciId);if(!og)return;
       const donduruldu=!!k.donduruldu;
@@ -398,11 +407,13 @@ function renderOdemeler(){try{setTimeout(odemeSatirSigdir,0);}catch(e){}
       const bAy=ods.some(o=>{const tr=o.tarih;if(!tr)return false;const d=new Date(tr+'T00:00:00');return ayKey(d.getFullYear(),d.getMonth()+1)===bk;});
       const h=k._eski?null:hesaplaKayit(og.id,si.id);const gh=h?h.hak:k.hak;
       // Aktif ders hakkı varsa (paket bu ay içinde geçerliyse) "Ödendi" göster
-      const odendi=bAy||(k.tip==='paket'&&gh>0);
+      // Paketi bitmişse bu ay ödemesi olsa da ödeme bekler (kart ve 'Ödeme Al' düğmesi rozetle aynı şeyi söylesin)
+      const _y=(kapali||donduruldu||k._eski)?null:_yenTum.find(x=>x.og.id===og.id&&x.sinif.id===si.id);
+      const odendi=!(_y&&yenHak(_y)<=0)&&(bAy||(k.tip==='paket'&&gh>0));
       const statusBadge=k._eski?'<span class="badge badge-gray">Eski kayıt</span>':donduruldu
         ?`<span class="badge badge-amber">🥶 ${t('donduruldu')}</span>`
         :(kapali&&!odendi)?`<span class="badge badge-gray">${t('kapali_kisa')}</span>`
-        :(()=>{const _y=kapali?null:_yenTum.find(x=>x.og.id===og.id&&x.sinif.id===si.id);if(_y&&yenHak(_y)<=0)return `<span class="badge badge-red">${t('paket_bitti')}</span>`;
+        :(()=>{if(_y&&yenHak(_y)<=0)return `<span class="badge badge-red">${t('paket_bitti')}</span>`;
           if(_y&&yenHak(_y)===1)return `<span class="badge badge-amber">${t('son_ders_kaldi')}</span>`;
           return `<span class="badge ${odendi?'badge-green':'badge-red'}">${odendi?t('odendi'):t('bekliyor')}</span>`;})();
       html+=`<div class="odeme-card oc-${k._eski?'eski':donduruldu?'dondu':(kapali&&!odendi)?'kapali':odendi?'odendi':'bekliyor'}" style="${donduruldu?'opacity:.7;':''}">
@@ -426,20 +437,8 @@ function renderOdemeler(){try{setTimeout(odemeSatirSigdir,0);}catch(e){}
     html+=`<div class="empty"><div class="empty-icon">🔍</div><div class="empty-text">"${ODEME_ARAMA}" ile eşleşen öğrenci bulunamadı.</div></div>`;
   }
   el.innerHTML=html;
-  try{odemeGrupla();}catch(e){}
 }
 
-// Sınıf içinde ödemesi bekleyenler üstte, diğerleri altta (yalnız iki grup da varsa etiketlenir); grup içi sıra korunur
-function odemeGrupla(){
-  document.querySelectorAll('.odeme-sinif-body').forEach(function(b){
-    var k=[].slice.call(b.children).filter(function(e){return e.classList&&e.classList.contains('odeme-card')&&/(^|\s)oc-/.test(e.className);});
-    var bek=k.filter(function(e){return e.classList.contains('oc-bekliyor');}),dig=k.filter(function(e){return !e.classList.contains('oc-bekliyor');});
-    if(!bek.length||!dig.length)return;
-    function et(t,n){var d=document.createElement('div');d.className='oy-etiket';d.innerHTML=t+' <b>'+n+'</b>';return d;}
-    var tb=L3('Ödeme bekleyen','Awaiting payment','Ожидают оплаты'),td=L3('Ödeyen / diğer','Paid & other','Оплатили и прочие');
-    [et(tb,bek.length)].concat(bek,[et(td,dig.length)],dig).forEach(function(e){b.appendChild(e);});
-  });
-}
 
 function renderGelir(){
   const el=document.getElementById('gelir-content');
