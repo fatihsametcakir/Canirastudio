@@ -1,4 +1,4 @@
-import { L3, t } from '../dil/ceviri.js';
+import { L3, LANG, t } from '../dil/ceviri.js';
 import { TRANSLATIONS } from '../dil/sozluk.js';
 import { waHtmlEsc } from '../ortak/whatsapp.js';
 
@@ -28,6 +28,7 @@ const DZ_SOZ = [
 function dzCevir(m) {
   m = String(m == null ? '—' : m);
   const s = DZ_SOZ.find(x => x.includes(m));
+  if (LANG !== 'tr' && /^[−-]?\d+ ders$/.test(m)) return m.slice(0, -5);
   if (s)
     return m === 'nakit' || m === 'kart' || m === 'havale' ? L3(m[0].toUpperCase() + m.slice(1), s[1], s[2]) : L3(...s);
   const k = Object.keys(TRANSLATIONS.tr).find(

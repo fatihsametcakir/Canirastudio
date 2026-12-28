@@ -21018,6 +21018,7 @@ const duzenleAdi=g=>g.olay==='ders_dusuldu'?L3('Ders Düşüldü','Lessons Remov
 const DZ_SOZ=[['Toplam saat','Total hours','Всего часов'],['Yapılan saat','Hours used','Проведено часов'],['Eğitmen','Instructor','Преподаватель'],['Ders sayısı','Lesson count','Число уроков'],['nakit','Cash','Наличные'],['kart','Card','Карта'],['havale','Bank transfer','Перевод'],['Evet','Yes','Да'],['Hayır','No','Нет'],['Tek ders','Single lesson','Разовый урок'],['Aylık paket','Monthly package','Месячный пакет']];
 function dzCevir(m){
   m=String(m==null?'—':m);const s=DZ_SOZ.find(x=>x.includes(m));
+  if(LANG!=='tr'&&/^[−-]?\d+ ders$/.test(m))return m.slice(0,-5);
   if(s)return m==='nakit'||m==='kart'||m==='havale'?L3(m[0].toUpperCase()+m.slice(1),s[1],s[2]):L3(...s);
   const k=Object.keys(TRANSLATIONS.tr).find(k=>k.startsWith('onay_a_')&&['tr','en','ru'].some(d=>TRANSLATIONS[d][k]===m));
   return k?t(k):m.replace(/Sınıf dönemi (\d+)/g,(_,n)=>L3('Sınıf dönemi','Class period','Период группы')+' '+n);
