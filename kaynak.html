@@ -17737,6 +17737,7 @@ function sinifKapanisTarihi(si){
 }
 // Açılıştan bugüne (kapalıysa kapanışa kadar) geçen hafta ve işlenen ders sayısı.
 // Ders sayısı: sınıf gününe denk gelen, tatil/iptal olmayan ve gerçekleşmiş dersler.
+function telafiGectiMi(x){return !!x.tarih&&(x.tarih<bugunTarih()||(x.tarih===bugunTarih()&&saatGeldiMi(x.saat)));}
 function sinifAcilisBilgisi(si){
   const ac=sinifAcilis(si);
   if(!ac)return{durum:'yok'};
@@ -17747,7 +17748,7 @@ function sinifAcilisBilgisi(si){
   const bitisStr=kapanis&&kapanis<bugun?kapanis:bugun;
   const bas=new Date(acilis+'T00:00:00');
   // Hafta = o güne kadar yapılması planlanan ders günü sayısı (ders ile AYNI sayım).
-  // Ders = bunlardan tatil/iptal olmayanlar. Böylece fark sadece iptal/tatil kadar olur.
+  // Ders = bunlardan tatil/iptal olmayanlar + saati gelmiş telafiler (Fatih 28 Aralık 23:12).
   // (Eskiden hafta, açılış tarihinden bugüne geçen 7 günlük süre sayılıyordu: ilk ders
   // açılış günündeyse 10. ders günü "9 hafta (10 ders)" çıkıyordu.)
   let hafta=Math.floor((new Date(bitisStr+'T00:00:00')-bas)/(7*86400000));
@@ -17771,6 +17772,7 @@ function sinifAcilisBilgisi(si){
     }
     hafta=planlanan;
   }
+  ders+=(si.telafiler||[]).filter(x=>x.tarih>=acilis&&x.tarih<=bitisStr&&telafiGectiMi(x)).length;
   return{durum:kapanis?'kapali':'acik',acilis,kaynak:ac.kaynak,kapanis,hafta,ders};
 }
 function sinifAcilisMetni(si){
@@ -25114,6 +25116,7 @@ button.km-ok{background:color-mix(in srgb,var(--green) 72%,var(--bg))!important;
 .sinif-detay-header{padding:12px 14px!important}
 .sinif-detay-header .sinif-detay-adi{margin-bottom:6px}
 .sinif-detay-header .sd-hapler{display:flex;flex-wrap:wrap;gap:4px}
+.sinif-detay-header .sd-hapler>.sv-hap{margin-left:auto}
 .sinif-detay-header .sd-hap{box-sizing:border-box;max-width:100%;height:22px;line-height:20px;padding:0 9px;border-radius:99px;font-size:11.5px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   background:color-mix(in srgb,var(--text) 9%,transparent);border:1px solid color-mix(in srgb,var(--text) 24%,transparent)}
 .sinif-detay-header .sd-hap b{font-weight:700;font-variant-numeric:tabular-nums}
@@ -25135,7 +25138,6 @@ button.km-ok{background:color-mix(in srgb,var(--green) 72%,var(--bg))!important;
       var hp=function(ic,c){return '<span class="sd-hap'+(c?' '+c:'')+'">'+ic+'</span>';};
       var a=[];
       a.push(hp(esc((si.gun||'')+(si.saat?' · '+si.saat:'')),'sd-g'));
-      if(seviyeAd(si.seviye))a.push(hp(esc(seviyeAd(si.seviye)),'sd-g'));
       a.push(hp('<b>'+tl(si.paket)+' ₺</b> '+esc(t('paket'))));
       a.push(hp('<b>'+tl(si.tekders)+' ₺</b> '+esc(t('tek'))));
       var ab=sinifAcilisBilgisi(si);
@@ -25147,6 +25149,7 @@ button.km-ok{background:color-mix(in srgb,var(--green) 72%,var(--bg))!important;
         a.push(hp('<b>'+esc(ab.hafta)+'</b> '+esc(t('hafta_lbl'))+' · <b>'+esc(ab.ders)+'</b> '+esc(t('ders'))));
         if(ab.kapanis)a.push(hp(esc(t('kapanis_lbl'))+': <b>'+esc(formatDateTamYil(ab.kapanis))+'</b>'));
       }
+      a.push(seviyeHap(si)); // sınıf kartındaki etiketin aynısı, sağ altta
       h.querySelectorAll('.sinif-detay-alt').forEach(function(x){x.remove();});
       h.querySelectorAll('.sd-hapler').forEach(function(x){x.remove();});
       var k=document.createElement('div');k.className='sd-hapler';k.innerHTML=a.join('');
@@ -26843,7 +26846,6 @@ async function telafiKaydet(){
   }catch(e){alert('Hata: '+e.message);}
   setSyncing(false);
 }
-const telafiGectiMi=x=>!!x.tarih&&(x.tarih<bugunTarih()||(x.tarih===bugunTarih()&&saatGeldiMi(x.saat)));
 function telafiSil(siId,id){
   const _si=S.siniflar.find(x=>x.id===siId)||{},_t=(_si.telafiler||[]).find(x=>x.id===id)||{};
   gecmisOnay(telafiGectiMi(_t),L3('Telafi Silinsin mi?','Delete Make-up?','Удалить отработку?'),L3('Telafi kaldırılırsa öğrencilerin hakkına ve paket bitişine geri yansır (1 ders geri eklenir).','If the make-up is removed, students’ lessons and package end revert (1 lesson is added back).','Если отработку удалить, занятия и окончание пакета вернутся (1 занятие добавится обратно).'),async()=>{

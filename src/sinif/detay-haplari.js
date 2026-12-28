@@ -3,7 +3,7 @@ import { S } from '../cekirdek/durum.js';
 import { formatDateTamYil } from '../cekirdek/tarih.js';
 import { LC, t } from '../dil/ceviri.js';
 import { sinifAcilisBilgisi } from './sinif-acilisi.js';
-import { seviyeAd } from './sinif-seviyesi.js';
+import { seviyeHap } from './sinif-seviyesi.js';
 
 export function baslat() {
   function esc(x) {
@@ -30,7 +30,6 @@ export function baslat() {
           };
           var a = [];
           a.push(hp(esc((si.gun || '') + (si.saat ? ' · ' + si.saat : '')), 'sd-g'));
-          if (seviyeAd(si.seviye)) a.push(hp(esc(seviyeAd(si.seviye)), 'sd-g'));
           a.push(hp('<b>' + tl(si.paket) + ' ₺</b> ' + esc(t('paket'))));
           a.push(hp('<b>' + tl(si.tekders) + ' ₺</b> ' + esc(t('tek'))));
           var ab = sinifAcilisBilgisi(si);
@@ -68,6 +67,7 @@ export function baslat() {
             );
             if (ab.kapanis) a.push(hp(esc(t('kapanis_lbl')) + ': <b>' + esc(formatDateTamYil(ab.kapanis)) + '</b>'));
           }
+          a.push(seviyeHap(si)); // sınıf kartındaki etiketin aynısı, sağ altta
           h.querySelectorAll('.sinif-detay-alt').forEach(function (x) {
             x.remove();
           });

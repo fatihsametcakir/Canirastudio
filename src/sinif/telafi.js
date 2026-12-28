@@ -1,11 +1,10 @@
-import { sinifAcikMi } from './sinif-acilisi.js';
+import { sinifAcikMi, telafiGectiMi } from './sinif-acilisi.js';
 import { sinifOlayEkle } from './sinif-gecmisi.js';
 import { S } from '../cekirdek/durum.js';
 import { AUTH } from '../cekirdek/oturum.js';
 import { bugunTarih, formatDate, otTarihStr } from '../cekirdek/tarih.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { L3, LC } from '../dil/ceviri.js';
-import { saatGeldiMi } from '../hesap/ders-saati.js';
 import { sinifGunNo, sinifGunTarihte } from '../hesap/sinif-gunleri.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
 import { closeModal, openModal } from '../ortak/pencere.js';
@@ -256,9 +255,6 @@ export async function telafiKaydet() {
     alert('Hata: ' + e.message);
   }
   setSyncing(false);
-}
-function telafiGectiMi(x) {
-  return !!x.tarih && (x.tarih < bugunTarih() || (x.tarih === bugunTarih() && saatGeldiMi(x.saat)));
 }
 export function telafiSil(siId, id) {
   const _si = S.siniflar.find(x => x.id === siId) || {},

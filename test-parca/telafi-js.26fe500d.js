@@ -24,7 +24,6 @@ function telafiCiz(){
   const blok=telafiBlokTarihleri(si);
   const liste=(si.telafiler||[]).slice().sort((a,b)=>(b.tarih+b.saat).localeCompare(a.tarih+a.saat));
   const seg=(k,ad)=>'<button type="button" class="btn btn-sm '+(c.tur===k?'btn-accent':'btn-ghost')+'" style="flex:1;padding:10px 6px;" onclick="telafiTur(\''+k+'\')">'+ad+'</button>';
-  const gec=L3('(geçti)','(past)','(прошло)');
   document.getElementById('tel-icerik').innerHTML=
     '<div style="display:flex;gap:var(--bosluk,4px);margin-bottom:10px;">'+seg('ayri',L3('Başka Gün / Saat','Other Day / Time','Другой день / время'))+seg('blok',L3('Ders Günü 2 Saat','2-Hour Block','2 часа в день занятия'))+'</div>'+
     (c.tur==='ayri'
@@ -35,7 +34,7 @@ function telafiCiz(){
          '<div class="field"><label>'+L3('2. saatin başlangıcı','Start of the 2nd hour','Начало 2-го часа')+'</label><input id="tel-saat" type="time" step="900" value="'+telafiSaatArti(si.saat||'19:00',60)+'" onchange="telafiOnizle()"/></div>'
         :'<div style="font-size:12.5px;color:var(--text3);margin:6px 0;">'+L3('Önümüzdeki haftalarda uygun ders günü yok','No suitable class day in the coming weeks','Нет подходящих дней занятий в ближайшие недели')+'</div>'))+
     (iptalAdaylari.length?'<div class="field"><label>'+L3('Hangi dersin telafisi (isteğe bağlı)','Which lesson (optional)','Какое занятие (по желанию)')+'</label><select id="tel-iptal"><option value="">'+L3('Seçilmedi','Not selected','Не выбрано')+'</option>'+iptalAdaylari.map(ts=>'<option value="'+ts+'">'+telafiGunAd(ts)+', '+formatDate(ts)+'</option>').join('')+'</select></div>':'')+
-    (liste.length?'<div style="font-size:13px;font-weight:600;margin:12px 0 6px;">'+L3('Planlı Telafiler','Planned Make-ups','Запланированные отработки')+'</div>'+liste.map(x=>'<div style="display:flex;align-items:center;gap:8px;padding:6px 10px;margin-bottom:var(--bosluk,4px);border-radius:var(--radius-sm);background:var(--surface2);font-size:12.5px;"><span style="flex:1;min-width:0;">⏱ '+telafiGunAd(x.tarih)+', '+formatDate(x.tarih)+' · '+(x.saat||'')+'<span style="display:block;font-size:11px;color:var(--text3);">'+(x.tur==='blok'?L3('2 Saat Blok','2-Hour Block','Блок 2 часа'):L3('Ayrı Gün','Separate Day','Отдельный день'))+(x.tarih<bugunTarih()?' '+gec:'')+'</span></span><button class="btn btn-ghost btn-sm" style="flex-shrink:0;min-height:26px;padding:2px 9px;" onclick="telafiSil(\''+si.id+'\',\''+x.id+'\')">✕</button></div>').join(''):'');
+    (liste.length?'<div style="font-size:13px;font-weight:600;margin:12px 0 6px;">'+L3('Planlı Telafiler','Planned Make-ups','Запланированные отработки')+'</div>'+liste.map(x=>'<div style="display:flex;align-items:center;gap:8px;padding:6px 10px;margin-bottom:var(--bosluk,4px);border-radius:var(--radius-sm);background:var(--surface2);font-size:12.5px;"><span style="flex:1;min-width:0;">⏱ '+telafiGunAd(x.tarih)+', '+formatDate(x.tarih)+' · '+(x.saat||'')+'<span style="display:block;font-size:11px;color:var(--text3);">'+(x.tur==='blok'?L3('2 Saat Blok','2-Hour Block','Блок 2 часа'):L3('Ayrı Gün','Separate Day','Отдельный день'))+'</span></span>'+(telafiGectiMi(x)?'<span class="tel-gecti" style="flex-shrink:0;font-size:11px;color:var(--text3);">'+L3('Geçti','Past','Прошло')+'</span>':'<button class="btn btn-ghost btn-sm" style="flex-shrink:0;min-height:26px;padding:2px 9px;" onclick="telafiSil(\''+si.id+'\',\''+x.id+'\')">✕</button>')+'</div>').join(''):'');
   telafiOnizle();
 }
 function telafiTur(k){if(!_TEL)return;_TEL.tur=k;telafiCiz();}
@@ -76,7 +75,7 @@ async function telafiKaydet(){
 }
 function telafiSil(siId,id){
   const _si=S.siniflar.find(x=>x.id===siId)||{},_t=(_si.telafiler||[]).find(x=>x.id===id)||{};
-  gecmisOnay(!!_t.tarih&&(_t.tarih<bugunTarih()||(_t.tarih===bugunTarih()&&saatGeldiMi(_t.saat))),L3('Telafi Silinsin mi?','Delete Make-up?','Удалить отработку?'),L3('Telafi kaldırılırsa öğrencilerin hakkına ve paket bitişine geri yansır (1 ders geri eklenir).','If the make-up is removed, students’ lessons and package end revert (1 lesson is added back).','Если отработку удалить, занятия и окончание пакета вернутся (1 занятие добавится обратно).'),async()=>{
+  gecmisOnay(telafiGectiMi(_t),L3('Telafi Silinsin mi?','Delete Make-up?','Удалить отработку?'),L3('Telafi kaldırılırsa öğrencilerin hakkına ve paket bitişine geri yansır (1 ders geri eklenir).','If the make-up is removed, students’ lessons and package end revert (1 lesson is added back).','Если отработку удалить, занятия и окончание пакета вернутся (1 занятие добавится обратно).'),async()=>{
     setSyncing(true);
     try{
       const fresh=await db.collection('siniflar').doc(siId).get();
@@ -91,5 +90,5 @@ function telafiSil(siId,id){
       if(_TEL)telafiCiz();
     }catch(e){alert('Hata: '+e.message);}
     setSyncing(false);
-  },(_si.ad||'')+' · '+L3('Telafi Dersi','Make-up Lesson','Отработка')+' · '+(_t.tarih?formatDate(_t.tarih):''));
+  });
 }

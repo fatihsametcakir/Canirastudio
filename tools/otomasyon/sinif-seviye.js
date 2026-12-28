@@ -45,7 +45,13 @@ async function kos({ dosya = 'test.html' } = {}) {
         fark = null; openSinifModal('s7'); V('si-seviye', 'orta_ileri'); await saveSinif(); await new Promise(r => setTimeout(r, 80)); bek('seviye kaydı', fark && fark[5].data.seviye, 'orta_ileri'); bek('fark satırı', fark && fark[4].some(x => x.yeni === seviyeAd('orta_ileri')), true);
         fark = null; openSinifModal('s2'); bek('kayıtlı seviye gelir', document.getElementById('si-seviye').value, 'orta'); V('si-seviye', ''); await saveSinif(); await new Promise(r => setTimeout(r, 80)); bek('dolu seviye boşaltılamaz', fark, null);
         confirm_ = cf; onayIste = oi; db.collection = oc; closeModal('m-sinif');
-        openSinifDetay('s2'); bek('detay hapı', [...document.querySelectorAll('.sinif-detay-header .sd-hap')].some(x => x.textContent === seviyeAd('orta')), true);
+        openSinifDetay('s2'); { const ha = () => [...document.querySelectorAll('.sinif-detay-header .sv-hap')], x = ha()[0], g = x.getBoundingClientRect(), u = document.querySelector('.sinif-detay-header .sd-hapler').getBoundingClientRect();
+          bek('detayda karttaki seviye etiketi, bir kez', [ha().map(y => y.outerHTML), [...document.querySelectorAll('.sinif-detay-header .sd-hap')].some(y => y.textContent === seviyeAd('orta'))], [[seviyeHap(S.siniflar[2])], false]); bek('sağ altta', [Math.abs(g.right - u.right) < 1, Math.abs(g.bottom - u.bottom) < 1], [true, true]);
+          openSinifDetay('s7'); bek('seviyesi boş sınıfta etiket yok', ha().length, 0); }
+        // Hafta · Ders: iptal 1 düşer, yapılmış telafi 1 ekler, gelecek ve açılıştan önceki telafi eklenmez (Fatih 28 Aralık 23:12)
+        { simdikiZaman = () => new Date(2026, 11, 28, 23); const si = { id: 'x', gun: 'Cuma', saat: '20:00', durum: 'aktif', acilisTarihi: '2026-09-03', kayitlar: [], iptalTarihleri: ['2026-12-18', '2027-01-01'] }, sy = t => { si.telafiler = t; const b = sinifAcilisBilgisi(si); return [b.hafta, b.ders]; };
+          bek('telafisiz', sy([]), [17, 16]); bek('yapılmış telafi', sy([{ tarih: '2026-12-25', saat: '21:00', tur: 'blok' }]), [17, 17]); bek('gelecek telafi', sy([{ tarih: '2026-12-30', saat: '19:00' }, { tarih: '2026-08-30', saat: '19:00' }]), [17, 16]);
+          bek('bugün, saati gelmemiş / gelmiş', [sy([{ tarih: '2026-12-28', saat: '23:30' }]), sy([{ tarih: '2026-12-28', saat: '22:00' }])], [[17, 16], [17, 17]]); }
         return h;
       });
       r.forEach(x => hatalar.push(`  ✗ ${dil} ${x}`)); await ctx.close();

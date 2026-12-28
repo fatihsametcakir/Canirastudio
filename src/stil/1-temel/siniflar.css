@@ -519,6 +519,9 @@ html.sg-ilk .page.active > * {
   flex-wrap: wrap;
   gap: 4px;
 }
+.sinif-detay-header .sd-hapler > .sv-hap {
+  margin-left: auto;
+}
 .sinif-detay-header .sd-hap.sd-g {
   font-weight: 700;
 }
