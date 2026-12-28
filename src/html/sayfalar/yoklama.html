@@ -1,0 +1,26 @@
+<!-- YOKLAMA -->
+  <div class="page" id="pg-yoklama">
+    <div class="tab-row" id="yk-ust-tab" style="margin-top:4px;">
+      <button class="tab-btn active" id="yk-tab-yoklama" onclick="yoklamaSekme('yoklama')">✓ Yoklama</button>
+      <button class="tab-btn" id="yk-tab-gunluk" onclick="yoklamaSekme('gunluk')">📝 Günlük</button>
+      <button class="tab-btn" id="yk-tab-devamsiz" onclick="yoklamaSekme('devamsiz')">🚩 Devamsız</button>
+    </div>
+    <div id="yoklama-content"></div>
+    <div id="yk-devamsiz" style="display:none;">
+      <div class="tab-row">
+        <button class="tab-btn active" id="devamsiz-tab-2" onclick="devamsizTabSec('2')" data-i18n="iki_hafta_ustuste">2 Hafta Üst Üste</button>
+        <button class="tab-btn" id="devamsiz-tab-3" onclick="devamsizTabSec('3')" data-i18n="uc_hafta_ustuste">3+ Hafta</button>
+      </div>
+      <div id="devamsiz-content"></div>
+    </div>
+    <div id="yk-gunluk" style="display:none;">
+      <div class="tab-row">
+        <button class="tab-btn active" id="ylog-f-hepsi" onclick="yoklamaLogFiltre('hepsi')">Hepsi</button>
+        <button class="tab-btn" id="ylog-f-egitmen" onclick="yoklamaLogFiltre('egitmen')">Eğitmen</button>
+        <button class="tab-btn" id="ylog-f-yonetici" onclick="yoklamaLogFiltre('yonetici')">Yönetici</button>
+        <button class="tab-btn" id="ylog-f-asistan" onclick="yoklamaLogFiltre('asistan')" data-i18n="as_tab">Asistan</button>
+        <button class="tab-btn" id="ylog-f-ogrenci" onclick="yoklamaLogFiltre('ogrenci')">Öğrenci</button>
+      </div>
+      <div id="ylog-content"></div>
+    </div>
+  </div>

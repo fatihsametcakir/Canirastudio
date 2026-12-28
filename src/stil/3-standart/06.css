@@ -1,0 +1,69 @@
+#m-bld-detay .bd-emoji{border-radius:12px!important;background:color-mix(in srgb,var(--bdm) 16%,transparent)!important}
+#m-bld-detay .bd-hero-baslik{color:var(--text)!important;font-size:18px!important}
+#m-bld-detay .bd-hero-alt{font-size:13px!important}
+#m-bld-detay .bd-kart{border:1px solid var(--border2)!important;border-radius:var(--kart-r)!important;background:color-mix(in srgb,var(--sade-g) 7%,var(--surface))!important;margin-bottom:var(--bosluk)!important;padding:4px 14px!important}
+#m-bld-detay .bd-baslik{color:var(--text2)!important;font-size:12.5px!important;text-transform:uppercase;letter-spacing:.06em;margin:14px 4px 6px!important}
+#m-bld-detay .bd-bos{border:1px dashed var(--border2)!important;border-radius:var(--kart-r)!important}
+#m-bld-detay .bd-bilgi-deg{font-size:15px!important}
+#m-bld-detay .bd-bilgi-et{font-size:12px!important}
+#m-bld-detay .form-actions .btn{border:1px solid var(--border2)!important;border-radius:var(--radius-sm)!important}
+.yz-et{font-size:12.5px;color:var(--text2);margin:0 2px 6px;letter-spacing:.04em;text-transform:uppercase}
+.yz-seg{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--bosluk)}
+#yal-liste .eg-check-row{min-height:56px;padding:0 14px!important;border:1px solid color-mix(in srgb,var(--sade-g) 26%,var(--border2))!important;border-left:4px solid color-mix(in srgb,var(--sade-g) 56%,var(--sade-g))!important;border-radius:var(--kart-r);background:color-mix(in srgb,var(--sade-g) 9%,var(--surface));font-size:16px;font-weight:600;gap:14px;cursor:pointer}
+.yal-ust .yal-say{flex:1;min-height:46px;display:flex;align-items:center;padding:0 14px;border-radius:var(--kart-r);border:1px solid var(--border2);background:color-mix(in srgb,var(--sade-g) 9%,var(--surface));font-size:15px;font-weight:700}
+#m-kayit-islem-content .yg-satir{min-height:56px;padding:0 14px!important;margin-bottom:var(--bosluk)!important;border-radius:var(--kart-r)!important;border:1px solid color-mix(in srgb,var(--sade-g) 26%,var(--border2))!important;border-left:4px solid var(--sade-g)!important;background:color-mix(in srgb,var(--sade-g) 9%,var(--surface))!important}
+#bag-bar.goster{display:flex}
+/* ── Form standardı: Ödeme Ekle, Yeni Öğrenci, Yeni Sınıf (ve aynı yapıdaki tüm formlar) ── */
+:root:root :is(#m-odeme,#m-ogrenci,#m-sinif,#m-ozel-ekle,#m-ozel-paket,#m-ozel-odeme,#m-ders-planla)>.sheet{border:1px solid var(--border2)!important;box-shadow:0 14px 40px #000000a0!important;border-radius:var(--kart-r)!important}
+/* ── Dokunma alanı: görünür boyut aynı, görünmez alan en az 44px ── */
+.btn-sm{min-height:40px}
+.dk::after{content:'';position:absolute;left:calc(-1px*var(--dkx,0));right:calc(-1px*var(--dkx,0));top:calc(-1px*var(--dky,0));bottom:calc(-1px*var(--dky,0));z-index:1}
+input[type=checkbox],input[type=radio]{width:24px;height:24px;accent-color:var(--b-ok-k,#5f8f6e)}
+/* ── Öğrenci mesajları yönetimi ── */
+.om-filtre{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:0 0 var(--bosluk,4px);padding:3px;background:var(--surface);border:1px solid var(--border2);border-radius:12px}
+.om-ara{width:100%;min-height:46px;font-size:15px;background:var(--surface2);border:1px solid var(--border2);border-radius:12px;padding:0 14px;color:var(--text);font-family:inherit;margin-bottom:var(--bosluk,4px);outline:none;box-sizing:border-box}
+.om-kart{display:flex;gap:12px;align-items:flex-start;background:var(--surface);border:1px solid var(--border2);border-left:4px solid color-mix(in srgb,var(--text) 30%,var(--surface));border-radius:12px;padding:12px 14px;margin-bottom:var(--bosluk,4px);cursor:pointer}
+.om-kutu{flex:0 0 26px;width:26px;height:26px;border-radius:7px;border:2px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:16px;color:transparent;margin-top:1px}
+.om-bar{position:fixed;left:0;right:0;bottom:0;z-index:5000;display:flex;gap:4px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--border2)}
+.om-bar .btn{flex:1;min-height:50px}
+.bld-ok .btn{flex:1;min-height:42px}
+/* Eksik alan: açılır listelerde (select.tema-sel) de kırmızı görünsün */
+:root:root .eksik-alan,:root:root select.tema-sel.eksik-alan,:root:root select.eksik-alan{border-color:#ff4d4d!important;background-color:#ff4d4d1f!important}
+:root:root :is(.acc-arrow,.odeme-sinif-chevron,.eg-chev,.chev-btn:not(.chev-kucuk),.video-kart .vk-chevron),
+:root:root :is(.gg-card,.kart-acc-baslik)::after{
+  --oc:color-mix(in srgb,var(--grup-renk,var(--kart-renk,var(--gg-c,var(--ic,var(--accent))))) 60%,var(--sade-g,var(--text)));
+  display:inline-flex!important;align-items:center;justify-content:center;flex:none;box-sizing:border-box;
+  width:var(--ok-boy)!important;height:var(--ok-boy)!important;border-radius:50%!important;
+  border:1.5px solid var(--oc)!important;background:color-mix(in srgb,var(--oc) 14%,transparent)!important;
+  color:var(--oc)!important;box-shadow:none!important;font-size:20px!important;font-weight:700;line-height:1;padding:0 0 2px!important;
+}
+/* ---- ÜST ÇUBUK ---- */
+:root:root .topbar{border:1px solid var(--cam-kenar)!important;border-radius:30px!important;background:var(--cam-bg)!important;backdrop-filter:blur(26px) saturate(180%)!important;-webkit-backdrop-filter:blur(26px) saturate(180%)!important;box-shadow:var(--cam-golge),inset 0 1px 0 var(--cam-ic)!important;min-height:58px;padding:0 10px 0 9px!important}
+/* hamburger, zil, geri: aynı cam daire */
+:root:root .hamburger,:root:root .notif-btn,:root:root .back-btn{width:40px!important;min-width:40px!important;height:40px!important;border-radius:50%!important;padding:0!important;border:1px solid var(--cam-kenar)!important;background:var(--cam-dugme)!important;box-shadow:inset 0 1px 0 var(--cam-ic)!important;transition:transform .15s}
+:root[data-acik="1"]:root .back-btn{color:#7a5410!important}
+/* ---- ALT MENÜ ---- */
+:root:root .bottom-nav{border:1px solid var(--cam-kenar)!important;border-radius:32px!important;background:var(--cam-bg)!important;backdrop-filter:blur(26px) saturate(180%)!important;-webkit-backdrop-filter:blur(26px) saturate(180%)!important;box-shadow:var(--cam-golge),inset 0 1px 0 var(--cam-ic)!important;padding:5px 3px!important;min-height:62px;gap:0}
+:root:root .bottom-nav .nav-item{padding:6px 0 5px;gap:2px;flex:1 1 auto;padding-left:2px;padding-right:2px;border-radius:24px;color:var(--text3);min-width:0;transition:background .25s,box-shadow .25s,color .25s}
+.sd-gizli-not{margin:4px 0 10px;padding:9px 12px;border-radius:var(--radius-sm);border:1px solid var(--border2);background:var(--surface2);color:var(--text2);font-size:12.5px;line-height:1.4;display:flex;align-items:center;gap:8px;cursor:pointer}
+/* ===== TEST: alt menü eşit kapsül ===== */
+:root:root .bottom-nav{padding:6px 4px!important;min-height:66px}
+:root:root .bottom-nav .nav-item{flex:1 1 0!important;min-width:0;padding:4px 0 4px!important;gap:3px;background:none!important;box-shadow:none!important;border-radius:0}
+/* ===== Portal + eğitmen paneli cam üst çubuk / alt menü ===== */
+:root:root .portal-header{border:1px solid var(--cam-kenar)!important;border-radius:30px!important;background:var(--cam-bg)!important;backdrop-filter:blur(26px) saturate(180%)!important;-webkit-backdrop-filter:blur(26px) saturate(180%)!important;box-shadow:var(--cam-golge),inset 0 1px 0 var(--cam-ic)!important;min-height:58px;padding:0 9px 0 13px!important}
+:root:root .portal-header .ph-daire{width:40px;min-width:40px;height:40px;border-radius:50%!important;padding:0!important;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--cam-kenar)!important;background:var(--cam-dugme)!important;box-shadow:inset 0 1px 0 var(--cam-ic)!important;color:var(--text2);cursor:pointer;transition:transform .15s}
+:root:root .portal-header .ph-cikis{color:#e5766a}
+:root:root .portal-header .ph-dil{height:32px;padding:0 11px!important;border-radius:16px!important;border:1px solid var(--cam-kenar)!important;background:var(--cam-dugme)!important;box-shadow:inset 0 1px 0 var(--cam-ic)!important;color:var(--text)!important;letter-spacing:.06em;font-size:11px;font-weight:700;cursor:pointer;flex:none}
+:root:root :is(#portal-screen,#egitmen-screen) .portal-body{padding-bottom:calc(max(12px,calc(env(safe-area-inset-bottom) - 6px)) + 68px + 14px)!important}
+/* ===== Eğitmen Gelir dönem ödeme durumu ===== */
+.eg-dd-satir{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:8px}
+.eg-dd{display:inline-flex;align-items:center;min-height:22px;padding:0 9px;border-radius:11px;font-size:11px;font-weight:700;letter-spacing:.02em}
+.eg-dd-ok{background:color-mix(in srgb,var(--green) 16%,transparent);color:var(--green);border:1px solid color-mix(in srgb,var(--green) 40%,transparent)}
+.eg-dd-bek{background:color-mix(in srgb,var(--amber) 16%,transparent);color:var(--amber);border:1px solid color-mix(in srgb,var(--amber) 40%,transparent)}
+#og-siralama-row .btn.sir-act{background:var(--green)!important;color:var(--bg)!important;border-color:var(--green)!important;box-shadow:none!important;font-weight:800}
+:root:root:root .video-kart{--k:color-mix(in srgb,var(--vk-c,#999) 56%,var(--sade-g));aspect-ratio:auto!important;grid-column:auto;display:block!important;padding:0!important;margin:0!important;min-height:0;overflow:visible!important;position:relative;cursor:pointer;
+ background:color-mix(in srgb,var(--k) 9%,var(--surface))!important;border:1px solid color-mix(in srgb,var(--k) 30%,var(--border2))!important;border-left:4px solid var(--k)!important;border-radius:var(--kart-r,12px)!important;box-shadow:none!important}
+.vs-baslik{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 2px 6px;font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.08em}
+.vs-sec{width:100%;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 8px 0 14px;border-radius:var(--radius-sm,10px);border:1px solid var(--border2);background:var(--surface2);color:var(--text);font-size:15px;text-align:left;cursor:pointer}
+.vs-sec-ad{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vs-liste{margin-top:var(--bosluk);border:1px solid var(--border2);border-radius:var(--radius-sm,10px);background:var(--surface2);max-height:260px;overflow-y:auto;overscroll-behavior:contain}

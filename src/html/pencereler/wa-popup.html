@@ -1,0 +1,15 @@
+<!-- WhatsApp Mesaj Popup -->
+<div class="overlay" id="m-wa-popup"><div class="sheet" style="max-width:460px;">
+  <div class="sheet-handle"></div><button class="sheet-close" onclick="closeModal('m-wa-popup')">✕</button>
+  <div class="sheet-title">💬 <span data-i18n="wa_mesaj_gonder">WhatsApp Mesajı</span></div>
+  <div id="wa-popup-kime" style="font-size:13px;color:var(--text2);margin-bottom:12px;font-weight:600;"></div>
+  <div class="tab-row" id="wa-popup-tabs" style="flex-wrap:wrap;">
+    <button class="tab-btn" data-key="genel" onclick="waPopupSablonSec('genel')" style="flex:1 1 calc(50% - 4px);font-size:12px;padding:7px 6px;" data-i18n="wa_sablon_genel">Genel</button>
+    <button class="tab-btn" data-key="hatirla" onclick="waPopupSablonSec('hatirla')" style="flex:1 1 calc(50% - 4px);font-size:12px;padding:7px 6px;" data-i18n="wa_sablon_hatirla">Hatırlatma</button>
+    <button class="tab-btn" data-key="yakin" onclick="waPopupSablonSec('yakin')" style="flex:1 1 calc(50% - 4px);font-size:12px;padding:7px 6px;" data-i18n="wa_sablon_yakin">Yakında Dolacak</button>
+    <button class="tab-btn" data-key="doldu" onclick="waPopupSablonSec('doldu')" style="flex:1 1 calc(50% - 4px);font-size:12px;padding:7px 6px;" data-i18n="wa_sablon_doldu">Paket Doldu</button>
+    <button class="tab-btn" data-key="kampanya" onclick="waPopupSablonSec('kampanya')" style="flex:1 1 calc(50% - 4px);font-size:12px;padding:7px 6px;" data-i18n="wa_sablon_kampanya">Kampanya</button>
+  </div>
+  <textarea id="wa-popup-metin" rows="5" style="width:100%;padding:12px;border-radius:var(--radius-sm);background:var(--surface2);border:1px solid var(--border);color:var(--text);font-size:14px;font-family:inherit;resize:vertical;margin-top:4px;"></textarea>
+  <button class="btn btn-accent" style="width:100%;margin-top:14px;" onclick="waPopupGonder()">📤 <span data-i18n="wa_gonder">WhatsApp'ta Gönder</span></button>
+</div></div>

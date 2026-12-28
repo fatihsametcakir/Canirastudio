@@ -1,0 +1,38 @@
+import { BILDIRIM_BASLANGIC, BILDIRIM_TAB, bildirimlerAc } from './bildirimler.js';
+import { S, S_RAW } from '../cekirdek/durum.js';
+import { onayKendiEposta } from '../onay/onay-talebi.js';
+import { subeAktifMi } from '../sube/sube.js';
+
+// 28 Kas 2026 16:40 (TR): bundan önceki hareketler bildirimde gösterilmez
+const BILDIRIM_OLAYLAR={odeme:['odeme_eklendi','ozel_odeme_eklendi'],ogrenci:['ogrenci_eklendi','pasif','aktif','dondur','coz']};
+function bildirimAnahtar(tab){return 'bgoruldu_'+tab+'_'+String(onayKendiEposta()||'').toLowerCase();}
+export function bildirimGoruldu(tab){
+  try{const a=bildirimAnahtar(tab);let v=localStorage.getItem(a);if(v===null){localStorage.setItem(a,String(Date.now()));return Date.now();}return parseInt(v,10)||0;}catch(e){return Date.now();}
+}
+export function bildirimGoruldu_isaretle(tab){try{localStorage.setItem(bildirimAnahtar(tab),String(Date.now()));}catch(e){}}
+export let BLD_LIM=60,BLD_ESKI=false;
+function bildirimSubedeMi(g){
+  if(!subeAktifMi())return true;
+  try{
+    if(g.sinifId&&(S_RAW.siniflar||[]).some(x=>x.id===g.sinifId))return S.siniflar.some(x=>x.id===g.sinifId);
+    if(g.paketId&&(S_RAW.ozelPaketler||[]).some(x=>x.id===g.paketId))return S.ozelPaketler.some(x=>x.id===g.paketId);
+    return S.ogrenciler.some(o=>o.id===g.ogrenciId);
+  }catch(e){return true;}
+}
+export function bildirimOlaylari(tab,sinirsiz){
+  const ben=String(onayKendiEposta()||'').toLowerCase(),lim=BLD_ESKI?BILDIRIM_BASLANGIC:Math.max(Date.now()-14*86400000,BILDIRIM_BASLANGIC);
+  const l=(S.ogrenciGecmisi||[]).filter(g=>BILDIRIM_OLAYLAR[tab].includes(g.olay)&&(g.olay!=='coz'||!g.iptal)&&(g.olusturma||0)>lim&&String(g.kullanici||'').toLowerCase()!==ben&&bildirimSubedeMi(g))
+    .sort((a,b)=>(b.olusturma||0)-(a.olusturma||0));
+  return sinirsiz?l:l.slice(0,BLD_LIM);
+}
+export function bildirimDahaEski(){BLD_ESKI=true;BLD_LIM+=60;try{bildirimlerAc(BILDIRIM_TAB);}catch(e){}}
+export function bildirimDahaEskiVarMi(tab){
+  try{
+    const ts=tab==='tumu'?['odeme','ogrenci']:[tab];let n=0;
+    ts.forEach(x=>{n+=bildirimOlaylari(x,true).length;});
+    if(n>BLD_LIM)return true;
+    if(!BLD_ESKI){const _e=BLD_ESKI;BLD_ESKI=true;let m=0;ts.forEach(x=>{m+=bildirimOlaylari(x,true).length;});BLD_ESKI=_e;return m>n;}
+  }catch(e){}
+  return false;
+}
+export function bildirimYeniSayi(tab){try{const g=bildirimGoruldu(tab);return bildirimOlaylari(tab).filter(x=>(x.olusturma||0)>g).length;}catch(e){return 0;}}

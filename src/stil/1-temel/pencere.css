@@ -1,0 +1,77 @@
+#m-confirm{z-index:9999;backdrop-filter:none;background:#000000cc;}
+.overlay.open{display:flex;}
+.overlay>.sheet{overscroll-behavior:contain;}
+.sheet-title{font-family:'Fraunces',serif;font-size:21px;font-weight:600;margin-bottom:18px;padding-right:46px;}
+.confirm-sheet .btn-ghost,.sheet .btn-ghost,.form-actions .btn-ghost,.confirm-sheet .btn-danger,.sheet .btn-danger,.form-actions .btn-danger{border:1.5px solid #d9ac52a6;border-radius:99px;box-shadow:inset 0 0 0 1px #d9ac5220;}
+.confirm-sheet .btn-ghost,.sheet .btn-ghost,.form-actions .btn-ghost{background:linear-gradient(135deg,#d9ac521c,#d9ac5208);color:#e8c36a;}
+:root[data-acik="1"] .cikis-btn,:root[data-acik="1"] .confirm-sheet .btn-ghost,:root[data-acik="1"] .sheet .btn-ghost,:root[data-acik="1"] .form-actions .btn-ghost,:root[data-acik="1"] .confirm-sheet .btn-danger,:root[data-acik="1"] .sheet .btn-danger,:root[data-acik="1"] .form-actions .btn-danger,:root[data-acik="1"] .confirm-sheet .btn-accent,:root[data-acik="1"] .sheet .btn-accent,:root[data-acik="1"] .form-actions .btn-accent{border-color:#9a6f1ca0;}
+:root[data-acik="1"] .confirm-sheet .btn-ghost,:root[data-acik="1"] .sheet .btn-ghost,:root[data-acik="1"] .form-actions .btn-ghost{color:#7a5410;}
+:root[data-acik="1"] .sheet,:root[data-acik="1"] .confirm-sheet{border-color:#9a6f1ca0;box-shadow:inset 0 0 0 1px #9a6f1c22,0 -6px 24px -10px #9a6f1c40;}
+/* pencere içi tüm düğmeler aynı biçim: hap + altın çerçeve (renk tonları korunur; geri almak için bu bloğu sil) */
+.sheet .btn,.confirm-sheet .btn{border-radius:99px!important;border:1.5px solid #d9ac52a6!important;}
+:root[data-acik="1"] .sheet .btn,:root[data-acik="1"] .confirm-sheet .btn{border-color:#9a6f1ca0!important;}
+html.ios-notch .sheet,html.ios-notch .confirm-sheet{border-radius:34px 34px 0 0;}
+/* TÜM pop-up'lar (alt sayfa/sheet ve onay penceresi) ekranın ÜSTÜNDE açılır */
+.overlay{align-items:flex-start!important;box-sizing:border-box;padding:max(22px,calc(env(safe-area-inset-top,0px) + 14px)) 10px max(14px,env(safe-area-inset-bottom,0px));}
+:root[data-acik="1"] .overlay>.sheet{border-color:#9a6f1ca0!important;box-shadow:inset 0 0 0 1px #9a6f1c22,0 14px 40px #00000040;}
+/* Onay pencereleri ("Emin misiniz?") ekranın ORTASINDA */
+#m-confirm.overlay,.overlay:has(>.confirm-sheet){align-items:center!important;padding:max(16px,calc(env(safe-area-inset-top,0px) + 8px)) 16px max(16px,env(safe-area-inset-bottom,0px));}
+#m-bld-detay .bd-hero{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:12px;border-radius:var(--radius);background:color-mix(in srgb,var(--bd-c) 14%,var(--surface2));border:1.5px solid color-mix(in srgb,var(--bd-c) 55%,transparent);}
+#m-bld-detay .bd-emoji{flex:0 0 auto;width:54px;height:54px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:30px;background:color-mix(in srgb,var(--bd-c) 22%,transparent);}
+#m-bld-detay .bd-hero-baslik{font-family:Fraunces,serif;font-size:19px;font-weight:600;color:var(--bd-c);line-height:1.2;}
+#m-bld-detay .bd-hero-alt{font-size:12px;color:var(--text3);margin-top:3px;}
+#m-bld-detay .bd-kimlik{display:flex;align-items:center;gap:10px;margin:0 2px 8px;}
+#m-bld-detay .bd-ad{font-family:Fraunces,serif;font-size:22px;font-weight:600;line-height:1.2;word-break:break-word;}
+#m-bld-detay .bd-baslik{font-size:13px;font-weight:700;color:#d9ac52;letter-spacing:.2px;margin:14px 2px 6px;}
+#m-bld-detay .bd-kart{border:1.5px solid #d9ac5266;border-radius:var(--radius-sm);background:var(--surface2);padding:4px 12px;margin-bottom:8px;}
+#m-bld-detay .bd-sinif{padding:10px 12px;}
+#m-bld-detay .bd-bilgi{display:flex;align-items:flex-start;gap:10px;padding:8px 0;}
+#m-bld-detay .bd-bilgi+.bd-bilgi{border-top:1px solid var(--border2);}
+#m-bld-detay .bd-bilgi-ikon{flex:0 0 22px;font-size:16px;text-align:center;line-height:1.3;}
+#m-bld-detay .bd-bilgi-et{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;}
+#m-bld-detay .bd-bilgi-deg{font-size:14px;font-weight:600;word-break:break-word;margin-top:1px;}
+#m-bld-detay .bd-hak{margin-top:8px;padding-top:8px;border-top:1px solid var(--border2);}
+#m-bld-detay .bd-hak-sayi{font-family:Fraunces,serif;font-size:24px;font-weight:600;color:var(--cyan);}
+#m-bld-detay .bd-bar{height:6px;border-radius:3px;background:var(--accent);margin:8px 0;overflow:hidden;}
+#m-bld-detay .bd-bar>div{height:100%;background:var(--green);}
+#m-bld-detay .bd-bos{border:1.5px dashed #d9ac5266;border-radius:var(--radius-sm);padding:14px;text-align:center;font-size:13px;color:var(--text3);}
+#m-bld-detay .bd-not-salt{text-align:center;font-size:11px;color:var(--text3);margin:10px 0 2px;}
+#m-bld-detay .form-actions .btn{border:1.5px solid #d9ac52a6;}
+:root[data-acik="1"] #m-bld-detay :is(.bd-baslik){color:#8a5f10;}
+:root[data-acik="1"] #m-bld-detay .form-actions .btn{border-color:#9a6f1ca0;}
+#m-tasima-uyari{z-index:9998;}
+#m-tasima-uyari #tu-sheet{border:1.5px solid color-mix(in srgb,var(--tu-c,#d9ac52) 70%,transparent);}
+#m-tasima-uyari .tu-hero{display:flex;align-items:center;gap:12px;margin-bottom:14px;}
+#m-tasima-uyari .tu-ikon{flex:0 0 auto;width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;background:color-mix(in srgb,var(--tu-c) 20%,transparent);border:1.5px solid color-mix(in srgb,var(--tu-c) 55%,transparent);}
+#m-tasima-uyari .tu-baslik{font-family:Fraunces,serif;font-size:19px;font-weight:600;line-height:1.2;color:var(--tu-c);}
+#m-tasima-uyari .tu-alt{font-size:12.5px;color:var(--text3);margin-top:3px;}
+#m-tasima-uyari .tu-kiyas{display:flex;align-items:stretch;gap:8px;margin-bottom:10px;}
+#m-tasima-uyari .tu-kart{flex:1;min-width:0;text-align:center;padding:10px 6px 9px;border-radius:var(--radius-sm);background:var(--surface2);border:1.5px solid #d9ac5266;}
+#m-tasima-uyari .tu-kart.yeni{border-color:color-mix(in srgb,var(--tu-c) 70%,transparent);background:color-mix(in srgb,var(--tu-c) 10%,var(--surface2));}
+#m-tasima-uyari .tu-et{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--text3);}
+#m-tasima-uyari .tu-sayi{font-family:Fraunces,serif;font-size:36px;font-weight:600;line-height:1.1;margin:3px 0 1px;color:var(--text);}
+#m-tasima-uyari .tu-kart.yeni .tu-sayi{color:var(--tu-c);}
+#m-tasima-uyari .tu-ders{font-size:11.5px;color:var(--text2);}
+#m-tasima-uyari .tu-sinif{font-size:12px;font-weight:600;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#m-tasima-uyari .tu-ok{flex:0 0 auto;align-self:center;font-size:20px;color:var(--text3);}
+#m-tasima-uyari .tu-fark{text-align:center;font-size:13px;font-weight:700;padding:7px 10px;border-radius:999px;margin:0 auto 12px;width:fit-content;color:var(--tu-c);background:color-mix(in srgb,var(--tu-c) 14%,transparent);border:1px solid color-mix(in srgb,var(--tu-c) 55%,transparent);}
+#m-tasima-uyari .tu-adim{border:1.5px solid #d9ac5266;border-radius:var(--radius-sm);padding:9px 12px;font-size:13px;color:var(--text2);line-height:1.45;}
+#m-tasima-uyari .tu-adim b{color:#d9ac52;font-weight:700;}
+#m-tasima-uyari .tu-adim div+div{margin-top:5px;}
+:root[data-acik="1"] #m-tasima-uyari .tu-adim,:root[data-acik="1"] #m-tasima-uyari .tu-kart{border-color:#9a6f1c80;}
+:root[data-acik="1"] #m-tasima-uyari .tu-adim b{color:#8a5f10;}
+.confirm-sheet.tip .sheet-handle{display:none}
+.confirm-sheet.tip.t-onay{--tc:#b99a55}
+.confirm-sheet.tip.t-uyari{--tc:var(--b-dk-k)}
+.confirm-sheet.tip.t-bilgi{--tc:var(--b-in-k)}
+.confirm-sheet.tip.t-hata,.confirm-sheet.tip.t-sil{--tc:var(--b-no-k)}
+.confirm-sheet.tip .tip-satir{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.confirm-sheet.tip .tip-satir>div:last-child{margin:0!important}
+#m-bld-detay{--bdm-x:0}
+#m-donuk-bilgi .db-satir{--k:var(--green);display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--k) 35%,transparent);border-left:3px solid var(--k);background:color-mix(in srgb,var(--k) 8%,transparent);}
+#m-donuk-bilgi .db-orta{flex:1;min-width:0;}
+#m-donuk-bilgi .db-ad{font-size:14px;font-weight:600;white-space:nowrap;}
+#m-donuk-bilgi .badge{flex:none;gap:4px;white-space:nowrap;}
+.overlay>.sheet::before{content:"";position:absolute;top:7px;left:50%;width:34px;height:4px;margin-left:-17px;border-radius:99px;background:color-mix(in srgb,var(--text) 22%,transparent);pointer-events:none;}
+/* (2) başlıklar */
+:root:root .sheet-title{font-family:'Cormorant Garamond','Fraunces',serif;font-weight:600;font-size:25px;line-height:1.1;letter-spacing:.01em}

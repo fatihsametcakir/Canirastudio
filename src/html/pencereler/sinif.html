@@ -1,0 +1,38 @@
+<!-- Sınıf Modal -->
+<div class="overlay" id="m-sinif"><div class="sheet">
+  <div class="sheet-handle"></div><button class="sheet-close" onclick="closeModal('m-sinif')">✕</button>
+  <div class="sheet-title" id="m-sinif-title">Yeni Sınıf</div>
+  <div id="si-legacy-kira-box" style="display:none;font-size:12px;color:var(--amber);background:var(--amberbg);border:1px solid #fbbf2430;border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:12px;line-height:1.5;">
+    ⚠ Bu sınıfta eski, sabit bir kira kaydı (<b id="si-legacy-kira-tutar"></b>) var — bu yüzden "Eğitmenler &amp; Giderler" bölümündeki ortak kira geçmişindeki değişiklikler bu sınıf için <b>geçerli olmuyor</b>, hep bu sabit tutar kullanılıyor.
+    <button type="button" class="btn btn-sm btn-ghost" style="width:100%;margin-top:8px;" onclick="sinifLegacyKiraTemizle()" data-i18n="x_legacy_btn2">Sabit kira kaydını kaldır, ortak kira geçmişini kullan</button>
+  </div>
+  <div class="field" id="si-dans-alan"><label>Dans Türü</label><select id="si-dans"><option value="" data-i18n="secin">— Seçin —</option></select></div>
+  <div class="field" id="si-seviye-alan"><label>Sınıf Seviyesi</label><select id="si-seviye"><option value="" data-i18n="secin">— Seçin —</option></select></div>
+  <div class="field"><label data-i18n="sinif_adi">Sınıf Adı</label><input id="si-ad" placeholder="örn. Salsa Başlangıç" data-i18n-ph="x_orn_sinif"/></div>
+  <div class="field"><label data-i18n="egitmen">Eğitmen</label><select id="si-egitmen"><option value="" data-i18n="secin">— Seçin —</option></select></div>
+  <div class="field" id="si-asistan-alan" style="display:none;">
+    <label data-i18n="asistan_pay_orani">Asistan Pay Oranı (%)</label>
+    <input id="si-asistan-pct" type="number" placeholder="40" min="0" max="100"/>
+    <div style="font-size:11px;color:var(--text3);margin-top:4px;" data-i18n="asistan_pay_aciklama">O ayın gelirinin bu yüzdesi asistan eğitmene ödenir.</div>
+  </div>
+  <div class="field"><label data-i18n="x_ikinci_egitmen">İkinci Eğitmen (opsiyonel)</label><select id="si-egitmen2"><option value="">— Yok —</option></select></div>
+  <div class="field" id="si-asistan2-alan" style="display:none;">
+    <label data-i18n="x_asistan2_pct">2. Eğitmen Pay Oranı (%)</label>
+    <input id="si-asistan2-pct" type="number" placeholder="20" min="0" max="100"/>
+    <div style="font-size:11px;color:var(--text3);margin-top:4px;" data-i18n="x_asistan2_acik">O ayın gelirinin bu yüzdesi bu eğitmene ödenir (kira ve 1. eğitmenin payı düşüldükten sonra kalan tutarı geçmez).</div>
+  </div>
+  <div class="field"><label data-i18n="gun">Gün</label><select id="si-gun"><option value="" data-i18n="secin">— Seçin —</option><option value="Pazartesi" data-i18n="pazartesi">Pazartesi</option><option value="Salı" data-i18n="sali">Salı</option><option value="Çarşamba" data-i18n="carsamba">Çarşamba</option><option value="Perşembe" data-i18n="persembe">Perşembe</option><option value="Cuma" data-i18n="cuma">Cuma</option><option value="Cumartesi" data-i18n="cumartesi">Cumartesi</option><option value="Pazar" data-i18n="pazar">Pazar</option></select></div>
+  <div class="field"><label data-i18n="saat">Saat</label><input id="si-saat" type="time" value="19:00"/></div>
+  <div class="field"><label data-i18n="paket_ucreti_4h">4 Haftalık Paket Ücreti (₺)</label><input id="si-paket" type="number" placeholder="800"/></div>
+  <div class="field"><label data-i18n="tek_ders_ucreti">Tek Ders Ücreti (₺)</label><input id="si-tekders" type="number" placeholder="250"/></div>
+  <div class="field"><label data-i18n="x_donem_bas">Dönem Başlangıç Tarihi</label><input id="si-donem-baslangic" type="date"/>
+    <div style="font-size:11px;color:var(--text3);margin-top:4px;" data-i18n="x_donem_bas_acik">Eğitmen ödeme dönemleri (Gider Raporu'ndaki "1. Dönem, 2. Dönem...") bu tarihten itibaren 4'er haftalık bloklar halinde ilerler — takvim ayı değil.</div>
+  </div>
+  <div class="field" id="si-kayma-alan" style="display:none;"><label>Yeni Gündeki İlk Ders</label><input id="si-kayma" type="date"/>
+    <div style="font-size:11px;color:var(--text3);margin-top:4px;">Sınıfın ders günü sonradan değiştiyse yeni günde yapılan ilk dersin tarihi. Eğitmen ödeme dönemi bundan sonra yeni güne göre başlar. Öğrencilerin ders hakları değişmez.</div>
+  </div>
+  <div class="field"><label data-i18n="x_acilis">Açılış Tarihi</label><input id="si-acilis" type="date"/>
+    <div id="si-acilis-ipucu" style="font-size:11px;color:var(--text3);margin-top:4px;" data-i18n="x_acilis_acik">Sınıfın açıldığı gün. Takvimde ve yoklamada bu tarihten önceki haftalarda sınıf görünmez; sınıf detayında kaç hafta/ders geçtiği buradan hesaplanır.</div>
+  </div>
+  <div class="form-actions"><button class="btn btn-ghost" onclick="closeModal('m-sinif')" data-i18n="btn_iptal">İptal</button><button class="btn btn-accent" id="btn-save-si" onclick="saveSinif()" data-i18n="btn_kaydet">Kaydet</button></div>
+</div></div>

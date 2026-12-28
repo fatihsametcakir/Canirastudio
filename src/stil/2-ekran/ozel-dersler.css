@@ -1,0 +1,27 @@
+.ot-gun-header{font-size:11px;color:var(--text2);text-align:center;padding:6px 2px;border-bottom:1px solid #ffffff4d;border-top:1px solid #ffffff4d;border-left:1px solid #ffffff30;}
+.ot-kose{grid-column:1;grid-row:1;position:sticky;left:0;z-index:4;background:var(--bg);border-top:1px solid #ffffff4d;border-bottom:1px solid #ffffff4d;font-size:10px;font-weight:600;color:var(--text3);display:flex;align-items:center;justify-content:center;}
+.ot-saat-label{font-size:10px;color:var(--text3);padding:2px 6px 0 0;text-align:right;border-top:1px solid #ffffff4d;position:sticky;left:0;z-index:3;background:var(--bg);box-shadow:2px 0 6px -2px rgba(0,0,0,.5);}
+.ot-block{position:relative;border-radius:6px;margin:1px 2px;padding:2px 3px;cursor:pointer;overflow:hidden;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.1;z-index:2;color:#0d0d14;font-weight:700;box-sizing:border-box;transition:transform .15s;}
+.ot-ekle-ipucu{position:relative;z-index:3;height:100%;display:flex;align-items:center;justify-content:center;color:var(--text3);font-size:13px;font-weight:700;cursor:pointer;border-radius:4px;opacity:.55;transition:opacity .15s,background .15s;}
+.ot-legend-item{flex-shrink:0;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--text2);background:var(--surface2);padding:4px 9px;border-radius:99px;border:1px solid var(--border2);}
+.ot-legend-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;box-shadow:0 0 5px currentColor;}
+/* Özel ders öğrenci kartı */
+.ozel-og-kart{--og-renk:var(--purple);background:linear-gradient(135deg,color-mix(in srgb,var(--og-renk) 15%,var(--surface)),color-mix(in srgb,var(--og-renk) 4%,var(--surface)) 70%);border:1px solid color-mix(in srgb,var(--og-renk) 55%,transparent);border-left:4px solid var(--og-renk);border-radius:var(--radius);padding:10px 14px;margin-bottom:8px;box-shadow:0 3px 14px -8px var(--og-renk);transition:transform .2s cubic-bezier(.34,1.56,.64,1),box-shadow .2s;}
+.ozel-og-tel{font-size:12px;color:var(--text3);}
+/* Özel ders paket kartı */
+.ozel-paket{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px;margin-bottom:8px;cursor:pointer;transition:transform .2s cubic-bezier(.34,1.56,.64,1),box-shadow .2s,border-color .2s;}
+.ozel-paket-toplam{font-size:13px;font-weight:600;color:var(--text);}
+.ozel-paket-tarih{font-size:11px;color:var(--text3);}
+:root[data-acik="1"] .hafta-gun-btn,:root[data-acik="1"] .ot-legend-item{border-color:#9a6f1c80;}
+/* TÜM SEKMELER: kartlar arası boşluk 4px (geri almak için bu bloğu sil) */
+.page :is(.card,.sinif-karti,.odeme-card,.odeme-sinif-grup,.ozel-og-kart,.pay-alert,.gider-ozet-kart,.egitmen-pay-kart,.takvim-ders-kart,.reten-kart,.student-item.og-satir){margin-bottom:4px!important;}
+/* Haftalık takvim ızgarası: açık temada çizgiler görünür */
+:root[data-acik="1"] .ot-gun-header{border-color:#3d3a4f55;}
+:root[data-acik="1"] .ot-kose{border-color:#3d3a4f55;color:#3d3a4f;}
+/* Özel Dersler: butonlar gold çerçeveli */
+#pg-ozel .tab-btn,#pg-ozel .btn{border:1.5px solid #d9ac52a6;box-shadow:inset 0 0 0 1px #d9ac5220;}
+:root[data-acik="1"] .ot-hafta-kutu{border-color:#9a6f1ca0;box-shadow:inset 0 0 0 1px #9a6f1c20;}
+#ot-legend.ot-leg-alt .ot-legend-item{background:transparent!important;border:none!important;padding:0!important;font-size:11px!important;color:var(--text3)}
+:root:root:root :is(.odeme-card,.ozel-paket,.odeme-sinif-grup .odeme-card){box-shadow:inset 0 1px 0 var(--el-parla),var(--el-ic),var(--el-g2)!important}
+#m-odeme-detay .odz .gk-duz{flex-shrink:0}
+#m-ozel-hareket .sheet{height:calc(var(--vh,1vh)*80);max-height:calc(var(--vh,1vh)*80);display:flex;flex-direction:column;overflow:hidden}

@@ -1,0 +1,11 @@
+<div class="overlay" id="m-onarim"><div class="confirm-sheet">
+  <div class="sheet-handle"></div>
+  <div style="font-size:17px;font-weight:600;margin-bottom:6px;">🛠 Ödeme Onarımı</div>
+  <div style="font-size:12.5px;color:var(--text2);margin-bottom:12px;line-height:1.5;">Sınıftan çıkarılmış öğrencilerin "paket" işareti taşımayan ödemeleri. Bunlar şu an derslere yayılmayıp tamamı girildikleri döneme yazılıyor. İşaretlenirlerse eğitmen hakedişinde ders tarihlerine göre sayılırlar. Tek ders ödemeleri listelenmez.</div>
+  <div id="onarim-icerik" style="max-height:calc(var(--vh,1vh)*46);overflow-y:auto;"></div>
+  <button class="btn btn-ghost" style="width:100%;padding:11px;margin-top:10px;font-size:13px;" onclick="yedekal()">↓ Önce JSON yedek indir</button>
+  <div style="display:flex;gap:10px;margin-top:10px;">
+    <button class="btn btn-ghost" style="flex:1;padding:13px;" onclick="closeModal('m-onarim')">Kapat</button>
+    <button class="btn btn-accent" style="flex:1;padding:13px;" id="onarim-uygula" onclick="odemeOnarimUygula()">Seçilenleri İşaretle</button>
+  </div>
+</div></div>

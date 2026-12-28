@@ -1,0 +1,12 @@
+<div class="page" id="pg-studyolar">
+  <div style="font-size:12.5px;color:var(--text3);margin:4px 0 14px;line-height:1.5;"><b>Şube stüdyoları</b> — her şubenin kendi stüdyoları. Dersi olan bir stüdyo silinemez, adı değiştirilebilir.</div>
+  <select id="std-sube-sel" class="tema-sel" aria-label="Şube" onchange="studyoSubeSec(this.value)" style="display:none;width:100%;margin-bottom:12px;"></select>
+  <div id="std-liste"></div>
+  <button class="btn btn-ghost btn-sm" style="width:100%;margin-bottom:14px;" onclick="studyoEkleSatir()">＋ Stüdyo ekle</button>
+  <button class="btn btn-accent" style="width:100%;padding:13px;" onclick="studyoKaydet()">Kaydet</button>
+  <div style="height:1px;background:var(--border2);margin:22px 0 16px;"></div>
+  <div style="font-size:12.5px;color:var(--text3);margin:0 0 12px;line-height:1.5;"><b>Özel ders stüdyoları</b> — özel dersleri verdiğiniz, kiraladığınız dış stüdyolar. Hiçbir şubeye bağlı değildir; özel ders planlarken buradan seçilir. Dersi olan stüdyo silinemez, adı değiştirilebilir.</div>
+  <div id="oz-std-liste"></div>
+  <button class="btn btn-ghost btn-sm" style="width:100%;margin-bottom:14px;" onclick="ozStdEkle()">＋ Özel ders stüdyosu ekle</button>
+  <button class="btn btn-accent" style="width:100%;padding:13px;" onclick="ozStdKaydet()">Özel ders stüdyolarını kaydet</button>
+</div>

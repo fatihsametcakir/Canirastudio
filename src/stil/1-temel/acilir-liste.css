@@ -1,0 +1,32 @@
+.field input,.field select,.field textarea{width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:12px 14px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;outline:none;transition:border-color .2s;color-scheme:dark;}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:#ff6b6b70;box-shadow:0 0 0 3px #ff6b6b1a;}
+.field select option{background:var(--surface2);}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:#e8c36a;box-shadow:0 0 0 3px #d9ac5230;}
+:root[data-acik="1"] .field input,:root[data-acik="1"] .field select,:root[data-acik="1"] .field textarea,:root[data-acik="1"] .seg-btn:not(.active){border-color:#9a6f1c80;box-shadow:inset 0 0 0 1px #9a6f1c14;}
+:root[data-acik="1"] .field input:focus,:root[data-acik="1"] .field select:focus,:root[data-acik="1"] .field textarea:focus{border-color:#9a6f1c;box-shadow:0 0 0 3px #9a6f1c28;}
+:is(div,section):has(>.btn+.btn),:is(div,section):has(>.btn+select),:is(div,section):has(>select+.btn),:is(div,section):has(>.tab-btn+.tab-btn){row-gap:var(--bosluk)!important;}
+/* iOS: 16px'ten küçük yazılı giriş kutularına dokununca Safari sayfayı yakınlaştırır; yalnızca iOS'ta 16px yap */
+@supports (-webkit-touch-callout:none) {
+  input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,textarea{font-size:16px!important;}
+}
+select:not([data-native]){pointer-events:none!important}
+#cb-ov{position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.5);display:flex;align-items:flex-start;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 16px) 12px 12px}
+#cb-ov .cb-bas{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 12px 12px 16px;border-bottom:1px solid var(--border2);font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text2)}
+#cb-ov .cb-bas span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cb-ov .cb-x{flex:none;width:32px;height:32px;border-radius:50%;border:1px solid var(--border2);background:var(--surface2);color:var(--text);font-size:15px;line-height:1;cursor:pointer}
+#cb-ov .cb-liste{overflow-y:auto;overscroll-behavior:contain;padding:4px}
+#cb-ov .cb-op{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:48px;padding:0 14px;margin:0 0 var(--bosluk,4px);text-align:left;background:transparent;border:1px solid transparent;border-radius:10px;color:var(--text);font-size:15px;cursor:pointer}
+#cb-ov .cb-op.sec{background:color-mix(in srgb,var(--b-ok,#2c7a5b) 18%,transparent);border-color:color-mix(in srgb,var(--b-ok-k,#3f9873) 50%,transparent);font-weight:700}
+#cb-ov .cb-op:disabled{opacity:.4}
+#cb-ov.cb-combo{display:block;padding:0}
+#cb-ov .cb-dd .cb-op{min-height:44px;margin-bottom:var(--bosluk,4px)}
+#cb-ov .cb-dd .cb-op:last-child{margin-bottom:0}
+#cb-ov .cb-grup{padding:10px 14px 4px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text3)}
+#cb-ov .cb-dd .cb-ara{position:sticky;top:0;z-index:2;flex:none;background:var(--surface);padding:0 0 6px;margin-bottom:0}
+#cb-ov .cb-dd .cb-ara input::-webkit-search-cancel-button,#cb-ov .cb-dd .cb-ara input::-webkit-search-decoration{-webkit-appearance:none;display:none}
+#cb-ov .cb-dd .cb-ara input:focus{border-color:#f4dc92;box-shadow:0 0 0 3px #d9ac5233}
+:root[data-acik="1"] #cb-ov .cb-dd .cb-ara input{border-color:#9a6f1ca0}
+#cb-ov .cb-dd .cb-ara .search-clear{right:6px;top:50%;transform:translateY(-62%)}
+#cb-ov .cb-dd .cb-ara-ik{position:absolute;left:12px;top:calc(50% - 3px);transform:translateY(-50%);font-size:15px;color:var(--text3);pointer-events:none}
+#cb-ov .cb-dd .cb-ara-bos{padding:14px;text-align:center;font-size:13px;color:var(--text3)}
+:root[data-acik="1"] select[id^="ogt-sel-"]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%239a6f1c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;}

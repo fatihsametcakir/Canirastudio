@@ -1,0 +1,26 @@
+<!-- Grup Ödeme Modal -->
+<div class="overlay" id="m-odeme"><div class="sheet">
+  <div class="sheet-handle"></div><button class="sheet-close" onclick="closeModal('m-odeme')">✕</button>
+  <div class="sheet-title" id="m-odeme-title" data-i18n="odeme_ekle">Ödeme Ekle</div>
+  <div class="seg" style="margin-bottom:14px;" id="od-tip-seg">
+    <div class="seg-btn active" id="od-tip-aylik" onclick="setOdTip('aylik')" data-i18n="aylik_paket">Aylık Paket</div>
+    <div class="seg-btn" id="od-tip-tekders" onclick="setOdTip('tekders')" data-i18n="tek_ders">Tek Ders</div>
+  </div>
+  <div class="field"><label data-i18n="lbl_sinif">Sınıf</label><select id="od-sinif" onchange="odSinifChange()"></select></div>
+  <div class="field"><label data-i18n="lbl_ogrenci">Öğrenci</label><select id="od-ogrenci" onchange="odOgrenciChange()"></select></div>
+  <div class="field-row3">
+    <div class="field"><label data-i18n="lbl_tutar">Tutar (₺)</label><input id="od-tutar" type="number" placeholder="Tutar giriniz"/><div id="od-son-not" style="display:none;"></div></div>
+    <label id="od-hediye-satir" style="display:flex;align-items:center;gap:8px;margin:8px 0 6px;font-size:13px;color:var(--text);cursor:pointer;"><input type="checkbox" id="od-hediye" onchange="odHediyeDegisti()" style="width:18px;height:18px;"/> 🎁 <span id="od-hediye-yazi">Hediye dönem (ücretsiz, tutar 0)</span></label>
+    <div id="od-th-adet-satir" style="display:none;align-items:center;gap:8px;margin:0 0 6px;font-size:13px;"><span>Hediye ders adedi</span><input type="hidden" id="od-th-adet" value="1"><div id="od-th-kutular" style="display:flex;gap:8px;"><button type="button" class="od-th-kutu" data-n="1" onclick="odThAdetSec(1)">1</button><button type="button" class="od-th-kutu" data-n="2" onclick="odThAdetSec(2)">2</button><button type="button" class="od-th-kutu" data-n="3" onclick="odThAdetSec(3)">3</button></div></div>
+<label class="bol-kutu" id="od-hasta-satir" for="od-hasta" style="display:none;"><input type="checkbox" id="od-hasta" onchange="odHastaCiz()"/><span class="bol-ik"></span><span class="bol-metin"><b></b><small></small></span></label>
+    <div class="field"><label data-i18n="odeme_tarihi">Ödeme Tarihi</label><input id="od-tarih" onchange="odHastaCiz()" type="date"/></div>
+    <div id="od-etki" style="display:none;"></div>
+    <div id="od-ilk-uyari" class="ki-uyari" style="display:none;">⚠ Öğrenci ilk dersine girdiyse ödeme tarihi ilk ders tarihinden önce veya ilk ders tarihi olmalıdır. Öğrenci henüz derse başlamadıysa ödeme tarihi, ilk ders tarihinden sonraki bir gün olmalıdır. Aksi halde ders sayısı hesabı hatalı olacaktır.</div>
+    <div class="field"><label data-i18n="lbl_yontem">Yöntem</label><select id="od-yontem"><option value="nakit" data-i18n="nakit">Nakit</option><option value="kart" data-i18n="kart">Kart</option><option value="havale" data-i18n="havale">Havale/EFT</option></select></div>
+  </div>
+  <div class="field" id="od-ay-alan"><label><span data-i18n="kapsanan_aylar">Kapsanan Aylar</span> <span style="color:var(--accent);">*</span></label><div style="font-size:12px;color:var(--text2);margin-bottom:7px;" data-i18n="bu_odeme_hangi_ay">Bu ödeme hangi ay(lar) için?</div><div style="font-size:11px;color:var(--text3);margin:-3px 0 7px;line-height:1.45;">ℹ️ Buradaki dönemler <b>öğrencinin kendi</b> ödeme dönemleridir (ilk ödemesinden itibaren, paket sırasına göre). Sınıfın açılış tarihine göre değildir.</div><div id="od-ay-eski-uyari" style="display:none;font-size:11px;color:var(--amber);background:var(--amberbg);border:1px solid #fbbf2430;border-radius:var(--radius-sm);padding:7px 9px;margin-bottom:7px;">⚠ Bu ödeme, dönem sistemi öncesinde eski "ay" formatıyla kaydedilmiş. Ders sayısı korunuyor ama aşağıda hangi dönem(ler) olduğu otomatik işaretlenemiyor — istersen doğru dönem(ler)i elle seçip eskisinin yerine geçirebilirsin.</div><div class="ay-grid" id="od-ay-grid"></div></div>
+  <div class="field"><label id="od-not-lbl" data-i18n="lbl_not">Not</label><textarea id="od-not" placeholder="Ek not..."></textarea></div>
+  <div id="od-edit-sil-row" style="display:none;margin-top:6px;"><button class="btn btn-danger" style="width:100%;" onclick="silOdeme()" data-i18n="bu_odemeyi_sil">Bu Ödemeyi İptal Et</button></div>
+  <div id="od-etki-yeni" class="tek-satir-sigdir" style="display:none;"></div>
+  <div class="form-actions"><button class="btn btn-ghost" onclick="closeModal('m-odeme')" data-i18n="btn_iptal">İptal</button><button class="btn btn-accent" id="btn-save-od" onclick="saveOdeme()" data-i18n="btn_kaydet">Kaydet</button></div>
+</div></div>

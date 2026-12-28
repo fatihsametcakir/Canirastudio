@@ -1,0 +1,37 @@
+<!-- ÖĞRENCİLER -->
+  <div class="page" id="pg-ogrenciler">
+    <div style="display:flex;gap:8px;margin:4px 0 10px;align-items:stretch;">
+    <div style="position:relative;flex:1;min-width:0;">
+      <div class="search-wrap"><input id="og-arama" placeholder="İsim / telefon ara" oninput="renderOgrenciler();toggleClear('og-arama-clear',this.value)" style="width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:11px 32px 11px 36px;text-overflow:ellipsis;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:border-color .25s,box-shadow .25s;"/><button id="og-arama-clear" class="search-clear" onclick="clearSearch('og-arama',renderOgrenciler)">✕</button></div>
+      <span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:15px;color:var(--text3);">🔍</span>
+    </div>
+    <button class="btn btn-accent btn-sm ust-ekle-btn" onclick="openOgrenciModal()" data-i18n="btn_yeni_ogrenci">＋ Yeni Öğrenci</button>
+    </div>
+    <div class="og-filtre-kutu">
+    <div class="og-seg" id="og-seg-durum" role="group" aria-label="Durum">
+      <button type="button" data-k="aktif" onclick="setOgDurum('aktif')"></button>
+      <button type="button" data-k="pasif" onclick="setOgDurum('pasif')"></button>
+      <button type="button" data-k="dondu" onclick="setOgDurum('dondu')"></button>
+      <button type="button" data-k="hepsi" onclick="setOgDurum('hepsi')"></button>
+    </div>
+    <div class="og-cins" id="og-cins-row" role="group" aria-label="Cinsiyet">
+      <button type="button" data-c="hepsi" onclick="setOgCinsiyet('hepsi')"></button>
+      <button type="button" data-c="k" onclick="setOgCinsiyet('k')"></button>
+      <button type="button" data-c="e" onclick="setOgCinsiyet('e')"></button>
+      <button id="btn-tumunu" class="btn btn-sm btn-ghost" style="flex:1.25 1 0;min-width:0;white-space:nowrap;padding:8px 4px;font-size:clamp(11px,3.2vw,13px);font-weight:600;border-radius:99px;" onclick="setOgGruplu(!OG_GRUPLU)"><span id="lbl-tumunugoster">Sınıfa Göre</span></button>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:10px;">
+      <select id="og-egitmen-sel" class="tema-sel" aria-label="Eğitmen" onchange="setOgEgitmen(this.value)" style="flex:1 1 0;min-width:0;"></select>
+      <select id="og-sinif-sel" class="tema-sel" aria-label="Sınıf" onchange="setOgSinif(this.value)" style="flex:1 1 0;min-width:0;"></select>
+    </div>
+    <div id="og-dans-kutu" style="display:none;margin-bottom:10px;"><select id="og-dans-sel" class="tema-sel" aria-label="Dans türü" onchange="setOgDans(this.value)" style="width:100%;min-width:0;"></select></div>
+    <div id="og-ozet" style="display:none;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;font-size:12px;color:var(--text2);"><span id="og-ozet-metin" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span><button type="button" class="btn btn-ghost btn-sm" style="flex-shrink:0;padding:3px 10px;font-size:11.5px;border-radius:99px;" onclick="ogFiltreTemizle()" id="og-ozet-temizle"></button></div>
+    <div id="og-siralama-row" style="display:none;gap:5px;margin-bottom:10px;flex-wrap:nowrap;">
+      <button class="btn btn-sm sir-act" id="sir-ad" onclick="setOgSiralama('ad')" style="font-size:11px;flex:1 1 0;min-width:0;padding:6px 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--greenbg);color:var(--green);border:1px solid #34d39966;box-shadow:0 3px 10px -3px #34d39970;">A-Z ↓</button>
+      <button class="btn btn-sm btn-ghost" id="sir-son" onclick="setOgSiralama('son')" style="font-size:11px;flex:1 1 0;min-width:0;padding:6px 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><span id="lbl-sonEklenen">Son Eklenen</span></button>
+      <button class="btn btn-sm btn-ghost" id="sir-ilk" onclick="setOgSiralama('ilk')" style="font-size:11px;flex:1 1 0;min-width:0;padding:6px 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><span id="lbl-ilkEklenen">İlk Eklenen</span></button>
+      <button class="btn btn-sm btn-ghost" id="sir-pasif" onclick="setOgSiralama('pasif')" style="font-size:11px;flex:1 1 0;min-width:0;padding:6px 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><span id="lbl-sonPasif">Son Pasif</span></button>
+    </div>
+    </div>
+    <div id="ogrenci-list"></div>
+  </div>

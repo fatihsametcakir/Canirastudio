@@ -1,0 +1,14 @@
+<!-- Ders Videoları — Sınıf/Playlist -->
+<div class="overlay" id="m-video-sinif"><div class="sheet">
+  <div class="sheet-handle"></div><button class="sheet-close" onclick="closeModal('m-video-sinif')">✕</button>
+  <div class="sheet-title" id="m-video-sinif-title">Sınıf / Playlist Ekle</div>
+  <div class="field"><label>Sınıf Adı</label><input id="vs-ad" placeholder="örn. Bachata Orta Seviye"/></div>
+  <div class="field"><label>Bağlı Sınıf</label><select id="vs-sinif"></select>
+    <div style="font-size:11px;color:var(--text3);margin-top:4px;line-height:1.5;">Sınıf kapatılınca bu videolar "Kapalı sınıflar" bölümüne geçer. Seçmezsen sınıf adı eşleşmesine bakılır.</div></div>
+  <div class="field">
+    <label>YouTube Playlist ID</label>
+    <input id="vs-playlist" placeholder="örn. PLxxxxxxxxxxxxxxxxxxxx"/>
+    <div style="font-size:11px;color:var(--text3);margin-top:4px;line-height:1.5;">YouTube'da playlist'i açın, adres çubuğundaki <code style="background:var(--surface2);padding:1px 4px;border-radius:3px;">list=</code> kısmından sonraki kodu yapıştırın. Playlist ve videolar "Liste Dışı (Unlisted)" olmalı.</div>
+  </div>
+  <div class="form-actions"><button class="btn btn-ghost" onclick="closeModal('m-video-sinif')" data-i18n="btn_iptal">İptal</button><button class="btn btn-accent" id="btn-save-vs" onclick="saveVideoSinif()" data-i18n="btn_kaydet">Kaydet</button></div>
+</div></div>

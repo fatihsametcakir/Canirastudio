@@ -1,0 +1,11 @@
+<div class="overlay" id="m-pasif-iade"><div class="confirm-sheet">
+  <div class="sheet-handle"></div>
+  <div style="font-size:17px;font-weight:600;margin-bottom:6px;" id="pasif-iade-baslik">⏸ Pasife Al</div>
+  <div style="font-size:12.5px;color:var(--text2);margin-bottom:12px;line-height:1.5;" id="pasif-iade-desc"></div>
+  <div id="pasif-iade-icerik" style="max-height:calc(var(--vh,1vh)*42);overflow-y:auto;"></div>
+  <textarea id="pasif-not" rows="2" maxlength="300" placeholder="Açıklama (opsiyonel)" style="width:100%;margin-top:10px;padding:10px 12px;border-radius:var(--radius-sm);border:1px solid var(--border2);background:var(--surface2);color:var(--text);font:inherit;font-size:14px;resize:none;box-sizing:border-box;"></textarea>
+  <div style="font-size:12px;color:var(--text3);margin-top:10px;line-height:1.5;">İade ödemesini öğrenciye sen yaparsın, uygulama sadece kaydeder. Kaydedilen iade, kalan derslerin payı olarak ilgili dönemlerin eğitmen hakedişinden düşer; verilmiş derslerin payı değişmez.</div>
+  <button class="btn btn-accent" style="width:100%;padding:13px;margin-top:12px;" onclick="ogrenciPasifeAlTamam(true)">İadeyi kaydet ve pasife al</button>
+  <button class="btn btn-ghost" style="width:100%;padding:13px;margin-top:8px;border:1px solid var(--border2);" onclick="ogrenciPasifeAlTamam(false)">İade yapmadan pasife al</button>
+  <button class="btn btn-ghost" style="width:100%;padding:13px;margin-top:8px;" onclick="closeModal('m-pasif-iade')">Vazgeç</button>
+</div></div>

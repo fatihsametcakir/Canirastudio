@@ -1,0 +1,16 @@
+<div class="overlay" id="m-dondur"><div class="sheet">
+  <div class="sheet-handle"></div>
+  <button class="sheet-close" onclick="closeModal('m-dondur')">✕</button>
+  <div class="dnm-ust"><div class="sheet-title tek-satir-sigdir" id="dnm-baslik" style="margin:0;white-space:nowrap;"></div><div class="dnm-alt" id="dnm-alt"></div></div>
+  <div class="field dnm-tur-alan"><label id="dnm-tur-et"></label><div class="dnm-turler" role="radiogroup" aria-labelledby="dnm-tur-et">
+    <div class="dnm-tur" id="dnm-tur-std" role="radio" tabindex="0" onclick="donmaTurSec('std');donmaCiz()"><b></b><small></small></div>
+    <div class="dnm-tur" id="dnm-tur-ogr" role="radio" tabindex="0" onclick="donmaTurSec('ogr');donmaCiz()"><b></b><small></small></div>
+  </div></div>
+  <div class="dnm-tarih">
+    <div class="field"><label for="dnm-bas" id="dnm-bas-et"></label><input type="date" id="dnm-bas" onchange="donmaCiz()"/></div>
+    <div class="field"><label for="dnm-son" id="dnm-son-et"></label><input type="date" id="dnm-son" onchange="donmaCiz()"/></div>
+  </div>
+  <div class="field dnm-not-alan"><label for="dnm-not" id="dnm-not-et"></label><input type="text" id="dnm-not" maxlength="200" autocomplete="off"/></div>
+  <div class="dnm-ozet" id="dnm-ozet"></div>
+  <button class="btn btn-cyan" id="dnm-kaydet" onclick="dondurKaydet()"></button>
+</div></div>

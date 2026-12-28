@@ -1,0 +1,31 @@
+.field{margin-bottom:13px;}
+.field label{display:block;font-size:11px;color:var(--text2);margin-bottom:6px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;}
+/* Mobilde .field-row3 içindeki alanlar normal akışta tek tek alt alta sıralansın diye
+   display:contents ile sarmalayıcıyı "görünmez" yapıyoruz — masaüstünde 3 sütuna dönüşüyor. */
+.field-row3{display:contents;}
+.field textarea{resize:none;height:72px;}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.seg-btn:active{transform:scale(.96);}
+.seg-btn.active{background:#ff6b6b28;border-color:#ff6b6b60;color:var(--accent);font-weight:600;box-shadow:0 3px 10px -3px #ff6b6b60;}
+.form-actions{display:flex;gap:10px;margin-top:20px;}
+.form-actions .btn{flex:1;padding:13px;}
+#kayit-admin-content .input{box-sizing:border-box;padding:9px 10px;font:inherit;font-size:13px;background:var(--surface);color:var(--text);border:1px solid var(--border2);border-radius:var(--radius-sm);}
+#kayit-admin-content input.input:not([type=checkbox]),#kayit-admin-content textarea.input{width:100%;}
+:root[data-acik="1"] .seg-btn.active{border-color:#9a6f1ca0;}
+/* tüm çok satırlı metin alanları altın çerçeve (geri almak için bu bloğu sil) */
+textarea{border:1.5px solid #d9ac5280;box-shadow:inset 0 0 0 1px #d9ac5214;}
+:root[data-acik="1"] textarea{border-color:#9a6f1c80;box-shadow:inset 0 0 0 1px #9a6f1c14;}
+.bol-kutu input{position:absolute;opacity:0;pointer-events:none;}
+.bol-kutu input:checked+.bol-ik{background:var(--accent);border-color:var(--accent);}
+.bol-kutu input:checked+.bol-ik::after{content:'✓';color:#fff;font-size:13px;font-weight:700;line-height:1;}
+input[type=checkbox]:checked{background:linear-gradient(135deg,#f4dc92,#d9ac52 55%,#b0842f);border-color:#d9ac52;}
+input[type=checkbox]:checked::after{content:"";width:9px;height:5px;border-left:2.5px solid #2a1d05;border-bottom:2.5px solid #2a1d05;transform:rotate(-45deg) translate(1px,-1px);}
+input[type=checkbox]:disabled{opacity:.45;cursor:not-allowed;}
+:root[data-acik="1"] input[type=checkbox]{border-color:#9a6f1ca0;box-shadow:0 2px 6px -2px #9a6f1c55;}
+.tab-row,.form-actions{row-gap:var(--bosluk)!important;}
+@supports (-webkit-touch-callout:none) {
+  /* iPhone tarih/saat kutusu kendi görünümünde iç boşluğu genişliğe EKLER (30px taşar): görünüm sıfırlanır, kutu alana sığar */
+  input[type=date],input[type=time]{-webkit-appearance:none!important;appearance:none!important;box-sizing:border-box!important;max-width:100%;min-width:0;text-align:left;}
+  input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value{text-align:left;margin:0;min-height:1.35em;}
+}
+:root[data-acik="1"] .eksik-mesaj{color:#c62828;border-color:#c6282880;}

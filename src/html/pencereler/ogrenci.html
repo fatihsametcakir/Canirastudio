@@ -1,0 +1,25 @@
+<div class="overlay" id="m-ogrenci"><div class="sheet">
+  <div class="sheet-handle"></div><button class="sheet-close" onclick="closeModal('m-ogrenci')">✕</button>
+  <div class="sheet-title" id="m-ogrenci-title">Yeni Öğrenci</div>
+  <div class="field"><label data-i18n="lbl_ad">Ad</label><input id="og-ad" placeholder="Ad"/></div>
+  <div class="field"><label data-i18n="lbl_soyad">Soyad</label><input id="og-soyad" placeholder="Soyad"/></div>
+  <div class="field"><label data-i18n="lbl_cinsiyet">Cinsiyet</label><div class="seg"><div class="seg-btn active" id="seg-k" onclick="setSeg('k')" data-i18n="kadin">Kadın</div><div class="seg-btn" id="seg-e" onclick="setSeg('e')" data-i18n="erkek">Erkek</div></div></div>
+  <div class="field" id="og-uye-alan" style="display:none"><label id="og-uye-et"></label><div class="seg" role="radiogroup" aria-labelledby="og-uye-et"><div class="seg-btn" id="og-uye-std" role="radio" onclick="ogUyeSec(false)"></div><div class="seg-btn" id="og-uye-ogr" role="radio" onclick="ogUyeSec(true)"></div></div></div>
+  <div class="field"><label data-i18n="lbl_telefon">Telefon</label>
+    <div style="display:flex;gap:8px;">
+      <select id="og-tel-ulke" style="flex:0 0 118px;"></select>
+      <input id="og-tel-numara" placeholder="555 444 22 11" type="tel" inputmode="numeric" style="flex:1;"/>
+    </div>
+    <div id="og-tel-diger-wrap" style="display:none;margin-top:8px;"><input id="og-tel-diger-kod" placeholder="Ülke kodu (örn: 213)" type="tel" inputmode="numeric"/></div>
+  </div>
+  <div class="field"><label data-i18n="not_istege_bagli">Not (isteğe bağlı)</label><textarea id="og-not" placeholder="Fiziksel özellik, tercih, hatırlatma..." style="resize:none;height:72px;"></textarea></div>
+  <label style="display:flex;align-items:center;gap:10px;padding:11px 12px;background:var(--purplebg);border:1px solid #a78bfa30;border-radius:var(--radius-sm);margin-bottom:16px;cursor:pointer;">
+    <input type="checkbox" id="og-sadece-ozel" style="width:18px;height:18px;flex-shrink:0;accent-color:var(--purple);"/>
+    <span style="font-size:13px;color:var(--purple);">✦ <span data-i18n="sadece_ozel_ders_flag">Sadece özel ders öğrencisi (sınıfa kayıtlı değil, bekleyen ödeme listesine düşmesin)</span></span>
+  </label>
+  <label style="display:flex;align-items:center;gap:10px;padding:11px 12px;background:var(--bg3,#ffffff0a);border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:16px;cursor:pointer;">
+    <input type="checkbox" id="og-asistan" style="width:18px;height:18px;flex-shrink:0;accent-color:var(--cyan,#22d3ee);"/>
+    <span style="font-size:13px;">🤝 <span data-i18n="asistan_flag">Asistan (sınıfa eklenmez, ödeme alınmaz, aktif öğrenci sayısına dahil değildir; yalnız özel ders girilebilir)</span></span>
+  </label>
+  <div class="form-actions"><button class="btn btn-ghost" onclick="closeModal('m-ogrenci')" data-i18n="btn_iptal">İptal</button><button class="btn btn-accent" id="btn-save-og" onclick="saveOgrenci()" data-i18n="btn_kaydet">Kaydet</button></div>
+</div></div>

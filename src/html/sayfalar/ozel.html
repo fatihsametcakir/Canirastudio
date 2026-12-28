@@ -1,0 +1,32 @@
+<!-- ÖZEL DERSLER -->
+  <div class="page" id="pg-ozel">
+    <div style="display:flex;gap:8px;margin:4px 0 10px;align-items:stretch;">
+    <div style="position:relative;flex:1;min-width:0;">
+      <div class="search-wrap"><input id="ozel-arama" placeholder="İsim / telefon ara" oninput="OZEL_ARA=this.value;if(OZEL_SEKME!=='liste'&&this.value)ozelSekme('liste');else renderOzel();toggleClear('ozel-arama-clear',this.value)" style="width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:11px 32px 11px 36px;text-overflow:ellipsis;color:var(--text);font-size:14px;font-family:inherit;outline:none;"/><button class="search-clear" id="ozel-arama-clear" onclick="clearSearch('ozel-arama',()=>{OZEL_ARA='';renderOzel();})">✕</button></div>
+      <span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:15px;color:var(--text3);">🔍</span>
+    </div>
+    <button class="btn btn-accent btn-sm ust-ekle-btn" onclick="ozelEkleBaslat()" data-i18n="btn_yeni_ozel">＋ Yeni Özel Ders</button>
+    </div>
+    <div class="tab-row">
+      <button class="tab-btn" id="ozsek-liste" onclick="ozelSekme('liste')" data-i18n="nav_ogrenciler">Öğrenciler</button>
+      <button class="tab-btn active" id="ozsek-takvim" onclick="ozelSekme('takvim')" data-i18n="btn_haftalik_takvim">📅 Haftalık Takvim</button>
+    </div>
+    <div id="ozel-og-eg-kutu" style="display:none;margin:0 0 4px;"><select id="ozel-og-egitmen-sel" class="tema-sel" aria-label="Eğitmen" onchange="ozelOgEgitmenSec(this.value)" style="width:100%;min-width:0;"></select></div>
+    <div id="ozel-list" style="display:none;"></div>
+    <div id="ozel-takvim-blok">
+<div style="display:flex;align-items:center;justify-content:space-between;margin:4px 0 4px;gap:8px;">
+      <button class="btn btn-ghost ot-hafta-ok" style="width:clamp(44px,13vw,64px);height:44px;padding:0;font-size:24px;line-height:1;flex-shrink:0;" onclick="otHaftaDegistir(-1)" aria-label="‹">‹</button>
+      <div id="ot-hafta-label" class="ot-hafta-kutu"></div>
+      <button class="btn btn-ghost ot-hafta-ok" style="width:clamp(44px,13vw,64px);height:44px;padding:0;font-size:24px;line-height:1;flex-shrink:0;" onclick="otHaftaDegistir(1)" aria-label="›">›</button>
+    </div>
+    <div style="display:flex;gap:8px;align-items:stretch;margin:0 0 4px;">
+    <select id="ot-egitmen-sel" class="tema-sel" aria-label="Eğitmen" onchange="otEgitmenSec(this.value)" style="flex:1 1 0;min-width:0;"></select>
+    <select id="ot-studyo-sel" class="tema-sel" aria-label="Stüdyo" onchange="otStudyoSec(this.value)" style="flex:1 1 0;min-width:0;"></select>
+    <button type="button" class="btn btn-ghost btn-sm ot-bugun-btn" onclick="otBugunGit()">Bugün</button>
+    </div>
+<div class="yatay-kaydirma-alani" style="overflow-x:auto;">
+      <div id="ot-grid" style="min-width:744px;"></div>
+    </div>
+        <div id="ot-legend" class="ot-leg-alt" style="display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;margin:0 0 12px;-webkit-overflow-scrolling:touch;padding:9px;background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius-sm);min-width:0;"></div>
+    </div>
+  </div>

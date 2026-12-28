@@ -1,0 +1,23 @@
+<div class="topbar">
+    <div class="topbar-left">
+      <button class="hamburger" id="hamburgerBtn" onclick="drawerAc()" aria-label="Menü" style="position:relative;">
+        <span></span><span></span><span></span><b class="notif-badge" id="hata-badge" style="display:none;"></b>
+      </button>
+      <button class="back-btn" id="backBtn" onclick="goBack()" style="display:none;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div id="topbar-brand" style="min-width:0;"><div style="display:flex;align-items:center;gap:7px;min-width:0;"><svg class="tb-mark" viewBox="20 30 150 140" width="30" height="28" aria-hidden="true"><defs><linearGradient id="tbg" gradientUnits="userSpaceOnUse" x1="30" y1="20" x2="170" y2="180"><stop offset="0" stop-color="#f8e7ae"/><stop offset=".38" stop-color="#d9ac52"/><stop offset=".62" stop-color="#f4dc92"/><stop offset="1" stop-color="#b0842f"/></linearGradient></defs><g fill="none" stroke="url(#tbg)" stroke-linecap="round"><path d="M146 60 A56 56 0 1 0 146 140" stroke-width="8"/><path d="M138 70 A44 44 0 1 0 138 130" stroke-width="4"/><line x1="112" y1="52" x2="112" y2="148" stroke-width="8"/><line x1="121" y1="62" x2="121" y2="138" stroke-width="4"/></g><circle cx="150" cy="100" r="7" fill="url(#tbg)"/></svg><div style="min-width:0;">
+        <div class="topbar-title"><b class="tb-gold">Can &amp; Irina</b><span>Dance Studio</span></div>
+        <div class="topbar-sub" id="topbarSub"></div>
+      </div></div></div>
+      <div id="topbar-page-name" style="display:none;min-width:0;overflow:hidden;flex:1 1 0;">
+        <div class="topbar-page-title" id="topbarPageTitle"></div>
+      </div>
+    </div>
+    <div id="topbar-sag" style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+      <button class="notif-btn" id="notif-btn" onclick="bildirimlerAcBas()" title="Bildirimler" style="display:none;">
+        🔔<span class="notif-badge" id="notif-badge" style="display:none;"></span>
+      </button>
+      <button id="langBtn" onclick="cycleLang()" title="Dil / Language / Язык" style="background:var(--cyanbg);border:1px solid #22d3ee35;border-radius:99px;padding:5px 10px;font-size:11px;font-weight:700;color:var(--cyan);cursor:pointer;flex-shrink:0;transition:transform .2s cubic-bezier(.34,1.56,.64,1);">TR</button>
+      <div class="sync-dot" id="syncDot" title="Canlı bağlantı"></div>
+      <span style="display:none;" id="syncText">Canlı</span>
+    </div>
+  </div>

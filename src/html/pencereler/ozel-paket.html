@@ -1,0 +1,19 @@
+<!-- Özel Ders Paket Ekle -->
+<div class="overlay" id="m-ozel-paket"><div class="sheet">
+  <div class="sheet-handle"></div><button class="sheet-close" onclick="closeModal('m-ozel-paket')">✕</button>
+  <div class="sheet-title" id="m-ozel-paket-title">Yeni Paket</div>
+  <div class="field"><label>Toplam Saat</label><input id="op-toplam" type="number" placeholder="10" min="1" step="0.5" oninput="opKaydetKontrol()"/></div>
+  <div class="field" id="op-yapilan-wrap" style="display:none;"><label>Yapılan Saat (düzeltme)</label><input id="op-yapilan" type="number" min="0" step="0.5"/><div style="font-size:11px;color:var(--text3);margin-top:4px;">Sadece bir hatayı düzeltmek için değiştir. Paketten düşülmüş saat sayısıdır; kalan saat = toplam − yapılan.</div></div>
+  <div class="field"><label>Paket Tutarı — toplam (₺)</label><input id="op-tutar" type="number" placeholder="30000" oninput="opKaydetKontrol()"/></div>
+  <div class="field" id="op-odenen-wrap"><label>Şimdi alınan ödeme (₺)</label><input id="op-odenen" type="number" placeholder="Alınan tutar (zorunlu)" oninput="opKaydetKontrol()"/><div style="font-size:11px;color:var(--text3);margin-top:4px;">Parça parça ödeme için ilk alınan tutarı yaz. Kalanı sonra "💰 Ödemeler" düğmesinden eklersin.</div></div>
+  <div id="op-odeme-notu" style="display:none;font-size:12px;color:var(--text2);background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:9px 12px;margin-bottom:12px;line-height:1.5;">Ödeme tarihi ve tutarları paket kartındaki <b>💰 Ödemeler</b> düğmesinden yönetilir.</div>
+  <div class="field" id="op-tarih-wrap"><label>Ödeme Tarihi</label><input id="op-tarih" type="date" onchange="opKaydetKontrol()" oninput="opKaydetKontrol()"/></div>
+  <div class="field" id="op-yontem-wrap"><label data-i18n="lbl_yontem">Yöntem</label><select id="op-yontem"><option value="nakit">Nakit</option><option value="kart">Kart</option><option value="havale">Havale/EFT</option></select></div>
+  <div class="field"><label data-i18n="lbl_not">Not</label><textarea id="op-not" placeholder="Ek not..."></textarea></div>
+  <div class="field">
+    <label>Eğitmen(ler)</label>
+    <div id="op-egitmen-list" style="display:flex;flex-direction:column;gap:8px;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:10px 12px;"></div>
+    <div style="font-size:11px;color:var(--text3);margin-top:4px;">Birden fazla eğitmen seçersen, ders düşerken hangisinin dersi olduğunu soracağız.</div>
+  </div>
+  <div class="form-actions"><button class="btn btn-ghost" onclick="closeModal('m-ozel-paket')" data-i18n="btn_iptal">İptal</button><button class="btn btn-accent" id="btn-save-op" onclick="saveOzelPaket()" data-i18n="btn_kaydet">Kaydet</button></div>
+</div></div>

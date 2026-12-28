@@ -1,0 +1,10 @@
+<div class="overlay" id="m-tatil"><div class="confirm-sheet">
+  <div class="sheet-handle"></div>
+  <div style="font-size:17px;font-weight:600;margin-bottom:14px;" data-i18n="tatil_gunleri">🎌 Tatil Günleri</div>
+  <div class="field"><label data-i18n="tarih_seciniz">Tarih seçiniz</label><input id="tatil-tarih" type="date"/></div>
+  <div class="field"><label data-i18n="x_aciklama">Açıklama</label><input id="tatil-ad" type="text" placeholder="Açıklama (örn: Kurban Bayramı)" data-i18n-ph="ph_tatil_ad"/></div>
+  <div style="display:flex;gap:10px;margin-top:6px;">
+    <button class="btn btn-ghost" style="flex:1;padding:13px;" onclick="closeModal('m-tatil')" data-i18n="btn_iptal">İptal</button>
+    <button class="btn btn-accent" style="flex:1;padding:13px;" onclick="tatilEkle()" data-i18n="btn_kaydet">Kaydet</button>
+  </div>
+</div></div>

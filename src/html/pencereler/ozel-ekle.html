@@ -1,0 +1,12 @@
+<!-- Özel Derse Öğrenci Ekle (birleşik model) -->
+<div class="overlay" id="m-ozel-ekle"><div class="sheet">
+  <div class="sheet-handle"></div><button class="sheet-close" onclick="closeModal('m-ozel-ekle')">✕</button>
+  <div class="sheet-title" data-i18n="ozel_ders_icin_ogrenci_sec">Özel Ders İçin Öğrenci Seç</div>
+  <div class="field">
+    <label data-i18n="ogrenci_ara">Öğrenci Ara</label>
+    <input id="oe-ara" placeholder="İsim veya telefon yazarak ara..." data-i18n-ph="ogrenci_ara_ph" autocomplete="off" autocorrect="off" spellcheck="false" oninput="oeAraInput()"/>
+    <div id="oe-ara-sonuc"></div>
+  </div>
+  <div style="font-size:12px;color:var(--text3);margin:12px 0;text-align:center;" data-i18n="ozel_ekle_ayrac">— veya —</div>
+  <button class="btn btn-accent" style="width:100%;" onclick="oeYeniOgrenci()" data-i18n="yeni_ogrenci_ekle_btn">＋ Yeni Öğrenci Ekle</button>
+</div></div>

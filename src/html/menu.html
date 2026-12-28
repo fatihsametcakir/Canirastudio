@@ -1,0 +1,174 @@
+<!-- Drawer panel -->
+<div class="drawer" id="drawer">
+  <div class="drawer-header">
+    <div class="drawer-logo"><b class="tb-gold">Can &amp; Irina</b> <span>Dance Studio</span></div>
+    <button class="drawer-close" onclick="drawerKapat(true)">✕</button>
+  </div>
+  <div class="drawer-body">
+    <div id="drawer-sube-blok" style="display:none;padding:10px 8px 4px;">
+      <select id="sube-sel" class="tema-sel" aria-label="Şube" onchange="subeDegistir(this.value)" style="width:100%;"></select>
+    </div>
+
+    <!-- Hızlı Erişim -->
+    <div class="drawer-hizli" style="padding:8px 12px 4px;">
+      <button class="drawer-btn" id="drawerBtnTakvim" style="background:var(--accentbg);color:var(--accent);border:1px solid #ff6b6b25;border-radius:var(--radius-sm);width:100%;margin-bottom:8px;" onclick="drawerKapat();drawerSayfaAc('takvim',this)"><span class="dh-ik">📅</span><span class="dh-tx" data-i18n="nav_takvim">Takvim</span></button>
+      <button class="drawer-btn" id="drawerBtnYoklama" style="background:var(--purplebg);color:var(--purple);border:1px solid #a78bfa25;border-radius:var(--radius-sm);width:100%;margin-bottom:8px;" onclick="drawerKapat();drawerSayfaAc('yoklama',this);yoklamaSekme('yoklama')"><span class="dh-ik">✓</span><span class="dh-tx">Yoklama</span></button>
+      <button class="drawer-btn" id="drawerBtnVideolar" style="background:var(--cyanbg,rgba(34,211,238,.12));color:var(--cyan,#22d3ee);border:1px solid #22d3ee25;border-radius:var(--radius-sm);width:100%;margin-bottom:8px;" onclick="drawerKapat();drawerSayfaAc('videolar',this)"><span class="dh-ik">🎬</span><span class="dh-tx">Ders Videoları</span></button>
+      <button class="drawer-btn" id="drawerBtnKayitTaslak" style="background:var(--amberbg);color:var(--amber);border:1px solid #fbbf2425;border-radius:var(--radius-sm);width:100%;margin-bottom:8px;" onclick="drawerKapat();drawerSayfaAc('kayit-taslak',this)"><span class="dh-ik">📝</span><span class="dh-tx">Kayıt Formu</span></button>
+      <button class="drawer-btn" id="drawerBtnYarisma" style="background:var(--amberbg);color:var(--amber);border:1px solid #fbbf2425;border-radius:var(--radius-sm);width:100%;margin-bottom:8px;" onclick="yarismayaAc()"><span class="dh-ik">🏆</span><span class="dh-tx">Jack & Jill</span></button>
+    </div>
+    <div style="height:1px;background:var(--border);margin:6px 0;"></div>
+
+    <!-- Tema -->
+    <!-- Yönetim -->
+    <div class="acc-item" id="acc-yonetim-item" style="--item-color:var(--amber);">
+      <div class="acc-head" onclick="accToggle('acc-yonetim')">
+        <div class="acc-title"><span class="acc-icon">🛠</span> <span data-i18n="acc_yonetim">Yönetim</span></div>
+        <span class="acc-arrow" id="arr-acc-yonetim">›</span>
+      </div>
+      <div class="acc-body" id="acc-yonetim">
+        <button class="btn" style="width:100%;margin-bottom:10px;background:#a78bfa22;color:var(--purple);border:1px solid #a78bfa45;" onclick="yonetimSayfaAc(openEgitmenlerSayfa)">👨‍🏫 <span data-i18n="egitmenler">Eğitmenler</span></button>
+        <button class="btn" style="width:100%;margin-bottom:10px;background:var(--amberbg);color:var(--amber);border:1px solid #fbbf2445;" onclick="yonetimSayfaAc(openEgitmenGiderler)">⚙️ <span data-i18n="parametreler">Parametreler</span></button>
+        <button class="btn" id="drawerBtnWaSablon" style="width:100%;margin-bottom:10px;background:var(--greenbg,rgba(52,211,153,.12));color:var(--green,#34d399);border:1px solid #34d39945;" onclick="yonetimSayfaAc(openWaSablonModal)">💬 <span data-i18n="acc_wa">WhatsApp Şablonları</span></button>
+        <button class="btn" style="width:100%;margin-bottom:10px;background:var(--cyanbg,rgba(34,211,238,.12));color:var(--cyan,#22d3ee);border:1px solid #22d3ee45;" onclick="yonetimSayfaAc(subeSayfaAc)">🏢 <span data-i18n="sube_yonetimi">Şubeler</span></button>
+        <button class="btn" style="width:100%;margin-bottom:10px;background:var(--amberbg);color:var(--amber);border:1px solid #fbbf2445;" onclick="yonetimSayfaAc(studyoSayfaAc)">🎛 <span data-i18n="studyo_yonetimi">Stüdyolar</span></button>
+        <button class="btn" style="width:100%;margin-bottom:10px;background:var(--amberbg);color:var(--amber);border:1px solid #fbbf2445;" onclick="yonetimSayfaAc(dersDusAc)">📋 <span data-i18n="ders_dus_baslik">Ders Düşme</span></button>
+        <button class="btn" id="drawerBtnAsistan" style="width:100%;margin-bottom:10px;background:var(--greenbg,rgba(52,211,153,.12));color:var(--green,#34d399);border:1px solid #34d39945;" onclick="yonetimSayfaAc(asistanSayfaAc)">🙋 <span data-i18n="asistanlar">Asistanlar</span></button>
+        <button class="btn" id="drawerBtnOnayAyar" style="display:none;width:100%;margin-bottom:10px;background:var(--amberbg);color:var(--amber);border:1px solid #fbbf2445;" onclick="yonetimSayfaAc(onayAyarAc)">🛡 <span>Onay Ayarları</span></button>
+      </div>
+    </div>
+
+    <div class="acc-item" style="--item-color:var(--purple);">
+      <div class="acc-head" onclick="accToggle('acc-tema')">
+        <div class="acc-title"><span class="acc-icon">🎨</span> <span data-i18n="acc_tema">Tema</span></div>
+        <span class="acc-arrow" id="arr-acc-tema">›</span>
+      </div>
+      <div class="acc-body" id="acc-tema">
+        <div style="font-size:12px;color:var(--text3);margin-bottom:12px;">Bir tema seçin. Değişiklikler anında uygulanır.</div>
+        <div id="tema-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;"></div>
+      </div>
+    </div>
+
+    <!-- Güvenlik -->
+    <div class="acc-item" style="--item-color:var(--accent);">
+      <div class="acc-head" onclick="yonetimSayfaAc(guvenlikSayfaAc)">
+        <div class="acc-title"><span class="acc-icon">🔒</span> <span data-i18n="acc_guvenlik">Güvenlik</span></div>
+        <span class="acc-arrow" id="arr-acc-guvenlik">›</span>
+      </div>
+      <div class="acc-body" id="acc-guvenlik"></div>
+    </div>
+
+    <!-- Ödeme Bilgileri -->
+
+    <!-- Ödeme Bilgileri -->
+
+    <!-- Yedekleme -->
+    <div class="acc-item" style="--item-color:var(--cyan);">
+      <div class="acc-head" onclick="yonetimSayfaAc(yedekSayfaAc)">
+        <div class="acc-title"><span class="acc-icon">💾</span> <span data-i18n="acc_yedek">Yedekleme</span></div>
+        <span class="acc-arrow" id="arr-acc-yedek">›</span>
+      </div>
+      <div class="acc-body" id="acc-yedek">
+        <div class="yd-kart" id="yd-kart">
+          <div class="yd-ust"><div class="yd-baslik">Otomatik Yedek Durumu</div><button class="yd-yenile" onclick="yedekDurumYukle(true)" aria-label="Yenile" title="Yenile">↻</button></div>
+          <div class="yd-ozet" id="yd-ozet">Yükleniyor…</div>
+          <div class="yd-aralik" id="yd-aralik"></div>
+          <div class="yd-hafta"><span>Pt</span><span>Sa</span><span>Ça</span><span>Pe</span><span>Cu</span><span>Ct</span><span>Pz</span></div>
+          <div class="yd-grid" id="yd-grid"></div>
+          <div class="yd-detay" id="yd-detay">Bir güne dokun, ayrıntısı burada görünür.</div>
+          <div class="yd-efsane"><span><i class="yd-ok"></i>Başarılı</span><span><i class="yd-eski"></i>Eski/eksik</span><span><i class="yd-hata"></i>Başarısız</span><span><i class="yd-yok"></i>Alınmadı</span></div>
+        </div>
+        <div class="drawer-sep"></div>
+        <button class="drawer-btn" id="yedek-indir-btn" onclick="yedekal()" data-i18n="json_yedek_indir">↓ JSON Yedek İndir</button>
+        <div class="drawer-sep"></div>
+        <input type="file" id="restore-file" accept=".json" style="display:none;" onchange="geriYukle(this)"/>
+        <button class="drawer-btn" onclick="yedekGeriSec()" data-i18n="yedekten_geri_yukle">↑ Yedekten Geri Yükle</button>
+        <div class="drawer-sep"></div>
+        <button class="drawer-btn" onclick="githubYedekTetikle()" id="gh-backup-btn" data-i18n="github_simdi_yedekle">☁ GitHub'a Şimdi Yedekle</button>
+        <button class="drawer-btn" onclick="githubTokenSifirla()" style="font-size:12px;opacity:.7;" data-i18n="github_token_sifirla">🔑 GitHub Token Sıfırla</button>
+        <div class="drawer-sep"></div>
+        <button class="drawer-btn" id="odeme-onarim-btn" onclick="odemeOnarimAc()">🛠 Ödeme Onarımı (çıkmış öğrenciler)</button>
+        <div style="font-size:11px;color:var(--text3);padding:2px 14px 8px;line-height:1.5;" data-i18n="yedek_otomatik_aciklama">Her gece 04:00'te otomatik çalışır. Manuel tetiklemek için tıklayın.</div>
+      </div>
+    </div>
+
+
+    <!-- Gider Raporu -->
+
+    <!-- Öğrenci Tutma Oranı -->
+
+    <!-- Aylık Gelir Trendi -->
+
+    <!-- Excel Dışa Aktarma -->
+    <div class="acc-item" style="--item-color:var(--amber);">
+      <div class="acc-head" onclick="accToggle('acc-excel')">
+        <div class="acc-title"><span class="acc-icon">📊</span> <span data-i18n="acc_excel">Excel'e Aktar</span></div>
+        <span class="acc-arrow" id="arr-acc-excel">›</span>
+      </div>
+      <div class="acc-body" id="acc-excel">
+        <div style="font-size:12px;color:var(--text3);margin-bottom:10px;line-height:1.5;" data-i18n="excel_aciklama">Tüm sekmeler tek Excel dosyasında indirilir.</div>
+        <button class="drawer-btn" onclick="excelIndir()" id="excel-indir-btn">
+          <span>📥</span> <span data-i18n="excel_indir">Excel İndir (.xlsx)</span>
+        </button>
+        <div style="font-size:11px;color:var(--text3);margin-top:8px;padding:0 2px;line-height:1.6;" data-i18n="excel_icerik">
+          İçerik: Öğrenciler · Sınıflar · Ödemeler · Aylık Gelir · Özel Dersler
+        </div>
+      </div>
+    </div>
+
+    <!-- Uygulamayı Yükle -->
+    <div class="acc-item" style="--item-color:var(--purple);">
+      <div class="acc-head" onclick="accToggle('acc-pwa')">
+        <div class="acc-title"><span class="acc-icon">📱</span> <span data-i18n="acc_pwa">Uygulamayı Yükle</span></div>
+        <span class="acc-arrow" id="arr-acc-pwa">›</span>
+      </div>
+      <div class="acc-body" id="acc-pwa">
+        <button id="pwa-install-btn" class="btn btn-accent" style="width:100%;display:none;margin-bottom:10px;" onclick="pwaKur()" data-i18n="pwa_yukle">↓ Yükle (Android)</button>
+        <div style="font-size:12px;color:var(--text3);background:var(--surface2);border-radius:var(--radius-sm);padding:10px 12px;line-height:1.7;margin-bottom:8px;">
+          <strong style="color:var(--text2);">Android:</strong> <span data-i18n="pwa_android">⋮ menü → "Ana ekrana ekle"</span>
+        </div>
+        <div style="font-size:12px;color:var(--text3);background:var(--surface2);border-radius:var(--radius-sm);padding:10px 12px;line-height:1.7;">
+          <strong style="color:var(--text2);">iPhone (Safari):</strong> <span data-i18n="pwa_iphone">Paylaş ↑ → "Ana Ekrana Ekle"</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Öğrenci Birleştirme -->
+    <div class="acc-item" id="acc-birlestir-item" style="--item-color:var(--cyan);">
+      <div class="acc-head" onclick="accToggle('acc-birlestir')">
+        <div class="acc-title"><span class="acc-icon">🔗</span> <span data-i18n="ogrenci_birlestirme">Öğrenci Birleştirme</span></div>
+        <span class="acc-arrow" id="arr-acc-birlestir">›</span>
+      </div>
+      <div class="acc-body" id="acc-birlestir">
+        <div style="font-size:12px;color:var(--text3);margin-bottom:12px;line-height:1.6;" data-i18n="birlestirme_aciklama">Özel ders öğrencilerini, sınıf öğrencileriyle aynı listeye taşır (mevcut ad/telefon eşleşmesi varsa oraya bağlar, yoksa yeni kayıt açar). Hiçbir mevcut veri silinmez, işlem güvenle tekrar çalıştırılabilir.</div>
+        <button class="btn btn-accent" id="birlestir-btn" style="width:100%;" onclick="confirm_(t('ogrenci_birlestirme'),t('birlestirme_onay'),ozelOgrencileriBirlestir)" data-i18n="birlestir_btn_metni">🔗 Şimdi Birleştir</button>
+      </div>
+    </div>
+
+    <!-- Veri Yönetimi -->
+    <div class="acc-item" style="--item-color:var(--accent);">
+      <div class="acc-head" onclick="yonetimSayfaAc(veriSayfaAc)">
+        <div class="acc-title"><span class="acc-icon">🗑</span> <span data-i18n="acc_veri">Veri Yönetimi</span> <span class="hata-rozet-ic" id="hata-badge-acc" style="display:none;"></span></div>
+        <span class="acc-arrow" id="arr-acc-veri">›</span>
+      </div>
+      <div class="acc-body" id="acc-veri">
+        <button class="btn" style="width:100%;margin-bottom:10px;background:#a78bfa22;color:var(--purple);border:1px solid #a78bfa45;" onclick="yonetimSayfaAc(veriKontrolAc)">🔍 <span>Veri Kontrolü</span></button>
+        <button class="btn" style="width:100%;margin-bottom:10px;background:var(--accentbg);color:var(--accent);border:1px solid #ff6b6b45;" onclick="drawerKapat();hataLogAc()">🐞 Hata Günlüğü <span class="hata-rozet-ic" id="hata-badge-btn" style="display:none;"></span></button>
+        <button class="btn" style="width:100%;margin-bottom:10px;background:#34d39922;color:var(--green,#34d399);border:1px solid #34d39945;" onclick="ozelSaatDenetimi()">⏱ Özel Paket Saatlerini Denetle</button>
+        <button class="btn btn-danger" style="width:100%;margin-bottom:10px;" onclick="veriSilAc('ogrenci')">👤 Öğrenci Sil</button>
+        <button class="btn btn-danger" style="width:100%;margin-bottom:10px;" onclick="veriSilAc('sinif')">🏫 Sınıf Sil</button>
+        <button class="btn btn-danger" style="width:100%;margin-bottom:10px;" onclick="skSilAc('egitmen')">⭐ Eğitmen Sil</button>
+        <button class="btn btn-danger" style="width:100%;margin-bottom:10px;" onclick="skSilAc('asistan')">👤 Asistan Sil</button>
+        <button class="btn btn-danger" style="width:100%;margin-bottom:10px;" onclick="subeSilAc()">🏢 Şube Sil</button>
+        <button class="btn btn-danger" style="width:100%;margin-bottom:10px;" onclick="studyoSilAc()">🎭 Stüdyo Sil</button>
+        <button class="btn btn-danger" style="width:100%;margin-bottom:10px;" onclick="ozStudyoSilAc()">🎓 Özel Ders Stüdyosu Sil</button>
+        <button class="btn btn-danger" style="width:100%;margin-bottom:10px;" onclick="skSilAc('dans')">🎵 Dans Türü Sil</button>
+        <button class="btn btn-danger" style="width:100%;margin-bottom:10px;" onclick="skSilAc('form')">📋 Kayıt Formu Sil</button>
+      </div>
+    </div>
+
+  </div>
+  <div style="padding:12px 16px max(20px,env(safe-area-inset-bottom));border-top:1px solid var(--border);flex-shrink:0;">
+    <button class="btn cikis-btn cikis-kirmizi" style="width:100%;padding:12px;" onclick="cikisYap()" data-i18n="cikis_yap">→ Çıkış Yap</button>
+  </div>
+</div>

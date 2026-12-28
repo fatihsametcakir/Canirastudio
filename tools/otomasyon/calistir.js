@@ -13,7 +13,10 @@ const sonuc = [];
 // Parçalama: en uzun iki test (TAM TEST) kendi bilgisayarında, kalanlar sırayla öbürlerine
 const PARCA = (arg.find(a => a.startsWith('--parca=')) || '').slice(8).split('/').map(Number); let uzunSira = 0, kisaSira = 0;
 function bende(ad) { if (PARCA.length < 2) return true; const [i, n] = PARCA; if (!(n >= 3 && i >= 1 && i <= n)) throw new Error('--parca=i/n, n>=3'); return (/TAM TEST/.test(ad) ? 1 + (uzunSira++ % 2) : 3 + (kisaSira++ % (n - 2))) === i; }
+// --test2: ekran testlerini modüler Test 2 sayfasına (test2.html, tools/derle.js) karşı çalıştırır; canlıya/bölmeye özel adımlar atlanır
+if (has('--test2')) process.env.TEST_SAYFA = 'test2.html';
 async function adim(ad, fn) {
+  if (has('--test2')) { if (/index\.html\]|sözdizimi|birim testi|Canlı sayfa bölünmesi|inmeyen parçada|üretimi güncel/.test(ad)) return; ad = ad.replace('test.html', 'test2.html'); }
   if (!bende(ad)) return; if (has('--liste')) { console.log('- ' + ad); return; }
   const t0 = Date.now(); let hatalar = []; let bilgi = [];
   try { const r = await fn(); hatalar = r.hatalar || []; bilgi = r.bilgi || []; if (r.ozet) ad += ' — ' + r.ozet; }

@@ -1,0 +1,18 @@
+<!-- SON ÖDEMELER MODALI -->
+<div class="overlay" id="m-son-odemeler">
+  <div class="sheet" style="height:calc(var(--vh,1vh)*85);max-height:calc(var(--vh,1vh)*85);display:flex;flex-direction:column;overflow:hidden;">
+    <div class="sheet-handle"></div>
+    <button class="sheet-close" onclick="closeModal('m-son-odemeler')">✕</button>
+    <div class="sheet-title" data-i18n="son_odemeler" style="flex-shrink:0;">Son Ödemeler</div>
+    <div style="display:flex;gap:8px;padding:0 0 14px;flex-shrink:0;">
+      <button id="so-hafta-btn" class="btn btn-accent btn-sm" style="flex:1;" onclick="sonOdemelerFiltre('hafta')" data-i18n="son_1_hafta">Son 1 Hafta</button>
+      <button id="so-ay-btn" class="btn btn-ghost btn-sm" style="flex:1;" onclick="sonOdemelerFiltre('ay')" data-i18n="son_1_ay">Son 1 Ay</button>
+      <button id="so-tumu-btn" class="btn btn-ghost btn-sm" style="flex:1;" onclick="sonOdemelerFiltre('tumu')" data-i18n="tumu">Tümü</button>
+    </div>
+    <div style="position:relative;margin-bottom:12px;flex-shrink:0;">
+      <input type="text" id="so-arama-input" placeholder="🔍 Öğrenci ara..." oninput="soAramaDegisti(this.value)" style="width:100%;padding:10px 36px 10px 14px;border-radius:var(--radius-sm);background:var(--surface2);border:1px solid var(--border);color:var(--text);font-size:14px;">
+      <button id="so-arama-temizle" onclick="soAramaTemizle()" style="display:none;position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text3);font-size:16px;cursor:pointer;padding:4px;">✕</button>
+    </div>
+    <div id="son-odemeler-liste" style="flex:1;min-height:0;overflow-y:auto;"></div>
+  </div>
+</div>

@@ -1,0 +1,23 @@
+<div class="overlay" id="m-veri-sil"><div class="confirm-sheet">
+  <div class="sheet-handle"></div>
+  <div style="font-size:17px;font-weight:600;margin-bottom:6px;" id="veri-sil-baslik">Sil</div>
+  <div id="veri-sil-liste-alani">
+    <div id="veri-sil-filtre" style="display:none;gap:8px;margin-bottom:10px;">
+      <select id="veri-sil-sube" class="tema-sel" aria-label="Şube" onchange="veriSilSubeSec(this.value)" style="flex:1 1 0;min-width:0;"></select>
+      <select id="veri-sil-sinif" class="tema-sel" aria-label="Sınıf" onchange="veriSilSinifSec(this.value)" style="flex:1.2 1 0;min-width:0;"></select>
+    </div>
+    <div style="position:relative;margin-bottom:10px;">
+      <div class="search-wrap"><input id="veri-sil-ara" placeholder="İsim ara..." oninput="veriSilListele();toggleClear('veri-sil-ara-clear',this.value)" style="width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:11px 38px 11px 38px;color:var(--text);font-size:14px;outline:none;transition:border-color .25s,box-shadow .25s;"/><button id="veri-sil-ara-clear" class="search-clear" onclick="clearSearch('veri-sil-ara',veriSilListele)">✕</button></div>
+      <span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:15px;color:var(--text3);">🔍</span>
+    </div>
+    <div id="veri-sil-liste" style="max-height:calc(var(--vh,1vh)*48);overflow-y:auto;"></div>
+  </div>
+  <div id="veri-sil-onay-alani" style="display:none;">
+    <div id="veri-sil-ozet" style="font-size:13px;line-height:1.55;margin-bottom:10px;"></div>
+    <div class="field" id="veri-sil-sifre-alani"><label>Giriş şifresi</label><input id="veri-sil-sifre" type="password" autocomplete="new-password" placeholder="Onay için şifreyi gir" onkeydown="if(event.key==='Enter')veriSilOnayla()"/></div>
+    <div id="veri-sil-hata" style="display:none;color:var(--accent);font-size:12.5px;margin:-4px 0 8px;"></div>
+    <button class="btn btn-danger" style="width:100%;padding:13px;" id="veri-sil-btn" onclick="veriSilOnayla()">Kalıcı Olarak Sil</button>
+    <button class="btn btn-ghost" style="width:100%;padding:13px;margin-top:8px;" onclick="veriSilGeri()">Geri</button>
+  </div>
+  <button class="btn btn-ghost" style="width:100%;padding:13px;margin-top:10px;" onclick="veriSilVazgec()">Vazgeç</button>
+</div></div>

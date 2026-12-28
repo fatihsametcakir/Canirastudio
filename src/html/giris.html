@@ -1,0 +1,86 @@
+<div id="login-screen" style="padding-top:calc(env(safe-area-inset-top,0px) + 28px);position:relative;">
+  <button id="langBtnLogin" onclick="cycleLang()" title="Dil / Language / Язык" style="position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);right:14px;background:var(--surface2);border:1px solid var(--border2);border-radius:99px;padding:6px 12px;font-size:11px;font-weight:700;cursor:pointer;color:var(--text);z-index:2;">TR</button>
+  <div class="login-logo">Can & Irina<br><span>Studio</span></div>
+  <div class="login-sub" id="login-sub-text" data-i18n="yonetim_paneli">Yönetim Paneli</div>
+  <div class="login-box">
+    <div class="login-mode-toggle">
+      <button class="login-mode-btn active" id="lmode-admin" onclick="loginModeSet('admin')" data-i18n="yonetici">Yönetici</button>
+      <button class="login-mode-btn" id="lmode-ogrenci" onclick="loginModeSet('ogrenci')" data-i18n="nav_ogrenciler_tekil">Öğrenci</button>
+      <button class="login-mode-btn" id="lmode-egitmen" onclick="loginModeSet('egitmen')" data-i18n="eg_tab">Eğitmen</button>
+      <button class="login-mode-btn" id="lmode-asistan" onclick="loginModeSet('asistan')" data-i18n="as_tab">Asistan</button>
+    </div>
+    <!-- Admin alanları -->
+    <div id="login-admin-fields">
+      <div class="field"><label>E-posta</label>
+        <input id="login-email" type="email" autocomplete="username" placeholder="E-posta adresiniz" onkeydown="if(event.key==='Enter')document.getElementById('login-sifre').focus()"/>
+      </div>
+      <div class="field"><label data-i18n="lbl_sifre">Şifre</label>
+        <div style="position:relative;">
+          <input id="login-sifre" type="password" placeholder="Şifreyi girin" data-i18n-ph="sifreyi_girin" onkeydown="if(event.key==='Enter')loginDene()" style="padding-right:44px;"/>
+          <button onclick="sifreGozToggle('login-sifre',this)" type="button" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--text3);font-size:18px;padding:4px;line-height:1;">👁</button>
+        </div>
+      </div>
+      <label style="display:flex;align-items:center;gap:8px;margin-bottom:16px;cursor:pointer;font-size:13px;color:var(--text2);">
+        <input type="checkbox" id="beni-hatirla" style="width:16px;height:16px;accent-color:var(--accent);cursor:pointer;"/>
+        <span data-i18n="beni_hatirla">Beni hatırla</span>
+      </label>
+      <button class="btn btn-accent" style="width:100%;padding:13px;" onclick="loginDene()" data-i18n="giris_yap">Giriş Yap</button>
+      <div style="text-align:center;margin-top:12px;"><button type="button" onclick="sifremiUnuttum()" style="background:none;border:none;color:var(--text3);font-size:13px;cursor:pointer;text-decoration:underline;padding:6px;">Şifremi unuttum</button></div>
+    </div>
+    <!-- Öğrenci alanları -->
+    <div id="login-ogrenci-fields" style="display:none;">
+      <div class="field"><label data-i18n="telefon_no">Telefon No</label>
+        <input id="login-tel" type="tel" placeholder="Telefon numaranız" onkeydown="if(event.key==='Enter')document.getElementById('login-og-sifre').focus()"/>
+      </div>
+      <div class="field"><label data-i18n="lbl_sifre">Şifre</label>
+        <div style="position:relative;">
+          <input id="login-og-sifre" type="password" placeholder="Şifreniz (ilk girişte son 4 hane)" data-i18n-ph="sifreniz_ph" onkeydown="if(event.key==='Enter')portalLoginDene();" style="padding-right:44px;"/>
+          <button onclick="sifreGozToggle('login-og-sifre',this)" type="button" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--text3);font-size:18px;padding:4px;line-height:1;">👁</button>
+        </div>
+      </div>
+      <label style="display:flex;align-items:center;gap:8px;margin-bottom:16px;cursor:pointer;font-size:13px;color:var(--text2);">
+        <input type="checkbox" id="og-beni-hatirla" checked style="width:16px;height:16px;accent-color:var(--accent);cursor:pointer;"/>
+        <span data-i18n="beni_hatirla">Beni hatırla</span>
+      </label>
+      <button class="btn btn-accent" style="width:100%;padding:13px;" onclick="portalLoginDene()" data-i18n="giris_yap">Giriş Yap</button>
+      <button type="button" class="su-link" onclick="sifreUnuttumAc('ogrenci')">Şifremi Unuttum</button>
+    </div>
+    <!-- Eğitmen alanları -->
+    <div id="login-egitmen-fields" style="display:none;">
+      <div class="field"><label data-i18n="telefon_no">Telefon No</label>
+        <input id="login-eg-tel" type="tel" autocomplete="username" data-i18n-ph="eg_tel_ph" placeholder="Telefon numaranız" onkeydown="if(event.key==='Enter')document.getElementById('login-eg-sifre').focus()"/>
+      </div>
+      <div class="field"><label data-i18n="lbl_sifre">Şifre</label>
+        <div style="position:relative;">
+          <input id="login-eg-sifre" type="password" autocomplete="current-password" data-i18n-ph="sifreniz_ph" placeholder="Şifreniz (ilk girişte son 4 hane)" onkeydown="if(event.key==='Enter')egitmenLoginDene();" style="padding-right:44px;"/>
+          <button onclick="sifreGozToggle('login-eg-sifre',this)" type="button" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--text3);font-size:18px;padding:4px;line-height:1;">👁</button>
+        </div>
+      </div>
+      <label style="display:flex;align-items:center;gap:8px;margin-bottom:16px;cursor:pointer;font-size:13px;color:var(--text2);">
+        <input type="checkbox" id="eg-beni-hatirla" checked style="width:16px;height:16px;accent-color:var(--accent);cursor:pointer;"/>
+        <span data-i18n="beni_hatirla">Beni hatırla</span>
+      </label>
+      <button class="btn btn-accent" id="eg-giris-btn" data-i18n="giris_yap" style="width:100%;padding:13px;" onclick="egitmenLoginDene()">Giriş Yap</button>
+      <button type="button" class="su-link" onclick="sifreUnuttumAc('egitmen')">Şifremi Unuttum</button>
+    </div>
+    <!-- Asistan alanları -->
+    <div id="login-asistan-fields" style="display:none;">
+      <div class="field"><label data-i18n="as_kullanici">Kullanıcı adı</label>
+        <input id="login-as-kullanici" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" data-i18n-ph="as_kullanici_ph" placeholder="Kullanıcı adınız" onkeydown="if(event.key==='Enter')document.getElementById('login-as-sifre').focus()"/>
+      </div>
+      <div class="field"><label data-i18n="lbl_sifre">Şifre</label>
+        <div style="position:relative;">
+          <input id="login-as-sifre" type="password" autocomplete="current-password" data-i18n-ph="sifreyi_girin" placeholder="Şifreyi girin" onkeydown="if(event.key==='Enter')asistanLoginDene();" style="padding-right:44px;"/>
+          <button onclick="sifreGozToggle('login-as-sifre',this)" type="button" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--text3);font-size:18px;padding:4px;line-height:1;">👁</button>
+        </div>
+      </div>
+      <label style="display:flex;align-items:center;gap:8px;margin-bottom:16px;cursor:pointer;font-size:13px;color:var(--text2);">
+        <input type="checkbox" id="as-beni-hatirla" checked style="width:16px;height:16px;accent-color:var(--accent);cursor:pointer;"/>
+        <span data-i18n="beni_hatirla">Beni hatırla</span>
+      </label>
+      <button class="btn btn-accent" id="as-giris-btn" data-i18n="giris_yap" style="width:100%;padding:13px;" onclick="asistanLoginDene()">Giriş Yap</button>
+      <button type="button" class="su-link" onclick="sifreUnuttumAc('asistan')">Şifremi Unuttum</button>
+    </div>
+    <div class="login-error" id="login-error" data-i18n="hatali_sifre">Hatalı şifre, tekrar deneyin.</div>
+  </div>
+</div>

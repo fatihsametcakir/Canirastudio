@@ -1,0 +1,50 @@
+<!-- GELİR & GİDER -->
+  <div class="page" id="pg-gelirgider">
+    <div class="stats-row" id="gg-ozet-row" style="margin-bottom:16px;">
+      <div class="stat-card s3"><div class="stat-label" id="gg-lbl-gelir">Bu Ay Gelir</div><div class="stat-val" id="gg-st-gelir">0</div></div>
+      <div class="stat-card s2"><div class="stat-label" id="gg-lbl-net">Net Kâr</div><div class="stat-val" id="gg-st-net">0</div></div>
+    </div>
+    <div class="gg-grid">
+      <button data-yetki="rp_aylik" class="gg-card" style="--gg-c:var(--green);" onclick="openAylikGelir()">
+        <div class="gg-card-baslik" data-i18n="aylik_gelir">Aylık Gelir</div>
+        <div class="gg-card-ikon">📊</div>
+      </button>
+      <button data-yetki="rp_gider" class="gg-card" style="--gg-c:var(--accent);" onclick="openGiderRaporu()">
+        <div class="gg-card-baslik" data-i18n="gider_raporu">Gider Raporu</div>
+        <div class="gg-card-ikon">💰</div>
+      </button>
+      <button data-yetki="rp_sinif" class="gg-card gg-sinif" style="--gg-c:var(--purple);position:relative;" onclick="openSinifDetaylari()">
+        <div class="gg-card-baslik"><span data-i18n="sinif_detaylari">Sınıf Detayları</span></div>
+        <div class="gg-card-ikon">🎓</div>
+        <div class="eg-uyari-alan" role="button" tabindex="0" onclick="egBekleyenPopupAc(event)"><span class="eg-rozet"></span><div class="eg-metin"><div class="eg-alt" data-i18n="eg_ucret_var">Ödenmemiş eğitmen ücreti var</div></div></div>
+      </button>
+      <button data-yetki="rp_trend" class="gg-card" style="--gg-c:var(--cyan);" onclick="openAylikGelirTrend()">
+        <div class="gg-card-baslik" data-i18n="aylik_gelir_trendi">Aylık Gelir Trendi</div>
+        <div class="gg-card-ikon">📈</div>
+      </button>
+      <button data-yetki="rp_tutma" class="gg-card" style="--gg-c:#3b82f6;" onclick="openTutmaOrani()">
+        <div class="gg-card-baslik" data-i18n="ogrenci_tutma_orani">Öğrenci Tutma Oranı</div>
+        <div class="gg-card-ikon">📉</div>
+      </button>
+      <button data-yetki="rp_doluluk" class="gg-card" id="gg-doluluk" style="--gg-c:var(--cyan,#22d3ee);" onclick="openDoluluk()">
+        <div class="gg-card-baslik" id="gg-doluluk-b">Haftalık Doluluk</div>
+        <div class="gg-card-ikon">📅</div>
+      </button>
+      <button data-yetki="rp_dans" class="gg-card" id="gg-dans-gelir" style="--gg-c:var(--purple);" onclick="openDansGelir()">
+        <div class="gg-card-baslik" id="gg-dans-gelir-b">Dans Türüne Göre Gelir</div>
+        <div class="gg-card-ikon">💃</div>
+      </button>
+      <button class="gg-card ts-gizli" id="gg-tum-subeler" style="--gg-c:var(--green);display:none;" onclick="openTumSubeler()">
+        <div class="gg-card-baslik" id="gg-tum-subeler-b">Tüm Şubeler</div>
+        <div class="gg-card-ikon">🏢</div>
+      </button>
+      <button data-yetki="rp_pasif" class="gg-card" style="--gg-c:var(--amber);" onclick="openPasifOgrRapor()">
+        <div class="gg-card-baslik" data-i18n="devamsiz_tab_pasif">Pasif Öğrenciler</div>
+        <div class="gg-card-ikon">💤</div>
+      </button>
+      <button data-yetki="rp_telek" class="gg-card" style="--gg-c:var(--cyan);" onclick="openTelEksikRapor()">
+        <div class="gg-card-baslik" data-i18n="tel_eksik_btn">Numarası Eksik Öğrenciler</div>
+        <div class="gg-card-ikon">📵</div>
+      </button>
+    </div>
+  </div>

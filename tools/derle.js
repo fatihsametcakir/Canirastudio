@@ -1,0 +1,83 @@
+#!/usr/bin/env node
+/* Modüler kaynağı (src/) derler → test2.html + test2-parca/
+ *   node tools/derle.js            Test 2 (caniratest veritabanı)
+ * Önkoşul: cd tools && npm i --no-save esbuild acorn
+ *
+ * src/giris-test.js  → modüller (import/export)      → test2-parca/uygulama.<özet>.js
+ * src/stil/index.css → konularına göre stil dosyaları → test2-parca/stil.<özet>.css  (açılış ekranının stili ayrıca sayfanın içinde)
+ * src/html/sayfa.html → ekran ve pencere parçaları     → test2.html
+ */
+const fs = require('fs'), path = require('path'), crypto = require('crypto');
+const bul = ad => { try { return require(path.join(__dirname, 'node_modules', ad)); } catch (e) { return require(ad); } };
+const esbuild = bul('esbuild'), acorn = bul('acorn');
+const KOK = path.resolve(__dirname, '..'), SRC = path.join(KOK, 'src');
+const ozet = t => crypto.createHash('md5').update(t).digest('hex').slice(0, 8);
+const oku = f => fs.readFileSync(path.join(SRC, f), 'utf8');
+const dosyalar = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(x => x.isDirectory() ? dosyalar(path.join(d, x.name)) : [path.join(d, x.name)]);
+const KUCULT = { minifyWhitespace: true, minifySyntax: true, charset: 'utf8', legalComments: 'none', target: 'esnext', logLevel: 'error' };
+
+/* Köprü: HTML içindeki onclick="…" gibi yazılar işlevleri adıyla (window üzerinden) bulur. Her modülün dışa verdiği (export) adlar
+ * derleme sırasında window'a canlı bağ (getter/setter) olarak açılır; kaynakta elle liste tutulmaz. */
+const KOPRU = 'function __kopru(o){for(const a in o)Object.defineProperty(window,a,{configurable:true,enumerable:true,get:o[a][0],set:o[a][1]||function(){throw new TypeError(a+" sabittir")}})}';
+const desen = p => p.type === 'Identifier' ? [p.name] : p.type === 'ObjectPattern' ? p.properties.flatMap(x => desen(x.value || x.argument)) : p.type === 'ArrayPattern' ? p.elements.filter(Boolean).flatMap(desen) : [];
+function kopruEkle(yol) {
+  const metin = fs.readFileSync(yol, 'utf8'), ad = [];
+  for (const n0 of acorn.parse(metin, { ecmaVersion: 'latest', sourceType: 'module' }).body) {
+    const n = n0.type === 'ExportNamedDeclaration' && n0.declaration; if (!n) continue; // dışa verilmeyen ad modüle özeldir
+    if (n.type === 'FunctionDeclaration' || n.type === 'ClassDeclaration') { if (!/^ata_|^baslat$/.test(n.id.name)) ad.push([n.id.name, n.type === 'FunctionDeclaration']); }
+    else if (n.type === 'VariableDeclaration') n.declarations.flatMap(d => desen(d.id)).forEach(a => ad.push([a, n.kind !== 'const']));
+  }
+  return ad.length ? metin + `\n;__kopru({${ad.map(([a, yazilir]) => `${a}:[()=>${a}${yazilir ? `,v=>{${a}=v}` : ''}]`).join(',')}});\n` : metin;
+}
+
+async function betikDerle(ortam) {
+  const giris = ortam === 'canli' ? 'giris.js' : 'giris-test.js';
+  const r = await esbuild.build({
+    ...KUCULT, entryPoints: [path.join(SRC, giris)], bundle: true, write: false, format: 'iife', metafile: true, banner: { js: KOPRU }, absWorkingDir: KOK,
+    plugins: [{ name: 'ortam-ve-kopru', setup(b) {
+      b.onResolve({ filter: /^ortam-ayari$/ }, () => ({ path: path.join(SRC, 'ortam', ortam + '.js') }));
+      b.onLoad({ filter: /\.js$/ }, a => /^(giris[\w-]*|uygulama)\.js$|^ortam[\\/]/.test(path.relative(SRC, a.path)) ? undefined : { contents: kopruEkle(a.path), loader: 'js' });
+    } }],
+  });
+  // Hiçbir modül dışarıda kalmamalı: yalnız düğmeden çağrılan bir modül unutulursa o düğme çalışmaz
+  const giren = new Set(Object.keys(r.metafile.inputs).map(x => path.resolve(KOK, x)));
+  const disarida = dosyalar(SRC).filter(f => f.endsWith('.js') && !giren.has(f) && !/^(ortam|acilis)[\\/]|^test[\\/]depo-ayrimi|^giris[\w-]*\.js$/.test(path.relative(SRC, f)) && !(ortam === 'canli' && /^test[\\/]/.test(path.relative(SRC, f))));
+  if (disarida.length) throw new Error('Hiçbir yerden içe alınmayan modül: ' + disarida.map(f => path.relative(SRC, f)).join(', '));
+  return { metin: r.outputFiles[0].text, modul: giren.size };
+}
+
+async function stilDerle() {
+  const r = await esbuild.build({ ...KUCULT, minifySyntax: false, entryPoints: [path.join(SRC, 'stil', 'index.css')], bundle: true, write: false, external: ['data:*'] });
+  const metin = r.outputFiles[0].text;
+  // Açılış ekranı stil dosyası inmeden görünsün: onun kuralları sayfanın içine de konur
+  const kurallar = []; let i = 0, d = 0, t = 0;
+  for (let j = 0; j < metin.length; j++) { const c = metin[j]; if (t) { if (c === '\\') j++; else if (c === t) t = 0; } else if (c === '"' || c === "'") t = c; else if (c === '{') d++; else if (c === '}' && !--d) { kurallar.push(metin.slice(i, j + 1)); i = j + 1; } }
+  const kritik = kurallar.filter(k => { const s = k.slice(0, k.indexOf('{')); return /^(:root(\[[^\]]*\])?|html|body|\*|html,body)$/.test(s.trim()) || /#splash|\.sp-|#spr|#spg/.test(/^@(media|supports)/.test(s) ? k : s) || (/^@(-webkit-)?keyframes/.test(s) && new RegExp('\\b' + s.split(/\s+/)[1] + '\\b').test(kurallar.filter(x => /#splash|\.sp-/.test(x.slice(0, x.indexOf('{')))).join(''))); });
+  return { metin, kritik: kritik.join('') };
+}
+
+async function sayfaDerle(ortam, { betik, stil, kritik }) {
+  const kucukBetik = f => { const k = esbuild.transformSync(oku(f), KUCULT).code.trim(); return /^import\b|await import/.test(k) ? k : k; };
+  let h = oku('html/sayfa.html');
+  h = h.replace(/[ \t]*<!-- @ekle ([\w./-]+) -->/g, (m, f) => oku('html/' + f).trimEnd());
+  if (ortam === 'test') h = h.replace('<head>', () => `<head>\n<script>${kucukBetik('test/depo-ayrimi.js')}</script>`).replace('<title>', '<title>[TEST 2] ').replace('<body>', () => '<body>\n' + oku('test/rozet.html').trim());
+  h = h.replace(/<!-- @betik ([\w./-]+) -->/g, (m, f) => `<script>${kucukBetik(f)}</script>`);
+  h = h.replace('<!-- @kritik-stil -->', () => `<style>${kritik}</style>`).replace('<!-- @stil -->', () => `<link rel="stylesheet" href="${stil}">`).replace('<!-- @uygulama -->', () => `<script src="${betik}"></script>`);
+  h = h.replace(/<!--(?!\[)[\s\S]*?-->\n?/g, '');
+  const kalan = h.match(/@(ekle|betik|stil|uygulama|kritik-stil)\b/); if (kalan) throw new Error('Yerine konmamış: ' + kalan[0]);
+  if (ortam === 'test' && /canirinastudio(?!\.)/.test(h)) throw new Error('Test sayfasında canlı proje adı geçiyor');
+  return h;
+}
+
+async function derle({ ortam = 'test', ad = 'test2' } = {}) {
+  const [js, css] = await Promise.all([betikDerle(ortam), stilDerle()]);
+  if (ortam === 'test' && js.metin.includes('canirinastudio')) throw new Error('Test betiğinde canlı proje adı geçiyor');
+  const klasor = path.join(KOK, ad + '-parca'); fs.rmSync(klasor, { recursive: true, force: true }); fs.mkdirSync(klasor);
+  const yaz = (f, t, uz) => { const y = `${f}.${ozet(t)}.${uz}`; fs.writeFileSync(path.join(klasor, y), t); return `${ad}-parca/${y}`; };
+  const h = await sayfaDerle(ortam, { betik: yaz('uygulama', js.metin, 'js'), stil: yaz('stil', css.metin, 'css'), kritik: css.kritik });
+  fs.writeFileSync(path.join(KOK, ad + '.html'), h);
+  const kb = t => Math.round(Buffer.byteLength(t) / 1024) + ' KB';
+  return `${ad}.html derlendi: ${js.modul} modül; sayfa ${kb(h)} (açılış stili ${kb(css.kritik)}), betik ${kb(js.metin)}, stil ${kb(css.metin)}`;
+}
+module.exports = { derle, betikDerle, SRC, KOK };
+if (require.main === module) derle().then(console.log).catch(e => { console.error('HATA: ' + (e.message || e)); process.exit(1); });

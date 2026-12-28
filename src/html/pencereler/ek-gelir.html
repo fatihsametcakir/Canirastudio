@@ -1,0 +1,13 @@
+<div class="overlay" id="m-ek-gelir"><div class="confirm-sheet">
+  <div class="sheet-handle"></div>
+  <div style="font-size:17px;font-weight:600;margin-bottom:14px;" id="ekgl-baslik">Yeni Ek Gelir</div>
+  <div class="field"><label>Gelir Adı</label><input id="ekgl-ad" type="text" maxlength="60" placeholder="Bağış, etkinlik, satış…"/></div>
+  <div class="field"><label>Tarih</label><input id="ekgl-tarih" type="date"/></div>
+  <div class="field"><label>Tutar (₺)</label><input id="ekgl-tutar" type="number" inputmode="decimal" placeholder="5000"/></div>
+  <div class="field"><label>Açıklama (isteğe bağlı)</label><input id="ekgl-acik" type="text" maxlength="120" placeholder="Not"/></div>
+  <div style="font-size:11px;color:var(--text3);margin:-2px 0 12px;line-height:1.5;">Tutar bir kez, seçtiğin tarihin ayının gelirine eklenir; her ay tekrarlanmaz.</div>
+  <div style="display:flex;gap:10px;margin-top:6px;">
+    <button class="btn btn-ghost" style="flex:1;padding:13px;" onclick="closeModal('m-ek-gelir')">İptal</button>
+    <button class="btn btn-accent" style="flex:1;padding:13px;" onclick="ekGelirKaydet()">Kaydet</button>
+  </div>
+</div></div>

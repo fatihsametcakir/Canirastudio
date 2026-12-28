@@ -7,6 +7,7 @@ async function tarayici() { return chromium.launch(); }
 
 // Sayfayı açar; ağ isteklerini (Firebase, yazı tipi, CDN) keser, açılış/giriş ekranını gizler.
 async function sayfaAc(b, dosya = 'test.html', { genislik = 390, yukseklik = 844 } = {}) {
+  if (process.env.TEST_SAYFA && dosya === 'test.html') dosya = process.env.TEST_SAYFA; // aynı testleri başka bir sayfaya karşı çalıştırmak için (ör. test2.html)
   const ctx = await b.newContext({ viewport: { width: genislik, height: yukseklik }, reducedMotion: 'reduce' });
   const p = await ctx.newPage();
   p.hatalar = [];

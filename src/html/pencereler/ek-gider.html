@@ -1,0 +1,15 @@
+<div class="overlay" id="m-ek-gider"><div class="confirm-sheet">
+  <div class="sheet-handle"></div>
+  <div style="font-size:17px;font-weight:600;margin-bottom:14px;" id="ekg-baslik">Yeni Ek Gider</div>
+  <div class="field" id="ekg-ad-alan"><label>Gider Adı</label><input id="ekg-ad" type="text" maxlength="60" placeholder="Ev kirası, reklam, ek maaş…"/></div>
+  <div class="field" id="ekg-tarih-alan"><label>Hangi Tarihten İtibaren Geçerli</label><input id="ekg-tarih" type="date"/></div>
+  <div class="field" id="ekg-tutar-alan"><label>Aylık Tutar (₺)</label><input id="ekg-tutar" type="number" inputmode="decimal" placeholder="15000"/></div>
+<div id="ekg-bol-alan">
+  <label class="bol-kutu" for="ekg-bol"><input type="checkbox" id="ekg-bol"/><span class="bol-ik"></span><span class="bol-metin"><b>Sınıflara bölünsün</b><small>İşaretliyse aktif sınıflara, açık kaldıkları gün oranında paylaştırılır; sınıfın kârından ve asistan payından düşer. İşaretli değilse yalnızca toplam gelirden düşer. Aralık 2026 ve sonrası için geçerlidir.</small></span></label>
+</div>
+  <div id="ekg-not" style="font-size:11px;color:var(--text3);margin:-2px 0 12px;line-height:1.5;">Tutar, seçtiğin tarihin içinde bulunduğu aydan itibaren her ay gidere yazılır. Gideri bitirmek için, bitmesini istediğin aydan itibaren 0 ₺ gir.</div>
+  <div style="display:flex;gap:10px;margin-top:6px;">
+    <button class="btn btn-ghost" style="flex:1;padding:13px;" onclick="closeModal('m-ek-gider')">İptal</button>
+    <button class="btn btn-accent" style="flex:1;padding:13px;" onclick="ekGiderKaydet()">Kaydet</button>
+  </div>
+</div></div>

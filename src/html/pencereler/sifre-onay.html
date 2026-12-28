@@ -1,0 +1,10 @@
+<div class="overlay" id="m-sifre-onay"><div class="confirm-sheet so-kart">
+  <div class="so-ikon" id="so-onay-ikon">🔐</div>
+  <div class="so-baslik" id="so-onay-baslik">Emin misiniz?</div>
+  <div id="so-onay-mesaj" class="so-mesaj"></div>
+  <div id="so-onay-liste" class="so-liste"></div>
+  <div class="field"><label>Şifreniz</label><input id="so-onay-sifre" type="password" autocomplete="new-password" placeholder="Giriş şifrenizi yazın" onkeydown="if(event.key==='Enter')sifreliOnayUygula()"/></div>
+  <div id="so-onay-hata" style="display:none;color:var(--accent);font-size:12.5px;margin:-2px 0 8px;"></div>
+  <button class="btn btn-danger" style="width:100%;padding:13px;" id="so-onay-btn" onclick="sifreliOnayUygula()">Devam Et</button>
+  <button class="btn btn-ghost" style="width:100%;padding:13px;margin-top:4px;" onclick="sifreliOnayVazgec()">Vazgeç</button>
+</div></div>

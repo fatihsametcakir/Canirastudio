@@ -1,0 +1,16 @@
+<!-- PARAMETRELER SAYFASI (tatil, pratik, kira) -->
+<div class="page" id="pg-egitmen-panel">
+  <div style="margin-bottom:14px;padding:14px;background:linear-gradient(135deg,#fbbf2414,var(--surface2) 60%);border-radius:var(--radius);border:1px solid #fbbf2435;">
+    <div style="font-size:12px;font-weight:600;color:var(--amber);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;" data-i18n="tatil_gunleri">🎌 Tatil Günleri</div>
+    <div style="font-size:12px;color:var(--text2);margin-bottom:10px;line-height:1.5;" data-i18n="tatil_aciklama">Bayram, resmi tatil gibi dersin yapılmadığı günleri ekle — o günler yoklama ve ders hesabına katılmaz.</div>
+    <button class="btn btn-accent" style="width:100%;margin-bottom:12px;" onclick="tatilEkleAc()" data-i18n="btn_tatil_ekle">＋ Tatil Ekle</button>
+    <div id="tatil-liste"></div>
+  </div>
+  <div style="margin-bottom:14px;padding:14px;background:linear-gradient(135deg,#34d39914,var(--surface2) 60%);border-radius:var(--radius);border:1px solid #34d39935;">
+    <div style="font-size:12px;font-weight:600;color:var(--green);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;" data-i18n="x_pratik_yok_baslik">🚫 Pratik Yapılmayan Günler</div>
+    <div style="font-size:12px;color:var(--text2);margin-bottom:10px;line-height:1.5;" data-i18n="x_pratik_yok_acik">Bazı haftalar pratik yapılmıyor olabilir (tatil, iptal vb.) — o Cumartesiyi buradan işaretle, o dönem için ücrete dahil edilmesin.</div>
+    <div id="ga-pratik-iptal-liste" style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px;"></div>
+    <button class="btn btn-accent" style="width:100%;" onclick="gaPratikIptalEkle()" data-i18n="x_pratik_yok_btn">＋ Pratik Yapılmayan Tarih Ekle</button>
+  </div>
+  <div id="egitmen-panel-content2"></div>
+</div>

@@ -1,0 +1,24 @@
+<!-- EĞİTMEN PANELİ -->
+<div id="egitmen-screen">
+  <div class="portal-header">
+    <div class="portal-marka"><svg class="tb-mark" viewBox="20 30 150 140" width="30" height="28" aria-hidden="true"><defs><linearGradient id="tbgp2" gradientUnits="userSpaceOnUse" x1="30" y1="20" x2="170" y2="180"><stop offset="0" stop-color="#f8e7ae"/><stop offset=".38" stop-color="#d9ac52"/><stop offset=".62" stop-color="#f4dc92"/><stop offset="1" stop-color="#b0842f"/></linearGradient></defs><g fill="none" stroke="url(#tbgp2)" stroke-linecap="round"><path d="M146 60 A56 56 0 1 0 146 140" stroke-width="8"/><path d="M138 70 A44 44 0 1 0 138 130" stroke-width="4"/><line x1="112" y1="52" x2="112" y2="148" stroke-width="8"/><line x1="121" y1="62" x2="121" y2="138" stroke-width="4"/></g><circle cx="150" cy="100" r="7" fill="url(#tbgp2)"/></svg><div class="topbar-title"><b class="tb-gold">Can &amp; Irina</b><span>Dance Studio</span></div></div>
+    <div class="ph-sag">
+      <button id="langBtnEg" class="ph-dil" onclick="cycleLang()" title="Dil / Language / Язык">TR</button>
+      <button class="ph-daire" onclick="egSifreModal(false)" data-i18n-title="sifre_degistir" title="Şifre Değiştir" aria-label="Şifre Değiştir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M10.9 12.1L20 3"/><path d="M16.5 6.5l2.5 2.5"/><path d="M14 9l2 2"/></svg></button>
+      <button class="ph-daire ph-cikis" onclick="egitmenCikis()" data-i18n-title="eg_cikis" title="Çıkış" aria-label="Çıkış"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5h-8a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8"/><path d="M10.5 12h10"/><path d="M17 8.5l3.5 3.5-3.5 3.5"/></svg></button>
+    </div>
+  </div>
+  <div class="portal-body">
+    <div style="margin-bottom:14px;">
+      <div style="font-family:Fraunces,serif;font-size:22px;font-weight:600;" id="eg-baslik"></div>
+      <div style="font-size:13px;color:var(--text3);margin-top:2px;" id="eg-alt"></div>
+    </div>
+    <div id="eg-icerik"></div>
+  </div>
+  <nav class="bottom-nav">
+    <button class="nav-item c-og active" id="egtab-ogrenciler" onclick="egTab('ogrenciler')"><div class="nav-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M2.8 20c.4-3.6 3-5.6 6.2-5.6s5.8 2 6.2 5.6"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 14.6c2.8-.2 4.4 1.4 4.7 4.4"/></svg></div><span class="nav-label" data-i18n="nav_ogrenciler">Öğrenciler</span></button>
+    <button class="nav-item c-si" id="egtab-siniflar" onclick="egTab('siniflar')"><div class="nav-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l9 4.8-9 4.8-9-4.8 9-4.8z"/><path d="M3 12.6l9 4.8 9-4.8"/><path d="M3 16.8l9 4.7 9-4.7"/></svg></div><span class="nav-label" data-i18n="nav_siniflar">Sınıflar</span></button>
+    <button class="nav-item c-ozel" id="egtab-ozel" onclick="egTab('ozel')"><div class="nav-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="9" r="3.4"/><path d="M3.5 21c.4-4 3-6.3 6.5-6.3s6.1 2.3 6.5 6.3"/><path d="M19 3.2l.9 1.9 2.1.3-1.5 1.5.4 2.1-1.9-1-1.9 1 .4-2.1-1.5-1.5 2.1-.3z"/></svg></div><span class="nav-label" data-i18n="nav_ozel_k">Özel Dersler</span></button>
+    <button class="nav-item c-od" id="egtab-gelir" onclick="egTab('gelir')"><div class="nav-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/><path d="M2.5 10h19"/><path d="M6 14.5h4"/></svg></div><span class="nav-label" data-i18n="eg_gelir">Gelir</span></button>
+  </nav>
+</div>
