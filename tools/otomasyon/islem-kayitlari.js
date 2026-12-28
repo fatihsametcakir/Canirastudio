@@ -77,6 +77,15 @@ async function kos({ dosya = 'test.html' } = {}) {
       const kart = async () => { islemKayitAc(); ikKonuAc('ogrenci'); await bek(60); const r = [...document.querySelectorAll('#ik-liste .ik-kart')].map(c => [c.querySelector('.ik-ust b').textContent, [...c.querySelectorAll('.ik-sat')].map(s => s.textContent.replace(/\s+/g, ' ').trim())]); return r; };
       const al = async f => { IK.dokunus = Date.now(); IK.isZ = 0; await f(); return (await kart())[0]; };
       kur(); o.iadesiz = await al(() => ogrenciPasifeAlYap('o', null)); kur(); o.iadeli = await al(() => ogrenciPasifeAlYap('o', { ...ogrenciIadeHesapla('o') })); kur(); S.odemeler = []; o.dersiYok = await al(() => ogrenciPasifeAlYap('o', null));
+      // Aktife alma (Fatih 29 Aralık 01:18): mevcut dersiyle, dersi sıfırlanarak, 0 dersle. Gerçek düğme akışıyla
+      { const onay0 = window.confirm_, uy0 = window.aktifHakUyari, asil = simdikiZaman; confirm_ = (a, b, f) => { window.__f = f; }; aktifHakUyari = () => {}; renderOgDetay = () => {}; const akt = () => al(async () => { await toggleOgrenciDurum('o'); await window.__f(); await bek(80); });
+        const sakla = () => { const h = JSON.parse(localStorage.getItem('test_islem')); h.forEach(x => { const d = JSON.parse(x.deg); d.forEach(f => delete f.d); x.deg = JSON.stringify(d); }); localStorage.setItem('test_islem', JSON.stringify(h)); };
+        kur(); await ogrenciPasifeAlYap('o', null); o.aAyni = await akt(); o.aVeri = [S.ogrenciler[0].durum, S.ogrenciGecmisi.filter(x => x.olay === 'aktif').length]; sakla(); S_RAW.ogrenciGecmisi = S.ogrenciGecmisi; o.aEski = (await kart())[0];
+        kur(); await ogrenciPasifeAlYap('o', { ...ogrenciIadeHesapla('o') }); o.aIade = await akt();
+        kur(); S.odemeler = []; await ogrenciPasifeAlYap('o', null); o.aBos = await akt();
+        kur(); await ogrenciPasifeAlYap('o', null); { const T = asil().getTime() + 6 * 864e5; simdikiZaman = () => new Date(T); bugunTarih = () => simdikiZaman().toISOString().slice(0, 10); } o.aSonra = await akt(); o.aHak = hesaplaKayit('o', 's').hak; o.aDil = {};
+        for (const l of ['en', 'ru']) { LANG = l; applyLang(); const x = (await kart())[0]; o.aDil[l] = [/[ğışİĞŞ]/.test(x.flat().join(' ').replace(/Salı/g, '')), [...document.querySelectorAll('.ik-kart,.ik-sat,.ik-ust')].some(q => q.scrollWidth > q.clientWidth + 1)]; } LANG = 'tr'; applyLang();
+        simdikiZaman = asil; confirm_ = onay0; aktifHakUyari = uy0; }
       kur(); o.dondur = await al(() => donmaYaz('s', 'k', { bas: '2026-12-28', son: '2027-01-11', ders: 2, acik: false, ogr: false })); CUR_SINIF = 's'; CUR_KAYIT = 'k'; openKayitIslem = () => {}; _DONMA_COZ_ONAY = true; o.coz = await al(() => toggleDondur());
       kur(); o.plan = await al(() => donmaYaz('s', 'k', { bas: '2027-01-05', son: '2027-01-25', ders: 3, acik: true, ogr: true }));
       // Ayrıntısı kayda eklenmemiş eski kayıt: aynı andaki geçmiş satırından okunur
@@ -86,6 +95,10 @@ async function kos({ dosya = 'test.html' } = {}) {
     if (process.env.GOSTER) console.log(JSON.stringify(ay, null, 1));
     esit('iadesiz', ay.iadesiz, ['İadesiz Pasife Alındı', ['Kalan ders: +3 · Salı 20:00', 'İade: Yapılmadı', 'Hak edişe yazılan: 1.500 ₺']]); esit('iadeli', ay.iadeli, ['İadeli Pasife Alındı', ['Kalan ders: +3 · Salı 20:00', 'İade: 1.500 ₺']]); esit('dersi yok', [ay.dersiYok[0], ay.dersiYok[1].slice(-1)[0]], ['Pasife Alındı', 'İade: Yok (kalan dersi yoktu)']);
     esit('dondurma', ay.dondur, ['Donduruldu', ['Süre: 2 Hafta · 2 Ders', 'Başlangıç: 28 Aralık 2026', 'Açılacağı gün: 12 Ocak 2027', 'Üye türü: Standart Üye']]); esit('elle çözme', ay.coz, ['Çözüldü', ['Süre: 2 Hafta', 'Başlangıç: 28 Aralık 2026', 'Açılacağı gün: 12 Ocak 2027']]); esit('planlı', ay.plan, ['Dondurma Planlandı', ['Süre: 3 Hafta · 3 Ders', 'Başlangıç: 5 Ocak 2027', 'Açılacağı gün: 26 Ocak 2027 (bitiş seçilmedi)', 'Üye türü: Öğrenci']]);
+    const AY = ['Mevcut Dersiyle Aktife Alındı', ['Ders hakkı: +3 · Salı 20:00', 'Pasife alındığı gün: Aynı gün']];
+    esit('aktife: aynı gün', ay.aAyni, AY); esit('aktife: hesap denemesi veriyi bozmaz', ay.aVeri, ['aktif', 1]); esit('aktife: eski kayıt', ay.aEski, AY);
+    esit('aktife: iade edilmiş', ay.aIade, ['0 Dersle Aktife Alındı', ['Pasife alınırken: +3 · Salı 20:00', 'Ders hakkı: 0', 'Pasife alındığı gün: Aynı gün', 'Yapılan iade: 1.500 ₺']]); esit('aktife: dersi yoktu', [ay.aBos[0], ay.aBos[1][0]], ['0 Dersle Aktife Alındı', 'Ders hakkı: 0']);
+    esit('aktife: başka gün', [ay.aSonra[0], ay.aSonra[1].slice(0, 2), ay.aHak], ['Dersi Sıfırlanarak Aktife Alındı', ['Pasife alınırken: +3 · Salı 20:00', 'Ders hakkı: 0'], 0]); esit('aktife: çeviri', ay.aDil, { en: [false, false], ru: [false, false] });
     esit('eski kayıt', ay.eski, 'İadesiz Pasife Alındı'); esit('ayrıntı çevirisi', ay.dil, { en: [false, false, false], ru: [false, false, false] });
     p.hatalar.forEach(x => H.push('  ✗ sayfa hatası: ' + x));
   } finally { await b.close(); }

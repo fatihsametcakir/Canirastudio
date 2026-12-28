@@ -276,6 +276,66 @@ async function ikGonder(asil, writes, kayitlar) {
   if (r.ok) kayitlar.forEach(([id, k]) => ikDepo.yazildi(id, k));
   return r;
 }
+/* Pasife alma, dondurma ve çözmenin ayrıntısı (iade, süre) aynı istekteki öğrenci geçmişi satırındadır: kayda kısa hali eklenir */
+const ikOlayOz = g =>
+  g.olay === 'pasif' && g.pasifHak
+    ? {
+        olay: 'pasif',
+        hak: (g.pasifHak.liste || []).map(x => [x.sinifId, x.v]),
+        iade: g.pasifHak.iade || 0,
+        hakedis: g.pasifHak.hakedis || 0
+      }
+    : g.olay === 'dondur' && g.donma
+      ? { olay: 'dondur', bas: g.tarih, son: g.donma.son, ders: g.donma.ders, acik: !!g.donma.acik, ogr: g.donma.ogr }
+      : g.olay === 'coz'
+        ? { olay: 'coz', oto: !!g.otomatik, iptal: !!g.iptal }
+        : g.olay === 'aktif'
+          ? ikAktifOz(g)
+          : null;
+/* Aktife alma: hangi dersle döndü. `once` = pasife alındığı andaki dersler (geçmişte yazıyorsa), `hak` = döndüğü andaki dersler */
+function ikAktifOz(g) {
+  const gec = ikHam('ogrenciGecmisi').filter(x => x.ogrenciId === g.ogrenciId),
+    z = g.olusturma || 0,
+    p = gec
+      .filter(x => x.olay === 'pasif' && x !== g && (x.olusturma || 0) <= z)
+      .sort((a, b) => (b.olusturma || 0) - (a.olusturma || 0))[0],
+    ph = p && p.pasifHak,
+    o = { olay: 'aktif', iade: (ph && ph.iade) || 0, gun: p && p.tarih ? [p.tarih, g.tarih] : null };
+  if (ph) o.once = (ph.liste || []).map(x => [x.sinifId, x.v]);
+  const og = S.ogrenciler.find(x => x.id === g.ogrenciId);
+  if (og && og.durum === 'pasif' && !gec.some(x => x.id && x.id === g.id)) {
+    // Kayıt anı: öğrenci aktife alınmış gibi hesaplanır, veri aynı satırda geri konur (ekran çizilmez)
+    const liste = S.ogrenciGecmisi;
+    try {
+      S.ogrenciGecmisi = liste.concat([g]);
+      og.durum = 'aktif';
+      o.hak = pasifHakListe(og.id).map(x => [x.sinifId, x.v]);
+    } catch (e) {
+      delete o.hak;
+    } finally {
+      S.ogrenciGecmisi = liste;
+      og.durum = 'pasif';
+    }
+  } else {
+    // Eski kayıt: aktife almanın hemen ardından yazılan 'N dersle aktif edildi' satırlarından; satır yoksa ders 0'dı
+    const h = gec.filter(x => x.olay === 'aktif_hak' && (x.olusturma || 0) >= z && (x.olusturma || 0) - z < 60000);
+    if (h.length || ph) o.hak = h.map(x => [x.sinifId, x.aktifHak]);
+  }
+  return o;
+}
+function ikAyrinti(f, olaylar) {
+  if (f.t !== 'd' || !['ogrenciler', 'siniflar'].includes(f.c)) return;
+  const og = f.c === 'ogrenciler';
+  const l = olaylar
+    .filter(g =>
+      og
+        ? ['pasif', 'aktif'].includes(g.olay) && g.ogrenciId === f.id
+        : ['dondur', 'coz'].includes(g.olay) && g.sinifId === f.id
+    )
+    .map(g => [g.ogrenciId, ikOlayOz(g)])
+    .filter(x => x[1]);
+  if (l.length) f.d = l;
+}
 async function ikYaz(asil, url, opts) {
   const ist = IK.dur ? null : ikIstek(url, opts);
   if (!ist) return asil(url, opts);
@@ -306,6 +366,8 @@ async function ikYaz(asil, url, opts) {
     if (f.c === 'ogrenci_hesaplar') f.og = f.id;
   });
   if (!farklar.length) return asil(url, opts);
+  const olaylar = ist.w.filter(x => !x.delete && ikYer(x)[0] === 'ogrenciGecmisi').map(x => ikNesne(x.update.fields));
+  if (olaylar.length) farklar.forEach(f => ikAyrinti(f, olaylar));
   const r = await ikGonder(asil, ist.w, ikKayitlar(farklar));
   if (ist.toplu || !r.ok) return r;
   return new Response(JSON.stringify(ist.w[0].delete ? {} : { name: ist.name, fields: ist.w[0].update.fields }), {
@@ -572,6 +634,7 @@ function ikKartlar() {
     let l = [];
     try {
       l = JSON.parse(k.deg || '[]');
+      l.forEach(f => (f.z = k.zaman));
     } catch (e) {}
     const son = grup[grup.length - 1];
     if (son && k.is && son.k.is === k.is && !son.k.oto === !k.oto) son.l = l.concat(son.l);
@@ -909,6 +972,105 @@ function ikSatirlar(o, atla) {
   return r;
 }
 const ikVar = (o, k) => o.a.find(x => x[0] === k);
+/* Kayda eklenmiş ayrıntı; yoksa (eski kayıt ya da ayrı yazılan geçmiş) aynı andaki öğrenci geçmişi satırından okunur */
+function ikAyr(o, ogId, olay) {
+  const x = (o.d || []).find(y => y[0] === ogId && olay.includes(y[1].olay));
+  if (x) return x[1];
+  const g = ikHam('ogrenciGecmisi').find(
+    y =>
+      y.ogrenciId === ogId &&
+      olay.includes(y.olay) &&
+      (o.c === 'ogrenciler' || y.sinifId === o.id) &&
+      Math.abs((y.olusturma || 0) - (o.z || 0)) < 15000
+  );
+  return g ? ikOlayOz(g) : null;
+}
+const ikDersYaz = n =>
+  LANG === 'en' ? n + ' Lesson' + (Math.abs(n) === 1 ? '' : 's') : LANG === 'ru' ? n + ' ур.' : n + ' Ders';
+const ikHakYaz = l => l.map(([si, v]) => (v > 0 ? '+' : '−') + Math.abs(v) + ' · ' + ikSi(si));
+/* Aktife alma başlığı ve satırları: mevcut dersiyle mi, dersi sıfırlanarak mı, 0 dersle mi */
+function ikAktifBas(d) {
+  if (!d || !d.hak) return L3('Aktife Alındı', 'Made Active', 'Активирован');
+  if (d.hak.length)
+    return L3('Mevcut Dersiyle Aktife Alındı', 'Made Active, Lessons Kept', 'Активирован, уроки сохранены');
+  if ((d.once || []).length && !(d.iade > 0))
+    return L3('Dersi Sıfırlanarak Aktife Alındı', 'Made Active, Lessons Reset', 'Активирован, уроки обнулены');
+  return L3('0 Dersle Aktife Alındı', 'Made Active With 0 Lessons', 'Активирован с 0 уроков');
+}
+function ikAktifSat(d) {
+  if (!d || !d.hak) return [];
+  const once = d.once || [],
+    ayni = JSON.stringify(once) === JSON.stringify(d.hak),
+    ders = L3('Ders hakkı', 'Lessons', 'Уроки'),
+    bir = d.gun && d.gun[0] === d.gun[1];
+  return [
+    ...(d.once && !ayni
+      ? (once.length ? ikHakYaz(once) : ['0']).map(x => [
+          L3('Pasife alınırken', 'When made inactive', 'При отключении'),
+          '',
+          x
+        ])
+      : []),
+    ...(d.hak.length ? ikHakYaz(d.hak) : ['0']).map(x => [ders, '', x]),
+    ...(d.gun
+      ? [
+          [
+            L3('Pasife alındığı gün', 'Made inactive on', 'Отключён'),
+            '',
+            bir ? L3('Aynı gün', 'Same day', 'В тот же день') : ikTar(d.gun[0])
+          ]
+        ]
+      : []),
+    ...(d.iade > 0 ? [[L3('Yapılan iade', 'Refund made', 'Возврат'), '', ikTl(d.iade)]] : [])
+  ];
+}
+function ikPasifSat(d) {
+  const l = d.hak || [];
+  return [
+    ...l.map(([si, v]) => [
+      L3('Kalan ders', 'Lessons left', 'Осталось уроков'),
+      '',
+      (v > 0 ? '+' : '−') + Math.abs(v) + ' · ' + ikSi(si)
+    ]),
+    [
+      L3('İade', 'Refund', 'Возврат'),
+      '',
+      d.iade > 0
+        ? ikTl(d.iade)
+        : l.some(x => x[1] > 0)
+          ? L3('Yapılmadı', 'None', 'Не сделан')
+          : L3('Yok (kalan dersi yoktu)', 'None (no lessons left)', 'Нет (уроков не осталось)')
+    ],
+    ...(d.hakedis > 0 && !(d.iade > 0)
+      ? [[L3('Hak edişe yazılan', 'Credited to instructor', 'Засчитано педагогу'), '', ikTl(d.hakedis)]]
+      : [])
+  ];
+}
+/* Süre: açılacağı güne kadar geçen tam hafta (tatil haftaları dahil) ve donan ders sayısı */
+function ikDonmaSat(bas, son, d) {
+  if (!bas || !son) return [];
+  const ac = ikGunEkle(son, 1),
+    h = Math.max(1, Math.floor((Date.parse(ac) - Date.parse(bas)) / 604800000)),
+    hf = LANG === 'en' ? h + ' Week' + (h === 1 ? '' : 's') : LANG === 'ru' ? h + ' нед.' : h + ' Hafta';
+  return [
+    [L3('Süre', 'Duration', 'Срок'), '', hf + (d && d.ders ? ' · ' + ikDersYaz(d.ders) : '')],
+    [L3('Başlangıç', 'From', 'С'), '', ikTar(bas)],
+    [
+      L3('Açılacağı gün', 'Reopens on', 'Откроется'),
+      '',
+      ikTar(ac) + (d && d.acik ? ' ' + L3('(bitiş seçilmedi)', '(no end date chosen)', '(без даты окончания)') : '')
+    ],
+    ...(d && d.ogr != null
+      ? [
+          [
+            L3('Üye türü', 'Member type', 'Тип участника'),
+            '',
+            d.ogr ? L3('Öğrenci', 'Student', 'Учащийся') : L3('Standart Üye', 'Standard', 'Обычный')
+          ]
+        ]
+      : [])
+  ];
+}
 function ikAnlat(l) {
   const r = [],
     yok = {},
@@ -935,7 +1097,16 @@ function ikAnlat(l) {
           }
         );
         return;
-      case 'ogrenciler':
+      case 'ogrenciler': {
+        // Dondururken seçilen üye türü 'Donduruldu' kartında yazar, ayrı satır olmaz
+        if (
+          o.t === 'd' &&
+          o.a.every(x => x[0] === 'okulOgrencisi') &&
+          l.some(q => q.c === 'siniflar' && (q.d || []).some(y => y[0] === o.id && y[1].olay === 'dondur'))
+        )
+          return;
+        const pd = sd && sd[2] === 'pasif' && !e && !s ? ikAyr(o, o.id, ['pasif']) : null,
+          ak = sd && sd[2] === 'aktif' && !e && !s ? ikAyr(o, o.id, ['aktif']) : null;
         ekle(
           e
             ? L3('Öğrenci Eklendi', 'Student Added', 'Ученик добавлен')
@@ -943,17 +1114,22 @@ function ikAnlat(l) {
               ? L3('Öğrenci Silindi', 'Student Deleted', 'Ученик удалён')
               : sd
                 ? sd[2] === 'pasif'
-                  ? L3('Pasife Alındı', 'Made Inactive', 'Стал неактивным')
-                  : L3('Aktife Alındı', 'Made Active', 'Активирован')
+                  ? pd && pd.iade > 0
+                    ? L3('İadeli Pasife Alındı', 'Made Inactive With Refund', 'Стал неактивным, с возвратом')
+                    : pd && (pd.hak || []).some(x => x[1] > 0)
+                      ? L3('İadesiz Pasife Alındı', 'Made Inactive, No Refund', 'Стал неактивным, без возврата')
+                      : L3('Pasife Alındı', 'Made Inactive', 'Стал неактивным')
+                  : ikAktifBas(ak)
                 : L3('Öğrenci Bilgisi Değişti', 'Student Details Changed', 'Данные ученика изменены'),
           o,
           {
             ad: s ? b.ad || '' : og,
-            sat: e || s ? [] : ikSatirlar(o, ['durum']),
+            sat: e || s ? [] : (pd ? ikPasifSat(pd) : ikAktifSat(ak)).concat(ikSatirlar(o, ['durum'])),
             renk: s || (sd && sd[2] === 'pasif') ? 'var(--accent)' : ''
           }
         );
         return;
+      }
       case 'siniflar': {
         const kay = ikVar(o, 'kayitlar'),
           tel = ikVar(o, 'telafiler'),
@@ -964,7 +1140,12 @@ function ikAnlat(l) {
             const v = y || x,
               f = x && y ? ikFark('kayit', '', x, y) : null;
             if (x && y && !f) return;
-            const dn = f && ikVar(f, 'donduruldu'),
+            // Başlangıcı ileri tarihli dondurmada 'donduruldu' değişmez, yalnız tarihler yazılır
+            const dBas = f && ikVar(f, 'donmaBas'),
+              dy = f && (ikVar(f, 'donduruldu') || dBas) ? ikAyr(o, v.ogrenciId, ['dondur', 'coz']) : null,
+              dh = f && ikVar(f, 'donduruldu'),
+              dn = dh && !!dh[1] !== !!dh[2] ? dh : null, // boş → false gerçek çözülme değildir
+              plan = !dn && dBas ? (dBas[2] ? 'var' : 'iptal') : '',
               tp = f && ikVar(f, 'tip'),
               sat = f
                 ? ikSatirlar(f, [
@@ -984,19 +1165,30 @@ function ikAnlat(l) {
                 ? L3('Sınıfa Eklendi', 'Added to Class', 'Добавлен в группу')
                 : !y
                   ? L3('Sınıftan Çıkarıldı', 'Removed From Class', 'Убран из группы')
-                  : dn
-                    ? dn[2]
-                      ? L3('Donduruldu', 'Frozen', 'Заморожен')
-                      : L3('Çözüldü', 'Unfrozen', 'Разморожен')
-                    : tp
-                      ? L3('Kayıt Türü Değişti', 'Enrolment Type Changed', 'Тип записи изменён')
-                      : L3('Sınıf Kaydı Değişti', 'Enrolment Changed', 'Запись изменена'),
+                  : plan
+                    ? plan === 'var'
+                      ? L3('Dondurma Planlandı', 'Freeze Planned', 'Заморозка запланирована')
+                      : L3('Planlı Dondurma İptal Edildi', 'Planned Freeze Cancelled', 'План заморозки отменён')
+                    : dn
+                      ? dn[2]
+                        ? L3('Donduruldu', 'Frozen', 'Заморожен')
+                        : dy && dy.oto
+                          ? L3('Süresi Doldu, Çözüldü', 'Time Was Up, Unfrozen', 'Срок истёк, разморожен')
+                          : L3('Çözüldü', 'Unfrozen', 'Разморожен')
+                      : tp
+                        ? L3('Kayıt Türü Değişti', 'Enrolment Type Changed', 'Тип записи изменён')
+                        : L3('Sınıf Kaydı Değişti', 'Enrolment Changed', 'Запись изменена'),
               o,
               {
                 ad: ikOg(v.ogrenciId),
                 hap: [si],
-                sat: dn && y.donmaSon ? [[L3('Bitiş', 'Until', 'До'), '', ikTar(y.donmaSon)]] : sat,
-                renk: !y ? 'var(--accent)' : dn && dn[2] ? 'var(--cyan)' : ''
+                sat:
+                  (dn && dn[2]) || plan === 'var'
+                    ? ikDonmaSat(y.donmaBas, y.donmaSon, dy).concat(sat)
+                    : dn || plan
+                      ? ikDonmaSat(x.donmaBas, x.donmaSon, null).concat(sat)
+                      : sat,
+                renk: !y ? 'var(--accent)' : (dn && dn[2]) || plan === 'var' ? 'var(--cyan)' : ''
               }
             );
           });

@@ -3,7 +3,7 @@
   <div style="font-size:17px;font-weight:600;margin-bottom:14px;" id="pk-baslik">Pratik Kirası Değişikliği Ekle</div>
   <div class="field"><label data-i18n="x_gecerli_tarih">Hangi Tarihten İtibaren Geçerli</label><input id="pk-tarih" type="date"/></div>
   <div class="field"><label data-i18n="x_pk_saat">Kaç Saat (Her Cumartesi)</label><input id="pk-saat" type="number" placeholder="3" inputmode="decimal"/></div>
-  <div class="field"><label data-i18n="x_pk_ucret">Saatlik Ücret (₺)</label><input id="pk-saatlik-ucret" type="number" placeholder="1000" inputmode="decimal"/></div>
+  <div class="field"><label data-i18n="x_pk_ucret">Saatlik Ücret (₺)</label><input id="pk-saatlik-ucret" type="text" autocomplete="off" placeholder="1000" inputmode="decimal"/></div>
   <label class="bol-kutu" for="pk-bol"><input type="checkbox" id="pk-bol"/><span class="bol-ik"></span><span class="bol-metin"><b>Sınıflara bölünsün</b><small>İşaretliyse her Cumartesinin kirası o gün açık olan sınıflara eşit bölünür; sınıfın kârından ve asistan payından düşer. İşaretli değilse yalnızca toplam gelirden düşer.</small></span></label>
   <div style="display:flex;gap:10px;margin-top:6px;">
     <button class="btn btn-ghost" style="flex:1;padding:13px;" onclick="closeModal('m-pratik-kira')" data-i18n="btn_iptal">İptal</button>

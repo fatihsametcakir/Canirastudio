@@ -5,7 +5,7 @@
   <div id="oo-ozet"></div>
   <div id="oo-liste" style="margin-top:12px;"></div>
   <div id="oo-form-baslik" style="font-size:12px;font-weight:600;color:var(--text2);margin:16px 0 8px;text-transform:uppercase;letter-spacing:.06em;">Ödeme ekle</div>
-  <div class="field"><label>Tutar (₺)</label><input id="oo-tutar" type="number"/></div>
+  <div class="field"><label>Tutar (₺)</label><input id="oo-tutar" type="text" autocomplete="off" inputmode="decimal"/></div>
   <div class="field"><label>Ödeme Tarihi</label><input id="oo-tarih" type="date"/></div>
   <div class="field"><label>Yöntem</label><select id="oo-yontem"><option value="nakit">Nakit</option><option value="kart">Kart</option><option value="havale">Havale/EFT</option></select></div>
   <div class="form-actions"><button class="btn btn-ghost" id="oo-iptal" style="display:none;" onclick="ooFormHazirla()">Vazgeç</button><button class="btn btn-accent" id="oo-kaydet" onclick="ooKaydet()">＋ Ödeme ekle</button></div>

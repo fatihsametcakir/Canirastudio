@@ -803,8 +803,8 @@
   </div>
   <div class="field"><label data-i18n="gun">Gün</label><select id="si-gun"><option value="" data-i18n="secin">— Seçin —</option><option value="Pazartesi" data-i18n="pazartesi">Pazartesi</option><option value="Salı" data-i18n="sali">Salı</option><option value="Çarşamba" data-i18n="carsamba">Çarşamba</option><option value="Perşembe" data-i18n="persembe">Perşembe</option><option value="Cuma" data-i18n="cuma">Cuma</option><option value="Cumartesi" data-i18n="cumartesi">Cumartesi</option><option value="Pazar" data-i18n="pazar">Pazar</option></select></div>
   <div class="field"><label data-i18n="saat">Saat</label><input id="si-saat" type="time" value="19:00"/></div>
-  <div class="field"><label data-i18n="paket_ucreti_4h">4 Haftalık Paket Ücreti (₺)</label><input id="si-paket" type="number" placeholder="800"/></div>
-  <div class="field"><label data-i18n="tek_ders_ucreti">Tek Ders Ücreti (₺)</label><input id="si-tekders" type="number" placeholder="250"/></div>
+  <div class="field"><label data-i18n="paket_ucreti_4h">4 Haftalık Paket Ücreti (₺)</label><input id="si-paket" type="text" autocomplete="off" inputmode="decimal" placeholder="800"/></div>
+  <div class="field"><label data-i18n="tek_ders_ucreti">Tek Ders Ücreti (₺)</label><input id="si-tekders" type="text" autocomplete="off" inputmode="decimal" placeholder="250"/></div>
   <div class="field"><label data-i18n="x_donem_bas">Dönem Başlangıç Tarihi</label><input id="si-donem-baslangic" type="date"/>
     <div style="font-size:11px;color:var(--text3);margin-top:4px;" data-i18n="x_donem_bas_acik">Eğitmen ödeme dönemleri (Gider Raporu'ndaki "1. Dönem, 2. Dönem...") bu tarihten itibaren 4'er haftalık bloklar halinde ilerler — takvim ayı değil.</div>
   </div>
@@ -856,7 +856,7 @@
   <div class="field"><label data-i18n="lbl_sinif">Sınıf</label><select id="od-sinif" onchange="odSinifChange()"></select></div>
   <div class="field"><label data-i18n="lbl_ogrenci">Öğrenci</label><select id="od-ogrenci" onchange="odOgrenciChange()"></select></div>
   <div class="field-row3">
-    <div class="field"><label data-i18n="lbl_tutar">Tutar (₺)</label><input id="od-tutar" type="number" placeholder="Tutar giriniz"/><div id="od-son-not" style="display:none;"></div></div>
+    <div class="field"><label data-i18n="lbl_tutar">Tutar (₺)</label><input id="od-tutar" type="text" autocomplete="off" inputmode="decimal" placeholder="Tutar giriniz"/><div id="od-son-not" style="display:none;"></div></div>
     <label id="od-hediye-satir" style="display:flex;align-items:center;gap:8px;margin:8px 0 6px;font-size:13px;color:var(--text);cursor:pointer;"><input type="checkbox" id="od-hediye" onchange="odHediyeDegisti()" style="width:18px;height:18px;"/> 🎁 <span id="od-hediye-yazi">Hediye dönem (ücretsiz, tutar 0)</span></label>
     <div id="od-th-adet-satir" style="display:none;align-items:center;gap:8px;margin:0 0 6px;font-size:13px;"><span>Hediye ders adedi</span><input type="hidden" id="od-th-adet" value="1"><div id="od-th-kutular" style="display:flex;gap:8px;"><button type="button" class="od-th-kutu" data-n="1" onclick="odThAdetSec(1)">1</button><button type="button" class="od-th-kutu" data-n="2" onclick="odThAdetSec(2)">2</button><button type="button" class="od-th-kutu" data-n="3" onclick="odThAdetSec(3)">3</button></div></div>
 <label class="bol-kutu" id="od-hasta-satir" for="od-hasta" style="display:none;"><input type="checkbox" id="od-hasta" onchange="odHastaCiz()"/><span class="bol-ik"></span><span class="bol-metin"><b></b><small></small></span></label>
@@ -893,8 +893,8 @@
   <div class="sheet-title" id="m-ozel-paket-title">Yeni Paket</div>
   <div class="field"><label>Toplam Saat</label><input id="op-toplam" type="number" placeholder="10" min="1" step="0.5" oninput="opKaydetKontrol()"/></div>
   <div class="field" id="op-yapilan-wrap" style="display:none;"><label>Yapılan Saat (düzeltme)</label><input id="op-yapilan" type="number" min="0" step="0.5"/><div style="font-size:11px;color:var(--text3);margin-top:4px;">Sadece bir hatayı düzeltmek için değiştir. Paketten düşülmüş saat sayısıdır; kalan saat = toplam − yapılan.</div></div>
-  <div class="field"><label>Paket Tutarı — toplam (₺)</label><input id="op-tutar" type="number" placeholder="30000" oninput="opKaydetKontrol()"/></div>
-  <div class="field" id="op-odenen-wrap"><label>Şimdi alınan ödeme (₺)</label><input id="op-odenen" type="number" placeholder="Alınan tutar (zorunlu)" oninput="opKaydetKontrol()"/><div style="font-size:11px;color:var(--text3);margin-top:4px;">Parça parça ödeme için ilk alınan tutarı yaz. Kalanı sonra "💰 Ödemeler" düğmesinden eklersin.</div></div>
+  <div class="field"><label>Paket Tutarı — toplam (₺)</label><input id="op-tutar" type="text" autocomplete="off" inputmode="decimal" placeholder="30000" oninput="opKaydetKontrol()"/></div>
+  <div class="field" id="op-odenen-wrap"><label>Şimdi alınan ödeme (₺)</label><input id="op-odenen" type="text" autocomplete="off" inputmode="decimal" placeholder="Alınan tutar (zorunlu)" oninput="opKaydetKontrol()"/><div style="font-size:11px;color:var(--text3);margin-top:4px;">Parça parça ödeme için ilk alınan tutarı yaz. Kalanı sonra "💰 Ödemeler" düğmesinden eklersin.</div></div>
   <div id="op-odeme-notu" style="display:none;font-size:12px;color:var(--text2);background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:9px 12px;margin-bottom:12px;line-height:1.5;">Ödeme tarihi ve tutarları paket kartındaki <b>💰 Ödemeler</b> düğmesinden yönetilir.</div>
   <div class="field" id="op-tarih-wrap"><label>Ödeme Tarihi</label><input id="op-tarih" type="date" onchange="opKaydetKontrol()" oninput="opKaydetKontrol()"/></div>
   <div class="field" id="op-yontem-wrap"><label data-i18n="lbl_yontem">Yöntem</label><select id="op-yontem"><option value="nakit">Nakit</option><option value="kart">Kart</option><option value="havale">Havale/EFT</option></select></div>
@@ -912,7 +912,7 @@
   <div id="oo-ozet"></div>
   <div id="oo-liste" style="margin-top:12px;"></div>
   <div id="oo-form-baslik" style="font-size:12px;font-weight:600;color:var(--text2);margin:16px 0 8px;text-transform:uppercase;letter-spacing:.06em;">Ödeme ekle</div>
-  <div class="field"><label>Tutar (₺)</label><input id="oo-tutar" type="number"/></div>
+  <div class="field"><label>Tutar (₺)</label><input id="oo-tutar" type="text" autocomplete="off" inputmode="decimal"/></div>
   <div class="field"><label>Ödeme Tarihi</label><input id="oo-tarih" type="date"/></div>
   <div class="field"><label>Yöntem</label><select id="oo-yontem"><option value="nakit">Nakit</option><option value="kart">Kart</option><option value="havale">Havale/EFT</option></select></div>
   <div class="form-actions"><button class="btn btn-ghost" id="oo-iptal" style="display:none;" onclick="ooFormHazirla()">Vazgeç</button><button class="btn btn-accent" id="oo-kaydet" onclick="ooKaydet()">＋ Ödeme ekle</button></div>
@@ -1169,7 +1169,7 @@
   <div style="font-size:17px;font-weight:600;margin-bottom:14px;" id="ekg-baslik">Yeni Ek Gider</div>
   <div class="field" id="ekg-ad-alan"><label>Gider Adı</label><input id="ekg-ad" type="text" maxlength="60" placeholder="Ev kirası, reklam, ek maaş…"/></div>
   <div class="field" id="ekg-tarih-alan"><label>Hangi Tarihten İtibaren Geçerli</label><input id="ekg-tarih" type="date"/></div>
-  <div class="field" id="ekg-tutar-alan"><label>Aylık Tutar (₺)</label><input id="ekg-tutar" type="number" inputmode="decimal" placeholder="15000"/></div>
+  <div class="field" id="ekg-tutar-alan"><label>Aylık Tutar (₺)</label><input id="ekg-tutar" type="text" autocomplete="off" inputmode="decimal" placeholder="15000"/></div>
 <div id="ekg-bol-alan">
   <label class="bol-kutu" for="ekg-bol"><input type="checkbox" id="ekg-bol"/><span class="bol-ik"></span><span class="bol-metin"><b>Sınıflara bölünsün</b><small>İşaretliyse aktif sınıflara, açık kaldıkları gün oranında paylaştırılır; sınıfın kârından ve asistan payından düşer. İşaretli değilse yalnızca toplam gelirden düşer. Aralık 2026 ve sonrası için geçerlidir.</small></span></label>
 </div>
@@ -1184,7 +1184,7 @@
   <div style="font-size:17px;font-weight:600;margin-bottom:14px;" id="ekgl-baslik">Yeni Ek Gelir</div>
   <div class="field"><label>Gelir Adı</label><input id="ekgl-ad" type="text" maxlength="60" placeholder="Bağış, etkinlik, satış…"/></div>
   <div class="field"><label>Tarih</label><input id="ekgl-tarih" type="date"/></div>
-  <div class="field"><label>Tutar (₺)</label><input id="ekgl-tutar" type="number" inputmode="decimal" placeholder="5000"/></div>
+  <div class="field"><label>Tutar (₺)</label><input id="ekgl-tutar" type="text" autocomplete="off" inputmode="decimal" placeholder="5000"/></div>
   <div class="field"><label>Açıklama (isteğe bağlı)</label><input id="ekgl-acik" type="text" maxlength="120" placeholder="Not"/></div>
   <div style="font-size:11px;color:var(--text3);margin:-2px 0 12px;line-height:1.5;">Tutar bir kez, seçtiğin tarihin ayının gelirine eklenir; her ay tekrarlanmaz.</div>
   <div style="display:flex;gap:10px;margin-top:6px;">
@@ -1196,7 +1196,7 @@
   <div class="sheet-handle"></div>
   <div style="font-size:17px;font-weight:600;margin-bottom:14px;" id="gk-baslik">Kira Değişikliği Ekle</div>
   <div class="field"><label data-i18n="x_gecerli_tarih">Hangi Tarihten İtibaren Geçerli</label><input id="gk-tarih" type="date"/></div>
-  <div class="field"><label data-i18n="x_aylik_kira">Aylık Kira (₺)</label><input id="gk-tutar" type="number" placeholder="19600" inputmode="decimal"/></div>
+  <div class="field"><label data-i18n="x_aylik_kira">Aylık Kira (₺)</label><input id="gk-tutar" type="text" autocomplete="off" placeholder="19600" inputmode="decimal"/></div>
   <div style="display:flex;gap:10px;margin-top:6px;">
     <button class="btn btn-ghost" style="flex:1;padding:13px;" onclick="closeModal('m-grup-kira')" data-i18n="btn_iptal">İptal</button>
     <button class="btn btn-accent" style="flex:1;padding:13px;" id="gk-kaydet" onclick="gaGrupKiraKaydet()" data-i18n="btn_kaydet">Kaydet</button>
@@ -1207,7 +1207,7 @@
   <div style="font-size:17px;font-weight:600;margin-bottom:14px;" id="pk-baslik">Pratik Kirası Değişikliği Ekle</div>
   <div class="field"><label data-i18n="x_gecerli_tarih">Hangi Tarihten İtibaren Geçerli</label><input id="pk-tarih" type="date"/></div>
   <div class="field"><label data-i18n="x_pk_saat">Kaç Saat (Her Cumartesi)</label><input id="pk-saat" type="number" placeholder="3" inputmode="decimal"/></div>
-  <div class="field"><label data-i18n="x_pk_ucret">Saatlik Ücret (₺)</label><input id="pk-saatlik-ucret" type="number" placeholder="1000" inputmode="decimal"/></div>
+  <div class="field"><label data-i18n="x_pk_ucret">Saatlik Ücret (₺)</label><input id="pk-saatlik-ucret" type="text" autocomplete="off" placeholder="1000" inputmode="decimal"/></div>
   <label class="bol-kutu" for="pk-bol"><input type="checkbox" id="pk-bol"/><span class="bol-ik"></span><span class="bol-metin"><b>Sınıflara bölünsün</b><small>İşaretliyse her Cumartesinin kirası o gün açık olan sınıflara eşit bölünür; sınıfın kârından ve asistan payından düşer. İşaretli değilse yalnızca toplam gelirden düşer.</small></span></label>
   <div style="display:flex;gap:10px;margin-top:6px;">
     <button class="btn btn-ghost" style="flex:1;padding:13px;" onclick="closeModal('m-pratik-kira')" data-i18n="btn_iptal">İptal</button>
@@ -1238,7 +1238,7 @@
   <div class="sheet-handle"></div>
   <div style="font-size:17px;font-weight:600;margin-bottom:14px;" id="ok-baslik">Kira Değişikliği Ekle</div>
   <div class="field"><label data-i18n="x_gecerli_tarih">Hangi Tarihten İtibaren Geçerli</label><input id="ok-tarih" type="date"/></div>
-  <div class="field"><label data-i18n="x_aylik_kira">Aylık Kira (₺)</label><input id="ok-tutar" type="number" placeholder="10000" inputmode="decimal"/></div>
+  <div class="field"><label data-i18n="x_aylik_kira">Aylık Kira (₺)</label><input id="ok-tutar" type="text" autocomplete="off" placeholder="10000" inputmode="decimal"/></div>
   <label class="bol-kutu" for="ok-bol"><input type="checkbox" id="ok-bol"/><span class="bol-ik"></span><span class="bol-metin"><b>Sınıflara bölünsün</b><small>İşaretliyse aktif sınıflara, açık kaldıkları gün oranında paylaştırılır; sınıfın kârından ve asistan payından düşer. İşaretli değilse yalnızca toplam gelirden düşer. Aralık 2026 ve sonrası için geçerlidir.</small></span></label>
   <div style="display:flex;gap:10px;margin-top:6px;">
     <button class="btn btn-ghost" style="flex:1;padding:13px;" onclick="closeModal('m-ozel-kira')" data-i18n="btn_iptal">İptal</button>
@@ -1319,6 +1319,6 @@
   <div class="sheet-title" id="ep-baslik"></div>
   <div id="ep-icerik"></div>
 </div></div>
-<script src="test2-parca/uygulama.b976cbe9.js"></script>
+<script src="test2-parca/uygulama.7015f4d5.js"></script>
 </body>
 </html>
