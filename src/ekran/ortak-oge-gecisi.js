@@ -1,7 +1,6 @@
+import { sarmala } from '../cekirdek/ekler.js';
 import { CUR_SINIF, PAGE } from '../cekirdek/durum.js';
-import { ata_goBack, goBack } from '../ortak/gezinme.js';
 import { MASAUSTU } from '../ortak/masaustu.js';
-import { ata_openSinifDetay, openSinifDetay } from '../sinif/sinif-detayi.js';
 
 export let __vtGecis;
 
@@ -28,18 +27,18 @@ export function baslat() {
       vt.finished.then(son,son);
     }catch(e){bitir(adlar);guncelle();}
   }
-  var asil=openSinifDetay;
-  if(typeof asil==='function'){
-    ata_openSinifDetay(function(id){
+  
+  {
+    sarmala('openSinifDetay', asil => function(id){
       var kaynak=KAYNAK;KAYNAK=null;var ben=this,arg=arguments;
       var masaustu=false;try{masaustu=typeof MASAUSTU==='function'&&MASAUSTU()&&PAGE==='siniflar';}catch(e){}
       if(!kaynak||AZALT||masaustu)return asil.apply(ben,arg);
       gec(function(){asil.apply(ben,arg);},kaynak,function(){return document.querySelector('#sinif-detay-content .sinif-detay-header');});
     });
   }
-  var geri=goBack;
-  if(typeof geri==='function'){
-    ata_goBack(function(){
+  
+  {
+    sarmala('goBack', geri => function(){
       var ben=this,arg=arguments,id=null,baslik=null;
       try{if(!AZALT&&PAGE==='sinif-detay'){id=CUR_SINIF;baslik=document.querySelector('#sinif-detay-content .sinif-detay-header');}}catch(e){}
       if(!id||!baslik)return geri.apply(ben,arg);

@@ -1,11 +1,11 @@
 import { S } from '../cekirdek/durum.js';
 import { simdikiZaman } from '../cekirdek/saat.js';
+import { ayKey } from '../cekirdek/tarih.js';
 import { BOL_YENI_BASLANGIC, bolunmusPay, ekGiderBolunurAyda, ozelKiraBolunurMu, pratikBolunurMu, pratikCmtPay } from './gider-bolusumu.js';
 import { sinifAyPayHesapla } from './hak-edis.js';
 import { ozelStudyoKiraTarihte, pratikCumartesiSayisi, pratikKiraAyToplami } from './kira.js';
 import { ozelGelirKalemleri, ozelKomisyonPayToplam } from './ozel-ders.js';
 import { ayBilgiHazirla, sinifAsistanOdemeleriAyda } from './sinif-geliri.js';
-import { ayKey } from '../ortak/tarih.js';
 import { ekGelirAyToplami } from '../parametre/ek-gelirler.js';
 import { ekGiderAyToplami } from '../parametre/ek-giderler.js';
 

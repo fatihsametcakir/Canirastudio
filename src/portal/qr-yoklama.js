@@ -1,3 +1,4 @@
+import { sarmala } from '../cekirdek/ekler.js';
 import { S } from '../cekirdek/durum.js';
 import { L3, t } from '../dil/ceviri.js';
 import { srvMsg } from '../egitmen-paneli/baglanti.js';
@@ -5,7 +6,6 @@ import { showToast } from '../ortak/bildirim-kutusu.js';
 import { closeModal, openModal } from '../ortak/pencere.js';
 import { PORTAL_OG_ID, renderPortalIcerik } from './portal.js';
 import { PORTAL_TOKEN, portalApi, portalVeriYukle } from './portal-baglanti.js';
-import { ata_renderPortalBilgiler, renderPortalBilgiler } from './portal-bilgiler.js';
 import { PORTAL_YOKLAMA_YEREL } from '../test/portal-yoklama.js';
 
 /* Öğrencinin kendi yoklaması: portal oturumu kimliği belirler; kamera sınıf QR'ını okur, sunucu bugünü/saati/kaydı denetler */
@@ -85,12 +85,10 @@ function ogrenciQrGorsel(ogId){ // yönetici 'QR Tara' ekranının okuduğu bağ
   }catch(e){return '';}
 }
 // Bilgilerim: Kayıtlı Sınıflar'ın altında tek kart, kamera düğmesi + öğrencinin QR'ı; tek innerHTML yazımı (aynı içerikse yeniden çizilmez)
-let _o;
 
 export function baslat() {
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',izle);else izle();
-_o=renderPortalBilgiler;
-ata_renderPortalBilgiler(function(el,og){
+sarmala('renderPortalBilgiler', _o => function(el,og){
     var tmp=document.createElement('div');_o(tmp,og);
     var kayitli=S.siniflar.some(function(s){return (s.kayitlar||[]).some(function(k){return k.ogrenciId===og.id;});});
     var src=ogrenciQrGorsel(og.id);

@@ -1,5 +1,5 @@
 import { S } from '../cekirdek/durum.js';
-import { renderAll, setSyncing } from '../cekirdek/veri-akisi.js';
+import { bugunTarih, formatDate, formatDateTamYil } from '../cekirdek/tarih.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { LC, t } from '../dil/ceviri.js';
 import { ozelPaketEksikTutar, ozelPaketOdemeleri, ozelPaketOdenen } from '../hesap/ozel-ders.js';
@@ -8,9 +8,9 @@ import { ONAY_ISLEM, OnayGecersiz } from '../onay/onay-islemleri.js';
 import { onayIste } from '../onay/onay-talebi.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
 import { onayAsync, openModal } from '../ortak/pencere.js';
-import { bugunTarih, formatDate, formatDateTamYil } from '../ortak/tarih.js';
 import { baslikSigdir } from './ozel-dersler-ekrani.js';
 import { fmtSaat } from './paket-formu.js';
+import { renderAll, setSyncing } from '../uygulama/veri-akisi.js';
 
 export let _ooSonId;
 

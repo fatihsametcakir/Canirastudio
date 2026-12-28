@@ -1,9 +1,9 @@
 import { S } from '../cekirdek/durum.js';
+import { bugunTarih, formatDate } from '../cekirdek/tarih.js';
 import { L3, LC, t } from '../dil/ceviri.js';
 import { ozelPaketKalan, ozelPaketOdemeleri } from '../hesap/ozel-ders.js';
 import { onayKendiEposta } from '../onay/onay-talebi.js';
 import { openModal } from '../ortak/pencere.js';
-import { bugunTarih, formatDate } from '../ortak/tarih.js';
 import { waHtmlEsc } from '../ortak/whatsapp.js';
 import { otSeansGecmisMi } from './seans-detayi.js';
 import { PORTAL_TOKEN } from '../portal/portal-baglanti.js';

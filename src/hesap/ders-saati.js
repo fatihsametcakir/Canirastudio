@@ -1,8 +1,8 @@
 import { S, S_RAW } from '../cekirdek/durum.js';
 import { simdikiZaman } from '../cekirdek/saat.js';
+import { bugunTarih } from '../cekirdek/tarih.js';
 import { donmaGun } from './dondurma-kurallari.js';
-import { bugunTarih } from '../ortak/tarih.js';
-import { sinifGunTarihte } from '../takvim/sinif-gunleri.js';
+import { sinifGunTarihte } from './sinif-gunleri.js';
 
 export function bugunTarihDe(t){return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');}
 // ── DERS SAATİ ── o günün dersi, sınıfın ders saati gelince yapılmış sayılır

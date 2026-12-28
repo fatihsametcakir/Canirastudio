@@ -1,12 +1,12 @@
 import { S } from '../cekirdek/durum.js';
-import { renderAll, setSyncing } from '../cekirdek/veri-akisi.js';
+import { bugunTarih, formatDate, formatDateTamYil } from '../cekirdek/tarih.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { L3, LC, t } from '../dil/ceviri.js';
 import { bolKayitDeger } from '../hesap/gider-bolusumu.js';
 import { geriAlBildirimi } from '../ortak/bildirim-kutusu.js';
 import { closeModal, confirm_, openModal } from '../ortak/pencere.js';
-import { bugunTarih, formatDate, formatDateTamYil } from '../ortak/tarih.js';
 import { GIDER_AYARLARI, giderAyarlariniKaydet, giderAyarlariniOnbellekleYukle } from './gider-ayarlari.js';
+import { renderAll, setSyncing } from '../uygulama/veri-akisi.js';
 import { renderEgitmenPanel } from '../yonetim/egitmenler.js';
 import { gecmisIzin } from '../yonetim/silme-kilidi.js';
 

@@ -1,15 +1,15 @@
 import { CUR_OZEL_OG, S, ata_CUR_OZEL_OG } from '../cekirdek/durum.js';
-import { setSyncing } from '../cekirdek/veri-akisi.js';
+import { bugunTarih, formatDate } from '../cekirdek/tarih.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { t } from '../dil/ceviri.js';
 import { ozelPaketTazele } from '../hesap/ozel-ders.js';
 import { ogrenciOlayEkle } from '../ogrenci/ogrenci-gecmisi.js';
 import { ONAY_ISLEM, OnayGecersiz } from '../onay/onay-islemleri.js';
 import { closeModal, openModal } from '../ortak/pencere.js';
-import { bugunTarih, formatDate } from '../ortak/tarih.js';
 import { ooYeniId } from './paket-odemesi.js';
 import { ozelSaatIz } from './saat-hareketleri.js';
 import { ozelIadeUygula } from './saat-islemleri.js';
+import { setSyncing } from '../uygulama/veri-akisi.js';
 import { egSecilir } from '../yonetim/egitmenler.js';
 
 export let EDIT_OZEL_PAKET=null;

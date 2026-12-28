@@ -1,20 +1,19 @@
+import { sarmala } from '../cekirdek/ekler.js';
 import { bildirimYeniSayi } from './bildirim-olaylari.js';
-import { _NOTIF_B, _NOTIF_N, _NOTIF_O, ata_bildirimlerAc, bildirimlerAc } from './bildirimler.js';
+import { _NOTIF_B, _NOTIF_N, _NOTIF_O } from './bildirimler.js';
 import { LANG } from '../dil/ceviri.js';
 import { ata_onayKarar, onayKarar } from '../onay/onay-karari.js';
 import { geriAlBildirimi } from '../ortak/bildirim-kutusu.js';
 
 let L=function(tr,en,ru){return (typeof LANG!=='undefined'&&LANG==='en')?en:(LANG==='ru'?ru:tr);};
 /* 1) Bekleyen iş özeti: çanın en üstünde dokunulabilir kısa liste */
-let _ba;
 let PEND=null;
 /* 3) Reddet: 5 saniye geri alma süresi (süre dolunca ya da ekrandan çıkılınca işlem yapılır) */
 let _ok;
 function bitir(){if(!PEND)return;var p=PEND;PEND=null;clearTimeout(p.t);if(p.el)p.el.remove();try{_ok(p.id,'reddet');}catch(e){}}
 
 export function baslat() {
-_ba=bildirimlerAc;
-if(_ba)ata_bildirimlerAc(async function(){
+sarmala('bildirimlerAc', _ba => async function(){
   var ozetOn={};try{ozetOn.odeme=bildirimYeniSayi('odeme');ozetOn.ogrenci=bildirimYeniSayi('ogrenci');}catch(e){}
   var r=await _ba.apply(this,arguments);
   try{var c=document.getElementById('bildirimler-sayfa-content');if(c){

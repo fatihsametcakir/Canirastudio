@@ -1,4 +1,5 @@
 import { S } from '../cekirdek/durum.js';
+import { formatDate, formatDateTamYil } from '../cekirdek/tarih.js';
 import { L3, LC, t } from '../dil/ceviri.js';
 import { odemelerIadeToplami } from '../hesap/iade.js';
 import { ogDonemNoG } from '../hesap/ogrenci-donemleri.js';
@@ -6,7 +7,6 @@ import { ogSiOd } from '../hesap/sinif-donemleri.js';
 import { odTutarMetni } from './odeme-formu.js';
 import { ogTasinmisMi } from '../ogrenci/sinif-degistirme.js';
 import { openModal } from '../ortak/pencere.js';
-import { formatDate, formatDateTamYil } from '../ortak/tarih.js';
 import { waHtmlEsc } from '../ortak/whatsapp.js';
 
 // Geçmiş/paket ekranı başlık standardı: öğrenci adı (en çok 2 satır) + altında sınıf/konu adı (en çok 2 satır)

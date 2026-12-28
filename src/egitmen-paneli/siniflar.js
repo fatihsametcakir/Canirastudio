@@ -19,6 +19,3 @@ export function egRenderSiniflar(el){
     </div>`;
   }).join('');
 }
-
-// Başka modüllerden değiştirilebilen değerler
-export function ata_egRenderSiniflar(v) { return (egRenderSiniflar = v); }

@@ -1,12 +1,12 @@
 import { S } from '../cekirdek/durum.js';
 import { FS_KEY } from '../cekirdek/ortam.js';
 import { AUTH, authGiris, authSakla, authTemizle } from '../cekirdek/oturum.js';
-import { setSyncing, startListeners } from '../cekirdek/veri-akisi.js';
 import { _firebaseReady, db } from '../cekirdek/veritabani.js';
 import { t } from '../dil/ceviri.js';
 import { toastGoster } from '../ortak/bildirim-kutusu.js';
 import { confirm_ } from '../ortak/pencere.js';
 import { waSablonYukle } from '../ortak/whatsapp.js';
+import { setSyncing, startListeners } from '../uygulama/veri-akisi.js';
 import { urlYoklamaKontrol } from '../yoklama/qr.js';
 import { fsTumBelgeler } from '../yonetim/yedekleme.js';
 

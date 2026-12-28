@@ -1,19 +1,17 @@
+import { sarmala } from '../cekirdek/ekler.js';
 import { S } from '../cekirdek/durum.js';
 import { LANG } from '../dil/ceviri.js';
-import { ata_renderGiderRapor, renderGiderRapor } from './gider-raporu.js';
-import { ata_openSinifDetaylari, openSinifDetaylari } from './rapor-gezinme.js';
+import { renderGiderRapor } from './gider-raporu.js';
 
 export let sdEgitmenSec;
 
 export function baslat() {
 /* TEST: Sınıf Detayları — eğitmen seçici */
 var SD_EG='hepsi';
-var _r=renderGiderRapor;
-if(typeof _r!=='function')return;
-var _o=openSinifDetaylari;
-if(typeof _o==='function')ata_openSinifDetaylari(function(){SD_EG='hepsi';return _o.apply(this,arguments);});
+
+sarmala('openSinifDetaylari', _o => function(){SD_EG='hepsi';return _o.apply(this,arguments);});
 sdEgitmenSec=function(v){SD_EG=v;renderGiderRapor();};
-ata_renderGiderRapor(function(){ /* çizim eşzamanlıdır: beklemeden yerleştirilir, yoksa sıralı giriş kartların ESKİ sırasına göre başlar */
+sarmala('renderGiderRapor', _r => function(){ /* çizim eşzamanlıdır: beklemeden yerleştirilir, yoksa sıralı giriş kartların ESKİ sırasına göre başlar */
   var sonuc=_r.apply(this,arguments);
   try{sdEgitmenUygula();}catch(e){}
   return sonuc;

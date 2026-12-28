@@ -1,10 +1,10 @@
 import { PAGE, S, S_RAW } from '../cekirdek/durum.js';
-import { renderAll } from '../cekirdek/veri-akisi.js';
 import { db } from '../cekirdek/veritabani.js';
 import { ONAY_ISLEM, OnayGecersiz } from '../onay/onay-islemleri.js';
 import { giderDocId, giderSubeYenile } from '../parametre/gider-ayarlari.js';
 import { ata_DEVAMSIZ_SECIM } from '../rapor/pasif-ogrenciler.js';
 import { ata_OZEL_STUDYO, ozelStudyoYukle } from './studyo.js';
+import { renderAll } from '../uygulama/veri-akisi.js';
 import { DEVAMSIZ_TAB, ata_DEVAMSIZ_ACIK, devamsizTabSec } from '../yoklama/devamsizlar.js';
 import { yoklamaLogAc } from '../yoklama/yoklama-gunlugu.js';
 

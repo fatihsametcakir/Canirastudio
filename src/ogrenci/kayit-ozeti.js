@@ -1,5 +1,6 @@
 import { S } from '../cekirdek/durum.js';
 import { simdikiZaman } from '../cekirdek/saat.js';
+import { ayKey, daysLeft } from '../cekirdek/tarih.js';
 import { L3, LC, t } from '../dil/ceviri.js';
 import { hesaplaKayit } from '../hesap/ders-hakki.js';
 import { manuelKisa } from '../hesap/hediye-etiketi.js';
@@ -7,7 +8,6 @@ import { odemeAyiKapsiyorMu } from '../hesap/odeme-ders-tarihleri.js';
 import { donmaHakMetni, donmaKisa } from './dondurma.js';
 import { hakGoster } from '../ortak/hak-metni.js';
 import { bitisKisa } from '../ortak/kalan-ders-metni.js';
-import { ayKey, daysLeft } from '../ortak/tarih.js';
 
 /* Kayıt özeti (kart düzeni standardı, Fatih 14 Aralık): sağ üstte P/T harf hapı + renkli kalan ders rozeti, altında Bitiş / Son Ödeme / Ders Detayı hapları.
    Sınıf detayı kartıyla aynı kurallar; arama sonucu ve Öğrenci Detayı → Sınıflar kullanır. Yalnızca gösterim. */

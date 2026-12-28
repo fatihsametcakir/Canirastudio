@@ -1,8 +1,8 @@
-import { ata_renderAnasayfa, renderAnasayfa } from '../ana-sayfa/ana-sayfa.js';
+import { sarmala } from '../cekirdek/ekler.js';
 import { simdikiZaman } from '../cekirdek/saat.js';
+import { ayKey } from '../cekirdek/tarih.js';
 import { ayHesapla } from '../hesap/ay-hesabi.js';
 import { ayBilgiHazirla } from '../hesap/sinif-geliri.js';
-import { ayKey } from '../ortak/tarih.js';
 
 let onb='';
 function aylar(){var s=simdikiZaman(),y=s.getFullYear(),m=s.getMonth()+1,o=[];for(var i=6;i>=1;i--){var mm=m-i,yy=y;while(mm<1){mm+=12;yy--;}o.push(ayKey(yy,mm));}return o;}
@@ -31,9 +31,7 @@ function ciz(){
     });
     onb=k;
   }
-let r;
 
 export function baslat() {
-r=renderAnasayfa;
-if(typeof r==='function')ata_renderAnasayfa(function(){var x=r.apply(this,arguments);try{ciz();}catch(e){}return x;});
+sarmala('renderAnasayfa', r => function(){var x=r.apply(this,arguments);try{ciz();}catch(e){}return x;});
 }

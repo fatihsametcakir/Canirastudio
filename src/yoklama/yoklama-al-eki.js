@@ -1,12 +1,10 @@
+import { sarmala } from '../cekirdek/ekler.js';
 import { LANG } from '../dil/ceviri.js';
-import { ata_yoklamaAlBaslat, yoklamaAlBaslat } from './yoklama-al.js';
 
 let L=function(tr,en,ru){return (typeof LANG!=='undefined'&&LANG==='en')?en:(LANG==='ru'?ru:tr);};
-let _y;
 
 export function baslat() {
-_y=yoklamaAlBaslat;
-if(_y)ata_yoklamaAlBaslat(function(){
+sarmala('yoklamaAlBaslat', _y => function(){
   var r=_y.apply(this,arguments);
   try{var l=document.getElementById('yal-liste');if(l&&!document.getElementById('yal-ust')){
     var cb=function(){return [].slice.call(l.querySelectorAll('.yal-cb'));};

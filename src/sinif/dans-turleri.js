@@ -1,6 +1,6 @@
 import { PAGE, S, S_RAW } from '../cekirdek/durum.js';
 import { simdikiZaman } from '../cekirdek/saat.js';
-import { renderAll } from '../cekirdek/veri-akisi.js';
+import { ayKey } from '../cekirdek/tarih.js';
 import { db } from '../cekirdek/veritabani.js';
 import { L3, LANG, LC, t } from '../dil/ceviri.js';
 import { ayHesapla } from '../hesap/ay-hesabi.js';
@@ -10,13 +10,13 @@ import { onayIste } from '../onay/onay-talebi.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
 import { topbarBaslikSigdir } from '../ortak/gezinme.js';
 import { confirm_ } from '../ortak/pencere.js';
-import { ayKey } from '../ortak/tarih.js';
 import { openRaporSayfa } from '../rapor/rapor-gezinme.js';
 import { ata_openSinifModal, openSinifModal } from './sinif-formu.js';
 import { seviyeAd, seviyeListe } from './sinif-seviyesi.js';
 import { renderSiniflar } from './siniflar-ekrani.js';
 import { adSatirHtml, adSatirSonuDuzenle, ata_ozelStudyoYukle, ozelStudyoYukle } from '../sube/studyo.js';
 import { listeFarklari } from '../sube/sube.js';
+import { renderAll } from '../uygulama/veri-akisi.js';
 
 /* Dans türleri (99xzd) */
 let DANS_LISTE=null;
@@ -128,7 +128,6 @@ function renderDansGelir(){
 
 // Başka modüllerden değiştirilebilen değerler
 export function ata_SINIF_DANS_FILTRE(v) { return (SINIF_DANS_FILTRE = v); }
-export function ata_dansCiz(v) { return (dansCiz = v); }
 
 export function baslat() {
 (function(){var o=ozelStudyoYukle;if(typeof o!=='function'||o.__dans)return;var w=function(){try{dansYukle();}catch(e){}return o.apply(this,arguments);};w.__dans=1;ata_ozelStudyoYukle(w);})();

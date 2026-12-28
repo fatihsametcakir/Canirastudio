@@ -1,6 +1,7 @@
-import { EDIT_EGITMEN, EDIT_ODEME, EDIT_OG, S, S_RAW } from './durum.js';
-import { FS_API, FS_KEY } from './ortam.js';
-import { _poll, db, docToObj, fsFetch, objToFields, toFS } from './veritabani.js';
+import { sarmala } from '../cekirdek/ekler.js';
+import { EDIT_EGITMEN, EDIT_ODEME, EDIT_OG, S, S_RAW } from '../cekirdek/durum.js';
+import { FS_API, FS_KEY } from '../cekirdek/ortam.js';
+import { _poll, db, docToObj, fsFetch, objToFields, toFS } from '../cekirdek/veritabani.js';
 import { LC, t } from '../dil/ceviri.js';
 import { ogDonemNo } from '../hesap/ogrenci-donemleri.js';
 import { ogBaskaSubeNot } from '../kayit-formu/yonetim.js';
@@ -8,7 +9,6 @@ import { OD_TIP } from '../odeme/odeme-formu.js';
 import { odemeFormVeri } from '../odeme/odeme-kaydet.js';
 import { ONAY_ISLEM } from '../onay/onay-islemleri.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
-import { ata_openModal, openModal } from '../ortak/pencere.js';
 import { telFormuBirlestir, telNormalizeEt } from '../ortak/telefon.js';
 import { DP_TARIH, EDIT_DERS_PLAN, dpKisiId } from '../ozel-ders/ders-planlama.js';
 import { OO_EDIT, OO_PAKET } from '../ozel-ders/paket-odemesi.js';
@@ -16,7 +16,6 @@ import { GIDER_AYARLARI, giderDocId } from '../parametre/gider-ayarlari.js';
 import { EDIT_SINIF } from '../sinif/sinif-formu.js';
 import { dpStudyoDeger, studyoAd } from '../sube/studyo.js';
 import { SUBE, subeEtiketle, subeVarsayilanId } from '../sube/sube.js';
-import { ata_egitmenEkleModal, egitmenEkleModal } from '../yonetim/egitmenler.js';
 import { yazmaReddi } from '../yonetim/yetkiler.js';
 
 export let fsSorgu, kayitKilidiSar, _islemNoDurum;
@@ -53,12 +52,12 @@ export function baslat() {
     kayitBasvuruEkle:['ogrenciler','basvuru',id=>id?('basvuru-'+String(id).replace(/[^A-Za-z0-9_-]/g,'')):null] // bir başvurudan tek öğrenci
   };
   const formAcildi=form=>{ISLEM_NO[form]=yeniIslemNo();};
-  {const om=openModal;ata_openModal(function(id){
+  {sarmala('openModal', om => function(id){
     const el=document.getElementById(id),acikti=el&&el.classList.contains('open');
     const r=om.apply(this,arguments);
     if(!acikti&&Object.values(ISLEM_SAR).some(x=>x[1]===id))formAcildi(id);
     return r;});}
-  {const em=egitmenEkleModal;if(em)ata_egitmenEkleModal(function(){formAcildi('egitmen');return em.apply(this,arguments);});}
+  {sarmala('egitmenEkleModal', em => function(){formAcildi('egitmen');return em.apply(this,arguments);});}
   {const c1=db.collection;db.collection=function(col){const o=c1(col),a=o.add;
     o.add=function(x){
       const ak=AKTIF_ISLEM[col];if(!ak)return a(x);
@@ -78,7 +77,7 @@ export function baslat() {
   _islemNoDurum=()=>({ISLEM_NO:{...ISLEM_NO},AKTIF_ISLEM:{...AKTIF_ISLEM}}); // test için
   function sar(ad,kontrol){
     const f=window[ad];if(typeof f!=='function')return;
-    window[ad]=async function(){
+    sarmala(ad, f => async function(){
       const ev=window.event,kullanici=!!(ev&&ev.isTrusted&&(ev.type==='click'||ev.type==='touchend'));
       if(kullanici&&KILIT[ad])return; // çift basma
       const btn=kullanici&&ev.target&&ev.target.closest?ev.target.closest('button'):null;
@@ -96,7 +95,7 @@ export function baslat() {
       }finally{
         if(kullanici)setTimeout(()=>{KILIT[ad]=false;if(btn)btn.classList.remove('kaydediliyor');},700);
       }
-    };
+    });
   }
   // ── Ödeme (yeni) ──
   sar('saveOdemeDevam',async function(siId,ogId,tutar){

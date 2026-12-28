@@ -43,6 +43,10 @@ async function betikDerle(ortam) {
   const giren = new Set(Object.keys(r.metafile.inputs).map(x => path.resolve(KOK, x)));
   const disarida = dosyalar(SRC).filter(f => f.endsWith('.js') && !giren.has(f) && !/^(ortam|acilis)[\\/]|^test[\\/]depo-ayrimi|^giris[\w-]*\.js$/.test(path.relative(SRC, f)) && !(ortam === 'canli' && /^test[\\/]/.test(path.relative(SRC, f))));
   if (disarida.length) throw new Error('Hiçbir yerden içe alınmayan modül: ' + disarida.map(f => path.relative(SRC, f)).join(', '));
+  // sarmala('X') ile genişletilen her işlev gerçekten dışa verilmiş olmalı: ad değişirse ek sessizce kaybolmasın
+  const saran = [], cikti = r.outputFiles[0].text;
+  for (const f of giren) if (f.startsWith(SRC)) { const k = fs.readFileSync(f, 'utf8'); for (const m of k.matchAll(/\bsarmala\('([\w$]+)'/g)) if (!f.endsWith('ekler.js')) saran.push([m[1], path.relative(SRC, f)]); }
+  const kayip = saran.filter(([a]) => !new RegExp('[{,]' + a.replace(/\$/g, '\\$') + ':\\[\\(\\)=>').test(cikti)); if (kayip.length) throw new Error('sarmala ile genişletilen işlev bulunamadı: ' + kayip.map(x => x.join(' ← ')).join(', '));
   return { metin: r.outputFiles[0].text, modul: giren.size };
 }
 

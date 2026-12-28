@@ -1,6 +1,7 @@
 import { hediyePayiEkle } from './hediye-etiketi.js';
 import { S } from '../cekirdek/durum.js';
 import { simdikiZaman } from '../cekirdek/saat.js';
+import { bugunTarih } from '../cekirdek/tarih.js';
 import { bugunTarihDe, dersSiniri, odBasGun, saatGeldiMi } from './ders-saati.js';
 import { ogrenciDonukAraliklariniHesapla, tarihDondurulmusMu } from './dondurma-kurallari.js';
 import { odemeAyiKapsiyorMu } from './odeme-ders-tarihleri.js';
@@ -9,8 +10,7 @@ import {
   pasifArtiSonDers, pasifKesGun, pasifUzunMu,
 } from './pasif-kurallari.js';
 import { odemelerOgSinif } from './sinif-donemleri.js';
-import { bugunTarih } from '../ortak/tarih.js';
-import { sinifGunNo, sinifIlkDers, sinifSonrakiDers } from '../takvim/sinif-gunleri.js';
+import { sinifGunNo, sinifIlkDers, sinifSonrakiDers } from './sinif-gunleri.js';
 
 // ── KAYIT İŞLEM ────────────────────────────────────────
 // Zincirde bir ödemenin paketinin NEREDEN başlayacağı. ESKİ ödemeler (zincirDevam bayrağı yok) birebir eski kuralla hesaplanır

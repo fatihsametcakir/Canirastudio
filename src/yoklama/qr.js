@@ -1,14 +1,14 @@
 import { S } from '../cekirdek/durum.js';
 import { simdikiZaman } from '../cekirdek/saat.js';
-import { setSyncing } from '../cekirdek/veri-akisi.js';
+import { bugunTarih } from '../cekirdek/tarih.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { L3, LC, t } from '../dil/ceviri.js';
+import { sinifGunTarihte } from '../hesap/sinif-gunleri.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
 import { closeModal, openModal } from '../ortak/pencere.js';
-import { bugunTarih } from '../ortak/tarih.js';
 import { sinifAcikMi } from '../sinif/sinif-acilisi.js';
 import { gunOturumlari, suAnkiOturum, telafiAd, yokAlan } from '../takvim/ders-oturumlari.js';
-import { sinifGunTarihte } from '../takvim/sinif-gunleri.js';
+import { setSyncing } from '../uygulama/veri-akisi.js';
 import { ogBugunGeldiMi, yoklamaKaydet } from './yoklama-ekrani.js';
 
 export let _yoklamaRenderCb;

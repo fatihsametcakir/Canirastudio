@@ -1,5 +1,4 @@
 import { EDIT_OG, S, SEG_CINSIYET, ata_EDIT_OG, ata_SEG_CINSIYET } from '../cekirdek/durum.js';
-import { renderAll, setSyncing } from '../cekirdek/veri-akisi.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { t } from '../dil/ceviri.js';
 import { OG_UYE, ogUyeCiz } from './dondurma.js';
@@ -11,6 +10,7 @@ import { telFormuBirlestir, telFormuDoldur, telNormalizeEt } from '../ortak/tele
 import { telGecerliMi } from '../ortak/whatsapp.js';
 import { OZEL_PAKET_SONRASI_ACILSIN, ata_OZEL_PAKET_SONRASI_ACILSIN } from '../ozel-ders/ogrenci-ekle.js';
 import { openOzelPaketModal } from '../ozel-ders/paket-formu.js';
+import { renderAll, setSyncing } from '../uygulama/veri-akisi.js';
 
 // ── GRUP ÖĞRENCİ ──────────────────────────────────────
 export function setSeg(v){ata_SEG_CINSIYET(v);document.getElementById('seg-k').classList.toggle('active',v==='k');document.getElementById('seg-e').classList.toggle('active',v==='e');}
@@ -114,6 +114,3 @@ export async function saveOgrenci(){
   }
   btn.disabled=false;setSyncing(false);
 }
-
-// Başka modüllerden değiştirilebilen değerler
-export function ata_openOgrenciModal(v) { return (openOgrenciModal = v); }

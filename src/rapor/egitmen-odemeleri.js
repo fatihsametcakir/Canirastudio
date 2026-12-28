@@ -1,4 +1,5 @@
 import { S } from '../cekirdek/durum.js';
+import { bugunTarih } from '../cekirdek/tarih.js';
 import { db } from '../cekirdek/veritabani.js';
 import { L3, LANG, LC, t } from '../dil/ceviri.js';
 import {
@@ -7,7 +8,6 @@ import {
 } from '../hesap/egitmen-odemesi.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
 import { openModal } from '../ortak/pencere.js';
-import { bugunTarih } from '../ortak/tarih.js';
 import { waHtmlEsc } from '../ortak/whatsapp.js';
 import { GIDER_AYARLARI, GIDER_AYARLARI_YUKLENDI, giderAyarlariTazele, giderDocId } from '../parametre/gider-ayarlari.js';
 import { GIDER_AY, renderGiderRapor } from './gider-raporu.js';

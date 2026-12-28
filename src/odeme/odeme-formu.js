@@ -1,5 +1,6 @@
 import { odSaltOkunur } from '../bildirim/bildirim-ayrintisi.js';
 import { EDIT_ODEME, S, ata_EDIT_ODEME } from '../cekirdek/durum.js';
+import { bugunTarih, formatDateUzun } from '../cekirdek/tarih.js';
 import { L3, LC, t } from '../dil/ceviri.js';
 import { hesaplaOdemeDersTarihleri } from '../hesap/odeme-ders-tarihleri.js';
 import { ogDonemGercek, ogDonemZinciri } from '../hesap/ogrenci-donemleri.js';
@@ -8,7 +9,6 @@ import { OD_SIRA, ata_OD_SIRA } from './odemeler-ekrani.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
 import { eksikTemizle } from '../ortak/form-denetimi.js';
 import { openModal } from '../ortak/pencere.js';
-import { bugunTarih, formatDateUzun } from '../ortak/tarih.js';
 
 export let OG_CINSIYET='hepsi', OG_FILTER='aktif', OG_GRUPLU=true, OG_SIRALAMA='ad', OG_AD_TERS=false, ODEME_TAB='odemeler';
 export let OD_AYLAR=[], OD_ONCEKI=new Set(), OD_ESKI_AYLAR=[], OD_BASKA=new Set();
@@ -208,8 +208,3 @@ export function ata_OG_CINSIYET(v) { return (OG_CINSIYET = v); }
 export function ata_OG_FILTER(v) { return (OG_FILTER = v); }
 export function ata_OG_GRUPLU(v) { return (OG_GRUPLU = v); }
 export function ata_OG_SIRALAMA(v) { return (OG_SIRALAMA = v); }
-export function ata_odHediyeDegisti(v) { return (odHediyeDegisti = v); }
-export function ata_odOgrenciChange(v) { return (odOgrenciChange = v); }
-export function ata_odSinifChange(v) { return (odSinifChange = v); }
-export function ata_openOdemeModal(v) { return (openOdemeModal = v); }
-export function ata_setOdTip(v) { return (setOdTip = v); }

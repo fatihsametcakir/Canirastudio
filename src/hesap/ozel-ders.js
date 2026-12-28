@@ -1,6 +1,6 @@
 import { S } from '../cekirdek/durum.js';
+import { ayKey } from '../cekirdek/tarih.js';
 import { db } from '../cekirdek/veritabani.js';
-import { ayKey } from '../ortak/tarih.js';
 
 // ── ÖZEL DERS PAKET DÜŞME / İADE ───────────────────────────────────────
 // Bir ders, seçili paketin kalan saatinden uzunsa kalan kısım öğrencinin diğer

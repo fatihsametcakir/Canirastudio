@@ -1,8 +1,8 @@
 import { BLD_LIM, bildirimDahaEskiVarMi, bildirimGoruldu, bildirimOlaylari } from './bildirim-olaylari.js';
 import { S } from '../cekirdek/durum.js';
+import { bugunTarih } from '../cekirdek/tarih.js';
 import { L3, LC, t } from '../dil/ceviri.js';
 import { donmaCozAd } from '../ogrenci/dondurma.js';
-import { bugunTarih } from '../ortak/tarih.js';
 import { waHtmlEsc } from '../ortak/whatsapp.js';
 
 export function bildirimHareketHtml(tab){

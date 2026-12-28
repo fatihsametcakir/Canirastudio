@@ -1,5 +1,4 @@
 import { S } from '../cekirdek/durum.js';
-import { setSyncing } from '../cekirdek/veri-akisi.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { L3, LC, t } from '../dil/ceviri.js';
 import { ozelPaketAktifMi } from '../hesap/ozel-ders.js';
@@ -9,6 +8,7 @@ import { closeModal, openModal } from '../ortak/pencere.js';
 import { baslikSigdir } from './ozel-dersler-ekrani.js';
 import { seansKisi } from './seans-kisi.js';
 import { dpStudyoDeger, studyoAd, studyoSecenekleri } from '../sube/studyo.js';
+import { setSyncing } from '../uygulama/veri-akisi.js';
 import { egSecilir } from '../yonetim/egitmenler.js';
 
 function dpEgitmenCombo(secili){

@@ -1,4 +1,4 @@
-import { ata_showPage, showPage } from '../ortak/gezinme.js';
+import { sarmala } from '../cekirdek/ekler.js';
 
 export function baslat() {
   var SAYFALAR=['anasayfa','ogrenciler','siniflar','ozel','odemeler','gelirgider'];
@@ -38,8 +38,8 @@ export function baslat() {
   window.addEventListener('scroll',iste,{passive:true});
   window.addEventListener('resize',iste,{passive:true});
   function hepsi(){try{baslikEkle();}catch(e){}iste();}
-  var sp=showPage;
-  if(typeof sp==='function')ata_showPage(function(){var r=sp.apply(this,arguments);hepsi();return r;});
+  
+  sarmala('showPage', sp => function(){var r=sp.apply(this,arguments);hepsi();return r;});
   // Dil değişince / sayfa içeriği yeniden çizilince başlık metni ve yeri korunur
   try{
     var mo=new MutationObserver(function(){hepsi();});

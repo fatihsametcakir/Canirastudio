@@ -1,5 +1,5 @@
 import { S } from '../cekirdek/durum.js';
-import { renderAll, setSyncing } from '../cekirdek/veri-akisi.js';
+import { bugunTarih, formatDate } from '../cekirdek/tarih.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { L3, LC, t } from '../dil/ceviri.js';
 import { hesaplaKayit } from '../hesap/ders-hakki.js';
@@ -13,8 +13,8 @@ import { onayIste, onayMesaji } from '../onay/onay-talebi.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
 import { manuelHakEtiketi } from '../ortak/hak-metni.js';
 import { closeModal, confirm_, openModal } from '../ortak/pencere.js';
-import { bugunTarih, formatDate } from '../ortak/tarih.js';
 import { waHtmlEsc } from '../ortak/whatsapp.js';
+import { renderAll, setSyncing } from '../uygulama/veri-akisi.js';
 import { aktifHakKaydet, aktifHakUyari } from '../yonetim/ders-dusme.js';
 
 export async function toggleOgrenciDurum(id){
@@ -117,7 +117,6 @@ export async function ogrenciPasifeAlYap(id,plan,ek,aciklama){
 
 // Başka modüllerden değiştirilebilen değerler
 export function ata__PASIF_CTX(v) { return (_PASIF_CTX = v); }
-export function ata_ogrenciPasifeAlAkis(v) { return (ogrenciPasifeAlAkis = v); }
 export function ata_ogrenciPasifeAlTamam(v) { return (ogrenciPasifeAlTamam = v); }
 
 export function baslat() {

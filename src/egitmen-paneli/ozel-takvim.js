@@ -1,7 +1,8 @@
+import { sarmala } from '../cekirdek/ekler.js';
 import { guvenliDeger } from '../cekirdek/guvenli-metin.js';
 import { L3, LC, t } from '../dil/ceviri.js';
-import { EG, EG_DUZENLE, ata_EG_DUZENLE, ata_egVeriYerlestir, egApi, egEsc, egVeriTazele, egVeriYerlestir } from './baglanti.js';
-import { ata_egRenderOzel, egBugun, egKalan, egOgAdi, egRenderOzel, egSaatYaz } from './ozel-dersler.js';
+import { EG, EG_DUZENLE, ata_EG_DUZENLE, egApi, egEsc, egVeriTazele } from './baglanti.js';
+import { egBugun, egKalan, egOgAdi, egSaatYaz } from './ozel-dersler.js';
 import { egRender } from './panel.js';
 import { toastGoster } from '../ortak/bildirim-kutusu.js';
 import { closeModal, openModal } from '../ortak/pencere.js';
@@ -57,7 +58,6 @@ export function egOtTakvimHtml(){
     h+='<div class="egot-aciklama"><span><i style="background:#22d3ee"></i>'+esc(L3('Benim derslerim','My lessons','Мои уроки'))+'</span><span><i style="background:repeating-linear-gradient(135deg,#9a98b866 0 3px,#9a98b822 3px 6px);border:1px dashed #9a98b8"></i>'+esc(L3('Başka dersle dolu','Taken by another lesson','Занято другим уроком'))+'</span></div>';
     return '<div class="egot">'+h+'</div>';
   }
-let ro;
 /* ── Form (yönetici formuyla aynı alanlar) ── */
 function uyariHesapla(){
     var u=document.getElementById('egd-uyari'),btn=document.getElementById('egd-kaydet');if(!u)return;
@@ -111,17 +111,14 @@ export async function egDersKaydet(){
     }
   }
 // Sunucudan gelen stüdyo listesi ve dolu saatler panel verisine
-let yer;
 
 export function baslat() {
 SLOT=(S-B)*2;
-ro=egRenderOzel;
-ata_egRenderOzel(function(el){ro.apply(this,arguments);try{
+sarmala('egRenderOzel', ro => function(el){ro.apply(this,arguments);try{
     var ilkKart=el.querySelector('.portal-card');
     var bolum=document.createElement('div');bolum.innerHTML=egOtTakvimHtml();
     if(ilkKart)el.insertBefore(bolum,ilkKart);else el.appendChild(bolum);
   }catch(e){console.error(e);}});
 egDersUyari=uyariHesapla;
-yer=egVeriYerlestir;
-if(typeof yer==='function')ata_egVeriYerlestir(function(d){var r=yer.apply(this,arguments);try{EG.studyolar=(d&&d.studyolar||[]).map(function(x){return guvenliDeger(x);});EG.doluSeanslar=(d&&d.doluSeanslar||[]).map(function(x){return guvenliDeger(x);});}catch(e){}return r;});
+sarmala('egVeriYerlestir', yer => function(d){var r=yer.apply(this,arguments);try{EG.studyolar=(d&&d.studyolar||[]).map(function(x){return guvenliDeger(x);});EG.doluSeanslar=(d&&d.doluSeanslar||[]).map(function(x){return guvenliDeger(x);});}catch(e){}return r;});
 }

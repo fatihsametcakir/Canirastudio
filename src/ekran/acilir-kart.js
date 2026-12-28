@@ -1,3 +1,4 @@
+import { sarmala } from '../cekirdek/ekler.js';
 import { PAGE } from '../cekirdek/durum.js';
 import { __vtGecis } from './ortak-oge-gecisi.js';
 import { __sgSirali } from './sirali-giris.js';
@@ -109,11 +110,11 @@ export function baslat() {
   },true);
   function sar2(ad,bul,kosul){
     var o=window[ad];if(typeof o!=='function')return;
-    window[ad]=function(){
+    sarmala(ad, o => function(){
       var r=o.apply(this,arguments);
       try{if(__sgSirali&&(!kosul||kosul())){var el=bul.apply(this,arguments);if(el)requestAnimationFrame(function(){__sgSirali(el);});}}catch(e){}
       return r;
-    };
+    });
   }
   sar2('openSinifDetay',function(){return document.getElementById('pg-sinif-detay');},function(){return !__vtGecis&&!(MASAUSTU&&MASAUSTU()&&PAGE==='siniflar');}); /* __vtGecis: kart→detay dönüşümü zaten giriş animasyonu; ikinci giriş, görünen listeyi gizleyip yeniden getiriyordu */
   sar2('ozelSekme',function(k){return document.getElementById(k==='takvim'?'ozel-takvim-blok':'ozel-list');},function(){return performance.now()-OZ<500;});

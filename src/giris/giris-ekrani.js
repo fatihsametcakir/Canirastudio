@@ -19,6 +19,3 @@ function toggleOgSifreGoster(){
   const inp=document.getElementById('login-og-sifre');
   inp.type=inp.type==='password'?'text':'password';
 }
-
-// Başka modüllerden değiştirilebilen değerler
-export function ata_loginModeSet(v) { return (loginModeSet = v); }

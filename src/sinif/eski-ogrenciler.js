@@ -1,7 +1,7 @@
+import { sarmala } from '../cekirdek/ekler.js';
 import { S } from '../cekirdek/durum.js';
+import { AYLAR } from '../cekirdek/tarih.js';
 import { L3, LANG, LC } from '../dil/ceviri.js';
-import { AYLAR } from '../ortak/tarih.js';
-import { ata_renderSinifDetay, renderSinifDetay } from './sinif-detayi.js';
 
 export let __eskiOgAcik;
 
@@ -76,12 +76,10 @@ export function eskiOgAcKapat(bas){
     ok.style.transform='rotate('+(ac?180:0)+'deg)';
     __eskiOgAcik[k.getAttribute('data-si')]=ac;
   }
-let o;
 
 export function baslat() {
 __eskiOgAcik=__eskiOgAcik||{};
-o=renderSinifDetay;
-ata_renderSinifDetay(function(siId){
+sarmala('renderSinifDetay', o => function(siId){
     var r=o.apply(this,arguments);
     try{
       var el=document.getElementById('sinif-detay-content');if(!el)return r;

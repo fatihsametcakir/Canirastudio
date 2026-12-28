@@ -1,10 +1,11 @@
+import { sarmala } from '../cekirdek/ekler.js';
 import { S } from '../cekirdek/durum.js';
 import { L3 } from '../dil/ceviri.js';
-import { ata_showPage, showPage, topbarBaslikSigdir } from '../ortak/gezinme.js';
+import { sinifGunNo } from '../hesap/sinif-gunleri.js';
+import { topbarBaslikSigdir } from '../ortak/gezinme.js';
 import { openRaporSayfa } from './rapor-gezinme.js';
 import { subeStudyolari, subeStudyolariAktif } from '../sube/studyo.js';
 import { SUBE, subeAktifMi } from '../sube/sube.js';
-import { sinifGunNo } from '../takvim/sinif-gunleri.js';
 
 export let renderDoluluk;
 
@@ -76,10 +77,8 @@ export function openDoluluk(){
     var e=document.getElementById('topbarPageTitle');if(e){e.textContent=L3('Haftalık Doluluk','Weekly Occupancy','Недельная загрузка');try{topbarBaslikSigdir();}catch(x){}}
   }
 function kartEtiket(){var b=document.getElementById('gg-doluluk-b');if(b)b.textContent=L3('Haftalık Doluluk','Weekly Occupancy','Недельная загрузка');}
-let sp;
 
 export function baslat() {
-sp=showPage;
-ata_showPage(function(p){var r=sp.apply(this,arguments);if(p==='gelirgider')try{kartEtiket();}catch(e){}return r;});
+sarmala('showPage', sp => function(p){var r=sp.apply(this,arguments);if(p==='gelirgider')try{kartEtiket();}catch(e){}return r;});
 renderDoluluk=ciz;
 }

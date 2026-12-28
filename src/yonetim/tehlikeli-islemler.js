@@ -1,12 +1,10 @@
+import { sarmala } from '../cekirdek/ekler.js';
 import { S, S_RAW } from '../cekirdek/durum.js';
 import { L3, t } from '../dil/ceviri.js';
 import { onayIste } from '../onay/onay-talebi.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
 import { closeModal, confirm_, openModal } from '../ortak/pencere.js';
-import {
-  OZ_STD_TASLAK, STD_SUBE, STD_TASLAK, ata_ozStdCiz, ata_studyoSayfaCiz, ozStdCiz, studyoListe, studyoSayfaCiz,
-  studyoSube,
-} from '../sube/studyo.js';
+import { OZ_STD_TASLAK, STD_SUBE, STD_TASLAK, studyoListe, studyoSayfaCiz, studyoSube } from '../sube/studyo.js';
 import { SUBE, listeFarklari, subeVarsayilanId } from '../sube/sube.js';
 import { drawerKapat } from '../uygulama/menu.js';
 import { YETKI_SAHIP_MI } from './yetkiler.js';
@@ -117,12 +115,8 @@ function ozListeCiz(){
       return '<div style="display:flex;gap:8px;margin-bottom:8px;"><input class="sube-girdi" readonly style="margin-bottom:0;flex:1;min-width:0;" value="'+e+'" placeholder="Stüdyo adı" oninput="OZ_STD_TASLAK['+i+'].ad=this.value"><button type="button" class="btn btn-ghost" style="flex:0 0 46px;width:46px;padding:0;" onclick="adSatirDuzenle(this)" aria-label="Düzenle">✎</button>'+(kayitli?'':'<button type="button" class="btn btn-ghost" style="flex:0 0 46px;width:46px;padding:0;" onclick="ozStdSil('+i+')" aria-label="Sil">✕</button>')+'</div>';
     }).join('');
   }
-let _osc;
-let _ssc;
 
 export function baslat() {
-_osc=ozStdCiz;
-ata_ozStdCiz(function(){_osc.apply(this,arguments);ozListeCiz();});
-_ssc=studyoSayfaCiz;
-ata_studyoSayfaCiz(function(){_ssc.apply(this,arguments);stdListeCiz();});
+sarmala('ozStdCiz', _osc => function(){_osc.apply(this,arguments);ozListeCiz();});
+sarmala('studyoSayfaCiz', _ssc => function(){_ssc.apply(this,arguments);stdListeCiz();});
 }

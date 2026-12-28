@@ -1,6 +1,5 @@
 import { CUR_SINIF, PAGE, S, S_RAW } from '../cekirdek/durum.js';
 import { AUTH, authGiris } from '../cekirdek/oturum.js';
-import { renderAll, setSyncing } from '../cekirdek/veri-akisi.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { girisHataKaydet, girisHataSifirla, girisKilitMesaj, girisKilitSaniye } from '../giris/yonetici-girisi.js';
 import { onayKendiEposta } from '../onay/onay-talebi.js';
@@ -9,6 +8,7 @@ import { goBack } from '../ortak/gezinme.js';
 import { closeModal, confirm_, openModal } from '../ortak/pencere.js';
 import { SUBE, subeAktifMi, subeVarsayilanId } from '../sube/sube.js';
 import { drawerAc, drawerKapat } from '../uygulama/menu.js';
+import { renderAll, setSyncing } from '../uygulama/veri-akisi.js';
 import { veriSilListele } from './silme-kilidi.js';
 
 // ── VERİ YÖNETİMİ: ÖĞRENCİ / SINIF SİL (şifre onaylı) ───────────────────
@@ -117,7 +117,3 @@ async function sinifSilCekirdek(id){
   if(PAGE==='sinif-detay'&&CUR_SINIF===id)goBack();
   else if(typeof renderAll==='function')renderAll();
 }
-
-// Başka modüllerden değiştirilebilen değerler
-export function ata_veriSilAc(v) { return (veriSilAc = v); }
-export function ata_veriSilOnayla(v) { return (veriSilOnayla = v); }

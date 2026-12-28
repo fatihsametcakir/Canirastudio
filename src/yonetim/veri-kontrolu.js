@@ -1,6 +1,6 @@
 import { S } from '../cekirdek/durum.js';
 import { belirliAnda, simdikiZaman } from '../cekirdek/saat.js';
-import { renderAll, setSyncing } from '../cekirdek/veri-akisi.js';
+import { bugunTarih, formatDate, formatDateTamYil } from '../cekirdek/tarih.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { L3, t } from '../dil/ceviri.js';
 import { txCevir } from '../dil/otomatik-ceviri.js';
@@ -15,19 +15,19 @@ import { ogDonemNo } from '../hesap/ogrenci-donemleri.js';
 import {
   PASIF_ARTI_KURAL_TARIHI, ogrenciPasifAraliklari, pasifArtiManuel, pasifBaslangicTahmin, pasifUzunMu,
 } from '../hesap/pasif-kurallari.js';
+import { sinifGunNo, sinifSonrakiDers } from '../hesap/sinif-gunleri.js';
 import { ogAsistanMi } from '../ogrenci/ogrenci-bilgi.js';
 import { ogrenciOlayEkle } from '../ogrenci/ogrenci-gecmisi.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
 import { hakGoster } from '../ortak/hak-metni.js';
 import { bitisKisa } from '../ortak/kalan-ders-metni.js';
 import { confirm_ } from '../ortak/pencere.js';
-import { bugunTarih, formatDate, formatDateTamYil } from '../ortak/tarih.js';
 import { waHtmlEsc } from '../ortak/whatsapp.js';
 import { dpAktifPaket } from '../ozel-ders/ders-planlama.js';
 import { ozelSaatDuzelt } from '../ozel-ders/saat-islemleri.js';
 import { seansKisi } from '../ozel-ders/seans-kisi.js';
 import { egFarkMetin } from '../rapor/egitmen-odemeleri.js';
-import { sinifGunNo, sinifSonrakiDers } from '../takvim/sinif-gunleri.js';
+import { renderAll, setSyncing } from '../uygulama/veri-akisi.js';
 import { YAZMA_RED_MESAJ, yazabilir } from './yetkiler.js';
 
 // Günü geçtiği halde yeni ödemeyle geri gelen manuel dersler (yalnızca RAPOR; hak hesabını değiştirmez).

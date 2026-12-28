@@ -1,10 +1,10 @@
 import { S } from '../cekirdek/durum.js';
 import { simdikiZaman } from '../cekirdek/saat.js';
+import { ayKey, ayLabel } from '../cekirdek/tarih.js';
 import { LANG, LC } from '../dil/ceviri.js';
 import { txCevir } from '../dil/otomatik-ceviri.js';
 import { hesaplaKayit } from '../hesap/ders-hakki.js';
 import { ozelGelirKalemleri, ozelPaketEksikTutar, ozelPaketOdenen } from '../hesap/ozel-ders.js';
-import { ayKey, ayLabel } from '../ortak/tarih.js';
 import { ozelDersOgrencileri } from '../ozel-ders/ozel-ogrenciler.js';
 import { sifreliOnayAc } from './sifreli-onay.js';
 

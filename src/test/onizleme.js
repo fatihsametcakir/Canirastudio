@@ -1,4 +1,5 @@
 import { S } from '../cekirdek/durum.js';
+import { bugunTarih } from '../cekirdek/tarih.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { ata_egApi, egApi, egVeriYerlestir } from '../egitmen-paneli/baglanti.js';
 import { egTab } from '../egitmen-paneli/panel.js';
@@ -6,7 +7,6 @@ import { sinifDonemPayHesapla } from '../hesap/hak-edis.js';
 import { egOzelPayPct, ozelGelirKalemleri, ozelPaketAktifMi } from '../hesap/ozel-ders.js';
 import { sinifDonemAraligi, sinifGuncelDonemIndex } from '../hesap/sinif-donemleri.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
-import { bugunTarih } from '../ortak/tarih.js';
 import { GIDER_AYARLARI } from '../parametre/gider-ayarlari.js';
 import { demoGiris } from '../portal/portal.js';
 import { studyoListe, studyoSube, subeStudyolariAktif } from '../sube/studyo.js';

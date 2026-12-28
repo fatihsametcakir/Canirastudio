@@ -1,3 +1,4 @@
+import { sarmala } from '../cekirdek/ekler.js';
 
 export function baslat() {
 /* Açılır liste (combo box) asılı kalma düzeltmesi */
@@ -12,7 +13,7 @@ export function baslat() {
   }catch(e){}
   ['showPage','goBack','drawerAc','drawerKapat','openModal','closeModal','goTo'].forEach(function(n){
     var f=window[n];if(typeof f!=='function')return;
-    window[n]=function(){blurSel();return f.apply(this,arguments);};
+    sarmala(n, f => function(){blurSel();return f.apply(this,arguments);});
   });
   document.addEventListener('visibilitychange',blurSel);
   window.addEventListener('pagehide',blurSel);

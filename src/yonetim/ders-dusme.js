@@ -1,5 +1,5 @@
 import { S } from '../cekirdek/durum.js';
-import { renderAll, setSyncing } from '../cekirdek/veri-akisi.js';
+import { bugunTarih } from '../cekirdek/tarih.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { L3, LANG, LC, t } from '../dil/ceviri.js';
 import { hesaplaKayit } from '../hesap/ders-hakki.js';
@@ -12,9 +12,9 @@ import { onayKendiEposta } from '../onay/onay-talebi.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
 import { bitisKisa } from '../ortak/kalan-ders-metni.js';
 import { closeModal, confirm_, openModal } from '../ortak/pencere.js';
-import { bugunTarih } from '../ortak/tarih.js';
 import { waHtmlEsc } from '../ortak/whatsapp.js';
 import { openRaporSayfa } from '../rapor/rapor-gezinme.js';
+import { renderAll, setSyncing } from '../uygulama/veri-akisi.js';
 import { YAZMA_RED_MESAJ, yazabilir } from './yetkiler.js';
 
 /* Ders düşme (99zc): fazla ders yalnızca buradan düşülür. Ödemenin ders sayısını azaltır. */

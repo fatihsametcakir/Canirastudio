@@ -1,5 +1,4 @@
 import { S, S_RAW } from '../cekirdek/durum.js';
-import { renderAll } from '../cekirdek/veri-akisi.js';
 import { db } from '../cekirdek/veritabani.js';
 import { L3 } from '../dil/ceviri.js';
 import { KAYIT_DATA, kayitMetinHtml } from './metinler.js';
@@ -9,6 +8,7 @@ import { showToast } from '../ortak/bildirim-kutusu.js';
 import { closeModal, girdiAsync, openModal } from '../ortak/pencere.js';
 import { telNormalizeEt } from '../ortak/telefon.js';
 import { SUBE, subeAktifMi, subeVarsayilanId } from '../sube/sube.js';
+import { renderAll } from '../uygulama/veri-akisi.js';
 import { yetkiPasifTara } from '../yonetim/yetkiler.js';
 
 export const _kEsc=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

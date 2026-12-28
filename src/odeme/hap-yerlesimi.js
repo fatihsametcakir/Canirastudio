@@ -1,3 +1,4 @@
+import { sarmala } from '../cekirdek/ekler.js';
 /* TEST: Ödemeler kartı hap satırı: sığmayan (iki satıra düşen) satırı tam genişliğe al */
 /* Hız: kartlar tek tek değil birlikte (önce hepsini oku, sonra hepsine yaz) */
 function yerles(){
@@ -25,7 +26,7 @@ function yerles(){
       ust.parentNode.insertBefore(row,ust.nextSibling);
     });
   }
-function sar(ad,gec){var o=window[ad];if(typeof o!=='function')return;window[ad]=function(){var r=o.apply(this,arguments);try{if(gec)setTimeout(yerles,gec);else yerles();}catch(e){}return r;};}
+function sar(ad,gec){var o=window[ad];if(typeof o!=='function')return;sarmala(ad, o => function(){var r=o.apply(this,arguments);try{if(gec)setTimeout(yerles,gec);else yerles();}catch(e){}return r;});}
 
 export function baslat() {
 sar('renderOdemeler');

@@ -1,4 +1,4 @@
-import { simdikiZaman } from '../cekirdek/saat.js';
+import { simdikiZaman } from './saat.js';
 import { L3, LANG, LC, t } from '../dil/ceviri.js';
 import { otTarihStr } from '../ozel-ders/haftalik-takvim.js';
 

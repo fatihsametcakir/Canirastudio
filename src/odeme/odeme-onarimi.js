@@ -1,12 +1,12 @@
 import { S } from '../cekirdek/durum.js';
-import { renderAll, setSyncing } from '../cekirdek/veri-akisi.js';
+import { formatDate } from '../cekirdek/tarih.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { egGuncelDonemIndex } from '../hesap/sinif-donemleri.js';
 import { sinifGelirDonemProrated } from '../hesap/sinif-geliri.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
 import { confirm_, openModal } from '../ortak/pencere.js';
-import { formatDate } from '../ortak/tarih.js';
 import { drawerKapat } from '../uygulama/menu.js';
+import { renderAll, setSyncing } from '../uygulama/veri-akisi.js';
 
 // ── ÖDEME ONARIMI (tek seferlik) ───────────────────────────────────────
 // Sınıftan çıkarılmış ama ödemeleri paketTipi ile işaretlenmemiş öğrenciler:

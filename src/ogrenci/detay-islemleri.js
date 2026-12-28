@@ -1,5 +1,4 @@
 import { S, ata_CUR_KAYIT, ata_CUR_SINIF } from '../cekirdek/durum.js';
-import { renderAll } from '../cekirdek/veri-akisi.js';
 import { L3 } from '../dil/ceviri.js';
 import { hesaplaKayit } from '../hesap/ders-hakki.js';
 import { ata__DONMA_COZ_ONAY, dondurmaAc, donmaCozMetni, toggleDondur } from './dondurma.js';
@@ -7,6 +6,7 @@ import { renderOgDetay } from './ogrenci-detayi.js';
 import { toggleOgrenciDurum } from './ogrenci-durumu.js';
 import { closeModal, confirm_, openModal } from '../ortak/pencere.js';
 import { odemeSatirSigdir } from '../ortak/sigdirma.js';
+import { renderAll } from '../uygulama/veri-akisi.js';
 
 /* Öğrenci Detayı işlem düğmeleri (20-og-detay-islem-dugmeleri) */
 export function ogDetayDurumDegistir(id){toggleOgrenciDurum(id);}
@@ -42,7 +42,3 @@ export function ogDetayDondur(ogId){
   openModal('m-dondur-sec');
   try{odemeSatirSigdir();}catch(e){}
 }
-
-// Başka modüllerden değiştirilebilen değerler
-export function ata_ogDetayDondur(v) { return (ogDetayDondur = v); }
-export function ata_ogDetayDondurKayit(v) { return (ogDetayDondurKayit = v); }

@@ -1,6 +1,6 @@
-import { renderAll } from '../cekirdek/veri-akisi.js';
 import { LANG } from '../dil/ceviri.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
+import { renderAll } from '../uygulama/veri-akisi.js';
 
 let L=function(tr,en,ru){return (typeof LANG!=='undefined'&&LANG==='en')?en:(LANG==='ru'?ru:tr);};
 let bar=null;

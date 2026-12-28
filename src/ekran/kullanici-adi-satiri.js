@@ -1,4 +1,4 @@
-import { ata_showPage, showPage } from '../ortak/gezinme.js';
+import { sarmala } from '../cekirdek/ekler.js';
 
 export function baslat() {
   var raf=0,H=16,son='';
@@ -16,8 +16,8 @@ export function baslat() {
   function gecis(){var e=document.getElementById('topbarSub');if(!e)return;e.classList.add('ka-gec');setTimeout(function(){e.classList.remove('ka-gec');},300);}
   window.addEventListener('scroll',iste,{passive:true});
   window.addEventListener('resize',iste,{passive:true});
-  var sp=showPage;
-  if(typeof sp==='function')ata_showPage(function(){var r=sp.apply(this,arguments);gecis();guncelle();iste();return r;});
+  
+  sarmala('showPage', sp => function(){var r=sp.apply(this,arguments);gecis();guncelle();iste();return r;});
   // Sayfa değişimini sınıf değişiminden yakala (goTo/showPage hangi yoldan çağrılırsa çağrılsın)
   try{var mo=new MutationObserver(function(){gecis();guncelle();iste();});document.querySelectorAll('.page').forEach(function(pg){mo.observe(pg,{attributes:true,attributeFilter:['class']});});}catch(e){}
   guncelle();setTimeout(guncelle,600);setTimeout(guncelle,2000);

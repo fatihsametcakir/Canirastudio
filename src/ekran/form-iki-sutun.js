@@ -1,3 +1,4 @@
+import { sarmala } from '../cekirdek/ekler.js';
 import { L3 } from '../dil/ceviri.js';
 
 /* Sınıf / öğrenci formu: iki sütun + açıklamalar 'i' düğmesinde */
@@ -26,6 +27,6 @@ export function baslat() {
   });
 ['openSinifModal','openOgrenciModal'].forEach(function(n,i){
     var o=window[n];if(typeof o!=='function')return;
-    window[n]=function(){var r=o.apply(this,arguments);try{var m=document.getElementById(i?'m-ogrenci':'m-sinif');sigdir(m);requestAnimationFrame(function(){sigdir(m);});}catch(e){}return r;};
+    sarmala(n, o => function(){var r=o.apply(this,arguments);try{var m=document.getElementById(i?'m-ogrenci':'m-sinif');sigdir(m);requestAnimationFrame(function(){sigdir(m);});}catch(e){}return r;});
   });
 }

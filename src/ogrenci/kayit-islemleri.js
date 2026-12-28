@@ -1,4 +1,5 @@
 import { CUR_KAYIT, CUR_SINIF, S, ata_CUR_KAYIT, ata_CUR_SINIF } from '../cekirdek/durum.js';
+import { bitisEtiket, formatDateUzun } from '../cekirdek/tarih.js';
 import { L3 } from '../dil/ceviri.js';
 import { hesaplaKayit } from '../hesap/ders-hakki.js';
 import { openOdemeModal } from '../odeme/odeme-formu.js';
@@ -6,7 +7,6 @@ import { donmaHakMetni, donmaKisa } from './dondurma.js';
 import { kayitTurKilitli } from './kayit-turu.js';
 import { hakGoster, manuelHakEtiketi } from '../ortak/hak-metni.js';
 import { closeModal, openModal } from '../ortak/pencere.js';
-import { bitisEtiket, formatDateUzun } from '../ortak/tarih.js';
 import { buSubeSecenekHtml, digerSubeSecenekHtml, digerSubeSinifleri } from '../sube/sube-siniflari.js';
 
 // Öğrencinin aktif/pasif durumu değişince açık olan "Kayıt işlemleri" penceresi güncel haliyle (buton dahil) yeniden çizilir

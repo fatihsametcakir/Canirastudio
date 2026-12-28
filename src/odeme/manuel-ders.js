@@ -1,5 +1,5 @@
 import { S, S_RAW } from '../cekirdek/durum.js';
-import { renderAll, setSyncing } from '../cekirdek/veri-akisi.js';
+import { bugunTarih } from '../cekirdek/tarih.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { L3, t } from '../dil/ceviri.js';
 import { hesaplaKayit } from '../hesap/ders-hakki.js';
@@ -9,7 +9,7 @@ import { ogrenciOlayEkle } from '../ogrenci/ogrenci-gecmisi.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
 import { bitisKisa } from '../ortak/kalan-ders-metni.js';
 import { confirm_ } from '../ortak/pencere.js';
-import { bugunTarih } from '../ortak/tarih.js';
+import { renderAll, setSyncing } from '../uygulama/veri-akisi.js';
 import { veriKontrolAc } from '../yonetim/veri-kontrolu.js';
 import { YAZMA_RED_MESAJ, yazabilir } from '../yonetim/yetkiler.js';
 

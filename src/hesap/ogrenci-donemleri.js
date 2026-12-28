@@ -1,13 +1,13 @@
 import { S } from '../cekirdek/durum.js';
+import { ayLabel, bugunTarih } from '../cekirdek/tarih.js';
 import { L3 } from '../dil/ceviri.js';
 import { hesaplaKayit } from './ders-hakki.js';
 import { donmaAktif } from './dondurma-kurallari.js';
 import { _hodAsil } from './odeme-ders-tarihleri.js';
 import { DONEM_GUN, ogSiOd, sinifDonemIndex } from './sinif-donemleri.js';
+import { sinifSonrakiDers } from './sinif-gunleri.js';
 import { manuelKuralEkle } from '../odeme/odeme-kaydet.js';
-import { ayLabel, bugunTarih } from '../ortak/tarih.js';
 import { otTarihStr } from '../ozel-ders/haftalik-takvim.js';
-import { sinifSonrakiDers } from '../takvim/sinif-gunleri.js';
 
 // Öğrencinin KENDİ dönemleri ÖDEME SIRASINA göre zincirlenir: 1. ödeme 1. Dönem, 2. ödeme 2. Dönem...
 // Her ödemenin dönemi, ödeme gününden (önceki dönem bitmemişse onun bittiği günden) başlar.

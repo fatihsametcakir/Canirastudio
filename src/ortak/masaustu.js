@@ -1,7 +1,7 @@
+import { sarmala } from '../cekirdek/ekler.js';
 import { S, ata_CUR_SINIF } from '../cekirdek/durum.js';
 import { giderAyarlariTazele } from '../parametre/gider-ayarlari.js';
 import { renderSinifDetay } from '../sinif/sinif-detayi.js';
-import { ata_renderSiniflar, renderSiniflar } from '../sinif/siniflar-ekrani.js';
 
 // ── Bilgisayarda (geniş ekran) kartlar yeni sayfa yerine kartın hemen altında açılır ──
 export const MASAUSTU=()=>window.matchMedia&&window.matchMedia('(min-width:900px)').matches;
@@ -38,7 +38,6 @@ export function sinifInlineToggle(id){
   inlineKaldir('sinif-detay');INLINE_SINIF=id;sinifInlineGoster();
   const sl=document.querySelector('.inline-slot');if(sl&&sl.scrollIntoView)setTimeout(()=>sl.scrollIntoView({block:'nearest',behavior:'smooth'}),60);
 }
-let _renderSiniflarOrj;
 export let GG_INLINE=null;
 const GG_BTN={'aylik-gelir':'openAylikGelir','gider-rapor':'openGiderRaporu','sinif-detaylari':'openSinifDetaylari','gelir-trend':'openAylikGelirTrend','egitmen-panel':'openEgitmenGiderler','egitmenler':'openEgitmenlerSayfa','tutma-orani':'openTutmaOrani','pasif-ogr':'openPasifOgrRapor','tel-eksik':'openTelEksikRapor'};
 export function ggInline(id,renderFn){
@@ -58,6 +57,5 @@ export function ata_GG_INLINE(v) { return (GG_INLINE = v); }
 export function ata_INLINE_SINIF(v) { return (INLINE_SINIF = v); }
 
 export function baslat() {
-_renderSiniflarOrj = renderSiniflar;
-ata_renderSiniflar(function(){inlineKaldir('sinif-detay');_renderSiniflarOrj.apply(this,arguments);if(INLINE_SINIF)sinifInlineGoster();});
+sarmala('renderSiniflar', _renderSiniflarOrj => function(){inlineKaldir('sinif-detay');_renderSiniflarOrj.apply(this,arguments);if(INLINE_SINIF)sinifInlineGoster();});
 }

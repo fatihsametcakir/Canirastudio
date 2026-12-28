@@ -1,16 +1,16 @@
 import { S } from '../cekirdek/durum.js';
 import { simdikiZaman } from '../cekirdek/saat.js';
-import { setSyncing } from '../cekirdek/veri-akisi.js';
+import { formatDate } from '../cekirdek/tarih.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { L3, t } from '../dil/ceviri.js';
 import { ogrenciOlayEkle } from '../ogrenci/ogrenci-gecmisi.js';
 import { geriAlBildirimi, showToast } from '../ortak/bildirim-kutusu.js';
 import { closeModal, confirm_, openModal } from '../ortak/pencere.js';
-import { formatDate } from '../ortak/tarih.js';
 import { fmtSaat } from './paket-formu.js';
 import { ozelEskiIadeUyarisi, ozelIadeUygula, ozelSaatDuzelt } from './saat-islemleri.js';
 import { seansKisi } from './seans-kisi.js';
 import { studyoAd } from '../sube/studyo.js';
+import { setSyncing } from '../uygulama/veri-akisi.js';
 import { seansYedegi, yedegiGeriYukle } from '../yonetim/geri-alma.js';
 import { ozelDersBekliyorMu, ozelDersKilitliMi } from '../yonetim/silme-kilidi.js';
 

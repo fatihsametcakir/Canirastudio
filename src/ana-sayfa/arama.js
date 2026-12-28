@@ -1,3 +1,4 @@
+import { sarmala } from '../cekirdek/ekler.js';
 import { S } from '../cekirdek/durum.js';
 import { L3, LC, t } from '../dil/ceviri.js';
 import { ogDetayHak } from '../ogrenci/detay-islemleri.js';
@@ -83,7 +84,7 @@ export function araYaz(v){
   }
 export function araTemizle(){var i=document.getElementById('ara-input');if(i){i.value='';i.focus();}Q='';toggleClear('ara-input-clear','');araCiz();}
 function dilYenile(){var i=document.getElementById('ara-input');if(i)i.placeholder=L3('Öğrenci veya sınıf ara','Search student or class','Поиск ученика или класса');araCiz();}
-function sar(ad){var f=window[ad];if(typeof f!=='function'||f.__ara)return;window[ad]=function(){var r=f.apply(this,arguments);try{dilYenile();}catch(e){}return r;};window[ad].__ara=1;}
+function sar(ad){var f=window[ad];if(typeof f!=='function'||f.__ara)return;sarmala(ad, f => function(){var r=f.apply(this,arguments);try{dilYenile();}catch(e){}return r;});window[ad].__ara=1;}
 
 export function baslat() {
 window.addEventListener('load',function(){sar('renderAll');sar('cycleLang');setTimeout(dilYenile,300);});

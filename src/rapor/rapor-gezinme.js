@@ -28,7 +28,3 @@ export function openAylikGelirTrend(){openRaporSayfa('gelir-trend','aylik_gelir_
 export function openTutmaOrani(){openRaporSayfa('tutma-orani','ogrenci_tutma_orani',renderRetention);}
 export function openPasifOgrRapor(){ata_DEVAMSIZ_SECIM(new Set());ata_DEVAMSIZ_ACIK(new Set());openRaporSayfa('pasif-ogr','devamsiz_tab_pasif',renderDevamsizPasif);}
 export const RAPOR_SAYFA_ID_LISTESI=['ders-dus','yedek','veri','tehlike','guvenlik','doluluk','dans-gelir','tum-subeler','studyolar','subeler','asistanlar','aylik-gelir','gider-rapor','sinif-detaylari','gelir-trend','egitmen-panel','egitmenler','odeme-bilgi-ayar','tutma-orani','pasif-ogr','tel-eksik','ozel-saat','devamsiz','yoklama-log','wa-sablon','hata-log'];
-
-// Başka modüllerden değiştirilebilen değerler
-export function ata_openAylikGelirTrend(v) { return (openAylikGelirTrend = v); }
-export function ata_openSinifDetaylari(v) { return (openSinifDetaylari = v); }

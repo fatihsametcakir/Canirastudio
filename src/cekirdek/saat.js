@@ -1,9 +1,9 @@
 import { S } from './durum.js';
 import { FS_API, FS_KEY } from './ortam.js';
-import { renderAllSonra } from './veri-akisi.js';
+import { bugunTarih } from './tarih.js';
 import { fsFetch } from './veritabani.js';
 import { dersSiniri } from '../hesap/ders-saati.js';
-import { bugunTarih } from '../ortak/tarih.js';
+import { renderAllSonra } from '../uygulama/veri-akisi.js';
 
 // Saat: sunucu saati (telefonun/bilgisayarın saati değil), hep Türkiye saatiyle. SAAT_FARK = sunucu − cihaz (ms), saatEsitle doldurur
 export let SAAT_FARK=0;

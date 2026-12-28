@@ -1,10 +1,10 @@
-import { renderAll, setSyncing } from '../cekirdek/veri-akisi.js';
+import { bugunTarih, formatDate, formatDateTamYil } from '../cekirdek/tarih.js';
 import { L3, LC } from '../dil/ceviri.js';
 import { egEsc } from '../egitmen-paneli/baglanti.js';
 import { geriAlBildirimi } from '../ortak/bildirim-kutusu.js';
 import { closeModal, openModal } from '../ortak/pencere.js';
-import { bugunTarih, formatDate, formatDateTamYil } from '../ortak/tarih.js';
 import { GIDER_AYARLARI, giderAyarlariniKaydet, giderAyarlariniOnbellekleYukle } from './gider-ayarlari.js';
+import { renderAll, setSyncing } from '../uygulama/veri-akisi.js';
 import { gecmisIzin } from '../yonetim/silme-kilidi.js';
 
 // ── Ek Gelirler (tek seferlik, girildiği ayın gelirine eklenir) ──

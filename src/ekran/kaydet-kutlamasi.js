@@ -1,3 +1,4 @@
+import { sarmala } from '../cekirdek/ekler.js';
 import { EDIT_ODEME, EDIT_OG, S } from '../cekirdek/durum.js';
 import { ozelPaketOdemeleri } from '../hesap/ozel-ders.js';
 import { EDIT_OZEL_PAKET } from '../ozel-ders/paket-formu.js';
@@ -50,7 +51,7 @@ function bekle(kosul,bitince,ms){
 }
 function sar(ad,hazirla){
   var o=window[ad];if(typeof o!=='function')return;
-  window[ad]=function(){var h=null;try{h=hazirla();}catch(e){}var r=o.apply(this,arguments);if(h)try{h();}catch(e){}return r;};
+  sarmala(ad, o => function(){var h=null;try{h=hazirla();}catch(e){}var r=o.apply(this,arguments);if(h)try{h();}catch(e){}return r;});
 }
 function modalAcik(id){var e=document.getElementById(id);return !!(e&&e.classList.contains('open'));}
 sar('saveOgrenci',function(){

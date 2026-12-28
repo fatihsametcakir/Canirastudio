@@ -1,11 +1,11 @@
 import { S } from '../cekirdek/durum.js';
 import { AUTH } from '../cekirdek/oturum.js';
-import { setSyncing } from '../cekirdek/veri-akisi.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { L3, t } from '../dil/ceviri.js';
 import { toastGoster } from '../ortak/bildirim-kutusu.js';
 import { closeModal, openModal } from '../ortak/pencere.js';
 import { yokAlan, yokAnaId, yokBaslik, yokOturum } from '../takvim/ders-oturumlari.js';
+import { setSyncing } from '../uygulama/veri-akisi.js';
 import { yoklamaOgrenciListesi } from './yoklama-listesi.js';
 
 export function yoklamaAlBaslat(sinifId,tarih,zorlaEdit){
@@ -82,6 +82,3 @@ export async function yoklamaAlKaydet(sinifId,tarih){
   if(btn)btn.disabled=false;
   setSyncing(false);
 }
-
-// Başka modüllerden değiştirilebilen değerler
-export function ata_yoklamaAlBaslat(v) { return (yoklamaAlBaslat = v); }

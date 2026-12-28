@@ -1,7 +1,7 @@
 import { S } from '../cekirdek/durum.js';
+import { formatDate } from '../cekirdek/tarih.js';
 import { LC, t } from '../dil/ceviri.js';
 import { ogDonemNoG } from '../hesap/ogrenci-donemleri.js';
-import { formatDate } from '../ortak/tarih.js';
 
 export async function renderPortalOdemeler(el,og){
   const odemeler=S.odemeler.filter(o=>o.ogrenciId===og.id).sort((a,b)=>b.olusturma-a.olusturma);
@@ -32,6 +32,3 @@ export async function renderPortalOdemeler(el,og){
 
   el.innerHTML=html;
 }
-
-// Başka modüllerden değiştirilebilen değerler
-export function ata_renderPortalOdemeler(v) { return (renderPortalOdemeler = v); }

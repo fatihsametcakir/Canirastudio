@@ -1,13 +1,14 @@
+import { sarmala } from '../cekirdek/ekler.js';
 import { S } from '../cekirdek/durum.js';
 import { L3, LANG, LC, t } from '../dil/ceviri.js';
-import { ata_openPaketDersler, openPaketDersler } from './paket-dersleri.js';
+import { openPaketDersler } from './paket-dersleri.js';
 
 export let pdModDegis;
 
 export function baslat() {
 /* Özel ders paketi: takvim görünümü (minimal aylık ızgara) */
   if(typeof openPaketDersler!=='function')return;
-  var asil=openPaketDersler,MOD=false,LISTE='';
+  var MOD=false,LISTE='';
   function gunler(){return LANG==='ru'?['П','В','С','Ч','П','С','В']:LANG==='en'?['M','T','W','T','F','S','S']:['P','S','Ç','P','C','C','P'];}
   function ayAdi(y,m){try{var a=new Date(y,m,1).toLocaleDateString(LC(),{month:'long'});return a.charAt(0).toUpperCase()+a.slice(1);}catch(e){return String(m+1);}}
   function seanslar(pid){return S.ozelSeanslar.filter(function(s){return s.paketId===pid||(Array.isArray(s.dusumler)&&s.dusumler.some(function(d){return d.paketId===pid;}));});}
@@ -48,7 +49,7 @@ export function baslat() {
     var b=document.getElementById('pd-mod-btn');if(b)b.dataset.pid=pid;
   }
   pdModDegis=function(){var b=document.getElementById('pd-mod-btn');if(!b)return;MOD=!MOD;boya(b.dataset.pid);var el=document.getElementById('m-paket-dersler-content');if(el)el.scrollTop=0;};
-  ata_openPaketDersler(function(pid){
+  sarmala('openPaketDersler', asil => function(pid){
     var ov=document.getElementById('m-paket-dersler'),aciktı=ov&&ov.classList.contains('open');
     if(!aciktı)MOD=false;
     asil(pid);

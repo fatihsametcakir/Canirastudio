@@ -100,9 +100,6 @@ export function guvenlikSayfaAc(){openRaporSayfa('guvenlik','acc_guvenlik',funct
 // Başka modüllerden değiştirilebilen değerler
 export function ata__DRAWER_FLAG(v) { return (_DRAWER_FLAG = v); }
 export function ata__SAYFA_DRAWER(v) { return (_SAYFA_DRAWER = v); }
-export function ata_accToggle(v) { return (accToggle = v); }
-export function ata_drawerAc(v) { return (drawerAc = v); }
-export function ata_drawerSayfaAc(v) { return (drawerSayfaAc = v); }
 
 export function baslat() {
 (function(){

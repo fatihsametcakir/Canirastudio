@@ -1,5 +1,5 @@
+import { sarmala } from '../cekirdek/ekler.js';
 import { L3, LC } from '../dil/ceviri.js';
-import { ata_renderGiderRapor, renderGiderRapor } from './gider-raporu.js';
 
 function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function temiz(t){return String(t||'').replace(/\s+/g,' ').trim();}
@@ -47,10 +47,8 @@ function dugme(){
     var pg=document.getElementById('pg-gider-rapor');if(!pg||document.getElementById('gr-pdf-btn'))return;
     pg.insertAdjacentHTML('beforeend','<button type="button" id="gr-pdf-btn" class="btn btn-ghost" onclick="giderRaporuPdf()">📄 '+L3('PDF olarak kaydet','Save as PDF','Сохранить в PDF')+'</button>');
   }
-let r;
 
 export function baslat() {
-r=renderGiderRapor;
-if(typeof r==='function')ata_renderGiderRapor(function(){var x=r.apply(this,arguments);try{dugme();}catch(e){}return x;});
+sarmala('renderGiderRapor', r => function(){var x=r.apply(this,arguments);try{dugme();}catch(e){}return x;});
 dugme();
 }

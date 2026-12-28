@@ -1,11 +1,11 @@
 import { PAGE } from '../cekirdek/durum.js';
-import { renderAll } from '../cekirdek/veri-akisi.js';
+import { formatDate } from '../cekirdek/tarih.js';
 import { db } from '../cekirdek/veritabani.js';
 import { LC, t } from '../dil/ceviri.js';
 import { ONAY_ISLEM } from '../onay/onay-islemleri.js';
 import { onayIste } from '../onay/onay-talebi.js';
-import { formatDate } from '../ortak/tarih.js';
 import { SUBE, subeAktifMi, subeVarsayilanId } from '../sube/sube.js';
+import { renderAll } from '../uygulama/veri-akisi.js';
 
 // egitmenler koleksiyonu: {ad, basEgitmen:bool}
 // gider_ayarlari dokümanı: {kira, basEgitmenPayPct}

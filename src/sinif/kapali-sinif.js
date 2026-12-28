@@ -1,14 +1,12 @@
+import { sarmala } from '../cekirdek/ekler.js';
 import { S } from '../cekirdek/durum.js';
 import { t } from '../dil/ceviri.js';
-import { ata_renderSinifDetay, renderSinifDetay } from './sinif-detayi.js';
 
 /* Kapalı sınıf düğme düzeni (99xzf) */
 
-let o;
 
 export function baslat() {
-o=renderSinifDetay;
-ata_renderSinifDetay(function(siId){
+sarmala('renderSinifDetay', o => function(siId){
     var r=o.apply(this,arguments);
     try{
       var si=S.siniflar.find(function(x){return x.id===siId;});

@@ -1,4 +1,5 @@
 import { S } from '../cekirdek/durum.js';
+import { bugunTarih } from '../cekirdek/tarih.js';
 import { dusBosBitis, hesaplaKayit, manuelTuket, odSirala, odemeDersSayisiTekil, zincirDonemBasi } from './ders-hakki.js';
 import { bugunTarihDe, dersSiniri, odBasGun, saatGeldiMi } from './ders-saati.js';
 import { ogrenciDonukAraliklariniHesapla, tarihDondurulmusMu } from './dondurma-kurallari.js';
@@ -7,8 +8,7 @@ import {
   pasifArtiSonDers, pasifKesGun, pasifUzunMu,
 } from './pasif-kurallari.js';
 import { odemelerOgSinif } from './sinif-donemleri.js';
-import { bugunTarih } from '../ortak/tarih.js';
-import { sinifGunNo, sinifGunTarihte, sinifIlkDers, sinifSonrakiDers } from '../takvim/sinif-gunleri.js';
+import { sinifGunNo, sinifGunTarihte, sinifIlkDers, sinifSonrakiDers } from './sinif-gunleri.js';
 
 // ── DERS HAREKETLERİ (hesap hareketi gibi; yalnızca gösterim) ──────────
 // hesaplaKayit ile AYNI zinciri kurar, ama her artı/eksiyi tarihli satır olarak döker. Satır: {t:tarih,tur,n:ders,b:bakiye,…}

@@ -1,11 +1,11 @@
-import { ata_renderAnasayfa, renderAnasayfa } from './ana-sayfa.js';
+import { sarmala } from '../cekirdek/ekler.js';
 import { PAGE, S } from '../cekirdek/durum.js';
 import { simdikiZaman } from '../cekirdek/saat.js';
 import { L3, LC, t } from '../dil/ceviri.js';
+import { sinifGunTarihte } from '../hesap/sinif-gunleri.js';
 import { seansKisi } from '../ozel-ders/seans-kisi.js';
 import { sinifAcikMi } from '../sinif/sinif-acilisi.js';
 import { studyoAd } from '../sube/studyo.js';
-import { sinifGunTarihte } from '../takvim/sinif-gunleri.js';
 
 function dk(s){var p=String(s||'').split(/[:.]/);var h=parseInt(p[0],10),m=parseInt(p[1]||'0',10);return isNaN(h)?null:h*60+(isNaN(m)?0:m);}
 function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
@@ -52,10 +52,8 @@ function ciz(){
     });
     if(el.__h!==h){el.innerHTML=h;el.__h=h;}
   }
-let r;
 
 export function baslat() {
-r=renderAnasayfa;
-if(typeof r==='function')ata_renderAnasayfa(function(){var x=r.apply(this,arguments);try{ciz();}catch(e){}return x;});
+sarmala('renderAnasayfa', r => function(){var x=r.apply(this,arguments);try{ciz();}catch(e){}return x;});
 setInterval(function(){try{if(typeof PAGE!=='undefined'&&PAGE==='anasayfa')ciz();}catch(e){}},60000);
 }

@@ -114,7 +114,6 @@ export function ata_EG_DUZENLE(v) { return (EG_DUZENLE = v); }
 export function ata_EG_GELIR_OFS(v) { return (EG_GELIR_OFS = v); }
 export function ata_EG_TAB(v) { return (EG_TAB = v); }
 export function ata_egApi(v) { return (egApi = v); }
-export function ata_egVeriYerlestir(v) { return (egVeriYerlestir = v); }
 export function ata_portalApiAnonim(v) { return (portalApiAnonim = v); }
 
 export function baslat() {

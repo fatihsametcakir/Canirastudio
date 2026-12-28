@@ -1,5 +1,4 @@
 import { PAGE, S, S_RAW } from '../cekirdek/durum.js';
-import { renderAll } from '../cekirdek/veri-akisi.js';
 import { db } from '../cekirdek/veritabani.js';
 import { L3, t } from '../dil/ceviri.js';
 import { onayAciklama, onayBaslik } from '../onay/onay-ayarlari.js';
@@ -9,6 +8,7 @@ import { goBack } from '../ortak/gezinme.js';
 import { confirm_ } from '../ortak/pencere.js';
 import { openRaporSayfa } from '../rapor/rapor-gezinme.js';
 import { SUBE, listeFarklari, subeVarsayilanId } from './sube.js';
+import { renderAll } from '../uygulama/veri-akisi.js';
 import { YETKI_SAHIP_MI } from '../yonetim/yetkiler.js';
 
 /* ── STÜDYOLAR ── her şubenin kendi stüdyo listesi (ayarlar/subeler içinde). Kayıt yoksa eski düzen: Stüdyo 1-2-3. */
@@ -127,6 +127,4 @@ export async function studyoKaydet(){
 
 // Başka modüllerden değiştirilebilen değerler
 export function ata_OZEL_STUDYO(v) { return (OZEL_STUDYO = v); }
-export function ata_ozStdCiz(v) { return (ozStdCiz = v); }
 export function ata_ozelStudyoYukle(v) { return (ozelStudyoYukle = v); }
-export function ata_studyoSayfaCiz(v) { return (studyoSayfaCiz = v); }

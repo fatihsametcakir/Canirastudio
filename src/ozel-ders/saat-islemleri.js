@@ -1,12 +1,12 @@
 import { PAGE, S } from '../cekirdek/durum.js';
 import { SAAT_ESIT, simdikiZaman } from '../cekirdek/saat.js';
+import { formatDateTamYil } from '../cekirdek/tarih.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { L3, LANG, t } from '../dil/ceviri.js';
 import { ozelDusumPlani, ozelDusumUygula, ozelIadePlani, ozelPaketAktifMi, ozelPaketKalan, ozelPaketTazele } from '../hesap/ozel-ders.js';
 import { ogAsistanMi } from '../ogrenci/ogrenci-bilgi.js';
 import { ogrenciOlayEkle } from '../ogrenci/ogrenci-gecmisi.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
-import { formatDateTamYil } from '../ortak/tarih.js';
 import { waHtmlEsc } from '../ortak/whatsapp.js';
 import { dpAktifPaket } from './ders-planlama.js';
 import { OZEL_SEKME, renderOzelTakvim } from './haftalik-takvim.js';

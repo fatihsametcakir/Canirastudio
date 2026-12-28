@@ -59,7 +59,7 @@ import { baslat as kEkranAcilirListeDuzeltme } from './ekran/acilir-liste-duzelt
 import { baslat as kEkranAcilirListe } from './ekran/acilir-liste.js';
 import { baslat as kSinifDersVideolariEkrani } from './sinif/ders-videolari-ekrani.js';
 import { baslat as kEkranGereksizCizimOnleme } from './ekran/gereksiz-cizim-onleme.js';
-import { baslat as kCekirdekCiftKayitKilidi } from './cekirdek/cift-kayit-kilidi.js';
+import { baslat as kUygulamaCiftKayitKilidi } from './uygulama/cift-kayit-kilidi.js';
 import { baslat as kDilDilSigdirma } from './dil/dil-sigdirma.js';
 import { baslat as kUygulamaMenuSigdirma } from './uygulama/menu-sigdirma.js';
 import { baslat as kEkranHakSatiriSigdirma } from './ekran/hak-satiri-sigdirma.js';
@@ -132,6 +132,8 @@ import { baslat as kYonetimSilmeKilidi } from './yonetim/silme-kilidi.js';
 
 // Yalnız ekrandaki düğmelerden çağrılan modüller
 import './ana-sayfa/ogrenci-dagilimi.js';
+import './yoklama/yoklama-al.js';
+import './sinif/telafi.js';
 import './egitmen-paneli/yoklama.js';
 import './kayit-formu/belge.js';
 import './ogrenci/donuk-bilgi.js';
@@ -198,7 +200,7 @@ const ADIMLAR = [
   ['ekran/acilir-liste', kEkranAcilirListe],
   ['sinif/ders-videolari-ekrani', kSinifDersVideolariEkrani],
   ['ekran/gereksiz-cizim-onleme', kEkranGereksizCizimOnleme],
-  ['cekirdek/cift-kayit-kilidi', kCekirdekCiftKayitKilidi],
+  ['uygulama/cift-kayit-kilidi', kUygulamaCiftKayitKilidi],
   ['dil/dil-sigdirma', kDilDilSigdirma],
   ['uygulama/menu-sigdirma', kUygulamaMenuSigdirma],
   ['ekran/hak-satiri-sigdirma', kEkranHakSatiriSigdirma],

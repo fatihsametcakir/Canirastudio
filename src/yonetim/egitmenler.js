@@ -1,5 +1,4 @@
 import { EDIT_EGITMEN, S, ata_EDIT_EGITMEN } from '../cekirdek/durum.js';
-import { renderAll, setSyncing } from '../cekirdek/veri-akisi.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { L3, LANG, LC, t } from '../dil/ceviri.js';
 import { onayAciklama, onayBaslik } from '../onay/onay-ayarlari.js';
@@ -16,6 +15,7 @@ import { renderGaGrupKiraListe, renderGaOzelKiraListe } from '../parametre/kira-
 import { renderGaPratikIptalListe, renderGaPratikKiraListe } from '../parametre/pratik-ayarlari.js';
 import { dansCiz, dansTaslakYukle } from '../sinif/dans-turleri.js';
 import { renderTatilListe } from '../takvim/tatiller.js';
+import { renderAll, setSyncing } from '../uygulama/veri-akisi.js';
 import { egSatirlarHtml } from './silme-kilidi.js';
 import { fsTumBelgeler } from './yedekleme.js';
 import { yetkiPasifTara } from './yetkiler.js';
@@ -227,9 +227,6 @@ export async function egitmenKaydet(){
   setSyncing(false);
 }
 
-// Başka modüllerden değiştirilebilen değerler
-export function ata_egitmenEkleModal(v) { return (egitmenEkleModal = v); }
-export function ata_renderEgitmenPanel(v) { return (renderEgitmenPanel = v); }
 
 export function baslat() {
 ONAY_ISLEM.egitmen_duzenle=async(a,ek)=>{

@@ -1,10 +1,10 @@
+import { sarmala } from '../cekirdek/ekler.js';
 import { guvenliDeger } from '../cekirdek/guvenli-metin.js';
 import { L3, LC } from '../dil/ceviri.js';
-import { EG, ata_egVeriYerlestir, egEsc, egVeriYerlestir } from './baglanti.js';
+import { EG, egEsc } from './baglanti.js';
 import { egBugun } from './ozel-dersler.js';
 import { egRender } from './panel.js';
-import { ata_egRenderSiniflar, egRenderSiniflar } from './siniflar.js';
-import { sinifGunTarihte } from '../takvim/sinif-gunleri.js';
+import { sinifGunTarihte } from '../hesap/sinif-gunleri.js';
 
 let ACIK=true,UFUK=60;
 function esc(x){return (typeof egEsc==='function')?egEsc(x):String(x==null?'':x);}
@@ -66,13 +66,9 @@ function egTatilTelafiHtml(){
       +'</div>';
   }
 // Sunucudan gelen tatil listesini panel verisine al
-let yer;
 // Sınıflar sekmesinin tepesine kart
-let rs;
 
 export function baslat() {
-yer=egVeriYerlestir;
-if(typeof yer==='function')ata_egVeriYerlestir(function(d){var r=yer.apply(this,arguments);try{EG.tatiller=(d&&d.tatiller||[]).map(function(x){return guvenliDeger(x);});}catch(e){}return r;});
-rs=egRenderSiniflar;
-if(typeof rs==='function')ata_egRenderSiniflar(function(el){rs.apply(this,arguments);try{var h=egTatilTelafiHtml();if(h)el.insertAdjacentHTML('afterbegin',h);}catch(e){console.error(e);}});
+sarmala('egVeriYerlestir', yer => function(d){var r=yer.apply(this,arguments);try{EG.tatiller=(d&&d.tatiller||[]).map(function(x){return guvenliDeger(x);});}catch(e){}return r;});
+sarmala('egRenderSiniflar', rs => function(el){rs.apply(this,arguments);try{var h=egTatilTelafiHtml();if(h)el.insertAdjacentHTML('afterbegin',h);}catch(e){console.error(e);}});
 }

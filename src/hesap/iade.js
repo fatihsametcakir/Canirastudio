@@ -1,8 +1,8 @@
 import { S } from '../cekirdek/durum.js';
+import { ayKey } from '../cekirdek/tarih.js';
 import { hesaplaKayit } from './ders-hakki.js';
 import { dersSiniri } from './ders-saati.js';
 import { hesaplaOdemeDersTarihleri } from './odeme-ders-tarihleri.js';
-import { ayKey } from '../ortak/tarih.js';
 
 // ── EĞİTMEN ÖDEMESİ: AY BAZLI DERS DAĞILIMI ────────────────────────────
 // Bir öğrencinin bir sınıftaki TÜM ödemelerini, hesaplaKayit ile AYNI zincir

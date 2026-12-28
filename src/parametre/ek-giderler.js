@@ -1,12 +1,12 @@
 import { simdikiZaman } from '../cekirdek/saat.js';
-import { renderAll, setSyncing } from '../cekirdek/veri-akisi.js';
+import { ayKey, bugunTarih, formatDateTamYil } from '../cekirdek/tarih.js';
 import { L3, LC } from '../dil/ceviri.js';
 import { egEsc } from '../egitmen-paneli/baglanti.js';
 import { bolKayitDeger } from '../hesap/gider-bolusumu.js';
 import { geriAlBildirimi } from '../ortak/bildirim-kutusu.js';
 import { closeModal, confirm_, openModal } from '../ortak/pencere.js';
-import { ayKey, bugunTarih, formatDateTamYil } from '../ortak/tarih.js';
 import { GIDER_AYARLARI, giderAyarlariniKaydet, giderAyarlariniOnbellekleYukle } from './gider-ayarlari.js';
+import { renderAll, setSyncing } from '../uygulama/veri-akisi.js';
 
 // ── EK GİDERLER ───────────────────────────────────────────────────────────────
 export function ekGiderlerListe(){return (GIDER_AYARLARI&&GIDER_AYARLARI.ekGiderler)||[];}

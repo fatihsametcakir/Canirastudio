@@ -1,13 +1,9 @@
+import { sarmala } from '../cekirdek/ekler.js';
 import { S } from '../cekirdek/durum.js';
 import { t } from '../dil/ceviri.js';
-import { ata_showPage, showPage } from '../ortak/gezinme.js';
 import { bosCta } from '../ortak/metin.js';
 import { RENK_BAR } from '../ortak/renkler.js';
-import {
-  VIDEO_CACHE, VS_ACIK, VS_MENU_OPEN, ata_openVideoSinifModal, ensureVideoCount, loadPlaylistInto,
-  openVideoSinifModal,
-} from './ders-videolari.js';
-import { ata_drawerAc, drawerAc } from '../uygulama/menu.js';
+import { VIDEO_CACHE, VS_ACIK, VS_MENU_OPEN, ensureVideoCount, loadPlaylistInto } from './ders-videolari.js';
 
 /* Ders Videoları: aktif/kapalı gruplar + sınıf filtresi */
 let VS_FILTRE='',VS_KAPALI_ACIK=false;
@@ -67,23 +63,17 @@ export function renderVideolar(){
   VS_ACIK.forEach(function(id){var vs=liste.find(function(v){return v.id===id;});if(vs&&document.getElementById('vs-videos-'+id))loadPlaylistInto(vs.playlistId,id);});
   liste.forEach(function(vs){if(vs.playlistId)ensureVideoCount(vs.id,vs.playlistId);});
 }
-let sp;
 function sifirla(){VS_LISTE='';VS_FILTRE='';VS_FILTRE_KAPALI='';VS_KAPALI_ACIK=false;}
-let da;
-let orj;
 
 export function baslat() {
-sp=showPage;
-if(typeof sp==='function')ata_showPage(function(p){
+sarmala('showPage', sp => function(p){
     sifirla(); /* sayfaya girerken de, sayfadan çıkarken de filtreler sıfırlanır */
     var r=sp.apply(this,arguments);
     if(p==='videolar'){try{renderVideolar();}catch(e){}}
     return r;
   });
-da=drawerAc;
-if(typeof da==='function')ata_drawerAc(function(){VS_LISTE='';return da.apply(this,arguments);});
-orj=openVideoSinifModal;
-ata_openVideoSinifModal(function(id){
+sarmala('drawerAc', da => function(){VS_LISTE='';return da.apply(this,arguments);});
+sarmala('openVideoSinifModal', orj => function(id){
     orj(id);
     var sel=document.getElementById('vs-sinif');if(!sel)return;
     var vs=id?S.videoSiniflar.find(function(v){return v.id===id;}):null;

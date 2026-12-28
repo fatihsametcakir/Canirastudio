@@ -1,10 +1,10 @@
-import { renderAll } from '../cekirdek/veri-akisi.js';
 import { txYenidenUygula } from './otomatik-ceviri.js';
 import { TRANSLATIONS } from './sozluk.js';
 import { EG_TAB, EG_TOKEN } from '../egitmen-paneli/baglanti.js';
 import { egTab } from '../egitmen-paneli/panel.js';
 import { PORTAL_OG_ID, renderPortalIcerik } from '../portal/portal.js';
 import { egBildirimGuncelle } from '../rapor/egitmen-odemeleri.js';
+import { renderAll } from '../uygulama/veri-akisi.js';
 
 // ── ÇOK DİLLİ DESTEK (i18n) ──────────────────────────
 export let LANG=localStorage.getItem('appLang')||'tr';
@@ -56,4 +56,3 @@ export function cycleLang(){
 
 // Başka modüllerden değiştirilebilen değerler
 export function ata_LANG(v) { return (LANG = v); }
-export function ata_applyLang(v) { return (applyLang = v); }

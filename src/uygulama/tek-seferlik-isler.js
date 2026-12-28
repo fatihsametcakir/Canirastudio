@@ -1,9 +1,9 @@
+import { sarmala } from '../cekirdek/ekler.js';
 import { EDIT_ODEME, S } from '../cekirdek/durum.js';
 import { AUTH } from '../cekirdek/oturum.js';
 import { db } from '../cekirdek/veritabani.js';
 import { OD_TIP, buildAyGrid } from '../odeme/odeme-formu.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
-import { ata_confirm_, ata_uyariPencere, confirm_, uyariPencere } from '../ortak/pencere.js';
 import { PORTAL_OG_ID } from '../portal/portal.js';
 
 /* Tek seferlik: Stüdyo bilgisi olmayan eski özel dersleri veritabanında Stüdyo 1 yapar (yalnızca sahip hesabıyla, bir kez) */
@@ -37,8 +37,6 @@ function cerceve(sheet,tip,baslikEl){
   sheet.querySelector('.tip-ikon').textContent=IK[tip];
  }
 const YIKICI=/(sil|kaldır|kalıcı|geri alınamaz|sıfırla|temizle|reddet|delete|remove)/i;
-let _c;
-let _u;
 
 export function baslat() {
 iv=setInterval(async function(){
@@ -109,8 +107,7 @@ document.addEventListener('change',e=>{
     document.addEventListener('touchcancel',()=>{if(aktif){aktif=false;bitir();}},{passive:true});
   }catch(e){}
 })();
-_c=confirm_;
-ata_confirm_(function(title,desc,cb,a,okMetin){
+sarmala('confirm_', _c => function(title,desc,cb,a,okMetin){
   _c.apply(this,arguments);
   const sh=document.querySelector('#m-confirm .confirm-sheet'),ok=document.getElementById('confirm-ok');
   const sil=YIKICI.test((title||'')+' '+(okMetin||''));
@@ -120,8 +117,7 @@ ata_confirm_(function(title,desc,cb,a,okMetin){
   ip.className='btn b-vz';ok.className='btn '+(sil?'b-no':'b-ok');
   ok.style.flex=ip.style.flex='1';
  });
-_u=uyariPencere;
-ata_uyariPencere(function(o){
+sarmala('uyariPencere', _u => function(o){
   const p=_u(o);
   const uygula=()=>{
    const sh=document.querySelector('#m-uyari .confirm-sheet');if(!sh)return;

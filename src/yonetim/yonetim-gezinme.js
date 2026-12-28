@@ -12,6 +12,3 @@ export function yonetimSayfaAc(fn){
 export function openEgitmenGiderler(){openRaporSayfa('egitmen-panel','parametreler',renderEgitmenPanel);}
 export function openEgitmenlerSayfa(){openRaporSayfa('egitmenler','egitmenler',renderEgitmenlerSayfa);}
 function goToAyarlar(){drawerAc();}
-
-// Başka modüllerden değiştirilebilen değerler
-export function ata_yonetimSayfaAc(v) { return (yonetimSayfaAc = v); }

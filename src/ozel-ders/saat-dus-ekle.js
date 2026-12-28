@@ -1,12 +1,12 @@
 import { CUR_OZEL_PAKET, S, ata_CUR_OZEL_PAKET } from '../cekirdek/durum.js';
-import { setSyncing } from '../cekirdek/veri-akisi.js';
+import { bugunTarih, formatDate } from '../cekirdek/tarih.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { LC, t } from '../dil/ceviri.js';
 import { ozelDusumPlani, ozelDusumUygula } from '../hesap/ozel-ders.js';
 import { openModal } from '../ortak/pencere.js';
-import { bugunTarih, formatDate } from '../ortak/tarih.js';
 import { fmtSaat } from './paket-formu.js';
 import { ozelSaatIz } from './saat-hareketleri.js';
+import { setSyncing } from '../uygulama/veri-akisi.js';
 
 let CUR_PAKET_EGITMENLER=[];
 export function openOzelSaatModal(paketId){ata_CUR_OZEL_PAKET(paketId);const p=S.ozelPaketler.find(x=>x.id===paketId);if(!p)return;const og=S.ogrenciler.find(o=>o.id===p.ogrenciId);document.getElementById('m-ozel-saat-title').textContent=og?og.ad+' '+(og.soyad||''):'Ders Güncelle';const kalan=p.toplamSaat-p.yapilanSaat;const pct=Math.min(100,Math.round((p.yapilanSaat/p.toplamSaat)*100));const bitti=kalan<=0;OS_VAL=bitti?1:-1;

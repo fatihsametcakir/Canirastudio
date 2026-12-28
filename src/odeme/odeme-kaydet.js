@@ -1,5 +1,5 @@
 import { EDIT_ODEME, S } from '../cekirdek/durum.js';
-import { renderAll, setSyncing } from '../cekirdek/veri-akisi.js';
+import { bugunTarih } from '../cekirdek/tarih.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { L3, t } from '../dil/ceviri.js';
 import { hesaplaKayit } from '../hesap/ders-hakki.js';
@@ -14,7 +14,7 @@ import { onayFarklar, onayGonderildiPopup, onayOdemeOzet, onayTalepGonder } from
 import { showToast } from '../ortak/bildirim-kutusu.js';
 import { eksikGoster, eksikTemizle } from '../ortak/form-denetimi.js';
 import { closeModal, confirm_ } from '../ortak/pencere.js';
-import { bugunTarih } from '../ortak/tarih.js';
+import { renderAll, setSyncing } from '../uygulama/veri-akisi.js';
 
 export async function saveOdeme(){
   const siId=document.getElementById('od-sinif').value,ogId=document.getElementById('od-ogrenci').value,tutar=parseFloat(document.getElementById('od-tutar').value);

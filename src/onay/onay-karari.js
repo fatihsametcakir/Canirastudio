@@ -1,6 +1,5 @@
 import { bildirimlerAc } from '../bildirim/bildirimler.js';
 import { S } from '../cekirdek/durum.js';
-import { renderAll, setSyncing } from '../cekirdek/veri-akisi.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { t } from '../dil/ceviri.js';
 import { ogrenciOlayEkle } from '../ogrenci/ogrenci-gecmisi.js';
@@ -8,6 +7,7 @@ import { ONAY_ISLEM, OnayGecersiz } from './onay-islemleri.js';
 import { onayFarklar, onayKendiEposta, onayOdemeOzet } from './onay-talebi.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
 import { SUBE } from '../sube/sube.js';
+import { renderAll, setSyncing } from '../uygulama/veri-akisi.js';
 import { odemeIptalEt } from '../yonetim/silme-kilidi.js';
 import { fsTumBelgeler } from '../yonetim/yedekleme.js';
 

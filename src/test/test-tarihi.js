@@ -1,6 +1,6 @@
 import { ata_simdikiZaman, simdikiZaman } from '../cekirdek/saat.js';
-import { renderAll } from '../cekirdek/veri-akisi.js';
 import { drawerKapat } from '../uygulama/menu.js';
+import { renderAll } from '../uygulama/veri-akisi.js';
 
 /* TEST: sistem tarihini ileri alma */
 

@@ -1,7 +1,7 @@
+import { bugunTarih } from '../cekirdek/tarih.js';
 import { L3, LC } from '../dil/ceviri.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
 import { girdiAsync } from '../ortak/pencere.js';
-import { bugunTarih } from '../ortak/tarih.js';
 import { sifreliOnayAc } from './sifreli-onay.js';
 
 export function githubTokenSifirla(){

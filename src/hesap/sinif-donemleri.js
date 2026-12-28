@@ -1,6 +1,6 @@
 import { S } from '../cekirdek/durum.js';
 import { simdikiZaman } from '../cekirdek/saat.js';
-import { bugunTarih } from '../ortak/tarih.js';
+import { bugunTarih } from '../cekirdek/tarih.js';
 
 // ── Sınıfın KENDİ dönemi (takvim ayı değil) ─────────────────────────
 // Eğitmen ödeme dönemleri, sınıfın "Dönem Başlangıç Tarihi" alanından itibaren

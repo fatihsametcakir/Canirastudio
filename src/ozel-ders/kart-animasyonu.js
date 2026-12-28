@@ -1,10 +1,11 @@
-import { OZEL_OG_ACIK, ata_toggleOzelOgAcik, ata_togglePaketAcik, toggleOzelOgAcik, togglePaketAcik } from './ozel-dersler-ekrani.js';
+import { sarmala } from '../cekirdek/ekler.js';
+import { OZEL_OG_ACIK, toggleOzelOgAcik } from './ozel-dersler-ekrani.js';
 
 export function baslat() {
 /* Özel Dersler → Öğrenciler: kart kapanırken yumuşak daralma (kart baştan çizildiği için ayrı ele alınır) */
   if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   if(!Element.prototype.animate||typeof toggleOzelOgAcik!=='function')return;
-  var asil=toggleOzelOgAcik;
+  
   function kartBul(id){
     var h=document.querySelector('#ozel-list .ozel-og-header[onclick*="'+id+'"]');
     return h?h.closest('.ozel-og-kart'):null;
@@ -22,7 +23,7 @@ export function baslat() {
       c.animate([{opacity:0,transform:'translateY(-8px)'},{opacity:1,transform:'none'}],{duration:260,delay:50+(n++)*38,easing:EG,fill:'backwards'});
     });
   }
-  ata_toggleOzelOgAcik(function(id){
+  sarmala('toggleOzelOgAcik', asil => function(id){
     var kapaniyor=false,liste=document.getElementById('ozel-list'),k0=null,h0=0;
     try{
       kapaniyor=typeof OZEL_OG_ACIK!=='undefined'&&OZEL_OG_ACIK.has(id);
@@ -48,8 +49,8 @@ export function baslat() {
     return r;
   });
   /* Kart içindeki paket satırı: aynı açılış/kapanış */
-  var pAsil=togglePaketAcik;
-  if(typeof pAsil==='function')ata_togglePaketAcik(function(id){
+  
+  sarmala('togglePaketAcik', pAsil => function(id){
     var bul=function(){return document.querySelector('#ozel-list .ozel-paket[onclick*="togglePaketAcik(\''+id+'\')"]');};
     var p0=bul(),h0=p0?p0.getBoundingClientRect().height:0,liste=document.getElementById('ozel-list');
     if(p0&&liste)liste.__kg2=true;

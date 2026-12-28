@@ -1,6 +1,6 @@
 import { S } from '../cekirdek/durum.js';
+import { daysLeft } from '../cekirdek/tarih.js';
 import { hesaplaKayit } from '../hesap/ders-hakki.js';
-import { daysLeft } from '../ortak/tarih.js';
 
 // ── RENDER ─────────────────────────────────────────────
 // Paket yenileme: iki durum — paketi bitti (ders hakkı ≤0) ve son ders kaldı (ders hakkı 1). Ana Sayfa ve Ödemeler aynı kuralı kullanır

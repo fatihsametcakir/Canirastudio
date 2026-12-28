@@ -1,9 +1,7 @@
+import { sarmala } from '../cekirdek/ekler.js';
 import { EDIT_ODEME, S } from '../cekirdek/durum.js';
 import { L3 } from '../dil/ceviri.js';
-import {
-  OD_TIP, ata_odHediyeDegisti, ata_odOgrenciChange, ata_openOdemeModal, ata_setOdTip, odHediyeDegisti,
-  odOgrenciChange, openOdemeModal, setOdTip,
-} from './odeme-formu.js';
+import { OD_TIP, odHediyeDegisti, setOdTip } from './odeme-formu.js';
 
 export let OD_TIP_KILIT, __odTurSec;
 
@@ -44,19 +42,12 @@ function odTipKilitUygula(){
     if(tip==='tekders'&&!hed){const tu=el('od-tutar');if(tu&&!tu.disabled)tu.value=tekUcret();}
     turCiz();
   }
-let oOg;
-let oAc;
-let oHd;
-let oSt;
 
 export function baslat() {
 OD_TIP_KILIT=null;
-oOg=odOgrenciChange;
-ata_odOgrenciChange(function(){const r=oOg.apply(this,arguments);try{odTipKilitUygula();}catch(e){}return r;});
-oAc=openOdemeModal;
-ata_openOdemeModal(function(){const r=oAc.apply(this,arguments);try{if(!EDIT_ODEME&&!kayitTip()&&OD_TIP!=='aylik')setOdTip('aylik');odTipKilitUygula();}catch(e){}return r;});
-oHd=odHediyeDegisti;
-ata_odHediyeDegisti(function(){
+sarmala('odOgrenciChange', oOg => function(){const r=oOg.apply(this,arguments);try{odTipKilitUygula();}catch(e){}return r;});
+sarmala('openOdemeModal', oAc => function(){const r=oAc.apply(this,arguments);try{if(!EDIT_ODEME&&!kayitTip()&&OD_TIP!=='aylik')setOdTip('aylik');odTipKilitUygula();}catch(e){}return r;});
+sarmala('odHediyeDegisti', oHd => function(){
     const r=oHd.apply(this,arguments);
     try{const hc=el('od-hediye');
       if(OD_TIP_KILIT&&hc&&!hc.checked&&!EDIT_ODEME&&!__odTurSec){
@@ -65,6 +56,5 @@ ata_odHediyeDegisti(function(){
       }
       turCiz();}catch(e){}
     return r;});
-oSt=setOdTip;
-ata_setOdTip(function(){const r=oSt.apply(this,arguments);try{turCiz();}catch(e){}return r;});
+sarmala('setOdTip', oSt => function(){const r=oSt.apply(this,arguments);try{turCiz();}catch(e){}return r;});
 }

@@ -1,7 +1,7 @@
 import { S } from '../cekirdek/durum.js';
+import { bugunTarih } from '../cekirdek/tarih.js';
 import { sinifDonemPayHesapla } from './hak-edis.js';
 import { egGuncelDonemIndex } from './sinif-donemleri.js';
-import { bugunTarih } from '../ortak/tarih.js';
 import { GIDER_AYARLARI, GIDER_AYARLARI_YUKLENDI } from '../parametre/gider-ayarlari.js';
 import { egKapaliBorcMu } from '../yonetim/egitmenler.js';
 

@@ -1,9 +1,9 @@
+import { sarmala } from '../cekirdek/ekler.js';
 import { CUR_KAYIT, CUR_SINIF, S } from '../cekirdek/durum.js';
 import { L3 } from '../dil/ceviri.js';
 import { hesaplaKayit } from '../hesap/ders-hakki.js';
 import { _rdAc, _rdKapat } from '../hesap/sinif-donemleri.js';
-import { ata_ogDetayDondur, ata_ogDetayDondurKayit, ogDetayDondur, ogDetayDondurKayit } from './detay-islemleri.js';
-import { anaKayitDondur, ata_anaKayitDondur, ata_toggleDondur, donmaHakBittiMetni, donmaHakBittiMi, toggleDondur } from './dondurma.js';
+import { donmaHakBittiMetni, donmaHakBittiMi } from './dondurma.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
 
 /* TEST: dondurma hak şartı (99xz) */
@@ -32,10 +32,6 @@ function uyari(ogId,siId){
     if(b){showToast(donmaHakBittiMetni(ogId,b),'error');return;}
     showToast(L3('Dersi yok: dondurulamaz. Ödeme alın veya pasife alın.','No lessons left: can’t freeze. Take a payment or make inactive.','Занятий нет: заморозка невозможна. Примите оплату или переведите в неактивные.'),'error');}
 /* Korumalar (tüm yollar buradan geçer) */
-let _t;
-let _k;
-let _a;
-let _o;
 /* Görünüm: kapalı düğmeler soluk (ekran yeniden çizilince işaretlenir; yalnızca sınıf ekler, çizimi tetiklemez) */
 function isle(b,kapali){
     if(kapali!==b.classList.contains('dondur-kapali')){b.classList.toggle('dondur-kapali',kapali);b.setAttribute('aria-disabled',kapali?'true':'false');}
@@ -71,26 +67,22 @@ function isaretleIc(){
   }
 
 export function baslat() {
-_t=toggleDondur;
-ata_toggleDondur(async function(){
+sarmala('toggleDondur', _t => async function(){
     var si=S.siniflar.find(function(s){return s.id===CUR_SINIF;});var k=si&&(si.kayitlar||[]).find(function(x){return x.id===CUR_KAYIT;});
     if(k&&!k.donduruldu&&!dondurulabilirMi(k.ogrenciId,CUR_SINIF)){uyari(k.ogrenciId,CUR_SINIF);return;}
     return _t.apply(this,arguments);
   });
-_k=ogDetayDondurKayit;
-ata_ogDetayDondurKayit(function(siId,kayitId){
+sarmala('ogDetayDondurKayit', _k => function(siId,kayitId){
     var si=S.siniflar.find(function(x){return x.id===siId;});var k=si&&(si.kayitlar||[]).find(function(x){return x.id===kayitId;});
     if(k&&!k.donduruldu&&!dondurulabilirMi(k.ogrenciId,siId)){uyari(k.ogrenciId,siId);return;}
     return _k.apply(this,arguments);
   });
-_a=anaKayitDondur;
-ata_anaKayitDondur(function(siId,kayitId){
+sarmala('anaKayitDondur', _a => function(siId,kayitId){
     var si=S.siniflar.find(function(x){return x.id===siId;});var k=si&&(si.kayitlar||[]).find(function(x){return x.id===kayitId;});
     if(k&&!k.donduruldu&&!dondurulabilirMi(k.ogrenciId,siId)){uyari(k.ogrenciId,siId);return;}
     return _a.apply(this,arguments);
   });
-_o=ogDetayDondur;
-ata_ogDetayDondur(function(ogId){
+sarmala('ogDetayDondur', _o => function(ogId){
     if(ogDondurDurum(ogId)==='kapali'){uyari(ogId);return;}
     return _o.apply(this,arguments);
   });

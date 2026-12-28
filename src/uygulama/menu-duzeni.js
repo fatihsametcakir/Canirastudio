@@ -1,13 +1,12 @@
+import { sarmala } from '../cekirdek/ekler.js';
+import { bugunTarih } from '../cekirdek/tarih.js';
 import { L3, LANG, LC, t } from '../dil/ceviri.js';
 import { TX, txKur, txNorm } from '../dil/otomatik-ceviri.js';
 import { onayAyarAc } from '../onay/onay-ayarlari.js';
-import { bugunTarih } from '../ortak/tarih.js';
 import { GIDER_AYARLARI } from '../parametre/gider-ayarlari.js';
-import { accToggle, ata_accToggle, ata_drawerAc, drawerAc } from './menu.js';
-import { ata_renderEgitmenPanel, renderEgitmenPanel } from '../yonetim/egitmenler.js';
+import { drawerAc } from './menu.js';
 import { _YD, yedekDurumYukle } from '../yonetim/github-yedek.js';
 import { veriKontrolAc, veriKontrolHesapla } from '../yonetim/veri-kontrolu.js';
-import { ata_yonetimSayfaAc, yonetimSayfaAc } from '../yonetim/yonetim-gezinme.js';
 
 /* Hamburger menü düzeni (test): bölümler, alt yazılar, rozetler, tek açık bölüm */
 
@@ -118,10 +117,7 @@ function menuRozetle(){
   menuAltYazi();
 }
 // Yalnız menüde tek bölüm açık kalır; açılan bölüm görünür alana kayar
-let _acc;
-let _da;
 // Onay Ayarları ve Veri Kontrolü ekranları kapanınca hamburger menüye dönülür (şimdiye dek ana ekrana dönüyordu)
-let _ys;
 // Parametreler: kart başlığında güncel değer önizlemesi
 function onizle(){
   var pg=document.getElementById('pg-egitmen-panel');if(!pg)return;
@@ -142,20 +138,16 @@ function onizle(){
     _nodes[0].parentNode.insertBefore(sp,_nodes[0]);_nodes.forEach(function(n){n.parentNode.removeChild(n);});
   });
 }
-let _rep;
 
 export function baslat() {
-_acc=accToggle;
-ata_accToggle(function(id){
+sarmala('accToggle', _acc => function(id){
   var b=document.getElementById(id),ac=b&&!b.classList.contains('open')&&b.closest('#drawer');
   if(ac){document.querySelectorAll('#drawer .acc-body.open').forEach(function(x){if(x.id!==id){x.classList.remove('open');var a=document.getElementById('arr-'+x.id);if(a)a.classList.remove('open');}});}
   _acc(id);
   if(ac)setTimeout(function(){try{b.parentElement.scrollIntoView({block:'nearest',behavior:'smooth'});}catch(e){}},30);
 });
-_da=drawerAc;
-ata_drawerAc(function(){_da.apply(this,arguments);try{duzenle();menuAltYazi();setTimeout(menuRozetle,80);}catch(e){}});
-_ys=yonetimSayfaAc;
-ata_yonetimSayfaAc(function(fn){
+sarmala('drawerAc', _da => function(){_da.apply(this,arguments);try{duzenle();menuAltYazi();setTimeout(menuRozetle,80);}catch(e){}});
+sarmala('yonetimSayfaAc', _ys => function(fn){
   _ys.apply(this,arguments);
   try{
     var ov=document.getElementById('veri-kontrol');
@@ -165,6 +157,5 @@ ata_yonetimSayfaAc(function(fn){
     }
   }catch(e){}
 });
-_rep=renderEgitmenPanel;
-if(_rep)ata_renderEgitmenPanel(async function(){var r=await _rep.apply(this,arguments);try{onizle();}catch(e){}return r;});
+sarmala('renderEgitmenPanel', _rep => async function(){var r=await _rep.apply(this,arguments);try{onizle();}catch(e){}return r;});
 }

@@ -1,21 +1,16 @@
+import { sarmala } from '../cekirdek/ekler.js';
 import { S } from '../cekirdek/durum.js';
 import { simdikiZaman } from '../cekirdek/saat.js';
 import { LANG, LC, t } from '../dil/ceviri.js';
 import { ozelGelirKalemleri } from '../hesap/ozel-ders.js';
-import { ata_odHediyeDegisti, ata_openOdemeModal, odHediyeDegisti, openOdemeModal } from '../odeme/odeme-formu.js';
-import { ata_openOgrenciModal, openOgrenciModal } from '../ogrenci/ogrenci-formu.js';
 import { topbarBaslikSigdir } from '../ortak/gezinme.js';
-import { ata_renderGelirTrend, renderGelirTrend } from '../rapor/gelir-trendi.js';
-import { ata_renderGiderRapor, renderGiderRapor } from '../rapor/gider-raporu.js';
-import { ata_openAylikGelirTrend, openAylikGelirTrend } from '../rapor/rapor-gezinme.js';
-import { ata_drawerSayfaAc, drawerSayfaAc } from '../uygulama/menu.js';
+import { renderGelirTrend } from '../rapor/gelir-trendi.js';
 
 export let GT_OFS;
 
 /* Sadeleştirme (test): sayfa başlığında simge yok, formlarda "Diğer ayarlar" */
 
 function mt(a,b,c){return LANG==='en'?b:LANG==='ru'?c:a;}
-let _dsa;
 function grup(modalId,oge,sonraki,ozet){
   var m=document.getElementById(modalId);if(!m)return null;
   var ex=m.querySelector('.dy-grup');if(ex){ex.querySelector('.dy-ad').textContent=mt('Diğer ayarlar','More options','Дополнительно');ex.querySelector('.dy-oz').textContent=ozet();return null;}
@@ -39,31 +34,18 @@ function ogrenciKur(){
 }
 function odemeDurum(){var g=document.querySelector('#m-odeme .dy-grup');if(!g)return;var h=document.getElementById('od-hediye');g.classList.toggle('acik',!!(h&&h.checked));}
 function ogrenciDurum(){var g=document.querySelector('#m-ogrenci .dy-grup');if(!g)return;g.classList.add('acik');}
-let _oo;
-let _og;
-let _hd;
 export function gtGit(d){GT_OFS=Math.max(0,(GT_OFS||0)+d);renderGelirTrend();}
-let _ag;
-let _gt;
-let _gt2;
-let _gr;
 
 export function baslat() {
-_dsa=drawerSayfaAc;
-if(_dsa)ata_drawerSayfaAc(function(){var r=_dsa.apply(this,arguments);
+sarmala('drawerSayfaAc', _dsa => function(){var r=_dsa.apply(this,arguments);
   try{var e=document.getElementById('topbarPageTitle');if(e){e.textContent=e.textContent.replace(/^[^\p{L}\p{N}]+(?=[\p{L}\p{N}])/u,'').trim();if(topbarBaslikSigdir)topbarBaslikSigdir();}}catch(x){}
   return r;});
-_oo=openOdemeModal;
-if(_oo)ata_openOdemeModal(function(){var r=_oo.apply(this,arguments);try{odemeKur();odemeDurum();}catch(x){}return r;});
-_og=openOgrenciModal;
-if(_og)ata_openOgrenciModal(function(){var r=_og.apply(this,arguments);try{ogrenciKur();ogrenciDurum();}catch(x){}return r;});
-_hd=odHediyeDegisti;
-if(_hd)ata_odHediyeDegisti(function(){var r=_hd.apply(this,arguments);try{odemeDurum();}catch(x){}return r;});
+sarmala('openOdemeModal', _oo => function(){var r=_oo.apply(this,arguments);try{odemeKur();odemeDurum();}catch(x){}return r;});
+sarmala('openOgrenciModal', _og => function(){var r=_og.apply(this,arguments);try{ogrenciKur();ogrenciDurum();}catch(x){}return r;});
+sarmala('odHediyeDegisti', _hd => function(){var r=_hd.apply(this,arguments);try{odemeDurum();}catch(x){}return r;});
 GT_OFS=0;
-_ag=openAylikGelirTrend;
-if(_ag)ata_openAylikGelirTrend(function(){GT_OFS=0;return _ag.apply(this,arguments);});
-_gt=renderGelirTrend;
-if(_gt)ata_renderGelirTrend(function(){var r=_gt.apply(this,arguments);
+sarmala('openAylikGelirTrend', _ag => function(){GT_OFS=0;return _ag.apply(this,arguments);});
+sarmala('renderGelirTrend', _gt => function(){var r=_gt.apply(this,arguments);
   try{var el=document.getElementById('gelir-trend-content2');if(!el)return r;var o=GT_OFS||0;
     var n=simdikiZaman(),y=n.getFullYear(),m=n.getMonth();
     var f=function(d){return d.toLocaleDateString(LC(),{month:'long',year:'numeric'});};
@@ -82,8 +64,7 @@ if(_gt)ata_renderGelirTrend(function(){var r=_gt.apply(this,arguments);
     }
   }catch(x){}
   return r;});
-_gt2=renderGelirTrend;
-if(_gt2)ata_renderGelirTrend(function(){var r=_gt2.apply(this,arguments);
+sarmala('renderGelirTrend', _gt2 => function(){var r=_gt2.apply(this,arguments);
   try{var k=document.querySelector('#gelir-trend-content2 .gelir-chart-wrap');if(k){
     var sb=document.createElement('div');sb.className='gt-sb';sb.innerHTML='<i></i>';var th=sb.firstChild;
     k.parentNode.insertBefore(sb,k.nextSibling);
@@ -101,8 +82,7 @@ if(_gt2)ata_renderGelirTrend(function(){var r=_gt2.apply(this,arguments);
     [0,60,200,500,1200].forEach(function(m){setTimeout(g,m);});window.addEventListener('resize',g);}
   }catch(x){}
   return r;});
-_gr=renderGiderRapor;
-if(_gr)ata_renderGiderRapor(async function(){var r=await _gr.apply(this,arguments);
+sarmala('renderGiderRapor', _gr => async function(){var r=await _gr.apply(this,arguments);
   try{var c=document.getElementById('gider-rapor-content');var k=[].slice.call(c.children).filter(function(e){return e.classList.contains('gider-ozet-kart');});
     if(k[0])k[0].classList.add('gr-gelir');if(k[1])k[1].classList.add('gr-gider');
     var nk=t('net_kar');var net=k.filter(function(e){return (e.textContent||'').trim().indexOf(nk)===0;}).pop();

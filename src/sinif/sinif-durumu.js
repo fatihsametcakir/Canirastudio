@@ -1,4 +1,5 @@
 import { S } from '../cekirdek/durum.js';
+import { bugunTarih, formatDate } from '../cekirdek/tarih.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { L3 } from '../dil/ceviri.js';
 import { ogrenciSinifDegistirOdemeleriBol } from '../hesap/sinif-degisikligi.js';
@@ -6,7 +7,6 @@ import { ogrenciOlayEkle } from '../ogrenci/ogrenci-gecmisi.js';
 import { ONAY_ISLEM, OnayGecersiz } from '../onay/onay-islemleri.js';
 import { onayIste, onayMesaji } from '../onay/onay-talebi.js';
 import { confirm_ } from '../ortak/pencere.js';
-import { bugunTarih, formatDate } from '../ortak/tarih.js';
 import { sinifOlayEkle } from './sinif-gecmisi.js';
 
 export function sinifDigerToggle(){const d=document.getElementById('sd-diger'),b=document.getElementById('sd-diger-btn');if(!d||!b)return;const ac=d.style.display==='none';d.style.display=ac?'block':'none';b.setAttribute('aria-expanded',ac?'true':'false');b.textContent=b.textContent.replace(/[▾▴]/,ac?'▴':'▾');}

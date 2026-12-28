@@ -1,12 +1,12 @@
 import { S } from '../cekirdek/durum.js';
 import { simdikiZaman } from '../cekirdek/saat.js';
+import { ayKey, formatDate } from '../cekirdek/tarih.js';
 import { LC, t } from '../dil/ceviri.js';
 import { GT_OFS } from '../ekran/form-sadelestirme.js';
 import { ayHesapla } from '../hesap/ay-hesabi.js';
 import { odemelerIadeToplami } from '../hesap/iade.js';
 import { ozelGelirKalemleri } from '../hesap/ozel-ders.js';
 import { ayBilgiHazirla } from '../hesap/sinif-geliri.js';
-import { ayKey, formatDate } from '../ortak/tarih.js';
 
 // Gelir trendinde grup/özel ders gelirini eğitmene göre kategorize eder.
 // Çift eğitmenli dersler tek eğitmene bölünmez, ikisi birlikte tek bir "ortak" kategori olur.
@@ -254,6 +254,3 @@ export function renderGelirTrend(){
   const _kap=el.querySelector('.gelir-chart-wrap');
   if(_kap){const _git=()=>{_kap.scrollLeft=_oncekiSl>0?_oncekiSl:_kap.scrollWidth;};_git();requestAnimationFrame(_git);setTimeout(_git,120);}
 }
-
-// Başka modüllerden değiştirilebilen değerler
-export function ata_renderGelirTrend(v) { return (renderGelirTrend = v); }

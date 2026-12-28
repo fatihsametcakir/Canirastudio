@@ -1,8 +1,8 @@
 import { renderAnasayfa } from '../ana-sayfa/ana-sayfa.js';
 import { adminNotifBaslat } from '../bildirim/bildirimler.js';
-import { CUR_SINIF, PAGE, S, S_IMZA, S_RAW } from './durum.js';
-import { saatEsitle } from './saat.js';
-import { db } from './veritabani.js';
+import { CUR_SINIF, PAGE, S, S_IMZA, S_RAW } from '../cekirdek/durum.js';
+import { saatEsitle } from '../cekirdek/saat.js';
+import { db } from '../cekirdek/veritabani.js';
 import { applyLang, t } from '../dil/ceviri.js';
 import { odemeOnarimAdaylari } from '../odeme/odeme-onarimi.js';
 import { renderOdemeler } from '../odeme/odemeler-ekrani.js';
@@ -20,7 +20,7 @@ import { renderSinifDetay } from '../sinif/sinif-detayi.js';
 import { renderSiniflar } from '../sinif/siniflar-ekrani.js';
 import { subeSuz, subeYenidenUygula, subeYukle } from '../sube/sube.js';
 import { renderTakvim } from '../takvim/takvim-ekrani.js';
-import { iosInstallBanneriGoster } from '../uygulama/kurulum.js';
+import { iosInstallBanneriGoster } from './kurulum.js';
 import { renderYoklama } from '../yoklama/yoklama-ekrani.js';
 import { yetkiYukle } from '../yonetim/yetkiler.js';
 
@@ -104,6 +104,3 @@ export function renderAll(){
     renderPortalIcerik();
   }
 }
-
-// Başka modüllerden değiştirilebilen değerler
-export function ata_startListeners(v) { return (startListeners = v); }

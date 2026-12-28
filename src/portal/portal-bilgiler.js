@@ -49,6 +49,3 @@ export function renderPortalBilgiler(el,og){
 
   el.innerHTML=html;
 }
-
-// Başka modüllerden değiştirilebilen değerler
-export function ata_renderPortalBilgiler(v) { return (renderPortalBilgiler = v); }

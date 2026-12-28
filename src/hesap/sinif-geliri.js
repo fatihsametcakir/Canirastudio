@@ -1,8 +1,8 @@
 import { S } from '../cekirdek/durum.js';
+import { ayKey } from '../cekirdek/tarih.js';
 import { sinifDonemPayHesapla } from './hak-edis.js';
 import { hesaplaOdemeDersTarihleri } from './odeme-ders-tarihleri.js';
 import { egDonemAraligi, egDonemIndex, odemelerOgSinif } from './sinif-donemleri.js';
-import { ayKey } from '../ortak/tarih.js';
 
 // Bir sınıfın belirli bir takvim ayındaki gelirini, o ay içinde GERÇEKTEN
 // verilen derslere göre böler (ham ödeme tutarını değil). Bir öğrencinin
@@ -170,7 +170,6 @@ export function sinifAsistanOdemeleriAyda(si,ay,aktifSay){
   return{a1,a2};
 }
 
-// Başka modüllerden değiştirilebilen değerler
 // Dönem gelirini başka bir işlevle hesaplatarak çalıştırır (kapanan sınıfta: yalnız kapanış gününe kadarki dersler)
 export function donemGeliriyle(gecici, is) {
   const asil = sinifGelirDonemProrated;

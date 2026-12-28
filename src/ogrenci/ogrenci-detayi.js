@@ -1,8 +1,10 @@
 import { CUR_OG_DETAY, OG_DETAY_TAB, S, ata_CUR_OG_DETAY, ata_OG_DETAY_TAB } from '../cekirdek/durum.js';
+import { bugunTarih, formatDate } from '../cekirdek/tarih.js';
 import { L3, LC, t } from '../dil/ceviri.js';
 import { hesaplaKayit } from '../hesap/ders-hakki.js';
 import { saatGeldiMi } from '../hesap/ders-saati.js';
 import { ogDonemNoG } from '../hesap/ogrenci-donemleri.js';
+import { sinifGunNo } from '../hesap/sinif-gunleri.js';
 import { OGE_SEC, ogeBtnMetin, ogeOzet } from './baska-sinifa-ekle.js';
 import { dersHareketHtml } from './ders-hareketleri-ekrani.js';
 import { kayitOzet } from './kayit-ozeti.js';
@@ -10,11 +12,9 @@ import { OG_ODE_LIM } from './odeme-listesi-siniri.js';
 import { ogDonukMu } from './ogrenci-bilgi.js';
 import { openModal } from '../ortak/pencere.js';
 import { odemeSatirSigdir } from '../ortak/sigdirma.js';
-import { bugunTarih, formatDate } from '../ortak/tarih.js';
 import { otTarihStr } from '../ozel-ders/haftalik-takvim.js';
 import { buSubeSecenekHtml, digerSubeSecenekHtml, digerSubeSinifleri } from '../sube/sube-siniflari.js';
 import { gunOturumlari } from '../takvim/ders-oturumlari.js';
-import { sinifGunNo } from '../takvim/sinif-gunleri.js';
 import { iptalListeHtml } from '../yonetim/silme-kilidi.js';
 
 // ── ÖĞRENCİ DETAY ─────────────────────────────────────
@@ -201,7 +201,3 @@ export function renderOgDetay(){
   el.innerHTML=html;
   try{odemeSatirSigdir();}catch(e){}
 }
-
-// Başka modüllerden değiştirilebilen değerler
-export function ata_ogDetayTab(v) { return (ogDetayTab = v); }
-export function ata_openOgDetay(v) { return (openOgDetay = v); }

@@ -1,8 +1,8 @@
 import { bildirimlerAc } from './bildirimler.js';
+import { formatDate } from '../cekirdek/tarih.js';
 import { db } from '../cekirdek/veritabani.js';
 import { geriAlBildirimi, showToast } from '../ortak/bildirim-kutusu.js';
 import { uyariPencere } from '../ortak/pencere.js';
-import { formatDate } from '../ortak/tarih.js';
 import { waHtmlEsc } from '../ortak/whatsapp.js';
 import { RAPOR_SAYFA_ID_LISTESI, openRaporSayfa } from '../rapor/rapor-gezinme.js';
 import { fsTumBelgeler } from '../yonetim/yedekleme.js';

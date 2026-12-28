@@ -1,6 +1,7 @@
 import { getYaklasanlar, yenHak, yenSay } from '../ana-sayfa/paket-yenileme.js';
 import { S } from '../cekirdek/durum.js';
 import { simdikiZaman } from '../cekirdek/saat.js';
+import { ayKey, formatDate } from '../cekirdek/tarih.js';
 import { L3, LC, t } from '../dil/ceviri.js';
 import { hesaplaKayit } from '../hesap/ders-hakki.js';
 import { odemelerIadeToplami } from '../hesap/iade.js';
@@ -10,7 +11,6 @@ import { bitisKisa, kalanDersMetni } from '../ortak/kalan-ders-metni.js';
 import { bosCta } from '../ortak/metin.js';
 import { RENK_BAR } from '../ortak/renkler.js';
 import { odemeSatirSigdir } from '../ortak/sigdirma.js';
-import { ayKey, formatDate } from '../ortak/tarih.js';
 import { waBtnPopup } from '../ortak/whatsapp.js';
 import { ozelDersOgrencileri } from '../ozel-ders/ozel-ogrenciler.js';
 import { fmtSaat } from '../ozel-ders/paket-formu.js';

@@ -31,8 +31,6 @@ export function egDersSil(id){
   });
 }
 
-// Başka modüllerden değiştirilebilen değerler
-export function ata_egRenderOzel(v) { return (egRenderOzel = v); }
 
 export function baslat() {
 setInterval(()=>{if(EG_TOKEN&&!document.hidden&&document.getElementById('egitmen-screen').style.display==='flex'&&!document.querySelector('.overlay.open')){egVeriTazele().then(()=>egRender()).catch(()=>{});}},60000);

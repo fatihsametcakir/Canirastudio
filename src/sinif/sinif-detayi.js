@@ -1,5 +1,6 @@
 import { PAGE, S, ata_CUR_SINIF, ata_PAGE, ata_PREV_PAGE } from '../cekirdek/durum.js';
 import { simdikiZaman } from '../cekirdek/saat.js';
+import { ayKey, daysLeft } from '../cekirdek/tarih.js';
 import { L3, LC, t } from '../dil/ceviri.js';
 import { hesaplaKayit } from '../hesap/ders-hakki.js';
 import { manuelKisa } from '../hesap/hediye-etiketi.js';
@@ -10,7 +11,6 @@ import { bitisKisa } from '../ortak/kalan-ders-metni.js';
 import { MASAUSTU, ata_INLINE_SINIF, inlineKaldir, sinifInlineToggle } from '../ortak/masaustu.js';
 import { RENK_GC } from '../ortak/renkler.js';
 import { odemeSatirSigdir } from '../ortak/sigdirma.js';
-import { ayKey, daysLeft } from '../ortak/tarih.js';
 import { sinifAcilisMetni } from './sinif-acilisi.js';
 
 export function openSinifDetay(id){if(MASAUSTU()&&PAGE==='siniflar'){sinifInlineToggle(id);return;}inlineKaldir('sinif-detay');ata_INLINE_SINIF(null);ata_PREV_PAGE(PAGE);ata_PAGE('sinif-detay');ata_CUR_SINIF(id);showPage('sinif-detay');{const f=document.getElementById('mainFab');if(f)f.style.display='none';}const si=S.siniflar.find(s=>s.id===id);setTopbar(true,si?si.ad:'Sınıf');renderSinifDetay(id);}
@@ -68,7 +68,3 @@ export function renderSinifDetay(siId){
 ${String(kHTML).replace(/\s+/g,'')?`<div class="card" style="padding:8px;">${kHTML}</div>`:''}`;
   try{odemeSatirSigdir();}catch(e){}
 }
-
-// Başka modüllerden değiştirilebilen değerler
-export function ata_openSinifDetay(v) { return (openSinifDetay = v); }
-export function ata_renderSinifDetay(v) { return (renderSinifDetay = v); }

@@ -1,14 +1,14 @@
+import { sarmala } from '../cekirdek/ekler.js';
 import { S } from '../cekirdek/durum.js';
 import { L3, LANG, LC, t } from '../dil/ceviri.js';
 import { dersHareketleri } from '../hesap/ders-hareketleri.js';
 import { kiKartAc } from './kayit-islemleri-duzeni.js';
-import { ata_openOgDetay, openOgDetay, renderOgDetay } from './ogrenci-detayi.js';
+import { renderOgDetay } from './ogrenci-detayi.js';
 import { bitisKisa } from '../ortak/kalan-ders-metni.js';
 import { waHtmlEsc } from '../ortak/whatsapp.js';
 import { ozelHareketHtml, ozelHareketVar } from '../ozel-ders/saat-hareketleri.js';
 import { PORTAL_OG_ID, PORTAL_TAB, renderPortalIcerik } from '../portal/portal.js';
 import { PORTAL_TOKEN } from '../portal/portal-baglanti.js';
-import { ata_renderPortalOdemeler, renderPortalOdemeler } from '../portal/portal-odemeler.js';
 
 export let PORTAL_ODE_TAB;
 
@@ -90,17 +90,13 @@ export function kiHareketAc(b,ogId,siId){if(!b.closest('.ki-kart').classList.con
 function ciz(){var g=document.querySelector('#m-kayit-islem.open .ki-kart.acik #ki-hareket');if(g&&ki&&!document.querySelector('#m-og-detay.open'))kiCiz();else if(document.getElementById('portal-screen').style.display==='flex'&&PORTAL_OG_ID)renderPortalIcerik();else renderOgDetay();}
 export function dersHareketSinif(v){DHK.si=v;DHK.lim=15;ciz();}
 export function dersHareketDaha(){DHK.lim+=20;ciz();}
-let _o;
 export function portalOdeSec(x){PORTAL_ODE_TAB=x;DHK.lim=15;renderPortalIcerik();}
-let _r;
 
 export function baslat() {
-_o=openOgDetay;
-ata_openOgDetay(function(){DHK.og='';return _o.apply(this,arguments);});
+sarmala('openOgDetay', _o => function(){DHK.og='';return _o.apply(this,arguments);});
 // Portal: Ödemeler sekmesinde iki bölüm (Ödemeler | Ders Hareketleri)
 PORTAL_ODE_TAB='odemeler';
-_r=renderPortalOdemeler;
-ata_renderPortalOdemeler(async function(el,og){
+sarmala('renderPortalOdemeler', _r => async function(el,og){
     var var_=!PORTAL_TOKEN||!!S._portalHareket||!!S._portalOzel; // sunucu göndermiyorsa sekme çıkmaz
     var ust=var_?'<div class="detay-tab-row" style="margin-bottom:8px;">'+[['odemeler',t('nav_odemeler')],['hareket',L3('Ders Hareketleri','Lesson Activity','Движение уроков')]].map(function(x){return '<div class="detay-tab'+(PORTAL_ODE_TAB===x[0]?' active':'')+'" onclick="portalOdeSec(\''+x[0]+'\')">'+x[1]+'</div>';}).join('')+'</div>':'';
     if(var_&&PORTAL_ODE_TAB==='hareket'){el.innerHTML=ust+'<div class="portal-card dhk-kart">'+dersHareketHtml(og.id,true)+'</div>';return;}

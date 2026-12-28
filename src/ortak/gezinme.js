@@ -1,5 +1,4 @@
 import { CUR_SINIF, PAGE, PREV_PAGE, ata_PAGE, ata_PREV_PAGE } from '../cekirdek/durum.js';
-import { renderAll } from '../cekirdek/veri-akisi.js';
 import { t } from '../dil/ceviri.js';
 import { openOdemeModal } from '../odeme/odeme-formu.js';
 import { openOgrenciModal } from '../ogrenci/ogrenci-formu.js';
@@ -9,6 +8,7 @@ import { RAPOR_SAYFA_ID_LISTESI } from '../rapor/rapor-gezinme.js';
 import { openSinifOgrenci } from '../sinif/ogrenci-ekle.js';
 import { openSinifModal } from '../sinif/sinif-formu.js';
 import { _SAYFA_DRAWER, ata__SAYFA_DRAWER, drawerAc } from '../uygulama/menu.js';
+import { renderAll } from '../uygulama/veri-akisi.js';
 import { YETKI_GIZLI } from '../yonetim/yetkiler.js';
 
 export let _ogSiraArr;
@@ -86,9 +86,7 @@ export function fabAction(){if(PAGE==='ogrenciler')openOgrenciModal();else if(PA
 
 // Başka modüllerden değiştirilebilen değerler
 export function ata__ogSiraArr(v) { return (_ogSiraArr = v); }
-export function ata_goBack(v) { return (goBack = v); }
 export function ata_goTo(v) { return (goTo = v); }
-export function ata_showPage(v) { return (showPage = v); }
 
 export function baslat() {
 // ── SEKMELER ARASI KAYDIRMA (izole özellik — sorun çıkarsa sadece bu bloğu geri al) ──

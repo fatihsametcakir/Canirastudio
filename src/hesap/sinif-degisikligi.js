@@ -1,8 +1,8 @@
 import { S } from '../cekirdek/durum.js';
+import { bugunTarih, formatDate } from '../cekirdek/tarih.js';
 import { db } from '../cekirdek/veritabani.js';
 import { hesaplaOdemeDersTarihleri } from './odeme-ders-tarihleri.js';
 import { donemAnahtarlariniHesapla } from './ogrenci-donemleri.js';
-import { bugunTarih, formatDate } from '../ortak/tarih.js';
 import { SUBE } from '../sube/sube.js';
 import { sinifBulTum, sinifSubeIdsi } from '../sube/sube-siniflari.js';
 

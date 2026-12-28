@@ -1,3 +1,4 @@
+import { sarmala } from '../cekirdek/ekler.js';
 import { PAGE } from '../cekirdek/durum.js';
 import { __swGecis } from './sekme-surukleme.js';
 
@@ -102,7 +103,7 @@ function sirali(pg){
   }
 function sar(ad,sayfaBul){
     var o=window[ad];if(typeof o!=='function')return;
-    window[ad]=function(){
+    sarmala(ad, o => function(){
       if(__sgIlkIptal)__sgIlkIptal();
       var ic=__sgIc>0;__sgIc=(__sgIc||0)+1;
       var once=PAGE,r;try{r=o.apply(this,arguments);}finally{__sgIc--;}
@@ -110,7 +111,7 @@ function sar(ad,sayfaBul){
       var pg=sayfaBul.apply(null,arguments);
       if(pg&&!__swGecis&&(ad==='menuSayfaAc'||PAGE!==once))sirali(pg); /* eşzamanlı: içerik bir kare bile tam görünüp sonra yeniden başlamaz */
       return r;
-    };
+    });
   }
 
 export function baslat() {
@@ -160,12 +161,12 @@ export function baslat() {
     });
     function sekme(ad,scrId,icSel){
       var o=window[ad];if(typeof o!=='function')return;
-      window[ad]=function(){
+      sarmala(ad, o => function(){
         var r=o.apply(this,arguments);
         var scr=document.getElementById(scrId);
         if(scr&&scr.__sgAcik){var ic=scr.querySelector(icSel);if(ic)sirali(ic);} /* açılış anındaki çağrı atlanır (gözlemci halleder) */
         return r;
-      };
+      });
     }
     sekme('portalTab','portal-screen','#portal-icerik');
     sekme('egTab','egitmen-screen','#eg-icerik');

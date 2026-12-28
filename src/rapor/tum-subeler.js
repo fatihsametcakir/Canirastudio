@@ -1,11 +1,12 @@
+import { sarmala } from '../cekirdek/ekler.js';
 import { S } from '../cekirdek/durum.js';
 import { simdikiZaman } from '../cekirdek/saat.js';
+import { ayKey } from '../cekirdek/tarih.js';
 import { db } from '../cekirdek/veritabani.js';
 import { L3, LC } from '../dil/ceviri.js';
 import { ayHesapla } from '../hesap/ay-hesabi.js';
 import { ata__ODX, ata__ODX_ARR, ata__SDB_MAP } from '../hesap/sinif-donemleri.js';
-import { ata_showPage, showPage, topbarBaslikSigdir } from '../ortak/gezinme.js';
-import { ayKey } from '../ortak/tarih.js';
+import { topbarBaslikSigdir } from '../ortak/gezinme.js';
 import { GIDER_AYARLARI, ata_GIDER_AYARLARI } from '../parametre/gider-ayarlari.js';
 import { openRaporSayfa } from './rapor-gezinme.js';
 import { SUBE, SUBE_KOLEKSIYON, subeAktifMi, subeVarsayilanId, subeYenidenUygula } from '../sube/sube.js';
@@ -20,7 +21,6 @@ function tsKartGoster(){
   k.classList.toggle('ts-gizli',!(YETKI_SAHIP_MI&&tsSubeSayisi()>1));
   const b=document.getElementById('gg-tum-subeler-b');const _m=L3('Tüm Şubeler','All Branches','Все филиалы');if(b&&b.textContent!==_m)b.textContent=_m;
 }
-let sp;
 export function openTumSubeler(){
   if(!YETKI_SAHIP_MI||tsSubeSayisi()<2)return;
   if(!TS_AY){const d=simdikiZaman();TS_AY=ayKey(d.getFullYear(),d.getMonth()+1);}
@@ -72,8 +72,7 @@ async function renderTumSubeler(){
 }
 
 export function baslat() {
-sp=showPage;
-ata_showPage(function(p){const r=sp.apply(this,arguments);if(p==='gelirgider')try{tsKartGoster();}catch(e){}return r;});
+sarmala('showPage', sp => function(p){const r=sp.apply(this,arguments);if(p==='gelirgider')try{tsKartGoster();}catch(e){}return r;});
 /* Kart durumu şube listesi/yetki geç yüklenince de güncellenir (önceden yalnızca sayfa açılırken hesaplanıyordu: bazen görünür bazen gizli kalıyordu) */
 
 ['subeSecimCiz','yetkiUygula','subeYukle','yetkiYukle'].forEach(function(n){const f=window[n];if(typeof f!=='function'||f.__ts)return;

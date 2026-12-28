@@ -139,6 +139,3 @@ function sinifUstDuzenle(){
   }
   el.innerHTML='';el.style.display='block';el.appendChild(wrap);
 }
-
-// Başka modüllerden değiştirilebilen değerler
-export function ata_renderSiniflar(v) { return (renderSiniflar = v); }

@@ -1,3 +1,4 @@
+import { sarmala } from '../cekirdek/ekler.js';
 import { EDIT_ODEME, S } from '../cekirdek/durum.js';
 import { L3, LC } from '../dil/ceviri.js';
 import { OD_TIP } from './odeme-formu.js';
@@ -31,6 +32,6 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
 document.addEventListener('input',function(e){if(e.target&&e.target.id==='od-tutar')guncelle();});
 ['openOdemeModal','odSinifChange','odOgrenciChange','setOdTip','odHediyeDegisti'].forEach(function(f){
     var o=window[f];if(typeof o!=='function')return;
-    window[f]=function(){var r=o.apply(this,arguments);try{setTimeout(guncelle,0);}catch(e){}return r;};
+    sarmala(f, o => function(){var r=o.apply(this,arguments);try{setTimeout(guncelle,0);}catch(e){}return r;});
   });
 }

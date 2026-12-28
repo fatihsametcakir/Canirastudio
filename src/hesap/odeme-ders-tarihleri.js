@@ -5,7 +5,7 @@ import { ogrenciDonukAraliklariniHesapla, tarihDondurulmusMu } from './dondurma-
 import { PASIF_SIFIR_TARIHI, ogrenciPasifAraliklari, pasifArtiKesTarihi, pasifArtiSonDers, pasifKesGun } from './pasif-kurallari.js';
 import { odemelerOgSinif, sinifDonemAraligi } from './sinif-donemleri.js';
 import { _hodCache } from './sinif-geliri.js';
-import { sinifGunNo, sinifIlkDers, sinifSonrakiDers } from '../takvim/sinif-gunleri.js';
+import { sinifGunNo, sinifIlkDers, sinifSonrakiDers } from './sinif-gunleri.js';
 
 // iadeUygula=false: iade kayıtları yok sayılır (ödeme kaydına yazan işlemler için ham dağılım)
 export function hesaplaOdemeDersTarihleri(ogId,siId,iadeUygula=true){

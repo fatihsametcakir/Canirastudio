@@ -1,3 +1,4 @@
+import { sarmala } from '../cekirdek/ekler.js';
 let son=new WeakMap(),gizli=false,PEEK=14,ESIK=8;
 function navlar(){return Array.prototype.slice.call(document.querySelectorAll('.bottom-nav')).filter(function(n){return n.offsetParent!==null||getComputedStyle(n).position==='fixed'&&n.getClientRects().length});}
 let P=0,MES=100;
@@ -41,5 +42,5 @@ document.addEventListener('scroll',function(e){
     if(d!==0)uygulaP(P+d/MES,false);
   },true);
 // sekme/sayfa değişince menü geri gelir
-['goTo','showPage'].forEach(function(f){var o=window[f];if(typeof o!=='function')return;window[f]=function(){ayarla(false);return o.apply(this,arguments);};});
+['goTo','showPage'].forEach(function(f){var o=window[f];if(typeof o!=='function')return;sarmala(f, o => function(){ayarla(false);return o.apply(this,arguments);});});
 }

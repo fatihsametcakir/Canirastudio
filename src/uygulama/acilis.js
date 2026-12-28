@@ -1,6 +1,5 @@
 import { asistanBaslat, asistanLoginKontrol } from '../asistan-paneli/panel.js';
 import { S } from '../cekirdek/durum.js';
-import { startListeners } from '../cekirdek/veri-akisi.js';
 import { _paused } from '../cekirdek/veritabani.js';
 import { applyLang } from '../dil/ceviri.js';
 import { egitmenBaslat, egitmenLoginKontrol } from '../egitmen-paneli/baglanti.js';
@@ -11,6 +10,7 @@ import { otOtoDusKontrol } from '../ozel-ders/saat-islemleri.js';
 import { giderAyarlariniOnbellekleYukle } from '../parametre/gider-ayarlari.js';
 import { PORTAL_OG_ID } from '../portal/portal.js';
 import { portalLoginKontrol, portalOturumBaslat } from '../portal/portal-baglanti.js';
+import { startListeners } from './veri-akisi.js';
 import { urlYoklamaKontrol } from '../yoklama/qr.js';
 
 export function baslat() {

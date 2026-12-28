@@ -1,11 +1,11 @@
 import { S } from '../cekirdek/durum.js';
 import { simdikiZaman } from '../cekirdek/saat.js';
-import { renderAll, setSyncing } from '../cekirdek/veri-akisi.js';
+import { bugunTarih, formatDate } from '../cekirdek/tarih.js';
 import { db } from '../cekirdek/veritabani.js';
 import { L3, LC, t } from '../dil/ceviri.js';
 import { geriAlBildirimi } from '../ortak/bildirim-kutusu.js';
 import { closeModal, openModal } from '../ortak/pencere.js';
-import { bugunTarih, formatDate } from '../ortak/tarih.js';
+import { renderAll, setSyncing } from '../uygulama/veri-akisi.js';
 import { yedegiGeriYukle, yedekAl } from '../yonetim/geri-alma.js';
 import { gecmisIzin } from '../yonetim/silme-kilidi.js';
 
@@ -55,8 +55,3 @@ export function renderTatilListe(){
     </div>`;
   }).join('');
 }
-
-// Başka modüllerden değiştirilebilen değerler
-export function ata_renderTatilListe(v) { return (renderTatilListe = v); }
-export function ata_tatilEkle(v) { return (tatilEkle = v); }
-export function ata_tatilEkleAc(v) { return (tatilEkleAc = v); }

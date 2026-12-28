@@ -1,6 +1,6 @@
 import { S } from '../cekirdek/durum.js';
 import { AUTH } from '../cekirdek/oturum.js';
-import { renderAll } from '../cekirdek/veri-akisi.js';
+import { ayLabel, formatDate } from '../cekirdek/tarih.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { L3, LC, t } from '../dil/ceviri.js';
 import { ogDonemZinciri } from '../hesap/ogrenci-donemleri.js';
@@ -9,8 +9,8 @@ import { ogrenciOlayEkle } from '../ogrenci/ogrenci-gecmisi.js';
 import { _ONAYSIZ, ata__ONAYSIZ, onayGerekliMi, onayKapaliMi } from './onay-ayarlari.js';
 import { ONAY_ISLEM, OnayGecersiz } from './onay-islemleri.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
-import { ayLabel, formatDate } from '../ortak/tarih.js';
 import { SUBE } from '../sube/sube.js';
+import { renderAll } from '../uygulama/veri-akisi.js';
 import { odemeIptalEt } from '../yonetim/silme-kilidi.js';
 import { fsTumBelgeler } from '../yonetim/yedekleme.js';
 import { yetkiJwtEposta } from '../yonetim/yetkiler.js';

@@ -1,11 +1,11 @@
 import { S } from '../cekirdek/durum.js';
+import { formatDate, formatDateTamYil } from '../cekirdek/tarih.js';
 import { L3, LC, t } from '../dil/ceviri.js';
 import { ozelPaketAktifMi, ozelPaketEksikTutar, ozelPaketKalan, ozelPaketOdenen } from '../hesap/ozel-ders.js';
 import { odemeDetayBaslik } from '../odeme/odeme-gecmisi.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
 import { bosCta } from '../ortak/metin.js';
 import { openModal } from '../ortak/pencere.js';
-import { formatDate, formatDateTamYil } from '../ortak/tarih.js';
 import { OZEL_SEKME } from './haftalik-takvim.js';
 import { ozelDersOgrencileri } from './ozel-ogrenciler.js';
 import { fmtSaat, ozelPaketSilinebilir } from './paket-formu.js';
@@ -196,7 +196,3 @@ export function renderOzel(){
     })();
   }).join('');
 }
-
-// Başka modüllerden değiştirilebilen değerler
-export function ata_toggleOzelOgAcik(v) { return (toggleOzelOgAcik = v); }
-export function ata_togglePaketAcik(v) { return (togglePaketAcik = v); }

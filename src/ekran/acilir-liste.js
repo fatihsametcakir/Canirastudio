@@ -1,3 +1,4 @@
+import { sarmala } from '../cekirdek/ekler.js';
 import { L3, LANG, applyLang, ata_LANG } from '../dil/ceviri.js';
 
 export let CB_ACIK, cbKapat;
@@ -105,7 +106,6 @@ function altindakiSelect(e){
 
 // Başka modüllerden değiştirilebilen değerler
 export function ata_CB_ACIK(v) { return (CB_ACIK = v); }
-export function ata_cbKapat(v) { return (cbKapat = v); }
 
 export function baslat() {
 /* Tüm select'ler için uygulama içi açılır liste (telefonun yerel penceresi açılmaz; geri tuşu uygulamada kalır) */
@@ -120,7 +120,7 @@ document.addEventListener('click',function(e){
 document.addEventListener('keydown',function(e){var el=e.target;if(uygunMu(el)&&(e.key==='Enter'||e.key===' '||e.key==='ArrowDown')){e.preventDefault();ac(el);}},true);
 ['showPage','goBack','drawerAc','drawerKapat','openModal','closeModal','goTo'].forEach(function(n){
     var f=window[n];if(typeof f!=='function')return;
-    window[n]=function(){cbKapat();return f.apply(this,arguments);};
+    sarmala(n, f => function(){cbKapat();return f.apply(this,arguments);});
   });
 document.addEventListener('visibilitychange',cbKapat);
 }

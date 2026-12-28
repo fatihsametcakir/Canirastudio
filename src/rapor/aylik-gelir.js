@@ -1,4 +1,5 @@
 import { S } from '../cekirdek/durum.js';
+import { ayDevamMi, ayLabel } from '../cekirdek/tarih.js';
 import { LC, t } from '../dil/ceviri.js';
 import { egEsc } from '../egitmen-paneli/baglanti.js';
 import { ayHesapla } from '../hesap/ay-hesabi.js';
@@ -8,7 +9,6 @@ import { openOdemeModal } from '../odeme/odeme-formu.js';
 import { GELIR_ACIK } from '../odeme/odemeler-ekrani.js';
 import { closeModal } from '../ortak/pencere.js';
 import { RENK_BAR } from '../ortak/renkler.js';
-import { ayDevamMi, ayLabel } from '../ortak/tarih.js';
 import { openOzelPaketModal } from '../ozel-ders/paket-formu.js';
 import { ekGelirAdGoster, ekGelirlerListe } from '../parametre/ek-gelirler.js';
 import { srRenk } from './gider-raporu.js';

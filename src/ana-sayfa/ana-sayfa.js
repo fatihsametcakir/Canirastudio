@@ -4,6 +4,7 @@ import { YEN_OZET_ACIK } from './paket-yenileme-ozeti.js';
 import { PASIF_ONERI_ACIK } from './pasif-onerisi.js';
 import { S } from '../cekirdek/durum.js';
 import { simdikiZaman } from '../cekirdek/saat.js';
+import { ayKey, bugunTarih, daysLeft } from '../cekirdek/tarih.js';
 import { L3, LC, t } from '../dil/ceviri.js';
 import { ayHesapla } from '../hesap/ay-hesabi.js';
 import { hesaplaKayit } from '../hesap/ders-hakki.js';
@@ -15,7 +16,6 @@ import { manuelHakEtiketi } from '../ortak/hak-metni.js';
 import { bitisKisa, kalanDersMetni } from '../ortak/kalan-ders-metni.js';
 import { RENK_BAR } from '../ortak/renkler.js';
 import { odemeSatirSigdir } from '../ortak/sigdirma.js';
-import { ayKey, bugunTarih, daysLeft } from '../ortak/tarih.js';
 import { waBtnPopup, waHtmlEsc } from '../ortak/whatsapp.js';
 import { fmtSaat } from '../ozel-ders/paket-formu.js';
 
@@ -471,6 +471,3 @@ export function renderAnasayfa(){
   el.innerHTML=html||'<div class="empty"><div class="empty-icon">✓</div><div class="empty-text">'+t('her_sey_yolunda')+'</div></div>';
   try{odemeSatirSigdir();}catch(e){} // Özel ders eksik ödeme alt satırı tek satıra sığar
 }
-
-// Başka modüllerden değiştirilebilen değerler
-export function ata_renderAnasayfa(v) { return (renderAnasayfa = v); }

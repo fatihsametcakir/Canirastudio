@@ -1,4 +1,5 @@
 import { S } from '../cekirdek/durum.js';
+import { ayDevamMi, bugunTarih } from '../cekirdek/tarih.js';
 import { L3, LC, t } from '../dil/ceviri.js';
 import { egEsc } from '../egitmen-paneli/baglanti.js';
 import { egTutarFarklari } from '../hesap/egitmen-odemesi.js';
@@ -6,7 +7,6 @@ import { pratikCumartesileri, sinifAcikGun } from '../hesap/gider-bolusumu.js';
 import { sinifDonemPayHesapla } from '../hesap/hak-edis.js';
 import { pratikCumartesiSayisi, pratikKiraTarihte, sinifKiraTarihte } from '../hesap/kira.js';
 import { egDonemIndex, egGuncelDonemIndex } from '../hesap/sinif-donemleri.js';
-import { ayDevamMi, bugunTarih } from '../ortak/tarih.js';
 import { egFarkMetin, egSatirSinif, egSatirTik } from './egitmen-odemeleri.js';
 
 // Eksi stüdyo kârının nedeni: gelir kira+pratiğe mi yetmedi, yoksa eğitmen ödemesi (4 haftalık dönem) mi eksiye düşürdü

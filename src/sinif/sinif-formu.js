@@ -1,21 +1,21 @@
 import { S } from '../cekirdek/durum.js';
-import { setSyncing } from '../cekirdek/veri-akisi.js';
+import { bugunTarih, formatDate } from '../cekirdek/tarih.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { L3, LC, t } from '../dil/ceviri.js';
 import { egOdemeBekleyenler } from '../hesap/egitmen-odemesi.js';
 import { sinifDonemBaslangic } from '../hesap/sinif-donemleri.js';
+import { _gunStr, sinifGunNo, sinifGunSegmentleri } from '../hesap/sinif-gunleri.js';
 import { onayAciklama, onayBaslik } from '../onay/onay-ayarlari.js';
 import { ONAY_ISLEM, OnayGecersiz } from '../onay/onay-islemleri.js';
 import { onayIste } from '../onay/onay-talebi.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
 import { eksikGoster, eksikTemizle } from '../ortak/form-denetimi.js';
 import { closeModal, confirm_, openModal } from '../ortak/pencere.js';
-import { bugunTarih, formatDate } from '../ortak/tarih.js';
 import { dansAd, dansAdCevir, dansTuruId } from './dans-turleri.js';
 import { sinifAcilisIpucuGuncelle } from './sinif-acilisi.js';
 import { sinifOlayEkle } from './sinif-gecmisi.js';
 import { SEVIYE_TR, seviyeAd } from './sinif-seviyesi.js';
-import { _gunStr, sinifGunNo, sinifGunSegmentleri } from '../takvim/sinif-gunleri.js';
+import { setSyncing } from '../uygulama/veri-akisi.js';
 import { egSecilir } from '../yonetim/egitmenler.js';
 
 // ── SINIF ──────────────────────────────────────────────

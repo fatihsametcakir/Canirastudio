@@ -1,5 +1,4 @@
 import { CUR_KAYIT, CUR_SINIF, S } from '../cekirdek/durum.js';
-import { renderAll, setSyncing } from '../cekirdek/veri-akisi.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { L3 } from '../dil/ceviri.js';
 import { hesaplaKayit } from '../hesap/ders-hakki.js';
@@ -8,6 +7,7 @@ import { openKayitIslem } from './kayit-islemleri.js';
 import { ogrenciOlayEkle } from './ogrenci-gecmisi.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
 import { confirm_ } from '../ortak/pencere.js';
+import { renderAll, setSyncing } from '../uygulama/veri-akisi.js';
 
 export let __ktOk;
 

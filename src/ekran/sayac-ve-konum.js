@@ -1,7 +1,7 @@
+import { sarmala } from '../cekirdek/ekler.js';
 import { PAGE } from '../cekirdek/durum.js';
 import { LC } from '../dil/ceviri.js';
 import { paraSusle } from './para-ve-kenar.js';
-import { ata_goBack, ata_showPage, goBack, showPage } from '../ortak/gezinme.js';
 
 let azalt;
 /* ---------- (6) Rakamlar sayarak gelir ---------- */
@@ -65,8 +65,6 @@ let ilkYapildi=false;
 /* ---------- (8) Kaldığın yerden devam ---------- */
 let KONUM={},JETON=0;
 function sayfaId(){var a=document.querySelector('.page.active');return a?a.id.replace(/^pg-/,''):null;}
-let sp;
-let gb;
 /* ---------- Çubuklar çizilerek açılır (Gelir Trendi) ---------- */
 function cubuk(kok){
     if(azalt||!kok||!kok.animate)return;
@@ -93,16 +91,14 @@ new MutationObserver(function(){
   }).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
 document.documentElement.__sgIlk=document.documentElement.classList.contains('sg-ilk');
 ['touchstart','wheel','keydown','mousedown'].forEach(function(o){window.addEventListener(o,function(){JETON++;},{passive:true,capture:true});});
-sp=showPage;
-if(typeof sp==='function')ata_showPage(function(p){
+sarmala('showPage', sp => function(p){
     var cur=sayfaId();
     if(cur&&cur!==p)KONUM[cur]=window.scrollY||window.pageYOffset||0;
     var r=sp.apply(this,arguments);
     if(p==='anasayfa'||p==='gelirgider')setTimeout(function(){tekrar(p);},30);
     return r;
   });
-gb=goBack;
-if(typeof gb==='function')ata_goBack(function(){
+sarmala('goBack', gb => function(){
     var r=gb.apply(this,arguments);
     try{
       var hedef=PAGE,y=KONUM[hedef];

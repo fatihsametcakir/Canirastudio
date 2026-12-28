@@ -1,7 +1,7 @@
+import { sarmala } from '../cekirdek/ekler.js';
 import { EDIT_ODEME, S } from '../cekirdek/durum.js';
 import { L3, t } from '../dil/ceviri.js';
 import { hesaplaKayit } from '../hesap/ders-hakki.js';
-import { ata_openOdemeModal, openOdemeModal } from './odeme-formu.js';
 import { cakismaTelafiUygula, manuelKuralEkle, odemeFormVeri } from './odeme-kaydet.js';
 import { onayFarklar } from '../onay/onay-talebi.js';
 import { bitisKisa } from '../ortak/kalan-ders-metni.js';
@@ -59,5 +59,5 @@ export function baslat() {
   var m=document.getElementById('m-odeme'),z=0;if(!m)return;
   var planla=function(){clearTimeout(z);z=setTimeout(function(){odEtkiGoster();odEtkiYeniGoster();},30);};
   ['input','change','click'].forEach(function(o){m.addEventListener(o,planla);});
-  var ac=openOdemeModal;ata_openOdemeModal(function(){var r=ac.apply(this,arguments);odEtkiGoster();odEtkiYeniGoster();planla();return r;});
+  sarmala('openOdemeModal', ac => function(){var r=ac.apply(this,arguments);odEtkiGoster();odEtkiYeniGoster();planla();return r;});
 }

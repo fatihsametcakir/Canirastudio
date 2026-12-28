@@ -1,8 +1,8 @@
 import { PAGE } from '../cekirdek/durum.js';
+import { bugunTarih } from '../cekirdek/tarih.js';
 import { SO_TIP, sonOdemelerFiltre } from '../odeme/son-odemeler.js';
 import { showToast, toastGoster } from './bildirim-kutusu.js';
 import { MENU_SAYFALAR, goBack, menuSayfaAc } from './gezinme.js';
-import { bugunTarih } from './tarih.js';
 import { _DRAWER_FLAG, _MODAL_DRAWER, ata__DRAWER_FLAG, ata__SAYFA_DRAWER, drawerAc } from '../uygulama/menu.js';
 import { YAZMA_MODAL, YAZMA_RED_MESAJ, yazabilir } from '../yonetim/yetkiler.js';
 
@@ -68,11 +68,6 @@ export function closeModal(id){
   if(_MODAL_DRAWER.delete(id)&&!document.querySelector('.overlay.open'))drawerAc();
 }
 
-// Başka modüllerden değiştirilebilen değerler
-export function ata_closeModal(v) { return (closeModal = v); }
-export function ata_confirm_(v) { return (confirm_ = v); }
-export function ata_openModal(v) { return (openModal = v); }
-export function ata_uyariPencere(v) { return (uyariPencere = v); }
 
 export function baslat() {
 window.alert=function(m){

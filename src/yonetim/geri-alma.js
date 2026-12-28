@@ -1,9 +1,9 @@
 import { S } from '../cekirdek/durum.js';
-import { renderAll } from '../cekirdek/veri-akisi.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { renderOgDetay } from '../ogrenci/ogrenci-detayi.js';
 import { ogrenciSinifCikarCekirdek } from '../ogrenci/siniftan-cikarma.js';
 import { geriAlBildirimi } from '../ortak/bildirim-kutusu.js';
+import { renderAll } from '../uygulama/veri-akisi.js';
 
 // Silmeden ÖNCE etkilenecek kayıtların kopyasını alır; geri alınca aynen yazar
 export function yedekAl(liste){

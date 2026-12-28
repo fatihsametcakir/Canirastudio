@@ -1,9 +1,9 @@
 import { S } from '../cekirdek/durum.js';
 import { simdikiZaman } from '../cekirdek/saat.js';
+import { bugunTarih } from '../cekirdek/tarih.js';
 import { L3, LC } from '../dil/ceviri.js';
-import { bugunTarih } from '../ortak/tarih.js';
+import { sinifGunTarihte } from '../hesap/sinif-gunleri.js';
 import { sinifAcikMi } from '../sinif/sinif-acilisi.js';
-import { sinifGunTarihte } from './sinif-gunleri.js';
 
 // O gün konmuş telafi dersi (yoksa null); normal ders de varsa (2. saat) `ek`
 export function gunTelafi(si,tarih){

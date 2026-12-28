@@ -1,7 +1,7 @@
 import { notifBadgeGuncelle } from '../bildirim/bildirimler.js';
 import { CUR_KAYIT, CUR_SINIF, S, S_IMZA, S_RAW, ata_CUR_KAYIT, ata_CUR_SINIF } from '../cekirdek/durum.js';
 import { SAAT_ESIT } from '../cekirdek/saat.js';
-import { renderAll, renderAllSonra, setSyncing } from '../cekirdek/veri-akisi.js';
+import { bugunTarih, formatDateTamYil, formatDateUzun } from '../cekirdek/tarih.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { L3, LANG, LC } from '../dil/ceviri.js';
 import { hesaplaKayit } from '../hesap/ders-hakki.js';
@@ -19,7 +19,7 @@ import { ogrenciOlayKaydi } from './ogrenci-gecmisi.js';
 import { onayKendiEposta } from '../onay/onay-talebi.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
 import { closeModal, confirm_, openModal } from '../ortak/pencere.js';
-import { bugunTarih, formatDateTamYil, formatDateUzun } from '../ortak/tarih.js';
+import { renderAll, renderAllSonra, setSyncing } from '../uygulama/veri-akisi.js';
 import { YAZMA_RED_MESAJ, yazabilir } from '../yonetim/yetkiler.js';
 
 // Dondurma çözülünce (dondurulmuş haftalar artık gerçek ders tarihlerini
@@ -256,5 +256,3 @@ export function anaKayitDondur(siId,kayitId){
 
 // Başka modüllerden değiştirilebilen değerler
 export function ata__DONMA_COZ_ONAY(v) { return (_DONMA_COZ_ONAY = v); }
-export function ata_anaKayitDondur(v) { return (anaKayitDondur = v); }
-export function ata_toggleDondur(v) { return (toggleDondur = v); }

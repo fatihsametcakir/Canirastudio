@@ -1,15 +1,15 @@
+import { sarmala } from '../cekirdek/ekler.js';
 import { S } from '../cekirdek/durum.js';
+import { formatDateTamYil } from '../cekirdek/tarih.js';
 import { LC, t } from '../dil/ceviri.js';
-import { formatDateTamYil } from '../ortak/tarih.js';
 import { sinifAcilisBilgisi } from './sinif-acilisi.js';
-import { ata_renderSinifDetay, renderSinifDetay } from './sinif-detayi.js';
 import { seviyeAd } from './sinif-seviyesi.js';
 
 export function baslat() {
-  var rs=renderSinifDetay;
-  if(typeof rs!=='function')return;
+  
+  
   function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
-  ata_renderSinifDetay(function(siId){
+  sarmala('renderSinifDetay', rs => function(siId){
     var r=rs.apply(this,arguments);
     try{
       var si=S.siniflar.find(function(s){return s.id===siId;});

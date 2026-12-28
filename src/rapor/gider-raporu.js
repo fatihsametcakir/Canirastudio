@@ -1,5 +1,6 @@
 import { S } from '../cekirdek/durum.js';
 import { simdikiZaman } from '../cekirdek/saat.js';
+import { ayDevamMi, ayKey } from '../cekirdek/tarih.js';
 import { L3, LANG, LC, t } from '../dil/ceviri.js';
 import { egEsc } from '../egitmen-paneli/baglanti.js';
 import { ayHesapla } from '../hesap/ay-hesabi.js';
@@ -10,7 +11,6 @@ import { egDonemAraligi, egDonemIndex, egGuncelDonemIndex } from '../hesap/sinif
 import { ayBilgiHazirla } from '../hesap/sinif-geliri.js';
 import { RENK_BAR } from '../ortak/renkler.js';
 import { odemeSatirSigdir } from '../ortak/sigdirma.js';
-import { ayDevamMi, ayKey } from '../ortak/tarih.js';
 import { egBekleyenAyKey, egOdenmemisEtiket, egYolDugme } from './egitmen-odemeleri.js';
 import { asistanBirikenHtml, egDonemBlokHtml, hesapSatir, pratikHesapNot, zararNotu } from './sinif-detaylari.js';
 import { SINIF_GUNLER, saatSiraDegeri } from '../sinif/siniflar-ekrani.js';
@@ -329,8 +329,6 @@ export function giderAyDegis(ay){
   renderGiderRapor();
 }
 
-// Başka modüllerden değiştirilebilen değerler
-export function ata_renderGiderRapor(v) { return (renderGiderRapor = v); }
 
 export function baslat() {
 window.addEventListener('resize',()=>{try{giderRaporSigdir();}catch(e){}});

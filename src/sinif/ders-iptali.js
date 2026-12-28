@@ -1,14 +1,14 @@
 import { S } from '../cekirdek/durum.js';
-import { renderAll, setSyncing } from '../cekirdek/veri-akisi.js';
+import { bugunTarih, formatDate } from '../cekirdek/tarih.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { L3 } from '../dil/ceviri.js';
+import { sinifGunNo } from '../hesap/sinif-gunleri.js';
 import { ogrenciOlayEkle } from '../ogrenci/ogrenci-gecmisi.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
 import { closeModal, openModal } from '../ortak/pencere.js';
-import { bugunTarih, formatDate } from '../ortak/tarih.js';
 import { otTarihStr } from '../ozel-ders/haftalik-takvim.js';
 import { sinifOlayEkle } from './sinif-gecmisi.js';
-import { sinifGunNo } from '../takvim/sinif-gunleri.js';
+import { renderAll, setSyncing } from '../uygulama/veri-akisi.js';
 import { gecmisOnay } from '../yonetim/silme-kilidi.js';
 
 // ── SINIFA ÖZEL DERS İPTALİ ───────────────────────────────────────────

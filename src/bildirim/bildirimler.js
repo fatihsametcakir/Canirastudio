@@ -1,6 +1,7 @@
 import { bildirimHareketHtml } from './bildirim-kartlari.js';
 import { bildirimGoruldu_isaretle, bildirimYeniSayi } from './bildirim-olaylari.js';
 import { PAGE, ata_PAGE, ata_PREV_PAGE } from '../cekirdek/durum.js';
+import { formatDate } from '../cekirdek/tarih.js';
 import { db } from '../cekirdek/veritabani.js';
 import { L3, t } from '../dil/ceviri.js';
 import { sifreTalepBasla, sifreTalepGecmisHtml, sifreTalepHtml, stBekleyen } from '../giris/sifre-talebi.js';
@@ -8,7 +9,6 @@ import { onayBekleyenlerimHtml, onayGecmisiHtml, onayPanelHtml } from '../onay/o
 import { ONAY_LISTE, ata_ONAY_LISTE, onayKendiEposta } from '../onay/onay-talebi.js';
 import { toastGoster } from '../ortak/bildirim-kutusu.js';
 import { setTopbar, showPage } from '../ortak/gezinme.js';
-import { formatDate } from '../ortak/tarih.js';
 import { waHtmlEsc } from '../ortak/whatsapp.js';
 import { drawerKapat } from '../uygulama/menu.js';
 import { fsTumBelgeler } from '../yonetim/yedekleme.js';
@@ -118,6 +118,3 @@ function notiOkundu(id,el){
   el.style.setProperty('--k','var(--sade-g)');el.classList.remove('bld-yeni');const yeni=el.querySelector('.badge-purple');if(yeni)yeni.remove();
   db.collection('ogrenci_notlar').doc(id).update({okundu:true}).catch(()=>{});
 }
-
-// Başka modüllerden değiştirilebilen değerler
-export function ata_bildirimlerAc(v) { return (bildirimlerAc = v); }

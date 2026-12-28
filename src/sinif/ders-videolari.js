@@ -1,11 +1,11 @@
 import { S } from '../cekirdek/durum.js';
-import { setSyncing } from '../cekirdek/veri-akisi.js';
+import { AYLAR, formatDate } from '../cekirdek/tarih.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { LC, t } from '../dil/ceviri.js';
 import { geriAlBildirimi } from '../ortak/bildirim-kutusu.js';
 import { closeModal, confirm_, openModal } from '../ortak/pencere.js';
-import { AYLAR, formatDate } from '../ortak/tarih.js';
 import { renderVideolar } from './ders-videolari-ekrani.js';
+import { setSyncing } from '../uygulama/veri-akisi.js';
 import { yedegiGeriYukle, yedekAl } from '../yonetim/geri-alma.js';
 
 // ── YouTube Data API (Ders Videoları için) ──
@@ -161,8 +161,6 @@ function renderVideoListHtml(items){
     </a>`).join('')+'</div>';
 }
 
-// Başka modüllerden değiştirilebilen değerler
-export function ata_openVideoSinifModal(v) { return (openVideoSinifModal = v); }
 
 export function baslat() {
 document.addEventListener('click',(e)=>{

@@ -1,14 +1,15 @@
+import { sarmala } from '../cekirdek/ekler.js';
 import { S } from '../cekirdek/durum.js';
-import { renderAll, setSyncing } from '../cekirdek/veri-akisi.js';
+import { bugunTarih, formatDate } from '../cekirdek/tarih.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { L3, LC, t } from '../dil/ceviri.js';
+import { sinifGunTarihte } from '../hesap/sinif-gunleri.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
 import { closeModal } from '../ortak/pencere.js';
-import { bugunTarih, formatDate } from '../ortak/tarih.js';
 import { sinifAcikMi } from '../sinif/sinif-acilisi.js';
 import { sinifOlayEkle } from '../sinif/sinif-gecmisi.js';
-import { sinifGunTarihte } from './sinif-gunleri.js';
-import { ata_renderTatilListe, ata_tatilEkle, ata_tatilEkleAc, renderTatilListe, tatilEkle, tatilEkleAc } from './tatiller.js';
+import { renderTatilListe } from './tatiller.js';
+import { renderAll, setSyncing } from '../uygulama/veri-akisi.js';
 
 export let tatilKapsamSec;
 
@@ -50,16 +51,11 @@ function kur(){
     d.onchange=d.oninput=function(){liste();};
     kapsamSec('tum');
   }
-let ac0;
-let ekle0;
-let rl0;
 
 export function baslat() {
 tatilKapsamSec=kapsamSec;
-ac0=tatilEkleAc;
-ata_tatilEkleAc(function(){ac0.apply(this,arguments);try{kur();}catch(e){}});
-ekle0=tatilEkle;
-ata_tatilEkle(async function(){
+sarmala('tatilEkleAc', ac0 => function(){ac0.apply(this,arguments);try{kur();}catch(e){}});
+sarmala('tatilEkle', ekle0 => async function(){
     if(KAPSAM!=='sinif')return ekle0.apply(this,arguments);
     var tarih=document.getElementById('tatil-tarih').value;
     var ad=document.getElementById('tatil-ad').value.trim()||L3('Tatil','Holiday','Выходной');
@@ -84,8 +80,7 @@ ata_tatilEkle(async function(){
     }catch(e){alert('Hata: '+e.message);}
     setSyncing(false);
   });
-rl0=renderTatilListe;
-ata_renderTatilListe(function(){
+sarmala('renderTatilListe', rl0 => function(){
     rl0.apply(this,arguments);
     try{
       var el=document.getElementById('tatil-liste');if(!el)return;

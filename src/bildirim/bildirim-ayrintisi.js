@@ -1,4 +1,5 @@
 import { S } from '../cekirdek/durum.js';
+import { bitisCumle, formatDateTamYil } from '../cekirdek/tarih.js';
 import { LC, t } from '../dil/ceviri.js';
 import { hesaplaKayit } from '../hesap/ders-hakki.js';
 import { ozelPaketOdemeleri, ozelPaketOdenen } from '../hesap/ozel-ders.js';
@@ -7,7 +8,6 @@ import { donmaCozAd } from '../ogrenci/dondurma.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
 import { hakGoster } from '../ortak/hak-metni.js';
 import { openModal } from '../ortak/pencere.js';
-import { bitisCumle, formatDateTamYil } from '../ortak/tarih.js';
 import { waHtmlEsc } from '../ortak/whatsapp.js';
 import { fmtSaat } from '../ozel-ders/paket-formu.js';
 

@@ -2,7 +2,7 @@ import { S } from '../cekirdek/durum.js';
 import { simdikiZaman } from '../cekirdek/saat.js';
 import { bugunTarihDe } from './ders-saati.js';
 import { donmaGun } from './dondurma-kurallari.js';
-import { sinifSonrakiDers } from '../takvim/sinif-gunleri.js';
+import { sinifSonrakiDers } from './sinif-gunleri.js';
 
 // Bir öğrencinin bir sınıftaki kaydı için, "dondur"/"çöz" günlüğünden (bkz.
 // toggleDondur → ogrenciOlayEkle) DONDURULMUŞ takvim aralıklarını çıkarır.

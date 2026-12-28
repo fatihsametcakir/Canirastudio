@@ -1,8 +1,9 @@
+import { sarmala } from '../cekirdek/ekler.js';
 import { asEsc, asSifreOzetle, asZamanYaz } from '../asistan-paneli/panel.js';
 import { bildirimlerAc, notifBadgeGuncelle } from '../bildirim/bildirimler.js';
 import { S } from '../cekirdek/durum.js';
 import { db } from '../cekirdek/veritabani.js';
-import { L3, applyLang, ata_applyLang, t } from '../dil/ceviri.js';
+import { L3, t } from '../dil/ceviri.js';
 import { portalApiAnonim } from '../egitmen-paneli/baglanti.js';
 import { ogrenciOlayEkle } from '../ogrenci/ogrenci-gecmisi.js';
 import { onayDurumEtiket } from '../onay/onay-listesi.js';
@@ -108,10 +109,8 @@ export async function sifreKopyala(){
 // Dil değişince giriş ekranındaki bağlantılar
 
 const ciz=()=>document.querySelectorAll('.su-link').forEach(b=>{const a=suAd();if(b.textContent!==a)b.textContent=a;});
-let o;
 
 export function baslat() {
-o=applyLang;
-ata_applyLang(function(){const r=o.apply(this,arguments);ciz();return r;});
+sarmala('applyLang', o => function(){const r=o.apply(this,arguments);ciz();return r;});
 ciz();
 }

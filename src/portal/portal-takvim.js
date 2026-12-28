@@ -1,11 +1,11 @@
 import { S } from '../cekirdek/durum.js';
 import { simdikiZaman } from '../cekirdek/saat.js';
+import { bugunTarih } from '../cekirdek/tarih.js';
 import { L3, LC, t } from '../dil/ceviri.js';
+import { sinifGunTarihte } from '../hesap/sinif-gunleri.js';
 import { RENK_BAR } from '../ortak/renkler.js';
-import { bugunTarih } from '../ortak/tarih.js';
 import { otTarihStr } from '../ozel-ders/haftalik-takvim.js';
 import { gunOturumlari } from '../takvim/ders-oturumlari.js';
-import { sinifGunTarihte } from '../takvim/sinif-gunleri.js';
 
 // ── PORTAL TAKVİM ─────────────────────────────────────
 export function renderPortalTakvim(el,og){

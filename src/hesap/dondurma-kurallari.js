@@ -1,9 +1,9 @@
 import { S } from '../cekirdek/durum.js';
 import { simdikiZaman } from '../cekirdek/saat.js';
+import { bugunTarih } from '../cekirdek/tarih.js';
 import { bugunTarihDe, cozGun } from './ders-saati.js';
-import { bugunTarih } from '../ortak/tarih.js';
+import { _gunStr, sinifGunNo, sinifIlkDers, sinifSonrakiDers } from './sinif-gunleri.js';
 import { sinifBulTum } from '../sube/sube-siniflari.js';
-import { _gunStr, sinifGunNo, sinifIlkDers, sinifSonrakiDers } from '../takvim/sinif-gunleri.js';
 
 // ── SÜRELİ DONDURMA ── kural: 12 ayda sınıf başına standart 4 ders (tek seferde), okul öğrencisi 8 ders (bölünebilir). Tatil/iptal günü haktan düşmez.
 // Olay: ogrenciGecmisi 'dondur' + donma:{son (son donuk gün), ders (verilen ders), acik (bitiş seçilmedi), onceki (taşınan dondurma)}; tarih = başlangıç

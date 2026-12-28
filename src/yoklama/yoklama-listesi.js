@@ -1,6 +1,6 @@
 import { S } from '../cekirdek/durum.js';
+import { bugunTarih } from '../cekirdek/tarih.js';
 import { donmaOlaylari, ogrenciDonukAraliklariniHesapla, tarihDondurulmusMu } from '../hesap/dondurma-kurallari.js';
-import { bugunTarih } from '../ortak/tarih.js';
 
 // ── Yoklama Al — seçilen sınıf/tarih için toplu işaretleme ─
 // Bir öğrencinin bir sınıftaki kaydının, belirli bir tarihte "dondurulmuş" olup olmadığını

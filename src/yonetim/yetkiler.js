@@ -1,9 +1,9 @@
 import { PAGE } from '../cekirdek/durum.js';
 import { authToken } from '../cekirdek/oturum.js';
-import { setSyncing } from '../cekirdek/veri-akisi.js';
 import { db } from '../cekirdek/veritabani.js';
 import { showToast, toastGoster } from '../ortak/bildirim-kutusu.js';
 import { goTo } from '../ortak/gezinme.js';
+import { setSyncing } from '../uygulama/veri-akisi.js';
 import { _kullaniciListesi, topbarKullaniciAdi } from './kullanicilar.js';
 import { erisimKapandi } from './silme-kilidi.js';
 

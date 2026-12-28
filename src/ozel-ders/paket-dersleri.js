@@ -1,12 +1,12 @@
 import { S } from '../cekirdek/durum.js';
-import { setSyncing } from '../cekirdek/veri-akisi.js';
+import { formatDate } from '../cekirdek/tarih.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { L3, t } from '../dil/ceviri.js';
 import { geriAlBildirimi } from '../ortak/bildirim-kutusu.js';
 import { confirm_, openModal } from '../ortak/pencere.js';
-import { formatDate } from '../ortak/tarih.js';
 import { fmtSaat } from './paket-formu.js';
 import { ozelDersPaketSaati, ozelEskiIadeUyarisi, ozelIadeUygula } from './saat-islemleri.js';
+import { setSyncing } from '../uygulama/veri-akisi.js';
 import { seansYedegi, yedegiGeriYukle } from '../yonetim/geri-alma.js';
 import { ozelDersBekliyorMu, ozelDersKilitliMi } from '../yonetim/silme-kilidi.js';
 
@@ -57,6 +57,3 @@ export async function dersKaydiSil(id){
     setTimeout(()=>openPaketDersler(s.paketId),300);
   });
 }
-
-// Başka modüllerden değiştirilebilen değerler
-export function ata_openPaketDersler(v) { return (openPaketDersler = v); }

@@ -1,7 +1,7 @@
+import { sarmala } from '../cekirdek/ekler.js';
 import { CUR_OG_DETAY, S } from '../cekirdek/durum.js';
 import { L3 } from '../dil/ceviri.js';
-import { ata_CB_ACIK, ata_cbKapat, cbKapat } from '../ekran/acilir-liste.js';
-import { ata_openOgDetay, openOgDetay } from './ogrenci-detayi.js';
+import { ata_CB_ACIK, cbKapat } from '../ekran/acilir-liste.js';
 import { ogDetaySinifEkleYap } from './sinif-degistirme.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
 import { confirm_ } from '../ortak/pencere.js';
@@ -28,8 +28,6 @@ function ogeYenile(){
   if(b){b.disabled=!OGE_SEC.length;b.textContent=ogeBtnMetin();}
 }
 function ogeKapat(){var o=document.getElementById('cb-ov');if(o&&o.getAttribute('data-oge')){o.remove();ata_CB_ACIK(false);}}
-let k;
-let f;
 export function ogeAc(alan){
   cbKapat();
   var liste=ogeDiger();if(!liste.length)return;
@@ -80,8 +78,6 @@ export function ogDetaySinifEkleSec(){
 }
 
 export function baslat() {
-k=cbKapat;
-if(typeof k==='function')ata_cbKapat(function(){ogeKapat();return k.apply(this,arguments);});
-f=openOgDetay;
-if(typeof f==='function')ata_openOgDetay(function(){OGE_SEC=[];return f.apply(this,arguments);});
+sarmala('cbKapat', k => function(){ogeKapat();return k.apply(this,arguments);});
+sarmala('openOgDetay', f => function(){OGE_SEC=[];return f.apply(this,arguments);});
 }

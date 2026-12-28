@@ -1,11 +1,11 @@
 import { FS_KEY } from '../cekirdek/ortam.js';
 import { AUTH } from '../cekirdek/oturum.js';
-import { setSyncing } from '../cekirdek/veri-akisi.js';
 import { db } from '../cekirdek/veritabani.js';
 import { t } from '../dil/ceviri.js';
 import { toastGoster } from '../ortak/bildirim-kutusu.js';
 import { confirm_ } from '../ortak/pencere.js';
 import { waHtmlEsc } from '../ortak/whatsapp.js';
+import { setSyncing } from '../uygulama/veri-akisi.js';
 import { fsTumBelgeler } from './yedekleme.js';
 import { YETKI_EPOSTA, YETKI_SAHIP_MI } from './yetkiler.js';
 

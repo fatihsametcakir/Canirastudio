@@ -1,5 +1,4 @@
-import { ata_startListeners, startListeners } from '../cekirdek/veri-akisi.js';
-import { ata_closeModal, closeModal } from '../ortak/pencere.js';
+import { sarmala } from '../cekirdek/ekler.js';
 import { PORTAL_OG_ID } from '../portal/portal.js';
 
 export let __kmIsk;
@@ -40,8 +39,8 @@ export function baslat() {
       else if(!var_&&AKT&&AKT.btn===t&&!AKT.bitti)geri(AKT); /* kayıt bitti ama pencere kapanmadı: uyarı/hata */
     }
   }).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
-  var cm=closeModal;
-  if(typeof cm==='function')ata_closeModal(function(id){
+  
+  sarmala('closeModal', cm => function(id){
     var m=AKT;
     if(m&&!m.bitti&&m.modal&&m.modal===id){
       var el=document.getElementById(id);
@@ -75,8 +74,8 @@ export function baslat() {
     if(ld)ob.observe(ld,{attributes:true,attributeFilter:['style']});
     setTimeout(kapat,15000); /* emniyet */
   }
-  var sl=startListeners;
-  if(typeof sl==='function')ata_startListeners(function(){
+  
+  sarmala('startListeners', sl => function(){
     if(typeof PORTAL_OG_ID!=='undefined'&&PORTAL_OG_ID)return sl.apply(this,arguments);
     iskeletAc();
     return sl.apply(this,arguments);

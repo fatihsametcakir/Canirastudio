@@ -1,5 +1,5 @@
 import { CUR_KAYIT, CUR_OG_DETAY, CUR_SINIF, S, S_RAW } from '../cekirdek/durum.js';
-import { renderAll, setSyncing } from '../cekirdek/veri-akisi.js';
+import { addDays, bugunTarih } from '../cekirdek/tarih.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { txCevir } from '../dil/otomatik-ceviri.js';
 import { hesaplaKayit } from '../hesap/ders-hakki.js';
@@ -15,10 +15,10 @@ import { onayIste, onayMesaji } from '../onay/onay-talebi.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
 import { hakGoster } from '../ortak/hak-metni.js';
 import { closeModal, confirm_, openModal } from '../ortak/pencere.js';
-import { addDays, bugunTarih } from '../ortak/tarih.js';
 import { waHtmlEsc } from '../ortak/whatsapp.js';
 import { SUBE } from '../sube/sube.js';
 import { sinifBulTum, sinifSubeIdsi, subeAdiSinif } from '../sube/sube-siniflari.js';
+import { renderAll, setSyncing } from '../uygulama/veri-akisi.js';
 
 // Sınıf içi "Taşı": hedef sınıf seçilir, öğrenci detayındaki taşıma ile aynı
 // uyarı metni ve aynı mantık çalışır. Tek fark: "Ek sınıf olarak ekle"
