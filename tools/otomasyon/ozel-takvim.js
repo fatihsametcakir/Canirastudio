@@ -10,7 +10,8 @@ async function kos({ dosya = 'test.html', resim = '' } = {}) {
     await p.goto('file://' + path.resolve(__dirname, '../..', dosya)); await p.waitForFunction(() => typeof hesaplaKayit === 'function' && typeof egOtTakvimHtml === 'function');
     await p.evaluate(() => {
       ['splash', 'login-screen'].forEach(i => { const e = document.getElementById(i); if (e) e.style.display = 'none'; }); document.getElementById('app').style.display = 'block';
-      simdikiZaman = () => new Date(2026, 11, 22, 8);
+      simdikiZaman = () => new Date(2026, 11, 22, 8); egBugun = () => '2026-12-22'; // eğitmen paneli gerçek güne bakar: hafta değişince test kırılıyordu
+     
       S.egitmenler = [{ id: 'e1', ad: 'Can Yiğit', tip: 'bas' }]; S.ogrenciler = [{ id: 'o1', ad: 'Ayşe', soyad: 'Demir', cinsiyet: 'k', durum: 'aktif' }];
       S.odemeler = []; S.siniflar = []; S.yoklamalar = []; S.tatiller = []; S.ogrenciGecmisi = [];
       S.ozelPaketler = [{ id: 'z1', ogrenciId: 'o1', ogrenciIds: ['o1'], egitmenIds: ['e1'], saat: 10, toplamSaat: 10, yapilanSaat: 0, tutar: 1, toplamTutar: 1, odenen: 1, odemeler: [], tarih: '2026-12-01' }];

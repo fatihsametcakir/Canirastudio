@@ -1,4 +1,4 @@
-// Sınıf detayı öğrenci listesi kalan derse göre azdan çoğa (Fatih 28 Aralık 11:00): −2, −1, 0, 1 … 4; eşitse ada göre; Tek Ders en altta
+// Sınıf detayı ve Ödemeler (Fatih 11:05) öğrenci listeleri kalan derse göre azdan çoğa (Fatih 28 Aralık 11:00): −2, −1, 0, 1 … 4; eşitse ada göre; Tek Ders en altta
 const { tarayici, sayfaAc, bugunKur } = require('./ortak');
 async function kos({ dosya = 'test.html', resim } = {}) {
   const b = await tarayici(), H = []; let n = 0; const ok = (k, m) => { n++; if (!k) H.push('  ✗ ' + m); };
@@ -19,7 +19,11 @@ async function kos({ dosya = 'test.html', resim } = {}) {
       await p.waitForTimeout(1200);
       const r = await p.evaluate(() => ({ L: [...document.querySelectorAll('#sinif-detay-content .cs-item')].map(x => x.querySelector('.og-ad-r').textContent.trim()), R: [...document.querySelectorAll('#sinif-detay-content .cs-item .badge')].map(x => x.textContent.trim()), ayni: JSON.stringify(S.siniflar[0].kayitlar) === __once, tas: document.documentElement.scrollWidth > innerWidth + 1 }));
       ok(r.L.join() === 'EksiIki,EksiBir,Nilay,Sifir,Ali,Zeki,Derya,Uc,Dort,Tekin', dil + ' sıra: ' + r.L); if (dil === 'tr') ok(/^−2 .*−1 /.test(r.R.join(' ')), 'rozetler: ' + r.R);
-      ok(r.ayni, 'kayıtların saklanan sırası değişti'); ok(!r.tas && !p.hatalar.length, dil + ' taşma/hata ' + p.hatalar); if (resim) await p.screenshot({ path: `${resim}_${dil}.png`, fullPage: true });
+      await p.evaluate(() => { goTo('odemeler'); ODEME_ACIK.add('s'); renderOdemeler(); }); await p.waitForTimeout(900);
+      const o = await p.evaluate(() => ({ L: [...document.querySelectorAll('#odeme-content .odeme-card .og-ad-r')].map(x => x.textContent.trim()), et: document.querySelectorAll('#odeme-content .oy-etiket').length, tas: document.documentElement.scrollWidth > innerWidth + 1 }));
+      ok(o.L.join() === r.L.join() && !o.et && !o.tas, dil + ' Ödemeler sırası: ' + o.L + ' başlık ' + o.et);
+      if (resim) await p.screenshot({ path: `${resim}_od_${dil}.png`, fullPage: true });
+      ok(r.ayni && await p.evaluate(() => JSON.stringify(S.siniflar[0].kayitlar) === __once), 'kayıtların saklanan sırası değişti'); ok(!r.tas && !p.hatalar.length, dil + ' taşma/hata ' + p.hatalar); if (resim) await p.screenshot({ path: `${resim}_${dil}.png`, fullPage: true });
     }
   } finally { await b.close(); }
   return { hatalar: H, ozet: `${n} denetim` };
