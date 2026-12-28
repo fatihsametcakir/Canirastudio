@@ -190,7 +190,7 @@ export function donmaEsitle() {
       });
   });
 }
-async function donmaIsle(x) {
+export async function donmaIsle(x) {
   if (x.uzat) await db.collection('ogrenciGecmisi').doc(x.g.id).update({ donma: x.g.donma });
   if (!x.doldu) {
     const t = await db.collection('siniflar').doc(x.si.id).get();

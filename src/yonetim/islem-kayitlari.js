@@ -226,21 +226,31 @@ async function ikOnceki(asil, adlar) {
       body: JSON.stringify({ documents: adlar.slice(i, i + 100) })
     });
     if (!r.ok) return null; // bu kullanıcı okuyamıyor (ör. şifre belgesi): eski değer bilinmeden kaydedilir
-    (await r.json()).forEach(x => {
+    const l = await r.json();
+    if (!Array.isArray(l)) return null;
+    l.forEach(x => {
       if (x.found) m[x.found.name] = ikNesne(x.found.fields);
     });
   }
   return m;
 }
 /* Otomatik işler (dondurmanın çözülmesi, özel ders saatinin düşmesi…) kişinin üstüne yazılmasın */
-const ikOtoMu = f =>
-  IK.oto > 0 ||
-  Date.now() - IK.dokunus > 20000 ||
-  (f.length === 1 &&
-    f[0].c === 'ozelSeanslar' &&
-    f[0].t === 'd' &&
-    f[0].a.every(x => ['dusuldu', 'dusumler', 'fazla', 'paketId'].includes(x[0])) &&
-    f[0].a.some(x => x[0] === 'dusuldu' && x[2] === true));
+const ikOtoMu = f => {
+  if (IK.oto > 0 || Date.now() - IK.dokunus > 20000) return true;
+  const x = f.length === 1 && f[0].t === 'd' ? f[0] : null;
+  if (!x) return false;
+  const yalniz = l => x.a.every(y => l.includes(y[0]));
+  // Ders saati gelince önce ders 'düşüldü' işaretlenir, hemen ardından paketin saati ilerler
+  if (
+    x.c === 'ozelSeanslar' &&
+    yalniz(['dusuldu', 'dusumler', 'fazla', 'paketId']) &&
+    x.a.some(y => y[0] === 'dusuldu' && y[2] === true)
+  ) {
+    IK.dusZ = Date.now();
+    return true;
+  }
+  return x.c === 'ozelPaketler' && yalniz(['yapilanSaat', 'aktif']) && Date.now() - (IK.dusZ || 0) < 6000;
+};
 function ikKayitlar(farklar) {
   const g = {},
     z = Date.now();
@@ -1358,7 +1368,7 @@ export function baslat() {
     document.addEventListener(o, () => (IK.dokunus = Date.now()), { capture: true, passive: true })
   );
   sarmala('fsFetch', asil => (url, opts) => ikYaz(asil, url, opts));
-  ['donmaEsitle', 'ozelPaketAktifOnar', 'ozelPaketTutarlilikOnar'].forEach(ad =>
+  ['donmaIsle', 'ozelPaketAktifOnar', 'ozelPaketTutarlilikOnar'].forEach(ad =>
     sarmala(
       ad,
       asil =>
