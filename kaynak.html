@@ -11275,7 +11275,7 @@ function dersIptalCiz(){
     if(tatilli.has(ts))return `<div class="ip-hucre ip-tatil"><span class="ip-ad">${formatDate(ts)}</span><span class="ip-etiket">${L3('Tatil','Holiday','Праздник')}</span></div>`;
     return `<label class="ip-hucre${gecti?' ip-gecti':''}"><input type="checkbox" class="iptal-tarih" data-tarih="${ts}" onchange="dersIptalOnizle()"/><span class="ip-ad">${formatDate(ts)}</span>${gecti?'<span class="ip-etiket">'+L3('Geçti','Past','Прошло')+'</span>':''}</label>`;
   };
-  const mevcut=[...iptalli].sort().map(ts=>`<div class="ip-satir ip-var"><span>🚫</span><span class="ip-ad">${formatDate(ts)}</span>${iptalGectiMi(si,ts)?'<span class="ip-etiket">'+L3('Geçti','Past','Прошло')+'</span>':`<button class="btn btn-ghost btn-sm" onclick="dersIptalKaldir('${si.id}','${ts}')">Kaldır</button>`}</div>`).join('');
+  const mevcut=[...iptalli].sort().map(ts=>`<div class="ip-satir ip-var"><span>🚫</span><span class="ip-ad">${formatDate(ts)}</span>${iptalKilitliMi(si,ts)?'<span class="ip-etiket">'+L3('Geçti','Past','Прошло')+'</span>':`<button class="btn btn-ghost btn-sm" onclick="dersIptalKaldir('${si.id}','${ts}')">Kaldır</button>`}</div>`).join('');
   // Aynı gün başka sınıflar
   const gunNo=sinifGunNo(si);
   const digerler=S.siniflar.filter(x=>x.id!==si.id&&(x.durum||'aktif')!=='pasif'&&sinifGunNo(x)===gunNo);
@@ -11303,11 +11303,12 @@ function dersIptalOnizle(){
   btn.disabled=false;btn.style.opacity='1';
   ozet.textContent=`${sinifIds.length} sınıf, ${tarihler.length} hafta: ${etkilenen} paketli aktif öğrencinin ders zinciri ${tarihler.length} hafta kayacak, iptal haftasının hakediş geliri sonraki ders gününe geçecek.`;
 }
-async function dersIptalKaydet(){
+async function dersIptalKaydet(onayli){
   const c=_IPTAL_CTX;if(!c)return;
   const tarihler=[...document.querySelectorAll('.iptal-tarih:checked')].map(x=>x.dataset.tarih).sort();
   if(!tarihler.length)return;
   const sinifIds=[c.siId,...[...document.querySelectorAll('.iptal-sinif:checked')].map(x=>x.dataset.sinif)];
+  if(onayli!==true&&sinifIds.some(id=>tarihler.some(ts=>iptalGectiMi(S.siniflar.find(x=>x.id===id),ts))))return gecmiseEkleOnay(()=>dersIptalKaydet(true));
   const dusulecek=new Set([...document.querySelectorAll('.iptal-dus:checked')].map(x=>x.dataset.sinif+'|'+x.dataset.kayit));
   setSyncing(true);
   try{
@@ -11317,6 +11318,7 @@ async function dersIptalKaydet(){
       if(!fresh.exists)continue;
       const v=fresh.data();
       const iptal=[...new Set([...(v.iptalTarihleri||[]),...tarihler])].sort();
+      const iptalGiris=iptalGirisEkle(v,tarihler);
       const kayitlar=(v.kayitlar||[]).map(k=>{
         if(!dusulecek.has(id+'|'+k.id))return k;
         const dus=Math.min(k.manuelHak||0,tarihler.length);
@@ -11324,10 +11326,10 @@ async function dersIptalKaydet(){
         dusenSayi++;_dusLog.push([k.ogrenciId,id,v.ad||null,dus,k.manuelHak||0]);
         return{...k,manuelHak:(k.manuelHak||0)-dus,manuelGecmis:[...(k.manuelGecmis||[]),{tur:'ders_iptali',adet:-dus,tarih:bugunTarih(),zaman:Date.now(),iptalTarihleri:tarihler.slice()}]};
       });
-      await db.collection('siniflar').doc(id).update({iptalTarihleri:iptal,kayitlar});
+      await db.collection('siniflar').doc(id).update({iptalTarihleri:iptal,iptalGiris,kayitlar});
       sinifOlayEkle(id,'ders_iptal',null,null,{ozet:tarihler.map(x=>formatDate(x)).join(', ')+' tarihli ders iptal edildi'});
       const i=S.siniflar.findIndex(x=>x.id===id);
-      if(i>=0)S.siniflar[i]={...S.siniflar[i],iptalTarihleri:iptal,kayitlar};
+      if(i>=0)S.siniflar[i]={...S.siniflar[i],iptalTarihleri:iptal,iptalGiris,kayitlar};
     }
     for(const d of _dusLog)await ogrenciOlayEkle(d[0],d[1],d[2],'hak_degisti',null,null,{ozet:'-'+d[3]+' ders hakkı (manuel)',manuel:{tur:'cikar',adet:-d[3],once:d[4],sonra:d[4]-d[3]}});
     _poll('siniflar');renderAll();
@@ -11336,10 +11338,15 @@ async function dersIptalKaydet(){
   }catch(e){alert('Hata: '+e.message);}
   setSyncing(false);
 }
-// Saati gelmiş iptal geçmiştir: listede 'Geçti' yazar, kimse kaldıramaz (Fatih 28 Aralık 22:58)
 function iptalGectiMi(si,ts){return ts<bugunTarih()||(ts===bugunTarih()&&!!(si&&si.saat)&&saatGeldiMi(si.saat));}
+// Saati gelmiş iptal, girildiği gün kaldırılabilir; o gün bitince 'Geçti' yazar, kimse kaldıramaz (Fatih 28 Aralık 23:54)
+function iptalKilitliMi(si,ts){return iptalGectiMi(si,ts)&&((si&&si.iptalGiris)||{})[ts]!==bugunTarih();}
+// {iptal edilen gün: girildiği gün}. Yalnız bugün girilenler tutulur; öncekiler zaten kilitlidir
+function iptalGirisEkle(si,tarihler){const b=bugunTarih(),var_=si.iptalTarihleri||[],o={};Object.entries(si.iptalGiris||{}).forEach(([k,v])=>{if(v===b&&var_.includes(k))o[k]=v;});tarihler.forEach(ts=>{if(!var_.includes(ts))o[ts]=b;});return o;}
+// Geçmiş tarihe eklemeden önce uyarı (ortada)
+function gecmiseEkleOnay(cb){confirm_(L3('Geçmişe Kaydedilsin mi?','Save to a Past Date?','Сохранить прошедшей датой?'),L3('Bu tarih geçti. Yanlış girdiyseniz yalnızca bugün kaldırabilirsiniz; bugünden sonra geri alınamaz.','This date has passed. If it is a mistake, you can remove it only today; after today it cannot be undone.','Эта дата прошла. Если это ошибка, убрать запись можно только сегодня; после этого отменить нельзя.'),cb,false,L3('Kaydet','Save','Сохранить'));}
 function dersIptalKaldir(siId,tarih){
-  gecmisOnay(iptalGectiMi(S.siniflar.find(x=>x.id===siId),tarih),'İptali Kaldır',formatDate(tarih)+' tarihli ders iptali kaldırılacak; ders zinciri o haftayı tekrar sayar. Daha önce düşülen manuel haklar geri eklenmez.',async()=>{/*iptal-kaldir*/
+  gecmisOnay(iptalKilitliMi(S.siniflar.find(x=>x.id===siId),tarih),'İptali Kaldır',formatDate(tarih)+' tarihli ders iptali kaldırılacak; ders zinciri o haftayı tekrar sayar. Daha önce düşülen manuel haklar geri eklenmez.',async()=>{/*iptal-kaldir*/
     setSyncing(true);
     try{
       const fresh=await db.collection('siniflar').doc(siId).get();
@@ -15433,7 +15440,7 @@ function yazmaIzni(col,islem,data){
   // Öğrenci kayıt/yoklama/ödeme/özel ders işlemleri sınıfın yalnızca "kayitlar/iptalTarihleri" alanını günceller
   if(col==='siniflar'&&islem==='update'&&data){
     const keys=Object.keys(data).filter(x=>x!=='id');
-    if(keys.every(x=>x==='kayitlar'||x==='iptalTarihleri'||x==='telafiler')&&['ogrenci','yoklama','odeme','ozel'].some(c=>YETKI_YAZMA.has(c)))return true;
+    if(keys.every(x=>x==='kayitlar'||x==='iptalTarihleri'||x==='iptalGiris'||x==='telafiler')&&['ogrenci','yoklama','odeme','ozel'].some(c=>YETKI_YAZMA.has(c)))return true;
   }
   return false;
 }
@@ -17737,6 +17744,8 @@ function sinifKapanisTarihi(si){
 }
 // Açılıştan bugüne (kapalıysa kapanışa kadar) geçen hafta ve işlenen ders sayısı.
 // Ders sayısı: sınıf gününe denk gelen, tatil/iptal olmayan ve gerçekleşmiş dersler.
+// Saati gelmiş telafi yalnız girildiği gün kaldırılabilir
+function telafiKilitliMi(x){return telafiGectiMi(x)&&(x.giris||(x.olusturma?bugunTarihDe(new Date(x.olusturma)):''))!==bugunTarih();}
 function telafiGectiMi(x){return !!x.tarih&&(x.tarih<bugunTarih()||(x.tarih===bugunTarih()&&saatGeldiMi(x.saat)));}
 function sinifAcilisBilgisi(si){
   const ac=sinifAcilis(si);
@@ -26316,7 +26325,7 @@ function kayitOzet(ogId,siId,donmaGoster){
   var ac0=window.tatilEkleAc;
   window.tatilEkleAc=function(){ac0.apply(this,arguments);try{kur();}catch(e){}};
   var ekle0=window.tatilEkle;
-  window.tatilEkle=async function(){
+  window.tatilEkle=async function(onayli){
     if(KAPSAM!=='sinif')return ekle0.apply(this,arguments);
     var tarih=document.getElementById('tatil-tarih').value;
     var ad=document.getElementById('tatil-ad').value.trim()||L3('Tatil','Holiday','Выходной');
@@ -26324,16 +26333,17 @@ function kayitOzet(ogId,siId,donmaGoster){
     var ids=[].map.call(document.querySelectorAll('#tatil-sinif-sec input:checked'),function(x){return x.value;});
     if(!ids.length){showToast(L3('En az bir sınıf seçin','Select at least one class','Выберите хотя бы одну группу'),'error');return;}
     if((S.tatiller||[]).some(function(t){return t.tarih===tarih;})){alert(L3('Bu tarih zaten genel tatil olarak ekli.','This date is already a general holiday.','Эта дата уже общий выходной.'));return;}
+    if(onayli!==true&&ids.some(function(id){return iptalGectiMi(S.siniflar.find(function(x){return x.id===id;}),tarih);}))return gecmiseEkleOnay(function(){return window.tatilEkle(true);});
     setSyncing(true);
     try{
       for(var i=0;i<ids.length;i++){
         var id=ids[i],fresh=await db.collection('siniflar').doc(id).get();
         if(!fresh.exists)continue;
-        var iptal=Array.from(new Set((fresh.data().iptalTarihleri||[]).concat([tarih]))).sort();
-        await db.collection('siniflar').doc(id).update({iptalTarihleri:iptal});
+        var iptal=Array.from(new Set((fresh.data().iptalTarihleri||[]).concat([tarih]))).sort(),giris=iptalGirisEkle(fresh.data(),[tarih]);
+        await db.collection('siniflar').doc(id).update({iptalTarihleri:iptal,iptalGiris:giris});
         sinifOlayEkle(id,'ders_iptal',null,null,{ozet:formatDate(tarih)+' '+L3('tarihli ders tatil edildi','lesson set as holiday','занятие отменено как выходной')+' ('+ad+')'});
         var j=S.siniflar.findIndex(function(x){return x.id===id;});
-        if(j>=0)S.siniflar[j]=Object.assign({},S.siniflar[j],{iptalTarihleri:iptal});
+        if(j>=0)S.siniflar[j]=Object.assign({},S.siniflar[j],{iptalTarihleri:iptal,iptalGiris:giris});
       }
       _poll('siniflar');
       closeModal('m-tatil');renderTatilListe();renderAll();
@@ -26356,7 +26366,7 @@ function kayitOzet(ogId,siId,donmaGoster){
         var d=new Date(ts+'T00:00:00'),gecti=ts<bugun;
         var fmt=d.toLocaleDateString(LC(),{weekday:'long',day:'numeric',month:'long',year:'numeric'});
         return '<div class="tk-satir"><div class="tk-bilgi"><div style="font-size:12px;color:var(--text3);'+(gecti?'opacity:.7':'')+'">'+esc(fmt)+(gecti?' · '+t('gecti'):'')+'</div>'
-          +g[ts].map(function(si){return '<span class="tk-s">'+esc(si.ad)+(iptalGectiMi(si,ts)?'':'<button type="button" title="'+L3('Kaldır','Remove','Убрать')+'" onclick="dersIptalKaldir(\''+si.id+'\',\''+ts+'\')">✕</button>')+'</span>';}).join('')+'</div></div>';
+          +g[ts].map(function(si){return '<span class="tk-s">'+esc(si.ad)+(iptalKilitliMi(si,ts)?'':'<button type="button" title="'+L3('Kaldır','Remove','Убрать')+'" onclick="dersIptalKaldir(\''+si.id+'\',\''+ts+'\')">✕</button>')+'</span>';}).join('')+'</div></div>';
       }).join(''));
     }catch(e){}
   };
@@ -26807,7 +26817,7 @@ function telafiCiz(){
          '<div class="field"><label>'+L3('2. saatin başlangıcı','Start of the 2nd hour','Начало 2-го часа')+'</label><input id="tel-saat" type="time" step="900" value="'+telafiSaatArti(si.saat||'19:00',60)+'" onchange="telafiOnizle()"/></div>'
         :'<div style="font-size:12.5px;color:var(--text3);margin:6px 0;">'+L3('Önümüzdeki haftalarda uygun ders günü yok','No suitable class day in the coming weeks','Нет подходящих дней занятий в ближайшие недели')+'</div>'))+
     (iptalAdaylari.length?'<div class="field"><label>'+L3('Hangi dersin telafisi (isteğe bağlı)','Which lesson (optional)','Какое занятие (по желанию)')+'</label><select id="tel-iptal"><option value="">'+L3('Seçilmedi','Not selected','Не выбрано')+'</option>'+iptalAdaylari.map(ts=>'<option value="'+ts+'">'+telafiGunAd(ts)+', '+formatDate(ts)+'</option>').join('')+'</select></div>':'')+
-    (liste.length?'<div style="font-size:13px;font-weight:600;margin:12px 0 6px;">'+L3('Planlı Telafiler','Planned Make-ups','Запланированные отработки')+'</div>'+liste.map(x=>'<div style="display:flex;align-items:center;gap:8px;padding:6px 10px;margin-bottom:var(--bosluk,4px);border-radius:var(--radius-sm);background:var(--surface2);font-size:12.5px;"><span style="flex:1;min-width:0;">⏱ '+telafiGunAd(x.tarih)+', '+formatDate(x.tarih)+' · '+(x.saat||'')+'<span style="display:block;font-size:11px;color:var(--text3);">'+(x.tur==='blok'?L3('2 Saat Blok','2-Hour Block','Блок 2 часа'):L3('Ayrı Gün','Separate Day','Отдельный день'))+'</span></span>'+(telafiGectiMi(x)?'<span class="tel-gecti" style="flex-shrink:0;font-size:11px;color:var(--text3);">'+L3('Geçti','Past','Прошло')+'</span>':'<button class="btn btn-ghost btn-sm" style="flex-shrink:0;min-height:26px;padding:2px 9px;" onclick="telafiSil(\''+si.id+'\',\''+x.id+'\')">✕</button>')+'</div>').join(''):'');
+    (liste.length?'<div style="font-size:13px;font-weight:600;margin:12px 0 6px;">'+L3('Planlı Telafiler','Planned Make-ups','Запланированные отработки')+'</div>'+liste.map(x=>'<div style="display:flex;align-items:center;gap:8px;padding:6px 10px;margin-bottom:var(--bosluk,4px);border-radius:var(--radius-sm);background:var(--surface2);font-size:12.5px;"><span style="flex:1;min-width:0;">⏱ '+telafiGunAd(x.tarih)+', '+formatDate(x.tarih)+' · '+(x.saat||'')+'<span style="display:block;font-size:11px;color:var(--text3);">'+(x.tur==='blok'?L3('2 Saat Blok','2-Hour Block','Блок 2 часа'):L3('Ayrı Gün','Separate Day','Отдельный день'))+'</span></span>'+(telafiKilitliMi(x)?'<span class="tel-gecti" style="flex-shrink:0;font-size:11px;color:var(--text3);">'+L3('Geçti','Past','Прошло')+'</span>':'<button class="btn btn-ghost btn-sm" style="flex-shrink:0;min-height:26px;padding:2px 9px;" onclick="telafiSil(\''+si.id+'\',\''+x.id+'\')">✕</button>')+'</div>').join(''):'');
   telafiOnizle();
 }
 function telafiTur(k){if(!_TEL)return;_TEL.tur=k;telafiCiz();}
@@ -26823,18 +26833,19 @@ function telafiOnizle(){
   btn.disabled=!ok;btn.style.opacity=ok?'1':'.5';
   oz.textContent=L3(n+' paketli aktif öğrencinin hakkından 1 ders düşer ve paket bitişi 1 ders geri gelir. Eğitmen hak edişi değişmez.',n+' active package students lose 1 lesson and their package end moves 1 lesson earlier. Instructor earnings do not change.',n+' активных учеников с пакетом теряют 1 занятие, окончание пакета сдвигается на 1 занятие раньше. Заработок тренера не меняется.');
 }
-async function telafiKaydet(){
+async function telafiKaydet(onayli){
   const c=_TEL;if(!c)return;
   const tarih=(document.getElementById('tel-tarih')||{}).value,saat=(document.getElementById('tel-saat')||{}).value;
   const iptalTarih=(document.getElementById('tel-iptal')||{}).value||'';
   if(!tarih||!saat)return;
+  if(onayli!==true&&telafiGectiMi({tarih,saat}))return gecmiseEkleOnay(()=>telafiKaydet(true));
   setSyncing(true);
   try{
     const fresh=await db.collection('siniflar').doc(c.siId).get();
     if(!fresh.exists)throw new Error('Sınıf bulunamadı');
     const mevcut=fresh.data().telafiler||[];
     if(mevcut.some(x=>x.tarih===tarih&&x.saat===saat)){showToast(L3('Bu tarih ve saatte telafi zaten var','A make-up already exists at this date and time','Отработка на эту дату и время уже есть'),'error');setSyncing(false);return;}
-    const yeni={id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),tarih,saat,tur:c.tur,iptalTarih,olusturma:Date.now(),ekleyen:(typeof AUTH!=='undefined'&&AUTH&&AUTH.email)||''};
+    const yeni={id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),tarih,saat,tur:c.tur,iptalTarih,giris:bugunTarih(),olusturma:Date.now(),ekleyen:(typeof AUTH!=='undefined'&&AUTH&&AUTH.email)||''};
     const liste=[...mevcut,yeni].sort((a,b)=>(a.tarih+a.saat).localeCompare(b.tarih+b.saat));
     await db.collection('siniflar').doc(c.siId).update({telafiler:liste});
     sinifOlayEkle(c.siId,'telafi',null,null,{ozet:formatDate(tarih)+' '+saat+' '+L3('telafi dersi eklendi','make-up lesson added','добавлена отработка')+(c.tur==='blok'?' ('+L3('2 saat blok','2-hour block','2 часа')+')':'')});
@@ -26848,7 +26859,7 @@ async function telafiKaydet(){
 }
 function telafiSil(siId,id){
   const _si=S.siniflar.find(x=>x.id===siId)||{},_t=(_si.telafiler||[]).find(x=>x.id===id)||{};
-  gecmisOnay(telafiGectiMi(_t),L3('Telafi Silinsin mi?','Delete Make-up?','Удалить отработку?'),L3('Telafi kaldırılırsa öğrencilerin hakkına ve paket bitişine geri yansır (1 ders geri eklenir).','If the make-up is removed, students’ lessons and package end revert (1 lesson is added back).','Если отработку удалить, занятия и окончание пакета вернутся (1 занятие добавится обратно).'),async()=>{
+  gecmisOnay(telafiKilitliMi(_t),L3('Telafi Silinsin mi?','Delete Make-up?','Удалить отработку?'),L3('Telafi kaldırılırsa öğrencilerin hakkına ve paket bitişine geri yansır (1 ders geri eklenir).','If the make-up is removed, students’ lessons and package end revert (1 lesson is added back).','Если отработку удалить, занятия и окончание пакета вернутся (1 занятие добавится обратно).'),async()=>{
     setSyncing(true);
     try{
       const fresh=await db.collection('siniflar').doc(siId).get();
@@ -28594,7 +28605,7 @@ var DHK={og:'',si:'',lim:15};
     if(n===null)return false;
     gunluk(L3('İptal edildi','Cancelled','Отменено')+': '+ad,[NEDEN()+': '+n]);return true;
   };
-  /* Ders iptali ve telafi: günü/saati geçtiyse sahip dahil kimse kaldıramaz */
+  /* Ders iptali ve telafi: günü/saati geçtiyse, girildiği gün bittikten sonra sahip dahil kimse kaldıramaz */
   window.gecmisOnay=function(gecmis,baslik,mesaj,cb){
     if(gecmis){showToast(L3('Geçmişe işlemiş kayıt kaldırılamaz.','A past record cannot be removed.','Прошедшую запись нельзя убрать.'),'error');return;}
     return confirm_(baslik,mesaj,cb);

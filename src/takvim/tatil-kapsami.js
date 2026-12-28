@@ -1,4 +1,4 @@
-import { iptalGectiMi } from '../sinif/ders-iptali.js';
+import { iptalGectiMi, iptalGirisEkle, iptalKilitliMi } from '../sinif/ders-iptali.js';
 import { renderTatilListe } from './tatiller.js';
 import { S } from '../cekirdek/durum.js';
 import { sarmala } from '../cekirdek/ekler.js';
@@ -11,6 +11,7 @@ import { closeModal } from '../ortak/pencere.js';
 import { sinifAcikMi } from '../sinif/sinif-acilisi.js';
 import { sinifOlayEkle } from '../sinif/sinif-gecmisi.js';
 import { renderAll, setSyncing } from '../uygulama/veri-akisi.js';
+import { gecmiseEkleOnay } from '../yonetim/gecmis-kayit-izni.js';
 
 export let tatilKapsamSec;
 let KAPSAM = 'tum';
@@ -127,7 +128,7 @@ export function baslat() {
   sarmala(
     'tatilEkle',
     ekle0 =>
-      async function () {
+      async function kaydet(onayli) {
         if (KAPSAM !== 'sinif') return ekle0.apply(this, arguments);
         var tarih = document.getElementById('tatil-tarih').value;
         var ad = document.getElementById('tatil-ad').value.trim() || L3('Tatil', 'Holiday', 'Выходной');
@@ -156,14 +157,29 @@ export function baslat() {
           );
           return;
         }
+        if (
+          onayli !== true &&
+          ids.some(function (id) {
+            return iptalGectiMi(
+              S.siniflar.find(function (x) {
+                return x.id === id;
+              }),
+              tarih
+            );
+          })
+        )
+          return gecmiseEkleOnay(function () {
+            return kaydet(true);
+          });
         setSyncing(true);
         try {
           for (var i = 0; i < ids.length; i++) {
             var id = ids[i],
               fresh = await db.collection('siniflar').doc(id).get();
             if (!fresh.exists) continue;
-            var iptal = Array.from(new Set((fresh.data().iptalTarihleri || []).concat([tarih]))).sort();
-            await db.collection('siniflar').doc(id).update({ iptalTarihleri: iptal });
+            var iptal = Array.from(new Set((fresh.data().iptalTarihleri || []).concat([tarih]))).sort(),
+              giris = iptalGirisEkle(fresh.data(), [tarih]);
+            await db.collection('siniflar').doc(id).update({ iptalTarihleri: iptal, iptalGiris: giris });
             sinifOlayEkle(id, 'ders_iptal', null, null, {
               ozet:
                 formatDate(tarih) +
@@ -176,7 +192,7 @@ export function baslat() {
             var j = S.siniflar.findIndex(function (x) {
               return x.id === id;
             });
-            if (j >= 0) S.siniflar[j] = Object.assign({}, S.siniflar[j], { iptalTarihleri: iptal });
+            if (j >= 0) S.siniflar[j] = Object.assign({}, S.siniflar[j], { iptalTarihleri: iptal, iptalGiris: giris });
           }
           _poll('siniflar');
           closeModal('m-tatil');
@@ -239,7 +255,7 @@ export function baslat() {
                         return (
                           '<span class="tk-s">' +
                           esc(si.ad) +
-                          (iptalGectiMi(si, ts)
+                          (iptalKilitliMi(si, ts)
                             ? ''
                             : '<button type="button" title="' +
                               L3('Kaldır', 'Remove', 'Убрать') +

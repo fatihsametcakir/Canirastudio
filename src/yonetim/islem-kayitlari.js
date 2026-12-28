@@ -849,6 +849,7 @@ const IK_SESSIZ = [
   'odemeler',
   'kayitlar',
   'telafiler',
+  'iptalGiris',
   'iade',
   'gecici',
   'sonGiris',

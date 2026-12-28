@@ -29,7 +29,7 @@ export async function gecmisIzin(gecmis, ad) {
   gunluk(L3('İptal edildi', 'Cancelled', 'Отменено') + ': ' + ad, [NEDEN() + ': ' + n]);
   return true;
 }
-/* Ders iptali ve telafi: günü/saati geçtiyse sahip dahil kimse kaldıramaz */
+/* Ders iptali ve telafi: günü/saati geçtiyse, girildiği gün bittikten sonra sahip dahil kimse kaldıramaz */
 export function gecmisOnay(gecmis, baslik, mesaj, cb) {
   if (gecmis) {
     showToast(
@@ -39,4 +39,19 @@ export function gecmisOnay(gecmis, baslik, mesaj, cb) {
     return;
   }
   return confirm_(baslik, mesaj, cb);
+}
+
+/* Geçmiş tarihe eklemeden önce uyarı (ortada) */
+export function gecmiseEkleOnay(cb) {
+  confirm_(
+    L3('Geçmişe Kaydedilsin mi?', 'Save to a Past Date?', 'Сохранить прошедшей датой?'),
+    L3(
+      'Bu tarih geçti. Yanlış girdiyseniz yalnızca bugün kaldırabilirsiniz; bugünden sonra geri alınamaz.',
+      'This date has passed. If it is a mistake, you can remove it only today; after today it cannot be undone.',
+      'Эта дата прошла. Если это ошибка, убрать запись можно только сегодня; после этого отменить нельзя.'
+    ),
+    cb,
+    false,
+    L3('Kaydet', 'Save', 'Сохранить')
+  );
 }

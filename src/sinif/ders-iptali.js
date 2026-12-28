@@ -9,7 +9,7 @@ import { ogrenciOlayEkle } from '../ogrenci/ogrenci-gecmisi.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
 import { closeModal, openModal } from '../ortak/pencere.js';
 import { renderAll, setSyncing } from '../uygulama/veri-akisi.js';
-import { gecmisOnay } from '../yonetim/gecmis-kayit-izni.js';
+import { gecmisOnay, gecmiseEkleOnay } from '../yonetim/gecmis-kayit-izni.js';
 
 // ── SINIFA ÖZEL DERS İPTALİ ───────────────────────────────────────────
 // Bir sınıfın belirli bir haftadaki dersi iptal olursa tarih sınıf kaydında
@@ -68,7 +68,7 @@ function dersIptalCiz() {
     .sort()
     .map(
       ts =>
-        `<div class="ip-satir ip-var"><span>🚫</span><span class="ip-ad">${formatDate(ts)}</span>${iptalGectiMi(si, ts) ? '<span class="ip-etiket">' + L3('Geçti', 'Past', 'Прошло') + '</span>' : `<button class="btn btn-ghost btn-sm" onclick="dersIptalKaldir('${si.id}','${ts}')">Kaldır</button>`}</div>`
+        `<div class="ip-satir ip-var"><span>🚫</span><span class="ip-ad">${formatDate(ts)}</span>${iptalKilitliMi(si, ts) ? '<span class="ip-etiket">' + L3('Geçti', 'Past', 'Прошло') + '</span>' : `<button class="btn btn-ghost btn-sm" onclick="dersIptalKaldir('${si.id}','${ts}')">Kaldır</button>`}</div>`
     )
     .join('');
   // Aynı gün başka sınıflar
@@ -123,12 +123,24 @@ export function dersIptalOnizle() {
   btn.style.opacity = '1';
   ozet.textContent = `${sinifIds.length} sınıf, ${tarihler.length} hafta: ${etkilenen} paketli aktif öğrencinin ders zinciri ${tarihler.length} hafta kayacak, iptal haftasının hakediş geliri sonraki ders gününe geçecek.`;
 }
-export async function dersIptalKaydet() {
+export async function dersIptalKaydet(onayli) {
   const c = _IPTAL_CTX;
   if (!c) return;
   const tarihler = [...document.querySelectorAll('.iptal-tarih:checked')].map(x => x.dataset.tarih).sort();
   if (!tarihler.length) return;
   const sinifIds = [c.siId, ...[...document.querySelectorAll('.iptal-sinif:checked')].map(x => x.dataset.sinif)];
+  if (
+    onayli !== true &&
+    sinifIds.some(id =>
+      tarihler.some(ts =>
+        iptalGectiMi(
+          S.siniflar.find(x => x.id === id),
+          ts
+        )
+      )
+    )
+  )
+    return gecmiseEkleOnay(() => dersIptalKaydet(true));
   const dusulecek = new Set(
     [...document.querySelectorAll('.iptal-dus:checked')].map(x => x.dataset.sinif + '|' + x.dataset.kayit)
   );
@@ -141,6 +153,7 @@ export async function dersIptalKaydet() {
       if (!fresh.exists) continue;
       const v = fresh.data();
       const iptal = [...new Set([...(v.iptalTarihleri || []), ...tarihler])].sort();
+      const iptalGiris = iptalGirisEkle(v, tarihler);
       const kayitlar = (v.kayitlar || []).map(k => {
         if (!dusulecek.has(id + '|' + k.id)) return k;
         const dus = Math.min(k.manuelHak || 0, tarihler.length);
@@ -156,12 +169,12 @@ export async function dersIptalKaydet() {
           ]
         };
       });
-      await db.collection('siniflar').doc(id).update({ iptalTarihleri: iptal, kayitlar });
+      await db.collection('siniflar').doc(id).update({ iptalTarihleri: iptal, iptalGiris, kayitlar });
       sinifOlayEkle(id, 'ders_iptal', null, null, {
         ozet: tarihler.map(x => formatDate(x)).join(', ') + ' tarihli ders iptal edildi'
       });
       const i = S.siniflar.findIndex(x => x.id === id);
-      if (i >= 0) S.siniflar[i] = { ...S.siniflar[i], iptalTarihleri: iptal, kayitlar };
+      if (i >= 0) S.siniflar[i] = { ...S.siniflar[i], iptalTarihleri: iptal, iptalGiris, kayitlar };
     }
     for (const d of _dusLog)
       await ogrenciOlayEkle(d[0], d[1], d[2], 'hak_degisti', null, null, {
@@ -180,13 +193,29 @@ export async function dersIptalKaydet() {
   }
   setSyncing(false);
 }
-// Saati gelmiş iptal geçmiştir: listede 'Geçti' yazar, kimse kaldıramaz
 export function iptalGectiMi(si, ts) {
   return ts < bugunTarih() || (ts === bugunTarih() && !!(si && si.saat) && saatGeldiMi(si.saat));
 }
+// Saati gelmiş iptal, girildiği gün kaldırılabilir; o gün bitince 'Geçti' yazar, kimse kaldıramaz
+export function iptalKilitliMi(si, ts) {
+  return iptalGectiMi(si, ts) && ((si && si.iptalGiris) || {})[ts] !== bugunTarih();
+}
+// {iptal edilen gün: girildiği gün}. Yalnız bugün girilenler tutulur; öncekiler zaten kilitlidir
+export function iptalGirisEkle(si, tarihler) {
+  const b = bugunTarih(),
+    var_ = si.iptalTarihleri || [],
+    o = {};
+  Object.entries(si.iptalGiris || {}).forEach(([k, v]) => {
+    if (v === b && var_.includes(k)) o[k] = v;
+  });
+  tarihler.forEach(ts => {
+    if (!var_.includes(ts)) o[ts] = b;
+  });
+  return o;
+}
 export function dersIptalKaldir(siId, tarih) {
   gecmisOnay(
-    iptalGectiMi(
+    iptalKilitliMi(
       S.siniflar.find(x => x.id === siId),
       tarih
     ),

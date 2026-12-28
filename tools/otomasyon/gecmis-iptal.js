@@ -1,4 +1,4 @@
-// Günü/saati geçmiş ders iptali ve telafi kaldırılamaz, sahip dahil (Fatih 28 Aralık 22:58). 360px, TR/EN/RU
+// Günü/saati geçmiş ders iptali ve telafi kaldırılamaz, sahip dahil (Fatih 28 Aralık 22:58); geçmişe eklenen, girildiği gün kaldırılabilir (23:54). 360px, TR/EN/RU
 const { tarayici, sayfaAc, bugunKur } = require('./ortak'), fs = require('fs');
 async function kos({ dosya = 'test.html', resim, font } = {}) {
   const b = await tarayici(), H = []; let n = 0; const esit = (ad, v, bek) => { n++; if (JSON.stringify(v) !== JSON.stringify(bek)) H.push(`  ✗ ${ad}: ${JSON.stringify(v)} (beklenen ${JSON.stringify(bek)})`); };
@@ -24,6 +24,26 @@ async function kos({ dosya = 'test.html', resim, font } = {}) {
       o.ileri = [await onay(() => dersIptalKaldir('s', '2027-01-01')), S.siniflar[0].iptalTarihleri, await onay(() => telafiSil('s', 't3')), S.siniflar[0].telafiler.map(x => x.id)];
       kur(); const el = document.getElementById('tatil-liste'); renderTatilListe(); o.tatil = [...el.querySelectorAll('.tk-s')].map(x => !!x.querySelector('button')); return o; });
     esit('geçmiş hiç değişmez', d.gec, [0, 4, 'Geçmişe işlemiş kayıt kaldırılamaz.', 0, 3, 3]); esit('gelecek eskisi gibi kaldırılır', d.ileri, [true, ['2026-12-18', '2026-12-25'], true, ['t1', 't2']]); esit('Tatiller listesi', d.tatil, [false, false, true]);
+    // Geçmişe ekleme: uyarı çıkar, vazgeçilirse yazılmaz; girildiği gün kaldırılır, ertesi gün kilitli
+    const e = await p.evaluate(async () => { const bek = () => new Promise(z => setTimeout(z, 200)), o = {}, si = () => S.siniflar[0], ac = () => !!document.querySelector('#m-confirm.open'), ok = async () => { document.getElementById('confirm-ok').click(); await bek(); };
+      const gun = (g, h) => { window.simdikiZaman = () => new Date(2026, 11, g, h, 0, 0); }, sec = ts => { dersIptalAc('s'); document.querySelector('.iptal-tarih[data-tarih="' + ts + '"]').click(); };
+      kur(); si().iptalTarihleri = ['2026-12-18']; si().telafiler = []; gun(28, 12); Y = 0;
+      sec('2027-01-01'); dersIptalKaydet(); await bek(); o.gelecek = [ac(), si().iptalTarihleri.length];
+      Y = 0; sec('2026-12-25'); dersIptalKaydet(); await bek(); o.uyari = [ac(), document.getElementById('confirm-desc').textContent, Y]; closeModal('m-confirm'); await bek(); o.vazgec = Y;
+      dersIptalKaydet(); await bek(); await ok(); o.ekli = si().iptalTarihleri.slice(); dersIptalAc('s'); await bek(); o.ayniGun = [...document.querySelectorAll('#m-ders-iptal .ip-var')].map(x => !!x.querySelector('button'));
+      renderTatilListe(); o.tatil = [...document.querySelectorAll('#tatil-liste .tk-s')].map(x => !!x.querySelector('button'));
+      gun(29, 1); dersIptalAc('s'); await bek(); o.ertesi = [...document.querySelectorAll('#m-ders-iptal .ip-var')].map(x => !!x.querySelector('button')); T.length = 0; dersIptalKaldir('s', '2026-12-25'); await bek(); o.kilit = [T.length, si().iptalTarihleri.length];
+      gun(28, 23); dersIptalKaldir('s', '2026-12-25'); await bek(); await ok(); o.kalkti = si().iptalTarihleri.slice(); closeModal('m-ders-iptal');
+      // Telafi
+      telafiAc('s'); document.getElementById('tel-tarih').value = '2026-12-23'; Y = 0; telafiKaydet(); await bek(); o.telUyari = [ac(), Y]; await ok(); o.telEkli = si().telafiler.map(x => [x.tarih, x.giris]);
+      const dug = async () => { telafiAc('s'); await bek(); const n = document.querySelectorAll('#tel-icerik button[onclick^="telafiSil"]').length; return n; }; o.telDugme = [await dug()]; gun(29, 1); o.telDugme.push(await dug()); T.length = 0; telafiSil('s', si().telafiler[0].id); await bek(); o.telKilit = [T.length, si().telafiler.length]; gun(28, 23); telafiSil('s', si().telafiler[0].id); await bek(); await ok(); o.telKalkti = si().telafiler.length; closeModal('m-telafi');
+      // Tatiller → Seçili Sınıflar aynı kurala uyar
+      fsSorgu = async () => []; tatilEkleAc(); await bek(); document.getElementById('tatil-tarih').value = '2026-12-25'; tatilKapsamSec('sinif'); document.querySelector('#tatil-sinif-sec input').checked = true; Y = 0; tatilEkle(); await bek(); o.tkUyari = [ac(), Y]; await ok(); await bek(); o.tkEkli = si().iptalTarihleri.includes('2026-12-25'); renderTatilListe(); o.tkDugme = [...document.querySelectorAll('#tatil-liste .tk-s')].map(x => !!x.querySelector('button')); return o; });
+    esit('gelecek tarihte uyarı yok', e.gelecek, [false, 2]); esit('geçmişe eklerken uyarı', e.uyari, [true, 'Bu tarih geçti. Yanlış girdiyseniz yalnızca bugün kaldırabilirsiniz; bugünden sonra geri alınamaz.', 0]); esit('vazgeçince yazılmaz', e.vazgec, 0); esit('eklendi', e.ekli, ['2026-12-18', '2026-12-25', '2027-01-01']);
+    esit('aynı gün kaldırılabilir', e.ayniGun, [false, true, true]); esit('aynı gün Tatiller', e.tatil, [false, true, true]); esit('ertesi gün kilitli', e.ertesi, [false, false, true]); esit('ertesi gün doğrudan çağrı', e.kilit, [1, 3]); esit('aynı gün kaldırıldı', e.kalkti, ['2026-12-18', '2027-01-01']);
+    esit('telafi uyarı', e.telUyari, [true, 0]); esit('telafi eklendi', e.telEkli, [['2026-12-23', '2026-12-28']]); esit('telafi düğmesi bugün / ertesi gün', e.telDugme, [1, 0]); esit('telafi kilit', e.telKilit, [1, 1]); esit('telafi kalktı', e.telKalkti, 0);
+    esit('tatil ekranı uyarı', e.tkUyari, [true, 0]); esit('tatil ekranı eklendi', e.tkEkli, true); esit('tatil ekranı düğme', e.tkDugme, [false, true, true]);
+    for (const l of ['en', 'ru']) esit('uyarı çevirisi ' + l, await p.evaluate(async l => { document.querySelectorAll('.overlay.open').forEach(x => closeModal(x.id)); LANG = l; applyLang(); gecmiseEkleOnay(() => {}); await new Promise(z => setTimeout(z, 200)); const k = document.querySelector('#m-confirm .confirm-sheet'); const r = [/Geçmiş|Kaydet|tarih|İptal/.test(k.innerText), k.scrollWidth > k.clientWidth + 1]; closeModal('m-confirm'); LANG = 'tr'; applyLang(); return r; }, l), [false, false]);
     // En uzun ay adları da kesilmez
     for (const [g, ay] of [['2026-09-10', 'Ağustos'], ['2026-07-10', 'Haziran']]) { await bugunKur(p, g); r = await bak(); esit('uzun ay ' + ay, [r.yazi.includes(ay), r.kes], [true, []]); }
     p.hatalar.forEach(e => H.push('  ✗ sayfa hatası: ' + e));

@@ -45,6 +45,9 @@ function sinifKapanisTarihi(si){
 }
 // Açılıştan bugüne (kapalıysa kapanışa kadar) geçen hafta ve işlenen ders sayısı.
 // Ders sayısı: sınıf gününe denk gelen, tatil/iptal olmayan ve gerçekleşmiş dersler.
+// Saati gelmiş telafi yalnız girildiği gün kaldırılabilir
+function telafiKilitliMi(x){return telafiGectiMi(x)&&(x.giris||(x.olusturma?bugunTarihDe(new Date(x.olusturma)):''))!==bugunTarih();}
+function telafiGectiMi(x){return !!x.tarih&&(x.tarih<bugunTarih()||(x.tarih===bugunTarih()&&saatGeldiMi(x.saat)));}
 function sinifAcilisBilgisi(si){
   const ac=sinifAcilis(si);
   if(!ac)return{durum:'yok'};
@@ -55,7 +58,7 @@ function sinifAcilisBilgisi(si){
   const bitisStr=kapanis&&kapanis<bugun?kapanis:bugun;
   const bas=new Date(acilis+'T00:00:00');
   // Hafta = o güne kadar yapılması planlanan ders günü sayısı (ders ile AYNI sayım).
-  // Ders = bunlardan tatil/iptal olmayanlar. Böylece fark sadece iptal/tatil kadar olur.
+  // Ders = bunlardan tatil/iptal olmayanlar + saati gelmiş telafiler (Fatih 28 Aralık 23:12).
   // (Eskiden hafta, açılış tarihinden bugüne geçen 7 günlük süre sayılıyordu: ilk ders
   // açılış günündeyse 10. ders günü "9 hafta (10 ders)" çıkıyordu.)
   let hafta=Math.floor((new Date(bitisStr+'T00:00:00')-bas)/(7*86400000));
@@ -79,6 +82,7 @@ function sinifAcilisBilgisi(si){
     }
     hafta=planlanan;
   }
+  ders+=(si.telafiler||[]).filter(x=>x.tarih>=acilis&&x.tarih<=bitisStr&&telafiGectiMi(x)).length;
   return{durum:kapanis?'kapali':'acik',acilis,kaynak:ac.kaynak,kapanis,hafta,ders};
 }
 function sinifAcilisMetni(si){

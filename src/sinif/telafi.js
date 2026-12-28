@@ -1,4 +1,4 @@
-import { sinifAcikMi, telafiGectiMi } from './sinif-acilisi.js';
+import { sinifAcikMi, telafiGectiMi, telafiKilitliMi } from './sinif-acilisi.js';
 import { sinifOlayEkle } from './sinif-gecmisi.js';
 import { S } from '../cekirdek/durum.js';
 import { AUTH } from '../cekirdek/oturum.js';
@@ -9,7 +9,7 @@ import { sinifGunNo, sinifGunTarihte } from '../hesap/sinif-gunleri.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
 import { closeModal, openModal } from '../ortak/pencere.js';
 import { renderAll, setSyncing } from '../uygulama/veri-akisi.js';
-import { gecmisOnay } from '../yonetim/gecmis-kayit-izni.js';
+import { gecmisOnay, gecmiseEkleOnay } from '../yonetim/gecmis-kayit-izni.js';
 
 /* TELAFİ DERSİ */
 let _TEL = null;
@@ -147,7 +147,7 @@ function telafiCiz() {
                 ? L3('2 Saat Blok', '2-Hour Block', 'Блок 2 часа')
                 : L3('Ayrı Gün', 'Separate Day', 'Отдельный день')) +
               '</span></span>' +
-              (telafiGectiMi(x)
+              (telafiKilitliMi(x)
                 ? '<span class="tel-gecti" style="flex-shrink:0;font-size:11px;color:var(--text3);">' +
                   L3('Geçti', 'Past', 'Прошло') +
                   '</span>'
@@ -201,13 +201,14 @@ export function telafiOnizle() {
       ' активных учеников с пакетом теряют 1 занятие, окончание пакета сдвигается на 1 занятие раньше. Заработок тренера не меняется.'
   );
 }
-export async function telafiKaydet() {
+export async function telafiKaydet(onayli) {
   const c = _TEL;
   if (!c) return;
   const tarih = (document.getElementById('tel-tarih') || {}).value,
     saat = (document.getElementById('tel-saat') || {}).value;
   const iptalTarih = (document.getElementById('tel-iptal') || {}).value || '';
   if (!tarih || !saat) return;
+  if (onayli !== true && telafiGectiMi({ tarih, saat })) return gecmiseEkleOnay(() => telafiKaydet(true));
   setSyncing(true);
   try {
     const fresh = await db.collection('siniflar').doc(c.siId).get();
@@ -231,6 +232,7 @@ export async function telafiKaydet() {
       saat,
       tur: c.tur,
       iptalTarih,
+      giris: bugunTarih(),
       olusturma: Date.now(),
       ekleyen: (typeof AUTH !== 'undefined' && AUTH && AUTH.email) || ''
     };
@@ -260,7 +262,7 @@ export function telafiSil(siId, id) {
   const _si = S.siniflar.find(x => x.id === siId) || {},
     _t = (_si.telafiler || []).find(x => x.id === id) || {};
   gecmisOnay(
-    telafiGectiMi(_t),
+    telafiKilitliMi(_t),
     L3('Telafi Silinsin mi?', 'Delete Make-up?', 'Удалить отработку?'),
     L3(
       'Telafi kaldırılırsa öğrencilerin hakkına ve paket bitişine geri yansır (1 ders geri eklenir).',

@@ -2,7 +2,7 @@ import { S } from '../cekirdek/durum.js';
 import { simdikiZaman } from '../cekirdek/saat.js';
 import { bugunTarih, formatDateTamYil, otTarihStr } from '../cekirdek/tarih.js';
 import { t } from '../dil/ceviri.js';
-import { saatGeldiMi } from '../hesap/ders-saati.js';
+import { bugunTarihDe, saatGeldiMi } from '../hesap/ders-saati.js';
 import { sinifGunNo } from '../hesap/sinif-gunleri.js';
 
 // ── SINIF AÇILIŞ TARİHİ ────────────────────────────────────────────────
@@ -65,6 +65,10 @@ function sinifKapanisTarihi(si) {
     .map(g => g.tarih)
     .sort();
   return ol.length ? ol[ol.length - 1] : null;
+}
+// Saati gelmiş telafi yalnız girildiği gün kaldırılabilir
+export function telafiKilitliMi(x) {
+  return telafiGectiMi(x) && (x.giris || (x.olusturma ? bugunTarihDe(new Date(x.olusturma)) : '')) !== bugunTarih();
 }
 // Günü ya da saati gelmiş telafi
 export function telafiGectiMi(x) {

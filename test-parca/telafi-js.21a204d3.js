@@ -34,7 +34,7 @@ function telafiCiz(){
          '<div class="field"><label>'+L3('2. saatin başlangıcı','Start of the 2nd hour','Начало 2-го часа')+'</label><input id="tel-saat" type="time" step="900" value="'+telafiSaatArti(si.saat||'19:00',60)+'" onchange="telafiOnizle()"/></div>'
         :'<div style="font-size:12.5px;color:var(--text3);margin:6px 0;">'+L3('Önümüzdeki haftalarda uygun ders günü yok','No suitable class day in the coming weeks','Нет подходящих дней занятий в ближайшие недели')+'</div>'))+
     (iptalAdaylari.length?'<div class="field"><label>'+L3('Hangi dersin telafisi (isteğe bağlı)','Which lesson (optional)','Какое занятие (по желанию)')+'</label><select id="tel-iptal"><option value="">'+L3('Seçilmedi','Not selected','Не выбрано')+'</option>'+iptalAdaylari.map(ts=>'<option value="'+ts+'">'+telafiGunAd(ts)+', '+formatDate(ts)+'</option>').join('')+'</select></div>':'')+
-    (liste.length?'<div style="font-size:13px;font-weight:600;margin:12px 0 6px;">'+L3('Planlı Telafiler','Planned Make-ups','Запланированные отработки')+'</div>'+liste.map(x=>'<div style="display:flex;align-items:center;gap:8px;padding:6px 10px;margin-bottom:var(--bosluk,4px);border-radius:var(--radius-sm);background:var(--surface2);font-size:12.5px;"><span style="flex:1;min-width:0;">⏱ '+telafiGunAd(x.tarih)+', '+formatDate(x.tarih)+' · '+(x.saat||'')+'<span style="display:block;font-size:11px;color:var(--text3);">'+(x.tur==='blok'?L3('2 Saat Blok','2-Hour Block','Блок 2 часа'):L3('Ayrı Gün','Separate Day','Отдельный день'))+'</span></span>'+(telafiGectiMi(x)?'<span class="tel-gecti" style="flex-shrink:0;font-size:11px;color:var(--text3);">'+L3('Geçti','Past','Прошло')+'</span>':'<button class="btn btn-ghost btn-sm" style="flex-shrink:0;min-height:26px;padding:2px 9px;" onclick="telafiSil(\''+si.id+'\',\''+x.id+'\')">✕</button>')+'</div>').join(''):'');
+    (liste.length?'<div style="font-size:13px;font-weight:600;margin:12px 0 6px;">'+L3('Planlı Telafiler','Planned Make-ups','Запланированные отработки')+'</div>'+liste.map(x=>'<div style="display:flex;align-items:center;gap:8px;padding:6px 10px;margin-bottom:var(--bosluk,4px);border-radius:var(--radius-sm);background:var(--surface2);font-size:12.5px;"><span style="flex:1;min-width:0;">⏱ '+telafiGunAd(x.tarih)+', '+formatDate(x.tarih)+' · '+(x.saat||'')+'<span style="display:block;font-size:11px;color:var(--text3);">'+(x.tur==='blok'?L3('2 Saat Blok','2-Hour Block','Блок 2 часа'):L3('Ayrı Gün','Separate Day','Отдельный день'))+'</span></span>'+(telafiKilitliMi(x)?'<span class="tel-gecti" style="flex-shrink:0;font-size:11px;color:var(--text3);">'+L3('Geçti','Past','Прошло')+'</span>':'<button class="btn btn-ghost btn-sm" style="flex-shrink:0;min-height:26px;padding:2px 9px;" onclick="telafiSil(\''+si.id+'\',\''+x.id+'\')">✕</button>')+'</div>').join(''):'');
   telafiOnizle();
 }
 function telafiTur(k){if(!_TEL)return;_TEL.tur=k;telafiCiz();}
@@ -50,18 +50,19 @@ function telafiOnizle(){
   btn.disabled=!ok;btn.style.opacity=ok?'1':'.5';
   oz.textContent=L3(n+' paketli aktif öğrencinin hakkından 1 ders düşer ve paket bitişi 1 ders geri gelir. Eğitmen hak edişi değişmez.',n+' active package students lose 1 lesson and their package end moves 1 lesson earlier. Instructor earnings do not change.',n+' активных учеников с пакетом теряют 1 занятие, окончание пакета сдвигается на 1 занятие раньше. Заработок тренера не меняется.');
 }
-async function telafiKaydet(){
+async function telafiKaydet(onayli){
   const c=_TEL;if(!c)return;
   const tarih=(document.getElementById('tel-tarih')||{}).value,saat=(document.getElementById('tel-saat')||{}).value;
   const iptalTarih=(document.getElementById('tel-iptal')||{}).value||'';
   if(!tarih||!saat)return;
+  if(onayli!==true&&telafiGectiMi({tarih,saat}))return gecmiseEkleOnay(()=>telafiKaydet(true));
   setSyncing(true);
   try{
     const fresh=await db.collection('siniflar').doc(c.siId).get();
     if(!fresh.exists)throw new Error('Sınıf bulunamadı');
     const mevcut=fresh.data().telafiler||[];
     if(mevcut.some(x=>x.tarih===tarih&&x.saat===saat)){showToast(L3('Bu tarih ve saatte telafi zaten var','A make-up already exists at this date and time','Отработка на эту дату и время уже есть'),'error');setSyncing(false);return;}
-    const yeni={id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),tarih,saat,tur:c.tur,iptalTarih,olusturma:Date.now(),ekleyen:(typeof AUTH!=='undefined'&&AUTH&&AUTH.email)||''};
+    const yeni={id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),tarih,saat,tur:c.tur,iptalTarih,giris:bugunTarih(),olusturma:Date.now(),ekleyen:(typeof AUTH!=='undefined'&&AUTH&&AUTH.email)||''};
     const liste=[...mevcut,yeni].sort((a,b)=>(a.tarih+a.saat).localeCompare(b.tarih+b.saat));
     await db.collection('siniflar').doc(c.siId).update({telafiler:liste});
     sinifOlayEkle(c.siId,'telafi',null,null,{ozet:formatDate(tarih)+' '+saat+' '+L3('telafi dersi eklendi','make-up lesson added','добавлена отработка')+(c.tur==='blok'?' ('+L3('2 saat blok','2-hour block','2 часа')+')':'')});
@@ -73,10 +74,9 @@ async function telafiKaydet(){
   }catch(e){alert('Hata: '+e.message);}
   setSyncing(false);
 }
-const telafiGectiMi=x=>!!x.tarih&&(x.tarih<bugunTarih()||(x.tarih===bugunTarih()&&saatGeldiMi(x.saat)));
 function telafiSil(siId,id){
   const _si=S.siniflar.find(x=>x.id===siId)||{},_t=(_si.telafiler||[]).find(x=>x.id===id)||{};
-  gecmisOnay(telafiGectiMi(_t),L3('Telafi Silinsin mi?','Delete Make-up?','Удалить отработку?'),L3('Telafi kaldırılırsa öğrencilerin hakkına ve paket bitişine geri yansır (1 ders geri eklenir).','If the make-up is removed, students’ lessons and package end revert (1 lesson is added back).','Если отработку удалить, занятия и окончание пакета вернутся (1 занятие добавится обратно).'),async()=>{
+  gecmisOnay(telafiKilitliMi(_t),L3('Telafi Silinsin mi?','Delete Make-up?','Удалить отработку?'),L3('Telafi kaldırılırsa öğrencilerin hakkına ve paket bitişine geri yansır (1 ders geri eklenir).','If the make-up is removed, students’ lessons and package end revert (1 lesson is added back).','Если отработку удалить, занятия и окончание пакета вернутся (1 занятие добавится обратно).'),async()=>{
     setSyncing(true);
     try{
       const fresh=await db.collection('siniflar').doc(siId).get();

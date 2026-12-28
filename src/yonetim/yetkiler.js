@@ -131,7 +131,7 @@ function yazmaIzni(col, islem, data) {
   if (col === 'siniflar' && islem === 'update' && data) {
     const keys = Object.keys(data).filter(x => x !== 'id');
     if (
-      keys.every(x => x === 'kayitlar' || x === 'iptalTarihleri' || x === 'telafiler') &&
+      keys.every(x => x === 'kayitlar' || x === 'iptalTarihleri' || x === 'iptalGiris' || x === 'telafiler') &&
       ['ogrenci', 'yoklama', 'odeme', 'ozel'].some(c => YETKI_YAZMA.has(c))
     )
       return true;
