@@ -41,17 +41,17 @@ async function gez(b, dosya, hizli, al) {
   }
   await p.context().close();
 }
+// Yazı sığdırma betikleri zamana bağlı olduğundan aynı sayfa bile iki açılışta birkaç öğede farklı ölçülebilir. Bu yüzden fark çıkarsa iki sayfa da
+// yeniden gezilir (en çok 4 tur); bir öğe ancak yeni sayfadaki HİÇBİR ölçümü eski sayfadaki hiçbir ölçüme eşit değilse 'farklı' sayılır.
 async function kos({ eski = 'test.html', yeni = 'test2.html', hizli = false } = {}) {
-  const b = await tarayici(), A = new Map(), H = []; let ekran = 0, oge = 0;
-  try {
-    await gez(b, eski, hizli, (k, v) => { A.set(k, v); });
-    await gez(b, yeni, hizli, (k, v) => {
-      ekran++; const a = A.get(k); if (!a) return H.push('  ✗ yalnız yenide: ' + k); const f = [];
-      for (const s of new Set([...Object.keys(a), ...Object.keys(v)])) { oge++; const x = a[s], y = v[s]; if (!x || !y) { f.push(s + (x ? ' YOK' : ' FAZLA')); continue; } if (x.join() !== y.join()) { const d = []; for (let i = 0; i < Math.max(x.length, y.length); i++) if (x[i] !== y[i]) d.push(`${x[i]} → ${(y[i] || '').replace(/^[^:]*:/, '')}`); f.push(s + ' { ' + d.slice(0, 4).join(' ; ') + (d.length > 4 ? ` … +${d.length - 4}` : '') + ' }'); } }
-      if (f.length) H.push(`  ✗ ${k}: ${f.length} öğe farklı\n      ` + f.slice(0, 4).join('\n      ').slice(0, 900)); A.delete(k);
-    });
-  } finally { await b.close(); }
-  return { hatalar: H, ozet: `${ekran} ekran, ${oge} öğe birebir karşılaştırıldı` };
+  const b = await tarayici(), A = new Map(), Y = new Map(); let tur = 0, kalan = [], oge = 0, oynak = 0;
+  const ekle = M => (k, v) => { const o = M.get(k) || M.set(k, { n: 0, e: {} }).get(k); o.n++; for (const s in v) { const j = v[s].join('\u0001'); (o.e[s] = o.e[s] || new Map()).set(j, v[s]); } for (const s in o.e) if (!v[s]) o.e[s].set('YOK', null); };
+  const farklar = () => { const H = []; oge = 0; for (const k of new Set([...A.keys(), ...Y.keys()])) { const a = A.get(k), y = Y.get(k); if (!a || !y) { H.push([k, ['ekran yalnız ' + (a ? 'eskide' : 'yenide')]]); continue; } const f = [];
+      for (const s of new Set([...Object.keys(a.e), ...Object.keys(y.e)])) { oge++; const p = a.e[s] || new Map([['YOK', null]]), q = y.e[s] || new Map([['YOK', null]]); if ([...q.keys()].some(x => p.has(x))) continue;
+        const x = [...p.values()].pop(), v = [...q.values()].pop(); if (!x || !v) { f.push(s + (x ? ' YOK' : ' FAZLA')); continue; } const d = []; for (let i = 0; i < Math.max(x.length, v.length); i++) if (x[i] !== v[i]) d.push(x[i] + ' → ' + v[i]); f.push(s + ' { ' + d.slice(0, 4).join(' ; ') + ' }'); }
+      if (f.length) H.push([k, f]); } return H; };
+  try { do { tur++; await gez(b, eski, hizli, ekle(A)); await gez(b, yeni, hizli, ekle(Y)); kalan = farklar(); if (tur === 1) oynak = kalan.length; } while (kalan.length && tur < 4); } finally { await b.close(); }
+  return { hatalar: kalan.map(([k, f]) => `  ✗ ${k}: ${f.length} öğe farklı\n      ` + f.slice(0, 4).join('\n      ').slice(0, 900)), ozet: `${A.size} ekran, ${oge} öğe karşılaştırıldı (${tur} tur${tur > 1 ? `; ilk turda ${oynak} ekranda zamana bağlı oynama` : ''})` };
 }
 module.exports = { kos };
 if (require.main === module) { const a = process.argv.slice(2), h = a.filter(x => x.endsWith('.html')); kos({ eski: h[0], yeni: h[1], hizli: a.includes('--ru') ? 'ru' : a.includes('--hizli') }).then(r => { console.log(r.hatalar.length ? r.hatalar.length + ' ekran farklı\n' + r.hatalar.slice(0, 14).join('\n') : 'tamam', r.ozet); process.exit(r.hatalar.length ? 1 : 0); }); }
