@@ -351,9 +351,9 @@ function txMetin(n) {
   } else {
     if (LANG !== 'tr' && !o) {
       const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(v);
-      const k = TX.rev && !txHazir(txNorm(m[2])) && TX.rev.get(txNorm(m[2]));
+      const k = TX.rev && TX.rev.get(txNorm(m[2]));
       if (k) {
-        const r2 = txCevir(m[1] + k + m[3]);
+        const r2 = txHazir(txNorm(m[2])) ? v : txCevir(m[1] + k + m[3]);
         TX_ORJ.set(n, { tr: m[1] + k + m[3], out: r2 });
         if (r2 !== v) n.nodeValue = r2;
         return;
