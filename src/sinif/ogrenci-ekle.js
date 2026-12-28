@@ -1,28 +1,12 @@
 import { CUR_SINIF, S, SEG_TIP, ata_CUR_SINIF, ata_SEG_TIP } from '../cekirdek/durum.js';
 import { addDays, bugunTarih } from '../cekirdek/tarih.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
-import { LC } from '../dil/ceviri.js';
 import { ogSayilanAktifMi } from '../ogrenci/ogrenci-bilgi.js';
 import { ogrenciOlayEkle } from '../ogrenci/ogrenci-gecmisi.js';
 import { SO_MUSAIT, SO_SECILEN, ata_SO_MUSAIT, ata_SO_SECILEN } from '../ogrenci/sinif-degistirme.js';
 import { closeModal, openModal } from '../ortak/pencere.js';
 import { renderAll, setSyncing } from '../uygulama/veri-akisi.js';
 
-function setSOSeg(v) {
-  ata_SEG_TIP(v);
-  document.getElementById('so-seg-paket').classList.toggle('active', v === 'paket');
-  document.getElementById('so-seg-tekders').classList.toggle('active', v === 'tekders');
-  updateSOInfo();
-}
-function updateSOInfo() {
-  const s = S.siniflar.find(x => x.id === CUR_SINIF);
-  if (!s) return;
-  const el = document.getElementById('so-paket-info');
-  if (SEG_TIP === 'paket')
-    el.innerHTML = `<span style="color:var(--green);font-weight:600;">4 ders hakkı</span> · <span style="color:var(--accent);font-weight:600;">${(s.paket || 0).toLocaleString(LC())} ₺</span> · 28 gün`;
-  else
-    el.innerHTML = `<span style="color:var(--cyan);font-weight:600;">1 ders hakkı</span> · <span style="color:var(--accent);font-weight:600;">${(s.tekders || 0).toLocaleString(LC())} ₺</span> · 7 gün`;
-}
 export function openSinifOgrenci(id) {
   ata_CUR_SINIF(id);
   ata_SEG_TIP('paket');

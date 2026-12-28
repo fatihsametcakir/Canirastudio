@@ -1,14 +1,13 @@
-import { sarmala } from '../cekirdek/ekler.js';
-import { guvenliDeger } from '../cekirdek/guvenli-metin.js';
-import { L3, LC, t } from '../dil/ceviri.js';
 import { EG, EG_DUZENLE, ata_EG_DUZENLE, egApi, egEsc, egVeriTazele } from './baglanti.js';
 import { egBugun, egKalan, egOgAdi, egSaatYaz } from './ozel-dersler.js';
 import { egRender } from './panel.js';
+import { sarmala } from '../cekirdek/ekler.js';
+import { guvenliDeger } from '../cekirdek/guvenli-metin.js';
+import { L3, LC, t } from '../dil/ceviri.js';
 import { toastGoster } from '../ortak/bildirim-kutusu.js';
 import { closeModal, openModal } from '../ortak/pencere.js';
 
 export let egDersUyari;
-
 let B = 9,
   S = 22,
   SLOT; // 09:00 - 22:00, yarım saatlik
@@ -103,10 +102,6 @@ function ilkAd(id) {
 /* ── Takvim ── */
 export function egOtHafta(n) {
   HAFTA = new Date(HAFTA.getTime() + n * 7 * 86400000);
-  egRender();
-}
-function egOtBugun() {
-  HAFTA = pzt(egBugun());
   egRender();
 }
 export function egOtTakvimHtml() {

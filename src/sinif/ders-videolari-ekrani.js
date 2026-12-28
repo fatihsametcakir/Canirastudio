@@ -1,9 +1,9 @@
-import { sarmala } from '../cekirdek/ekler.js';
+import { VIDEO_CACHE, VS_ACIK, VS_MENU_OPEN, ensureVideoCount, loadPlaylistInto } from './ders-videolari.js';
 import { S } from '../cekirdek/durum.js';
+import { sarmala } from '../cekirdek/ekler.js';
 import { t } from '../dil/ceviri.js';
 import { bosCta } from '../ortak/metin.js';
 import { RENK_BAR } from '../ortak/renkler.js';
-import { VIDEO_CACHE, VS_ACIK, VS_MENU_OPEN, ensureVideoCount, loadPlaylistInto } from './ders-videolari.js';
 
 /* Ders Videoları: aktif/kapalı gruplar + sınıf filtresi */
 let VS_FILTRE = '',
@@ -45,10 +45,6 @@ function vsKapaliMi(vs) {
 }
 let VS_FILTRE_KAPALI = '';
 export let VS_LISTE = '';
-function vsListeAc(k) {
-  VS_LISTE = VS_LISTE === k ? '' : k;
-  renderVideolar();
-}
 export function vsFiltreSec(v) {
   VS_FILTRE = v;
   VS_LISTE = '';
@@ -113,10 +109,6 @@ function vsKartHtml(vs, i) {
     (acik ? '<div id="vs-videos-' + vs.id + '"></div>' : '') +
     '</div>'
   );
-}
-function vsSelectBlur() {
-  var a = document.activeElement;
-  if (a && a.tagName === 'SELECT' && a.closest && a.closest('#videolar-list')) a.blur();
 }
 export function renderVideolar() {
   var el = document.getElementById('videolar-list');

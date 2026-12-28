@@ -1,3 +1,5 @@
+import { ogDansKutu } from './dans-suzgeci.js';
+import { ogAcikKayitlar, ogDonukMu } from './ogrenci-bilgi.js';
 import { S } from '../cekirdek/durum.js';
 import { L3, LANG, t } from '../dil/ceviri.js';
 import { __kartUste } from '../ekran/acilir-kart.js';
@@ -13,8 +15,6 @@ import {
   ata_OG_GRUPLU,
   ata_OG_SIRALAMA
 } from '../odeme/odeme-formu.js';
-import { ogDansKutu } from './dans-suzgeci.js';
-import { ogAcikKayitlar, ogDonukMu } from './ogrenci-bilgi.js';
 import { _ogSiraArr, ata__ogSiraArr } from '../ortak/gezinme.js';
 import { bosCta } from '../ortak/metin.js';
 import { RENK_BAR } from '../ortak/renkler.js';
@@ -23,7 +23,6 @@ import { dansAd, dansAdCevir, dansTuruId } from '../sinif/dans-turleri.js';
 import { SINIF_GUNLER, saatSiraDegeri } from '../sinif/siniflar-ekrani.js';
 
 export let _ogGrupAcik;
-
 let OG_EGITMEN = 'hepsi',
   OG_SINIF = 'hepsi';
 export let OG_DANS = 'hepsi';
@@ -95,20 +94,9 @@ function ogGrupUsteAl(gi, ad) {
     if (h) __kartUste(h);
   } catch (e) {}
 }
-function toggleOgGrup(ad) {
-  if (!_ogGrupAcik) _ogGrupAcik = new Set();
-  if (_ogGrupAcik.has(ad)) _ogGrupAcik.delete(ad);
-  else _ogGrupAcik.add(ad);
-  renderOgrenciler();
-}
 function setOgrenciFilter(f) {
   ata_OG_FILTER(f);
   ata_OG_CINSIYET('hepsi');
-  renderOgrenciler();
-}
-function setOgDurumSel(d, c) {
-  ata_OG_FILTER(d);
-  ata_OG_CINSIYET(c);
   renderOgrenciler();
 }
 export function setOgDurum(d) {
@@ -657,7 +645,6 @@ export function renderOgrenciler() {
   if (OG_GRUPLU && html) html = '<div class="og-gruplar-kutu">' + html + '</div>'; // sınıf grupları tek altın çerçevede
   el.innerHTML = html;
 }
-
 // Başka modüllerden değiştirilebilen değerler
 export function ata_OG_DANS(v) {
   return (OG_DANS = v);

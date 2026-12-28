@@ -1,6 +1,5 @@
 import { S } from '../cekirdek/durum.js';
-import { bugunTarih } from '../cekirdek/tarih.js';
-import { otTarihStr } from '../ozel-ders/haftalik-takvim.js';
+import { bugunTarih, otTarihStr } from '../cekirdek/tarih.js';
 import { GUN_MAP } from '../takvim/gunler.js';
 
 // bu aydan kaç ay ileri/geri

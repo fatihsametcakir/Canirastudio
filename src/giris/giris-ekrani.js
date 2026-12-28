@@ -16,7 +16,3 @@ export function loginModeSet(mod) {
   document.getElementById('lmode-egitmen').classList.toggle('active', mod === 'egitmen');
   document.getElementById('login-error').style.display = 'none';
 }
-function toggleOgSifreGoster() {
-  const inp = document.getElementById('login-og-sifre');
-  inp.type = inp.type === 'password' ? 'text' : 'password';
-}

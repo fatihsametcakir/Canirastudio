@@ -1,4 +1,3 @@
-import { S } from '../cekirdek/durum.js';
 import {
   BOL_YENI_BASLANGIC,
   bolunenDonemKalemleri,
@@ -10,30 +9,8 @@ import {
 import { pratikCumartesiSayisi, pratikKiraTarihte, sinifKiraTarihte } from './kira.js';
 import { egDonemAraligi } from './sinif-donemleri.js';
 import { sinifGelirDonemProrated, sinifIadeEtkisiDonem } from './sinif-geliri.js';
+import { S } from '../cekirdek/durum.js';
 
-// Bir sınıfın (ham) gelirinden, atanmış eğitmen(ler)e gidecek toplam payı hesaplar.
-// 1. eğitmen "asistan" (baş eğitmen değil) ise kendi yüzdesini alır, baş eğitmense
-// kalanı aldığı için burada bir gider oluşturmaz. 2. eğitmen (varsa) her zaman
-// sabit yüzdesini alır. İkisi de kira düştükten sonraki havuzu aşamaz.
-// Not: bu hızlı özet kartlarında (Ana Sayfa, Gelir Trendi) HAM ödeme tutarı
-// kullanılır — ders bazlı ay dağılımı (sinifGelirAyProrated) sadece Gider
-// Raporu'ndaki detaylı sınıf bazlı hesaplamada kullanılır.
-function sinifAsistanGideriHesapla(si, siGelir, tarihStr) {
-  const eg1 = S.egitmenler.find(e => e.id === si.egitmenId);
-  const eg2 = S.egitmenler.find(e => e.id === si.egitmen2Id);
-  const kira = tarihStr ? sinifKiraTarihte(si, tarihStr) : si.kira || 0;
-  let odeme1 = 0;
-  let kalan = Math.max(0, siGelir - kira);
-  if (eg1 && !eg1.basEgitmen) {
-    odeme1 = Math.min(Math.round((siGelir * (si.asistanPct || 0)) / 100), kalan);
-    kalan -= odeme1;
-  }
-  let odeme2 = 0;
-  if (eg2 && (si.asistan2Pct || 0) > 0) {
-    odeme2 = Math.min(Math.round((siGelir * (si.asistan2Pct || 0)) / 100), Math.max(0, kalan));
-  }
-  return odeme1 + odeme2;
-}
 export function sinifAyPayHesapla(si, ay, sinifGelir, pratikPay, gelecek, as, bolPay) {
   const egitmen = S.egitmenler.find(e => e.id === si.egitmenId);
   const egitmen2 = S.egitmenler.find(e => e.id === si.egitmen2Id);

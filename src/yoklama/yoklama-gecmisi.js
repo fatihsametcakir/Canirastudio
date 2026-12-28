@@ -1,7 +1,7 @@
 import { S } from '../cekirdek/durum.js';
 import { LC } from '../dil/ceviri.js';
 import { openModal } from '../ortak/pencere.js';
-import { otTarihStr } from '../ozel-ders/haftalik-takvim.js';
+import { otTarihStr } from '../cekirdek/tarih.js';
 import { telafiAd, yokAnaId } from '../takvim/ders-oturumlari.js';
 
 // ── Yoklama Geçmişi — haftalık görünüm ─────────────────

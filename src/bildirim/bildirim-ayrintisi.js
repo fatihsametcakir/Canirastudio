@@ -40,15 +40,6 @@ function bildirimDetayAc(baslik, html) {
   document.getElementById('m-bld-detay-content').innerHTML = html;
   openModal('m-bld-detay');
 }
-function bildirimSatir(et, deg) {
-  return (
-    '<div style="display:flex;gap:8px;padding:7px 0;border-bottom:1px solid var(--border2);font-size:13px;"><span style="color:var(--text3);flex:0 0 38%;">' +
-    et +
-    '</span><span style="flex:1;font-weight:600;word-break:break-word;">' +
-    deg +
-    '</span></div>'
-  );
-}
 export function bildirimOdemeAc(gid) {
   const g = bildirimOlay(gid);
   if (!g) return;

@@ -1,8 +1,7 @@
-import { S } from '../cekirdek/durum.js';
-import { ayKey } from '../cekirdek/tarih.js';
 import { sinifDonemPayHesapla } from './hak-edis.js';
 import { hesaplaOdemeDersTarihleri } from './odeme-ders-tarihleri.js';
 import { egDonemAraligi, egDonemIndex, odemelerOgSinif } from './sinif-donemleri.js';
+import { S } from '../cekirdek/durum.js';
 
 // Bir sınıfın belirli bir takvim ayındaki gelirini, o ay içinde GERÇEKTEN
 // verilen derslere göre böler (ham ödeme tutarını değil). Bir öğrencinin
@@ -22,32 +21,6 @@ export function sinifIlgiliOgrenciIdleri(si) {
     if (o.sinifId === si.id) set.add(o.ogrenciId);
   });
   return set;
-}
-function sinifGelirAyProrated(si, ayKeyHedef) {
-  let toplam = 0;
-  sinifIlgiliOgrenciIdleri(si).forEach(ogId => {
-    const k = (si.kayitlar || []).find(x => x.ogrenciId === ogId);
-    const ods = odemelerOgSinif(ogId, si.id);
-    const paketMi = k ? k.tip === 'paket' : ods.some(o => o.paketTipi === true);
-    if (!paketMi) {
-      // Paket dışı (ders bazlı takibi olmayan) kayıtlarda eski davranış:
-      // ödeme hangi takvim ayında girildiyse tamamı o aya sayılır.
-      ods.forEach(o => {
-        if (!o.tarih) return;
-        const d = new Date(o.tarih + 'T00:00:00');
-        if (ayKey(d.getFullYear(), d.getMonth() + 1) === ayKeyHedef) toplam += o.tutar || 0;
-      });
-      return;
-    }
-    const dagilim = hesaplaOdemeDersTarihleri(ogId, si.id);
-    dagilim.forEach(({ od, tarihler, dusum }) => {
-      if (dusum) tarihler = tarihler.concat(dusum);
-      if (!tarihler.length) return;
-      const buAySayisi = tarihler.filter(d => d.slice(0, 7) === ayKeyHedef).length;
-      if (buAySayisi > 0) toplam += (od.tutar || 0) * (buAySayisi / tarihler.length);
-    });
-  });
-  return Math.round(toplam);
 }
 // Bir sınıfın bir dönemindeki geliri, iade edilen derslerin payı kadar azalmıştır.
 // Bu fonksiyon o azalmayı (öğrenci bazında) gösterir; kâr hesabına tekrar katılmaz.
@@ -198,7 +171,6 @@ export function sinifAsistanOdemeleriAyda(si, ay, aktifSay) {
   }
   return { a1, a2 };
 }
-
 // Dönem gelirini başka bir işlevle hesaplatarak çalıştırır (kapanan sınıfta: yalnız kapanış gününe kadarki dersler)
 export function donemGeliriyle(gecici, is) {
   const asil = sinifGelirDonemProrated;

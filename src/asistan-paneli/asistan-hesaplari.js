@@ -2,7 +2,7 @@ import { asEsc, k } from './panel.js';
 import { db } from '../cekirdek/veritabani.js';
 import { L3, LC, t } from '../dil/ceviri.js';
 import { showToast, toastGoster } from '../ortak/bildirim-kutusu.js';
-import { closeModal, confirm_, openModal } from '../ortak/pencere.js';
+import { closeModal, openModal } from '../ortak/pencere.js';
 import { openRaporSayfa } from '../rapor/rapor-gezinme.js';
 import { fsTumBelgeler } from '../yonetim/yedekleme.js';
 import { YETKI_SAHIP_MI } from '../yonetim/yetkiler.js';
@@ -218,30 +218,4 @@ export async function asHesapDurum(id) {
   } catch (e) {
     showToast(e.message || 'Hata', 'error');
   }
-}
-function asHesapSil(id) {
-  const h = ASH.find(x => x.id === id);
-  if (!h) return;
-  confirm_(
-    L3('Asistanı sil', 'Delete assistant', 'Удалить ассистента'),
-    h.ad +
-      ' (@' +
-      h.kullanici +
-      ') ' +
-      L3(
-        'silinsin mi? Bu işlem geri alınamaz; yaptığı yoklama kayıtları durur.',
-        'will be deleted. This cannot be undone; the attendance records already taken stay.',
-        'будет удалён(а). Это нельзя отменить; уже сделанные отметки сохранятся.'
-      ),
-    async () => {
-      try {
-        await db.collection('asistan_hesaplar').doc(id).delete();
-        ASH = ASH.filter(x => x.id !== id);
-        asistanSayfaCiz();
-        toastGoster(L3('Asistan silindi', 'Assistant deleted', 'Ассистент удалён'));
-      } catch (e) {
-        showToast(e.message || 'Hata', 'error');
-      }
-    }
-  );
 }

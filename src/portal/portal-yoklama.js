@@ -1,7 +1,7 @@
 import { S } from '../cekirdek/durum.js';
 import { simdikiZaman } from '../cekirdek/saat.js';
 import { LC, t } from '../dil/ceviri.js';
-import { otTarihStr } from '../ozel-ders/haftalik-takvim.js';
+import { otTarihStr } from '../cekirdek/tarih.js';
 import { yokAnaId } from '../takvim/ders-oturumlari.js';
 
 export function renderPortalYoklama(el, og) {

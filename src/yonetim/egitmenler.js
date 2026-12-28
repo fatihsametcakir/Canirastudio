@@ -1,3 +1,6 @@
+import { egSatirlarHtml } from './egitmen-pasife-alma.js';
+import { fsTumBelgeler } from './yedekleme.js';
+import { yetkiPasifTara } from './yetkiler.js';
 import { EDIT_EGITMEN, S, ata_EDIT_EGITMEN } from '../cekirdek/durum.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { L3, LANG, LC, t } from '../dil/ceviri.js';
@@ -21,12 +24,8 @@ import { renderGaPratikIptalListe, renderGaPratikKiraListe } from '../parametre/
 import { dansCiz, dansTaslakYukle } from '../sinif/dans-turleri.js';
 import { renderTatilListe } from '../takvim/tatiller.js';
 import { renderAll, setSyncing } from '../uygulama/veri-akisi.js';
-import { egSatirlarHtml } from './egitmen-pasife-alma.js';
-import { fsTumBelgeler } from './yedekleme.js';
-import { yetkiPasifTara } from './yetkiler.js';
 
 export let _egitmenKartIlk;
-
 export function renderEgitmenlerSayfa() {
   const el = document.getElementById('egitmenler-content');
   if (!el) return;
@@ -45,10 +44,6 @@ export function renderEgitmenlerSayfa() {
 export const EGL_ACIK = new Set();
 export function egSecilir(dahil) {
   return S.egitmenler.filter(e => e.durum !== 'pasif' || (dahil || []).includes(e.id));
-}
-const EG_KAPALI_BORC_TARIHI = '2026-12-26'; // bu tarihten itibaren kapanan sınıfın ödenmemiş dönemi uyarıda kalır (Fatih 26 Aralık 01:47)
-export function egKapaliBorcMu(si) {
-  return si.durum === 'pasif' && (si.kapanisTarihi || '') >= EG_KAPALI_BORC_TARIHI;
 }
 export function egNorm(x) {
   return String(x || '')

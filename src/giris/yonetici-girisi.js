@@ -18,17 +18,6 @@ export function sifreGozToggle(id, btn) {
   i.type = gizli ? 'text' : 'password';
   if (btn) btn.textContent = gizli ? '🙈' : '👁';
 }
-function toggleSifreGoster() {
-  const inp = document.getElementById('login-sifre');
-  const btn = document.getElementById('sifre-goz');
-  if (inp.type === 'password') {
-    inp.type = 'text';
-    btn.textContent = '🙈';
-  } else {
-    inp.type = 'password';
-    btn.textContent = '👁';
-  }
-}
 export function loginKontrol() {
   // Kimliksiz (eski) oturumlar geçersiz: e-postayla giriş zorunlu
   if (!AUTH.refresh) {

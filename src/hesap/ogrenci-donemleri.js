@@ -1,13 +1,11 @@
-import { S } from '../cekirdek/durum.js';
-import { ayLabel, bugunTarih } from '../cekirdek/tarih.js';
-import { L3 } from '../dil/ceviri.js';
 import { hesaplaKayit } from './ders-hakki.js';
 import { donmaAktif } from './dondurma-kurallari.js';
 import { _hodAsil } from './odeme-ders-tarihleri.js';
 import { DONEM_GUN, ogSiOd, sinifDonemIndex } from './sinif-donemleri.js';
 import { sinifSonrakiDers } from './sinif-gunleri.js';
-import { manuelKuralEkle } from '../odeme/odeme-kaydet.js';
-import { otTarihStr } from '../ozel-ders/haftalik-takvim.js';
+import { S } from '../cekirdek/durum.js';
+import { ayLabel, bugunTarih, otTarihStr } from '../cekirdek/tarih.js';
+import { L3, t } from '../dil/ceviri.js';
 
 // Öğrencinin KENDİ dönemleri ÖDEME SIRASINA göre zincirlenir: 1. ödeme 1. Dönem, 2. ödeme 2. Dönem...
 // Her ödemenin dönemi, ödeme gününden (önceki dönem bitmemişse onun bittiği günden) başlar.
@@ -196,4 +194,12 @@ export function ogDonemNo(a, ogId, siId) {
 export function donemAnahtarlariniHesapla(si, tarihler) {
   const set = new Set(tarihler.map(t => 'd' + sinifDonemIndex(si, t)));
   return [...set].sort((a, b) => parseInt(a.slice(1), 10) - parseInt(b.slice(1), 10));
+}
+export function manuelKuralEkle(data) {
+  const si = S.siniflar.find(x => x.id === data.sinifId),
+    k = si && (si.kayitlar || []).find(x => x.ogrenciId === data.ogrenciId);
+  const h = k ? hesaplaKayit(data.ogrenciId, data.sinifId) : null;
+  data.manuelKural = Date.now();
+  data.manuelHavuz = Math.max(0, ((k && k.manuelHak) || 0) - ((h && h.manuelKul) || 0));
+  return data;
 }

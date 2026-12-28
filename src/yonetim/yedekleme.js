@@ -1,13 +1,13 @@
+import { sifreliOnayAc } from './sifreli-onay.js';
 import { S, S_RAW } from '../cekirdek/durum.js';
 import { FS_API, FS_KEY, FS_PROJECT } from '../cekirdek/ortam.js';
 import { simdikiZaman } from '../cekirdek/saat.js';
 import { bugunTarih } from '../cekirdek/tarih.js';
-import { db, docToObj, fsFetch, objToFields } from '../cekirdek/veritabani.js';
+import { docToObj, fsFetch, objToFields } from '../cekirdek/veritabani.js';
 import { LC, t } from '../dil/ceviri.js';
 import { toastGoster } from '../ortak/bildirim-kutusu.js';
 import { SUBE } from '../sube/sube.js';
 import { setSyncing } from '../uygulama/veri-akisi.js';
-import { sifreliOnayAc } from './sifreli-onay.js';
 
 // Uygulamadaki TÜM Firestore koleksiyonları — yedekleme/geri yükleme bunları kapsar
 const TUM_KOLEKSIYONLAR = [
@@ -131,12 +131,6 @@ async function yedekalGercek() {
     btn.textContent = t('json_yedek_indir');
   }
   setSyncing(false);
-}
-async function sildKoleksiyon(koleksiyon) {
-  const docs = await fsTumBelgeler(koleksiyon);
-  for (const d of docs) {
-    await db.collection(koleksiyon).doc(d.id).delete();
-  }
 }
 // ── Yedekten geri yükleme yardımcıları: toplu commit + ilerleme göstergesi ──
 export async function fsTopluCommit(writes) {
@@ -330,7 +324,6 @@ export function geriYukle(input) {
   };
   reader.readAsText(file);
 }
-
 // Başka modüllerden değiştirilebilen değerler
 export function ata_fsTumBelgeler(v) {
   return (fsTumBelgeler = v);

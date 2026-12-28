@@ -61,7 +61,7 @@ async function stilDerle() {
 }
 
 async function sayfaDerle(ortam, { betik, stil, kritik }) {
-  const kucukBetik = f => { const k = esbuild.transformSync(oku(f), KUCULT).code.trim(); return /^import\b|await import/.test(k) ? k : k; };
+  const kucukBetik = f => esbuild.transformSync(oku(f), KUCULT).code.trim();
   let h = oku('html/sayfa.html');
   h = h.replace(/[ \t]*<!-- @ekle ([\w./-]+) -->/g, (m, f) => oku('html/' + f).trimEnd());
   if (ortam === 'test') h = h.replace('<head>', () => `<head>\n<script>${kucukBetik('test/depo-ayrimi.js')}</script>`).replace('<title>', '<title>[TEST 2] ').replace('<body>', () => '<body>\n' + oku('test/rozet.html').trim());
@@ -76,7 +76,10 @@ async function sayfaDerle(ortam, { betik, stil, kritik }) {
 async function derle({ ortam = 'test', ad = 'test2' } = {}) {
   const [js, css] = await Promise.all([betikDerle(ortam), stilDerle()]);
   if (ortam === 'test' && js.metin.includes('canirinastudio')) throw new Error('Test betiğinde canlı proje adı geçiyor');
-  const klasor = path.join(KOK, ad + '-parca'); fs.rmSync(klasor, { recursive: true, force: true }); fs.mkdirSync(klasor);
+  // Bir önceki yayının parçaları da kalır: önbellekte eski sayfası duran telefon eksik dosyayla karşılaşmasın
+  const klasor = path.join(KOK, ad + '-parca'); fs.mkdirSync(klasor, { recursive: true });
+  let onceki = ''; try { onceki = require('child_process').execFileSync('git', ['show', `HEAD:${ad}.html`], { cwd: KOK, maxBuffer: 1e8, stdio: ['ignore', 'pipe', 'ignore'] }).toString(); } catch (e) { }
+  fs.readdirSync(klasor).forEach(f => { if (!onceki.includes(f)) fs.rmSync(path.join(klasor, f)); });
   const yaz = (f, t, uz) => { const y = `${f}.${ozet(t)}.${uz}`; fs.writeFileSync(path.join(klasor, y), t); return `${ad}-parca/${y}`; };
   const h = await sayfaDerle(ortam, { betik: yaz('uygulama', js.metin, 'js'), stil: yaz('stil', css.metin, 'css'), kritik: css.kritik });
   fs.writeFileSync(path.join(KOK, ad + '.html'), h);
@@ -84,4 +87,14 @@ async function derle({ ortam = 'test', ad = 'test2' } = {}) {
   return `${ad}.html derlendi: ${js.modul} modül; sayfa ${kb(h)} (açılış stili ${kb(css.kritik)}), betik ${kb(js.metin)}, stil ${kb(css.metin)}`;
 }
 module.exports = { derle, betikDerle, SRC, KOK };
-if (require.main === module) derle().then(console.log).catch(e => { console.error('HATA: ' + (e.message || e)); process.exit(1); });
+// Fotoğraf alındıktan sonra canlıda (kaynak.html) ya da test yamalarında yapılan düzeltme src/'ye de elle işlenmeli; unutulursa burada görünür.
+// İşlendikten sonra: node tools/derle.js --fotograf
+function fotograf(guncelle) {
+  const yol = path.join(SRC, 'fotograf.json'), y = path.join(KOK, 'tools/test-yamalari');
+  const simdi = { kaynak: ozet(fs.readFileSync(path.join(KOK, 'kaynak.html'))), yamalar: ozet(fs.readdirSync(y).filter(f => f.endsWith('.py')).sort().map(f => f + fs.readFileSync(path.join(y, f), 'utf8')).join('')) };
+  if (guncelle) { fs.writeFileSync(yol, JSON.stringify(simdi) + '\n'); return ''; }
+  const eski = JSON.parse(fs.readFileSync(yol, 'utf8')), f = Object.keys(simdi).filter(k => simdi[k] !== eski[k]);
+  return f.length ? `UYARI: fotoğraftan sonra değişti (${f.join(', ')}); düzeltmeyi src/ içine de işle, sonra "node tools/derle.js --fotograf"` : '';
+}
+module.exports.fotograf = fotograf;
+if (require.main === module) derle().then(m => { const u = fotograf(process.argv.includes('--fotograf')); console.log(m + (u ? '\n' + u : '')); }).catch(e => { console.error('HATA: ' + (e.message || e)); process.exit(1); });

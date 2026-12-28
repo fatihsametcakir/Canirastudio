@@ -3,12 +3,10 @@ import { TX, TX_ORJ, txKur } from './otomatik-ceviri.js';
 import { TRANSLATIONS } from './sozluk.js';
 
 export let __trkHata;
-
 /* Dil değişince kutuya sığdırma: Türkçe tasarım referanstır (her satır, etiket, düğme, hap Türkçe'de tek satıra ve kutusuna sığar; kart yükseklikleri buna göre).
    EN/RU'da çevrilmiş metin ikinci satıra düşüyor ya da kutudan taşıyorsa, yazının puntosu (içindeki alt yazılarla orantılı) tek satıra sığana kadar küçülür (en çok %62'ye kadar).
    Bu hâlde bile sığmazsa normal (çok satırlı) görünüme döner. Türkçe'de hiçbir şeye dokunmaz; Türkçe'ye dönünce eski punto geri gelir.
    Hedef: içinde blok öğe olmayan, en çok 100 karakterlik metin öğeleri (satır, etiket, düğme, hap, sekme, başlık). Uzun paragraflara dokunulmaz. */
-
 let FG = 0,
   kayit = new Set(),
   bekle = false,
@@ -649,10 +647,6 @@ function planla() {
 function degisti() {
   KIRLI = 2;
   planla();
-}
-function __dilSigdir() {
-  KIRLI = 2;
-  hepsi();
 }
 let __mo;
 

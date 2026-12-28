@@ -8,7 +8,7 @@ import { bugunTarih } from '../cekirdek/tarih.js';
 // bir sınıfın ilk paketi "takvim ayı sona erdi" diye yapay şekilde bölünmez —
 // sınıfın kendi 1. dönemi, açıldığı günden itibaren tam 4 hafta sürer.
 export const DONEM_GUN = 28;
-let _RD = 0,
+export let _RD = 0,
   _ODX = null,
   _ODX_ARR = null,
   _ODX_LEN = -1,

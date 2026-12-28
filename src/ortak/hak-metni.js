@@ -6,16 +6,6 @@ import { LANG } from '../dil/ceviri.js';
 export function hakGoster(h, gh) {
   return gh <= 0 && h && h.borc > 0 ? '−' + h.borc : gh;
 }
-function manuelHakDokum(h) {
-  const m = h && h.manuel;
-  if (!(m > 0) || h.hak == null) return '';
-  const w = { en: ['package', 'manual', 'total'], ru: ['пакет', 'вручную', 'всего'] }[LANG] || [
-    'paket',
-    'manuel',
-    'toplam'
-  ];
-  return Math.max(0, h.hak - m) + ' ' + w[0] + ' + ' + m + ' ' + w[1] + ' = ' + w[2] + ' ' + h.hak;
-}
 export function manuelHakEtiketi(h, uzun) {
   const m = h && h.manuel;
   if (!m) return '';

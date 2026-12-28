@@ -1,13 +1,13 @@
+import { odEtkiMetin, odemeEtki } from './odeme-etkisi.js';
+import { OD_AYLAR, OD_ESKI_AYLAR, OD_TIP, hastaEngel, odHediyeNotEksik } from './odeme-formu.js';
 import { EDIT_ODEME, S } from '../cekirdek/durum.js';
 import { bugunTarih } from '../cekirdek/tarih.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { L3, t } from '../dil/ceviri.js';
 import { hesaplaKayit } from '../hesap/ders-hakki.js';
 import { hesaplaOdemeDersTarihleri } from '../hesap/odeme-ders-tarihleri.js';
-import { ogDonemNo } from '../hesap/ogrenci-donemleri.js';
+import { manuelKuralEkle, ogDonemNo } from '../hesap/ogrenci-donemleri.js';
 import { ogSiOd } from '../hesap/sinif-donemleri.js';
-import { odEtkiMetin, odemeEtki } from './odeme-etkisi.js';
-import { OD_AYLAR, OD_ESKI_AYLAR, OD_TIP, hastaEngel, odHediyeNotEksik } from './odeme-formu.js';
 import { ogrenciOlayEkle } from '../ogrenci/ogrenci-gecmisi.js';
 import { onayAciklama, onayBaslik } from '../onay/onay-ayarlari.js';
 import { onayFarklar, onayGonderildiPopup, onayOdemeOzet, onayTalepGonder } from '../onay/onay-talebi.js';
@@ -164,14 +164,6 @@ export function cakismaTelafiUygula(orijinal, data) {
   } catch (e) {
     return false;
   }
-}
-export function manuelKuralEkle(data) {
-  const si = S.siniflar.find(x => x.id === data.sinifId),
-    k = si && (si.kayitlar || []).find(x => x.ogrenciId === data.ogrenciId);
-  const h = k ? hesaplaKayit(data.ogrenciId, data.sinifId) : null;
-  data.manuelKural = Date.now();
-  data.manuelHavuz = Math.max(0, ((k && k.manuelHak) || 0) - ((h && h.manuelKul) || 0));
-  return data;
 }
 export async function saveOdemeDevam(siId, ogId, tutar) {
   const btn = document.getElementById('btn-save-od');

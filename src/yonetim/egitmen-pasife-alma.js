@@ -1,4 +1,4 @@
-import { EGL_ACIK, egKapaliBorcMu, egNorm, renderEgitmenlerSayfa } from './egitmenler.js';
+import { EGL_ACIK, egNorm, renderEgitmenlerSayfa } from './egitmenler.js';
 import { esc, gunluk, ham, kisiAd, sahipMi, sahipUyari, tl } from './silme-kilidi-metin.js';
 import { fsTumBelgeler } from './yedekleme.js';
 import { S } from '../cekirdek/durum.js';
@@ -6,7 +6,7 @@ import { simdikiZaman } from '../cekirdek/saat.js';
 import { ayKey, bugunTarih, formatDate } from '../cekirdek/tarih.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { L3, LC, t } from '../dil/ceviri.js';
-import { EG_ODEME_BASLANGIC, egOdemeAnahtar, egOdemeYapildiMi } from '../hesap/egitmen-odemesi.js';
+import { EG_ODEME_BASLANGIC, egKapaliBorcMu, egOdemeAnahtar, egOdemeYapildiMi } from '../hesap/egitmen-odemesi.js';
 import { sinifDonemPayHesapla } from '../hesap/hak-edis.js';
 import { hesaplaOdemeDersTarihleri } from '../hesap/odeme-ders-tarihleri.js';
 import {

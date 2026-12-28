@@ -1,3 +1,4 @@
+import { GIDER_AY, renderGiderRapor } from './gider-raporu.js';
 import { S } from '../cekirdek/durum.js';
 import { bugunTarih } from '../cekirdek/tarih.js';
 import { db } from '../cekirdek/veritabani.js';
@@ -6,6 +7,7 @@ import {
   EG_BEKLEYEN,
   ata_EG_BEKLEYEN,
   egDonemKisiTutar,
+  egKapaliBorcMu,
   egOdemeAnahtar,
   egOdemeBekleyenler,
   egOdemeYapildiMi,
@@ -20,8 +22,6 @@ import {
   giderAyarlariTazele,
   giderDocId
 } from '../parametre/gider-ayarlari.js';
-import { GIDER_AY, renderGiderRapor } from './gider-raporu.js';
-import { egKapaliBorcMu } from '../yonetim/egitmenler.js';
 
 export function egFarkMetin(f) {
   const tl = n => Math.abs(n).toLocaleString(LC()) + ' ₺';
@@ -299,27 +299,6 @@ export function egSatirTik(siId, idx, egId, bitis, tutar) {
   const d = egSatirDurum(siId, idx, egId, bitis);
   if (!d) return '';
   return `<button class="eg-tik eg-tik-kucuk${d === 'odendi' ? ' on' : ''}" onclick="event.stopPropagation();egOdemeIsaretle('${siId}',${idx},'${egId}',${d !== 'odendi'})" aria-label="Ödendi">✓</button>`;
-}
-function egBekleyenBlokHtml(siId) {
-  const liste = EG_BEKLEYEN.filter(b => b.siId === siId);
-  if (!liste.length) return '';
-  const fmt = dt => dt.toLocaleDateString(LC(), { day: 'numeric', month: 'long' });
-  return liste
-    .map(
-      b => `<div class="eg-bekleyen">
-    <div class="eg-bekleyen-baslik">❗ ${b.idx + 1}. dönem bitti — ödeme zamanı <span>(${fmt(b.bas)} – ${fmt(b.bitis)})</span></div>
-    ${b.kisiler
-      .map(
-        k => `<div class="eg-bekleyen-satir${k.odendi ? ' odendi' : ''}">
-      <span class="eg-bekleyen-ad">👤 ${k.ad}</span>
-      <span class="eg-bekleyen-tutar">${k.tutar.toLocaleString(LC())} ₺</span>
-      <button class="eg-tik${k.odendi ? ' on' : ''}" onclick="egOdemeIsaretle('${b.siId}',${b.idx},'${k.egId}',${!k.odendi})" aria-label="Ödendi">✓</button>
-    </div>`
-      )
-      .join('')}
-  </div>`
-    )
-    .join('');
 }
 
 export function baslat() {

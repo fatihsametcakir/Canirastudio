@@ -2,7 +2,7 @@ import { S } from '../cekirdek/durum.js';
 import { simdikiZaman } from '../cekirdek/saat.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { sinifGunTarihte } from '../hesap/sinif-gunleri.js';
-import { otTarihStr } from '../ozel-ders/haftalik-takvim.js';
+import { otTarihStr } from '../cekirdek/tarih.js';
 import { gunTelafi, suAnkiOturum, yokAlan } from '../takvim/ders-oturumlari.js';
 
 /* TEST: portal yoklamasının sunucu karşılığı (yalnızca önizleme) */

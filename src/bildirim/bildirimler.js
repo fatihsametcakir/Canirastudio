@@ -190,13 +190,3 @@ export async function bildirimlerOkunduYap() {
     if (btn) btn.disabled = false;
   }
 }
-function notiOkundu(id, el) {
-  el.style.setProperty('--k', 'var(--sade-g)');
-  el.classList.remove('bld-yeni');
-  const yeni = el.querySelector('.badge-purple');
-  if (yeni) yeni.remove();
-  db.collection('ogrenci_notlar')
-    .doc(id)
-    .update({ okundu: true })
-    .catch(() => {});
-}

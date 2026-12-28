@@ -1,15 +1,14 @@
+import { sinifAcikMi } from './sinif-acilisi.js';
+import { sinifOlayEkle } from './sinif-gecmisi.js';
 import { S } from '../cekirdek/durum.js';
 import { AUTH } from '../cekirdek/oturum.js';
-import { bugunTarih, formatDate } from '../cekirdek/tarih.js';
+import { bugunTarih, formatDate, otTarihStr } from '../cekirdek/tarih.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { L3, LC } from '../dil/ceviri.js';
 import { saatGeldiMi } from '../hesap/ders-saati.js';
 import { sinifGunNo, sinifGunTarihte } from '../hesap/sinif-gunleri.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
 import { closeModal, openModal } from '../ortak/pencere.js';
-import { otTarihStr } from '../ozel-ders/haftalik-takvim.js';
-import { sinifAcikMi } from './sinif-acilisi.js';
-import { sinifOlayEkle } from './sinif-gecmisi.js';
 import { renderAll, setSyncing } from '../uygulama/veri-akisi.js';
 import { gecmisOnay } from '../yonetim/gecmis-kayit-izni.js';
 

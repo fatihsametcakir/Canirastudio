@@ -1,9 +1,8 @@
 import { S } from '../cekirdek/durum.js';
 import { simdikiZaman } from '../cekirdek/saat.js';
-import { bugunTarih, formatDateTamYil } from '../cekirdek/tarih.js';
+import { bugunTarih, formatDateTamYil, otTarihStr } from '../cekirdek/tarih.js';
 import { t } from '../dil/ceviri.js';
 import { sinifGunNo } from '../hesap/sinif-gunleri.js';
-import { otTarihStr } from '../ozel-ders/haftalik-takvim.js';
 
 // ── SINIF AÇILIŞ TARİHİ ────────────────────────────────────────────────
 // Açılış tarihi: formda girilmişse (si.acilisTarihi) o kullanılır. Girilmemişse

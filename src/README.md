@@ -1,0 +1,34 @@
+# Can & Irina Studio: modüler kaynak (Test 2)
+
+Kaynak bu klasördür; `test2.html` ve `test2-parca/` buradan üretilir, elle düzenlenmez.
+
+    node tools/derle.js                              # derle
+    node tools/otomasyon/calistir.js --test2         # bütün ekran ve hak testleri
+    node tools/otomasyon/hesap-esit.js               # hesaplar test.html ile birebir aynı mı
+    node tools/otomasyon/ayni-gorunum.js --hizli     # ekranlar test.html ile birebir aynı mı
+    npx prettier --write "src/**/*.{js,css}"         # biçimlendirme (.prettierrc.json)
+
+## Klasörler
+
+| Klasör | İçinde ne var |
+| --- | --- |
+| `cekirdek/` | Veri (`durum.js` → `S`), veritabanı, oturum, saat, tarih, `sarmala` |
+| `hesap/` | Para ve hak kuralları: ders hakkı, dönemler, iade, dondurma, pasif, kira, hak ediş. Ekran çizmez |
+| `ogrenci/ sinif/ odeme/ ozel-ders/ yoklama/ takvim/ rapor/ parametre/ yonetim/ onay/ bildirim/ sube/ ana-sayfa/` | Her iş konusunun ekranları ve işlemleri |
+| `portal/ egitmen-paneli/ asistan-paneli/ giris/ kayit-formu/` | Öğrenci, eğitmen, asistan ve giriş ekranları |
+| `ortak/` | Pencere, bildirim kutusu, gezinme, telefon, WhatsApp gibi ortak parçalar |
+| `ekran/` | Yalnız görünüm ve hareket (alt menü, geçişler, yazı sığdırma) |
+| `dil/` | Çeviri sözlükleri ve dil değişimi |
+| `uygulama/` | Açılış, menü, veri akışı, çift kayıt kilidi |
+| `test/` | Yalnız test sayfasına giren araçlar. Canlı derlemeye ALINMAZ |
+| `html/ stil/ acilis/ ortam/` | Sayfa parçaları, stiller, ilk boyamadan önce çalışan küçük betikler, canlı/test ayarı |
+
+## Kurallar
+
+1. Bir modül başkasının işlevini `import` ile alır. Başka modülün değişkeni yalnız sahibinin `ata_X()` işleviyle değiştirilir.
+2. `onclick="…"` içinden çağrılan ad `export` edilir; derleme onu sayfaya kendisi açar. `export` edilmeyen her şey modüle özeldir.
+3. Var olan bir işleve davranış eklemenin tek yolu `sarmala('ad', asil => function () { … })` (decorator). Ad yanlışsa derleme durur. Konsolda `ekler()` hangi işlevin kaç ek aldığını gösterir.
+4. Açılışta çalışacak satırlar modülün `baslat()` işlevindedir; sıra `uygulama.js`'tedir. Bir adım hata verirse kalanı çalışmaya devam eder, hata günlüğüne yazılır.
+5. Yalnız düğmeden çağrılan modül `uygulama.js`'in alt listesine eklenir; unutulursa derleme durur.
+6. `hesap/` ekran modüllerinden bir şey almaz; tek istisna ayar verisi (`parametre/`, `sube/`).
+7. Stil sırası önemlidir: `1-temel` → `2-ekran` → `3-standart` (`stil/index.css`).

@@ -1,9 +1,8 @@
-import { S } from '../cekirdek/durum.js';
-import { bugunTarih } from '../cekirdek/tarih.js';
 import { sinifDonemPayHesapla } from './hak-edis.js';
 import { egGuncelDonemIndex } from './sinif-donemleri.js';
+import { S } from '../cekirdek/durum.js';
+import { bugunTarih } from '../cekirdek/tarih.js';
 import { GIDER_AYARLARI, GIDER_AYARLARI_YUKLENDI } from '../parametre/gider-ayarlari.js';
-import { egKapaliBorcMu } from '../yonetim/egitmenler.js';
 
 // Asistan eğitmen ödemesi: sınıfın açılış tarihinden itibaren 4'er haftalık dönemlerle; dönem bitince (5. haftadan itibaren) ödenir.
 // Eğitmen dönem ödemesi ödendi işaretlenirken tutar da saklanır; sonradan tutar değişirse (iade, geç ödeme, taşıma) fark gösterilir
@@ -97,8 +96,11 @@ export function egOdemeBekleyenler() {
   });
   return sonuc;
 }
-
 // Başka modüllerden değiştirilebilen değerler
 export function ata_EG_BEKLEYEN(v) {
   return (EG_BEKLEYEN = v);
+}
+const EG_KAPALI_BORC_TARIHI = '2026-12-26'; // bu tarihten itibaren kapanan sınıfın ödenmemiş dönemi uyarıda kalır (Fatih 26 Aralık 01:47)
+export function egKapaliBorcMu(si) {
+  return si.durum === 'pasif' && (si.kapanisTarihi || '') >= EG_KAPALI_BORC_TARIHI;
 }

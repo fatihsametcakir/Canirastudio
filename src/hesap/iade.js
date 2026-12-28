@@ -1,29 +1,8 @@
-import { S } from '../cekirdek/durum.js';
-import { ayKey } from '../cekirdek/tarih.js';
 import { hesaplaKayit } from './ders-hakki.js';
 import { dersSiniri } from './ders-saati.js';
 import { hesaplaOdemeDersTarihleri } from './odeme-ders-tarihleri.js';
+import { S } from '../cekirdek/durum.js';
 
-// ── EĞİTMEN ÖDEMESİ: AY BAZLI DERS DAĞILIMI ────────────────────────────
-// Bir öğrencinin bir sınıftaki TÜM ödemelerini, hesaplaKayit ile AYNI zincir
-// mantığıyla (hangi ödeme hangi tarihten başlayıp kaç ders sürüyor) işler,
-// ama sonuçta sadece "kaç ders kaldı" değil, her ödemenin kapsadığı GERÇEK
-// ders tarihlerinin tam listesini döndürür. Böylece bir ödeme takvimde iki
-// aya yayılıyorsa (örn. ayın ortasında başlayan bir paket), o ödemenin hangi
-// dersinin hangi aya düştüğünü, dolayısıyla tutarının aylar arasında nasıl
-// bölüneceğini hesaplayabiliriz. Eğitmene "bu ay kaç ders verildiyse o kadar
-// öde" mantığı bunun üzerine kurulu.
-// ── İADE YARDIMCILARI ──────────────────────────────────────────────────
-// İade bilgisi ilgili ödeme kaydının üzerinde tutulur: od.iade={tarih,tutar,ders}.
-// Nakit raporlarında iade, YAPILDIĞI ayın gelirinden düşülür.
-function iadeAyToplami(ayKeyHedef) {
-  return S.odemeler.reduce((s, o) => {
-    const t = o.iade && o.iade.tarih;
-    if (!t) return s;
-    const d = new Date(t + 'T00:00:00');
-    return ayKey(d.getFullYear(), d.getMonth() + 1) === ayKeyHedef ? s + (o.iade.tutar || 0) : s;
-  }, 0);
-}
 export function odemelerIadeToplami(liste) {
   return liste.reduce((s, o) => s + ((o.iade && o.iade.tutar) || 0), 0);
 }

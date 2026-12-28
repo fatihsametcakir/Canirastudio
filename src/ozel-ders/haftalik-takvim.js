@@ -1,12 +1,13 @@
-import { S } from '../cekirdek/durum.js';
-import { simdikiZaman } from '../cekirdek/saat.js';
-import { L3, LANG, LC, t } from '../dil/ceviri.js';
-import { egitmenRenk } from '../ortak/renkler.js';
 import { otHucreTikla } from './ders-planlama.js';
 import { renderOzel } from './ozel-dersler-ekrani.js';
 import { fmtSaat } from './paket-formu.js';
 import { otOtoDusKontrol } from './saat-islemleri.js';
 import { seansKisi } from './seans-kisi.js';
+import { S } from '../cekirdek/durum.js';
+import { simdikiZaman } from '../cekirdek/saat.js';
+import { otTarihStr } from '../cekirdek/tarih.js';
+import { L3, LANG, LC, t } from '../dil/ceviri.js';
+import { egitmenRenk } from '../ortak/renkler.js';
 import { PORTAL_OG_ID } from '../portal/portal.js';
 import { studyoAd, studyoKisa, studyoRenk, studyoSecenekleri, studyoTumListe } from '../sube/studyo.js';
 
@@ -20,9 +21,6 @@ function otGetMonday(d) {
   return x;
 }
 let OT_WEEK_START;
-export function otTarihStr(d) {
-  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-}
 export function otHaftaDegistir(dir) {
   OT_WEEK_START = new Date(OT_WEEK_START.getTime() + dir * 7 * 86400000);
   renderOzelTakvim();

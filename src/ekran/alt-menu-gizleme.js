@@ -1,4 +1,5 @@
 import { sarmala } from '../cekirdek/ekler.js';
+
 let son = new WeakMap(),
   gizli = false,
   PEEK = 14,
@@ -37,11 +38,6 @@ function y(t) {
   return t === document || t === document.documentElement || t === document.body
     ? window.scrollY || document.documentElement.scrollTop || 0
     : t.scrollTop;
-}
-function dip(t) {
-  return t === document || t === document.documentElement || t === document.body
-    ? document.documentElement.scrollHeight - innerHeight - y(t)
-    : t.scrollHeight - t.clientHeight - t.scrollTop;
 }
 // Yalnızca KULLANICI kaydırması sayılır (parmak sürükleme/tekerlek/ok tuşu + ardından gelen ataletli kayma);
 // kart açılınca sayfanın kendiliğinden kayması ya da içerik boyu değişince konumun düzeltilmesi menüyü oynatmaz

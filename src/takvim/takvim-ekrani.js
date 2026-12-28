@@ -1,14 +1,13 @@
-import { S } from '../cekirdek/durum.js';
-import { simdikiZaman } from '../cekirdek/saat.js';
-import { bugunTarih } from '../cekirdek/tarih.js';
-import { L3, LC, t } from '../dil/ceviri.js';
-import { sinifGunTarihte } from '../hesap/sinif-gunleri.js';
-import { RENK_BAR } from '../ortak/renkler.js';
-import { otTarihStr } from '../ozel-ders/haftalik-takvim.js';
-import { sinifAcikMi } from '../sinif/sinif-acilisi.js';
 import { gunDersSaati, gunOturumlari, gunTelafi, telafiSatir } from './ders-oturumlari.js';
 import { GUN_KISA_PAZ_BASI_F } from './gunler.js';
 import { renderTatilListe } from './tatiller.js';
+import { S } from '../cekirdek/durum.js';
+import { simdikiZaman } from '../cekirdek/saat.js';
+import { bugunTarih, otTarihStr } from '../cekirdek/tarih.js';
+import { L3, LC, t } from '../dil/ceviri.js';
+import { sinifGunTarihte } from '../hesap/sinif-gunleri.js';
+import { RENK_BAR } from '../ortak/renkler.js';
+import { sinifAcikMi } from '../sinif/sinif-acilisi.js';
 import { yoklamaOgrenciListesi } from '../yoklama/yoklama-listesi.js';
 
 let TAK_MOD = 'hafta'; // 'hafta' | 'ay'

@@ -1,11 +1,11 @@
+import { donmaOlayAlt } from './dondurma.js';
+import { pasifOlayMetin } from './ogrenci-durumu.js';
 import { S } from '../cekirdek/durum.js';
 import { AUTH } from '../cekirdek/oturum.js';
 import { bugunTarih } from '../cekirdek/tarih.js';
 import { db } from '../cekirdek/veritabani.js';
 import { L3, LC, t } from '../dil/ceviri.js';
 import { manuelGecmisTopla, manuelOlayMetin } from '../odeme/manuel-ders.js';
-import { donmaOlayAlt } from './dondurma.js';
-import { pasifOlayMetin } from './ogrenci-durumu.js';
 import { openModal } from '../ortak/pencere.js';
 import { odemeSatirSigdir } from '../ortak/sigdirma.js';
 import { waHtmlEsc } from '../ortak/whatsapp.js';
@@ -69,11 +69,6 @@ export async function ogrenciOlayEkle(ogrenciId, sinifId, sinifAdi, olay, eskiDe
   } catch (e) {
     /* günlük tutulamazsa ana işlemi engellemez */ return false;
   }
-}
-// Geriye dönük uyumluluk: eski çağrı adı, yeni fonksiyona yönlendirir
-async function kayitGecmisineEkle(sinifId, ogrenciId, olay) {
-  const si = S.siniflar.find(s => s.id === sinifId);
-  await ogrenciOlayEkle(ogrenciId, sinifId, si ? si.ad : null, olay);
 }
 export function openOgrenciGecmisi(ogId) {
   const og = S.ogrenciler.find(o => o.id === ogId);

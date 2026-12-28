@@ -1,7 +1,7 @@
+import { renderEgitmenPanel, renderEgitmenlerSayfa } from './egitmenler.js';
 import { PAGE } from '../cekirdek/durum.js';
 import { RAPOR_SAYFA_ID_LISTESI, openRaporSayfa } from '../rapor/rapor-gezinme.js';
-import { ata__DRAWER_FLAG, ata__SAYFA_DRAWER, drawerAc, drawerKapat } from '../uygulama/menu.js';
-import { renderEgitmenPanel, renderEgitmenlerSayfa } from './egitmenler.js';
+import { ata__DRAWER_FLAG, ata__SAYFA_DRAWER, drawerKapat } from '../uygulama/menu.js';
 
 // Hamburger menüdeki Yönetim ekranları: geri dönünce hamburger menü açılır
 export function yonetimSayfaAc(fn) {
@@ -18,7 +18,4 @@ export function openEgitmenGiderler() {
 }
 export function openEgitmenlerSayfa() {
   openRaporSayfa('egitmenler', 'egitmenler', renderEgitmenlerSayfa);
-}
-function goToAyarlar() {
-  drawerAc();
 }

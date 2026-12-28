@@ -132,6 +132,7 @@ import { baslat as kYonetimSilmeKilidi } from './yonetim/silme-kilidi.js';
 
 // Yalnız ekrandaki düğmelerden çağrılan modüller
 import './ana-sayfa/ogrenci-dagilimi.js';
+import './giris/giris-ekrani.js';
 import './ogrenci/bilgi-yildizlama.js';
 import './yoklama/yoklama-al.js';
 import './sinif/telafi.js';

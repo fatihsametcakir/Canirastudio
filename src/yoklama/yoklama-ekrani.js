@@ -1,14 +1,13 @@
+import { yoklamaOgrenciListesi } from './yoklama-listesi.js';
 import { S } from '../cekirdek/durum.js';
-import { bugunTarih } from '../cekirdek/tarih.js';
+import { bugunTarih, otTarihStr } from '../cekirdek/tarih.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { L3, LC, t } from '../dil/ceviri.js';
 import { sinifGunNo, sinifGunTarihte } from '../hesap/sinif-gunleri.js';
 import { RENK_BAR } from '../ortak/renkler.js';
-import { otTarihStr } from '../ozel-ders/haftalik-takvim.js';
 import { sinifAcikMi } from '../sinif/sinif-acilisi.js';
 import { gunOturumlari, gunTelafi, telafiSatir, yokAlan } from '../takvim/ders-oturumlari.js';
 import { setSyncing } from '../uygulama/veri-akisi.js';
-import { yoklamaOgrenciListesi } from './yoklama-listesi.js';
 
 export async function yoklamaKaydet(sinifId, ogrenciId) {
   const tarih = bugunTarih();

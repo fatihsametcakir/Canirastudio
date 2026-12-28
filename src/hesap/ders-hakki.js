@@ -1,10 +1,6 @@
-import { hediyePayiEkle } from './hediye-etiketi.js';
-import { S } from '../cekirdek/durum.js';
-import { simdikiZaman } from '../cekirdek/saat.js';
-import { bugunTarih } from '../cekirdek/tarih.js';
 import { bugunTarihDe, dersSiniri, odBasGun, saatGeldiMi } from './ders-saati.js';
 import { ogrenciDonukAraliklariniHesapla, tarihDondurulmusMu } from './dondurma-kurallari.js';
-import { odemeAyiKapsiyorMu } from './odeme-ders-tarihleri.js';
+import { hediyePayiEkle } from './hediye-etiketi.js';
 import {
   PASIF_ARTI_KURAL_TARIHI,
   PASIF_SIFIR_TARIHI,
@@ -17,6 +13,8 @@ import {
 } from './pasif-kurallari.js';
 import { odemelerOgSinif } from './sinif-donemleri.js';
 import { sinifGunNo, sinifIlkDers, sinifSonrakiDers } from './sinif-gunleri.js';
+import { S } from '../cekirdek/durum.js';
+import { bugunTarih } from '../cekirdek/tarih.js';
 
 // ── KAYIT İŞLEM ────────────────────────────────────────
 // Zincirde bir ödemenin paketinin NEREDEN başlayacağı. ESKİ ödemeler (zincirDevam bayrağı yok) birebir eski kuralla hesaplanır
@@ -140,77 +138,6 @@ export function zincirDonemBasi(od, zincirBitis, odemeIlkDers, ogId, siId, gecer
         ((e.olay === 'cikis' || e.olay === 'giris') && e.sinifId === siId))
   );
   return ara ? odemeIlkDers : sn;
-}
-// Bir öğrencinin bir sınıftaki ödemelerinden, GÜNCEL TARİHİ GERÇEKTEN KAPSAYAN
-// (süresi henüz dolmamış) ödemeyi bulur. Süresi geçmiş ödemeler döndürülmez.
-function guncelDonemOdemesiBul(ogId, siId) {
-  const si = S.siniflar.find(s => s.id === siId);
-  if (!si) return null;
-  const k = (si.kayitlar || []).find(x => x.ogrenciId === ogId);
-  if (!k) return null;
-  const ods = odemelerOgSinif(ogId, siId);
-  const bugunStr = (() => {
-    const d = simdikiZaman();
-    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
-  })();
-  // Önce aylık tip ödemelerde, güncel ayı doğrudan kapsayan var mı bak
-  const aylikEslesen = ods.find(o => o.odTip === 'aylik' && odemeAyiKapsiyorMu(o, bugunStr));
-  if (aylikEslesen) return aylikEslesen;
-  if (k.tip !== 'paket') return null;
-  // Paket tipi kayıt: hesaplaKayit ile aynı zincir mantığını, hangi ödemenin
-  // dönem aralığının bugünü kapsadığını bulmak için ödeme bazında tekrar kuruyoruz.
-  const gunNoTespit = sinifGunNo(si);
-  const dersGunu = gunNoTespit >= 0 ? gunNoTespit : 1;
-  const bugun = simdikiZaman();
-  bugun.setHours(0, 0, 0, 0);
-  const tatilSet = new Set([...(S.tatiller || []).map(t => t.tarih), ...((si && si.iptalTarihleri) || [])]);
-  function dateStr(t) {
-    const y = t.getFullYear(),
-      m = String(t.getMonth() + 1).padStart(2, '0'),
-      d = String(t.getDate()).padStart(2, '0');
-    return y + '-' + m + '-' + d;
-  }
-  function ilkDersGunu(tarihStr) {
-    return sinifIlkDers(si, tarihStr, dersGunu);
-  }
-  function nDersSonra(bas, n) {
-    let t = new Date(bas.getFullYear(), bas.getMonth(), bas.getDate());
-    let sayac = 1;
-    while (tatilSet.has(dateStr(t))) {
-      t = sinifSonrakiDers(si, t);
-    }
-    while (sayac < n) {
-      t = sinifSonrakiDers(si, t);
-      if (!tatilSet.has(dateStr(t))) sayac++;
-    }
-    return t;
-  }
-  const siraliOd = ods.filter(o => o.tarih).sort(odSirala);
-  if (!siraliOd.length) return null;
-  let zincirBitis = null;
-  const gorulenDonem1 = new Set(),
-    _mD = { kul: [] };
-  for (const od of siraliOd) {
-    const dersSayisi = odemeDersSayisiTekil(od, gorulenDonem1);
-    let donemBas;
-    if (!zincirBitis) {
-      donemBas = ilkDersGunu(od.zincirBas && od.zincirBas > odBasGun(od) ? od.zincirBas : odBasGun(od));
-    } else {
-      zincirBitis = manuelTuket(_mD, k, od, zincirBitis, si, x => tatilSet.has(x), dateStr);
-      donemBas = zincirDonemBasi(od, zincirBitis, ilkDersGunu(odBasGun(od)), ogId, siId, x => tatilSet.has(x), dateStr);
-    }
-    const donemBitis = nDersSonra(donemBas, dersSayisi);
-    if (donemBas <= bugun && bugun <= donemBitis) return od;
-    zincirBitis = donemBitis;
-  }
-  return null;
-}
-// Bir ödemenin kaç ders hakkı verdiği: Tek Ders ödemesi = 1 ders,
-// aylık paket = kapsadığı ay sayısı × 4 (ay seçilmemişse 1 ay).
-function odemeDersSayisi(od) {
-  if (od && od.odTip === 'tekders') return 1;
-  const aySayisi = ((od && od.aylar) || []).length > 0 ? od.aylar.length : 1;
-  return aySayisi * 4;
 }
 // Bir ödemenin kapsadığı ders sayısı — AYNI dönem anahtarı (örn. d5) önceki bir ödemede zaten
 // sayıldıysa tekrar sayılmaz. (Hatalı/tekrarlı "aylar" kaydı örn. '6. Dönem, 11. Dönem' ikinci
@@ -460,7 +387,6 @@ function hakHesapla(ogId, siId, manuelYok) {
     ...(_mKul ? { manuelKul: _mKul } : {})
   };
 }
-
 // Bir öğrencinin sınıftaki kalan dersi, bitişi, gecikmesi ve (varsa) hediye payı
 export function hesaplaKayit(ogId, siId, manuelYok) {
   return hediyePayiEkle(hakHesapla(ogId, siId, manuelYok), ogId, siId);

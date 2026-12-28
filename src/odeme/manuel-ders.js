@@ -4,7 +4,7 @@ import { _poll, db } from '../cekirdek/veritabani.js';
 import { L3, t } from '../dil/ceviri.js';
 import { hesaplaKayit } from '../hesap/ders-hakki.js';
 import { bugunTarihDe } from '../hesap/ders-saati.js';
-import { manuelKuralEkle } from './odeme-kaydet.js';
+import { manuelKuralEkle } from '../hesap/ogrenci-donemleri.js';
 import { ogrenciOlayEkle } from '../ogrenci/ogrenci-gecmisi.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
 import { bitisKisa } from '../ortak/kalan-ders-metni.js';

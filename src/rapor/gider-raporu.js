@@ -1,3 +1,5 @@
+import { egBekleyenAyKey, egOdenmemisEtiket, egYolDugme } from './egitmen-odemeleri.js';
+import { asistanBirikenHtml, egDonemBlokHtml, hesapSatir, pratikHesapNot, zararNotu } from './sinif-detaylari.js';
 import { S } from '../cekirdek/durum.js';
 import { simdikiZaman } from '../cekirdek/saat.js';
 import { ayDevamMi, ayKey } from '../cekirdek/tarih.js';
@@ -7,12 +9,9 @@ import { ayHesapla } from '../hesap/ay-hesabi.js';
 import { EG_BEKLEYEN } from '../hesap/egitmen-odemesi.js';
 import { pratikKiraAyToplami } from '../hesap/kira.js';
 import { ozelGelirKalemleri, ozelKalemKomisyon, ozelKomisyonAy } from '../hesap/ozel-ders.js';
-import { egDonemAraligi, egDonemIndex, egGuncelDonemIndex } from '../hesap/sinif-donemleri.js';
 import { ayBilgiHazirla } from '../hesap/sinif-geliri.js';
 import { RENK_BAR } from '../ortak/renkler.js';
 import { odemeSatirSigdir } from '../ortak/sigdirma.js';
-import { egBekleyenAyKey, egOdenmemisEtiket, egYolDugme } from './egitmen-odemeleri.js';
-import { asistanBirikenHtml, egDonemBlokHtml, hesapSatir, pratikHesapNot, zararNotu } from './sinif-detaylari.js';
 import { SINIF_GUNLER, saatSiraDegeri } from '../sinif/siniflar-ekrani.js';
 
 export let GIDER_RAPOR_ACIK = new Set();
@@ -27,36 +26,6 @@ export function toggleGiderKart(id) {
   const a = GIDER_RAPOR_ACIK.has(id);
   body.classList.toggle('open', a);
   chev.classList.toggle('open', a);
-}
-// ── GİDER RAPORU ───────────────────────────────────────
-// Gider Raporu'nda sınıf bazlı (kira/asistan) hesap için gösterilecek dönem:
-// seçili ay güncel aysa sınıfın güncel dönemi, başka bir aysa o ayın son gününü içeren dönem.
-function giderSinifDonemIdx(si) {
-  if (GIDER_DONEM_IDX[si.id] != null) return GIDER_DONEM_IDX[si.id];
-  const simdi = simdikiZaman();
-  const guncelAy = simdi.getFullYear() + '-' + String(simdi.getMonth() + 1).padStart(2, '0');
-  if (!GIDER_AY || GIDER_AY === guncelAy) return egGuncelDonemIndex(si);
-  const [y, m] = GIDER_AY.split('-').map(Number);
-  const son = new Date(y, m, 0);
-  const str =
-    son.getFullYear() +
-    '-' +
-    String(son.getMonth() + 1).padStart(2, '0') +
-    '-' +
-    String(son.getDate()).padStart(2, '0');
-  // Dönemler 28 gün olduğu için ay sonu çoğu zaman bir SONRAKİ ayda biten dönemin içine düşer
-  // (Kasım ve Aralık aynı dönemi gösterirdi). Bu yüzden seçilen ayda BİTEN dönem alınır.
-  let i = Math.max(0, egDonemIndex(si, str));
-  const ar = egDonemAraligi(si, i);
-  if (i > 0 && ar.bitis > son) i--;
-  return i;
-}
-function sinifDonemDegistir(siId, delta) {
-  const si = S.siniflar.find(s => s.id === siId);
-  if (!si) return;
-  const guncel = giderSinifDonemIdx(si);
-  GIDER_DONEM_IDX[siId] = Math.max(0, guncel + delta);
-  renderGiderRapor();
 }
 export async function renderGiderRapor() {
   const el = document.getElementById('gider-rapor-content');

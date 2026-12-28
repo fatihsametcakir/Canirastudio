@@ -1,6 +1,5 @@
 import { simdikiZaman } from './saat.js';
 import { L3, LANG, LC, t } from '../dil/ceviri.js';
-import { otTarihStr } from '../ozel-ders/haftalik-takvim.js';
 
 export const AYLAR = [
   'Ocak',
@@ -82,10 +81,6 @@ export function daysLeft(d) {
   if (!d) return 999;
   return Math.ceil((new Date(d + 'T00:00:00') - simdikiZaman()) / 864e5);
 }
-function sonrakiAyKey(ay) {
-  const [y, m] = ay.split('-').map(Number);
-  return ayKey(m === 12 ? y + 1 : y, m === 12 ? 1 : m + 1);
-}
 export function ayDevamMi(ay) {
   const s = simdikiZaman();
   return ay === ayKey(s.getFullYear(), s.getMonth() + 1);
@@ -93,5 +88,8 @@ export function ayDevamMi(ay) {
 // ── YOKLAMA SİSTEMİ ────────────────────────────────────
 export function bugunTarih() {
   const d = simdikiZaman();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+export function otTarihStr(d) {
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 }

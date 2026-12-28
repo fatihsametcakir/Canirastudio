@@ -1,5 +1,6 @@
-import { sarmala } from '../cekirdek/ekler.js';
+import { renderTatilListe } from './tatiller.js';
 import { S } from '../cekirdek/durum.js';
+import { sarmala } from '../cekirdek/ekler.js';
 import { bugunTarih, formatDate } from '../cekirdek/tarih.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { L3, LC, t } from '../dil/ceviri.js';
@@ -8,22 +9,14 @@ import { showToast } from '../ortak/bildirim-kutusu.js';
 import { closeModal } from '../ortak/pencere.js';
 import { sinifAcikMi } from '../sinif/sinif-acilisi.js';
 import { sinifOlayEkle } from '../sinif/sinif-gecmisi.js';
-import { renderTatilListe } from './tatiller.js';
 import { renderAll, setSyncing } from '../uygulama/veri-akisi.js';
 
 export let tatilKapsamSec;
-
 let KAPSAM = 'tum';
 function esc(x) {
   return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) {
     return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
   });
-}
-function egAd(id) {
-  var e = (S.egitmenler || []).find(function (x) {
-    return x.id === id;
-  });
-  return e ? e.ad || '' : '';
 }
 function gunSiniflari(tarih) {
   if (!tarih) return [];

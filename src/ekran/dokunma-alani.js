@@ -102,10 +102,6 @@ function planla() {
   clearTimeout(t);
   t = setTimeout(tara, 350);
 }
-function dokunmaRapor() {
-  tara();
-  return RAPOR;
-}
 
 export function baslat() {
   document.addEventListener('DOMContentLoaded', function () {
