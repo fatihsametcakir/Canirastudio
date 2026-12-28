@@ -57,7 +57,7 @@ function ogrenciKur() {
     }),
     fa,
     function () {
-      return mt('Sadece özel ders, asistan', 'Private-lesson only, assistant', 'Только индивидуальные, ассистент');
+      return mt('Sadece özel ders, asistan', 'Private-lesson only, assistant', 'Частный урок, ассистент');
     }
   );
 }

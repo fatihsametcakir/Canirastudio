@@ -257,7 +257,19 @@ function sinifUstDuzenle() {
   r1.appendChild(seviyeSecici());
   const pill = document.createElement('div');
   pill.className = 'sg-sayac';
-  pill.innerHTML = '<b>' + sonuc + '</b> ' + L3('sınıf', 'classes', 'классов');
+  pill.innerHTML =
+    '<b>' +
+    sonuc +
+    '</b> ' +
+    L3(
+      'sınıf',
+      sonuc === 1 ? 'class' : 'classes',
+      sonuc % 10 === 1 && sonuc % 100 !== 11
+        ? 'группа'
+        : sonuc % 10 > 1 && sonuc % 10 < 5 && (sonuc % 100 < 12 || sonuc % 100 > 14)
+          ? 'группы'
+          : 'групп'
+    );
   r1.appendChild(pill);
   const r2 = document.createElement('div');
   r2.className = 'sg-r2';
@@ -289,7 +301,15 @@ function sinifUstDuzenle() {
       ' → <b>' +
       sonuc +
       ' ' +
-      L3('sınıf', 'classes', 'классов') +
+      L3(
+        'sınıf',
+        sonuc === 1 ? 'class' : 'classes',
+        sonuc % 10 === 1 && sonuc % 100 !== 11
+          ? 'группа'
+          : sonuc % 10 > 1 && sonuc % 10 < 5 && (sonuc % 100 < 12 || sonuc % 100 > 14)
+            ? 'группы'
+            : 'групп'
+      ) +
       "</b></span><button type=\"button\" class=\"btn btn-ghost btn-sm\" onclick=\"SINIF_GUN_FILTRE='hepsi';SINIF_EGITMEN_FILTRE='hepsi';SINIF_DANS_FILTRE='hepsi';SINIF_SEVIYE_FILTRE='hepsi';renderSiniflar()\">" +
       t('temizle_btn') +
       '</button>';

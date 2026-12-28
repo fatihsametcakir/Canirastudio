@@ -701,7 +701,13 @@ body {
   margin-left: 8px;
   letter-spacing: 0;
 }
+.dy-bas > span:first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+}
 .dy-bas .dy-ok {
+  flex: none;
+  margin-left: 8px;
   color: var(--text3);
   font-size: 18px;
   transition: transform 0.2s;
@@ -928,4 +934,21 @@ body {
   font: inherit;
   font-size: 14px;
   resize: none;
+}
+/* Boş tarih kutusu: uygulamanın dilinde kalıp */
+input[type='date'].tarih-bos::-webkit-datetime-edit {
+  opacity: 0;
+}
+input[type='date'].tarih-bos::-webkit-date-and-time-value {
+  opacity: 0;
+}
+input[type='date'].tarih-bos::before {
+  content: attr(data-bos);
+  position: absolute;
+  pointer-events: none;
+  white-space: nowrap;
+}
+/* açık temada takvim/saat simgesi koyu */
+:root[data-acik='1'] .field :is(input, select, textarea) {
+  color-scheme: light;
 }

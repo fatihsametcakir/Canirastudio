@@ -1,4 +1,10 @@
-import { BLD_LIM, bildirimDahaEskiVarMi, bildirimGoruldu, bildirimOlaylari } from './bildirim-olaylari.js';
+import {
+  BLD_LIM,
+  bildirimBenden,
+  bildirimDahaEskiVarMi,
+  bildirimGoruldu,
+  bildirimOlaylari
+} from './bildirim-olaylari.js';
 import { S } from '../cekirdek/durum.js';
 import { bugunTarih } from '../cekirdek/tarih.js';
 import { L3, LC, t } from '../dil/ceviri.js';
@@ -35,8 +41,10 @@ export function bildirimHareketHtml(tab) {
           ad = og ? (og.ad + ' ' + (og.soyad || '')).trim() : '—';
         const b =
             g.olay === 'coz' ? ['▶', donmaCozAd(g), 'var(--green)'] : bilgi[g.olay] || ['•', g.olay, 'var(--text3)'],
-          yeni = (g.olusturma || 0) > (_tm ? bildirimGoruldu(g.olay.indexOf('odeme') >= 0 ? 'odeme' : 'ogrenci') : g0);
-        const kim = g.kullanici ? String(g.kullanici).split('@')[0] : '';
+          yeni =
+            !bildirimBenden(g) &&
+            (g.olusturma || 0) > (_tm ? bildirimGoruldu(g.olay.indexOf('odeme') >= 0 ? 'odeme' : 'ogrenci') : g0);
+        const kim = bildirimBenden(g) ? L3('Siz', 'You', 'Вы') : g.kullanici ? String(g.kullanici).split('@')[0] : '';
         const zaman = g.olusturma
           ? new Date(g.olusturma).toLocaleString(LC(), {
               day: 'numeric',

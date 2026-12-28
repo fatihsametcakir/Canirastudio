@@ -36,6 +36,16 @@ function oz(el) {
   }
   return kendi;
 }
+// Pencere açılırken ya da düğmeye basılıyken kutu geçici olarak küçük çizilir (transform: scale); ölçü her zaman gerçek boydan alınır
+function olcek(el) {
+  var w = el.offsetWidth,
+    r = w ? el.getBoundingClientRect().width : 0;
+  return r && Math.abs(r - w) > 0.75 ? r / w : 1;
+}
+function boy(el) {
+  var r = el.getBoundingClientRect();
+  return olcek(el) === 1 ? { width: r.width, height: r.height } : { width: el.offsetWidth, height: el.offsetHeight };
+}
 function satirSay(el) {
   var r = document.createRange();
   r.selectNodeContents(el);
@@ -98,12 +108,12 @@ function icTasar(el) {
     [].forEach.call(el.children, function (c) {
       tw += c.getBoundingClientRect().width;
     });
-    return tw > cw - 1;
+    return tw / olcek(el) > cw - 1;
   }
   var r = document.createRange();
   r.selectNodeContents(el);
   var b = r.getBoundingClientRect();
-  return b.width > cw - 1;
+  return b.width / olcek(el) > cw - 1;
 }
 function uzunMu(el) {
   return (el.textContent || '').replace(/\s+/g, ' ').trim().length > 40;
@@ -229,7 +239,7 @@ function uygula(liste) {
       el.__ds = d;
       kayit.add(el);
       if (cs.display !== 'inline') {
-        x.h0 = el.getBoundingClientRect().height;
+        x.h0 = boy(el).height;
         if (cs.boxSizing !== 'border-box')
           x.h0 -=
             (parseFloat(cs.paddingTop) || 0) +
@@ -401,7 +411,12 @@ function trKilit() {
     C = [];
   for (var i = 0; i < tum.length; i++) {
     var el = tum[i];
-    if (YOK.test(el.tagName) || el.closest('svg,#toast-container,.toast,.drawer-hizli,.stat-val,#portal-hos-geldin'))
+    if (
+      YOK.test(el.tagName) ||
+      el.closest(
+        'svg,#toast-container,.toast,.drawer-hizli,.stat-val,#portal-hos-geldin,.bil-satir,.oc-ust-sag,#od-ay-grid,.sg-sayac,#ben-ad-btn'
+      )
+    )
       continue;
     if (!oz(el) || !(el.offsetWidth || el.offsetHeight)) continue;
     var m = (el.textContent || '').replace(/\s+/g, ' ').trim();
@@ -434,7 +449,7 @@ function trKilit() {
       x[0].nodeValue = x[2];
     });
     ol = C.map(function (el) {
-      var r = el.getBoundingClientRect();
+      var r = boy(el);
       return { w: r.width, h: r.height, l: satirSay(el) };
     });
   } finally {
@@ -463,7 +478,7 @@ function trKilit() {
     var sapan = [],
       dogru = [];
     bek.forEach(function (x) {
-      var r = x.el.getBoundingClientRect();
+      var r = boy(x.el);
       (Math.abs(r.width - x.T.w) < 1.5 && Math.abs(r.height - x.T.h) < 0.9 && satirSay(x.el) <= x.T.l
         ? dogru
         : sapan
@@ -563,7 +578,11 @@ function hepsi() {
     tum = document.body.querySelectorAll('*');
   for (var i = 0; i < tum.length; i++) {
     var el = tum[i];
-    if (YOK.test(el.tagName) || el.closest('svg,.drawer-hizli,.stat-val,#portal-hos-geldin')) continue;
+    if (
+      YOK.test(el.tagName) ||
+      el.closest('svg,.drawer-hizli,.stat-val,#portal-hos-geldin,.bil-satir,.oc-ust-sag,#od-ay-grid')
+    )
+      continue;
     if (el.__trk || el.closest('[data-trk]')) continue;
     if (
       el.__ds &&

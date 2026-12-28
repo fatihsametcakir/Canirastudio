@@ -43,16 +43,19 @@ function bildirimSubedeMi(g) {
     return true;
   }
 }
+/* İşlemi yapan, bakan kişinin kendisi mi: listede 'Siz' yazar, zil sayısına ve 'Yeni' işaretine girmez */
+export function bildirimBenden(g) {
+  const ben = String(onayKendiEposta() || '').toLowerCase();
+  return !!ben && String(g.kullanici || '').toLowerCase() === ben;
+}
 export function bildirimOlaylari(tab, sinirsiz) {
-  const ben = String(onayKendiEposta() || '').toLowerCase(),
-    lim = BLD_ESKI ? BILDIRIM_BASLANGIC : Math.max(Date.now() - 14 * 86400000, BILDIRIM_BASLANGIC);
+  const lim = BLD_ESKI ? BILDIRIM_BASLANGIC : Math.max(Date.now() - 14 * 86400000, BILDIRIM_BASLANGIC);
   const l = (S.ogrenciGecmisi || [])
     .filter(
       g =>
         BILDIRIM_OLAYLAR[tab].includes(g.olay) &&
         (g.olay !== 'coz' || !g.iptal) &&
         (g.olusturma || 0) > lim &&
-        String(g.kullanici || '').toLowerCase() !== ben &&
         bildirimSubedeMi(g)
     )
     .sort((a, b) => (b.olusturma || 0) - (a.olusturma || 0));
@@ -89,7 +92,7 @@ export function bildirimDahaEskiVarMi(tab) {
 export function bildirimYeniSayi(tab) {
   try {
     const g = bildirimGoruldu(tab);
-    return bildirimOlaylari(tab).filter(x => (x.olusturma || 0) > g).length;
+    return bildirimOlaylari(tab, true).filter(x => (x.olusturma || 0) > g && !bildirimBenden(x)).length;
   } catch (e) {
     return 0;
   }

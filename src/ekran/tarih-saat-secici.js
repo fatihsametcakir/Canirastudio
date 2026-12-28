@@ -260,6 +260,42 @@ function ac(inp) {
   if (inp.type === 'time') saatAc(inp);
   else takvimAc(inp);
 }
+/* Boş tarih kutusunda telefonun dilindeki 'gg.aa.yyyy' yerine uygulamanın dilindeki kalıp yazar (teknik adı: localized placeholder) */
+function bosYaz(i) {
+  if (i.type !== 'date') return;
+  const l = loc(),
+    y = /^en/.test(l) ? 'dd.mm.yyyy' : /^ru/.test(l) ? 'дд.мм.гггг' : 'gg.aa.yyyy',
+    bos = !i.value;
+  if (i.getAttribute('data-bos') !== y) i.setAttribute('data-bos', y);
+  if (i.classList.contains('tarih-bos') !== bos) i.classList.toggle('tarih-bos', bos);
+}
+let bosBekle = false;
+function bosTara() {
+  bosBekle = false;
+  document.querySelectorAll('input[type=date]').forEach(bosYaz);
+}
+function bosPlan() {
+  if (bosBekle) return;
+  bosBekle = true;
+  requestAnimationFrame(bosTara);
+}
+function bosTarihKur() {
+  // Kodla değer atanınca olay oluşmaz; aynı karede güncellensin diye atama izlenir
+  const asil = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+  Object.defineProperty(HTMLInputElement.prototype, 'value', {
+    configurable: true,
+    enumerable: asil.enumerable,
+    get: asil.get,
+    set(v) {
+      asil.set.call(this, v);
+      if (this.type === 'date') bosYaz(this);
+    }
+  });
+  new MutationObserver(bosPlan).observe(document.body, { subtree: true, childList: true, characterData: true });
+  document.addEventListener('input', bosPlan, true);
+  document.addEventListener('change', bosPlan, true);
+  bosTara();
+}
 function hedef(e) {
   var t = e.target;
   if (!t || !t.closest) return null;
@@ -268,6 +304,7 @@ function hedef(e) {
 }
 
 export function baslat() {
+  bosTarihKur();
   document.addEventListener(
     'mousedown',
     function (e) {

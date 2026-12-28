@@ -66,9 +66,23 @@
 }
 .ay-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  --sut: 3;
+  grid-template-columns: repeat(var(--sut), minmax(0, 1fr));
   gap: 6px;
   margin-top: 8px;
+  container-type: inline-size;
+}
+/* Tarihler tek satır ve hepsi aynı puntoda: en uzun tarihin eni (--en, em) kutuya sığacak kadar küçülür (container query units) */
+.ay-tarih {
+  font-size: 9px;
+  font-size: min(9px, calc(((100cqw - (var(--sut) - 1) * 6px) / var(--sut) - 8px) / var(--en, 10)));
+  opacity: 0.75;
+  margin-top: 1px;
+  white-space: nowrap;
+}
+#od-ay-grid .ay-btn {
+  padding-left: 2px;
+  padding-right: 2px;
 }
 .ay-btn:active {
   transform: scale(0.94);
@@ -217,7 +231,7 @@
     margin-bottom: 9px;
   }
   #m-odeme .ay-grid {
-    grid-template-columns: repeat(6, 1fr);
+    --sut: 6;
     max-height: 260px;
     overflow-y: auto;
     padding-right: 4px;

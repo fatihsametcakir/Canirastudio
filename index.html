@@ -319,7 +319,7 @@ html,body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-seri
 .av-k{background:linear-gradient(135deg,#f472b630,#f472b615);color:var(--pink);border:1px solid #f472b635;}
 .av-e{background:linear-gradient(135deg,#22d3ee30,#22d3ee15);color:var(--cyan);border:1px solid #22d3ee35;}
 .av-pasif{background:var(--surface2);color:var(--text3);border:1px solid var(--border2);}
-.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:500;}
+.badge{display:inline-flex;align-items:center;justify-content:center;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:500;}
 .badge-red{background:#ff6b6b18;color:var(--accent);border:1px solid #ff6b6b25;}
 .badge-cyan{background:var(--cyanbg);color:var(--cyan);border:1px solid #22d3ee25;}
 .badge-green{background:var(--greenbg);color:var(--green);border:1px solid #34d39925;}
@@ -405,6 +405,7 @@ html,body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-seri
 .odeme-sinif-baslik{display:flex;align-items:center;justify-content:space-between;padding:13px 15px;cursor:pointer;background:transparent;user-select:none;transition:transform .15s;border-left:3px solid var(--grup-renk,var(--border2));}
 .odeme-sinif-grup .pay-alert{background:linear-gradient(135deg,color-mix(in srgb,var(--gr) 14%,var(--surface2)),color-mix(in srgb,var(--gr) 4%,var(--surface)) 75%);border:1px solid color-mix(in srgb,var(--gr) 40%,var(--border2));}
 .odeme-sinif-baslik:active{transform:scale(.98);}
+.odeme-sinif-baslik>div:first-child{flex:1 1 auto;min-width:0;} /* ad satırı tam genişlikte: yazı, altındaki rozetin enine göre küçülmesin */
 .odeme-sinif-adi{font-family:'Fraunces',serif;font-size:15px;font-weight:600;}
 .odeme-sinif-chevron{font-size:18px;color:var(--text2);transition:transform .2s cubic-bezier(.34,1.56,.64,1);flex-shrink:0;}
 .odeme-sinif-chevron.open{transform:rotate(90deg);}
@@ -468,6 +469,7 @@ body.portal-modu .overlay{z-index:9500;}
 .oog-ara-item:active{opacity:.8;}
 .oog-ara-item span.oai-not{font-size:11px;color:var(--text3);}
 .field input,.field select,.field textarea{width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:12px 14px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;outline:none;transition:border-color .2s;color-scheme:dark;}
+:root[data-acik="1"] .field :is(input,select,textarea){color-scheme:light;} /* açık temada takvim/saat simgesi koyu */
 .field input:focus,.field select:focus,.field textarea:focus{border-color:#ff6b6b70;box-shadow:0 0 0 3px #ff6b6b1a;}
 .field select option{background:var(--surface2);}
 .field textarea{resize:none;height:72px;}
@@ -519,7 +521,10 @@ body.portal-modu .overlay{z-index:9500;}
 .yd-efsane i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:-1px;}
 .yd-efsane .yd-eski{background:var(--amber);}.yd-efsane .yd-ok{background:var(--green);}.yd-efsane .yd-hata{background:var(--accent);}.yd-efsane .yd-yok{border:1.5px dashed var(--accent);box-sizing:border-box;}
 .confirm-sheet{background:var(--surface);border-radius:26px 26px 0 0;border-top:1px solid var(--border2);padding:26px 20px 34px;width:100%;max-width:480px;position:relative;}
-.ay-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;}
+.ay-grid{--sut:3;display:grid;grid-template-columns:repeat(var(--sut),minmax(0,1fr));gap:6px;margin-top:8px;container-type:inline-size;}
+/* Tarihler tek satır ve hepsi aynı puntoda: en uzun tarihin eni (--en, em) kutuya sığacak kadar küçülür (container query units) */
+.ay-tarih{font-size:9px;font-size:min(9px,calc(((100cqw - (var(--sut) - 1)*6px)/var(--sut) - 8px)/var(--en,10)));opacity:.75;margin-top:1px;white-space:nowrap;}
+#od-ay-grid .ay-btn{padding-left:2px;padding-right:2px;}
 .ay-btn{background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:9px 5px;text-align:center;cursor:pointer;font-size:12px;color:var(--text2);transition:all .2s cubic-bezier(.34,1.56,.64,1);}
 .ay-btn:active{transform:scale(.94);}
 .ay-btn.active{background:#ff6b6b28;border-color:#ff6b6b60;color:var(--accent);font-weight:600;box-shadow:0 3px 8px -3px #ff6b6b50;}
@@ -827,7 +832,7 @@ body.portal-modu .overlay{z-index:9500;}
      alanlarının her zaman scrollsuz görünür kalmasını sağlıyoruz. */
   #m-odeme .sheet{max-width:min(94vw,1400px);max-height:calc(var(--vh,1vh)*97);}
   #m-odeme .field{margin-bottom:9px;}
-  #m-odeme .ay-grid{grid-template-columns:repeat(6,1fr);max-height:260px;overflow-y:auto;padding-right:4px;}
+  #m-odeme .ay-grid{--sut:6;max-height:260px;overflow-y:auto;padding-right:4px;}
   /* Tutar / Ödeme Tarihi / Yöntem: genel 2 sütunlu forma bırakılırsa Yöntem tek başına
      bir sonraki satıra düşüp sağ tarafı boş bırakıyordu — bu üçü özel olarak tek satırda
      3 sütuna diziliyor, geniş popup'taki boş alanı değerlendiriyor. */
@@ -2352,11 +2357,16 @@ select#sube-sel,select#std-sube-sel{border-radius:99px!important;padding:11px 30
 #gider-rapor-content .gider-ozet-kart>div[style*="justify-content:space-between"]>div:last-child{flex:0 0 42%;text-align:right;align-self:stretch;display:flex;align-items:center;justify-content:flex-end;border-left:1px solid var(--border2);padding-left:12px;white-space:nowrap}
 #gider-rapor-content [style*="font-size:22px"]{font-size:24px!important}
 #gider-rapor-content [style*="font-size:18px"]{font-size:19px!important}
+/* Boş tarih kutusu: uygulamanın dilinde kalıp */
+input[type=date].tarih-bos::-webkit-datetime-edit{opacity:0}
+input[type=date].tarih-bos::-webkit-date-and-time-value{opacity:0}
+input[type=date].tarih-bos::before{content:attr(data-bos);position:absolute;pointer-events:none;white-space:nowrap}
 /* Formlarda "Diğer ayarlar" */
 .dy-grup{margin:8px 0 12px;border:1px solid var(--border2);border-radius:var(--kart-r);overflow:hidden;background:color-mix(in srgb,var(--sade-g) 6%,var(--surface))}
 .dy-bas{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;padding:8px 12px;background:none;border:none;color:var(--text);font-family:inherit;font-size:13px;font-weight:600;letter-spacing:.04em;cursor:pointer;text-align:left}
 .dy-bas small{font-weight:400;font-size:11px;color:var(--text3);margin-left:8px;letter-spacing:0}
-.dy-bas .dy-ok{color:var(--text3);font-size:18px;transition:transform .2s}
+.dy-bas>span:first-child{flex:1 1 auto;min-width:0}
+.dy-bas .dy-ok{flex:none;margin-left:8px;color:var(--text3);font-size:18px;transition:transform .2s}
 .dy-grup.acik .dy-ok{transform:rotate(90deg)}
 .dy-govde{display:none;padding:2px 12px 10px;border-top:1px solid var(--border2)}
 .dy-grup.acik .dy-govde{display:block}
@@ -4606,13 +4616,13 @@ try{
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js"></script>
 
 <script src="canli-parca/asistan-paneli.41d02841.js" id="asistan-paneli"></script>
-<script src="canli-parca/ana-01.9ea56fe6.js"></script>
-<script src="canli-parca/ana-02.f7d63993.js"></script>
-<script src="canli-parca/ana-03.618bea1d.js"></script>
-<script src="canli-parca/ana-04.fa500173.js"></script>
+<script src="canli-parca/ana-01.72000039.js"></script>
+<script src="canli-parca/ana-02.669aeb43.js"></script>
+<script src="canli-parca/ana-03.24d7b006.js"></script>
+<script src="canli-parca/ana-04.ce73960e.js"></script>
 <script src="canli-parca/ana-05.d7f18a18.js"></script>
 <script src="canli-parca/ana-06.ae841ceb.js"></script>
-<script src="canli-parca/ana-07.f5384e50.js"></script>
+<script src="canli-parca/ana-07.ce90ed32.js"></script>
 <script src="canli-parca/ana-08.d999e62f.js"></script>
 <div class="overlay" id="m-uyari" style="z-index:100000;"><div class="confirm-sheet">
   <div class="sheet-handle"></div>
@@ -4625,13 +4635,13 @@ try{
   </div>
 </div></div>
 <script src="canli-parca/p.132f0679.js"></script>
-<script src="canli-parca/p.34707c5b.js"></script>
+<script src="canli-parca/p.028ea45d.js"></script>
 <script src="canli-parca/p.1f6b498d.js"></script>
 <script src="canli-parca/p.a30e776c.js"></script>
 
 <script src="canli-parca/p.0359c918.js"></script>
 
-<script src="canli-parca/p.57486114.js"></script>
+<script src="canli-parca/p.2e45f207.js"></script>
 
 <script src="canli-parca/p.1059e5df.js"></script>
 
@@ -4659,7 +4669,7 @@ try{
 <script src="canli-parca/p.833a745b.js"></script>
 
 <script src="canli-parca/p.99ae6d29.js"></script>
-<script src="canli-parca/p.92321631.js"></script>
+<script src="canli-parca/p.db21a003.js"></script>
 
 <script src="canli-parca/p.9725e758.js"></script>
 
@@ -4813,7 +4823,7 @@ try{
 <link rel="stylesheet" href="canli-parca/gr-pdf-css.6ee66e31.css" id="gr-pdf-css">
 <script src="canli-parca/gr-pdf-js.9e4d631f.js" id="gr-pdf-js"></script>
 <script src="canli-parca/ikon-sistemi-js.c0b914f2.js" id="ikon-sistemi-js"></script>
-<script src="canli-parca/kalan-ders-tek-hap.b863293f.js" id="kalan-ders-tek-hap"></script>
+<script src="canli-parca/kalan-ders-tek-hap.36c23384.js" id="kalan-ders-tek-hap"></script>
 <script src="canli-parca/odeme-tip-kilidi.9d82d2a1.js" id="odeme-tip-kilidi"></script>
 <link rel="stylesheet" href="canli-parca/od-son-not-css.42f481bf.css" id="od-son-not-css">
 <script src="canli-parca/od-son-not-js.ff24f3c4.js" id="od-son-not-js"></script>

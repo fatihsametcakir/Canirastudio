@@ -18,7 +18,7 @@ function sinifUstDuzenle(){
   eg.removeAttribute('style');eg.style.flex='1 1 0';eg.style.minWidth='0';
   if(SINIF_EGITMEN_FILTRE!=='hepsi')eg.classList.add('og-durum-act');
   r1.appendChild(eg);r1.appendChild(seviyeSecici());
-  const pill=document.createElement('div');pill.className='sg-sayac';pill.innerHTML='<b>'+sonuc+'</b> '+(L3('sınıf','classes','классов'));r1.appendChild(pill);
+  const pill=document.createElement('div');pill.className='sg-sayac';pill.innerHTML='<b>'+sonuc+'</b> '+(L3('sınıf',sonuc===1?'class':'classes',sonuc%10===1&&sonuc%100!==11?'группа':sonuc%10>1&&sonuc%10<5&&(sonuc%100<12||sonuc%100>14)?'группы':'групп'));r1.appendChild(pill);
   const r2=document.createElement('div');r2.className='sg-r2';
   r2.innerHTML=chip('hepsi',L3('Tümü','All','Все'),liste.length)+sinifGorunenGunler().map(g=>chip(g,KIS[g],say(g))).join('');
   wrap.appendChild(r1);if(typeof DANS_SATIR==='function')DANS_SATIR(wrap);wrap.appendChild(r2);
@@ -28,7 +28,7 @@ function sinifUstDuzenle(){
     if(SINIF_DANS_FILTRE!=='hepsi')p.push(dansAdCevir(dansAd(SINIF_DANS_FILTRE)));
     if(SINIF_SEVIYE_FILTRE!=='hepsi')p.push(SINIF_SEVIYE_FILTRE==='yok'?L3('Seviyesi Boş','No Level Set','Без уровня'):seviyeAd(SINIF_SEVIYE_FILTRE));
     const r3=document.createElement('div');r3.className='sg-r3';
-    r3.innerHTML='<span>'+p.join(' · ')+' → <b>'+sonuc+' '+(L3('sınıf','classes','классов'))+'</b></span><button type="button" class="btn btn-ghost btn-sm" onclick="SINIF_GUN_FILTRE=\'hepsi\';SINIF_EGITMEN_FILTRE=\'hepsi\';SINIF_DANS_FILTRE=\'hepsi\';SINIF_SEVIYE_FILTRE=\'hepsi\';renderSiniflar()">'+t('temizle_btn')+'</button>';
+    r3.innerHTML='<span>'+p.join(' · ')+' → <b>'+sonuc+' '+(L3('sınıf',sonuc===1?'class':'classes',sonuc%10===1&&sonuc%100!==11?'группа':sonuc%10>1&&sonuc%10<5&&(sonuc%100<12||sonuc%100>14)?'группы':'групп'))+'</b></span><button type="button" class="btn btn-ghost btn-sm" onclick="SINIF_GUN_FILTRE=\'hepsi\';SINIF_EGITMEN_FILTRE=\'hepsi\';SINIF_DANS_FILTRE=\'hepsi\';SINIF_SEVIYE_FILTRE=\'hepsi\';renderSiniflar()">'+t('temizle_btn')+'</button>';
     wrap.appendChild(r3);
   }
   el.innerHTML='';el.style.display='block';el.appendChild(wrap);
@@ -350,7 +350,7 @@ function renderOdemeler(){try{setTimeout(odemeSatirSigdir,0);}catch(e){}
   {const _ek=og=>S.ozelPaketler.filter(p=>p.ogrenciId===og.id).reduce((t0,p)=>t0+ozelPaketEksikTutar(p),0)>0?0:1;const _s=ozelListe.map((og,i)=>({og,i,k:_ek(og)}));_s.sort((x,y)=>x.k-y.k||x.i-y.i);ozelListe.splice(0,ozelListe.length,..._s.map(x=>x.og));}
   if(ozelListe.length){
     const acik=aramaKucuk?true:ODEME_ACIK.has('_ozel_');
-    html+=`<div class="odeme-sinif-grup" style="--grup-renk:var(--purple);"><div class="odeme-sinif-baslik" onclick="toggleOdemeSinif('_ozel_')" style="--grup-renk:var(--purple);"><div><div class="odeme-sinif-adi" style="color:var(--purple);">${t('ozel_dersler')}</div><div style="font-size:12px;color:var(--text2);margin-top:2px;">${ozelListe.length} ${t('lbl_ogrenci_kucuk')}</div></div><span class="odeme-sinif-chevron${acik?' open':''}" id="odeme-chev-_ozel_">›</span></div><div class="odeme-sinif-body${acik?' open':''}" id="odeme-body-_ozel_">`;
+    html+=`<div class="odeme-sinif-grup" style="--grup-renk:var(--purple);"><div class="odeme-sinif-baslik" onclick="toggleOdemeSinif('_ozel_')" style="--grup-renk:var(--purple);"><div><div class="odeme-sinif-adi" style="color:var(--purple);">${t('ozel_dersler')}</div><div style="font-size:12px;color:var(--text2);margin-top:2px;">${ogrenciAdet(ozelListe.length)}</div></div><span class="odeme-sinif-chevron${acik?' open':''}" id="odeme-chev-_ozel_">›</span></div><div class="odeme-sinif-body${acik?' open':''}" id="odeme-body-_ozel_">`;
     ozelListe.forEach(og=>{
       const paketler=S.ozelPaketler.filter(p=>p.ogrenciId===og.id).sort((a,b)=>b.olusturma-a.olusturma);
       const topOzel=paketler.reduce((s,p)=>s+ozelPaketOdenen(p),0);

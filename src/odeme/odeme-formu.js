@@ -26,6 +26,21 @@ export let OD_AYLAR = [],
   OD_ONCEKI = new Set(),
   OD_ESKI_AYLAR = [],
   OD_BASKA = new Set();
+const donemKartAd = x => {
+  const m = /^(\d+)\. Dönem$/.exec(x);
+  return m ? L3(x, 'Period ' + m[1], 'Период ' + m[1]) : x;
+};
+let olcCizim = null;
+/* en uzun tarihin eni, punto başına (em); seçili kutu kalın yazdığından kalın ölçülür */
+function donemTarihEni(el, liste) {
+  try {
+    olcCizim = olcCizim || document.createElement('canvas').getContext('2d');
+    olcCizim.font = '600 100px ' + getComputedStyle(el).fontFamily;
+    return ((Math.max(1, ...liste.map(x => olcCizim.measureText(x).width)) / 100) * 1.05).toFixed(2);
+  } catch (e) {
+    return '13';
+  }
+}
 export function buildAyGrid(ogId, siId, editId, koru) {
   // koru: tarih değişince kartları yenile, seçili dönemleri koru
   if (!koru) {
@@ -201,6 +216,13 @@ export function buildAyGrid(ogId, siId, editId, koru) {
     OD_AYLAR = OD_TIP === 'aylik' ? OD_SIRA.slice(0, koru ? OD_AYLAR.length : 1).map(d => d.key) : [];
   }
   const siraKapali = new Set(editId ? [] : OD_SIRA.slice(OD_AYLAR.length + 1).map(d => d.key));
+  grid.style.setProperty(
+    '--en',
+    donemTarihEni(
+      grid,
+      donemler.map(d => d.altLabel)
+    )
+  );
   grid.innerHTML = donemler
     .map(d => {
       const odendi = odenenDonemler.has(d.key);
@@ -210,7 +232,7 @@ export function buildAyGrid(ogId, siId, editId, koru) {
       if (sec) cls += ' active';
       else if (odendi) cls += ' odendi';
       else if (siraKapali.has(d.key)) cls += ' sira-degil';
-      return `<div class="${cls}" data-d="${d.key}" onclick="toggleAy(this,'${d.key}'${d.ekler.length ? `,'${d.ekler.join()}'` : ''})" title="${odendi && !sec ? 'Bu dönem zaten ödendi — yine de seçebilirsiniz' : ''}">${d.label}${odendi && !sec ? '✓' : ''}<div style="font-size:9px;opacity:.75;margin-top:1px;">${d.altLabel}</div></div>`;
+      return `<div class="${cls}" data-d="${d.key}" onclick="toggleAy(this,'${d.key}'${d.ekler.length ? `,'${d.ekler.join()}'` : ''})" title="${odendi && !sec ? 'Bu dönem zaten ödendi — yine de seçebilirsiniz' : ''}">${donemKartAd(d.label)}${odendi && !sec ? ' ✓' : ''}<div class="ay-tarih">${d.altLabel}</div></div>`;
     })
     .join('');
   const uyariEl = document.getElementById('od-ay-eski-uyari');

@@ -128,7 +128,7 @@ html,body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-seri
 .av-k{background:linear-gradient(135deg,#f472b630,#f472b615);color:var(--pink);border:1px solid #f472b635;}
 .av-e{background:linear-gradient(135deg,#22d3ee30,#22d3ee15);color:var(--cyan);border:1px solid #22d3ee35;}
 .av-pasif{background:var(--surface2);color:var(--text3);border:1px solid var(--border2);}
-.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:500;}
+.badge{display:inline-flex;align-items:center;justify-content:center;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:500;}
 .badge-red{background:#ff6b6b18;color:var(--accent);border:1px solid #ff6b6b25;}
 .badge-cyan{background:var(--cyanbg);color:var(--cyan);border:1px solid #22d3ee25;}
 .badge-green{background:var(--greenbg);color:var(--green);border:1px solid #34d39925;}
@@ -214,6 +214,7 @@ html,body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-seri
 .odeme-sinif-baslik{display:flex;align-items:center;justify-content:space-between;padding:13px 15px;cursor:pointer;background:transparent;user-select:none;transition:transform .15s;border-left:3px solid var(--grup-renk,var(--border2));}
 .odeme-sinif-grup .pay-alert{background:linear-gradient(135deg,color-mix(in srgb,var(--gr) 14%,var(--surface2)),color-mix(in srgb,var(--gr) 4%,var(--surface)) 75%);border:1px solid color-mix(in srgb,var(--gr) 40%,var(--border2));}
 .odeme-sinif-baslik:active{transform:scale(.98);}
+.odeme-sinif-baslik>div:first-child{flex:1 1 auto;min-width:0;} /* ad satırı tam genişlikte: yazı, altındaki rozetin enine göre küçülmesin */
 .odeme-sinif-adi{font-family:'Fraunces',serif;font-size:15px;font-weight:600;}
 .odeme-sinif-chevron{font-size:18px;color:var(--text2);transition:transform .2s cubic-bezier(.34,1.56,.64,1);flex-shrink:0;}
 .odeme-sinif-chevron.open{transform:rotate(90deg);}
@@ -277,6 +278,7 @@ body.portal-modu .overlay{z-index:9500;}
 .oog-ara-item:active{opacity:.8;}
 .oog-ara-item span.oai-not{font-size:11px;color:var(--text3);}
 .field input,.field select,.field textarea{width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:12px 14px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;outline:none;transition:border-color .2s;color-scheme:dark;}
+:root[data-acik="1"] .field :is(input,select,textarea){color-scheme:light;} /* açık temada takvim/saat simgesi koyu */
 .field input:focus,.field select:focus,.field textarea:focus{border-color:#ff6b6b70;box-shadow:0 0 0 3px #ff6b6b1a;}
 .field select option{background:var(--surface2);}
 .field textarea{resize:none;height:72px;}
@@ -328,7 +330,10 @@ body.portal-modu .overlay{z-index:9500;}
 .yd-efsane i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:-1px;}
 .yd-efsane .yd-eski{background:var(--amber);}.yd-efsane .yd-ok{background:var(--green);}.yd-efsane .yd-hata{background:var(--accent);}.yd-efsane .yd-yok{border:1.5px dashed var(--accent);box-sizing:border-box;}
 .confirm-sheet{background:var(--surface);border-radius:26px 26px 0 0;border-top:1px solid var(--border2);padding:26px 20px 34px;width:100%;max-width:480px;position:relative;}
-.ay-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;}
+.ay-grid{--sut:3;display:grid;grid-template-columns:repeat(var(--sut),minmax(0,1fr));gap:6px;margin-top:8px;container-type:inline-size;}
+/* Tarihler tek satır ve hepsi aynı puntoda: en uzun tarihin eni (--en, em) kutuya sığacak kadar küçülür (container query units) */
+.ay-tarih{font-size:9px;font-size:min(9px,calc(((100cqw - (var(--sut) - 1)*6px)/var(--sut) - 8px)/var(--en,10)));opacity:.75;margin-top:1px;white-space:nowrap;}
+#od-ay-grid .ay-btn{padding-left:2px;padding-right:2px;}
 .ay-btn{background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:9px 5px;text-align:center;cursor:pointer;font-size:12px;color:var(--text2);transition:all .2s cubic-bezier(.34,1.56,.64,1);}
 .ay-btn:active{transform:scale(.94);}
 .ay-btn.active{background:#ff6b6b28;border-color:#ff6b6b60;color:var(--accent);font-weight:600;box-shadow:0 3px 8px -3px #ff6b6b50;}
@@ -636,7 +641,7 @@ body.portal-modu .overlay{z-index:9500;}
      alanlarının her zaman scrollsuz görünür kalmasını sağlıyoruz. */
   #m-odeme .sheet{max-width:min(94vw,1400px);max-height:calc(var(--vh,1vh)*97);}
   #m-odeme .field{margin-bottom:9px;}
-  #m-odeme .ay-grid{grid-template-columns:repeat(6,1fr);max-height:260px;overflow-y:auto;padding-right:4px;}
+  #m-odeme .ay-grid{--sut:6;max-height:260px;overflow-y:auto;padding-right:4px;}
   /* Tutar / Ödeme Tarihi / Yöntem: genel 2 sütunlu forma bırakılırsa Yöntem tek başına
      bir sonraki satıra düşüp sağ tarafı boş bırakıyordu — bu üçü özel olarak tek satırda
      3 sütuna diziliyor, geniş popup'taki boş alanı değerlendiriyor. */
@@ -709,7 +714,7 @@ textarea{border:1.5px solid #d9ac5280;box-shadow:inset 0 0 0 1px #d9ac5214;}
 .og-seg button:last-child{border-right:none;}
 .og-seg button{overflow:hidden;text-overflow:clip;} /* yazı hiçbir dilde komşu sekmeye taşmaz */
 .og-seg button .n{font-weight:500;opacity:.8;font-size:.92em;margin-left:2px;}
-.og-seg button{padding-left:7px;padding-right:7px;}
+.og-seg button{padding-left:4px;padding-right:4px;}
 .og-seg button .n{margin-left:4px;}
 .og-seg button.act{background:var(--green);color:var(--bg);font-weight:700;}
 .og-cins{display:flex;gap:6px;margin-bottom:10px;}

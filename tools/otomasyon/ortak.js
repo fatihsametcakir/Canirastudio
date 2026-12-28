@@ -6,9 +6,9 @@ const KOK = path.resolve(__dirname, '..', '..');
 async function tarayici() { return chromium.launch(); }
 
 // Sayfayı açar; ağ isteklerini (Firebase, yazı tipi, CDN) keser, açılış/giriş ekranını gizler.
-async function sayfaAc(b, dosya = 'test.html', { genislik = 390, yukseklik = 844 } = {}) {
+async function sayfaAc(b, dosya = 'test.html', { genislik = 390, yukseklik = 844, animasyon = false } = {}) {
   if (process.env.TEST_SAYFA && dosya === 'test.html') dosya = process.env.TEST_SAYFA; // aynı testleri başka bir sayfaya karşı çalıştırmak için (ör. test2.html)
-  const ctx = await b.newContext({ viewport: { width: genislik, height: yukseklik }, reducedMotion: 'reduce' });
+  const ctx = await b.newContext({ viewport: { width: genislik, height: yukseklik }, reducedMotion: animasyon ? 'no-preference' : 'reduce' });
   const p = await ctx.newPage();
   p.hatalar = [];
   p.on('pageerror', e => p.hatalar.push(String(e.message || e).slice(0, 200)));
@@ -16,7 +16,7 @@ async function sayfaAc(b, dosya = 'test.html', { genislik = 390, yukseklik = 844
   p.on('dialog', d => { d.dismiss().catch(() => {}); });
   await p.route('**/*', r => (r.request().url().startsWith('file:') ? r.continue() : r.abort()));
   await p.goto('file://' + path.join(KOK, dosya));
-  await p.addStyleTag({ content: '*{animation:none!important;transition:none!important}' });
+  if (!animasyon) await p.addStyleTag({ content: '*{animation:none!important;transition:none!important}' }); // animasyon:true = telefondaki gibi (pencere açılırken ölçüm hatalarını yakalar)
   await p.waitForFunction(() => typeof hesaplaKayit === 'function' && typeof S === 'object', null, { timeout: 15000 });
   await p.evaluate(() => {
     ['splash', 'login-screen'].forEach(i => { const e = document.getElementById(i); if (e) e.style.display = 'none'; });
