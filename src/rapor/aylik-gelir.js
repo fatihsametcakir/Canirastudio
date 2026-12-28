@@ -11,8 +11,21 @@ import { closeModal } from '../ortak/pencere.js';
 import { RENK_BAR } from '../ortak/renkler.js';
 import { openOzelPaketModal } from '../ozel-ders/paket-formu.js';
 import { ekGelirAdGoster, ekGelirlerListe } from '../parametre/ek-gelirler.js';
+import { SINIF_GUNLER, saatSiraDegeri } from '../sinif/siniflar-ekrani.js';
 import { srRenk } from './gider-raporu.js';
 
+// Ayın sınıfları güne (Pazartesi → Pazar), sonra saate, sonra ada göre; günü bilinmeyen en sonda
+function gelirSinifSirala(gruplar) {
+  const sira = ad => {
+    const si = S.siniflar.find(x => x.ad === ad) || {};
+    const g = SINIF_GUNLER.indexOf(si.gun);
+    return [g < 0 ? 99 : g, saatSiraDegeri(si.saat)];
+  };
+  return Object.entries(gruplar)
+    .map(x => [x, sira(x[0])])
+    .sort((a, b) => a[1][0] - b[1][0] || a[1][1] - b[1][1] || a[0][0].localeCompare(b[0][0], 'tr'))
+    .map(x => x[0]);
+}
 export function toggleGelirSinif(id) {
   if (GELIR_ACIK.has(id)) GELIR_ACIK.delete(id);
   else GELIR_ACIK.add(id);
@@ -115,7 +128,7 @@ export function renderGelir() {
         <span class="chev-btn" style="--kart-renk:${ayRenk};flex:none;margin-left:8px;${acik ? 'transform:rotate(90deg)' : ''}">›</span>
       </div>
       <div class="gelir-detay${acik ? ' open' : ''}" id="gelir-detay-${key}">
-        ${Object.entries(gruplar)
+        ${gelirSinifSirala(gruplar)
           .map(([siAd, siToplam]) => {
             const si = S.siniflar.find(s => s.ad === siAd);
             const siAcik = GELIR_ACIK.has(key + '_' + siAd);

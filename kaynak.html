@@ -8163,6 +8163,11 @@ window.addEventListener('resize',()=>{try{odemeSatirSigdir();}catch(e){}});
 if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',()=>{try{odemeSatirSigdir();}catch(e){}});
 function toggleOdemeSinif(id){try{setTimeout(odemeSatirSigdir,30);}catch(e){}if(ODEME_ACIK.has(id))ODEME_ACIK.delete(id);else ODEME_ACIK.add(id);const body=document.getElementById('odeme-body-'+id),chev=document.getElementById('odeme-chev-'+id);if(!body||!chev)return;const a=ODEME_ACIK.has(id);body.classList.toggle('open',a);chev.classList.toggle('open',a);}
 function toggleGiderKart(id){if(GIDER_RAPOR_ACIK.has(id))GIDER_RAPOR_ACIK.delete(id);else GIDER_RAPOR_ACIK.add(id);const body=document.getElementById('gr-body-'+id),chev=document.getElementById('gr-chev-'+id);if(!body||!chev)return;const a=GIDER_RAPOR_ACIK.has(id);body.classList.toggle('open',a);chev.classList.toggle('open',a);}
+// Aylık Gelir: ayın sınıfları güne (Pazartesi → Pazar), sonra saate, sonra ada göre; günü bilinmeyen en sonda
+function gelirSinifSirala(gruplar){
+  const sira=ad=>{const si=S.siniflar.find(x=>x.ad===ad)||{},g=SINIF_GUNLER.indexOf(si.gun);return [g<0?99:g,saatSiraDegeri(si.saat)];};
+  return Object.entries(gruplar).map(x=>[x,sira(x[0])]).sort((a,b)=>a[1][0]-b[1][0]||a[1][1]-b[1][1]||a[0][0].localeCompare(b[0][0],'tr')).map(x=>x[0]);
+}
 function toggleGelirSinif(id){
   if(GELIR_ACIK.has(id))GELIR_ACIK.delete(id);
   else GELIR_ACIK.add(id);
@@ -14927,7 +14932,7 @@ function renderGelir(){
         <span class="chev-btn" style="--kart-renk:${ayRenk};flex:none;margin-left:8px;${acik?'transform:rotate(90deg)':''}">›</span>
       </div>
       <div class="gelir-detay${acik?' open':''}" id="gelir-detay-${key}">
-        ${Object.entries(gruplar).map(([siAd,siToplam])=>{
+        ${gelirSinifSirala(gruplar).map(([siAd,siToplam])=>{
           const si=S.siniflar.find(s=>s.ad===siAd);
           const siAcik=GELIR_ACIK.has(key+'_'+siAd);
           // O ay o sınıfa ait ödemeler
