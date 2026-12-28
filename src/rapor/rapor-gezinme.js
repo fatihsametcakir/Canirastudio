@@ -52,6 +52,7 @@ export function openPasifOgrRapor() {
 }
 export const RAPOR_SAYFA_ID_LISTESI = [
   'ders-dus',
+  'islem',
   'yedek',
   'veri',
   'tehlike',

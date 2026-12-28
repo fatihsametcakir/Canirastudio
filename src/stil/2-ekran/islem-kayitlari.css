@@ -1,0 +1,173 @@
+/* İşlem Kayıtları (Yönetim): konu listesi ve kayıt kartları */
+#pg-islem .ik-not {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text2);
+  margin: 2px 2px 8px;
+}
+#pg-islem .ik-konular {
+  display: grid;
+  gap: var(--bosluk, 4px);
+}
+#pg-islem .ik-konu,
+#pg-islem .ik-kart {
+  --km: color-mix(in srgb, var(--k) 56%, var(--sade-g));
+  box-sizing: border-box;
+  width: 100%;
+  text-align: left;
+  color: var(--text);
+  font-family: inherit;
+  background: color-mix(in srgb, var(--km) 9%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--km) 26%, var(--border2));
+  border-left: 4px solid var(--km);
+  border-radius: var(--kart-r, 14px);
+}
+#pg-islem .ik-konu {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  min-height: 56px;
+  cursor: pointer;
+}
+#pg-islem .ik-ik {
+  flex: none;
+  width: 24px;
+  font-size: 18px;
+  display: inline-flex;
+  justify-content: center;
+}
+#pg-islem .ik-tx {
+  flex: 1;
+  min-width: 0;
+}
+#pg-islem .ik-tx b {
+  display: block;
+  font-size: 15px;
+  font-weight: 700;
+}
+#pg-islem .ik-tx small {
+  display: block;
+  font-size: 12px;
+  color: var(--text2);
+  margin-top: 2px;
+}
+#pg-islem .ik-ok {
+  flex: none;
+  width: var(--ok-boy, 28px);
+  height: var(--ok-boy, 28px);
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--km) 55%, transparent);
+  color: var(--km);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  line-height: 1;
+}
+#pg-islem .search-wrap,
+#pg-islem .ik-suz {
+  margin-bottom: var(--bosluk, 4px);
+}
+#pg-islem .ik-suz {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+}
+#pg-islem .ik-suz .field {
+  margin: 0;
+}
+#pg-islem .ik-gun {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text2);
+  margin: 12px 2px 6px;
+}
+#pg-islem .ik-kart {
+  padding: 10px 14px;
+  margin-bottom: var(--bosluk, 4px);
+}
+#pg-islem .ik-ust {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+#pg-islem .ik-ust b {
+  flex: 1;
+  min-width: 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--km);
+}
+#pg-islem .ik-ust span {
+  flex: none;
+  font-size: 12px;
+  color: var(--text3);
+  font-variant-numeric: tabular-nums;
+}
+#pg-islem .ik-ad {
+  font-size: 15px;
+  font-weight: 700;
+  margin-top: 2px;
+  overflow-wrap: anywhere;
+}
+#pg-islem .ik-haplar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 5px;
+}
+#pg-islem .ik-haplar span {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  padding: 4px 8px;
+  border-radius: 10px;
+  color: var(--text2);
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+  border: 1px solid color-mix(in srgb, var(--text) 14%, transparent);
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#pg-islem .ik-sat {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--text2);
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+}
+#pg-islem .ik-sat b {
+  color: var(--text);
+}
+#pg-islem .ik-sat s {
+  opacity: 0.75;
+}
+#pg-islem .ik-alt {
+  font-size: 11.5px;
+  color: var(--text3);
+  margin-top: 6px;
+}
+#pg-islem .ik-bos {
+  font-size: 13px;
+  color: var(--text3);
+  text-align: center;
+  padding: 16px 0;
+}
+#pg-islem .ik-daha {
+  width: 100%;
+  margin-top: 4px;
+}
+#pg-islem #ik-ara {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px 36px;
+  font-size: 14px;
+  color: var(--text);
+  background: var(--surface2);
+  border: 1.5px solid #d9ac52a6;
+  border-radius: var(--radius-sm);
+}

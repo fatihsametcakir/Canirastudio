@@ -1,3 +1,4 @@
+import { ikOlay } from '../yonetim/islem-kayitlari.js';
 import { S } from '../cekirdek/durum.js';
 import { FS_KEY } from '../cekirdek/ortam.js';
 import { AUTH, authGiris, authSakla, authTemizle } from '../cekirdek/oturum.js';
@@ -111,6 +112,7 @@ export async function loginDene() {
         localStorage.setItem('giris_email', eposta);
       } catch (e) {}
       fbBasarili = true;
+      ikOlay('giris');
     } catch (e) {
       girisHataKaydet('giris_kilit_admin');
       errEl.textContent =

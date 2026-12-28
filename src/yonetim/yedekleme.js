@@ -1,3 +1,4 @@
+import { IK, ikOlay } from './islem-kayitlari.js';
 import { sifreliOnayAc } from './sifreli-onay.js';
 import { S, S_RAW } from '../cekirdek/durum.js';
 import { FS_API, FS_KEY, FS_PROJECT } from '../cekirdek/ortam.js';
@@ -114,6 +115,7 @@ async function yedekalGercek() {
     const a = document.createElement('a');
     const tarihStr = bugunTarih();
     a.href = url;
+    ikOlay('yedek_indir');
     a.download = `dans-studio-yedek-${tarihStr}.json`;
     document.body.appendChild(a);
     a.click();
@@ -268,6 +270,8 @@ export function geriYukle(input) {
           setSyncing(true);
           try {
             const ilr = geriYukleIlerleme();
+            await ikOlay('yedek_yukle'); // binlerce belge tek tek değil, tek satır olarak yazılır
+            IK.dur++;
             try {
               // 1) Silinecek kayıtları bul, 2) toplu sil, 3) yedektekileri toplu yaz
               const silinecek = [];
@@ -298,6 +302,7 @@ export function geriYukle(input) {
                 ilr.guncelle(yapilan, toplam, 'Yedek yazılıyor');
               }
             } finally {
+              IK.dur--;
               ilr.kapat();
             }
             if (veri.yerelAyarlar) {

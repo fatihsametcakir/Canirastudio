@@ -1266,7 +1266,7 @@ async function onayTalepGonder(tip,od,yeni){
         await db.collection('odemeler').doc(od.id).update(yeni);
         const i=S.odemeler.findIndex(o=>o.id===od.id);
         if(i>=0)S.odemeler[i]={...S.odemeler[i],...yeni,id:od.id};
-        await ogrenciOlayEkle(yeni.ogrenciId||od.ogrenciId,yeni.sinifId||od.sinifId,si0?si0.ad:'?','odeme_duzenlendi',null,null,{...ek,detay:_farklar});
+        await ogrenciOlayEkle(yeni.ogrenciId||od.ogrenciId,yeni.sinifId||od.sinifId,si0?si0.ad:'?','odeme_duzenlendi',null,null,{...ek,odemeId:od.id,detay:_farklar});
       }
       _poll('odemeler');try{renderAll();}catch(_){}
       _ONAYSIZ=Date.now();
@@ -1499,7 +1499,7 @@ async function onayKarar(id,karar){
     if(benim){showToast(t('onay_kendi_yasak'),'error');return;}
     if(x.tip==='genel'&&x.sube&&SUBE.aktif&&x.sube!==SUBE.aktif){const b=(SUBE.liste.find(z=>z.id===x.sube)||{}).ad||x.sube;showToast(t('onay_sube_farkli')+' '+b,'error');return;}
     setSyncing(true);
-    const ek={talepEden:x.talepEden,onaylayan:ben};
+    const ek={talepEden:x.talepEden,onaylayan:ben};IK.talep=x.talepEden||'';
     if(karar==='reddet'){
       await db.collection('onay_talepleri').doc(id).update({durum:'reddedildi',karar:{kisi:ben,zaman:simdi}});
       if(x.tip!=='genel')await ogrenciOlayEkle(x.ogrenciId,x.sinifId,x.sinifAd,'odeme_talep_red',null,null,{...ek,ozet:(x.tip==='odeme_sil'?t('onay_silme_talebi'):t('onay_duzenleme_talebi'))+' · '+onayOdemeOzet(x.eski||{})});
@@ -1525,7 +1525,7 @@ async function onayKarar(id,karar){
           await db.collection('odemeler').doc(x.odemeId).update(x.yeni);
           const i=S.odemeler.findIndex(o=>o.id===x.odemeId);
           if(i>=0)S.odemeler[i]={...S.odemeler[i],...x.yeni,id:x.odemeId};
-          await ogrenciOlayEkle(x.yeni.ogrenciId||x.ogrenciId,x.yeni.sinifId||x.sinifId,x.sinifAd,'odeme_duzenlendi',null,null,{...ek,detay:x.farklar||[]});
+          await ogrenciOlayEkle(x.yeni.ogrenciId||x.ogrenciId,x.yeni.sinifId||x.sinifId,x.sinifAd,'odeme_duzenlendi',null,null,{...ek,odemeId:x.odemeId,detay:x.farklar||[]});
         }
         await db.collection('onay_talepleri').doc(id).update({durum:'onaylandi',karar:{kisi:ben,zaman:simdi}});
         _poll('odemeler');renderAll();
@@ -1562,7 +1562,7 @@ function adminNotifBaslat(){
 let _NOTIF_N=0,_NOTIF_B=0,_NOTIF_O=0,BILDIRIM_TAB='notlar';
 // ── Hareket bildirimleri (Ödemeler / Öğrenciler): listede HERKESİN işlemi görünür (kendi yaptığı 'Siz' yazar), zil sayısı ve 'Yeni' yalnız başkasının işlemi içindir; okundu durumu her kullanıcıda ayrı ──
 const BILDIRIM_BASLANGIC=Date.UTC(2026,10,28,13,40); // 28 Kas 2026 16:40 (TR): bundan önceki hareketler bildirimde gösterilmez
-const BILDIRIM_OLAYLAR={odeme:['odeme_eklendi','ozel_odeme_eklendi','odeme_iptal','ozel_odeme_iptal','ozel_paket_iptal'],ogrenci:['ogrenci_eklendi','pasif','aktif','dondur','coz']};
+const BILDIRIM_OLAYLAR={odeme:['odeme_eklendi','ozel_odeme_eklendi','odeme_iptal','ozel_odeme_iptal','ozel_paket_iptal','odeme_duzenlendi','ozel_odeme_duzenlendi','ozel_paket_duzenlendi','ders_dusuldu'],ogrenci:['ogrenci_eklendi','pasif','aktif','dondur','coz']};
 function bildirimAnahtar(tab){return 'bgoruldu_'+tab+'_'+String(onayKendiEposta()||'').toLowerCase();}
 function bildirimGoruldu(tab){
   try{const a=bildirimAnahtar(tab);let v=localStorage.getItem(a);if(v===null){localStorage.setItem(a,String(Date.now()));return Date.now();}return parseInt(v,10)||0;}catch(e){return Date.now();}
@@ -1593,6 +1593,20 @@ function iptalOdemeleri(g){
 }
 /* 'Ödeme eklendi' bildirimi → onu iptal eden kayıt (Map). Ödeme numarası olmayan eski kayıtta (yeni paketin ilk ödemesi) tarih + tutarla bulunur;
    aynı tarih ve tutarda DURAN bir ödeme varsa hangisi olduğu bilinemez, işaretlenmez */
+/* Eski 'ödeme eklendi' kartı da ödemenin sonradan düzenlendiğini göstersin: ödeme numarası → en son düzenleme */
+function bildirimDuzenHaritasi() {
+  const m = new Map();
+  (S.ogrenciGecmisi || []).forEach(g => {
+    if (!g.odemeId || !['odeme_duzenlendi', 'ozel_odeme_duzenlendi'].includes(g.olay)) return;
+    const e = m.get(g.odemeId),
+      yeni = !e || (g.olusturma || 0) >= e.z;
+    m.set(g.odemeId, {
+      z: yeni ? g.olusturma || 0 : e.z,
+      tutar: (yeni ? duzenleTutari(g) || (e && e.tutar) : e.tutar || duzenleTutari(g)) || ''
+    });
+  });
+  return m;
+}
 function bildirimIptalHaritasi(){
   const m=new Map(),G=S.ogrenciGecmisi||[],kalan=[];
   G.forEach(g=>iptalOdemeleri(g).forEach(o=>kalan.push({...o,g})));
@@ -1608,14 +1622,3 @@ function bildirimIptalHaritasi(){
   return m;
 }
 const iptalTutari=g=>iptalOdemeleri(g).reduce((t,o)=>t+o.tutar,0).toLocaleString(LC())+' ₺';
-const iptalTurAdi=g=>g.olay==='odeme_iptal'?L3('Grup Dersi','Group','Группа'):L3('Özel Ders','Private','Частный');
-function bildirimIptalAc(g){
-  const v=(g.iptal&&g.iptal.veri)||{},og=S.ogrenciler.find(o=>o.id===g.ogrenciId),ad=og?(og.ad+' '+(og.soyad||'')).trim():'—';
-  const kim=bildirimBenden(g)?L3('Siz','You','Вы'):g.kullanici?String(g.kullanici).split('@')[0]:'—';
-  const ne=g.olay==='ozel_paket_iptal'?L3('Paket İptal Edildi','Package Cancelled','Пакет отменён'):L3('Ödeme İptal Edildi','Payment Cancelled','Платёж отменён');
-  bildirimDetayAc(ne,bdHero('✕','var(--accent)','<s>'+iptalTutari(g)+'</s>',waHtmlEsc(ad)+' · '+iptalTurAdi(g))+
-    '<div class="bd-kart">'+(g.sinifAdi?bdBilgi('🏫',L3('Sınıf','Class','Группа'),waHtmlEsc(g.sinifAdi)):'')+bdBilgi('📅',L3('Ödeme Tarihi','Payment Date','Дата платежа'),v.tarih?formatDateTamYil(v.tarih):'—')+
-    bdBilgi('📝',L3('İptal Nedeni','Reason','Причина отмены'),waHtmlEsc(g.iptal&&g.iptal.neden||'—'))+
-    bdBilgi('👤',L3('İptal Eden','Cancelled By','Отменил(а)'),waHtmlEsc(kim)+(g.olusturma?' · '+new Date(g.olusturma).toLocaleString(LC(),{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):''))+'</div>'+
-    '<div style="font-size:12.5px;color:var(--text3);margin-top:8px;">'+L3('Bu tutar gelire dahil değildir.','This amount is not included in income.','Эта сумма не входит в доход.')+'</div>');
-}

@@ -1,3 +1,5 @@
+import { L3 } from '../dil/ceviri.js';
+import { IK } from './islem-kayitlari.js';
 import { PAGE } from '../cekirdek/durum.js';
 import { authToken } from '../cekirdek/oturum.js';
 import { db } from '../cekirdek/veritabani.js';
@@ -460,6 +462,7 @@ export async function yetkiYukle() {
         return;
       }
       gizli = k && Array.isArray(k.gizli) ? k.gizli : YETKI_VARSAYILAN_GIZLI;
+      IK.izin = !!(k && k.islemKayit === true);
       yazma = k && Array.isArray(k.yazma) ? k.yazma : null; // alan yok: kısıtsız
       try {
         if (k && k.ad) localStorage.setItem('kullanici_ad', k.ad);
@@ -497,6 +500,12 @@ export function yetkiPanelAc(id) {
   kutu.innerHTML =
     `<div style="font-size:11px;font-weight:700;color:var(--text2);margin:10px 0 4px;text-transform:uppercase;letter-spacing:.06em;">Görebileceği menüler</div>` +
     YETKI_LISTE.map(y => kutuHtml('data-yk', y.k, y.ad, !gizli.has(y.k))).join('') +
+    kutuHtml(
+      'data-ik',
+      '1',
+      L3('İşlem Kayıtları (Yönetim)', 'Activity Log (Management)', 'Журнал действий (Управление)'),
+      k.islemKayit === true
+    ) +
     `<div style="font-size:11px;font-weight:700;color:var(--text2);margin:14px 0 2px;text-transform:uppercase;letter-spacing:.06em;">Kayıt ekleyip değiştirebileceği alanlar</div>
      <div style="font-size:11px;color:var(--text3);margin-bottom:4px;">Hiçbiri işaretli değilse hesap salt okunur olur (her şeyi görür, değiştiremez).</div>` +
     YAZMA_KATEGORILER.map(y => kutuHtml('data-yz', y.k, y.ad, yazma.has(y.k))).join('') +
@@ -513,13 +522,15 @@ export async function yetkiKaydet(id) {
     if (_o.includes('birlestir') && !gizli.includes('birlestir')) gizli.push('birlestir');
   }
   const yazma = [...kutu.querySelectorAll('input[data-yz]')].filter(c => c.checked).map(c => c.dataset.yz);
+  const islemKayit = !!(kutu.querySelector('input[data-ik]') || {}).checked;
   setSyncing(true);
   try {
-    await db.collection('yoneticiler').doc(id).update({ gizli, yazma });
+    await db.collection('yoneticiler').doc(id).update({ gizli, yazma, islemKayit });
     const k = (_kullaniciListesi || []).find(x => x.id === id);
     if (k) {
       k.gizli = gizli;
       k.yazma = yazma;
+      k.islemKayit = islemKayit;
     }
     toastGoster('✓ Yetkiler kaydedildi');
     kutu.dataset.acik = '0';

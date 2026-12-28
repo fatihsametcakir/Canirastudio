@@ -1,3 +1,4 @@
+import { ikOlay } from './islem-kayitlari.js';
 import { S } from '../cekirdek/durum.js';
 import { simdikiZaman } from '../cekirdek/saat.js';
 import { ayKey, ayLabel } from '../cekirdek/tarih.js';
@@ -81,6 +82,7 @@ export function excelIndir() {
   });
 }
 function excelIndirGercek() {
+  ikOlay('excel');
   const btn = document.getElementById('excel-indir-btn');
   if (btn) {
     btn.textContent = '⏳ Hazırlanıyor...';

@@ -129,6 +129,7 @@ import { baslat as kOdemeOdemeEtkisi } from './odeme/odeme-etkisi.js';
 import { baslat as kGirisSifreTalebi } from './giris/sifre-talebi.js';
 import { baslat as kOgrenciDersHareketleriEkrani } from './ogrenci/ders-hareketleri-ekrani.js';
 import { baslat as kYonetimSilmeKilidi } from './yonetim/silme-kilidi.js';
+import { baslat as kYonetimIslemKayitlari } from './yonetim/islem-kayitlari.js';
 
 // Yalnız ekrandaki düğmelerden çağrılan modüller
 import './ana-sayfa/ogrenci-dagilimi.js';
@@ -271,7 +272,8 @@ const ADIMLAR = [
   ['odeme/odeme-etkisi', kOdemeOdemeEtkisi],
   ['giris/sifre-talebi', kGirisSifreTalebi],
   ['ogrenci/ders-hareketleri-ekrani', kOgrenciDersHareketleriEkrani],
-  ['yonetim/silme-kilidi', kYonetimSilmeKilidi]
+  ['yonetim/silme-kilidi', kYonetimSilmeKilidi],
+  ['yonetim/islem-kayitlari', kYonetimIslemKayitlari]
 ];
 
 export function baslat() {

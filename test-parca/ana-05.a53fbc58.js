@@ -114,6 +114,7 @@ function excelIndir(){
   sifreliOnayAc('Excel indirme','Devam etmek için şifrenizi girmeniz gerekmektedir.',()=>excelIndirGercek(),{ikon:'📊',btn:'Excel İndir',satirlar:[{t:'Dosya öğrenci, ödeme ve gelir bilgilerini içerir. Güvenli bir yerde saklayın, kimseyle paylaşmayın.'}]});
 }
 function excelIndirGercek(){
+  ikOlay('excel');
   const btn=document.getElementById('excel-indir-btn');
   if(btn){btn.textContent='⏳ Hazırlanıyor...';btn.disabled=true;}
 
@@ -328,7 +329,7 @@ async function yedekalGercek(){
     const url=URL.createObjectURL(blob);
     const a=document.createElement('a');
     const tarihStr=bugunTarih();
-    a.href=url;a.download=`dans-studio-yedek-${tarihStr}.json`;
+    ikOlay('yedek_indir');a.href=url;a.download=`dans-studio-yedek-${tarihStr}.json`;
     document.body.appendChild(a);a.click();
     document.body.removeChild(a);URL.revokeObjectURL(url);
     toastGoster('✓ '+t('yedek_indirildi'));
@@ -402,6 +403,7 @@ function geriYukle(input){
         setSyncing(true);
         try{
           const ilr=geriYukleIlerleme();
+          await ikOlay('yedek_yukle');IK.dur++; // binlerce belge tek tek değil, tek satır olarak yazılır
           try{
             // 1) Silinecek kayıtları bul, 2) toplu sil, 3) yedektekileri toplu yaz
             const silinecek=[];
@@ -423,7 +425,7 @@ function geriYukle(input){
               await fsTopluCommit(grup.map(x=>({update:{name:ad(x.k,x.id),fields:objToFields(x.data)}})));
               yapilan+=grup.length;ilr.guncelle(yapilan,toplam,'Yedek yazılıyor');
             }
-          }finally{ilr.kapat();}
+          }finally{IK.dur--;ilr.kapat();}
           if(veri.yerelAyarlar){
             const ya=veri.yerelAyarlar;
             if(ya.gh_token)localStorage.setItem('gh_token',ya.gh_token);
@@ -1792,6 +1794,7 @@ function openOgrenciGecmisi(ogId){
     odeme_talep_red:{ikon:'⛔',renk:'var(--text2)',metin:t('olay_odeme_red')},
     odeme_iade:{ikon:'↩',renk:'var(--amber)',metin:t('olay_odeme_iade')},
     ozel_paket_silindi:{ikon:'🗑',renk:'var(--accent)',metin:t('olay_ozel_paket_silindi')},
+    ozel_paket_duzenlendi:{ikon:'✎',renk:'var(--amber)',metin:L3('Özel ders paketi düzenlendi','Private lesson package edited','Пакет частных уроков изменён')},
     ozel_paket_esitlendi:{ikon:'⚖',renk:'var(--cyan)',metin:t('olay_ozel_paket_esitlendi')},
     ozel_odeme_eklendi:{ikon:'💳',renk:'var(--green)',metin:t('olay_ozel_odeme_eklendi')},
     ozel_odeme_duzenlendi:{ikon:'✎',renk:'var(--amber)',metin:t('olay_ozel_odeme_duzenlendi')},

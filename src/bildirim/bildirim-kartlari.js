@@ -7,6 +7,7 @@ import {
   bildirimOlaylari
 } from './bildirim-olaylari.js';
 import {
+  bildirimDuzenHaritasi,
   duzenleAdi,
   duzenleDetay,
   duzenleNedeni,
@@ -44,7 +45,8 @@ export function bildirimHareketHtml(tab) {
     dondur: ['🥶', t('olay_dondur'), 'var(--amber)'],
     aktif: ['✅', t('olay_genel_aktif'), 'var(--green)']
   };
-  const _ipt = bildirimIptalHaritasi();
+  const _ipt = bildirimIptalHaritasi(),
+    _dzm = bildirimDuzenHaritasi();
   return (
     liste
       .map(g => {
@@ -52,7 +54,8 @@ export function bildirimHareketHtml(tab) {
           ad = og ? (og.ad + ' ' + (og.soyad || '')).trim() : '—',
           _ip = g.iptal && bildirimOdemeMi(g),
           _dz = !_ip && duzenlemeMi(g),
-          _edildi = !_ip && _ipt.has(g.id);
+          _edildi = !_ip && _ipt.has(g.id),
+          _dzn = !_ip && !_dz && !_edildi && g.odemeId && bildirimOdemeMi(g) ? _dzm.get(g.odemeId) : null;
         const b = _ip
             ? ['✕', iptalAdi(g), 'var(--accent)']
             : _dz
@@ -91,6 +94,7 @@ export function bildirimHareketHtml(tab) {
         const _hp = (m, c) => '<span class="bld-hp' + (c ? ' bld-hp-r' : '') + '">' + m + '</span>';
         let _h = _ip || _dz ? _hp(b[1], 1) + _hp(iptalTurAdi(g)) : _od ? _hp(_tip, 1) : _hp(b[1], 1);
         if (_edildi) _h += '<span class="bld-hp bld-hp-i">' + L3('İptal Edildi', 'Cancelled', 'Отменён') + '</span>';
+        if (_dzn) _h += '<span class="bld-hp bld-hp-a">' + L3('Düzenlendi', 'Edited', 'Изменено') + '</span>';
         if (_od && g.sinifAdi) _h += _hp(waHtmlEsc(g.sinifAdi));
         _ch.forEach(c => {
           _h += _hp(waHtmlEsc(c));
@@ -117,8 +121,15 @@ export function bildirimHareketHtml(tab) {
         }
         if (g.odemeTarih && g.odemeTarih > bugunTarih())
           _h += '<span class="bld-hp bld-hp-a">⏳ ' + L3('İleri Tarihli', 'Future-Dated', 'Будущая дата') + '</span>';
+        const _dznT = _dzn && _dzn.tutar && _dzn.tutar !== _tutar ? _dzn.tutar : '';
         const _dzH = !_dz
-          ? ''
+          ? _dznT
+            ? '<div class="bld-neden">' +
+              L3('Yeni tutar', 'New amount', 'Новая сумма') +
+              ': <b>' +
+              waHtmlEsc(_dznT) +
+              '</b></div>'
+            : ''
           : duzenleDetay(g)
               .map(d => '<div class="bld-neden">' + duzenleSatir(d) + '</div>')
               .join('') +
@@ -129,7 +140,7 @@ export function bildirimHareketHtml(tab) {
                 waHtmlEsc(duzenleNedeni(g)) +
                 '</div>'
               : '');
-        return `<div class="portal-not-item${yeni ? ' bld-yeni' : ''}" style="cursor:pointer;--k:${b[2]};" onclick="${tik}"><div class="bld-ust"><span class="bld-ik">${b[0]}</span><div class="bld-ad">${waHtmlEsc(ad)}</div>${_tutar ? '<div class="bld-tutar">' + (_hedEt ? '<span class="bld-hed">' + _hedEt + '</span>' : '') + (_ip || _edildi ? '<s>' + waHtmlEsc(_tutar) + '</s>' : waHtmlEsc(_tutar)) + '</div>' : ''}${yeni ? '<span class="badge badge-purple" style="font-size:10px;flex:none;">' + t('yeni') + '</span>' : ''}</div><div class="bld-haplar">${_h}</div>${_ip && g.iptal.neden ? '<div class="bld-neden">' + L3('Neden', 'Reason', 'Причина') + ': ' + waHtmlEsc(g.iptal.neden) + '</div>' : ''}${_dzH}<div class="bld-alt">${zaman}${kim ? ' · ' + waHtmlEsc(kim) : ''}</div></div>`;
+        return `<div class="portal-not-item${yeni ? ' bld-yeni' : ''}" style="cursor:pointer;--k:${b[2]};" onclick="${tik}"><div class="bld-ust"><span class="bld-ik">${b[0]}</span><div class="bld-ad">${waHtmlEsc(ad)}</div>${_tutar ? '<div class="bld-tutar">' + (_hedEt ? '<span class="bld-hed">' + _hedEt + '</span>' : '') + (_ip || _edildi || _dznT ? '<s>' + waHtmlEsc(_tutar) + '</s>' : waHtmlEsc(_tutar)) + '</div>' : ''}${yeni ? '<span class="badge badge-purple" style="font-size:10px;flex:none;">' + t('yeni') + '</span>' : ''}</div><div class="bld-haplar">${_h}</div>${_ip && g.iptal.neden ? '<div class="bld-neden">' + L3('Neden', 'Reason', 'Причина') + ': ' + waHtmlEsc(g.iptal.neden) + '</div>' : ''}${_dzH}<div class="bld-alt">${zaman}${kim ? ' · ' + waHtmlEsc(kim) : ''}</div></div>`;
       })
       .join('') +
     (bildirimDahaEskiVarMi(tab)

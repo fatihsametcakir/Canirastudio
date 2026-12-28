@@ -32,7 +32,7 @@ export function toFS(val) {
   }
   return { stringValue: String(val) };
 }
-function fromFS(val) {
+export function fromFS(val) {
   if (!val) return null;
   if ('nullValue' in val) return null;
   if ('booleanValue' in val) return val.booleanValue;

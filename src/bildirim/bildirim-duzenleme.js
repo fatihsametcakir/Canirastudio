@@ -1,3 +1,4 @@
+import { S } from '../cekirdek/durum.js';
 import { L3, LANG, t } from '../dil/ceviri.js';
 import { TRANSLATIONS } from '../dil/sozluk.js';
 import { waHtmlEsc } from '../ortak/whatsapp.js';
@@ -60,3 +61,17 @@ export const duzenleTutari = g => {
 export const duzenleSatir = d =>
   waHtmlEsc(d.ad) + ': <s>' + waHtmlEsc(d.eski) + '</s> → <b>' + waHtmlEsc(d.yeni) + '</b>';
 export const duzenleNedeni = g => (g.dusum && g.dusum.neden) || '';
+/* Eski 'ödeme eklendi' kartı da ödemenin sonradan düzenlendiğini göstersin: ödeme numarası → en son düzenleme */
+export function bildirimDuzenHaritasi() {
+  const m = new Map();
+  (S.ogrenciGecmisi || []).forEach(g => {
+    if (!g.odemeId || !['odeme_duzenlendi', 'ozel_odeme_duzenlendi'].includes(g.olay)) return;
+    const e = m.get(g.odemeId),
+      yeni = !e || (g.olusturma || 0) >= e.z;
+    m.set(g.odemeId, {
+      z: yeni ? g.olusturma || 0 : e.z,
+      tutar: (yeni ? duzenleTutari(g) || (e && e.tutar) : e.tutar || duzenleTutari(g)) || ''
+    });
+  });
+  return m;
+}

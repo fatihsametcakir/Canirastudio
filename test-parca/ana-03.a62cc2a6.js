@@ -846,7 +846,7 @@ function renderEgitmenlerSayfa(){
 }
 function openTutmaOrani(){openRaporSayfa('tutma-orani','ogrenci_tutma_orani',renderRetention);}
 function openPasifOgrRapor(){DEVAMSIZ_SECIM=new Set();DEVAMSIZ_ACIK=new Set();openRaporSayfa('pasif-ogr','devamsiz_tab_pasif',renderDevamsizPasif);}
-const RAPOR_SAYFA_ID_LISTESI=['ders-dus','yedek','veri','tehlike','guvenlik','doluluk','dans-gelir','tum-subeler','studyolar','subeler','asistanlar','aylik-gelir','gider-rapor','sinif-detaylari','gelir-trend','egitmen-panel','egitmenler','odeme-bilgi-ayar','tutma-orani','pasif-ogr','tel-eksik','ozel-saat','devamsiz','yoklama-log','wa-sablon','hata-log'];
+const RAPOR_SAYFA_ID_LISTESI=['ders-dus','islem','yedek','veri','tehlike','guvenlik','doluluk','dans-gelir','tum-subeler','studyolar','subeler','asistanlar','aylik-gelir','gider-rapor','sinif-detaylari','gelir-trend','egitmen-panel','egitmenler','odeme-bilgi-ayar','tutma-orani','pasif-ogr','tel-eksik','ozel-saat','devamsiz','yoklama-log','wa-sablon','hata-log'];
 function goBack(){
   const donDrawer=_SAYFA_DRAWER;_SAYFA_DRAWER=false;
   let bt=(PAGE==='sinif-detay'||PREV_PAGE==='sinif-detay')?'siniflar':PREV_PAGE; // sınıf detayından geri → her zaman Sınıflar
@@ -4955,6 +4955,20 @@ function opKaydetKontrol(){
   const b=document.getElementById('btn-save-op');if(!b)return;
   const e=opEksikAlan();b.disabled=!!e;b.style.opacity=e?'.45':'';
 }
+/* Özel ders paketinde değişen alanlar (eski → yeni); yalnız `yeni`de bulunan alanlara bakar */
+function ozelPaketFarklar(eski,yeni){
+  const r=[],sa=n=>String(Math.round((Number(n)||0)*10)/10).replace('.',','),ekle=(k,ad,f,esit)=>{if(k in yeni&&!esit(eski[k],yeni[k]))r.push({ad,eski:f(eski[k]),yeni:f(yeni[k])});};
+  const sayi=(a,b)=>(Number(a)||0)===(Number(b)||0),yazi=(a,b)=>String(a||'')===String(b||''),eg=v=>(v||[]).map(i=>{const e=S.egitmenler.find(x=>x.id===i);return e?(e.ad+' '+(e.soyad||'')).trim():'?';}).join(', ')||'—';
+  ekle('tutar',t('onay_a_tutar'),onayTL,sayi);
+  ekle('toplamSaat',L3('Toplam saat','Total hours','Всего часов'),sa,sayi);
+  ekle('yapilanSaat',L3('Yapılan saat','Hours used','Проведено часов'),sa,sayi);
+  ekle('egitmenIds',L3('Eğitmen','Instructor','Преподаватель'),eg,(a,b)=>JSON.stringify([...(a||[])].sort())===JSON.stringify([...(b||[])].sort()));
+  ekle('tarih',t('onay_a_tarih'),v=>v?formatDate(v):'—',yazi);
+  ekle('yontem',t('onay_a_yontem'),v=>v||'—',(a,b)=>String(a||'nakit')===String(b||'nakit'));
+  ekle('not',t('onay_a_not'),v=>v||'—',yazi);
+  return r;
+}
+async function ozelPaketDuzenIzi(p,farklar){if(p&&p.ogrenciId&&farklar.length)await ogrenciOlayEkle(p.ogrenciId,null,null,'ozel_paket_duzenlendi',null,null,{paketId:p.id,detay:farklar});}
 async function saveOzelPaket(){
   const toplam=parseFloat(document.getElementById('op-toplam').value); // 10.5 gibi yarım saatler korunur
   const tutar=parseFloat(document.getElementById('op-tutar').value);
@@ -4981,7 +4995,9 @@ async function saveOzelPaket(){
           alanlar.odemeler=[{id:ooYeniId(),tarih:alanlar.tarih,tutar:Number(mevcut.tutar)||0,yontem:alanlar.yontem}];
         }
       }
+      const _pf=mevcut?ozelPaketFarklar(mevcut,alanlar):[];
       await db.collection('ozelPaketler').doc(EDIT_OZEL_PAKET).update(alanlar);
+      await ozelPaketDuzenIzi(mevcut,_pf);
     }else{
       const odenenHam=document.getElementById('op-odenen').value.trim();
       const odenen=parseFloat(odenenHam);
@@ -5277,7 +5293,7 @@ ONAY_ISLEM.ozel_odeme=async(a,ek)=>{
     olay='ozel_odeme_silindi';extra={ozet:tl(eski.tutar)+' · '+(eski.tarih?formatDate(eski.tarih):'—')+' · '+(eski.yontem||'—')};
   }else{
     liste=mevcut.map(o=>o.id===a.odemeId?{...o,...a.yeni}:o);
-    olay='ozel_odeme_duzenlendi';extra={detay:a.farklar||[]};
+    olay='ozel_odeme_duzenlendi';extra={detay:a.farklar||[],paketId:a.paketId,odemeId:a.odemeId};
   }
   await ooYazCekirdek(p,liste);
   if(p.ogrenciId)await ogrenciOlayEkle(p.ogrenciId,null,null,olay,null,null,{...ek,...extra});
@@ -5436,6 +5452,7 @@ async function osUygula(){
     const yeniToplam=Math.round(((Number(p.toplamSaat)||0)+miktar)*10)/10;
     setSyncing(true);
     await db.collection('ozelPaketler').doc(CUR_OZEL_PAKET).update({toplamSaat:yeniToplam,aktif:true,saatGecmis:p.saatGecmis=ozelSaatIz(p,'toplam',miktar)});
+    await ozelPaketDuzenIzi(p,ozelPaketFarklar({toplamSaat:yeniToplam-miktar},{toplamSaat:yeniToplam}));
     _poll('ozelPaketler');setSyncing(false);
   }
   setTimeout(()=>openOzelSaatModal(CUR_OZEL_PAKET),300);

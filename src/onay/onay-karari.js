@@ -1,3 +1,4 @@
+import { IK } from '../yonetim/islem-kayitlari.js';
 import { bildirimlerAc } from '../bildirim/bildirimler.js';
 import { S } from '../cekirdek/durum.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
@@ -42,6 +43,7 @@ export async function onayKarar(id, karar) {
     }
     setSyncing(true);
     const ek = { talepEden: x.talepEden, onaylayan: ben };
+    IK.talep = x.talepEden || '';
     if (karar === 'reddet') {
       await db
         .collection('onay_talepleri')
