@@ -2,9 +2,9 @@ import { CUR_OZEL_PAKET, S, ata_CUR_OZEL_PAKET } from '../cekirdek/durum.js';
 import { bugunTarih, formatDate } from '../cekirdek/tarih.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { LC, t } from '../dil/ceviri.js';
-import { ozelDusumPlani, ozelDusumUygula } from '../hesap/ozel-ders.js';
-import { openModal } from '../ortak/pencere.js';
-import { fmtSaat } from './paket-formu.js';
+import { ozelPaketAktifMi, ozelDusumPlani, ozelDusumUygula } from '../hesap/ozel-ders.js';
+import { closeModal, openModal } from '../ortak/pencere.js';
+import { fmtSaat, ozelPaketBittiEngel } from './paket-formu.js';
 import { ozelPaketDuzenIzi, ozelPaketFarklar } from './paket-duzenleme-izi.js';
 import { ozelSaatIz } from './saat-hareketleri.js';
 import { setSyncing } from '../uygulama/veri-akisi.js';
@@ -13,7 +13,7 @@ let CUR_PAKET_EGITMENLER = [];
 export function openOzelSaatModal(paketId) {
   ata_CUR_OZEL_PAKET(paketId);
   const p = S.ozelPaketler.find(x => x.id === paketId);
-  if (!p) return;
+  if (!p || ozelPaketBittiEngel(p)) return;
   const og = S.ogrenciler.find(o => o.id === p.ogrenciId);
   document.getElementById('m-ozel-saat-title').textContent = og ? og.ad + ' ' + (og.soyad || '') : 'Ders Güncelle';
   const kalan = p.toplamSaat - p.yapilanSaat;
@@ -95,7 +95,7 @@ function osRefreshUI() {
 }
 export async function osUygula() {
   const p = S.ozelPaketler.find(x => x.id === CUR_OZEL_PAKET);
-  if (!p) return;
+  if (!p || ozelPaketBittiEngel(p)) return;
   const miktar = Math.abs(OS_VAL) || 0;
   if (miktar <= 0) return;
   const btn = document.getElementById('os-action-btn');
@@ -163,5 +163,9 @@ export async function osUygula() {
     _poll('ozelPaketler');
     setSyncing(false);
   }
-  setTimeout(() => openOzelSaatModal(CUR_OZEL_PAKET), 300);
+  setTimeout(() => {
+    const x = S.ozelPaketler.find(z => z.id === CUR_OZEL_PAKET);
+    if (x && !ozelPaketAktifMi(x)) closeModal('m-ozel-saat');
+    else openOzelSaatModal(CUR_OZEL_PAKET);
+  }, 300);
 }

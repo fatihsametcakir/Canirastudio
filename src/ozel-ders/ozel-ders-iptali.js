@@ -6,7 +6,7 @@ import { seansKisi } from './seans-kisi.js';
 import { S } from '../cekirdek/durum.js';
 import { formatDate } from '../cekirdek/tarih.js';
 import { L3, t } from '../dil/ceviri.js';
-import { ozelIadePlani, ozelPaketOdemeleri, ozelPaketOdenen } from '../hesap/ozel-ders.js';
+import { ozelPaketAktifMi, ozelIadePlani, ozelPaketOdemeleri, ozelPaketOdenen } from '../hesap/ozel-ders.js';
 import { onayKapaliMi } from '../onay/onay-ayarlari.js';
 import { ONAY_LISTE, onayIste } from '../onay/onay-talebi.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
@@ -69,7 +69,17 @@ export async function silOzelPaket(id) {
   if (!p) return;
   if (!ozelPaketSilinebilir(p)) {
     showToast(
-      L3('Başlamış paket iptal edilemez.', 'A started package cannot be cancelled.', 'Начатый пакет отменить нельзя.'),
+      ozelPaketAktifMi(p)
+        ? L3(
+            'Devam eden paket iptal edilemez.',
+            'A package in progress cannot be cancelled.',
+            'Начатый пакет отменить нельзя.'
+          )
+        : L3(
+            'Biten paket iptal edilemez.',
+            'A finished package cannot be cancelled.',
+            'Завершённый пакет отменить нельзя.'
+          ),
       'error'
     );
     return;

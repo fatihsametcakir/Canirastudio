@@ -3,13 +3,14 @@ import { ayDevamMi, ayLabel } from '../cekirdek/tarih.js';
 import { LC, t } from '../dil/ceviri.js';
 import { egEsc } from '../egitmen-paneli/baglanti.js';
 import { ayHesapla } from '../hesap/ay-hesabi.js';
-import { ozelGelirKalemleri, ozelKalemKomisyon } from '../hesap/ozel-ders.js';
+import { ozelGelirKalemleri, ozelKalemKomisyon, ozelPaketAktifMi } from '../hesap/ozel-ders.js';
 import { ayBilgiHazirla } from '../hesap/sinif-geliri.js';
 import { openOdemeModal } from '../odeme/odeme-formu.js';
 import { GELIR_ACIK } from '../odeme/odemeler-ekrani.js';
 import { closeModal } from '../ortak/pencere.js';
 import { RENK_BAR } from '../ortak/renkler.js';
 import { openOzelPaketModal } from '../ozel-ders/paket-formu.js';
+import { openOzelOdemeModal } from '../ozel-ders/paket-odemesi.js';
 import { ekGelirAdGoster, ekGelirlerListe } from '../parametre/ek-gelirler.js';
 import { SINIF_GUNLER, saatSiraDegeri } from '../sinif/siniflar-ekrani.js';
 import { srRenk } from './gider-raporu.js';
@@ -313,7 +314,10 @@ export function renderGelir() {
                                 odEl.onclick = function (e) {
                                   e.stopPropagation();
                                   closeModal('m-aylik-gelir');
-                                  if (this.dataset.ogId) openOzelPaketModal(this.dataset.ogId, this.dataset.paketId);
+                                  const x = S.ozelPaketler.find(z => z.id === this.dataset.paketId);
+                                  if (x && !ozelPaketAktifMi(x)) openOzelOdemeModal(x.id);
+                                  else if (this.dataset.ogId)
+                                    openOzelPaketModal(this.dataset.ogId, this.dataset.paketId);
                                 };
                                 odEl.innerHTML =
                                   '<div><div style="font-size:13px;font-weight:500;">' +

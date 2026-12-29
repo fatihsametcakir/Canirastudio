@@ -1,11 +1,12 @@
-import { ogSadeceOzelIsaretle } from '../ogrenci/ozel-ders-kapsami.js';
+import { ogOzelPaketAktifeAl, ogSadeceOzelIsaretle } from '../ogrenci/ozel-ders-kapsami.js';
 import { CUR_OZEL_OG, S, ata_CUR_OZEL_OG } from '../cekirdek/durum.js';
 import { bugunTarih, formatDate } from '../cekirdek/tarih.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
-import { t } from '../dil/ceviri.js';
-import { ozelPaketTazele } from '../hesap/ozel-ders.js';
+import { L3, t } from '../dil/ceviri.js';
+import { ozelPaketAktifMi, ozelPaketTazele } from '../hesap/ozel-ders.js';
 import { ogrenciOlayEkle } from '../ogrenci/ogrenci-gecmisi.js';
 import { ONAY_ISLEM, OnayGecersiz } from '../onay/onay-islemleri.js';
+import { showToast } from '../ortak/bildirim-kutusu.js';
 import { closeModal, openModal } from '../ortak/pencere.js';
 import { ozelPaketDuzenIzi, ozelPaketFarklar } from './paket-duzenleme-izi.js';
 import { ooYeniId } from './paket-odemesi.js';
@@ -15,7 +16,21 @@ import { setSyncing } from '../uygulama/veri-akisi.js';
 import { egSecilir } from '../yonetim/egitmenler.js';
 
 export let EDIT_OZEL_PAKET = null;
+// Biten pakette saat düşme/ekleme ve düzenleme yok (ödemeler ve hareketler açık kalır)
+export function ozelPaketBittiEngel(p) {
+  if (!p || ozelPaketAktifMi(p)) return false;
+  showToast(
+    L3(
+      'Biten pakette saat ve bilgiler değiştirilemez.',
+      'A finished package cannot be changed.',
+      'Завершённый пакет изменить нельзя.'
+    ),
+    'error'
+  );
+  return true;
+}
 export function openOzelPaketModal(ogId, paketId) {
+  if (paketId && ozelPaketBittiEngel(S.ozelPaketler.find(x => x.id === paketId))) return;
   ata_CUR_OZEL_OG(ogId);
   EDIT_OZEL_PAKET = paketId || null;
   let secili = [];
@@ -95,9 +110,11 @@ export async function saveOzelPaket() {
     }
   }
   const egitmenIds = [...document.querySelectorAll('.op-egitmen-cb:checked')].map(cb => cb.value);
+  if (EDIT_OZEL_PAKET && ozelPaketBittiEngel(S.ozelPaketler.find(x => x.id === EDIT_OZEL_PAKET))) return;
   const btn = document.getElementById('btn-save-op');
   btn.disabled = true;
   setSyncing(true);
+  let _yeniOg = '';
   try {
     if (EDIT_OZEL_PAKET) {
       const mevcut = S.ozelPaketler.find(x => x.id === EDIT_OZEL_PAKET);
@@ -184,6 +201,7 @@ export async function saveOzelPaket() {
       try {
         await ogSadeceOzelIsaretle(CUR_OZEL_OG);
       } catch (e) {} // paket kaydedildi; işaret yazılamazsa düzenleme penceresi yine işaretli açılır
+      _yeniOg = CUR_OZEL_OG;
       // Yeni pakette alınan ilk ödeme de bildirim/geçmişte görünsün
       if ((Number(odenen) || 0) > 0)
         ogrenciOlayEkle(CUR_OZEL_OG, null, null, 'ozel_odeme_eklendi', null, null, {
@@ -201,6 +219,7 @@ export async function saveOzelPaket() {
   btn.disabled = false;
   setSyncing(false);
   opKaydetKontrol();
+  if (_yeniOg) await ogOzelPaketAktifeAl(_yeniOg);
 }
 export function fmtSaat(s) {
   return s % 1 === 0 ? s.toString() : Math.floor(s) + '.5';

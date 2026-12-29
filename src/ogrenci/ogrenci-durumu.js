@@ -13,10 +13,44 @@ import { onayIste, onayMesaji } from '../onay/onay-talebi.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
 import { manuelHakEtiketi } from '../ortak/hak-metni.js';
 import { closeModal, confirm_, openModal } from '../ortak/pencere.js';
+import { ogOzelPasifNotu } from './ozel-ders-kapsami.js';
 import { waHtmlEsc } from '../ortak/whatsapp.js';
 import { renderAll, setSyncing } from '../uygulama/veri-akisi.js';
 import { aktifHakKaydet, aktifHakUyari } from '../yonetim/ders-dusme.js';
 
+export async function ogrenciAktifeAlYap(id, ozet) {
+  setSyncing(true);
+  try {
+    await durumTekKayit(id, { durum: 'aktif' }, [
+      ogrenciOlayKaydi(id, null, null, 'aktif', null, null, {
+        dersYapildi: dersYapilanlar(id),
+        ...(ozet ? { ozet } : {})
+      })
+    ]);
+  } catch (e) {
+    setSyncing(false);
+    alert(
+      ozet
+        ? L3(
+            'Paket kaydedildi ama öğrenci aktife alınamadı. Paketi yeniden girmeyin, öğrenciyi listeden aktife alın.',
+            'The package was saved, but the student could not be activated. Do not add the package again; activate the student from the list.',
+            'Пакет сохранён, но активировать ученика не удалось. Не вводите пакет снова, активируйте ученика из списка.'
+          )
+        : e.message
+    );
+    return false;
+  }
+  _poll('ogrenciler');
+  setSyncing(false);
+  kayitIslemAcikysaYenile();
+  try {
+    renderAll();
+    renderOgDetay();
+  } catch (e) {}
+  aktifHakKaydet(id);
+  aktifHakUyari(id);
+  return true;
+}
 export async function toggleOgrenciDurum(id) {
   const og = S.ogrenciler.find(o => o.id === id);
   if (!og) return;
@@ -25,27 +59,7 @@ export async function toggleOgrenciDurum(id) {
     ogrenciPasifeAlAkis(id);
     return;
   }
-  confirm_('Aktife Al', 'Öğrenci aktif yapılacak.', async () => {
-    setSyncing(true);
-    try {
-      await durumTekKayit(id, { durum: y }, [
-        ogrenciOlayKaydi(id, null, null, y, null, null, { dersYapildi: dersYapilanlar(id) })
-      ]);
-    } catch (e) {
-      setSyncing(false);
-      alert(e.message);
-      return;
-    }
-    _poll('ogrenciler');
-    setSyncing(false);
-    kayitIslemAcikysaYenile();
-    try {
-      renderAll();
-      renderOgDetay();
-    } catch (e) {}
-    aktifHakKaydet(id);
-    aktifHakUyari(id);
-  });
+  confirm_('Aktife Al', 'Öğrenci aktif yapılacak.', () => ogrenciAktifeAlYap(id));
 }
 /* Pasife alma anındaki dersler: açık sınıflardaki paket kayıtları, +N / −N (0 olanlar yok) */
 export function pasifHakListe(ogId) {
@@ -137,7 +151,8 @@ export function ogrenciPasifeAlAkis(id) {
                     'No refund: no paid lessons left. Freeze to keep the lessons.',
                     'Возврата нет: оплаченных уроков не осталось. Чтобы сохранить уроки, заморозьте.'
                   ))
-            : ''),
+            : '') +
+          (ogOzelPasifNotu(id) ? '\n' + ogOzelPasifNotu(id) : ''),
         'ogrenci_pasif'
       ),
       n => pasifOnayaGonder(id, null, n),
@@ -159,7 +174,11 @@ export function ogrenciPasifeAlAkis(id) {
       'This happens with or without a refund. Freeze to keep them.',
       'И с возвратом, и без. Чтобы сохранить, заморозьте.'
     ) +
-    '</div></div>';
+    '</div>' +
+    (ogOzelPasifNotu(id)
+      ? '<div class="pasif-ozel-not" style="margin-top:3px;">' + waHtmlEsc(ogOzelPasifNotu(id)) + '</div>'
+      : '') +
+    '</div>';
   document.getElementById('pasif-iade-icerik').innerHTML =
     plan.siniflar
       .map(c => {

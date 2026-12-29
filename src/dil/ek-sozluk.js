@@ -989,6 +989,10 @@ export const TX_EKSTRA = [
   [`Öğrenci o sınıftan çıkarılmış ama ödemesi duruyor.`, `The student was removed from that class but the payment remains.`, `Ученик исключён из этой группы, но платёж остался.`],
   [`{} ödeme var, sınıfta kaydı yok`, `{} payments, no enrollment in the class`, `Платежей: {}, записи в группе нет`],
   [`Ödemesi olmayan paket kaydı`, `Package enrollment without a payment`, `Запись с пакетом без оплаты`],
+  [`Pasif ama özel ders paketi süren`, `Inactive but has a running private package`, `Неактивен, но есть действующий пакет частных уроков`],
+  [`Öğrenci pasif durumda ama özel ders paketinde saat var. Derslere devam ediyorsa aktife alın.`, `The student is inactive but has private lesson hours left. Activate if still taking lessons.`, `Ученик неактивен, но в пакете остались часы. Если занятия продолжаются, активируйте.`],
+  [`Yeni özel ders paketi`, `New private lesson package`, `Новый пакет частных уроков`],
+  [`Yeni özel ders paketi, otomatik`, `New private lesson package, automatic`, `Новый пакет частных уроков, автоматически`],
   [`Pasif öğrenci: artı dersi olan`, `Inactive student: has lessons left (+)`, `Неактивный ученик: есть оплаченные занятия (+)`],
   [
     `Pasife alındığı anda ödenmiş dersi (+) kalan pasif öğrenciler, tarih sınırı yok. Dersleri pasif süresince donar; aktife alınınca kalan hakla devam eder (bilgi amaçlı).`,

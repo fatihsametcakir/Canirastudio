@@ -242,11 +242,11 @@ function renderOzel(){
         <div class="saat-bar"><div class="saat-bar-fill${bitti?' bitti-renk':kalan<=1?' az':''}" style="width:${pct}%"></div></div>
         <div style="display:grid;grid-template-columns:1fr 1fr;column-gap:8px;row-gap:4px;margin-top:8px;">
           <button class="btn pk-btn btn-sm" style="background:#a78bfa22;color:var(--purple);border:1px solid #a78bfa50;" onclick="event.stopPropagation();openPaketDersler('${p.id}')">📋 ${t('dersler')}</button>
-          <button class="btn pk-btn btn-accent btn-sm" onclick="event.stopPropagation();openOzelSaatModal('${p.id}')">－ ${t('saat_dus_ekle')}</button>
+          <button class="btn pk-btn btn-accent btn-sm${bitti?' dondur-kapali':''}" onclick="event.stopPropagation();openOzelSaatModal('${p.id}')">－ ${t('saat_dus_ekle')}</button>
           <button class="btn pk-btn btn-sm" style="background:var(--greenbg);color:var(--green);border:1px solid #34d39950;" onclick="event.stopPropagation();openOzelOdemeModal('${p.id}')">💰 Ödemeler</button>
-          <button class="btn pk-btn btn-cyan btn-sm" onclick="event.stopPropagation();openOzelPaketModal('${og.id}','${p.id}')">✎ ${t('btn_duzenle_kisa')}</button>
+          <button class="btn pk-btn btn-cyan btn-sm${bitti?' dondur-kapali':''}" onclick="event.stopPropagation();openOzelPaketModal('${og.id}','${p.id}')">✎ ${t('btn_duzenle_kisa')}</button>
           <button class="btn pk-btn btn-sm" onclick="event.stopPropagation();openOzelHareket('${p.id}')">📜 ${L3('Hareketler','Activity','Движение')}</button>
-          <div style="display:flex;">${ozelPaketSilinebilir(p)?`<button class="btn pk-btn btn-danger btn-sm" style="flex:1;" onclick="event.stopPropagation();silOzelPaket('${p.id}')">✕ ${L3('İptal Et','Cancel','Отменить')}</button>`:`<button class="btn pk-btn btn-danger btn-sm" style="flex:1;opacity:.4;cursor:not-allowed;" disabled title="Başlamış paket iptal edilemez" onclick="event.stopPropagation();">✕ ${L3('İptal Et','Cancel','Отменить')}</button>`}</div>
+          <div style="display:flex;"><button class="btn pk-btn btn-danger btn-sm${ozelPaketSilinebilir(p)?'':' dondur-kapali'}" style="flex:1;" onclick="event.stopPropagation();silOzelPaket('${p.id}')">✕ ${L3('İptal Et','Cancel','Отменить')}</button></div>
         </div>`:''}
       </div>`;
     }).join(''):`<div style="font-size:13px;color:var(--text3);padding:8px 0;">${t('henuz_paket_yok')}</div>`;
@@ -563,7 +563,7 @@ function renderGelir(){
                     const odEl=document.createElement('div');
                     odEl.className='gelir-od-satir';odEl.style.cssText='display:flex;justify-content:space-between;align-items:center;padding:5px 0;cursor:pointer;';
                     odEl.dataset.ogId=o.ogrenciId||'';odEl.dataset.paketId=o.paketId||'';
-                    odEl.onclick=function(e){e.stopPropagation();closeModal('m-aylik-gelir');if(this.dataset.ogId)openOzelPaketModal(this.dataset.ogId,this.dataset.paketId);};
+                    odEl.onclick=function(e){e.stopPropagation();closeModal('m-aylik-gelir');const x=S.ozelPaketler.find(z=>z.id===this.dataset.paketId);if(x&&!ozelPaketAktifMi(x))openOzelOdemeModal(x.id);else if(this.dataset.ogId)openOzelPaketModal(this.dataset.ogId,this.dataset.paketId);};
                     odEl.innerHTML=
                       '<div><div style="font-size:13px;font-weight:500;">'+o.ad+'</div></div>'+
                       '<div style="display:flex;align-items:center;gap:6px;">'+
@@ -606,6 +606,7 @@ function renderOgDetay(){
   const siniflar=S.siniflar.filter(s=>(s.kayitlar||[]).some(k=>k.ogrenciId===og.id));
   const _ozel=OG_KAPSAM==='ozel',_pk=OG_KAPSAM==='grup'?[]:S.ozelPaketler.filter(p=>p.ogrenciId===og.id);
   const toplamOdeme=(_ozel?0:S.odemeler.filter(o=>o.ogrenciId===og.id).reduce((s,o)=>s+(o.tutar||0)-((o.iade&&o.iade.tutar)||0),0))+_pk.reduce((s,p)=>s+ozelPaketOdenen(p),0);
+  const _eksik=_pk.reduce((s,p)=>s+Math.max(0,ozelPaketEksikTutar(p)),0); // özel ders paketlerinin ödenmemiş kısmı
   const _etiket=_ozel||(!siniflar.length&&_pk.length)?L3('Özel Ders','Private Lessons','Частные уроки'):siniflar.map(s=>s.ad).join(', ')||t('sinifsiz');
   const _yokSekme=!_ozel&&(siniflar.length>0||!_pk.length); // sınıfı olmayan özel ders öğrencisinde Yoklama yok
   if((_ozel&&OG_DETAY_TAB==='siniflar')||(!_yokSekme&&OG_DETAY_TAB==='yoklama'))OG_DETAY_TAB='odemeler';
@@ -649,9 +650,9 @@ function renderOgDetay(){
       ${og.not?`<div style="font-size:13px;color:var(--amber);background:var(--amberbg);border-radius:6px;padding:8px 10px;border:1px solid #fbbf2430;">📝 ${og.not}</div>`:''}
       <div class="og-eylem-satir" style="display:flex;gap:var(--bosluk,4px);margin-top:8px;">${_eylem}</div>
     </div>
-    <div style="display:flex;gap:6px;margin-bottom:4px;">
+    <div style="display:flex;flex-wrap:wrap;gap:4px 6px;margin-bottom:4px;">
       <span class="badge badge-green" style="justify-content:center;text-align:center;">${_etiket}</span>
-      <span class="badge badge-cyan" style="justify-content:center;text-align:center;">${toplamOdeme.toLocaleString(LC())} ₺ ${t('toplam')}</span>
+      <span class="badge badge-cyan" style="justify-content:center;text-align:center;">${toplamOdeme.toLocaleString(LC())} ₺ ${t('toplam')}</span>${_eksik>0?`<span class="badge badge-red" style="justify-content:center;text-align:center;">${_eksik.toLocaleString(LC())} ₺ ${L3('Eksik','Due','Долг')}</span>`:''}
     </div>
     <div class="detay-tab-row" style="margin-top:14px;">
       <div class="detay-tab${OG_DETAY_TAB==='odemeler'?' active':''}" onclick="ogDetayTab('odemeler')">${t('nav_odemeler')}</div>
@@ -1350,9 +1351,3 @@ const TEMALAR={
     renkler:['#f1ecdf','#faf7f0','#ff6b6b','#ebe5d6']
   },
 };
-
-let AKTİF_TEMA=localStorage.getItem('aktif_tema')||'sistem'; // 'sistem' = telefonun koyu/açık ayarını izler
-
-// ── Tema kontrast ayarı (WCAG) ─────────────────────────
-// Her temada yazı ve renkli etiket/buton metinleri zeminlerine karşı yeterli kontrasta (≥4.5) getirilir.
-function _hex2rgb(h){h=String(h).replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');return [0,2,4].map(i=>parseInt(h.substr(i,2),16)||0);}

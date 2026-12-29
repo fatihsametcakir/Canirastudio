@@ -1700,11 +1700,15 @@ async function saveOgrenci(){
 }
 // Öğrencinin aktif/pasif durumu değişince açık olan "Kayıt işlemleri" penceresi güncel haliyle (buton dahil) yeniden çizilir
 function kayitIslemAcikysaYenile(){try{const m=document.getElementById('m-kayit-islem');if(m&&m.classList.contains('open')&&CUR_SINIF&&CUR_KAYIT)openKayitIslem(CUR_SINIF,CUR_KAYIT);}catch(e){}}
+async function ogrenciAktifeAlYap(id,ozet){
+  setSyncing(true);try{await durumTekKayit(id,{durum:'aktif'},[ogrenciOlayKaydi(id,null,null,'aktif',null,null,{dersYapildi:dersYapilanlar(id),...(ozet?{ozet}:{})})]);}catch(e){setSyncing(false);alert(ozet?L3('Paket kaydedildi ama öğrenci aktife alınamadı. Paketi yeniden girmeyin, öğrenciyi listeden aktife alın.','The package was saved, but the student could not be activated. Do not add the package again; activate the student from the list.','Пакет сохранён, но активировать ученика не удалось. Не вводите пакет снова, активируйте ученика из списка.'):e.message);return false;}
+  _poll('ogrenciler');setSyncing(false);kayitIslemAcikysaYenile();try{renderAll();renderOgDetay();}catch(e){}aktifHakKaydet(id);aktifHakUyari(id);return true;
+}
 async function toggleOgrenciDurum(id){
   const og=S.ogrenciler.find(o=>o.id===id);if(!og)return;
   const y=og.durum==='aktif'?'pasif':'aktif';
   if(y==='pasif'){ogrenciPasifeAlAkis(id);return;}
-  confirm_('Aktife Al','Öğrenci aktif yapılacak.',async()=>{setSyncing(true);try{await durumTekKayit(id,{durum:y},[ogrenciOlayKaydi(id,null,null,y,null,null,{dersYapildi:dersYapilanlar(id)})]);}catch(e){setSyncing(false);alert(e.message);return;}_poll('ogrenciler');setSyncing(false);kayitIslemAcikysaYenile();try{renderAll();renderOgDetay();}catch(e){}aktifHakKaydet(id);aktifHakUyari(id);});
+  confirm_('Aktife Al','Öğrenci aktif yapılacak.',()=>ogrenciAktifeAlYap(id));
 }
 
 // ── SINIF ──────────────────────────────────────────────
@@ -4242,14 +4246,14 @@ function ogrenciPasifeAlAkis(id){
   const plan=ogrenciIadeHesapla(id);
   if(!plan.toplam){
     const _l=pasifHakListe(id),_eksi=_l.length&&_l.every(x=>x.v<0);
-    confirm_('Pasife Al',onayMesaji(L3('Öğrenci pasif yapılacak.','The student will be made inactive.','Ученик будет сделан неактивным.')+(_l.length?'\n'+pasifSifirMetni(_l)+'\n'+(_eksi?L3('Dersi eksi olduğu için iade yok.','No refund: the student owes lessons.','Возврата нет: у ученика долг по урокам.'):L3('Ödemesi alınmış ders kalmadığı için iade yok. Dersleri saklamak için dondurun.','No refund: no paid lessons left. Freeze to keep the lessons.','Возврата нет: оплаченных уроков не осталось. Чтобы сохранить уроки, заморозьте.')):''),'ogrenci_pasif'),(n)=>pasifOnayaGonder(id,null,n),true);
+    confirm_('Pasife Al',onayMesaji(L3('Öğrenci pasif yapılacak.','The student will be made inactive.','Ученик будет сделан неактивным.')+(_l.length?'\n'+pasifSifirMetni(_l)+'\n'+(_eksi?L3('Dersi eksi olduğu için iade yok.','No refund: the student owes lessons.','Возврата нет: у ученика долг по урокам.'):L3('Ödemesi alınmış ders kalmadığı için iade yok. Dersleri saklamak için dondurun.','No refund: no paid lessons left. Freeze to keep the lessons.','Возврата нет: оплаченных уроков не осталось. Чтобы сохранить уроки, заморозьте.')):'')+(ogOzelPasifNotu(id)?'\n'+ogOzelPasifNotu(id):''),'ogrenci_pasif'),(n)=>pasifOnayaGonder(id,null,n),true);
     return;
   }
   _PASIF_CTX={id,plan};
   document.getElementById('pasif-not').value='';
   const fmt=n=>Math.round(n).toLocaleString('tr-TR');
   document.getElementById('pasif-iade-baslik').textContent='⏸ '+((og.ad||'')+' '+(og.soyad||'')).trim()+' pasife alınıyor';
-  document.getElementById('pasif-iade-desc').innerHTML='<div class="pasif-sifir-not" style="border:1px solid color-mix(in srgb,var(--amber) 40%,transparent);border-left:3px solid var(--amber);border-radius:12px;background:color-mix(in srgb,var(--amber) 9%,transparent);padding:9px 12px;color:var(--text);overflow-wrap:anywhere;">'+waHtmlEsc(pasifSifirMetni(pasifHakListe(id)))+'<div style="color:var(--text2);margin-top:3px;">'+L3('İadeli de iadesiz de sıfırlanır. Saklamak için dondurun.','This happens with or without a refund. Freeze to keep them.','И с возвратом, и без. Чтобы сохранить, заморозьте.')+'</div></div>';
+  document.getElementById('pasif-iade-desc').innerHTML='<div class="pasif-sifir-not" style="border:1px solid color-mix(in srgb,var(--amber) 40%,transparent);border-left:3px solid var(--amber);border-radius:12px;background:color-mix(in srgb,var(--amber) 9%,transparent);padding:9px 12px;color:var(--text);overflow-wrap:anywhere;">'+waHtmlEsc(pasifSifirMetni(pasifHakListe(id)))+'<div style="color:var(--text2);margin-top:3px;">'+L3('İadeli de iadesiz de sıfırlanır. Saklamak için dondurun.','This happens with or without a refund. Freeze to keep them.','И с возвратом, и без. Чтобы сохранить, заморозьте.')+'</div>'+(ogOzelPasifNotu(id)?'<div class="pasif-ozel-not" style="margin-top:3px;">'+waHtmlEsc(ogOzelPasifNotu(id))+'</div>':'')+'</div>';
   document.getElementById('pasif-iade-icerik').innerHTML=plan.siniflar.map(c=>{
     const satirlar=c.kalemler.map(x=>`<div style="font-size:12px;color:var(--text2);padding:3px 0;">${x.odemeTarih?formatDate(x.odemeTarih):'tarihsiz'} ödemesi: ${fmt(x.odemeTutar)} ₺ ÷ ${x.toplamDers} ders = ${fmt(x.dersBasi)} ₺ × ${x.kalanDers} kalan ders = <b>${fmt(x.tutar)} ₺</b></div>`).join('');
     return `<div style="border:1px solid var(--border2);border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:8px;">
@@ -4920,7 +4924,13 @@ function oeYeniOgrenci(){
 }
 
 let EDIT_OZEL_PAKET=null;
+// Biten pakette saat düşme/ekleme ve düzenleme yok (ödemeler ve hareketler açık kalır)
+function ozelPaketBittiEngel(p){
+  if(!p||ozelPaketAktifMi(p))return false;
+  showToast(L3('Biten pakette saat ve bilgiler değiştirilemez.','A finished package cannot be changed.','Завершённый пакет изменить нельзя.'),'error');return true;
+}
 function openOzelPaketModal(ogId,paketId){
+  if(paketId&&ozelPaketBittiEngel(S.ozelPaketler.find(x=>x.id===paketId)))return;
   CUR_OZEL_OG=ogId;EDIT_OZEL_PAKET=paketId||null;
   let secili=[];
   if(paketId){
@@ -4995,7 +5005,8 @@ async function saveOzelPaket(){
   const tutar=parseFloat(document.getElementById('op-tutar').value);
   {const eksik=opEksikAlan();if(eksik){alert(eksik);return;}}
   const egitmenIds=[...document.querySelectorAll('.op-egitmen-cb:checked')].map(cb=>cb.value);
-  const btn=document.getElementById('btn-save-op');btn.disabled=true;setSyncing(true);
+  if(EDIT_OZEL_PAKET&&ozelPaketBittiEngel(S.ozelPaketler.find(x=>x.id===EDIT_OZEL_PAKET)))return;
+  const btn=document.getElementById('btn-save-op');btn.disabled=true;setSyncing(true);let _yeniOg='';
   try{
     if(EDIT_OZEL_PAKET){
       const mevcut=S.ozelPaketler.find(x=>x.id===EDIT_OZEL_PAKET);
@@ -5027,17 +5038,19 @@ async function saveOzelPaket(){
       const ilkTarih=document.getElementById('op-tarih').value,ilkYontem=document.getElementById('op-yontem').value;
       const _oid=ooYeniId(),_pr=await db.collection('ozelPaketler').add({ogrenciId:CUR_OZEL_OG,toplamSaat:toplam,yapilanSaat:0,tutar,odemeler:[{id:_oid,tarih:ilkTarih,tutar:odenen,yontem:ilkYontem}],tarih:ilkTarih,yontem:ilkYontem,not:document.getElementById('op-not').value,egitmenIds,olusturma:Date.now(),aktif:true});
       try{await ogSadeceOzelIsaretle(CUR_OZEL_OG);}catch(e){} // paket kaydedildi; işaret yazılamazsa düzenleme penceresi yine işaretli açılır
+      _yeniOg=CUR_OZEL_OG;
       // Yeni pakette alınan ilk ödeme de bildirim/geçmişte görünsün
       if((Number(odenen)||0)>0)ogrenciOlayEkle(CUR_OZEL_OG,null,null,'ozel_odeme_eklendi',null,null,{ozet:(Number(odenen)||0).toLocaleString('tr-TR')+' ₺ · '+formatDate(ilkTarih)+' · '+ilkYontem,odemeTarih:ilkTarih,odemeId:_oid,...(_pr&&_pr.id?{paketId:_pr.id}:{})});
     }
     closeModal('m-ozel-paket');_poll('ozelPaketler');
   }catch(e){alert('Hata: '+e.message);}
   btn.disabled=false;setSyncing(false);opKaydetKontrol();
+  if(_yeniOg)await ogOzelPaketAktifeAl(_yeniOg);
 }
 
 function fmtSaat(s){return s%1===0?s.toString():(Math.floor(s)+'.5');}
 let CUR_PAKET_EGITMENLER=[];
-function openOzelSaatModal(paketId){CUR_OZEL_PAKET=paketId;const p=S.ozelPaketler.find(x=>x.id===paketId);if(!p)return;const og=S.ogrenciler.find(o=>o.id===p.ogrenciId);document.getElementById('m-ozel-saat-title').textContent=og?og.ad+' '+(og.soyad||''):'Ders Güncelle';const kalan=p.toplamSaat-p.yapilanSaat;const pct=Math.min(100,Math.round((p.yapilanSaat/p.toplamSaat)*100));const bitti=kalan<=0;OS_VAL=bitti?1:-1;
+function openOzelSaatModal(paketId){CUR_OZEL_PAKET=paketId;const p=S.ozelPaketler.find(x=>x.id===paketId);if(!p||ozelPaketBittiEngel(p))return;const og=S.ogrenciler.find(o=>o.id===p.ogrenciId);document.getElementById('m-ozel-saat-title').textContent=og?og.ad+' '+(og.soyad||''):'Ders Güncelle';const kalan=p.toplamSaat-p.yapilanSaat;const pct=Math.min(100,Math.round((p.yapilanSaat/p.toplamSaat)*100));const bitti=kalan<=0;OS_VAL=bitti?1:-1;
 CUR_PAKET_EGITMENLER=(p.egitmenIds||[]).map(id=>S.egitmenler.find(e=>e.id===id)).filter(Boolean);
 document.getElementById('m-ozel-saat-content').innerHTML=`
   <div class="grad-card gc-cyan" style="margin-bottom:14px;">
@@ -5447,7 +5460,7 @@ function ozelDersPaketSaati(seans,paketId){
   return seans.sure||1;
 }
 async function osUygula(){
-  const p=S.ozelPaketler.find(x=>x.id===CUR_OZEL_PAKET);if(!p)return;
+  const p=S.ozelPaketler.find(x=>x.id===CUR_OZEL_PAKET);if(!p||ozelPaketBittiEngel(p))return;
   const miktar=Math.abs(OS_VAL)||0;
   if(miktar<=0)return;
   const btn=document.getElementById('os-action-btn');if(btn)btn.disabled=true;
@@ -5477,7 +5490,7 @@ async function osUygula(){
     await ozelPaketDuzenIzi(p,ozelPaketFarklar({toplamSaat:yeniToplam-miktar},{toplamSaat:yeniToplam}));
     _poll('ozelPaketler');setSyncing(false);
   }
-  setTimeout(()=>openOzelSaatModal(CUR_OZEL_PAKET),300);
+  setTimeout(()=>{const x=S.ozelPaketler.find(z=>z.id===CUR_OZEL_PAKET);if(x&&!ozelPaketAktifMi(x))closeModal('m-ozel-saat');else openOzelSaatModal(CUR_OZEL_PAKET);},300);
 }
 // Paket yalnızca hiç başlamamışsa silinebilir: saat düşülmemiş ve düşülmüş ders yok.
 function ozelPaketSilinebilir(p){
@@ -6143,7 +6156,7 @@ function manuelGeriGelen(ogId,si,k){
 function manuelGeriMetin(x){
   const yaz=(h,n)=>{const m=h.manuel>0?h.manuel:0,p=Math.max(0,(h.hak||0)-m);const d=(p&&m)||m?' ('+p+' '+L3('paket','package','пакет')+' + '+m+' '+L3('manuel','manual','вручную')+')':'';return String(n).replace('-','−')+d;};
   const g={};x.giris.forEach(e=>{const a=(e.tarih||'')+'|'+e.kim;g[a]=(g[a]||0)+e.adet;});
-  const gl=Object.keys(g).filter(a=>g[a]).map(a=>{const i=a.indexOf('|'),t=a.slice(0,i),kim=a.slice(i+1);return (g[a]>0?'+':'−')+Math.abs(g[a])+' · '+(t?formatDateTamYil(t):L3('tarih yok','no date','без даты'))+' · '+(kim||L3('giren kayıtlı değil','user not recorded','автор не записан'));});
+  const gl=Object.keys(g).filter(a=>g[a]).map(a=>{const i=a.indexOf('|'),t=a.slice(0,i),kim=a.slice(i+1);return (g[a]>0?'+':'−')+Math.abs(g[a])+' · '+(t?formatDateTamYil(t):L3('tarih yok','no date','без даты'))+' · '+(kisiAdi(kim)||L3('giren kayıtlı değil','user not recorded','автор не записан'));});
   if(x.kayitsiz)gl.push(x.kayitsiz+' '+L3('manuel dersin giriş kaydı yok','manual lessons have no entry record','ручных уроков без записи о вводе'));
   return L3('Şu an: ','Now: ','Сейчас: ')+yaz(x.h,x.simdi)+'\n'+L3('Olması gereken: ','Should be: ','Должно быть: ')+yaz(x.y,x.olmasi)+'\n'
     +(x.simdi<x.olmasi?L3('ELLE FAZLA DÜŞÜLMÜŞ, eksik: ','REMOVED TOO MANY by hand, missing: ','СНЯТО ЛИШНЕЕ вручную, не хватает: ')+(x.olmasi-x.simdi):L3('Fazla görünen: ','Shown in excess: ','Лишние: ')+(x.simdi-x.olmasi))+'\n'
@@ -6168,6 +6181,7 @@ function donenEksikDersler(ogId,siId){ // {simdi,olmasi} ya da null: binen ödem
 function veriKontrolHesapla(){
   const ogAd=id=>{const o=S.ogrenciler.find(x=>x.id===id);return o?((o.ad||'')+' '+(o.soyad||'')).trim():'(silinmiş öğrenci)';};
   const r={hareketFark:[],donenEksik:[],manuelListe:[],manuelGeri:[],manuelHak:[],ozelDusmeyen:[],ozelDusumEksik:[],tekrarKayit:[],tekrarDonem:[],hakSifir:[],cakisma:[],zincirFark:[],kayitsizOdeme:[],odemesizKayit:[],pasifHak:[],pasifArti:[],ilkOdemeGun:[],tasinmisDonuk:[],ayniAd:[],yetim:[],egTutar:[]};
+  r.ozelPasif=S.ogrenciler.filter(o=>(o.durum||'aktif')==='pasif'&&!ogAsistanMi(o)&&ogOzelKalanSaat(o.id)>0).map(o=>{const x=fmtSaat(ogOzelKalanSaat(o.id)),s=ogAcikKayitlar(o.id).map(z=>z.si.ad).join(', ');return{ad:ogAd(o.id),sinif:s,not:L3(x+' saat kaldı',x+' h left','осталось '+x+' ч')};});
   const simdiMs=Date.now();
   S.siniflar.forEach(si=>{
     if((si.durum||'aktif')==='pasif')return;
@@ -6479,6 +6493,7 @@ function veriKontrolAc(){
     ['ayniAd','Aynı ad-soyadda birden fazla öğrenci','Aynı kişi iki kez açılmış olabilir.','var(--purple)'],
     ['kayitsizOdeme','Sınıfta kaydı olmayan ödeme','Öğrenci o sınıftan çıkarılmış ama ödemesi duruyor.','var(--cyan)'],
     ['odemesizKayit','Ödemesi olmayan paket kaydı','Paketli kayıt var ama hiç ödeme girilmemiş.','var(--cyan)'],
+    ['ozelPasif','Pasif ama özel ders paketi süren','Öğrenci pasif durumda ama özel ders paketinde saat var. Derslere devam ediyorsa aktife alın.','var(--amber)'],
     ['pasifArti','Pasif öğrenci: artı dersi olan','Pasife alındığı anda ödenmiş dersi (+) kalan pasif öğrenciler. 4 hafta ve daha uzun pasif kalanın hakkı sıfırlanır, listede görünmez. Dersleri pasif süresince donar; aktife alınınca kalan hakla devam eder (bilgi amaçlı).','var(--green)'],
     ['pasifHak','Pasif öğrenci: kalan hak ya da gecikmeli','3 aydan fazla süre önce pasife alınmış ve pasife alındığı anda dersi (+) ya da ödemesi gecikmiş (−) olan pasif öğrenciler. Aktife alınınca bu değerden devam eder (bilgi amaçlı).','var(--amber)']
   ];
@@ -7004,6 +7019,27 @@ async function ogSadeceOzelIsaretle(ogId){
   if(!og||og.asistan||og.sadeceOzelDers||ogAcikKayitlar(ogId).length)return;
   await db.collection('ogrenciler').doc(ogId).update({sadeceOzelDers:true});
   og.sadeceOzelDers=true;
+}
+// Süren (bitmemiş) özel ders paketlerinde kalan toplam saat
+function ogOzelKalanSaat(ogId){
+  return Math.round(S.ozelPaketler.filter(p=>p.ogrenciId===ogId&&ozelPaketAktifMi(p)).reduce((n,p)=>n+ozelPaketKalan(p),0)*10)/10;
+}
+// Pasife alma penceresindeki not (paketi sürmüyorsa boş)
+function ogOzelPasifNotu(ogId){
+  const n=ogOzelKalanSaat(ogId),x=fmtSaat(n);
+  return n>0?L3(x+' saat özel dersi kaldı. Paketi silinmez ama Özel Ders Öğrencileri\'nde pasif görünür.',x+' h of private lessons left. The package is kept, but the student is listed as inactive.','Осталось частных уроков: '+x+' ч. Пакет сохранится, но ученик будет в списке неактивных.'):'';
+}
+// Pasif öğrenciye yeni özel ders paketi girildi: açık sınıfı yoksa aktife alınır; varsa grup dersleri de saymaya başlayacağı için sorulur
+async function ogOzelPaketAktifeAl(ogId){
+  const og=S.ogrenciler.find(o=>o.id===ogId);
+  if(!og||og.yildizli||(og.durum||'aktif')!=='pasif')return;
+  const ad=((og.ad||'')+' '+(og.soyad||'')).trim(),acik=ogAcikKayitlar(ogId);
+  if(acik.length){
+    const s=acik.map(x=>x.si.ad).join(', ');
+    confirm_(L3('Aktife Alınsın mı?','Activate the Student?','Активировать ученика?'),L3(ad+' pasif durumda ama yeni özel ders paketi aldı. Kayıtlı sınıfı da var ('+s+'): aktife alınınca grup dersleri de yeniden sayılmaya başlar.',ad+' is inactive but has a new private lesson package. The student is also enrolled in a class ('+s+'): once activated, group lessons start counting again.',ad+' неактивен, но куплен новый пакет частных уроков. Есть и запись в группу ('+s+'): после активации групповые уроки снова начнут учитываться.'),()=>ogrenciAktifeAlYap(ogId,'Yeni özel ders paketi'));
+    return;
+  }
+  if(await ogrenciAktifeAlYap(ogId,'Yeni özel ders paketi, otomatik'))showToast(L3(ad+' aktife alındı ✓',ad+' is now active ✓',ad+': снова активен ✓'),'success');
 }
 // Öğrenci detayı → Ödemeler: özel ders ödemeleri (taksitler ayrı satır)
 function ogOzelOdemeSatirlari(ogId){

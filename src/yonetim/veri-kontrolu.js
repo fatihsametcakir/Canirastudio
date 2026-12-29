@@ -265,6 +265,12 @@ export function veriKontrolAc() {
     ],
     ['odemesizKayit', 'Ödemesi olmayan paket kaydı', 'Paketli kayıt var ama hiç ödeme girilmemiş.', 'var(--cyan)'],
     [
+      'ozelPasif',
+      'Pasif ama özel ders paketi süren',
+      'Öğrenci pasif durumda ama özel ders paketinde saat var. Derslere devam ediyorsa aktife alın.',
+      'var(--amber)'
+    ],
+    [
       'pasifArti',
       'Pasif öğrenci: artı dersi olan',
       'Pasife alındığı anda ödenmiş dersi (+) kalan pasif öğrenciler. 4 hafta ve daha uzun pasif kalanın hakkı sıfırlanır, listede görünmez. Dersleri pasif süresince donar; aktife alınınca kalan hakla devam eder (bilgi amaçlı).',

@@ -13,10 +13,12 @@ import { hesaplaOdemeDersTarihleri } from '../hesap/odeme-ders-tarihleri.js';
 import { ogDonemNo } from '../hesap/ogrenci-donemleri.js';
 import { pasifBaslangicTahmin } from '../hesap/pasif-kurallari.js';
 import { sinifGunNo } from '../hesap/sinif-gunleri.js';
-import { ogAsistanMi } from '../ogrenci/ogrenci-bilgi.js';
+import { ogAcikKayitlar, ogAsistanMi } from '../ogrenci/ogrenci-bilgi.js';
+import { ogOzelKalanSaat } from '../ogrenci/ozel-ders-kapsami.js';
 import { hakGoster } from '../ortak/hak-metni.js';
 import { bitisKisa } from '../ortak/kalan-ders-metni.js';
 import { dpAktifPaket } from '../ozel-ders/ders-planlama.js';
+import { fmtSaat } from '../ozel-ders/paket-formu.js';
 import { ozelSaatDuzelt } from '../ozel-ders/saat-islemleri.js';
 import { seansKisi } from '../ozel-ders/seans-kisi.js';
 import { egFarkMetin } from '../rapor/egitmen-odemeleri.js';
@@ -750,6 +752,7 @@ export function veriKontrolHesapla() {
     kayitsizOdeme: [],
     odemesizKayit: [],
     pasifHak: [],
+    ozelPasif: [],
     pasifArti: [],
     ilkOdemeGun: [],
     tasinmisDonuk: [],
@@ -761,6 +764,15 @@ export function veriKontrolHesapla() {
   ozelDersDenetimi(r);
   sinifKaydiDenetimi(r);
   pasifHakDenetimi(r);
+  r.ozelPasif = S.ogrenciler
+    .filter(o => (o.durum || 'aktif') === 'pasif' && !ogAsistanMi(o) && ogOzelKalanSaat(o.id) > 0)
+    .map(o => {
+      const x = fmtSaat(ogOzelKalanSaat(o.id)),
+        s = ogAcikKayitlar(o.id)
+          .map(z => z.si.ad)
+          .join(', ');
+      return { ad: ogAd(o.id), sinif: s, not: L3(x + ' saat kaldı', x + ' h left', 'осталось ' + x + ' ч') };
+    });
   const zincir = eskiKuralDenetimi(r);
   ilkOdemeGunuDenetimi(r, zincir);
   tasinmisDonukDenetimi(r);

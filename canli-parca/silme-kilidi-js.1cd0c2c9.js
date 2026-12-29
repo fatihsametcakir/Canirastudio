@@ -92,7 +92,7 @@
   };
   window.silOzelPaket=async function(id){
     const p=S.ozelPaketler.find(x=>x.id===id);if(!p)return;
-    if(!ozelPaketSilinebilir(p)){showToast(L3('Başlamış paket iptal edilemez.','A started package cannot be cancelled.','Начатый пакет отменить нельзя.'),'error');return;}
+    if(!ozelPaketSilinebilir(p)){showToast(ozelPaketAktifMi(p)?L3('Devam eden paket iptal edilemez.','A package in progress cannot be cancelled.','Начатый пакет отменить нельзя.'):L3('Biten paket iptal edilemez.','A finished package cannot be cancelled.','Завершённый пакет отменить нельзя.'),'error');return;}
     const ders=S.ozelSeanslar.filter(s=>s.paketId===id).length;
     const n=await nedenSor({baslik:L3('Paket İptal Edilsin mi?','Cancel This Package?','Отменить этот пакет?'),mesaj:ooAdi(p)+' · '+fmtSaat(p.toplamSaat)+' '+t('saatlik_paket'),
       satirlar:[{a:L3('Gelirden Düşecek','Removed From Income','Вычтется из дохода'),b:tl(ozelPaketOdenen(p)),uyari:ozelPaketOdenen(p)>0},ders?{a:L3('Kalkacak Planlı Ders','Planned Lessons Removed','Снимется занятий'),b:String(ders)}:null,onayKapaliMi('ozel_paket_sil')?null:t('onay_gonderilecek')]});
@@ -145,7 +145,7 @@
     const L=(S.ogrenciGecmisi||[]).filter(g=>g.iptal&&suz(g,g.iptal)).sort((a,b)=>(b.olusturma||0)-(a.olusturma||0));
     return L.length?'<div class="ipt-bas">'+L3('İptal Edilenler','Cancelled','Отменённые')+' · '+L.length+'</div>'+L.map(g=>{const i=g.iptal,v=i.veri||{},si=v.sinifId&&S.siniflar.find(x=>x.id===v.sinifId);
       return '<div class="ipt-satir"><div class="ipt-ust"><s>'+(i.tur==='ozel_ders'?esc(dersOzet(v)):tl(v.tutar))+'</s><span class="ipt-hap">'+L3('İptal Edildi','Cancelled','Отменён')+'</span></div><div>'+[TURAD()[i.tur],si&&si.ad,i.tur!=='ozel_ders'&&v.tarih&&formatDate(v.tarih)].filter(Boolean).map(esc).join(' · ')+'</div>'
-        +(i.neden?'<div>'+NEDEN()+': '+esc(i.neden)+'</div>':'')+'<div>'+esc(formatDate(g.tarih))+(g.kullanici?' · '+esc(g.kullanici):'')+'</div></div>';}).join(''):'';
+        +(i.neden?'<div>'+NEDEN()+': '+esc(i.neden)+'</div>':'')+'<div>'+esc(formatDate(g.tarih))+(g.kullanici?' · '+esc(kisiAdi(g.kullanici)):'')+'</div></div>';}).join(''):'';
   };
   const ekle=(f,kutu,suz)=>{const o=window[f];window[f]=function(){const r=o.apply(this,arguments),e=document.getElementById(kutu),a=arguments;if(e){const h=iptalListeHtml((g,i)=>suz(g,i,a));if(h)e.insertAdjacentHTML('beforeend',h);}return r;};};
   ekle('openOdemeDetay','m-odeme-detay-content',(g,i,a)=>i.tur==='odeme'&&g.ogrenciId===a[0]&&g.sinifId===a[1]);

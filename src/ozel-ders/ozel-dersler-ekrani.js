@@ -356,11 +356,11 @@ export function renderOzel() {
         <div class="saat-bar"><div class="saat-bar-fill${bitti ? ' bitti-renk' : kalan <= 1 ? ' az' : ''}" style="width:${pct}%"></div></div>
         <div style="display:grid;grid-template-columns:1fr 1fr;column-gap:8px;row-gap:4px;margin-top:8px;">
           <button class="btn pk-btn btn-sm" style="background:#a78bfa22;color:var(--purple);border:1px solid #a78bfa50;" onclick="event.stopPropagation();openPaketDersler('${p.id}')">📋 ${t('dersler')}</button>
-          <button class="btn pk-btn btn-accent btn-sm" onclick="event.stopPropagation();openOzelSaatModal('${p.id}')">－ ${t('saat_dus_ekle')}</button>
+          <button class="btn pk-btn btn-accent btn-sm${bitti ? ' dondur-kapali' : ''}" onclick="event.stopPropagation();openOzelSaatModal('${p.id}')">－ ${t('saat_dus_ekle')}</button>
           <button class="btn pk-btn btn-sm" style="background:var(--greenbg);color:var(--green);border:1px solid #34d39950;" onclick="event.stopPropagation();openOzelOdemeModal('${p.id}')">💰 Ödemeler</button>
-          <button class="btn pk-btn btn-cyan btn-sm" onclick="event.stopPropagation();openOzelPaketModal('${og.id}','${p.id}')">✎ ${t('btn_duzenle_kisa')}</button>
+          <button class="btn pk-btn btn-cyan btn-sm${bitti ? ' dondur-kapali' : ''}" onclick="event.stopPropagation();openOzelPaketModal('${og.id}','${p.id}')">✎ ${t('btn_duzenle_kisa')}</button>
           <button class="btn pk-btn btn-sm" onclick="event.stopPropagation();openOzelHareket('${p.id}')">📜 ${L3('Hareketler', 'Activity', 'Движение')}</button>
-          <div style="display:flex;">${ozelPaketSilinebilir(p) ? `<button class="btn pk-btn btn-danger btn-sm" style="flex:1;" onclick="event.stopPropagation();silOzelPaket('${p.id}')">✕ ${L3('İptal Et', 'Cancel', 'Отменить')}</button>` : `<button class="btn pk-btn btn-danger btn-sm" style="flex:1;opacity:.4;cursor:not-allowed;" disabled title="Başlamış paket iptal edilemez" onclick="event.stopPropagation();">✕ ${L3('İptal Et', 'Cancel', 'Отменить')}</button>`}</div>
+          <div style="display:flex;"><button class="btn pk-btn btn-danger btn-sm${ozelPaketSilinebilir(p) ? '' : ' dondur-kapali'}" style="flex:1;" onclick="event.stopPropagation();silOzelPaket('${p.id}')">✕ ${L3('İptal Et', 'Cancel', 'Отменить')}</button></div>
         </div>`
             : ''
         }
