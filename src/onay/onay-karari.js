@@ -1,4 +1,4 @@
-import { IK } from '../yonetim/islem-kayitlari.js';
+import { IK } from '../yonetim/islem-kaydi-yazma.js';
 import { bildirimlerAc } from '../bildirim/bildirimler.js';
 import { S } from '../cekirdek/durum.js';
 import { _poll, db } from '../cekirdek/veritabani.js';

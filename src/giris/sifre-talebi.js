@@ -1,6 +1,6 @@
 import { kisiAdi } from '../yonetim/kisi-adi.js';
 import { sarmala } from '../cekirdek/ekler.js';
-import { asEsc } from '../asistan-paneli/panel.js';
+import { asEsc } from '../asistan-paneli/ders-kartlari.js';
 import { asSifreOzetle, asZamanYaz } from '../asistan-paneli/asistan-hesaplari.js';
 import { bildirimlerAc, notifBadgeGuncelle } from '../bildirim/bildirimler.js';
 import { S } from '../cekirdek/durum.js';

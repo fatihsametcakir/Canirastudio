@@ -4,7 +4,8 @@ import { SO_TIP, sonOdemelerFiltre } from '../odeme/son-odemeler.js';
 import { showToast, toastGoster } from './bildirim-kutusu.js';
 import { MENU_SAYFALAR, goBack, menuSayfaAc } from './gezinme.js';
 import { _DRAWER_FLAG, _MODAL_DRAWER, ata__DRAWER_FLAG, ata__SAYFA_DRAWER, drawerAc } from '../uygulama/menu.js';
-import { YAZMA_MODAL, YAZMA_RED_MESAJ, yazabilir } from '../yonetim/yetkiler.js';
+import { YAZMA_MODAL } from '../yonetim/yetki-haritasi.js';
+import { YAZMA_RED_MESAJ, yazabilir } from '../yonetim/yetkiler.js';
 
 let CONFIRM_CB = null;
 export function openModal(id) {

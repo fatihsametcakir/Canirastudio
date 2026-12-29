@@ -1,4 +1,5 @@
-import { asEsc, k } from './panel.js';
+import { asEsc } from './ders-kartlari.js';
+import { k } from './panel.js';
 import { db } from '../cekirdek/veritabani.js';
 import { L3, LC, t } from '../dil/ceviri.js';
 import { showToast, toastGoster } from '../ortak/bildirim-kutusu.js';

@@ -2,7 +2,8 @@ import { sarmala } from '../cekirdek/ekler.js';
 import { EDIT_ODEME, S } from '../cekirdek/durum.js';
 import { AUTH } from '../cekirdek/oturum.js';
 import { db } from '../cekirdek/veritabani.js';
-import { OD_TIP, buildAyGrid } from '../odeme/odeme-formu.js';
+import { OD_TIP } from '../odeme/odeme-formu.js';
+import { buildAyGrid } from '../odeme/donem-secimi.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
 import { PORTAL_OG_ID } from '../portal/portal.js';
 

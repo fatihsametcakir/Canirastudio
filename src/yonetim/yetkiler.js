@@ -1,14 +1,22 @@
-import { kisiAdlariYukle } from './kisi-adi.js';
-import { L3 } from '../dil/ceviri.js';
-import { IK } from './islem-kayitlari.js';
+import {
+  FAB_KATEGORI,
+  YAZMA_HARITA,
+  YAZMA_KATEGORILER,
+  YETKI_ISLEM_RE,
+  YETKI_LISTE,
+  YETKI_VARSAYILAN_GIZLI
+} from './yetki-haritasi.js';
 import { PAGE } from '../cekirdek/durum.js';
+import { goTo } from '../ortak/gezinme.js';
 import { authToken } from '../cekirdek/oturum.js';
 import { db } from '../cekirdek/veritabani.js';
-import { showToast, toastGoster } from '../ortak/bildirim-kutusu.js';
-import { goTo } from '../ortak/gezinme.js';
-import { setSyncing } from '../uygulama/veri-akisi.js';
-import { _kullaniciListesi, topbarKullaniciAdi } from './kullanicilar.js';
 import { erisimKapandi } from './kullanici-erisimi.js';
+import { IK } from './islem-kaydi-yazma.js';
+import { _kullaniciListesi, topbarKullaniciAdi } from './kullanicilar.js';
+import { kisiAdlariYukle } from './kisi-adi.js';
+import { L3 } from '../dil/ceviri.js';
+import { setSyncing } from '../uygulama/veri-akisi.js';
+import { showToast, toastGoster } from '../ortak/bildirim-kutusu.js';
 
 // ── Kullanıcı yönetimi (Firebase Authentication + yoneticiler koleksiyonu) ──
 // Yeni kullanıcı: Firebase'de hesap açılır, uid'si 'yoneticiler' koleksiyonuna yazılır.
@@ -19,104 +27,9 @@ import { erisimKapandi } from './kullanici-erisimi.js';
 // Kayıt yoksa hassas bölümler (YETKI_VARSAYILAN_GIZLI) gizli gelir.
 // NOT: Bu, arayüz düzeyinde gizlemedir; veritabanı kuralları tüm yöneticilere açıktır.
 const YETKI_SAHIP = 'fatihsametcakir@gmail.com';
-const YETKI_LISTE = [
-  { k: 'takvim', ad: '📅 Takvim' },
-  { k: 'yoklama', ad: '✓ Yoklama' },
-  { k: 'videolar', ad: '🎬 Ders Videoları (menü)' },
-  { k: 'devamsiz', ad: '🚩 Yoklama → Devamsız sekmesi' },
-  { k: 'wasablon', ad: '💬 WhatsApp Şablonları' },
-  { k: 'yarisma', ad: '🏆 Yarışma' },
-  { k: 'tema', ad: '🎨 Tema' },
-  { k: 'guvenlik', ad: '🔒 Güvenlik' },
-  { k: 'yedek', ad: '💾 Yedekleme' },
-  { k: 'excel', ad: "📊 Excel'e Aktar" },
-  { k: 'pwa', ad: '📱 Uygulamayı Yükle' },
-  { k: 'veri', ad: '🗑 Veri Yönetimi (Tehlikeli İşlemler dahil)' },
-  { k: 'kayitformu', ad: '📝 Kayıt Formu' },
-  { k: 'ogrmesaj', ad: '✉️ Öğrenci Mesajları' },
-  {
-    k: 'gelirgider',
-    ad: '💰 Raporlar ve Yönetim bölümü (rapor sekmesi, ana sayfadaki gelir, pasif öğrenci listesi, Eğitmenler, Parametreler, Şubeler, Stüdyolar)'
-  },
-  { k: 'rp_aylik', ad: '📊 Raporlar → Aylık Gelir' },
-  { k: 'rp_gider', ad: '💰 Raporlar → Gider Raporu' },
-  { k: 'rp_sinif', ad: '🎓 Raporlar → Sınıf Detayları' },
-  { k: 'rp_trend', ad: '📈 Raporlar → Aylık Gelir Trendi' },
-  { k: 'rp_tutma', ad: '📉 Raporlar → Öğrenci Tutma Oranı' },
-  { k: 'rp_doluluk', ad: '📅 Raporlar → Haftalık Doluluk' },
-  { k: 'rp_dans', ad: '💃 Raporlar → Dans Türüne Göre Gelir' },
-  { k: 'rp_pasif', ad: '💤 Raporlar → Pasif Öğrenciler' },
-  { k: 'rp_telek', ad: '📵 Raporlar → Numarası Eksik Öğrenciler' }
-];
-const YETKI_VARSAYILAN_GIZLI = ['guvenlik', 'yedek', 'veri', 'birlestir'];
 export let YETKI_GIZLI = new Set();
 export let YETKI_SAHIP_MI = false;
 export let YETKI_EPOSTA = '';
-// ── YAZMA yetkisi: hangi kategorilerde kayıt ekleyip değiştirebilir? ──
-// 'yoneticiler/{uid}.yazma' = izin verilen kategoriler listesi. Alan yoksa kısıtsız (mevcut kullanıcılar etkilenmez).
-// Boş liste = salt okunur. Sahip her zaman yazabilir. Tüm yazmalar db katmanından geçtiği için tek noktada denetlenir.
-const YAZMA_KATEGORILER = [
-  { k: 'ogrenci', ad: '👤 Öğrenci ekle/düzenle/sil, sınıfa kaydet, dondur, portal şifre sıfırla' },
-  { k: 'sinif', ad: '🎵 Sınıf oluştur/düzenle/kapat/sil, tatiller, ders iptali' },
-  { k: 'odeme', ad: '💳 Ödeme gir/düzenle/sil, iade, ders düşme' },
-  { k: 'yoklama', ad: '✓ Yoklama al/düzenle' },
-  { k: 'ozel', ad: '⭐ Özel ders paketleri ve seansları' },
-  { k: 'video', ad: '🎬 Ders videoları ekle/düzenle' },
-  { k: 'ayar', ad: '⚙ Ayarlar: eğitmenler, kira/gider, WhatsApp şablonları, ödeme bilgileri' }
-];
-const YAZMA_HARITA = {
-  ogrenciler: 'ogrenci',
-  ogrenci_hesaplar: 'ogrenci',
-  egitmen_hesaplar: 'ayar',
-  portal_oturum: 'ogrenci',
-  portal_kilit: 'ogrenci',
-  ogrenciGecmisi: '*',
-  sinifGecmisi: '*',
-  siniflar: 'sinif',
-  tatiller: 'sinif',
-  odemeler: 'odeme',
-  yoklamalar: 'yoklama',
-  ozelPaketler: 'ozel',
-  ozelSeanslar: 'ozel',
-  ozelOgrenciler: 'ozel',
-  videoSiniflar: 'video',
-  egitmenler: 'ayar',
-  ayarlar: 'ayar',
-  gider_ayarlari: 'ayar',
-  ogrenci_notlar: 'serbest',
-  kayit_linkleri: 'ogrenci',
-  kayit_basvurulari: 'ogrenci',
-  onay_talepleri: 'serbest',
-  sifre_talepleri: 'sahip',
-  hata_log: 'serbest'
-};
-// Modal → gereken yazma kategorisi (yetkisiz kullanıcı formu hiç açamaz)
-export const YAZMA_MODAL = {
-  'm-dondur': 'ogrenci',
-  'm-ogrenci': 'ogrenci',
-  'm-og-ekle-sec': 'ogrenci',
-  'm-sinif-ogrenci': 'ogrenci',
-  'm-sinif': 'sinif',
-  'm-ders-iptal': 'sinif',
-  'm-odeme': 'odeme',
-  'm-pasif-iade': 'odeme',
-  'm-ozel-ekle': 'ozel',
-  'm-ozel-paket': 'ozel',
-  'm-ozel-odeme': 'ozel',
-  'm-ozel-saat': 'ozel',
-  'm-ders-planla': 'ozel',
-  'm-video-sinif': 'video',
-  'm-wa-sablon': 'ayar',
-  'm-grup-kira': 'ayar',
-  'm-ek-gider': 'ayar',
-  'm-pratik-kira': 'ayar',
-  'm-ozel-kira': 'ayar',
-  'm-pratik-iptal': 'ayar',
-  'm-tatil': 'sinif',
-  'm-yoklama-ogrenci': 'yoklama',
-  'm-veri-sil': 'sahip',
-  'm-onarim': 'sahip'
-};
 let YETKI_YAZMA = null;
 export let YETKI_HAZIR = false;
 export const YAZMA_RED_MESAJ = 'Bu işlem için yetkiniz yok (salt okunur hesap). Yetki için hesap sahibine başvurun.';
@@ -164,136 +77,6 @@ export function yetkiJwtEposta(tk) {
     return '';
   }
 }
-// ── Yetkisi olmayan düğmeleri PASİF göster (gizleme/engelleme tek noktada) ──
-// onclick içindeki işlev adına göre düğmenin yazma kategorisi bulunur; kullanıcıda yoksa düğme soluk görünür ve tıklanınca uyarı verir.
-const YETKI_ISLEM_HARITA = {
-  ogrenci: [
-    'kayitBasvuruEkle',
-    'kayitBasvuruReddet',
-    'kayitBasvuruSil',
-    'kayitLinkOlustur',
-    'kayitLinkSil',
-    'openOgrenciModal',
-    'saveOgrenci',
-    'ogrenciPasifeAlTamam',
-    'kayitOgrenciPasife',
-    'toggleOgrenciDurum',
-    'toggleDondur',
-    'dondurKaydet',
-    'ogDetaySinifTasi',
-    'saveSinifOgrenci',
-    'openSinifOgrenci',
-    'silKayit',
-    'tasiKayit',
-    'ogDetaySinifEkle',
-    'ogDetaySinifSil',
-    'oeYeniOgrenci',
-    'portalSifreDegistirModal',
-    'portalSifreKaydet',
-    'portalNotGonder',
-    'dersKaydiSil',
-    'oeOgrenciSec'
-  ],
-  sinif: [
-    'openSinifModal',
-    'saveSinif',
-    'sinifBirlestir',
-    'openBirlestirModal',
-    'sinifDurumToggle',
-    'tatilEkle',
-    'tatilSil',
-    'dersIptalKaydet',
-    'dersIptalKaldir',
-    'sinifLegacyKiraTemizle',
-    'dersIptalAc'
-  ],
-  odeme: [
-    'dersDusSec',
-    'dersDusKaydet',
-    'aktifHakSifirla',
-    'openOdemeModal',
-    'saveOdeme',
-    'silOdeme',
-    'odemeOnarimUygula'
-  ],
-  yoklama: ['yoklamaAlKaydet', 'yoklamaOgrenciden'],
-  ozel: [
-    'ozelEkleBaslat',
-    'openOzelPaketModal',
-    'saveOzelPaket',
-    'silOzelPaket',
-    'saveDersPlan',
-    'otSeansSil',
-    'otSeansDuzenle',
-    'ooKaydet',
-    'ooDuzenle',
-    'ooSil',
-    'ozelSaatDenetimi',
-    'openOzelOdemeModal',
-    'openOzelSaatModal',
-    'osUygula'
-  ],
-  video: ['openVideoSinifModal', 'saveVideoSinif', 'silVideoSinif'],
-  ayar: [
-    'kayitMetinKaydet',
-    'gaPratikKiraEkle',
-    'gaPratikKiraKaydet',
-    'gaPratikKiraSil',
-    'gaPratikKiraDuzenle',
-    'gaPratikIptalEkle',
-    'gaPratikIptalKaydetForm',
-    'gaPratikIptalSil',
-    'gaOzelKiraEkle',
-    'gaOzelKiraKaydet',
-    'gaOzelKiraSil',
-    'gaOzelKiraDuzenle',
-    'gaGrupKiraEkle',
-    'gaGrupKiraKaydet',
-    'gaGrupKiraSil',
-    'gaGrupKiraDuzenle',
-    'egitmenEkleModal',
-    'egitmenKaydet',
-    'egitmenDuzenle',
-    'egitmenSil',
-    'egitmenSifreSifirla',
-    'waSablonKaydet',
-    'odemeBilgiKaydet'
-  ],
-  sahip: [
-    'benimAdimiKaydet',
-    'kullaniciAdDuzenle',
-    'kullaniciAdKaydet',
-    'tumVerileriSifirla',
-    'tumLegacyKiralariTemizle',
-    'tumLegacyKiralariTemizle',
-    'kullaniciEkle',
-    'kullaniciEkleAc',
-    'kullaniciKaldir',
-    'kullaniciSifreSifirla',
-    'yetkiKaydet',
-    'veriSilOnayla',
-    'silKategori',
-    'veriSilAc',
-    'veriSilSec',
-    'odemeOnarimAc',
-    'githubTokenSifirla',
-    'geriYukle'
-  ]
-};
-const YETKI_ISLEM_RE = Object.entries(YETKI_ISLEM_HARITA).map(([k, l]) => [
-  new RegExp('(^|[^A-Za-z0-9_])(' + l.join('|') + ')\\s*\\('),
-  k
-]);
-const FAB_KATEGORI = () =>
-  ({
-    ogrenciler: 'ogrenci',
-    siniflar: 'sinif',
-    'sinif-detay': 'ogrenci',
-    ozel: 'ozel',
-    odemeler: 'odeme',
-    yoklama: 'yoklama',
-    videolar: 'video'
-  })[PAGE] || 'ogrenci';
 export function yetkiPasifTara(kok) {
   const kapali = !YETKI_HAZIR || YETKI_SAHIP_MI || YETKI_YAZMA === null;
   const liste = kok

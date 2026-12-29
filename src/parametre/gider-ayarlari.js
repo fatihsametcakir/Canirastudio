@@ -5,7 +5,7 @@ import { ONAY_ISLEM } from '../onay/onay-islemleri.js';
 import { onayIste } from '../onay/onay-talebi.js';
 import { SUBE, subeAktifMi, subeVarsayilanId } from '../sube/sube.js';
 import { renderAll } from '../uygulama/veri-akisi.js';
-import { giderFarkSatirlari, giderFarki } from '../yonetim/islem-kayitlari.js';
+import { giderFarkSatirlari, giderFarki } from '../yonetim/islem-kaydi-farki.js';
 
 // egitmenler koleksiyonu: {ad, basEgitmen:bool}
 // gider_ayarlari dokümanı: {kira, basEgitmenPayPct}

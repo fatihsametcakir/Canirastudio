@@ -1,7 +1,8 @@
 import { sarmala } from '../cekirdek/ekler.js';
 import { EDIT_ODEME, S } from '../cekirdek/durum.js';
 import { L3 } from '../dil/ceviri.js';
-import { OD_TIP, odHediyeDegisti, setOdTip } from './odeme-formu.js';
+import { OD_TIP, setOdTip } from './odeme-formu.js';
+import { odHediyeDegisti } from './hediye-odeme.js';
 
 export let OD_TIP_KILIT, __odTurSec;
 

@@ -1,4 +1,4 @@
-import { ikOlay } from '../yonetim/islem-kayitlari.js';
+import { ikOlay } from '../yonetim/islem-kaydi-yazma.js';
 import { S } from '../cekirdek/durum.js';
 import { FS_KEY } from '../cekirdek/ortam.js';
 import { AUTH, authGiris, authSakla, authTemizle } from '../cekirdek/oturum.js';

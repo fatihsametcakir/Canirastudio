@@ -61,7 +61,8 @@ async function stilDerle() {
 }
 
 async function sayfaDerle(ortam, { betik, stil, kritik }) {
-  const kucukBetik = f => esbuild.transformSync(oku(f), KUCULT).code.trim();
+  // Parçalara bölünmüş açılış betiği (içinde import olan) tek betikte birleştirilir; ötekiler olduğu gibi küçültülür
+  const kucukBetik = f => { const m = oku(f); return (/^import /m.test(m) ? esbuild.buildSync({ ...KUCULT, entryPoints: [path.join(SRC, f)], bundle: true, write: false, format: 'iife', absWorkingDir: KOK }).outputFiles[0].text : esbuild.transformSync(m, KUCULT).code).trim(); };
   let h = oku('html/sayfa.html');
   h = h.replace(/[ \t]*<!-- @ekle ([\w./-]+) -->/g, (m, f) => oku('html/' + f).trimEnd());
   h = h.replace('<head>', () => '<head>\n' + require('./parca-koruma')(stil.split('/')[0], ortam !== 'test'));

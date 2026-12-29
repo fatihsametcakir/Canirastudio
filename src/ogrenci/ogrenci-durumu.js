@@ -16,7 +16,7 @@ import { closeModal, confirm_, openModal } from '../ortak/pencere.js';
 import { ogOzelPasifNotu } from './ozel-ders-kapsami.js';
 import { waHtmlEsc } from '../ortak/whatsapp.js';
 import { renderAll, setSyncing } from '../uygulama/veri-akisi.js';
-import { aktifHakKaydet, aktifHakUyari } from '../yonetim/ders-dusme.js';
+import { aktifHakKaydet, aktifHakUyari } from '../yonetim/aktif-hak-uyarisi.js';
 
 export async function ogrenciAktifeAlYap(id, ozet) {
   setSyncing(true);

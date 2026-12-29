@@ -32,3 +32,4 @@ Kaynak bu klasördür; `test.html` ve `test-parca/` buradan üretilir, elle düz
 5. Yalnız düğmeden çağrılan modül `uygulama.js`'in alt listesine eklenir; unutulursa derleme durur.
 6. `hesap/` ekran modüllerinden bir şey almaz; tek istisna ayar verisi (`parametre/`, `sube/`).
 7. Stil sırası önemlidir: `1-temel` → `2-ekran` → `3-standart` (`stil/index.css`).
+8. Bir dosya 500 satırı geçmez (çeviri sözlükleri hariç); geçecekse konusuna göre bölünür.

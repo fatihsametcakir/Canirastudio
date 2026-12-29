@@ -1,6 +1,7 @@
 import { sarmala } from '../cekirdek/ekler.js';
 import { EDIT_ODEME } from '../cekirdek/durum.js';
-import { OD_BOS, OD_HEDIYE_ONCEKI_TUTAR } from './odeme-formu.js';
+import { OD_BOS } from './odeme-formu.js';
+import { OD_HEDIYE_ONCEKI_TUTAR } from './hediye-odeme.js';
 
 /* TEST: grup ödemesinde tutar boş gelir */
 

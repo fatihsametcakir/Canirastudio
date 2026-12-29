@@ -1,4 +1,4 @@
-import { ikDepo } from '../yonetim/islem-kayitlari.js';
+import { ikDepo } from '../yonetim/islem-kaydi-yazma.js';
 
 /* TEST: caniratest veritabanının kuralları yeni koleksiyonu tanımaz; işlem kayıtları bu telefonda tutulur (en yeni 500) */
 const AD = 'test_islem';

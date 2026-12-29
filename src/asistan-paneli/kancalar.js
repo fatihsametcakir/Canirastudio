@@ -1,5 +1,5 @@
 import { sarmala } from '../cekirdek/ekler.js';
-import { asRender } from './panel.js';
+import { asRender } from './ders-kartlari.js';
 import { asistanSayfaCiz } from './asistan-hesaplari.js';
 import { LANG, t } from '../dil/ceviri.js';
 

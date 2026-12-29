@@ -75,6 +75,7 @@ import { baslat as kYoklamaBaslikSigdirma } from './yoklama/baslik-sigdirma.js';
 import { baslat as kEkranTemaAnahtari } from './ekran/tema-anahtari.js';
 import { baslat as kEkranAltMenu } from './ekran/alt-menu.js';
 import { baslat as kEkranSekmeKapsulu } from './ekran/sekme-kapsulu.js';
+import { baslat as kEkranDilDugmesiAnimasyonu } from './ekran/dil-dugmesi-animasyonu.js';
 import { baslat as kEkranKaydetKutlamasi } from './ekran/kaydet-kutlamasi.js';
 import { baslat as kEkranSiraliGiris } from './ekran/sirali-giris.js';
 import { baslat as kEkranBasmaEfekti } from './ekran/basma-efekti.js';
@@ -220,6 +221,7 @@ const ADIMLAR = [
   ['ekran/tema-anahtari', kEkranTemaAnahtari],
   ['ekran/alt-menu', kEkranAltMenu],
   ['ekran/sekme-kapsulu', kEkranSekmeKapsulu],
+  ['ekran/dil-dugmesi-animasyonu', kEkranDilDugmesiAnimasyonu],
   ['ekran/kaydet-kutlamasi', kEkranKaydetKutlamasi],
   ['ekran/sirali-giris', kEkranSiraliGiris],
   ['ekran/basma-efekti', kEkranBasmaEfekti],

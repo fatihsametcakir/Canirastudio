@@ -3,7 +3,7 @@ import { L3, LC, t } from '../dil/ceviri.js';
 import { ONAY_BASLIK_RENK } from './onay-ayarlari.js';
 import { ONAY_ALANLAR, ONAY_LISTE, ONAY_TUM, ata_ONAY_LISTE, onayKendiEposta, onayTL } from './onay-talebi.js';
 import { farkSatiri } from '../ortak/fark-satiri.js';
-import { giderFarkSatirlari } from '../yonetim/islem-kayitlari.js';
+import { giderFarkSatirlari } from '../yonetim/islem-kaydi-farki.js';
 import { waHtmlEsc } from '../ortak/whatsapp.js';
 import { fsTumBelgeler } from '../yonetim/yedekleme.js';
 

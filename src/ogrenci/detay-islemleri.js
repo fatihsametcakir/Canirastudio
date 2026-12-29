@@ -1,7 +1,8 @@
 import { S, ata_CUR_KAYIT, ata_CUR_SINIF } from '../cekirdek/durum.js';
 import { L3 } from '../dil/ceviri.js';
 import { hesaplaKayit } from '../hesap/ders-hakki.js';
-import { ata__DONMA_COZ_ONAY, dondurmaAc, donmaCozMetni, toggleDondur } from './dondurma.js';
+import { ata__DONMA_COZ_ONAY, donmaCozMetni, toggleDondur } from './dondurma-kaydi.js';
+import { dondurmaAc } from './dondurma.js';
 import { renderOgDetay } from './ogrenci-detayi.js';
 import { toggleOgrenciDurum } from './ogrenci-durumu.js';
 import { closeModal, confirm_, openModal } from '../ortak/pencere.js';

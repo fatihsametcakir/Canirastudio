@@ -1,5 +1,7 @@
 import { odEtkiMetin, odemeEtki } from './odeme-etkisi.js';
-import { OD_AYLAR, OD_ESKI_AYLAR, OD_TIP, hastaEngel, odHediyeNotEksik } from './odeme-formu.js';
+import { OD_AYLAR, OD_ESKI_AYLAR } from './donem-secimi.js';
+import { OD_TIP } from './odeme-formu.js';
+import { hastaEngel, odHediyeNotEksik } from './hediye-odeme.js';
 import { EDIT_ODEME, S } from '../cekirdek/durum.js';
 import { bugunTarih } from '../cekirdek/tarih.js';
 import { _poll, db } from '../cekirdek/veritabani.js';

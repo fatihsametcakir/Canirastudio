@@ -1,6 +1,7 @@
 import { S } from '../cekirdek/durum.js';
 import { L3 } from '../dil/ceviri.js';
-import { OG_DANS, ata_OG_DANS, renderOgrenciler } from './liste.js';
+import { OG_DANS, ata_OG_DANS } from './liste-suzgeci.js';
+import { renderOgrenciler } from './liste.js';
 import { dansAdCevir, dansListe, dansTuruId } from '../sinif/dans-turleri.js';
 
 /* Öğrenciler: dans türü süzgeci (99xzg) */

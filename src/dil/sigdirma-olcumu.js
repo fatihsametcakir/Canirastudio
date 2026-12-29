@@ -1,0 +1,191 @@
+/* Dil sığdırma: yazının kutuya sığıp sığmadığını ölçer, en büyük sığan puntoyu bulur, eski hale döndürür */
+import { kayit } from './dil-sigdirma.js';
+
+let BLOK = /^(DIV|P|UL|OL|LI|TABLE|SECTION|HEADER|FOOTER|NAV|FORM|H1|H2|H3|H4|H5|H6)$/i;
+export function oz(el) {
+  // kendi metni var mı, blok çocuğu yok mu
+  var kendi = false;
+  for (var n = el.firstChild; n; n = n.nextSibling) {
+    if (n.nodeType === 3) {
+      if (n.nodeValue.trim()) kendi = true;
+    } else if (n.nodeType === 1) {
+      if (BLOK.test(n.tagName) || n.tagName === 'BUTTON') return false;
+    }
+  }
+  if (!kendi && el.children.length >= 2 && el.children.length <= 4) {
+    // "Brüt ₺" gibi iki parçalı hap: kendi metni yok, parçaları yan yana, tek satır
+    var cs = getComputedStyle(el);
+    if (
+      /flex/.test(cs.display) &&
+      cs.whiteSpace === 'nowrap' &&
+      [].every.call(el.children, function (c) {
+        return /^(SPAN|B|I|EM|STRONG)$/i.test(c.tagName) && !c.children.length;
+      })
+    )
+      return true;
+  }
+  return kendi;
+}
+// Pencere açılırken ya da düğmeye basılıyken kutu geçici olarak küçük çizilir (transform: scale); ölçü her zaman gerçek boydan alınır
+function olcek(el) {
+  var w = el.offsetWidth,
+    r = w ? el.getBoundingClientRect().width : 0;
+  return r && Math.abs(r - w) > 0.75 ? r / w : 1;
+}
+export function boy(el) {
+  var r = el.getBoundingClientRect();
+  return olcek(el) === 1 ? { width: r.width, height: r.height } : { width: el.offsetWidth, height: el.offsetHeight };
+}
+export function satirSay(el) {
+  var r = document.createRange();
+  r.selectNodeContents(el);
+  var t = {};
+  [].forEach.call(r.getClientRects(), function (q) {
+    if (q.width > 1) t[Math.round(q.top / 3)] = 1;
+  });
+  return Object.keys(t).length;
+}
+// Uygulamanın kendi satır içi stilleri (örn. font-size:11.5px) silinmesin: ilk değer saklanır, sıfırlamada aynen geri yazılır
+export function sp(el, p, v, imp) {
+  var o = el.__orj;
+  if (!o) {
+    o = el.__orj = {};
+    el.__sO = el.getAttribute('style');
+  }
+  if (!(p in o)) o[p] = [el.style.getPropertyValue(p), el.style.getPropertyPriority(p)];
+  el.style.setProperty(p, v, imp ? 'important' : '');
+  el.__sA = el.getAttribute('style');
+}
+// Geri yazarken stil metni birebir eski haliyle döner (uygulamadaki [style*="font-size:11px"] gibi CSS kuralları eşleşmeye devam etsin); araya başka değişiklik girdiyse yalnızca bizim özellikler geri alınır
+export function geri(el) {
+  var o = el.__orj;
+  if (!o) return;
+  if (el.getAttribute('style') === el.__sA) {
+    if (el.__sO === null) el.removeAttribute('style');
+    else el.setAttribute('style', el.__sO);
+  } else
+    for (var p in o) {
+      if (o[p][0]) el.style.setProperty(p, o[p][0], o[p][1]);
+      else el.style.removeProperty(p);
+    }
+  el.__orj = null;
+  el.__sO = el.__sA = undefined;
+}
+export function sifirla(el) {
+  var d = el.__ds;
+  if (!d) return;
+  d.l.forEach(function (x) {
+    geri(x.e);
+  });
+  geri(el);
+  if (el.__trk) {
+    el.__trk = false;
+    el.removeAttribute('data-trk');
+  }
+  el.__ds = null;
+  el.__dk = null;
+  kayit.delete(el);
+}
+// Yazı, iç boşluğa (padding) taşmadan kutunun içeriğine sığmalı (rozet/hap kenarına değmesin)
+export function icTasar(el) {
+  var cs = getComputedStyle(el),
+    cw = el.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+  if (cw <= 0) return false;
+  if (/flex/.test(cs.display) && el.children.length >= 2 && !el.firstChild.nodeValue) {
+    // iki parçalı hap: justify-content:space-between aralığı uzattığından parçaların doğal genişliği toplanır
+    var g = parseFloat(cs.columnGap) || 0,
+      tw = g * (el.children.length - 1);
+    [].forEach.call(el.children, function (c) {
+      tw += c.getBoundingClientRect().width;
+    });
+    return tw / olcek(el) > cw - 1;
+  }
+  var r = document.createRange();
+  r.selectNodeContents(el);
+  var b = r.getBoundingClientRect();
+  return b.width / olcek(el) > cw - 1;
+}
+export function uzunMu(el) {
+  return (el.textContent || '').replace(/\s+/g, ' ').trim().length > 40;
+}
+function disTasar(el) {
+  // yazı, onu kırpan/saran üst kutunun (kart, açılır grup, pencere) sağ kenarından taşıyor mu
+  var r = document.createRange();
+  r.selectNodeContents(el);
+  var b = r.getBoundingClientRect();
+  if (!b.width) return false;
+  for (var a = el.parentElement; a && a !== document.body; a = a.parentElement) {
+    var c = getComputedStyle(a);
+    if (
+      /hidden|auto|scroll|clip/.test(c.overflowX) ||
+      /(sheet|kart|card|govde|odeme-kutu|ki-)/.test(
+        String(a.className && a.className.baseVal !== undefined ? a.className.baseVal : a.className || '')
+      )
+    ) {
+      var ar = a.getBoundingClientRect();
+      return b.right > ar.right - (parseFloat(c.paddingRight) || 0) + 0.5;
+    }
+  }
+  return b.right > innerWidth;
+}
+export function sorunlu(el) {
+  return (uzunMu(el) ? false : satirSay(el) > 1) || el.scrollWidth > el.clientWidth + 1 || icTasar(el) || disTasar(el);
+}
+// Listeyi turlara böler: bir turda iç içe iki öğe birlikte işlenmez (iç öğe, dıştaki bittikten sonraki turda)
+export function turAyir(l, al) {
+  var set = new Set(l.map(al)),
+    simdi = [],
+    sonra = [];
+  l.forEach(function (x) {
+    var ic = false;
+    for (var a = al(x).parentElement; a && a !== document.body; a = a.parentElement)
+      if (set.has(a)) {
+        ic = true;
+        break;
+      }
+    (ic ? sonra : simdi).push(x);
+  });
+  return [simdi, sonra];
+}
+/* HIZ (Fatih 22 Aralık: EN/RU'da kart açmak çok yavaş; teknik adı: layout thrashing -> batched read/write):
+     öğeler tek tek değil HEP BİRLİKTE küçültülür: önce hepsine yazılır, sonra hepsi okunur. Döngü içinde yaz-oku-yaz-oku YAPMA:
+     her okuma tarayıcıya tüm sayfayı yeniden hesaplatır. */
+// Sığan en büyük puntoyu ikiye bölerek arar (binary search): 17 yerine en çok 6 ölçüm. yaz(x,k) puntoyu uygular, tamam(x) sığdı mı; sonuç x.k (sığmazsa -1)
+export function enBuyuk(L, son, yaz, tamam) {
+  L.forEach(function (x) {
+    x.k = x.lo = 0;
+    x.hi = son;
+    x.den = 0;
+  });
+  var ac = L.filter(function (x) {
+    return !tamam(x);
+  });
+  ac.forEach(function (x) {
+    x.den = son;
+    yaz(x, son);
+  });
+  ac = ac.filter(function (x) {
+    x.k = son;
+    if (tamam(x)) return true;
+    x.k = -1;
+    return false;
+  });
+  while (
+    (ac = ac.filter(function (x) {
+      return x.hi - x.lo > 1;
+    })).length
+  ) {
+    ac.forEach(function (x) {
+      x.den = (x.lo + x.hi) >> 1;
+      yaz(x, x.den);
+    });
+    ac.forEach(function (x) {
+      if (tamam(x)) {
+        x.hi = x.k = x.den;
+      } else x.lo = x.den;
+    });
+  }
+  L.forEach(function (x) {
+    if (x.k > 0 && x.den !== x.k) yaz(x, x.k);
+  });
+}

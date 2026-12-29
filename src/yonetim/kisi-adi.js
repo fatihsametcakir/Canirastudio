@@ -1,5 +1,6 @@
 import { db } from '../cekirdek/veritabani.js';
-import { IK, ikListe } from './islem-kayitlari.js';
+import { IK } from './islem-kaydi-yazma.js';
+import { ikListe } from './islem-kayitlari.js';
 import { fsTumBelgeler } from './yedekleme.js';
 
 // Yöneticinin açık adı (e-posta → ad): Kullanıcılar listesindeki ad; sahipte tüm liste, diğerlerinde kendisi ve sahip okunabilir

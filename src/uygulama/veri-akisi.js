@@ -6,7 +6,7 @@ import { db } from '../cekirdek/veritabani.js';
 import { applyLang, t } from '../dil/ceviri.js';
 import { odemeOnarimAdaylari } from '../odeme/odeme-onarimi.js';
 import { renderOdemeler } from '../odeme/odemeler-ekrani.js';
-import { donmaEsitle } from '../ogrenci/dondurma.js';
+import { donmaEsitle } from '../ogrenci/dondurma-kaydi.js';
 import { renderOgrenciler } from '../ogrenci/liste.js';
 import { OZEL_SEKME, renderOzelTakvim } from '../ozel-ders/haftalik-takvim.js';
 import { renderOzel } from '../ozel-ders/ozel-dersler-ekrani.js';

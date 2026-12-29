@@ -1,4 +1,4 @@
-import { IK, ikOlay } from './islem-kayitlari.js';
+import { IK, ikOlay } from './islem-kaydi-yazma.js';
 import { sifreliOnayAc } from './sifreli-onay.js';
 import { S, S_RAW } from '../cekirdek/durum.js';
 import { FS_API, FS_KEY, FS_PROJECT } from '../cekirdek/ortam.js';

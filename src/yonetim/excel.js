@@ -1,4 +1,4 @@
-import { ikOlay } from './islem-kayitlari.js';
+import { ikOlay } from './islem-kaydi-yazma.js';
 import { S } from '../cekirdek/durum.js';
 import { simdikiZaman } from '../cekirdek/saat.js';
 import { ayKey, ayLabel } from '../cekirdek/tarih.js';

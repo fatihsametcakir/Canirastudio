@@ -1,7 +1,7 @@
 import { EDIT_OG, S, SEG_CINSIYET, ata_EDIT_OG, ata_SEG_CINSIYET } from '../cekirdek/durum.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { t } from '../dil/ceviri.js';
-import { OG_UYE, ogUyeCiz } from './dondurma.js';
+import { OG_UYE, ogUyeCiz } from './uye-turu.js';
 import { ogrenciOlayEkle } from './ogrenci-gecmisi.js';
 import { ogSadeceOzelMi } from './ozel-ders-kapsami.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
