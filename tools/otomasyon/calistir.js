@@ -81,6 +81,7 @@ const komut = (c, a, o = {}) => { const r = spawnSync(c, a, { cwd: KOK, encoding
     await adim(`ödeme/hak senaryoları [${d}]`, async () => { const r = await senaryo.kos(d); return { hatalar: r.hatalar, ozet: `${r.gecen}/${r.toplam}` }; });
   }
   await adim('mevcut hakların değişmediği (altın örnek + canlı=test)', async () => { const r = await require('./altin').kos(); return { hatalar: r.hatalar, bilgi: r.bilgi, ozet: r.toplam + ' kombinasyon' }; });
+  for (const d of ['test.html', 'index.html']) adim(`KIRMIZI ÇİZGİ: 60 örnek okulda bütün hak ve tutarlar kayıtlı değerle aynı [${d}]`, () => require('./okul-altin').kos({ dosya: d }));
   for (const d of ['test.html', 'index.html']) adim(`belge ve alan sırası değişince hiçbir hak ve tutar değişmez [${d}]`, () => require('./hesap-esit').kos({ eski: d, yeni: d, adet: 150, karisik: true }));
   for (const d of ['test.html', 'index.html']) adim(`İşlem Kayıtları: her alan tek tek, yalnız değişen yazar; dokunmadan kaydedince kayıt yok [${d}]`, () => require('./tek-degisiklik').kos({ dosya: d }));
   await adim('duman: tüm sayfa/pencere, TR/EN/RU, koyu/açık, 390px taşma', async () => { const r = await require('./duman').kos({ hizli: has('--hizli') }); return { hatalar: r.hatalar, bilgi: r.bilgi, ozet: r.adim + ' ekran' }; });

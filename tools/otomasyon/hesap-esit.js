@@ -45,5 +45,5 @@ async function kos({ eski = 'kaynak-test.html', yeni = 'test.html', adet = 400, 
   } finally { await b.close(); }
   return { hatalar: H, ozet: `${adet} rastgele okul, ${T.hak} ders hakkı (${T.dolu} artı, ${T.eksi} eksi), ${T.para} dönem/ay hesabı, ${n} sonuç birebir karşılaştırıldı` };
 }
-module.exports = { kos };
+module.exports = { kos, sayfada };
 if (require.main === module) { const a = process.argv.slice(2), h = a.filter(x => x.endsWith('.html')); kos({ eski: h[0], yeni: h[1], adet: +a.find(x => /^\d+$/.test(x)) || 400, karisik: a.includes('--karisik') }).then(r => { console.log((r.hatalar.length ? r.hatalar.join('\n') + '\n' : 'tamam ') + r.ozet); process.exit(r.hatalar.length ? 1 : 0); }); }

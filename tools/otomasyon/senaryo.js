@@ -21,6 +21,9 @@ const SENARYO = [
   // --- Telafi dersi ---
   { ad: 'Telafi (geçmiş, ayrı gün): hak 1, bitiş tatilin uzatmasını geri alır', gun: 'Çarşamba', bugun: '2026-12-17', od: [['2026-12-02']], iptal: ['2026-12-09'], telafi: [{ id: 't1', tarih: '2026-12-11', saat: '18:00', tur: 'ayri' }], bek: { hak: 1, bitis: '2026-12-23', borc: 0 } },
   { ad: 'Telafi (henüz gelmemiş, 19 Aralık): hak 2 kalır, bitiş 23 Aralık (telafi paketin derslerinden biri)', gun: 'Çarşamba', bugun: '2026-12-17', od: [['2026-12-02']], iptal: ['2026-12-09'], telafi: [{ id: 't1', tarih: '2026-12-19', saat: '12:00', tur: 'ayri' }], bek: { hak: 2, bitis: '2026-12-23', borc: 0 } },
+  { ad: 'Telafi, öğrenci donukken (11 Aralık): hakkından düşmez; donuk 9 Aralık da yanmaz → hak 2, bitiş 30 Aralık', gun: 'Çarşamba', bugun: '2026-12-17', od: [['2026-12-02']], gecmis: [['dondur', '2026-12-08'], ['coz', '2026-12-14']], telafi: [{ id: 't1', tarih: '2026-12-11', saat: '18:00', tur: 'ayri' }], bek: { hak: 2, bitis: '2026-12-30', borc: 0 } },
+  { ad: 'Telafi, paketin ilk dersinden önce (1 Aralık): hakkından düşmez', gun: 'Çarşamba', bugun: '2026-12-17', od: [['2026-12-02']], telafi: [{ id: 't1', tarih: '2026-12-01', saat: '18:00', tur: 'ayri' }], bek: { hak: 1, bitis: '2026-12-23', borc: 0 } },
+  { ad: 'Telafi, paket bittikten sonra (26 Aralık): hakkından düşmez', gun: 'Çarşamba', bugun: '2026-12-17', od: [['2026-12-02']], telafi: [{ id: 't1', tarih: '2026-12-26', saat: '18:00', tur: 'ayri' }], bek: { hak: 1, bitis: '2026-12-23', borc: 0 } },
   // --- Tek dersten pakete geçiş (99y) ---
   { ad: 'Tek ders 4 Aralık + paket 16 Aralık → 4 ders, bitiş 8 Ocak', gun: 'Cuma', bugun: '2026-12-16', od: [['2026-12-04', { odTip: 'tekders' }], ['2026-12-16']], bek: { hak: 4, bitis: '2027-01-08', borc: 0 } },
   { ad: 'Tek ders 14 Kasım + paket 16 Aralık → 4 ders', gun: 'Cuma', bugun: '2026-12-16', od: [['2026-11-14', { odTip: 'tekders' }], ['2026-12-16']], bek: { hak: 4, bitis: '2027-01-08', borc: 0 } },
@@ -63,7 +66,7 @@ function sayfadaCalistir(s) {
   window.simdikiZaman = () => ds(s.bugun);
   const tutar = s.iade ? 4000 : 3500;
   S.ogrenciler = [{ id: 'o1', ad: 'A', soyad: 'T', durum: 'aktif' }];
-  S.ogrenciGecmisi = (s.gecmis || []).map((g, i) => ({ id: 'g' + i, ogrenciId: 'o1', olay: g[0], tarih: g[1], olusturma: i }));
+  S.ogrenciGecmisi = (s.gecmis || []).map((g, i) => ({ id: 'g' + i, ogrenciId: 'o1', ...(/dondur|coz/.test(g[0]) ? { sinifId: 's1' } : {}), olay: g[0], tarih: g[1], olusturma: i }));
   S.tatiller = (s.tatil || []).map(t => ({ id: 't' + t, tarih: t, ad: 'Tatil' }));
   S.yoklamalar = s.yoklama ? [{ id: 'y1', sinifId: 's1', ogrenciId: 'o1', tarih: '2026-12-09', durum: 'geldi' }] : [];
   S.siniflar = [{ id: 's1', ad: 'Sınıf', gun: s.gun, saat: '20:00', durum: 'aktif', iptalTarihleri: s.iptal || [],
