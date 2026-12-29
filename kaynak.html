@@ -29471,6 +29471,12 @@ const ikMap = v => v && typeof v === 'object' && !Array.isArray(v);
    Aynı günlü kaldırılan + eklenen tarih satırı (kira) tek 'eski → yeni' satırı olur */
 const ikSira = v =>
   JSON.stringify(v, (k, x) => (ikMap(x) ? Object.fromEntries(Object.keys(x).sort().map(z => [z, x[z]])) : x));
+/* Satır sırası hep aynı (IK_ALAN sırası): veritabanının verdiği sıraya bırakılırsa kayıttan kayda yer değiştirir */
+const ikSirala = a => {
+  const l = Object.keys(IK_ALAN),
+    y = k => (l.indexOf(k) + 1 || 999);
+  return a.sort((p, q) => y(p[0]) - y(q[0]) || (p[0] < q[0] ? -1 : 1));
+};
 function ikSade(o) {
   const nes = x => x && typeof x === 'object';
   const a = [];
@@ -29490,7 +29496,7 @@ function ikSade(o) {
     if (/KiraGecmisi$/.test(f[0])) esle((p, q) => p.tarih === q.tarih);
     if (l.length) a.push([f[0], f[1], f[2], l]);
   });
-  return o.t === 'd' && !a.length && (o.a || []).length && !o.d ? null : { ...o, a };
+  return o.t === 'd' && !a.length && (o.a || []).length && !o.d ? null : { ...o, a: ikSirala(a) };
 }
 /* Alan farkı: [ad, eski, yeni] ya da listelerde/haritalarda yalnız değişen parçalar [ad, null, null, [[eski, yeni, anahtar?]…]] */
 function ikAlan(col, k, e, y) {
@@ -29534,6 +29540,7 @@ function ikFark(col, id, e, y, mask) {
     if (f) a.push(f);
   });
   if (e && yeni && !a.length) return null;
+  ikSirala(a);
   const v = yeni || e,
     o = { c: col, id, t: !e ? 'e' : !yeni ? 's' : 'd', a };
   if (v.ogrenciId || col === 'ogrenciler') o.og = v.ogrenciId || id;

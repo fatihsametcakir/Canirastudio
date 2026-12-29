@@ -20,7 +20,7 @@ const isler = [], SURE_YER = path.join(__dirname, 'sureler.json'); let SURE = {}
 function adim(ad, fn) { if (isler.some(x => x.ad === ad)) throw new Error('aynı adlı iki test: ' + ad); isler.push({ ad, fn }); }
 const PARCA = (arg.find(a => a.startsWith('--parca=')) || '--parca=1/1').slice(8).split('/').map(Number);
 function dagit(l, n) { // en uzun test önce, o an en az işi olan bilgisayara. Tek başına koşan test, aynı anda koşanlara göre daha pahalıdır
-  const yuk = Array(n).fill(0), pay = l.map(() => 0); l.map((x, i) => [TEK.test(x.ad) ? 3 * (SURE[x.ad] || 10) : SURE[x.ad] || 10, i]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).forEach(([t, i]) => { const k = yuk.indexOf(Math.min(...yuk)); yuk[k] += t; pay[i] = k + 1; }); return pay; }
+  const yuk = Array(n).fill(0), pay = l.map(() => 0); l.map((x, i) => [(TEK.test(x.ad) ? 2.5 : 1) * (SURE[x.ad] || 10), i]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).forEach(([t, i]) => { const k = yuk.indexOf(Math.min(...yuk)); yuk[k] += t; pay[i] = k + 1; }); return pay; }
 async function kosTek({ ad, fn }) {
   const t0 = Date.now(), ad0 = ad; let hatalar = []; let bilgi = [];
   try { const r = await fn(); hatalar = r.hatalar || []; bilgi = r.bilgi || []; if (r.ozet) ad += ' — ' + r.ozet; }
