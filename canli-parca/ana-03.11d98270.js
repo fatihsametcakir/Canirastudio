@@ -1152,7 +1152,7 @@ function yarismayaAc(){
     localStorage.setItem('canira_sube_aktif',cok?SUBE.aktif:'');
   }catch(e){/* köprü veri yazılamazsa sessizce geç, yarışma uygulaması yine de manuel girişle çalışır */}
   // Menü açık kalır: Jack & Jill yeni sekmede açılır, geri dönünce hamburger menü yerinde durur (Fatih 21 Aralık 00:08)
-  window.open('./yarisma.html?proje=test','_blank');
+  window.open('./yarisma.html','_blank');
 }
 function drawerAc(){
   try{const b=document.getElementById('drawerBtnOnayAyar');if(b)b.style.display=onayAyarYetkili()?'block':'none';}catch(e){}
@@ -6142,7 +6142,7 @@ function manuelGeriGelen(ogId,si,k){
 function manuelGeriMetin(x){
   const yaz=(h,n)=>{const m=h.manuel>0?h.manuel:0,p=Math.max(0,(h.hak||0)-m);const d=(p&&m)||m?' ('+p+' '+L3('paket','package','пакет')+' + '+m+' '+L3('manuel','manual','вручную')+')':'';return String(n).replace('-','−')+d;};
   const g={};x.giris.forEach(e=>{const a=(e.tarih||'')+'|'+e.kim;g[a]=(g[a]||0)+e.adet;});
-  const gl=Object.keys(g).filter(a=>g[a]).map(a=>{const i=a.indexOf('|'),t=a.slice(0,i),kim=a.slice(i+1);return (g[a]>0?'+':'−')+Math.abs(g[a])+' · '+(t?formatDateTamYil(t):L3('tarih yok','no date','без даты'))+' · '+(kim||L3('giren kayıtlı değil','user not recorded','автор не записан'));});
+  const gl=Object.keys(g).filter(a=>g[a]).map(a=>{const i=a.indexOf('|'),t=a.slice(0,i),kim=a.slice(i+1);return (g[a]>0?'+':'−')+Math.abs(g[a])+' · '+(t?formatDateTamYil(t):L3('tarih yok','no date','без даты'))+' · '+(kisiAdi(kim)||L3('giren kayıtlı değil','user not recorded','автор не записан'));});
   if(x.kayitsiz)gl.push(x.kayitsiz+' '+L3('manuel dersin giriş kaydı yok','manual lessons have no entry record','ручных уроков без записи о вводе'));
   return L3('Şu an: ','Now: ','Сейчас: ')+yaz(x.h,x.simdi)+'\n'+L3('Olması gereken: ','Should be: ','Должно быть: ')+yaz(x.y,x.olmasi)+'\n'
     +(x.simdi<x.olmasi?L3('ELLE FAZLA DÜŞÜLMÜŞ, eksik: ','REMOVED TOO MANY by hand, missing: ','СНЯТО ЛИШНЕЕ вручную, не хватает: ')+(x.olmasi-x.simdi):L3('Fazla görünen: ','Shown in excess: ','Лишние: ')+(x.simdi-x.olmasi))+'\n'

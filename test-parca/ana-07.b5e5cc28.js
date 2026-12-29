@@ -827,7 +827,7 @@ function toggleOgSifreGoster(){
 
 // Portal oturum kontrolü
 // Güvenli portal: tüm işlemler sunucu fonksiyonundan geçer (veritabanına doğrudan erişim yok)
-const PORTAL_API='https://europe-west1-canirinastudio.cloudfunctions.net/portal';
+const PORTAL_API='https://test-ortami-sunucu-fonksiyonu-yok.invalid/portal';
 let PORTAL_TOKEN=null;
 async function portalApi(islem,ekstra){
   let r;
@@ -1449,12 +1449,12 @@ function onayKartHtml(x,bekliyor){
     ?(benim
       ?`<div style="font-size:12px;color:var(--text3);margin-top:8px;">${t('onay_kendi')}</div><button class="btn btn-sm b-nt" style="width:100%;margin-top:6px;" onclick="onayKarar('${x.id}','geri')">${t('onay_geri_cek')}</button>`
       :`<div style="display:flex;gap:8px;margin-top:10px;"><button class="btn btn-sm b-ok" style="flex:1;" onclick="onayKarar('${x.id}','onayla')">✓ ${t('onay_onayla')}</button><button class="btn btn-sm b-no" style="flex:1;" onclick="onayKarar('${x.id}','reddet')">✕ ${t('onay_reddet')}</button></div>`)
-    :`<div style="font-size:11.5px;color:var(--text3);margin-top:6px;">${onayDurumEtiket(x.durum)}${x.karar&&x.karar.kisi?' · '+waHtmlEsc(x.karar.kisi):''}</div>`;
+    :`<div style="font-size:11.5px;color:var(--text3);margin-top:6px;">${onayDurumEtiket(x.durum)}${x.karar&&x.karar.kisi?' · '+waHtmlEsc(kisiAdi(x.karar.kisi)):''}</div>`;
   return `<div class="portal-not-item" style="--k:${renk};cursor:default;">
     <div style="display:flex;align-items:center;gap:8px;"><div style="font-size:13px;font-weight:600;flex:1;color:${renk};">${baslik}</div><span style="font-size:11px;color:var(--text3);">${new Date(x.talepZaman||0).toLocaleDateString(LC(),{day:'numeric',month:'long'})}</span></div>
     <div style="font-size:13.5px;font-weight:600;margin-top:4px;">${genel?(x.islem==='kayit_silindi'?'':waHtmlEsc(x.hedefAd||'')):waHtmlEsc(x.ogrenciAd||'?')+' · '+waHtmlEsc(x.sinifAd||'?')}</div>
     ${detay}
-    <div style="font-size:11.5px;color:var(--text3);margin-top:6px;">${t('onay_isteyen')}: ${waHtmlEsc(x.talepEden||'?')}</div>
+    <div style="font-size:11.5px;color:var(--text3);margin-top:6px;">${t('onay_isteyen')}: ${waHtmlEsc(kisiAdi(x.talepEden)||'?')}</div>
     ${alt}
   </div>`;
 }
@@ -1499,7 +1499,7 @@ async function onayKarar(id,karar){
     if(benim){showToast(t('onay_kendi_yasak'),'error');return;}
     if(x.tip==='genel'&&x.sube&&SUBE.aktif&&x.sube!==SUBE.aktif){const b=(SUBE.liste.find(z=>z.id===x.sube)||{}).ad||x.sube;showToast(t('onay_sube_farkli')+' '+b,'error');return;}
     setSyncing(true);
-    const ek={talepEden:x.talepEden,onaylayan:ben};
+    const ek={talepEden:x.talepEden,onaylayan:ben};IK.talep=x.talepEden||'';
     if(karar==='reddet'){
       await db.collection('onay_talepleri').doc(id).update({durum:'reddedildi',karar:{kisi:ben,zaman:simdi}});
       if(x.tip!=='genel')await ogrenciOlayEkle(x.ogrenciId,x.sinifId,x.sinifAd,'odeme_talep_red',null,null,{...ek,ozet:(x.tip==='odeme_sil'?t('onay_silme_talebi'):t('onay_duzenleme_talebi'))+' · '+onayOdemeOzet(x.eski||{})});
@@ -1593,6 +1593,20 @@ function iptalOdemeleri(g){
 }
 /* 'Ödeme eklendi' bildirimi → onu iptal eden kayıt (Map). Ödeme numarası olmayan eski kayıtta (yeni paketin ilk ödemesi) tarih + tutarla bulunur;
    aynı tarih ve tutarda DURAN bir ödeme varsa hangisi olduğu bilinemez, işaretlenmez */
+/* Eski 'ödeme eklendi' kartı da ödemenin sonradan düzenlendiğini göstersin: ödeme numarası → en son düzenleme */
+function bildirimDuzenHaritasi() {
+  const m = new Map();
+  (S.ogrenciGecmisi || []).forEach(g => {
+    if (!g.odemeId || !['odeme_duzenlendi', 'ozel_odeme_duzenlendi'].includes(g.olay)) return;
+    const e = m.get(g.odemeId),
+      yeni = !e || (g.olusturma || 0) >= e.z;
+    m.set(g.odemeId, {
+      z: yeni ? g.olusturma || 0 : e.z,
+      tutar: (yeni ? duzenleTutari(g) || (e && e.tutar) : e.tutar || duzenleTutari(g)) || ''
+    });
+  });
+  return m;
+}
 function bildirimIptalHaritasi(){
   const m=new Map(),G=S.ogrenciGecmisi||[],kalan=[];
   G.forEach(g=>iptalOdemeleri(g).forEach(o=>kalan.push({...o,g})));
@@ -1607,9 +1621,3 @@ function bildirimIptalHaritasi(){
   });
   return m;
 }
-const iptalTutari=g=>iptalOdemeleri(g).reduce((t,o)=>t+o.tutar,0).toLocaleString(LC())+' ₺';
-const iptalTurAdi=g=>String(g.olay).startsWith('ozel')?L3('Özel Ders','Private','Частный'):L3('Grup Dersi','Group','Группа');
-/* Düzenleme kayıtları (Fatih 28 Aralık 17:17, Hannah: 17,5 ₺ → 17.500 ₺): grup/özel ders ödemesi, özel ders paketi, ders düşme */
-const DUZENLE_OLAY=['odeme_duzenlendi','ozel_odeme_duzenlendi','ozel_paket_duzenlendi','ders_dusuldu'];
-const duzenlemeMi=g=>DUZENLE_OLAY.includes(g.olay);
-const duzenleAdi=g=>g.olay==='ders_dusuldu'?L3('Ders Düşüldü','Lessons Removed','Уроки списаны'):g.olay==='ozel_paket_duzenlendi'?L3('Paket Düzenlendi','Package Edited','Пакет изменён'):L3('Ödeme Düzenlendi','Payment Edited','Платёж изменён');

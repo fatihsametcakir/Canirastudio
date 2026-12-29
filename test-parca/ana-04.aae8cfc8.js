@@ -586,10 +586,11 @@ function renderGelir(){
 
 // ── ÖĞRENCİ DETAY ─────────────────────────────────────
 
-function openOgDetay(ogId,tab){
+function openOgDetay(ogId,tab,kapsam){
   CUR_OG_DETAY=ogId;
   OG_DETAY_TAB=tab||'odemeler';
   const og=S.ogrenciler.find(o=>o.id===ogId);
+  OG_KAPSAM=og?ogKapsamBul(og,kapsam):'';
   document.getElementById('m-og-detay-title').textContent=(L3('Öğrenci Detayı','Student details','Данные ученика'));
   renderOgDetay();
   openModal('m-og-detay');
@@ -603,7 +604,11 @@ function renderOgDetay(){
   if(!og){el.innerHTML='';return;}
 
   const siniflar=S.siniflar.filter(s=>(s.kayitlar||[]).some(k=>k.ogrenciId===og.id));
-  const toplamOdeme=S.odemeler.filter(o=>o.ogrenciId===og.id).reduce((s,o)=>s+(o.tutar||0)-((o.iade&&o.iade.tutar)||0),0);
+  const _ozel=OG_KAPSAM==='ozel',_pk=OG_KAPSAM==='grup'?[]:S.ozelPaketler.filter(p=>p.ogrenciId===og.id);
+  const toplamOdeme=(_ozel?0:S.odemeler.filter(o=>o.ogrenciId===og.id).reduce((s,o)=>s+(o.tutar||0)-((o.iade&&o.iade.tutar)||0),0))+_pk.reduce((s,p)=>s+ozelPaketOdenen(p),0);
+  const _etiket=_ozel||(!siniflar.length&&_pk.length)?L3('Özel Ders','Private Lessons','Частные уроки'):siniflar.map(s=>s.ad).join(', ')||t('sinifsiz');
+  const _yokSekme=!_ozel&&(siniflar.length>0||!_pk.length); // sınıfı olmayan özel ders öğrencisinde Yoklama yok
+  if((_ozel&&OG_DETAY_TAB==='siniflar')||(!_yokSekme&&OG_DETAY_TAB==='yoklama'))OG_DETAY_TAB='odemeler';
 
   // Pasife alınma / dondurulma tarihi (öğrenci geçmişinden; pasifte kayıtlı pasifTarih önce gelir)
   const _tarihUzun=ms=>new Date(ms).toLocaleDateString(LC(),{day:'numeric',month:'long',year:'numeric'});
@@ -613,7 +618,7 @@ function renderOgDetay(){
     let _pm=og.pasifTarih||0;
     if(!_pm)(S.ogrenciGecmisi||[]).forEach(e=>{if(e.ogrenciId===og.id&&e.olay==='pasif'){const x=e.olusturma||(e.tarih?new Date(e.tarih+'T00:00:00').getTime():0);if(x>_pm)_pm=x;}});
     _durumSatirlari+=_satir(L3('Pasife alındı','Made inactive','Переведён в неактивные'),_pm);
-  } else if(ogDonukMu(og)){
+  } else if(!_ozel&&ogDonukMu(og)){
     const _dsi=new Set(S.siniflar.filter(si=>(si.durum||'aktif')!=='pasif'&&(si.kayitlar||[]).some(k=>k.ogrenciId===og.id&&k.donduruldu)).map(si=>si.id));
     let _dm=0;(S.ogrenciGecmisi||[]).forEach(e=>{if(e.ogrenciId===og.id&&e.olay==='dondur'&&e.tarih&&(!e.sinifId||_dsi.has(e.sinifId))){const x=new Date(e.tarih+'T00:00:00').getTime();if(x>_dm)_dm=x;}});
     _durumSatirlari+=_satir(L3('Donduruldu','Frozen','Заморожен'),_dm);
@@ -622,7 +627,7 @@ function renderOgDetay(){
   const _pasifMi=(og.durum||'aktif')==='pasif';
   const _acikSin=S.siniflar.filter(si=>(si.durum||'aktif')!=='pasif'&&(si.kayitlar||[]).some(k=>k.ogrenciId===og.id));
   let _eylem=`<button class="btn ${_pasifMi?'btn-green':'btn-amber'} btn-sm tek-satir-sigdir" style="flex:1 1 0;min-width:0;white-space:nowrap;" onclick="ogDetayDurumDegistir('${og.id}')">${_pasifMi?L3('Aktife Al','Make Active','В активные'):L3('Pasife Al','Make Inactive','В неактивные')}</button>`;
-  if(!_pasifMi&&_acikSin.length){
+  if(!_ozel&&!_pasifMi&&_acikSin.length){
     const _kk=_acikSin.map(si=>(si.kayitlar||[]).find(x=>x.ogrenciId===og.id)).filter(Boolean);
     const _hepsiDonuk=_kk.length>0&&_kk.every(x=>x.donduruldu);
     _eylem+=`<button class="btn ${_hepsiDonuk?'btn-green':'btn-cyan'} btn-sm" style="flex:1 1 0;min-width:0;white-space:nowrap;" onclick="ogDetayDondur('${og.id}')">${_hepsiDonuk?L3('▶ Çöz','▶ Unfreeze','▶ Разморозить'):L3('🥶 Dondur','🥶 Freeze','🥶 Заморозить')}</button>`;
@@ -645,22 +650,25 @@ function renderOgDetay(){
       <div class="og-eylem-satir" style="display:flex;gap:var(--bosluk,4px);margin-top:8px;">${_eylem}</div>
     </div>
     <div style="display:flex;gap:6px;margin-bottom:4px;">
-      <span class="badge badge-green" style="justify-content:center;text-align:center;">${siniflar.map(s=>s.ad).join(', ')||t('sinifsiz')}</span>
+      <span class="badge badge-green" style="justify-content:center;text-align:center;">${_etiket}</span>
       <span class="badge badge-cyan" style="justify-content:center;text-align:center;">${toplamOdeme.toLocaleString(LC())} ₺ ${t('toplam')}</span>
     </div>
     <div class="detay-tab-row" style="margin-top:14px;">
       <div class="detay-tab${OG_DETAY_TAB==='odemeler'?' active':''}" onclick="ogDetayTab('odemeler')">${t('nav_odemeler')}</div>
       <div class="detay-tab${OG_DETAY_TAB==='hareket'?' active':''}" onclick="ogDetayTab('hareket')">${L3('Hareketler','Activity','Движение')}</div>
-      <div class="detay-tab${OG_DETAY_TAB==='siniflar'?' active':''}" onclick="ogDetayTab('siniflar')">${t('nav_siniflar')}</div>
-      <div class="detay-tab${OG_DETAY_TAB==='yoklama'?' active':''}" onclick="ogDetayTab('yoklama')">${L3('Yoklama','Attendance','Явка')}</div>
+      ${_ozel?'':`<div class="detay-tab${OG_DETAY_TAB==='siniflar'?' active':''}" onclick="ogDetayTab('siniflar')">${t('nav_siniflar')}</div>`}
+      ${_yokSekme?`<div class="detay-tab${OG_DETAY_TAB==='yoklama'?' active':''}" onclick="ogDetayTab('yoklama')">${L3('Yoklama','Attendance','Явка')}</div>`:''}
       <div class="detay-tab${OG_DETAY_TAB==='qr'?' active':''}" onclick="ogDetayTab('qr')">${L3('Şifre','Password','Пароль')}</div>
     </div>`;
 
   if(OG_DETAY_TAB==='odemeler'){
-    const odemeler=S.odemeler.filter(o=>o.ogrenciId===og.id).sort((a,b)=>b.olusturma-a.olusturma);
+    const _oz=OG_KAPSAM==='grup'?[]:ogOzelOdemeSatirlari(og.id),_grup=S.odemeler.filter(o=>o.ogrenciId===og.id).sort((a,b)=>b.olusturma-a.olusturma);
+    let odemeler=_ozel?[]:_grup;
+    if(_oz.length)odemeler=[...odemeler.map(o=>({z:o.tarih||'',s:o.olusturma||0,od:o})),..._oz].sort((a,b)=>b.z.localeCompare(a.z)||b.s-a.s).map(x=>x.od||x);
     if(!odemeler.length){html+='<div class="empty" style="padding:24px 0;"><div class="empty-text">'+t('henuz_odeme_kaydi_yok')+'</div></div>';}
     else{
       html+=odemeler.slice(0,OG_ODE_LIM).map(od=>{
+        if(od.html)return od.html;
         const si=S.siniflar.find(s=>s.id===od.sinifId);
         return `<div class="odeme-gecmis-item" style="cursor:pointer;" onclick="closeModal('m-og-detay');openOdemeModal('${og.id}','${od.sinifId}','${od.id}')">
           <div class="bil-ode-ust">
@@ -677,9 +685,10 @@ function renderOgDetay(){
       }).join('');
       if(odemeler.length>OG_ODE_LIM)html+=`<button class="btn btn-sm" style="width:100%;margin-top:4px;" onclick="ogOdeDahaFazla()">${L3('Daha Fazla Göster','Show More','Показать ещё')} (${odemeler.length-OG_ODE_LIM})</button>`;
     }
-    html+=iptalListeHtml((g,i)=>g.ogrenciId===og.id&&i.tur!=='ozel_ders');
+    html+=iptalListeHtml((g,i)=>g.ogrenciId===og.id&&i.tur!=='ozel_ders'&&(!OG_KAPSAM||_ozel===(i.tur!=='odeme')));
+    if(_ozel&&_grup.length&&!_acikSin.length)html+=`<button class="btn btn-sm" style="width:100%;margin-top:4px;" onclick="ogDetayHepsi()">${L3('Eski Grup Dersi Ödemeleri','Past Group Payments','Прошлые оплаты групп')} (${_grup.length})</button>`;
   } else if(OG_DETAY_TAB==='hareket'){
-    html+=dersHareketHtml(og.id);
+    html+=dersHareketHtml(og.id,false,null,OG_KAPSAM);
   } else if(OG_DETAY_TAB==='siniflar'){
     const kayitliSiniflar=S.siniflar.filter(s=>(s.kayitlar||[]).some(k=>k.ogrenciId===og.id));
     const kayitliIds=new Set(kayitliSiniflar.map(s=>s.id));
@@ -1092,7 +1101,7 @@ async function yetkiYukle(){
     }
     topbarKullaniciAdi();
     YETKI_GIZLI=new Set(gizli);
-    YETKI_YAZMA=yazma===null?null:new Set(yazma);YETKI_HAZIR=true;
+    YETKI_YAZMA=yazma===null?null:new Set(yazma);YETKI_HAZIR=true;kisiAdlariYukle(YETKI_SAHIP_MI,YETKI_SAHIP);
     try{localStorage.setItem('yetki_gizli',JSON.stringify(gizli));localStorage.setItem('yetki_yazma',JSON.stringify(yazma));localStorage.setItem('yetki_sahip',YETKI_SAHIP_MI?'1':'0');}catch(e){}
     yetkiUygula();
   }catch(e){console.warn('Yetki yüklenemedi:',e);}
@@ -1139,6 +1148,23 @@ async function yetkiKaydet(id){
   setSyncing(false);
 }
 // ── Üst çubukta giriş yapan kullanıcının adı ──
+// Yöneticinin açık adı (e-posta → ad): Kullanıcılar listesindeki ad; sahipte tüm liste, diğerlerinde kendisi ve sahip okunabilir
+let KISI_AD={};
+function kisiAdi(eposta){
+  const k=String(eposta||'').trim();
+  return KISI_AD[k.toLowerCase()]||k.split('@')[0];
+}
+function kisiAdYaz(eposta,ad){
+  if(!eposta||!ad)return;
+  KISI_AD[String(eposta).toLowerCase()]=ad;
+  try{localStorage.setItem('kisi_adlari',JSON.stringify(KISI_AD));}catch(e){}
+}
+async function kisiAdlariYukle(sahip,sahipEposta){
+  try{KISI_AD=JSON.parse(localStorage.getItem('kisi_adlari')||'{}')||{};}catch(e){}
+  try{const sp=await db.collection('ayarlar').doc('sahipProfil').get();kisiAdYaz(sahipEposta,(sp.exists&&sp.data().ad)||'Fatih Samet Çakır');}catch(e){}
+  if(sahip)try{(await fsTumBelgeler('yoneticiler')).forEach(k=>kisiAdYaz(k.email,k.ad));}catch(e){}
+  if(window.IK&&IK.konu)ikListe(); // İşlem Kayıtları açıksa adlar yerine gelir
+}
 function topbarKullaniciAdi(){
   const e=document.getElementById('topbarSub');if(!e)return;
   let ad='';try{ad=localStorage.getItem('kullanici_ad')||'';}catch(x){}
@@ -1200,7 +1226,7 @@ async function kullaniciListele(){
   kutu.innerHTML='<div style="font-size:12px;color:var(--text3);">Yükleniyor…</div>';
   try{
     const liste=await fsTumBelgeler('yoneticiler');
-    window._kullaniciListesi=liste;
+    window._kullaniciListesi=liste;liste.forEach(k=>kisiAdYaz(k.email,k.ad));
     kutu.innerHTML=liste.length?liste.map(k=>`<div style="padding:9px 10px;margin-bottom:6px;background:var(--surface2);border:1px solid var(--border2);border-radius:10px;">
       <div style="display:flex;align-items:center;gap:8px;">
         <div style="flex:1;min-width:0;"><div class="tek-satir-sigdir" style="font-size:14px;font-weight:600;line-height:1.3;">${waHtmlEsc(k.ad||'—')}</div><div class="tek-satir-sigdir" style="font-size:11px;color:var(--text3);line-height:1.3;">${waHtmlEsc(k.email||'')}</div></div>${k.kapali?'<span class="badge badge-red" style="flex:none;">Erişimi Kapalı</span>':''}
@@ -1330,42 +1356,3 @@ let AKTİF_TEMA=localStorage.getItem('aktif_tema')||'sistem'; // 'sistem' = tele
 // ── Tema kontrast ayarı (WCAG) ─────────────────────────
 // Her temada yazı ve renkli etiket/buton metinleri zeminlerine karşı yeterli kontrasta (≥4.5) getirilir.
 function _hex2rgb(h){h=String(h).replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');return [0,2,4].map(i=>parseInt(h.substr(i,2),16)||0);}
-function _rgb2hex(c){return '#'+c.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');}
-function _lum(c){const f=v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);};return 0.2126*f(c[0])+0.7152*f(c[1])+0.0722*f(c[2]);}
-function _kontrast(a,b){const l1=_lum(a),l2=_lum(b);return (Math.max(l1,l2)+0.05)/(Math.min(l1,l2)+0.05);}
-function _karis(a,b,o){return a.map((v,i)=>v*o+b[i]*(1-o));}
-function _rgb2hsl(c){let [r,g,b]=c.map(v=>v/255);const mx=Math.max(r,g,b),mn=Math.min(r,g,b);let h=0,s=0;const l=(mx+mn)/2;if(mx!==mn){const d=mx-mn;s=l>0.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h/=6;}return [h,s,l];}
-function _hsl2rgb(h,s,l){const f=(p,q,t)=>{if(t<0)t+=1;if(t>1)t-=1;if(t<1/6)return p+(q-p)*6*t;if(t<1/2)return q;if(t<2/3)return p+(q-p)*(2/3-t)*6;return p;};if(s===0)return [l*255,l*255,l*255];const q=l<0.5?l*(1+s):l+s-l*s,p=2*l-q;return [f(p,q,h+1/3)*255,f(p,q,h)*255,f(p,q,h-1/3)*255];}
-// renk, tüm zeminlere karşı en az "hedef" kontrasta ulaşana dek açılır/koyulaşır (tonu korunur)
-function kontrastliRenk(hex,zeminler,hedef,acikZemin){
-  let c=_hex2rgb(hex);const en=()=>Math.min(...zeminler.map(z=>_kontrast(c,z)));
-  if(en()>=hedef)return _rgb2hex(c);
-  let [h,s,l]=_rgb2hsl(c);
-  for(let i=0;i<60&&en()<hedef;i++){l+=acikZemin?-0.015:0.015;l=Math.max(0,Math.min(1,l));c=_hsl2rgb(h,s,l);}
-  return _rgb2hex(c);
-}
-function temaKontrastUygula(t){
-  const r=document.documentElement.style;
-  const bg=_hex2rgb(t.bg),su=_hex2rgb(t.surface),s2=_hex2rgb(t.surface2);
-  const acik=_lum(bg)>0.4;
-  const zem=[bg,su,s2];
-  r.setProperty('--text',kontrastliRenk(t.text,zem,9,acik));
-  r.setProperty('--text2',kontrastliRenk(t.text2,zem,7,acik));
-  r.setProperty('--text3',kontrastliRenk(t.text3,zem,5.2,acik));
-  // Renkli metinler (etiket/buton yazısı): zemin ve %20 renk tonlu zeminlere karşı
-  const sem={accent:t.accent,purple:'#a78bfa',cyan:'#22d3ee',green:'#34d399',amber:'#fbbf24',pink:'#f472b6'};
-  Object.entries(sem).forEach(([ad,hx])=>{
-    const rgb=_hex2rgb(hx);
-    const z=[...zem,_karis(rgb,su,0.2),_karis(rgb,s2,0.2)];
-    const yeni=kontrastliRenk(hx,z,5.6,acik);
-    r.setProperty('--'+ad,yeni);
-    if(ad==='accent')r.setProperty('--accentbg',yeni+'22');
-  });
-  // Dolu (kırmızı) buton: beyaz yazı ≥4.6 kontrastlı olacak şekilde koyulaşır
-  const beyaz=[255,255,255];
-  const b1=kontrastliRenk('#b3303a',[beyaz],4.6,true),b2=kontrastliRenk('#8c1c24',[beyaz],4.6,true);
-  r.setProperty('--btn1',b1);r.setProperty('--btn2',b2);
-  // Vurgu rengi zeminli öğelerin (seçili etiket vb.) üstündeki yazı: beyaz mı siyah mı daha okunaklı
-  const ac=_hex2rgb(getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||t.accent);
-  r.setProperty('--on-accent',_kontrast(ac,[255,255,255])>=_kontrast(ac,[13,13,20])?'#fff':'#0d0d14');
-}

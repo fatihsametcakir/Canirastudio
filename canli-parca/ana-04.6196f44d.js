@@ -875,7 +875,7 @@ async function loginDene(){
       const d=await authGiris(eposta,girilen);
       authSakla(d.refreshToken,hatirla);
       try{localStorage.setItem('giris_email',eposta);}catch(e){}
-      fbBasarili=true;
+      fbBasarili=true;ikOlay('giris');
     }catch(e){
       girisHataKaydet('giris_kilit_admin');
       errEl.textContent=(e.kod==='OPERATION_NOT_ALLOWED'||e.kod==='CONFIGURATION_NOT_FOUND')?'E-posta girişi Firebase\'de etkin değil.':'E-posta veya şifre hatalı.';
@@ -1085,13 +1085,14 @@ async function yetkiYukle(){
       const ds=await db.collection('yoneticiler').doc(yetkiJwtUid(tk)).get();
       const k=ds.exists?ds.data():null;
       if(k&&k.kapali===true){if(typeof erisimKapandi==='function')erisimKapandi();return;}
+      if(window.IK)IK.izin=!!(k&&k.islemKayit===true);
       gizli=(k&&Array.isArray(k.gizli))?k.gizli:YETKI_VARSAYILAN_GIZLI;
       yazma=(k&&Array.isArray(k.yazma))?k.yazma:null; // alan yok: kısıtsız
       try{if(k&&k.ad)localStorage.setItem('kullanici_ad',k.ad);}catch(e){}
     }
     topbarKullaniciAdi();
     YETKI_GIZLI=new Set(gizli);
-    YETKI_YAZMA=yazma===null?null:new Set(yazma);YETKI_HAZIR=true;
+    YETKI_YAZMA=yazma===null?null:new Set(yazma);YETKI_HAZIR=true;kisiAdlariYukle(YETKI_SAHIP_MI,YETKI_SAHIP);
     try{localStorage.setItem('yetki_gizli',JSON.stringify(gizli));localStorage.setItem('yetki_yazma',JSON.stringify(yazma));localStorage.setItem('yetki_sahip',YETKI_SAHIP_MI?'1':'0');}catch(e){}
     yetkiUygula();
   }catch(e){console.warn('Yetki yüklenemedi:',e);}
@@ -1115,7 +1116,7 @@ function yetkiPanelAc(id){
   const kutuHtml=(attr,k2,ad,isaretli)=>`<label style="display:flex;align-items:flex-start;gap:8px;padding:5px 2px;font-size:13px;cursor:pointer;"><input type="checkbox" ${attr}="${k2}" ${isaretli?'checked':''} style="width:16px;height:16px;flex-shrink:0;margin-top:1px;accent-color:var(--purple);"/> <span>${ad}</span></label>`;
   kutu.dataset.acik='1';
   kutu.innerHTML=`<div style="font-size:11px;font-weight:700;color:var(--text2);margin:10px 0 4px;text-transform:uppercase;letter-spacing:.06em;">Görebileceği menüler</div>`+
-    YETKI_LISTE.map(y=>kutuHtml('data-yk',y.k,y.ad,!gizli.has(y.k))).join('')+
+    YETKI_LISTE.map(y=>kutuHtml('data-yk',y.k,y.ad,!gizli.has(y.k))).join('')+kutuHtml('data-ik','1',L3('İşlem Kayıtları (Yönetim)','Activity Log (Management)','Журнал действий (Управление)'),k.islemKayit===true)+
     `<div style="font-size:11px;font-weight:700;color:var(--text2);margin:14px 0 2px;text-transform:uppercase;letter-spacing:.06em;">Kayıt ekleyip değiştirebileceği alanlar</div>
      <div style="font-size:11px;color:var(--text3);margin-bottom:4px;">Hiçbiri işaretli değilse hesap salt okunur olur (her şeyi görür, değiştiremez).</div>`+
     YAZMA_KATEGORILER.map(y=>kutuHtml('data-yz',y.k,y.ad,yazma.has(y.k))).join('')+
@@ -1129,14 +1130,32 @@ async function yetkiKaydet(id){
   const yazma=[...kutu.querySelectorAll('input[data-yz]')].filter(c=>c.checked).map(c=>c.dataset.yz);
   setSyncing(true);
   try{
-    await db.collection('yoneticiler').doc(id).update({gizli,yazma});
-    const k=(window._kullaniciListesi||[]).find(x=>x.id===id);if(k){k.gizli=gizli;k.yazma=yazma;}
+    const islemKayit=!!(kutu.querySelector('input[data-ik]')||{}).checked;
+    await db.collection('yoneticiler').doc(id).update({gizli,yazma,islemKayit});
+    const k=(window._kullaniciListesi||[]).find(x=>x.id===id);if(k){k.gizli=gizli;k.yazma=yazma;k.islemKayit=islemKayit;}
     toastGoster('✓ Yetkiler kaydedildi');
     kutu.dataset.acik='0';kutu.innerHTML='';
   }catch(e){alert('Hata: '+e.message);}
   setSyncing(false);
 }
 // ── Üst çubukta giriş yapan kullanıcının adı ──
+// Yöneticinin açık adı (e-posta → ad): Kullanıcılar listesindeki ad; sahipte tüm liste, diğerlerinde kendisi ve sahip okunabilir
+let KISI_AD={};
+function kisiAdi(eposta){
+  const k=String(eposta||'').trim();
+  return KISI_AD[k.toLowerCase()]||k.split('@')[0];
+}
+function kisiAdYaz(eposta,ad){
+  if(!eposta||!ad)return;
+  KISI_AD[String(eposta).toLowerCase()]=ad;
+  try{localStorage.setItem('kisi_adlari',JSON.stringify(KISI_AD));}catch(e){}
+}
+async function kisiAdlariYukle(sahip,sahipEposta){
+  try{KISI_AD=JSON.parse(localStorage.getItem('kisi_adlari')||'{}')||{};}catch(e){}
+  try{const sp=await db.collection('ayarlar').doc('sahipProfil').get();kisiAdYaz(sahipEposta,(sp.exists&&sp.data().ad)||'Fatih Samet Çakır');}catch(e){}
+  if(sahip)try{(await fsTumBelgeler('yoneticiler')).forEach(k=>kisiAdYaz(k.email,k.ad));}catch(e){}
+  if(window.IK&&IK.konu)ikListe(); // İşlem Kayıtları açıksa adlar yerine gelir
+}
 function topbarKullaniciAdi(){
   const e=document.getElementById('topbarSub');if(!e)return;
   let ad='';try{ad=localStorage.getItem('kullanici_ad')||'';}catch(x){}
@@ -1198,7 +1217,7 @@ async function kullaniciListele(){
   kutu.innerHTML='<div style="font-size:12px;color:var(--text3);">Yükleniyor…</div>';
   try{
     const liste=await fsTumBelgeler('yoneticiler');
-    window._kullaniciListesi=liste;
+    window._kullaniciListesi=liste;liste.forEach(k=>kisiAdYaz(k.email,k.ad));
     kutu.innerHTML=liste.length?liste.map(k=>`<div style="padding:9px 10px;margin-bottom:6px;background:var(--surface2);border:1px solid var(--border2);border-radius:10px;">
       <div style="display:flex;align-items:center;gap:8px;">
         <div style="flex:1;min-width:0;"><div class="tek-satir-sigdir" style="font-size:14px;font-weight:600;line-height:1.3;">${waHtmlEsc(k.ad||'—')}</div><div class="tek-satir-sigdir" style="font-size:11px;color:var(--text3);line-height:1.3;">${waHtmlEsc(k.email||'')}</div></div>${k.kapali?'<span class="badge badge-red" style="flex:none;">Erişimi Kapalı</span>':''}
@@ -1334,36 +1353,3 @@ function _kontrast(a,b){const l1=_lum(a),l2=_lum(b);return (Math.max(l1,l2)+0.05
 function _karis(a,b,o){return a.map((v,i)=>v*o+b[i]*(1-o));}
 function _rgb2hsl(c){let [r,g,b]=c.map(v=>v/255);const mx=Math.max(r,g,b),mn=Math.min(r,g,b);let h=0,s=0;const l=(mx+mn)/2;if(mx!==mn){const d=mx-mn;s=l>0.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h/=6;}return [h,s,l];}
 function _hsl2rgb(h,s,l){const f=(p,q,t)=>{if(t<0)t+=1;if(t>1)t-=1;if(t<1/6)return p+(q-p)*6*t;if(t<1/2)return q;if(t<2/3)return p+(q-p)*(2/3-t)*6;return p;};if(s===0)return [l*255,l*255,l*255];const q=l<0.5?l*(1+s):l+s-l*s,p=2*l-q;return [f(p,q,h+1/3)*255,f(p,q,h)*255,f(p,q,h-1/3)*255];}
-// renk, tüm zeminlere karşı en az "hedef" kontrasta ulaşana dek açılır/koyulaşır (tonu korunur)
-function kontrastliRenk(hex,zeminler,hedef,acikZemin){
-  let c=_hex2rgb(hex);const en=()=>Math.min(...zeminler.map(z=>_kontrast(c,z)));
-  if(en()>=hedef)return _rgb2hex(c);
-  let [h,s,l]=_rgb2hsl(c);
-  for(let i=0;i<60&&en()<hedef;i++){l+=acikZemin?-0.015:0.015;l=Math.max(0,Math.min(1,l));c=_hsl2rgb(h,s,l);}
-  return _rgb2hex(c);
-}
-function temaKontrastUygula(t){
-  const r=document.documentElement.style;
-  const bg=_hex2rgb(t.bg),su=_hex2rgb(t.surface),s2=_hex2rgb(t.surface2);
-  const acik=_lum(bg)>0.4;
-  const zem=[bg,su,s2];
-  r.setProperty('--text',kontrastliRenk(t.text,zem,9,acik));
-  r.setProperty('--text2',kontrastliRenk(t.text2,zem,7,acik));
-  r.setProperty('--text3',kontrastliRenk(t.text3,zem,5.2,acik));
-  // Renkli metinler (etiket/buton yazısı): zemin ve %20 renk tonlu zeminlere karşı
-  const sem={accent:t.accent,purple:'#a78bfa',cyan:'#22d3ee',green:'#34d399',amber:'#fbbf24',pink:'#f472b6'};
-  Object.entries(sem).forEach(([ad,hx])=>{
-    const rgb=_hex2rgb(hx);
-    const z=[...zem,_karis(rgb,su,0.2),_karis(rgb,s2,0.2)];
-    const yeni=kontrastliRenk(hx,z,5.6,acik);
-    r.setProperty('--'+ad,yeni);
-    if(ad==='accent')r.setProperty('--accentbg',yeni+'22');
-  });
-  // Dolu (kırmızı) buton: beyaz yazı ≥4.6 kontrastlı olacak şekilde koyulaşır
-  const beyaz=[255,255,255];
-  const b1=kontrastliRenk('#b3303a',[beyaz],4.6,true),b2=kontrastliRenk('#8c1c24',[beyaz],4.6,true);
-  r.setProperty('--btn1',b1);r.setProperty('--btn2',b2);
-  // Vurgu rengi zeminli öğelerin (seçili etiket vb.) üstündeki yazı: beyaz mı siyah mı daha okunaklı
-  const ac=_hex2rgb(getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||t.accent);
-  r.setProperty('--on-accent',_kontrast(ac,[255,255,255])>=_kontrast(ac,[13,13,20])?'#fff':'#0d0d14');
-}

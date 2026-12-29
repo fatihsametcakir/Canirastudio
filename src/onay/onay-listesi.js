@@ -1,3 +1,4 @@
+import { kisiAdi } from '../yonetim/kisi-adi.js';
 import { L3, LC, t } from '../dil/ceviri.js';
 import { ONAY_BASLIK_RENK } from './onay-ayarlari.js';
 import { ONAY_ALANLAR, ONAY_LISTE, ONAY_TUM, ata_ONAY_LISTE, onayKendiEposta, onayTL } from './onay-talebi.js';
@@ -66,12 +67,12 @@ export function onayKartHtml(x, bekliyor) {
     ? benim
       ? `<div style="font-size:12px;color:var(--text3);margin-top:8px;">${t('onay_kendi')}</div><button class="btn btn-sm b-nt" style="width:100%;margin-top:6px;" onclick="onayKarar('${x.id}','geri')">${t('onay_geri_cek')}</button>`
       : `<div style="display:flex;gap:8px;margin-top:10px;"><button class="btn btn-sm b-ok" style="flex:1;" onclick="onayKarar('${x.id}','onayla')">✓ ${t('onay_onayla')}</button><button class="btn btn-sm b-no" style="flex:1;" onclick="onayKarar('${x.id}','reddet')">✕ ${t('onay_reddet')}</button></div>`
-    : `<div style="font-size:11.5px;color:var(--text3);margin-top:6px;">${onayDurumEtiket(x.durum)}${x.karar && x.karar.kisi ? ' · ' + waHtmlEsc(x.karar.kisi) : ''}</div>`;
+    : `<div style="font-size:11.5px;color:var(--text3);margin-top:6px;">${onayDurumEtiket(x.durum)}${x.karar && x.karar.kisi ? ' · ' + waHtmlEsc(kisiAdi(x.karar.kisi)) : ''}</div>`;
   return `<div class="portal-not-item" style="--k:${renk};cursor:default;">
     <div style="display:flex;align-items:center;gap:8px;"><div style="font-size:13px;font-weight:600;flex:1;color:${renk};">${baslik}</div><span style="font-size:11px;color:var(--text3);">${new Date(x.talepZaman || 0).toLocaleDateString(LC(), { day: 'numeric', month: 'long' })}</span></div>
     <div style="font-size:13.5px;font-weight:600;margin-top:4px;">${genel ? (x.islem === 'kayit_silindi' ? '' : waHtmlEsc(x.hedefAd || '')) : waHtmlEsc(x.ogrenciAd || '?') + ' · ' + waHtmlEsc(x.sinifAd || '?')}</div>
     ${detay}
-    <div style="font-size:11.5px;color:var(--text3);margin-top:6px;">${t('onay_isteyen')}: ${waHtmlEsc(x.talepEden || '?')}</div>
+    <div style="font-size:11.5px;color:var(--text3);margin-top:6px;">${t('onay_isteyen')}: ${waHtmlEsc(kisiAdi(x.talepEden) || '?')}</div>
     ${alt}
   </div>`;
 }

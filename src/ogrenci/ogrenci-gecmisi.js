@@ -1,3 +1,4 @@
+import { kisiAdi } from '../yonetim/kisi-adi.js';
 import { donmaOlayAlt } from './dondurma.js';
 import { pasifOlayMetin } from './ogrenci-durumu.js';
 import { S } from '../cekirdek/durum.js';
@@ -236,8 +237,8 @@ export function openOgrenciGecmisi(ogId) {
         ${donmaOlayAlt(g) ? `<div style="font-size:12px;color:var(--text2);margin-top:2px;">${donmaOlayAlt(g)}</div>` : ''}
         ${g.ozet ? `<div style="font-size:12px;color:var(--text2);margin-top:2px;">${waHtmlEsc(g.ozet)}</div>` : ''}
         ${Array.isArray(g.detay) ? g.detay.map(d => `<div style="font-size:12px;color:var(--text2);margin-top:2px;">${waHtmlEsc(d.ad)}: <s style="opacity:.75;">${waHtmlEsc(d.eski)}</s> → <b>${waHtmlEsc(d.yeni)}</b></div>`).join('') : ''}
-        ${g.talepEden ? `<div style="font-size:11px;color:var(--text3);margin-top:2px;">${t('onay_isteyen')}: ${waHtmlEsc(g.talepEden)}${g.onaylayan ? ' · ' + t('onay_onaylayan') + ': ' + waHtmlEsc(g.onaylayan) : ''}</div>` : ''}
-        <div style="font-size:11px;color:var(--text3);margin-top:1px;">${dObj.toLocaleDateString(LC(), { day: 'numeric', month: 'long', year: 'numeric' })}${g.olusturma ? ' · ' + new Date(g.olusturma).toLocaleTimeString(LC(), { hour: '2-digit', minute: '2-digit' }) : ''}${g.kullanici ? ' · 👤 ' + g.kullanici : ''}</div>
+        ${g.talepEden ? `<div style="font-size:11px;color:var(--text3);margin-top:2px;">${t('onay_isteyen')}: ${waHtmlEsc(kisiAdi(g.talepEden))}${g.onaylayan ? ' · ' + t('onay_onaylayan') + ': ' + waHtmlEsc(kisiAdi(g.onaylayan)) : ''}</div>` : ''}
+        <div style="font-size:11px;color:var(--text3);margin-top:1px;">${dObj.toLocaleDateString(LC(), { day: 'numeric', month: 'long', year: 'numeric' })}${g.olusturma ? ' · ' + new Date(g.olusturma).toLocaleTimeString(LC(), { hour: '2-digit', minute: '2-digit' }) : ''}${g.kullanici ? ' · 👤 ' + waHtmlEsc(kisiAdi(g.kullanici)) : ''}</div>
       </div>
     </div>`;
       })

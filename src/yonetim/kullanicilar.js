@@ -1,3 +1,4 @@
+import { kisiAdYaz } from './kisi-adi.js';
 import { FS_KEY } from '../cekirdek/ortam.js';
 import { AUTH } from '../cekirdek/oturum.js';
 import { db } from '../cekirdek/veritabani.js';
@@ -119,6 +120,7 @@ export async function kullaniciListele() {
   try {
     const liste = await fsTumBelgeler('yoneticiler');
     _kullaniciListesi = liste;
+    liste.forEach(k => kisiAdYaz(k.email, k.ad));
     kutu.innerHTML = liste.length
       ? liste
           .map(

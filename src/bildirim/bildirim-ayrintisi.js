@@ -1,3 +1,4 @@
+import { kisiAdi } from '../yonetim/kisi-adi.js';
 import { duzenleAdi, duzenleDetay, duzenleNedeni, duzenleTutari, duzenlemeMi } from './bildirim-duzenleme.js';
 import { bildirimIptalHaritasi, iptalAdi, iptalTurAdi, iptalTutari } from './bildirim-iptal.js';
 import { bildirimBenden } from './bildirim-olaylari.js';
@@ -47,7 +48,7 @@ function bildirimIptalAc(g) {
   const v = (g.iptal && g.iptal.veri) || {},
     og = S.ogrenciler.find(o => o.id === g.ogrenciId),
     ad = og ? (og.ad + ' ' + (og.soyad || '')).trim() : '—';
-  const kim = bildirimBenden(g) ? L3('Siz', 'You', 'Вы') : g.kullanici ? String(g.kullanici).split('@')[0] : '—';
+  const kim = bildirimBenden(g) ? L3('Siz', 'You', 'Вы') : g.kullanici ? kisiAdi(g.kullanici) : '—';
   bildirimDetayAc(
     iptalAdi(g),
     bdHero('✕', 'var(--accent)', '<s>' + iptalTutari(g) + '</s>', waHtmlEsc(ad) + ' · ' + iptalTurAdi(g)) +
@@ -78,7 +79,7 @@ function bildirimIptalAc(g) {
 function bildirimDuzenleAc(g) {
   const og = S.ogrenciler.find(o => o.id === g.ogrenciId),
     ad = og ? (og.ad + ' ' + (og.soyad || '')).trim() : '—',
-    kisa = k => (k ? String(k).split('@')[0] : '—');
+    kisa = k => (k ? kisiAdi(k) : '—');
   const kim = bildirimBenden(g) ? L3('Siz', 'You', 'Вы') : kisa(g.kullanici),
     tt = duzenleTutari(g),
     ned = duzenleNedeni(g);
@@ -245,7 +246,7 @@ export function bildirimOgrenciAc(gid) {
         minute: '2-digit'
       })
     : '';
-  const kim = g.kullanici ? String(g.kullanici).split('@')[0] : '';
+  const kim = g.kullanici ? kisiAdi(g.kullanici) : '';
   const olay = {
     ogrenci_eklendi: ['🥳', 'Yeni öğrenci eklendi', 'var(--green)'],
     pasif: ['⏸', 'Pasife alındı', 'var(--accent)'],

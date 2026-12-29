@@ -1,4 +1,37 @@
 
+// renk, tüm zeminlere karşı en az "hedef" kontrasta ulaşana dek açılır/koyulaşır (tonu korunur)
+function kontrastliRenk(hex,zeminler,hedef,acikZemin){
+  let c=_hex2rgb(hex);const en=()=>Math.min(...zeminler.map(z=>_kontrast(c,z)));
+  if(en()>=hedef)return _rgb2hex(c);
+  let [h,s,l]=_rgb2hsl(c);
+  for(let i=0;i<60&&en()<hedef;i++){l+=acikZemin?-0.015:0.015;l=Math.max(0,Math.min(1,l));c=_hsl2rgb(h,s,l);}
+  return _rgb2hex(c);
+}
+function temaKontrastUygula(t){
+  const r=document.documentElement.style;
+  const bg=_hex2rgb(t.bg),su=_hex2rgb(t.surface),s2=_hex2rgb(t.surface2);
+  const acik=_lum(bg)>0.4;
+  const zem=[bg,su,s2];
+  r.setProperty('--text',kontrastliRenk(t.text,zem,9,acik));
+  r.setProperty('--text2',kontrastliRenk(t.text2,zem,7,acik));
+  r.setProperty('--text3',kontrastliRenk(t.text3,zem,5.2,acik));
+  // Renkli metinler (etiket/buton yazısı): zemin ve %20 renk tonlu zeminlere karşı
+  const sem={accent:t.accent,purple:'#a78bfa',cyan:'#22d3ee',green:'#34d399',amber:'#fbbf24',pink:'#f472b6'};
+  Object.entries(sem).forEach(([ad,hx])=>{
+    const rgb=_hex2rgb(hx);
+    const z=[...zem,_karis(rgb,su,0.2),_karis(rgb,s2,0.2)];
+    const yeni=kontrastliRenk(hx,z,5.6,acik);
+    r.setProperty('--'+ad,yeni);
+    if(ad==='accent')r.setProperty('--accentbg',yeni+'22');
+  });
+  // Dolu (kırmızı) buton: beyaz yazı ≥4.6 kontrastlı olacak şekilde koyulaşır
+  const beyaz=[255,255,255];
+  const b1=kontrastliRenk('#b3303a',[beyaz],4.6,true),b2=kontrastliRenk('#8c1c24',[beyaz],4.6,true);
+  r.setProperty('--btn1',b1);r.setProperty('--btn2',b2);
+  // Vurgu rengi zeminli öğelerin (seçili etiket vb.) üstündeki yazı: beyaz mı siyah mı daha okunaklı
+  const ac=_hex2rgb(getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||t.accent);
+  r.setProperty('--on-accent',_kontrast(ac,[255,255,255])>=_kontrast(ac,[13,13,20])?'#fff':'#0d0d14');
+}
 
 function sistemKoyuMu(){try{return window.matchMedia('(prefers-color-scheme: dark)').matches;}catch(e){return true;}}
 function temaUygula(secim){
@@ -1821,8 +1854,8 @@ function openOgrenciGecmisi(ogId){
         ${donmaOlayAlt(g)?`<div style="font-size:12px;color:var(--text2);margin-top:2px;">${donmaOlayAlt(g)}</div>`:''}
         ${g.ozet?`<div style="font-size:12px;color:var(--text2);margin-top:2px;">${waHtmlEsc(g.ozet)}</div>`:''}
         ${Array.isArray(g.detay)?g.detay.map(d=>`<div style="font-size:12px;color:var(--text2);margin-top:2px;">${waHtmlEsc(d.ad)}: <s style="opacity:.75;">${waHtmlEsc(d.eski)}</s> → <b>${waHtmlEsc(d.yeni)}</b></div>`).join(''):''}
-        ${g.talepEden?`<div style="font-size:11px;color:var(--text3);margin-top:2px;">${t('onay_isteyen')}: ${waHtmlEsc(g.talepEden)}${g.onaylayan?' · '+t('onay_onaylayan')+': '+waHtmlEsc(g.onaylayan):''}</div>`:''}
-        <div style="font-size:11px;color:var(--text3);margin-top:1px;">${dObj.toLocaleDateString(LC(),{day:'numeric',month:'long',year:'numeric'})}${g.olusturma?' · '+new Date(g.olusturma).toLocaleTimeString(LC(),{hour:'2-digit',minute:'2-digit'}):''}${g.kullanici?' · 👤 '+g.kullanici:''}</div>
+        ${g.talepEden?`<div style="font-size:11px;color:var(--text3);margin-top:2px;">${t('onay_isteyen')}: ${waHtmlEsc(kisiAdi(g.talepEden))}${g.onaylayan?' · '+t('onay_onaylayan')+': '+waHtmlEsc(kisiAdi(g.onaylayan)):''}</div>`:''}
+        <div style="font-size:11px;color:var(--text3);margin-top:1px;">${dObj.toLocaleDateString(LC(),{day:'numeric',month:'long',year:'numeric'})}${g.olusturma?' · '+new Date(g.olusturma).toLocaleTimeString(LC(),{hour:'2-digit',minute:'2-digit'}):''}${g.kullanici?' · 👤 '+waHtmlEsc(kisiAdi(g.kullanici)):''}</div>
       </div>
     </div>`;
   }).join('')+'</div>';
@@ -1868,8 +1901,8 @@ function openSinifGecmisi(sinifId){
         ${degisimVar?`<div style="font-size:12px;color:var(--text2);margin-top:2px;">${g.eskiDeger} → ${g.yeniDeger}</div>`:''}
         ${g.gunler?`<div style="font-size:12px;color:var(--text2);margin-top:2px;">${L3('Ders günü','Class day','День занятия')}: <span>${g.gunler.eski}</span> → <span>${g.gunler.yeni}</span></div>`:''}
         ${g.ozet?`<div style="font-size:12px;color:var(--text2);margin-top:2px;">${waHtmlEsc(g.ozet)}</div>`:''}
-        ${g.talepEden?`<div style="font-size:11px;color:var(--text3);margin-top:2px;">${t('onay_isteyen')}: ${waHtmlEsc(g.talepEden)}${g.onaylayan?' · '+t('onay_onaylayan')+': '+waHtmlEsc(g.onaylayan):''}</div>`:''}
-        <div style="font-size:11px;color:var(--text3);margin-top:1px;">${dObj.toLocaleDateString(LC(),{day:'numeric',month:'long',year:'numeric'})}${g.olusturma?' · '+new Date(g.olusturma).toLocaleTimeString(LC(),{hour:'2-digit',minute:'2-digit'}):''}${g.kullanici?' · 👤 '+g.kullanici:''}</div>
+        ${g.talepEden?`<div style="font-size:11px;color:var(--text3);margin-top:2px;">${t('onay_isteyen')}: ${waHtmlEsc(kisiAdi(g.talepEden))}${g.onaylayan?' · '+t('onay_onaylayan')+': '+waHtmlEsc(kisiAdi(g.onaylayan)):''}</div>`:''}
+        <div style="font-size:11px;color:var(--text3);margin-top:1px;">${dObj.toLocaleDateString(LC(),{day:'numeric',month:'long',year:'numeric'})}${g.olusturma?' · '+new Date(g.olusturma).toLocaleTimeString(LC(),{hour:'2-digit',minute:'2-digit'}):''}${g.kullanici?' · 👤 '+waHtmlEsc(kisiAdi(g.kullanici)):''}</div>
       </div>
     </div>`;
   }).join('')+'</div>';

@@ -1,3 +1,4 @@
+import { kisiAdlariYukle } from './kisi-adi.js';
 import { L3 } from '../dil/ceviri.js';
 import { IK } from './islem-kayitlari.js';
 import { PAGE } from '../cekirdek/durum.js';
@@ -472,6 +473,7 @@ export async function yetkiYukle() {
     YETKI_GIZLI = new Set(gizli);
     YETKI_YAZMA = yazma === null ? null : new Set(yazma);
     YETKI_HAZIR = true;
+    kisiAdlariYukle(YETKI_SAHIP_MI, YETKI_SAHIP);
     try {
       localStorage.setItem('yetki_gizli', JSON.stringify(gizli));
       localStorage.setItem('yetki_yazma', JSON.stringify(yazma));

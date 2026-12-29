@@ -1,3 +1,4 @@
+import { kisiAdi } from './kisi-adi.js';
 import { NEDEN, esc, tl } from './silme-kilidi-metin.js';
 import { S } from '../cekirdek/durum.js';
 import { formatDate } from '../cekirdek/tarih.js';
@@ -39,7 +40,7 @@ export function iptalListeHtml(suz) {
             (i.neden ? '<div>' + NEDEN() + ': ' + esc(i.neden) + '</div>' : '') +
             '<div>' +
             esc(formatDate(g.tarih)) +
-            (g.kullanici ? ' · ' + esc(g.kullanici) : '') +
+            (g.kullanici ? ' · ' + esc(kisiAdi(g.kullanici)) : '') +
             '</div></div>'
           );
         }).join('')

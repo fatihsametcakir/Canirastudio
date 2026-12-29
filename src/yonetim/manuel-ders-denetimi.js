@@ -1,3 +1,4 @@
+import { kisiAdi } from './kisi-adi.js';
 import { S } from '../cekirdek/durum.js';
 import { bugunTarih, formatDateTamYil } from '../cekirdek/tarih.js';
 import { L3, t } from '../dil/ceviri.js';
@@ -193,7 +194,7 @@ export function manuelGeriMetin(x) {
         ' · ' +
         (t ? formatDateTamYil(t) : L3('tarih yok', 'no date', 'без даты')) +
         ' · ' +
-        (kim || L3('giren kayıtlı değil', 'user not recorded', 'автор не записан'))
+        (kisiAdi(kim) || L3('giren kayıtlı değil', 'user not recorded', 'автор не записан'))
       );
     });
   if (x.kayitsiz)

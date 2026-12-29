@@ -1,4 +1,10 @@
 
+const iptalTutari=g=>iptalOdemeleri(g).reduce((t,o)=>t+o.tutar,0).toLocaleString(LC())+' ₺';
+const iptalTurAdi=g=>String(g.olay).startsWith('ozel')?L3('Özel Ders','Private','Частный'):L3('Grup Dersi','Group','Группа');
+/* Düzenleme kayıtları (Fatih 28 Aralık 17:17, Hannah: 17,5 ₺ → 17.500 ₺): grup/özel ders ödemesi, özel ders paketi, ders düşme */
+const DUZENLE_OLAY=['odeme_duzenlendi','ozel_odeme_duzenlendi','ozel_paket_duzenlendi','ders_dusuldu'];
+const duzenlemeMi=g=>DUZENLE_OLAY.includes(g.olay);
+const duzenleAdi=g=>g.olay==='ders_dusuldu'?L3('Ders Düşüldü','Lessons Removed','Уроки списаны'):g.olay==='ozel_paket_duzenlendi'?L3('Paket Düzenlendi','Package Edited','Пакет изменён'):L3('Ödeme Düzenlendi','Payment Edited','Платёж изменён');
 /* Kayıt, yazanın dilinde durur; ekranda bakanın dilinde gösterilir */
 const DZ_SOZ=[['Toplam saat','Total hours','Всего часов'],['Yapılan saat','Hours used','Проведено часов'],['Eğitmen','Instructor','Преподаватель'],['Ders sayısı','Lesson count','Число уроков'],['nakit','Cash','Наличные'],['kart','Card','Карта'],['havale','Bank transfer','Перевод'],['Evet','Yes','Да'],['Hayır','No','Нет'],['Tek ders','Single lesson','Разовый урок'],['Aylık paket','Monthly package','Месячный пакет']];
 function dzCevir(m){
@@ -16,7 +22,7 @@ const duzenleTutari=g=>{const d=duzenleDetay(g).find(d=>/₺/.test(d.eski)&&/₺
 const duzenleSatir=d=>waHtmlEsc(d.ad)+': <s>'+waHtmlEsc(d.eski)+'</s> → <b>'+waHtmlEsc(d.yeni)+'</b>';
 const duzenleNedeni=g=>g.dusum&&g.dusum.neden||'';
 function bildirimDuzenleAc(g){
-  const og=S.ogrenciler.find(o=>o.id===g.ogrenciId),ad=og?(og.ad+' '+(og.soyad||'')).trim():'—',kisa=k=>k?String(k).split('@')[0]:'—';
+  const og=S.ogrenciler.find(o=>o.id===g.ogrenciId),ad=og?(og.ad+' '+(og.soyad||'')).trim():'—',kisa=k=>k?kisiAdi(k):'—';
   const kim=bildirimBenden(g)?L3('Siz','You','Вы'):kisa(g.kullanici),tt=duzenleTutari(g),ned=duzenleNedeni(g);
   bildirimDetayAc(duzenleAdi(g),bdHero('✎','var(--amber)',tt?waHtmlEsc(tt):duzenleAdi(g),waHtmlEsc(ad)+' · '+iptalTurAdi(g))+
     '<div class="bd-kart">'+duzenleDetay(g).map(d=>bdBilgi('✎',waHtmlEsc(d.ad),'<s style="opacity:.7;">'+waHtmlEsc(d.eski)+'</s> → '+waHtmlEsc(d.yeni))).join('')+
@@ -25,7 +31,7 @@ function bildirimDuzenleAc(g){
 }
 function bildirimIptalAc(g){
   const v=(g.iptal&&g.iptal.veri)||{},og=S.ogrenciler.find(o=>o.id===g.ogrenciId),ad=og?(og.ad+' '+(og.soyad||'')).trim():'—';
-  const kim=bildirimBenden(g)?L3('Siz','You','Вы'):g.kullanici?String(g.kullanici).split('@')[0]:'—';
+  const kim=bildirimBenden(g)?L3('Siz','You','Вы'):g.kullanici?kisiAdi(g.kullanici):'—';
   const ne=g.olay==='ozel_paket_iptal'?L3('Paket İptal Edildi','Package Cancelled','Пакет отменён'):L3('Ödeme İptal Edildi','Payment Cancelled','Платёж отменён');
   bildirimDetayAc(ne,bdHero('✕','var(--accent)','<s>'+iptalTutari(g)+'</s>',waHtmlEsc(ad)+' · '+iptalTurAdi(g))+
     '<div class="bd-kart">'+(g.sinifAdi?bdBilgi('🏫',L3('Sınıf','Class','Группа'),waHtmlEsc(g.sinifAdi)):'')+bdBilgi('📅',L3('Ödeme Tarihi','Payment Date','Дата платежа'),v.tarih?formatDateTamYil(v.tarih):'—')+
@@ -48,11 +54,11 @@ function bildirimHareketHtml(tab){
   const _tm=tab==='tumu',g0=_tm?0:bildirimGoruldu(tab),liste=_tm?bildirimOlaylari('odeme',true).concat(bildirimOlaylari('ogrenci',true)).sort((a,b)=>(b.olusturma||0)-(a.olusturma||0)).slice(0,BLD_LIM):bildirimOlaylari(tab);
   if(!liste.length)return '<div class="empty" style="padding:24px 0;"><div class="empty-text">'+t('bld_yok')+'</div></div>';
   const bilgi={odeme_eklendi:['👥',L3('Grup dersi ödemesi eklendi','Group lesson payment added','Платёж за групповое занятие добавлен'),'var(--green)'],ozel_odeme_eklendi:['🎓',t('olay_ozel_odeme_eklendi'),'var(--cyan)'],ogrenci_eklendi:['🥳',t('olay_ogrenci_eklendi'),'var(--green)'],pasif:['⏸',t('olay_genel_pasif'),'var(--accent)'],dondur:['🥶',t('olay_dondur'),'var(--amber)'],aktif:['✅',t('olay_genel_aktif'),'var(--green)']};
-  const _ipt=bildirimIptalHaritasi();
+  const _ipt=bildirimIptalHaritasi(),_dzm=bildirimDuzenHaritasi();
   return liste.map(g=>{
-    const og=S.ogrenciler.find(o=>o.id===g.ogrenciId),ad=og?(og.ad+' '+(og.soyad||'')).trim():'—',_ip=g.iptal&&bildirimOdemeMi(g),_dz=!_ip&&duzenlemeMi(g),_edildi=!_ip&&_ipt.has(g.id);
+    const og=S.ogrenciler.find(o=>o.id===g.ogrenciId),ad=og?(og.ad+' '+(og.soyad||'')).trim():'—',_ip=g.iptal&&bildirimOdemeMi(g),_dz=!_ip&&duzenlemeMi(g),_edildi=!_ip&&_ipt.has(g.id),_dzn=!_ip&&!_dz&&!_edildi&&g.odemeId&&bildirimOdemeMi(g)?_dzm.get(g.odemeId):null;
     const b=_ip?['✕',g.olay==='ozel_paket_iptal'?L3('Paket İptal Edildi','Package Cancelled','Пакет отменён'):L3('Ödeme İptal Edildi','Payment Cancelled','Платёж отменён'),'var(--accent)']:_dz?['✎',duzenleAdi(g),'var(--amber)']:_edildi?[bilgi[g.olay][0],bilgi[g.olay][1],'var(--text3)']:g.olay==='coz'?['▶',donmaCozAd(g),'var(--green)']:bilgi[g.olay]||['•',g.olay,'var(--text3)'],yeni=!bildirimBenden(g)&&(g.olusturma||0)>(_tm?bildirimGoruldu(bildirimOdemeMi(g)?'odeme':'ogrenci'):g0);
-    const kim=bildirimBenden(g)?L3('Siz','You','Вы'):g.kullanici?String(g.kullanici).split('@')[0]:'';
+    const kim=bildirimBenden(g)?L3('Siz','You','Вы'):g.kullanici?kisiAdi(g.kullanici):'';
     const zaman=g.olusturma?new Date(g.olusturma).toLocaleString(LC(),{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):'';
     const tik=(bildirimOdemeMi(g)?'bildirimOdemeAc':'bildirimOgrenciAc')+"('"+g.id+"')";
     const _od=bildirimOdemeMi(g),_v=_ip?g.iptal.veri||{}:null,_ch=(_ip?[_v.tarih?formatDate(_v.tarih):'',_v.yontem]:_od&&!_dz&&g.ozet?String(g.ozet).split(' · '):[]).filter(Boolean);
@@ -61,6 +67,7 @@ function bildirimHareketHtml(tab){
     const _hp=(m,c)=>'<span class="bld-hp'+(c?' bld-hp-r':'')+'">'+m+'</span>';
     let _h=_ip||_dz?_hp(b[1],1)+_hp(iptalTurAdi(g)):_od?_hp(_tip,1):_hp(b[1],1);
     if(_edildi)_h+='<span class="bld-hp bld-hp-i">'+L3('İptal Edildi','Cancelled','Отменён')+'</span>';
+    const _dznT=_dzn&&_dzn.tutar&&_dzn.tutar!==_tutar?_dzn.tutar:'';if(_dzn)_h+='<span class="bld-hp bld-hp-a">'+L3('Düzenlendi','Edited','Изменено')+'</span>';
     if(_od&&g.sinifAdi)_h+=_hp(waHtmlEsc(g.sinifAdi));
     _ch.forEach(c=>{_h+=_hp(waHtmlEsc(c));});
     let _hedEt='';
@@ -73,7 +80,7 @@ function bildirimHareketHtml(tab){
       }
     }
     if(g.odemeTarih&&g.odemeTarih>bugunTarih())_h+='<span class="bld-hp bld-hp-a">⏳ '+L3('İleri Tarihli','Future-Dated','Будущая дата')+'</span>';
-    return `<div class="portal-not-item${yeni?' bld-yeni':''}" style="cursor:pointer;--k:${b[2]};" onclick="${tik}"><div class="bld-ust"><span class="bld-ik">${b[0]}</span><div class="bld-ad">${waHtmlEsc(ad)}</div>${_tutar?'<div class="bld-tutar">'+(_hedEt?'<span class="bld-hed">'+_hedEt+'</span>':'')+(_ip||_edildi?'<s>'+waHtmlEsc(_tutar)+'</s>':waHtmlEsc(_tutar))+'</div>':''}${yeni?'<span class="badge badge-purple" style="font-size:10px;flex:none;">'+t('yeni')+'</span>':''}</div><div class="bld-haplar">${_h}</div>${_ip&&g.iptal.neden?'<div class="bld-neden">'+L3('Neden','Reason','Причина')+': '+waHtmlEsc(g.iptal.neden)+'</div>':''}${_dz?duzenleDetay(g).map(d=>'<div class="bld-neden">'+duzenleSatir(d)+'</div>').join('')+(duzenleNedeni(g)?'<div class="bld-neden">'+L3('Neden','Reason','Причина')+': '+waHtmlEsc(duzenleNedeni(g))+'</div>':''):''}<div class="bld-alt">${zaman}${kim?' · '+waHtmlEsc(kim):''}</div></div>`;
+    return `<div class="portal-not-item${yeni?' bld-yeni':''}" style="cursor:pointer;--k:${b[2]};" onclick="${tik}"><div class="bld-ust"><span class="bld-ik">${b[0]}</span><div class="bld-ad">${waHtmlEsc(ad)}</div>${_tutar?'<div class="bld-tutar">'+(_hedEt?'<span class="bld-hed">'+_hedEt+'</span>':'')+(_ip||_edildi||_dznT?'<s>'+waHtmlEsc(_tutar)+'</s>':waHtmlEsc(_tutar))+'</div>':''}${yeni?'<span class="badge badge-purple" style="font-size:10px;flex:none;">'+t('yeni')+'</span>':''}</div><div class="bld-haplar">${_h}</div>${_ip&&g.iptal.neden?'<div class="bld-neden">'+L3('Neden','Reason','Причина')+': '+waHtmlEsc(g.iptal.neden)+'</div>':''}${_dznT?'<div class="bld-neden">'+L3('Yeni tutar','New amount','Новая сумма')+': <b>'+waHtmlEsc(_dznT)+'</b></div>':''}${_dz?duzenleDetay(g).map(d=>'<div class="bld-neden">'+duzenleSatir(d)+'</div>').join('')+(duzenleNedeni(g)?'<div class="bld-neden">'+L3('Neden','Reason','Причина')+': '+waHtmlEsc(duzenleNedeni(g))+'</div>':''):''}<div class="bld-alt">${zaman}${kim?' · '+waHtmlEsc(kim):''}</div></div>`;
   }).join('')+(bildirimDahaEskiVarMi(tab)?'<button class="btn b-nt bld-eski" onclick="bildirimDahaEski()">'+L3('Daha Eski Bildirimler','Older Notifications','Более ранние уведомления')+'</button>':'');
 }
 function odSaltOkunur(on){
@@ -132,7 +139,7 @@ function bildirimOgrenciAc(gid){
   const siniflar=S.siniflar.filter(s=>(s.kayitlar||[]).some(k=>k.ogrenciId===og.id));
   const ad=(og.ad+' '+(og.soyad||'')).trim();
   const zaman=g.olusturma?new Date(g.olusturma).toLocaleString(LC(),{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}):'';
-  const kim=g.kullanici?String(g.kullanici).split('@')[0]:'';
+  const kim=g.kullanici?kisiAdi(g.kullanici):'';
   const olay={ogrenci_eklendi:['🥳','Yeni öğrenci eklendi','var(--green)'],pasif:['⏸','Pasife alındı','var(--accent)'],dondur:['🥶','Kayıt donduruldu','var(--cyan)'],coz:['▶',donmaCozAd(g),'var(--green)'],aktif:['✅',t('olay_genel_aktif'),'var(--green)']}[g.olay]||['•',g.olay,'var(--text3)'];
   const rozet=pasif?'<span class="badge badge-red">Pasif</span>':'<span class="badge badge-green">Aktif</span>';
   let sinifHtml;
@@ -286,7 +293,7 @@ function pwaKur(){
 
 // Service Worker — offline cache
 if('serviceWorker' in navigator){
-  navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  /* test ortamı: service worker kaydedilmez */
 }
 
 let SO_MUSAIT=[],SO_SECILEN=[];

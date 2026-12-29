@@ -1,3 +1,4 @@
+import { kisiAdi } from './kisi-adi.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
 import { onayKendiEposta } from '../onay/onay-talebi.js';
 import { sarmala } from '../cekirdek/ekler.js';
@@ -644,7 +645,7 @@ const ikNorm = x =>
 const ikKisiAd = k => {
   if (!k) return '—';
   const [, tip, id] = /^(egitmen|asistan|ogrenci):(.+)$/.exec(k) || [];
-  if (!tip) return k === String(onayKendiEposta() || '').toLowerCase() ? L3('Siz', 'You', 'Вы') : k.split('@')[0];
+  if (!tip) return k === String(onayKendiEposta() || '').toLowerCase() ? L3('Siz', 'You', 'Вы') : kisiAdi(k);
   const ad = (IK.kayit.find(x => x.kisi === k && x.kisiAd) || {}).kisiAd;
   if (tip === 'ogrenci') return ikOg(id) + ' (' + L3('Öğrenci', 'Student', 'Ученик') + ')';
   if (tip === 'asistan') return (ad || '—') + ' (' + L3('Asistan', 'Assistant', 'Ассистент') + ')';

@@ -1,3 +1,4 @@
+import { kisiAdi } from '../yonetim/kisi-adi.js';
 import { S } from '../cekirdek/durum.js';
 import { bugunTarih, formatDate } from '../cekirdek/tarih.js';
 import { L3, LC, t } from '../dil/ceviri.js';
@@ -106,7 +107,7 @@ export function ozelHareketleri(ogId, pid) {
         tur: x.tur === 'toplam' ? 'ekle' : 'duzelt',
         n: y1(x.n),
         o: x.olusturma || 0,
-        kisi: x.kullanici || ''
+        kisi: kisiAdi(x.kullanici)
       });
     });
     od.filter(function (o) {

@@ -1,3 +1,4 @@
+import { kisiAdi } from '../yonetim/kisi-adi.js';
 import {
   BLD_LIM,
   bildirimBenden,
@@ -68,7 +69,7 @@ export function bildirimHareketHtml(tab) {
           yeni =
             !bildirimBenden(g) &&
             (g.olusturma || 0) > (_tm ? bildirimGoruldu(bildirimOdemeMi(g) ? 'odeme' : 'ogrenci') : g0);
-        const kim = bildirimBenden(g) ? L3('Siz', 'You', 'Вы') : g.kullanici ? String(g.kullanici).split('@')[0] : '';
+        const kim = bildirimBenden(g) ? L3('Siz', 'You', 'Вы') : g.kullanici ? kisiAdi(g.kullanici) : '';
         const zaman = g.olusturma
           ? new Date(g.olusturma).toLocaleString(LC(), {
               day: 'numeric',

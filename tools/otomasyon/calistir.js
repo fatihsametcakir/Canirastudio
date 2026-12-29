@@ -94,6 +94,7 @@ const komut = (c, a, o = {}) => { const r = spawnSync(c, a, { cwd: KOK, encoding
   for (const d of ['test.html', 'index.html']) await adim(`özel ders paketi düzenlenince başka pencere açılmaz [${d}]`, () => require('./paket-duzenle').kos({ dosya: d }));
   for (const d of ['test.html', 'index.html']) await adim(`sınıf detayı + Ödemeler: öğrenciler kalan derse göre azdan çoğa [${d}]`, () => require('./kalan-sira').kos({ dosya: d }));
   for (const d of ['test.html', 'index.html']) await adim(`Özel Ders Öğrencileri kartı, detay kapsamı, otomatik işaret [${d}]`, () => require('./ozel-ogrenci-karti').kos({ dosya: d }));
+  for (const d of ['test.html', 'index.html']) await adim(`yönetici işlemlerinde açık ad [${d}]`, () => require('./kisi-adi').kos({ dosya: d }));
   for (const d of ['test.html', 'index.html']) await adim(`sınıf seviyesi: yeni sınıfta zorunlu, kartta, filtrede [${d}]`, async () => { const r = await require('./sinif-seviye').kos({ dosya: d }); return { hatalar: r.hatalar, ozet: r.ozet }; });
   for (const d of ['test.html', 'index.html']) await adim(`pencere satırları sırayla gelir, hiçbiri baştan görünmez [${d}]`, async () => { const r = await require('./pencere-sira').kos({ dosya: d }); return { hatalar: r.hatalar, ozet: r.ozet }; });
   for (const d of ['test.html', 'index.html']) await adim(`arama: sınıf ikinci eğitmenin adıyla da bulunur [${d}]`, async () => { const r = await require('./arama-egitmen').kos({ dosya: d }); return { hatalar: r.hatalar, ozet: r.ozet }; });
