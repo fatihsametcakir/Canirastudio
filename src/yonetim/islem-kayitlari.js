@@ -1,3 +1,4 @@
+import { GIDER_AYARLARI, giderDocId } from '../parametre/gider-ayarlari.js';
 import { kisiAdi } from './kisi-adi.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
 import { onayKendiEposta } from '../onay/onay-talebi.js';
@@ -167,11 +168,17 @@ function ikSade(o) {
       esle((p, q) => p.tarih === q.tarih);
       esle((p, q) => ikSira({ ...p, tarih: '' }) === ikSira({ ...q, tarih: '' })); // yalnız tarihi düzeltilmiş
     }
-    if (l.length) a.push([f[0], f[1], f[2], l]);
+    if (l.length) a.push([f[0], f[1], f[2], l, ...f.slice(4)]);
   });
   return o.t === 'd' && !a.length && (o.a || []).length && !o.d ? null : { ...o, a: ikSirala(a) };
 }
 /* Alan farkı: [ad, eski, yeni] ya da listelerde/haritalarda yalnız değişen parçalar [ad, null, null, [[eski, yeni, anahtar?]…]] */
+/* Kira geçmişinde verilen tarihten önce geçerli olan satır */
+const ikOnceki = (l, tarih) =>
+  (l || [])
+    .filter(g => g && g.tarih < tarih)
+    .sort((p, q) => (p.tarih < q.tarih ? -1 : 1))
+    .pop();
 function ikAlan(col, k, e, y) {
   if (Array.isArray(e) || Array.isArray(y)) {
     const E = e || [],
@@ -188,7 +195,10 @@ function ikAlan(col, k, e, y) {
     Y.forEach((x, i) => {
       if (!eJ.includes(yJ[i]) && !(no(x) !== undefined && E.some(z => no(z) === no(x)))) l.push([null, x]);
     });
-    return l.length ? [k, null, null, l] : null; // yalnız sıra değiştiyse fark yok
+    if (!l.length) return null; // yalnız sıra değiştiyse fark yok
+    // Yeni tarihli kira: o tarihten önce geçerli olan tutar da kayda girer (eski → yeni yazılabilsin)
+    const once = /KiraGecmisi$/.test(k) ? l.filter(x => !x[0]).map(x => ikOnceki(Y, x[1].tarih)) : [];
+    return once.some(Boolean) ? [k, null, null, l, once.filter(Boolean)] : [k, null, null, l];
   }
   if ((ikMap(e) || ikMap(y)) && !IK_MASKE.includes(k)) {
     const l = [...new Set([...Object.keys(e || {}), ...Object.keys(y || {})])]
@@ -1078,13 +1088,18 @@ function ikIc(k, ad, e, y) {
   return r.length ? r : [[alan(''), '', L3('Değişti', 'Changed', 'Изменено')]];
 }
 /* Listedeki bir satır: eklendi, kaldırıldı ya da içinden bir parçası değişti */
-function ikCift(k, ad, e, y) {
+function ikCift(k, ad, e, y, once) {
   if (ikMap(e) && ikMap(y)) return ikIc(k, ad, e, y);
   const kira = /KiraGecmisi$/.test(k),
     v = y || e;
   if (!ikMap(v)) return [[ad, ikDeger(e), ikDeger(y) || L3('Kaldırıldı', 'Removed', 'Удалено')]];
   if (kira) {
-    const deger = ikDeger({ ...v, tarih: '' });
+    const deger = ikDeger({ ...v, tarih: '' }),
+      p = y && ikOnceki(once, v.tarih);
+    if (p && ikDeger({ ...p, tarih: '' }) !== deger) {
+      const kim = { tarih: v.tarih, ad: ikItibar(v.tarih) };
+      return ikIc(k, ad, { ...p, ...kim }, { ...v, ...kim });
+    }
     return [
       y
         ? [ad + ' · ' + ikItibar(v.tarih), '', deger]
@@ -1106,7 +1121,9 @@ export function giderFarkSatirlari(x) {
 }
 function ikSatirlar(o, atla) {
   const r = [];
-  o.a.forEach(([k, e, y, l]) => {
+  o.a.forEach(([k, e, y, l, onceki]) => {
+    // Önceki tutarı saklanmamış eski kayıtta o şubenin kira listesine bakılır
+    const once = onceki || (/KiraGecmisi$/.test(k) && o.id && o.id === giderDocId() ? GIDER_AYARLARI[k] : null);
     if (IK_SESSIZ.includes(k) || IK_YOK.includes(k) || (atla || []).includes(k)) return;
     const al = IK_ALAN[k],
       ad = k === 'liste' ? '' : al ? L3(al[0], al[1], al[2]) : k,
@@ -1138,7 +1155,7 @@ function ikSatirlar(o, atla) {
           const a = ad + (x[2] ? ' · ' + (/^\d{4}-/.test(x[2]) ? ikTar(x[2]) : x[2]) : '');
           if (typeof x[0] === 'string' && typeof x[1] === 'string' && !(al && al[3]))
             r.push([a, ...ikKirp(x[0], x[1])]);
-          else if (ikMap(x[0]) || ikMap(x[1])) r.push(...ikCift(k, a, x[0], x[1]));
+          else if (ikMap(x[0]) || ikMap(x[1])) r.push(...ikCift(k, a, x[0], x[1], once));
           else r.push([a, f(x[0]), f(x[1]) || L3('Kaldırıldı', 'Removed', 'Удалено')]);
         });
       return;

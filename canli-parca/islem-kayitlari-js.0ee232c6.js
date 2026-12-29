@@ -138,12 +138,21 @@ function ikSade(o) {
       });
     };
     esle((p, q) => ikSira(p) === ikSira(q));
-    if (/KiraGecmisi$/.test(f[0])) esle((p, q) => p.tarih === q.tarih);
-    if (l.length) a.push([f[0], f[1], f[2], l]);
+    if (/KiraGecmisi$/.test(f[0])) {
+      esle((p, q) => p.tarih === q.tarih);
+      esle((p, q) => ikSira({ ...p, tarih: '' }) === ikSira({ ...q, tarih: '' })); // yalnız tarihi düzeltilmiş
+    }
+    if (l.length) a.push([f[0], f[1], f[2], l, ...f.slice(4)]);
   });
   return o.t === 'd' && !a.length && (o.a || []).length && !o.d ? null : { ...o, a: ikSirala(a) };
 }
 /* Alan farkı: [ad, eski, yeni] ya da listelerde/haritalarda yalnız değişen parçalar [ad, null, null, [[eski, yeni, anahtar?]…]] */
+/* Kira geçmişinde verilen tarihten önce geçerli olan satır */
+const ikOnceki = (l, tarih) =>
+  (l || [])
+    .filter(g => g && g.tarih < tarih)
+    .sort((p, q) => (p.tarih < q.tarih ? -1 : 1))
+    .pop();
 function ikAlan(col, k, e, y) {
   if (Array.isArray(e) || Array.isArray(y)) {
     const E = e || [],
@@ -160,7 +169,10 @@ function ikAlan(col, k, e, y) {
     Y.forEach((x, i) => {
       if (!eJ.includes(yJ[i]) && !(no(x) !== undefined && E.some(z => no(z) === no(x)))) l.push([null, x]);
     });
-    return l.length ? [k, null, null, l] : null; // yalnız sıra değiştiyse fark yok
+    if (!l.length) return null; // yalnız sıra değiştiyse fark yok
+    // Yeni tarihli kira: o tarihten önce geçerli olan tutar da kayda girer (eski → yeni yazılabilsin)
+    const once = /KiraGecmisi$/.test(k) ? l.filter(x => !x[0]).map(x => ikOnceki(Y, x[1].tarih)) : [];
+    return once.some(Boolean) ? [k, null, null, l, once.filter(Boolean)] : [k, null, null, l];
   }
   if ((ikMap(e) || ikMap(y)) && !IK_MASKE.includes(k)) {
     const l = [...new Set([...Object.keys(e || {}), ...Object.keys(y || {})])]
@@ -750,12 +762,7 @@ function ikListe() {
           x.sat
             .map(
               ([a, e, y]) =>
-                '<div class="ik-sat">' +
-                (a ? waHtmlEsc(a) + ': ' : '') +
-                (e ? '<s>' + waHtmlEsc(e) + '</s> → ' : '') +
-                '<b>' +
-                waHtmlEsc(y || '—') +
-                '</b></div>'
+                '<div class="ik-sat">' + farkSatiri(a, e, y) + '</div>'
             )
             .join('') +
           '<div class="ik-alt">' +
@@ -897,6 +904,8 @@ const IK_ALAN = {
   grupKiraGecmisi: ['Grup dersleri kirası', 'Group class rent', 'Аренда групп'],
   pratikKiraGecmisi: ['Cumartesi pratik kirası', 'Saturday practice rent', 'Аренда субботней практики'],
   ozelKiraGecmisi: ['Özel ders kirası', 'Private lesson rent', 'Аренда частных уроков'],
+  kira: ['Özel ders kirası (eski alan)', 'Private lesson rent (old field)', 'Аренда частных (старое поле)', ikTl],
+  basEgitmenPayPct: ['Baş eğitmen payı', 'Head instructor share', 'Доля главного преподавателя', v => '%' + v],
   pratikIptalTarihleri: ['Pratik yapılmayan gün', 'No-practice day', 'День без практики', ikTar],
   pratikIptalAciklamalari: ['Pratik açıklaması', 'Practice note', 'Примечание к практике'],
   kullanici: ['Kullanıcı adı', 'Username', 'Имя пользователя'],
@@ -958,23 +967,141 @@ function ikDeger(v) {
   if (Array.isArray(v)) return v.map(ikDeger).filter(Boolean).join(', ');
   const p = [
     v.ad,
-    v.tutar !== undefined && v.tutar !== null ? ikTl(v.tutar) : '',
+    v.tutar !== undefined && v.tutar !== null && !v.gecmis ? ikTl(v.tutar) : '',
     v.saatlikUcret ? (v.saat || 0) + ' ' + L3('Saat', 'Hours', 'ч') + ' × ' + ikTl(v.saatlikUcret) : '',
     v.tarih ? ikTar(v.tarih) : '',
     v.aciklama,
     v.pasif ? L3('Pasif', 'Inactive', 'Неактивен') : ''
   ];
-  if (v.gecmis) p.push(v.gecmis.map(g => ikTar(g.tarih) + ' ' + ikTl(g.tutar)).join(', '));
+  if (v.gecmis) p.push(v.gecmis.map(g => ikItibar(g.tarih) + ' ' + ikTl(g.tutar)).join(', '));
   if (v.studyolar)
     p.push(v.studyolar.map(s => s.ad + (s.pasif ? ' (' + L3('Pasif', 'Inactive', 'Неактивен') + ')' : '')).join(', '));
   return p.filter(Boolean).join(' · ') || JSON.stringify(v).slice(0, 160);
 }
+const ikItibar = d => L3(ikTar(d) + ' itibarıyla', 'from ' + ikTar(d), 'с ' + ikTar(d));
+/* Uzun metinde (WhatsApp şablonu, form metni) baştaki ve sondaki aynı kelimeler yazılmaz */
+function ikKirp(e, y) {
+  const kes = v => (v.length > 160 ? v.slice(0, 160) + '…' : v);
+  if (e.length < 60 || y.length < 60) return [kes(e), kes(y)];
+  const E = e.split(' '),
+    Y = y.split(' ');
+  let b = 0,
+    s = 0;
+  while (b < E.length && b < Y.length && E[b] === Y[b]) b++;
+  while (s < E.length - b && s < Y.length - b && E[E.length - 1 - s] === Y[Y.length - 1 - s]) s++;
+  b = Math.max(0, b - 2);
+  s = Math.max(0, s - 2);
+  const al = L => (b ? '… ' : '') + kes(L.slice(b, L.length - s).join(' ')) + (s ? ' …' : '');
+  return [al(E), al(Y)];
+}
+/* İki hali de olan nesnede (kira, ek gider, ek gelir, taksit, şube, stüdyo…) YALNIZ değişen parça: [[alan, eski, yeni]…].
+   Eski ve yeni halin tamamı yan yana yazılmaz (Fatih 29 Aralık 22:14) */
+function ikIc(k, ad, e, y) {
+  const r = [],
+    kira = /KiraGecmisi$/.test(k),
+    ait = x => [ad, x].filter(Boolean).join(' · '),
+    kim = y.ad || (kira ? ikTar(y.tarih) : ''),
+    alan = a => ait([kim, a].filter(Boolean).join(' · ')),
+    yok = L3('Kaldırıldı', 'Removed', 'Удалено'),
+    bolMu = x => (x.bol === undefined || x.bol === null ? k === 'pratikKiraGecmisi' : !!x.bol),
+    bol = x =>
+      bolMu(x)
+        ? L3('Sınıflara Bölünür', 'Split Across Classes', 'Делится на группы')
+        : L3('Sınıflara Bölünmez', 'Not Split', 'Не делится'),
+    bosMu = v => v === undefined || v === null || v === '',
+    tek = (z, a, f) => {
+      if (!ikAyni(e[z], y[z])) r.push([a, bosMu(e[z]) ? '' : f(e[z]), bosMu(y[z]) ? (bosMu(e[z]) ? '' : yok) : f(y[z])]);
+    };
+  tek('ad', ad, String);
+  if (e.gecmis || y.gecmis) {
+    const sirala = l => [...(l || [])].sort((p, q) => (p.tarih < q.tarih ? -1 : 1));
+    let E = sirala(e.gecmis).filter(g => !(y.gecmis || []).some(q => ikAyni(g, q))),
+      Y = sirala(y.gecmis).filter(g => !(e.gecmis || []).some(q => ikAyni(g, q)));
+    const al = (p, q) => {
+      E = E.filter(g => g !== p);
+      Y = Y.filter(g => g !== q);
+    };
+    Y.slice().forEach(q => {
+      const p = E.find(g => g.tarih === q.tarih);
+      if (!p) return;
+      al(p, q);
+      if (Number(p.tutar) !== Number(q.tutar)) r.push([alan(ikItibar(q.tarih)), ikTl(p.tutar), ikTl(q.tutar)]);
+      if (bolMu(p) !== bolMu(q)) r.push([alan(ikItibar(q.tarih)), bol(p), bol(q)]);
+    });
+    Y.slice().forEach(q => {
+      const p = E.find(g => Number(g.tutar) === Number(q.tutar) && bolMu(g) === bolMu(q));
+      if (!p) return;
+      al(p, q);
+      r.push([alan(L3('Başlangıç tarihi', 'Start date', 'Дата начала')), ikTar(p.tarih), ikTar(q.tarih)]);
+    });
+    E.forEach(p => r.push([alan(ikItibar(p.tarih)), ikTl(p.tutar), yok]));
+    Y.forEach(q => {
+      const p = sirala(e.gecmis)
+        .filter(g => g.tarih < q.tarih)
+        .pop();
+      r.push([alan(ikItibar(q.tarih)), p ? ikTl(p.tutar) : '', ikTl(q.tutar)]);
+    });
+  }
+  const TUT = L3(...IK_ALAN.tutar);
+  tek('tutar', kim ? alan('') : alan(TUT), ikTl);
+  tek('saat', alan(kira ? L3('Süre (saat)', 'Duration (hours)', 'Длительность (ч)') : L3(...IK_ALAN.saat)), String);
+  tek('saatlikUcret', alan(L3('Saat ücreti', 'Hourly rate', 'Цена часа')), ikTl);
+  if (!ikAyni(e.tarih, y.tarih) && kira)
+    r.push([ait(L3('Başlangıç tarihi', 'Start date', 'Дата начала')), ikTar(e.tarih), ikTar(y.tarih)]);
+  else tek('tarih', alan(L3(...IK_ALAN.tarih)), ikTar);
+  tek('yontem', alan(L3(...IK_ALAN.yontem)), ikYon);
+  tek('aciklama', alan(L3('Açıklama', 'Note', 'Примечание')), String);
+  if ((kira || k === 'ekGiderler') && !e.gecmis && bolMu(e) !== bolMu(y)) r.push([alan(''), bol(e), bol(y)]);
+  if (!!e.pasif !== !!y.pasif) {
+    const d = x => L3(...(x.pasif ? ['Pasif', 'Inactive', 'Неактивно'] : ['Aktif', 'Active', 'Активно']));
+    r.push([alan(L3(...IK_ALAN.durum)), d(e), d(y)]);
+  }
+  if (!ikAyni(e.studyolar, y.studyolar)) {
+    const a = alan(L3('Stüdyo', 'Studio', 'Студия')),
+      f = ikAlan('ayarlar', 'studyolar', e.studyolar, y.studyolar);
+    ((f && f[3]) || []).forEach(x => r.push(...ikCift('studyolar', a, x[0], x[1])));
+  }
+  return r.length ? r : [[alan(''), '', L3('Değişti', 'Changed', 'Изменено')]];
+}
+/* Listedeki bir satır: eklendi, kaldırıldı ya da içinden bir parçası değişti */
+function ikCift(k, ad, e, y, once) {
+  if (ikMap(e) && ikMap(y)) return ikIc(k, ad, e, y);
+  const kira = /KiraGecmisi$/.test(k),
+    v = y || e;
+  if (!ikMap(v)) return [[ad, ikDeger(e), ikDeger(y) || L3('Kaldırıldı', 'Removed', 'Удалено')]];
+  if (kira) {
+    const deger = ikDeger({ ...v, tarih: '' }),
+      p = y && ikOnceki(once, v.tarih);
+    if (p && ikDeger({ ...p, tarih: '' }) !== deger) {
+      const kim = { tarih: v.tarih, ad: ikItibar(v.tarih) };
+      return ikIc(k, ad, { ...p, ...kim }, { ...v, ...kim });
+    }
+    return [
+      y ? [ad + ' · ' + ikItibar(v.tarih), '', deger] : [ad + ' · ' + ikItibar(v.tarih), deger, L3('Kaldırıldı', 'Removed', 'Удалено')]
+    ];
+  }
+  if (!y) return [[ad, ikDeger(e), L3('Kaldırıldı', 'Removed', 'Удалено')]];
+  return [[[ad, L3('Eklendi', 'Added', 'Добавлено')].filter(Boolean).join(' · '), '', ikDeger(y)]];
+}
+/* Kira / gider onay isteğinde de aynı satırlar: fark isteğin içinde durur, bakan kişinin dilinde yazılır */
+function giderFarki(eski, yeni, alanlar) {
+  return alanlar.map(k => ikAlan('ayarlar', k, eski[k], yeni[k])).filter(Boolean);
+}
+function giderFarkSatirlari(x) {
+  const f = x && x.islem === 'gider_ayar' && x.args && x.args.fark;
+  if (!f) return null;
+  const o = ikSade({ t: 'd', a: typeof f === 'string' ? JSON.parse(f) : f });
+  return o ? ikSatirlar(o).map(([ad, eski, yeni]) => ({ ad, eski, yeni })) : null;
+}
+Object.assign(window, { giderFarki, giderFarkSatirlari });
 function ikSatirlar(o, atla) {
   const r = [];
-  o.a.forEach(([k, e, y, l]) => {
+  o.a.forEach(([k, e, y, l, onceki]) => {
+    // Önceki tutarı saklanmamış eski kayıtta o şubenin kira listesine bakılır
+    const once = onceki || (/KiraGecmisi$/.test(k) && o.id && o.id === giderDocId() ? GIDER_AYARLARI[k] : null);
     if (IK_SESSIZ.includes(k) || IK_YOK.includes(k) || (atla || []).includes(k)) return;
     const al = IK_ALAN[k],
-      ad = al ? L3(al[0], al[1], al[2]) : k,
+      ad = k === 'liste' ? '' : al ? L3(al[0], al[1], al[2]) : k,
       f = v =>
         v === null || v === undefined || v === ''
           ? ''
@@ -999,20 +1126,16 @@ function ikSatirlar(o, atla) {
           yn = bir(1);
         r.push(o.t === 's' ? [ad, '', es] : [ad, es, yn || L3('Kaldırıldı', 'Removed', 'Удалено')]);
       } else
-        l.forEach(x =>
-          r.push([
-            ad + (x[2] ? ' · ' + (/^\d{4}-/.test(x[2]) ? ikTar(x[2]) : x[2]) : ''),
-            f(x[0]),
-            x[1] && f(x[0]) === f(x[1])
-              ? ikMap(x[1]) && x[1].bol !== x[0].bol
-                ? f(x[1]) + ' · ' + (x[1].bol ? L3('Sınıflara Bölünür', 'Split Across Classes', 'Делится на группы') : L3('Sınıflara Bölünmez', 'Not Split', 'Не делится'))
-                : f(x[1])
-              : f(x[1]) || L3('Kaldırıldı', 'Removed', 'Удалено')
-          ])
-        );
+        l.forEach(x => {
+          const a = ad + (x[2] ? ' · ' + (/^\d{4}-/.test(x[2]) ? ikTar(x[2]) : x[2]) : '');
+          if (typeof x[0] === 'string' && typeof x[1] === 'string' && !(al && al[3])) r.push([a, ...ikKirp(x[0], x[1])]);
+          else if (ikMap(x[0]) || ikMap(x[1])) r.push(...ikCift(k, a, x[0], x[1], once));
+          else r.push([a, f(x[0]), f(x[1]) || L3('Kaldırıldı', 'Removed', 'Удалено')]);
+        });
       return;
     }
     if (e && e === y) r.push([ad, '', L3('Değişti', 'Changed', 'Изменено')]);
+    else if (typeof e === 'string' && typeof y === 'string' && !(al && al[3])) r.push([ad, ...ikKirp(e, y)]);
     else if (o.t !== 's' && !(o.t === 'e' && (y === false || y === 0))) r.push([ad, f(e), f(y)]);
     else if (o.t === 's' && e !== false && e !== 0) r.push([ad, '', f(e)]);
   });
@@ -1356,7 +1479,7 @@ function ikAnlat(l) {
               {
                 ad: og,
                 hap: ph,
-                sat: [['', x ? tk(x) : '', y ? tk(y) : '']],
+                sat: x && y ? ikIc('odemeler', '', x, y) : [['', x ? tk(x) : '', y ? tk(y) : '']],
                 renk: !y ? 'var(--accent)' : !x ? 'var(--green)' : ''
               }
             )
