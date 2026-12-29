@@ -17,7 +17,7 @@ async function kos({ dosya = 'test.html' } = {}) {
     p.on('pageerror', e => hatalar.push('  ✗ sayfa hatası: ' + e.message.slice(0, 150)));
     await p.route('**/*', r => {
       const u = r.request().url(); if (!u.startsWith('file:')) return r.abort(); const f = decodeURIComponent(u.slice(7).split(/[?#]/)[0]); if (!/\.(html|css|js)$/.test(f)) return r.continue();
-      const t = fs.readFileSync(f, 'utf8').replace(/@supports \(-webkit-touch-callout:none\)/g, '@supports (display:block)').replace(/env\(safe-area-inset-top(,\s*[^)]*)?\)/g, UST + 'px').replace(/env\(safe-area-inset-bottom(,\s*[^)]*)?\)/g, ALT + 'px');
+      const t = fs.readFileSync(f, 'utf8').replace(/@supports \(-webkit-touch-callout: ?none\)/g, '@supports (display:block)').replace(/env\(safe-area-inset-top(,\s*[^)]*)?\)/g, UST + 'px').replace(/env\(safe-area-inset-bottom(,\s*[^)]*)?\)/g, ALT + 'px');
       return r.fulfill({ contentType: f.endsWith('html') ? 'text/html' : f.endsWith('css') ? 'text/css' : 'text/javascript', body: t });
     });
     await p.goto('file://' + path.resolve(__dirname, '../..', dosya)); await p.addStyleTag({ content: '*{animation:none!important;transition:none!important}' });
