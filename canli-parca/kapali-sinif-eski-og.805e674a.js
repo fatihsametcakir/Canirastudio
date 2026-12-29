@@ -30,7 +30,7 @@
     });
     /* Ödemesi olup çıkış kaydı olmayanlar */
     var odId={};
-    S.odemeler.forEach(function(od){if(od.sinifId===si.id&&od.ogrenciId&&!simdi.has(od.ogrenciId)&&!map[od.ogrenciId])odId[od.ogrenciId]=Math.max(odId[od.ogrenciId]||'',od.tarih||'')||od.tarih||'';});
+    S.odemeler.forEach(function(od){if(od.sinifId===si.id&&od.ogrenciId&&!simdi.has(od.ogrenciId)&&!map[od.ogrenciId]){const t=od.tarih||'';if(!(odId[od.ogrenciId]>=t))odId[od.ogrenciId]=t;}});
     Object.keys(odId).forEach(function(id){
       var og=S.ogrenciler.find(function(x){return x.id===id;});if(!og)return;
       sonuc.push({og:og,tarih:'',neden:'kayitsiz',sonOdeme:odId[id]});
@@ -48,7 +48,7 @@
     var l=window.sinifEskiOgrenciler(si);
     var satirlar=l.length?l.map(function(x){
       var og=x.og,nm=((og.ad||'')+' '+(og.soyad||'')).trim();
-      var alt=x.tarih?tarihUzun(x.tarih):(x.sonOdeme?(L3('Son ödeme: ','Last payment: ','Посл. оплата: ')+tarihUzun(x.sonOdeme)):'');
+      var alt=x.tarih?(L3('Sınıftan Ayrılış: ','Left Class: ','Выход из группы: ')+tarihUzun(x.tarih)):(x.sonOdeme?(L3('Son ödeme: ','Last payment: ','Посл. оплата: ')+tarihUzun(x.sonOdeme)):'');
       return '<div class="eski-og-satir" style="display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--border2);">'
         +'<div style="min-width:0;flex:1;"><div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><span class="og-ad-r og-ad-'+(og.cinsiyet||'')+'">'+esc(nm)+'</span></div>'
         +(alt?'<div style="font-size:11px;color:var(--text3);margin-top:2px;white-space:nowrap;">'+esc(alt)+'</div>':'')+'</div>'

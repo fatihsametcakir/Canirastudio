@@ -13,8 +13,17 @@ async function kos({ dosya = 'test.html' } = {}) {
       S.ogrenciGecmisi = [{ id: 'g', ogrenciId: 'x', sinifId: 's', olay: 'cikis', tarih: '2026-08-18', olusturma: 5 }];
       const oku = () => Object.fromEntries([...document.querySelectorAll('.eski-og-satir')].map(e => [e.querySelector('.og-ad-r').textContent.trim(), [...e.querySelectorAll('div')].pop().textContent.trim()]));
       openSinifDetay('s'); await new Promise(z => setTimeout(z, 600)); const ilk = oku(); S.odemeler = [...S.odemeler].reverse(); renderSinifDetay('s'); await new Promise(z => setTimeout(z, 300)); return { ilk, ters: oku() }; });
-    const bek = { Eda: '18 Ağustos 2026', Ada: 'Son ödeme: 8 Eylül 2026', Berk: 'Son ödeme: 6 Ekim 2026', Cem: 'Son ödeme: 3 Kasım 2026', Deniz: 'Son ödeme: 7 Temmuz 2026' };
+    const bek = { Eda: 'Sınıftan Ayrılış: 18 Ağustos 2026', Ada: 'Son ödeme: 8 Eylül 2026', Berk: 'Son ödeme: 6 Ekim 2026', Cem: 'Son ödeme: 3 Kasım 2026', Deniz: 'Son ödeme: 7 Temmuz 2026' };
     esit('en yeni ödeme', r.ilk, bek); esit('kayıt sırası tersken de aynı', r.ters, bek);
+    // Her tarihin başında ne tarihi olduğu yazar; üç dilde de tek satırdır ve sağdaki neden hapına değmez (Fatih 29 Aralık)
+    for (const [d, ayrilis, odeme] of [['tr', 'Sınıftan Ayrılış: ', 'Son ödeme: '], ['en', 'Left Class: ', 'Last payment: '], ['ru', 'Выход из группы: ', 'Посл. оплата: ']]) {
+      await p.evaluate(d => { LANG = d; applyLang(); openSinifDetay('s'); renderSinifDetay('s'); }, d); await p.waitForTimeout(1800);
+      const l = await p.evaluate(() => [...document.querySelectorAll('.eski-og-satir')].map(e => { const a = [...e.querySelectorAll('div')].pop(), g = document.createRange(); g.selectNodeContents(a); const k = g.getBoundingClientRect(); return { y: a.textContent, bos: e.querySelector('.bil-hap').getBoundingClientRect().left - k.right, satir: k.height / parseFloat(getComputedStyle(a).fontSize) }; }));
+      esit(`${d}: satır sayısı`, l.length, 5);
+      esit(`${d}: etiketsiz tarih`, l.filter(x => !x.y.startsWith(ayrilis) && !x.y.startsWith(odeme)).map(x => x.y), []);
+      esit(`${d}: ayrılış etiketi`, l.filter(x => x.y.startsWith(ayrilis)).length, 1);
+      esit(`${d}: hapa değen ya da iki satır`, l.filter(x => x.bos < 6 || x.satir > 2).map(x => x.y), []);
+    }
     p.hatalar.forEach(e => H.push('  ✗ sayfa hatası: ' + e));
   } finally { await b.close(); }
   return { hatalar: H, ozet: `${n} denetim` };

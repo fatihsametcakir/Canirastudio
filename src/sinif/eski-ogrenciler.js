@@ -116,7 +116,7 @@ function kartHtml(si) {
           var og = x.og,
             nm = ((og.ad || '') + ' ' + (og.soyad || '')).trim();
           var alt = x.tarih
-            ? tarihUzun(x.tarih)
+            ? L3('Sınıftan Ayrılış: ', 'Left Class: ', 'Выход из группы: ') + tarihUzun(x.tarih)
             : x.sonOdeme
               ? L3('Son ödeme: ', 'Last payment: ', 'Посл. оплата: ') + tarihUzun(x.sonOdeme)
               : '';
