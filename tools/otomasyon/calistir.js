@@ -4,24 +4,41 @@
 //   --ceviri  EN çeviri taramasını da çalıştırır (≈8 dk; Türkçe kalan metin olursa HATA)
 //   --parca=2/6  testleri 6 parçaya böler, yalnız 2.'yi çalıştırır (GitHub 6 bilgisayarda aynı anda). Parçaların toplamı = testlerin tamamı
 // Çıkış kodu: 0 = hepsi geçti, 1 = en az bir kontrol başarısız.
-const fs = require('fs'); const path = require('path'); const vm = require('vm');
+const fs = require('fs'); const path = require('path'); const vm = require('vm'); const os = require('os');
 const { execFileSync, spawnSync } = require('child_process');
 const KOK = path.resolve(__dirname, '..', '..');
 const arg = process.argv.slice(2); const has = a => arg.includes(a);
 const sonuc = [];
 
-// Parçalama: en uzun iki test (TAM TEST) kendi bilgisayarında, kalanlar sırayla öbürlerine
-const PARCA = (arg.find(a => a.startsWith('--parca=')) || '').slice(8).split('/').map(Number); let uzunSira = 0, kisaSira = 0;
-function bende(ad) { if (PARCA.length < 2) return true; const [i, n] = PARCA; if (!(n >= 3 && i >= 1 && i <= n)) throw new Error('--parca=i/n, n>=3'); return (/TAM TEST/.test(ad) ? 1 + (uzunSira++ % 2) : 3 + (kisaSira++ % (n - 2))) === i; }
-async function adim(ad, fn) {
-  if (!bende(ad)) return; if (has('--liste')) { console.log('- ' + ad); return; }
-  const t0 = Date.now(); let hatalar = []; let bilgi = [];
+// Testler önce toplanır, sonra koşulur (teknik adı: test sharding + parallel workers):
+//   1) --parca=i/n: ölçülmüş sürelere (sureler.json) göre bilgisayarlara DENGELİ dağıtılır; her test tam bir bilgisayarda koşar
+//   2) aynı bilgisayarda birbirini beklemeden koşar; TEK listesindekiler (zamanlama, animasyon, dosya üretimi) en son, tek başına
+// Yeni test eklemek için hiçbir şey gerekmez: süresi bilinmeyen 10 sn sayılır. Süreleri yenilemek: --sure-yaz
+const TEK = /pırpır|hız:|büyüyüp küçülmez|sıçramaz|sırayla gelir|çift giriş|açılış:|animasyon açık|kendini yeniler|geri dönüş provası|çeviri taraması/;
+const ONCE = /üretimi güncel mi/; // dosya yazar: hepsinden önce, sırayla
+const isler = [], SURE_YER = path.join(__dirname, 'sureler.json'); let SURE = {}; try { SURE = JSON.parse(fs.readFileSync(SURE_YER, 'utf8')); } catch (e) {}
+function adim(ad, fn) { if (isler.some(x => x.ad === ad)) throw new Error('aynı adlı iki test: ' + ad); isler.push({ ad, fn }); }
+const PARCA = (arg.find(a => a.startsWith('--parca=')) || '--parca=1/1').slice(8).split('/').map(Number);
+function dagit(l, n) { // en uzun test önce, o an en az işi olan bilgisayara. Tek başına koşan test, aynı anda koşanlara göre daha pahalıdır
+  const yuk = Array(n).fill(0), pay = l.map(() => 0); l.map((x, i) => [TEK.test(x.ad) ? 3 * (SURE[x.ad] || 10) : SURE[x.ad] || 10, i]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).forEach(([t, i]) => { const k = yuk.indexOf(Math.min(...yuk)); yuk[k] += t; pay[i] = k + 1; }); return pay; }
+async function kosTek({ ad, fn }) {
+  const t0 = Date.now(), ad0 = ad; let hatalar = []; let bilgi = [];
   try { const r = await fn(); hatalar = r.hatalar || []; bilgi = r.bilgi || []; if (r.ozet) ad += ' — ' + r.ozet; }
   catch (e) { hatalar = ['  ✗ test çalışırken istisna: ' + String(e.message || e).split('\n')[0]]; }
   const sn = ((Date.now() - t0) / 1000).toFixed(1);
-  sonuc.push({ ad, ok: !hatalar.length, sn });
+  sonuc.push({ ad, ad0, ok: !hatalar.length, sn });
   console.log(`${hatalar.length ? '✗' : '✓'} ${ad} (${sn} sn)`);
   hatalar.concat(bilgi).forEach(h => console.log(h));
+}
+async function hepsiniKos() {
+  const [i, n] = PARCA; if (!(n >= 1 && i >= 1 && i <= n)) throw new Error('--parca=i/n');
+  const pay = dagit(isler, n), benim = isler.filter((x, k) => pay[k] === i); if (has('--liste')) { benim.forEach(x => console.log('- ' + x.ad)); return; }
+  for (const x of benim.filter(x => ONCE.test(x.ad))) await kosTek(x);
+  const kuyruk = benim.filter(x => !ONCE.test(x.ad) && !TEK.test(x.ad)).sort((a, b) => (SURE[b.ad] || 10) - (SURE[a.ad] || 10));
+  const isci = +(arg.find(a => a.startsWith('--isci=')) || '').slice(7) || Math.max(2, Math.min(4, os.cpus().length));
+  await Promise.all(Array.from({ length: isci }, async () => { while (kuyruk.length) await kosTek(kuyruk.shift()); }));
+  for (const x of benim.filter(x => TEK.test(x.ad))) await kosTek(x);
+  if (has('--sure-yaz')) fs.writeFileSync(SURE_YER, JSON.stringify(Object.fromEntries(isler.map(x => { const y = sonuc.find(z => z.ad0 === x.ad); return [x.ad, y ? Math.ceil(+y.sn) : SURE[x.ad] || 10]; })), null, 1) + '\n');
 }
 const komut = (c, a, o = {}) => { const r = spawnSync(c, a, { cwd: KOK, encoding: 'utf8', ...o }); return { kod: r.status, cikti: ((r.stdout || '') + (r.stderr || '')).trim() }; };
 
@@ -64,6 +81,8 @@ const komut = (c, a, o = {}) => { const r = spawnSync(c, a, { cwd: KOK, encoding
     await adim(`ödeme/hak senaryoları [${d}]`, async () => { const r = await senaryo.kos(d); return { hatalar: r.hatalar, ozet: `${r.gecen}/${r.toplam}` }; });
   }
   await adim('mevcut hakların değişmediği (altın örnek + canlı=test)', async () => { const r = await require('./altin').kos(); return { hatalar: r.hatalar, bilgi: r.bilgi, ozet: r.toplam + ' kombinasyon' }; });
+  for (const d of ['test.html', 'index.html']) adim(`belge ve alan sırası değişince hiçbir hak ve tutar değişmez [${d}]`, () => require('./hesap-esit').kos({ eski: d, yeni: d, adet: 150, karisik: true }));
+  for (const d of ['test.html', 'index.html']) adim(`İşlem Kayıtları: her alan tek tek, yalnız değişen yazar; dokunmadan kaydedince kayıt yok [${d}]`, () => require('./tek-degisiklik').kos({ dosya: d }));
   await adim('duman: tüm sayfa/pencere, TR/EN/RU, koyu/açık, 390px taşma', async () => { const r = await require('./duman').kos({ hizli: has('--hizli') }); return { hatalar: r.hatalar, bilgi: r.bilgi, ozet: r.adim + ' ekran' }; });
   await adim('standart denetimi: ok 28px, alt menü binmesi, ay kısaltma, rozet baş harfi, üst üste binme', async () => { const r = await require('./standart').kos({ hizli: has('--hizli') }); return { hatalar: r.hatalar, bilgi: r.bilgi, ozet: r.adim + ' ekran, ' + r.toplam + ' bulgu' }; });
   await adim('pırpır testi: aynı veri ekranı çizmez, durağan ekranda 0 değişim, açılışta düğme renk geçişi yok', async () => { const r = await require('./pirpir').kos({ hizli: has('--hizli') }); return { hatalar: r.hatalar, ozet: r.ozet }; });
@@ -101,7 +120,7 @@ const komut = (c, a, o = {}) => { const r = spawnSync(c, a, { cwd: KOK, encoding
   for (const d of ['test.html', 'index.html']) await adim(`öğrenci geçmişinde manuel dersler (ekleme, taşıma, eski girişler) [${d}]`, async () => { const r = await require('./manuel-gecmis').kos({ dosya: d }); return { hatalar: r.hatalar, ozet: r.ozet }; });
   for (const d of ['test.html', 'index.html']) await adim(`kural: günü geçen manuel ders yeni ödemeyle geri gelmez [${d}]`, async () => { const r = await require('./manuel-kural').kos({ dosya: d }); return { hatalar: r.hatalar, ozet: r.ozet }; });
   for (const d of ['test.html', 'index.html']) await adim(`kural: ders günü değişen sınıfta eğitmen dönemi yeni güne kayar, öğrenci hakkı değişmez [${d}]`, async () => { const r = await require('./donem-kayma').kos({ dosya: d }); return { hatalar: r.hatalar, ozet: r.ozet }; });
-  for (const d of ['test.html', 'index.html']) await adim(`ders hakkı TAM TEST: paket + hediye + manuel + dondurma + pasif + iade + tatil, ayrı defterle [${d}]`, async () => { const r = await require('./hak-tam').kos({ dosya: d }); return { hatalar: r.hatalar, ozet: r.ozet }; });
+  for (const d of ['test.html', 'index.html']) for (let i = 0; i < 4; i++) adim(`ders hakkı TAM TEST ${i + 1}/4: paket + hediye + manuel + dondurma + pasif + iade + tatil, ayrı defterle [${d}]`, () => require('./hak-tam').kos({ dosya: d, parca: [i, 4] }));
   for (const d of ['test.html', 'index.html']) await adim(`rapor: pasiften dönende eksik sayılan dersler [${d}]`, async () => { const r = await require('./donen-rapor').kos({ dosya: d }); return { hatalar: r.hatalar, ozet: r.ozet }; });
   for (const d of ['test.html', 'index.html']) await adim(`çift giriş: açılan ekranda görünen içerik kaybolup yeniden gelmez [${d}]`, async () => { const r = await require('./cift-giris').kos({ dosya: d }); return { hatalar: r.hatalar, ozet: r.ozet }; });
   for (const d of ['test.html', 'index.html']) await adim(`açılış: veri betiklerden önce çizilmez, hamburger rozeti kesilmez [${d}]`, async () => { const r = await require('./acilis').kos({ dosya: d }); return { hatalar: r.hatalar, ozet: r.ozet }; });
@@ -134,7 +153,8 @@ const komut = (c, a, o = {}) => { const r = spawnSync(c, a, { cwd: KOK, encoding
       return { hatalar: kalan.length ? ['  ✗ EN\'de Türkçe kalan ' + kalan.length + ' metin: ' + kalan.slice(0, 8).join(' | ')] : [] };
     });
   }
+  const t0 = Date.now(); await hepsiniKos(); if (has('--liste')) return;
   const kotu = sonuc.filter(s => !s.ok);
-  console.log('\n' + (kotu.length ? `✗ ${kotu.length}/${sonuc.length} kontrol BAŞARISIZ` : `✓ ${sonuc.length}/${sonuc.length} kontrol geçti`) + ` (toplam ${sonuc.reduce((a, s) => a + +s.sn, 0).toFixed(0)} sn)`);
+  console.log('\n' + (kotu.length ? `✗ ${kotu.length}/${sonuc.length} kontrol BAŞARISIZ` : `✓ ${sonuc.length}/${sonuc.length} kontrol geçti`) + ` (${((Date.now() - t0) / 1000).toFixed(0)} sn; tek tek koşsaydı ${sonuc.reduce((a, s) => a + +s.sn, 0).toFixed(0)} sn)`);
   process.exit(kotu.length ? 1 : 0);
 })();

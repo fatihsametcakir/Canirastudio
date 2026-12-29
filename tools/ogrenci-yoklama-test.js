@@ -11,7 +11,10 @@ const Module = require('module');
 const DB = {};
 let oto = 0;
 const kol = (n) => (DB[n] = DB[n] || {});
-function snapDoc(c, id) { const v = kol(c)[id]; return { id, exists: v !== undefined, data: () => (v === undefined ? undefined : JSON.parse(JSON.stringify(v))), ref: docRef(c, id) }; }
+// Gerçek veritabanı alan sırasını her okumada değiştirebilir: bir düz bir ters verilir
+let tur = 0; const ters = (v) => (!v || typeof v !== 'object' ? v : Array.isArray(v) ? v.map(ters) : Object.fromEntries(Object.entries(v).reverse().map(([k, x]) => [k, ters(x)])));
+const karis = (v) => (++tur % 2 ? ters(v) : v);
+function snapDoc(c, id) { const v = kol(c)[id]; return { id, exists: v !== undefined, data: () => (v === undefined ? undefined : karis(JSON.parse(JSON.stringify(v)))), ref: docRef(c, id) }; }
 function docRef(c, id) {
   return {
     id,

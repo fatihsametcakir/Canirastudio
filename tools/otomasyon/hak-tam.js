@@ -2,7 +2,7 @@
 // Uygulamanın hesabı, ondan TAMAMEN AYRI yazılmış basit bir defterle (gün gün yürüyen; `defter`) karşılaştırılır. İşlemler uygulamanın kendi işlevleriyle yapılır.
 // Kullanım: node tools/otomasyon/hak-tam.js [test.html|index.html] [rastgele adet]
 const { chromium } = require('playwright'); const path = require('path');
-function sayfada(ADET) {
+function sayfada([ADET, PI, PN]) {
   return (async () => {
     const H = {}, N = {}; const hata = (tur, m) => { (H[tur] = H[tur] || { n: 0, ornek: [] }).n++; if (H[tur].ornek.length < 3) H[tur].ornek.push(m); }; const say = t => { N[t] = (N[t] || 0) + 1; };
     let saat = 1e12, bugun = '2026-12-30', no = 0; Date.now = () => (saat += 1000);
@@ -69,7 +69,8 @@ function sayfada(ADET) {
     // ——— A) TÜM KOMBİNASYONLAR: paket(4/8/12) × eklenen × eklendiği hafta × ara işlem × işlem haftası × ara süresi ———
     const ekler = [[], ['hders:1'], ['hders:2'], ['hders:3'], ['hpaket:4'], ['hpaket:4', 'hders:1'], ['hpaket:4', 'hders:3'], ['hpaket:4', 'hpaket:4'], ['paket:4'], ['paket:4', 'hders:2']];
     const aralar = ['yok', 'dondur', 'pasif:iadesiz', 'pasif:iade', 'tatil'];
-    for (const gunNo of [3, 6]) for (const P of [4, 8, 12]) for (const ek of ekler) for (const ekH of [0, 2, P - 1, P, P + 2]) for (const ara of aralar) for (const araH of (ara === 'yok' ? [0] : [1, 3, 5])) for (const sure of (ara === 'yok' || ara === 'tatil' ? [1] : [1, 3, 5])) {
+    let kNo = 0; for (const gunNo of [3, 6]) for (const P of [4, 8, 12]) for (const ek of ekler) for (const ekH of [0, 2, P - 1, P, P + 2]) for (const ara of aralar) for (const araH of (ara === 'yok' ? [0] : [1, 3, 5])) for (const sure of (ara === 'yok' || ara === 'tatil' ? [1] : [1, 3, 5])) {
+      if (kNo++ % PN !== PI) continue; // --parca: aynı kombinasyonlar bölünür, hiçbiri atlanmaz
       kur(gunNo); bugun = '2026-12-30'; while (G(bugun).getDay() !== gunNo) bugun = art(bugun, 1); const b0 = bugun, D = defter(gunNo), iz = []; await olayYap(D, 'paket:' + P, iz); say('kombinasyon'); let ok = true;
       for (let g = 0; g < 7 * 22 && ok; g++) { bugun = art(b0, g);
         if (g === 7 * ekH + 1) for (const e of ek) if (!D.pasif) await olayYap(D, e, iz);
@@ -78,13 +79,14 @@ function sayfada(ADET) {
         if (g % 7 < 4) ok = karsilastir(D, `${GUN[gunNo]} ${P} ders + [${ek}] ${ekH}. hafta, ${ara} ${araH}. hafta ${sure} hafta`, iz, { pasifMi: !!D.pasif }); D.aksam(bugun); } }
     // ——— B) RASTGELE HAYAT: 26 hafta, 7 gün, her işlem her gün olabilir ———
     let tohum = 20261224; const rnd = m => (tohum = (tohum * 48271) % 2147483647) % m;
-    for (let i = 0; i < ADET; i++) { const gunNo = rnd(7); kur(gunNo); bugun = art('2026-12-28', rnd(7)); const b0 = bugun, D = defter(gunNo), iz = []; await olayYap(D, 'paket:4', iz); say('rastgele'); let ok = true;
+    for (let i = 0; i < ADET; i++) { if (i % PN !== PI) continue; tohum = 20261224 + 7919 * i; const gunNo = rnd(7); kur(gunNo); bugun = art('2026-12-28', rnd(7)); const b0 = bugun, D = defter(gunNo), iz = []; await olayYap(D, 'paket:4', iz); say('rastgele'); let ok = true;
       for (let g = 0; g < 182 && ok; g++) { bugun = art(b0, g);
         if (g && rnd(9) === 0) { let o = null; const z = rnd(DUS ? 14 : 12);
           if (D.pasif) { if (z < 5) o = 'aktif'; } else if (D.donuk) { if (z < 5) o = 'coz'; }
           else if (z < 4) o = 'paket:' + [4, 4, 8, 12][rnd(4)]; else if (z === 4) o = 'hpaket:4'; else if (z < 7) o = 'hders:' + (1 + rnd(3)); else if (z === 7 && D.hak() >= 1) o = 'dondur'; else if (z === 8) o = 'pasif:' + (rnd(2) ? 'iade' : 'iadesiz'); else if (z === 9) o = 'tatil:' + art(bugun, 1 + rnd(20)); else if (z === 10 && D.hak() > 0 && !D.dustu) o = 'manuel:1' ; /* +1 düğmesi kalktı */ else if (z > 11 && D.hak() > 0) o = 'dus:' + (1 + rnd(D.hak()));
           if (o === 'aktif' && D.pasif === bugun) o = null; if (o) await olayYap(D, o, iz); }
         ok = karsilastir(D, 'rastgele #' + i, iz, { pasifMi: !!D.pasif }); D.aksam(bugun); } }
+    if (PI) return { H, N }; // aşağıdakiler kısa: yalnız ilk parçada
     // ——— C) Aynı gün girilen paket + hediye: kayıt sırası (veritabanı karışık verir) sonucu ve İADEYİ değiştirmemeli ———
     for (const [n, k] of [[4, 'hpaket'], [1, 'h1'], [2, 'h2'], [3, 'h3']]) for (let hafta = 0; hafta < 7; hafta++) { kur(3); bugun = '2026-12-30'; ode(4); ode(n, true); bugun = art('2026-12-30', 7 * hafta + 1); const f = () => { const a = app(), p = ogrenciIadeHesapla('o'); return JSON.stringify([a.hak, a.hediye || 0, a.bitisTarih, p.toplam]); }; const x = f(); S.odemeler.reverse(); const y = f(); say('sira'); if (x !== y) hata('AYNI GÜN KAYIT SIRASI', `${k}, ${hafta + 1} ders geçti: [hak, hediye, bitiş, iade TL] paket önce ${x}, hediye önce ${y}`); }
     // ——— E) −1/−2/−3'te ödeme: gerçek tarihle de, eski tarihe girilince de aynı hak (Fatih 24 Aralık: −3 → 1) ———
@@ -100,12 +102,12 @@ function sayfada(ADET) {
     return { H, N };
   })();
 }
-async function kos({ dosya = 'test.html', adet = 200, zorla = false } = {}) {
+async function kos({ dosya = 'test.html', adet = 200, zorla = false, parca = [0, 1] } = {}) {
   const b = await chromium.launch(), hatalar = []; let r;
   try { const p = await (await b.newContext()).newPage(); p.on('pageerror', e => hatalar.push('  ✗ sayfa hatası: ' + e.message.slice(0, 150)));
     await p.route('**/*', q => (q.request().url().startsWith('file:') ? q.continue() : q.abort())); await p.goto('file://' + path.resolve(__dirname, '../..', dosya)); await p.waitForFunction(() => typeof hesaplaKayit === 'function' && typeof manuelKuralEkle === 'function' && document.readyState === 'complete');
     if (!zorla && !await p.evaluate(() => typeof PASIF_SIFIR_TARIHI !== 'undefined')) return { hatalar, ozet: 'düzeltmeler bu dosyada henüz yok (onay bekliyor)' };
-    r = await p.evaluate(sayfada, adet);
+    r = await p.evaluate(sayfada, [adet, ...parca]);
   } finally { await b.close(); }
   for (const t in r.H) { hatalar.push(`  ✗ ${t}: ${r.H[t].n} kez`); r.H[t].ornek.forEach(o => hatalar.push('      ' + o.slice(0, 600))); }
   return { hatalar, ozet: `${r.N.kombinasyon} kombinasyon + ${r.N.rastgele} rastgele öğrenci, ${r.N.karsilastirma} karşılaştırma, ${r.N.cevirme || 0} manuel→hediye çevirme, ${r.N.dusme || 0} ders düşme, ${r.N.pasifHakedis || 0} pasif hak ediş, ${r.N.hareket || 0} ders hareketi dökümü` };

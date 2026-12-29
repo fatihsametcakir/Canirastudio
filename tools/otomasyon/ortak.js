@@ -5,9 +5,19 @@ const KOK = path.resolve(__dirname, '..', '..');
 
 async function tarayici() { return chromium.launch(); }
 
+// Gerçek Firestore bir belgenin alanlarını her okumada başka sırayla verebilir (29 Aralık: kira değişince bütün giderler 'değişti' yazmıştı).
+// Sahte veritabanı da öyle davranır: Firestore biçimindeki her yanıtta alan sırası bir düz bir ters gelir (teknik adı: realistic mock / fault injection)
+function karisikSira() {
+  let tur = 0; const asil = Response.prototype.json;
+  const cevir = v => { if (!v || typeof v !== 'object') return v; if (Array.isArray(v)) return v.map(cevir); const o = {};
+    for (const k in v) o[k] = k === 'fields' && v[k] && !Array.isArray(v[k]) ? Object.fromEntries(Object.entries(v[k]).reverse().map(([a, b]) => [a, cevir(b)])) : cevir(v[k]); return o; };
+  Response.prototype.json = async function () { const v = await asil.call(this); return ++tur % 2 ? cevir(v) : v; };
+}
+
 // Sayfayı açar; ağ isteklerini (Firebase, yazı tipi, CDN) keser, açılış/giriş ekranını gizler.
 async function sayfaAc(b, dosya = 'test.html', { genislik = 390, yukseklik = 844, animasyon = false } = {}) {
   const ctx = await b.newContext({ viewport: { width: genislik, height: yukseklik }, reducedMotion: animasyon ? 'no-preference' : 'reduce' });
+  await ctx.addInitScript(karisikSira);
   const p = await ctx.newPage();
   p.hatalar = [];
   p.on('pageerror', e => p.hatalar.push(String(e.message || e).slice(0, 200)));

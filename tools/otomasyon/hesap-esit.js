@@ -2,11 +2,11 @@
 // Her okul: 5 sınıf, 14 öğrenci; paket/tek ders/hediye, geç ödeme, dondurma, pasif, iade, tatil, telafi, özel ders, kira, pratik, ek gider.
 // Kullanım: node tools/otomasyon/hesap-esit.js [eski.html] [yeni.html] [okul sayısı]
 const { tarayici, sayfaAc } = require('./ortak');
-function sayfada([adet, bas]) {
+function sayfada([adet, bas, karisik]) {
   const out = [], say = { hak: 0, para: 0, dolu: 0, eksi: 0, hata: 0 }; let tohum = 1; const rnd = m => (tohum = (tohum * 48271) % 2147483647) % m, bir = l => l[rnd(l.length)];
   const G = t => { const [y, m, d] = t.split('-').map(Number); return new Date(y, m - 1, d, 12); }, ds = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'), art = (t, k) => { const d = G(t); d.setDate(d.getDate() + k); return ds(d); };
   const GUN = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi']; let simdi; simdikiZaman = () => new Date(simdi); _poll = () => {}; renderAll = () => {};
-  const D = v => (v instanceof Date ? ds(v) : v), guvenli = f => { try { return JSON.stringify(f(), (k, v) => (v instanceof Set ? [...v] : v instanceof Map ? [...v] : k === 'si' || k === 'og' || k === 'sinif' || k === 'od' || k === 'egitmen' || k === 'egitmen2' ? v && v.id : v)); } catch (e) { say.hata++; return 'HATA ' + String(e.message).slice(0, 80); } };
+  const D = v => (v instanceof Date ? ds(v) : v), duz2 = m => (karisik && m ? JSON.stringify(duz(JSON.parse(m))) : m), duz = v => (!karisik || !v || typeof v !== 'object' ? v : Array.isArray(v) ? v.map(duz).sort((a, b) => (JSON.stringify(a) < JSON.stringify(b) ? -1 : 1)) : Object.fromEntries(Object.keys(v).sort().map(k => [k, duz(v[k])]))), guvenli = f => { try { return duz2(JSON.stringify(f(), (k, v) => (v instanceof Set ? [...v] : v instanceof Map ? [...v] : k === 'si' || k === 'og' || k === 'sinif' || k === 'od' || k === 'egitmen' || k === 'egitmen2' ? v && v.id : v))); } catch (e) { say.hata++; return 'HATA ' + String(e.message).slice(0, 80); } };
   for (let i = bas; i < bas + adet; i++) {
     tohum = 7919 * (i + 1); const bugun = art('2026-11-20', rnd(120)); simdi = G(bugun).getTime() + (rnd(20) - 6) * 36e5; let no = 0, z = 1.7e12; const yeni = () => i + '_' + ++no, zaman = () => (z += 1000 + rnd(9e6));
     S.egitmenler = [{ id: 'e1', ad: 'Baş', tip: 'bas', basEgitmen: true, ozelPay: 100 }, { id: 'e2', ad: 'As', tip: 'asistan', basEgitmen: false, ozelPayPct: 40 }, { id: 'e3', ad: 'As2', tip: 'asistan', ozelPay: 0 }];
@@ -22,6 +22,9 @@ function sayfada([adet, bas]) {
       if (!rnd(4)) { const a = art('2026-11-01', rnd(80)), b = art(a, 3 + rnd(50)); if (a <= bugun) { S.ogrenciGecmisi.push({ id: yeni(), ogrenciId: og.id, olay: 'pasif', tarih: a, olusturma: zaman() }); if (b <= bugun) S.ogrenciGecmisi.push({ id: yeni(), ogrenciId: og.id, olay: 'aktif', tarih: b, olusturma: zaman() }); else og.durum = 'pasif'; } }
       if (!rnd(3)) { const p = { id: yeni(), ogrenciId: og.id, egitmenIds: [bir(['e1', 'e2', 'e3'])], toplamSaat: bir([5, 10]), yapilanSaat: rnd(6), tutar: 1000 * (3 + rnd(9)), tarih: art('2026-09-01', rnd(110)), aktif: true, olusturma: zaman() }; p.odemeler = Array.from({ length: 1 + rnd(3) }, () => ({ id: yeni(), tutar: 1000 * (1 + rnd(3)), tarih: art(p.tarih, rnd(60)), yontem: 'nakit' })); S.ozelPaketler.push(p); } });
     GIDER_AYARLARI = { kira: 0, basEgitmenPayPct: 30, grupKiraGecmisi: [{ tarih: '2026-01-01', tutar: 19600 }, { tarih: art('2026-10-01', rnd(90)), tutar: 21000 }], pratikKiraGecmisi: [{ tarih: '2026-01-01', saat: 3, saatlikUcret: 2800, bol: rnd(3) > 0 }], pratikIptalTarihleri: [], ozelKiraGecmisi: [{ tarih: '2026-02-01', tutar: 6000, bol: rnd(2) > 0 }], ekGiderler: [{ id: 'g', ad: 'Reklam', gecmis: [{ tarih: '2026-05-01', tutar: 2500 }], kayitlar: [{ tarih: '2026-05-01', tutar: 2500 }] }], ekGelirler: [{ id: 'x', ad: 'Etkinlik', tutar: 900, tarih: art('2026-10-01', rnd(100)) }], egOdemeler: {} }; GIDER_AYARLARI_YUKLENDI = true; try { _ODX = null; _ODX_ARR = null; _SDB_MAP = null; } catch (e) { }
+    // karisik: aynı okul, belgeler ve alanlar BAŞKA SIRAYLA (veritabanı sıra sözü vermez). Sonuç değişmemeli (teknik adı: order-independence / metamorphic test)
+    if (karisik === 2) { const ters = v => (!v || typeof v !== 'object' ? v : Array.isArray(v) ? v.map(ters) : Object.fromEntries(Object.entries(v).reverse().map(([k, x]) => [k, ters(x)])));
+      for (const k of ['odemeler', 'ogrenciGecmisi', 'tatiller', 'ozelPaketler']) S[k] = ters(S[k]).reverse(); S.siniflar = ters(S.siniflar); S.ogrenciler = ters(S.ogrenciler); GIDER_AYARLARI = ters(GIDER_AYARLARI); }
     const r = [];
     for (const si of S.siniflar) { for (const k of si.kayitlar) { const h = guvenli(() => hesaplaKayit(k.ogrenciId, si.id)); say.hak++; if (/"hak":[1-9]/.test(h)) say.dolu++; if (/"borc":[1-9]/.test(h)) say.eksi++; r.push([si.id + '/' + k.ogrenciId + ' hak', h], ['ders günleri', guvenli(() => hesaplaOdemeDersTarihleri(k.ogrenciId, si.id))], ['hareketler', guvenli(() => dersHareketleri(k.ogrenciId, si.id))], ['dönemler', guvenli(() => ogDonemZinciri(k.ogrenciId, si.id))]); }
       const g = guvenli(() => sinifGuncelDonemIndex(si)); for (let d = Math.max(0, (+g || 0) - 5); d <= (+g || 0) + 1; d++) { say.para++; r.push([si.id + ' dönem ' + d, guvenli(() => [sinifGelirDonemProrated(si, d), sinifDonemPayHesapla(si, d, 5)])]); } }
@@ -31,16 +34,16 @@ function sayfada([adet, bas]) {
   }
   return { out, say };
 }
-async function kos({ eski = 'kaynak-test.html', yeni = 'test.html', adet = 400 } = {}) {
+async function kos({ eski = 'kaynak-test.html', yeni = 'test.html', adet = 400, karisik = false } = {}) {
   const b = await tarayici(), H = []; let n = 0; const T = { hak: 0, para: 0, dolu: 0, eksi: 0, hata: 0 };
   try {
     const p = await sayfaAc(b, eski), q = await sayfaAc(b, yeni); for (const x of [p, q]) await x.clock.setFixedTime(new Date('2026-12-28T09:00:00Z')).catch(() => {});
-    for (let i = 0; i < adet; i++) { const a = [1, i], [x, y] = await Promise.all([p.evaluate(sayfada, a), q.evaluate(sayfada, a)]); for (const k in T) T[k] += x.say[k];
-      x.out.forEach((r, j) => r.forEach(([ad, v], m) => { n++; if (y.out[j][m][1] !== v && H.length < 20) H.push(`  ✗ okul ${i + j} ${ad}\n      eski ${v.slice(0, 260)}\n      yeni ${y.out[j][m][1].slice(0, 260)}`); }));
+    for (let i = 0; i < adet; i++) { const a = [1, i], [x, y] = await Promise.all([p.evaluate(sayfada, [...a, karisik ? 1 : 0]), q.evaluate(sayfada, [...a, karisik ? 2 : 0])]); for (const k in T) T[k] += x.say[k];
+      x.out.forEach((r, j) => r.forEach(([ad, v], m) => { n++; if (y.out[j][m][1] !== v && H.length < 20) H.push(`  ✗ okul ${i + j} ${ad}\n      ${(z => `eski ${v.slice(z, z + 260)}\n      yeni ${y.out[j][m][1].slice(z, z + 260)}`)(Math.max(0, [...v].findIndex((h, t) => h !== y.out[j][m][1][t]) - 90))}`); }));
       await Promise.all([p, q].map(z => z.evaluate(() => new Promise(r => setTimeout(r, 0))))); } // okullar arasında kısa süreli hesap önbelleği boşalır
     if (T.hata) H.push(`  ✗ ${T.hata} hesap hata verdi`); if (T.dolu < T.hak * .1 || !T.eksi) H.push('  ✗ üretilen veri anlamsız: ' + JSON.stringify(T));
   } finally { await b.close(); }
   return { hatalar: H, ozet: `${adet} rastgele okul, ${T.hak} ders hakkı (${T.dolu} artı, ${T.eksi} eksi), ${T.para} dönem/ay hesabı, ${n} sonuç birebir karşılaştırıldı` };
 }
 module.exports = { kos };
-if (require.main === module) { const a = process.argv.slice(2), h = a.filter(x => x.endsWith('.html')); kos({ eski: h[0], yeni: h[1], adet: +a.find(x => /^\d+$/.test(x)) || 400 }).then(r => { console.log((r.hatalar.length ? r.hatalar.join('\n') + '\n' : 'tamam ') + r.ozet); process.exit(r.hatalar.length ? 1 : 0); }); }
+if (require.main === module) { const a = process.argv.slice(2), h = a.filter(x => x.endsWith('.html')); kos({ eski: h[0], yeni: h[1], adet: +a.find(x => /^\d+$/.test(x)) || 400, karisik: a.includes('--karisik') }).then(r => { console.log((r.hatalar.length ? r.hatalar.join('\n') + '\n' : 'tamam ') + r.ozet); process.exit(r.hatalar.length ? 1 : 0); }); }
