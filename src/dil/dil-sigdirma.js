@@ -687,6 +687,23 @@ export function baslat() {
         degisti();
       });
   }
+  // Sayfa/pencere yalnız sınıfı değişerek açılır, içeriği aynı kalabilir: 1,5 sn'lik denetimi beklemeden ekran boyanmadan sığdırılır (Rusça Yoklama sekmeleri önce iki satır görünüyordu)
+  new MutationObserver(function (l) {
+    if (
+      LANG !== 'tr' &&
+      l.some(function (x) {
+        return x.target.matches('.page,.overlay,#drawer');
+      })
+    )
+      planla();
+  }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
+  document.addEventListener(
+    'click',
+    function () {
+      if (LANG !== 'tr') planla();
+    },
+    true
+  );
   setInterval(function () {
     if (LANG !== 'tr' || kayit.size) planla();
   }, 1500);

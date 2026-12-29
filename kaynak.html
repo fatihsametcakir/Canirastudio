@@ -23430,6 +23430,9 @@ function renderVideolar(){
   var __mo=new MutationObserver(degisti);__mo.observe(document.body,{subtree:true,childList:true,characterData:true});
   window.addEventListener('resize',degisti);window.addEventListener('load',degisti);
   if(document.fonts){if(document.fonts.ready)document.fonts.ready.then(function(){FG++;degisti();});if(document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',function(){FG++;window.__trkSifirla&&window.__trkSifirla();degisti();});}
+  // Sayfa/pencere yalnız sınıfı değişerek açılır, içeriği aynı kalabilir: 1,5 sn'lik denetimi beklemeden ekran boyanmadan sığdırılır (Rusça Yoklama sekmeleri önce iki satır görünüyordu)
+  new MutationObserver(function(l){if(LANG!=='tr'&&l.some(function(x){return x.target.matches('.page,.overlay,#drawer');}))planla();}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
+  document.addEventListener('click',function(){if(LANG!=='tr')planla();},true);
   setInterval(function(){if(LANG!=='tr'||kayit.size)planla();},1500);
 })();
 </script>

@@ -15,9 +15,11 @@ function karisikSira() {
 }
 
 // Sayfayı açar; ağ isteklerini (Firebase, yazı tipi, CDN) keser, açılış/giriş ekranını gizler.
-async function sayfaAc(b, dosya = 'test.html', { genislik = 390, yukseklik = 844, animasyon = false } = {}) {
+async function sayfaAc(b, dosya = 'test.html', { genislik = 390, yukseklik = 844, animasyon = false, hizliDenetim = false } = {}) {
   const ctx = await b.newContext({ viewport: { width: genislik, height: yukseklik }, reducedMotion: animasyon ? 'no-preference' : 'reduce' });
   await ctx.addInitScript(karisikSira);
+  // hizliDenetim: 0,5–2 sn'lik ekran denetimleri 100 ms'de bir çalışır; ekran birebir karşılaştırılırken ölçüm iki denetimin arasına denk gelmesin
+  if (hizliDenetim) await ctx.addInitScript(() => { const s = window.setInterval; window.setInterval = (f, t, ...a) => s.call(window, f, t >= 500 && t <= 2000 ? 100 : t, ...a); });
   const p = await ctx.newPage();
   p.hatalar = [];
   p.on('pageerror', e => p.hatalar.push(String(e.message || e).slice(0, 200)));
