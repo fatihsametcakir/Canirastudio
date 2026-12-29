@@ -29507,7 +29507,7 @@ function ikSade(o) {
 }
 /* Alan farkı: [ad, eski, yeni] ya da listelerde/haritalarda yalnız değişen parçalar [ad, null, null, [[eski, yeni, anahtar?]…]] */
 /* Kira geçmişinde verilen tarihten önce geçerli olan satır */
-const ikOnceki = (l, tarih) =>
+const ikKiraOnceki = (l, tarih) =>
   (l || [])
     .filter(g => g && g.tarih < tarih)
     .sort((p, q) => (p.tarih < q.tarih ? -1 : 1))
@@ -29530,7 +29530,7 @@ function ikAlan(col, k, e, y) {
     });
     if (!l.length) return null; // yalnız sıra değiştiyse fark yok
     // Yeni tarihli kira: o tarihten önce geçerli olan tutar da kayda girer (eski → yeni yazılabilsin)
-    const once = /KiraGecmisi$/.test(k) ? l.filter(x => !x[0]).map(x => ikOnceki(Y, x[1].tarih)) : [];
+    const once = /KiraGecmisi$/.test(k) ? l.filter(x => !x[0]).map(x => ikKiraOnceki(Y, x[1].tarih)) : [];
     return once.some(Boolean) ? [k, null, null, l, once.filter(Boolean)] : [k, null, null, l];
   }
   if ((ikMap(e) || ikMap(y)) && !IK_MASKE.includes(k)) {
@@ -30430,7 +30430,7 @@ function ikCift(k, ad, e, y, once) {
   if (!ikMap(v)) return [[ad, ikDeger(e), ikDeger(y) || L3('Kaldırıldı', 'Removed', 'Удалено')]];
   if (kira) {
     const deger = ikDeger({ ...v, tarih: '' }),
-      p = y && ikOnceki(once, v.tarih);
+      p = y && ikKiraOnceki(once, v.tarih);
     if (p && ikDeger({ ...p, tarih: '' }) !== deger) {
       const kim = { tarih: v.tarih, ad: ikItibar(v.tarih) };
       return ikIc(k, ad, { ...p, ...kim }, { ...v, ...kim });
