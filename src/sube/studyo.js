@@ -7,7 +7,7 @@ import { showToast } from '../ortak/bildirim-kutusu.js';
 import { goBack } from '../ortak/gezinme.js';
 import { confirm_ } from '../ortak/pencere.js';
 import { openRaporSayfa } from '../rapor/rapor-gezinme.js';
-import { SUBE, listeFarklari, subeVarsayilanId } from './sube.js';
+import { SUBE, durumAdi, listeFarklari, subeVarsayilanId } from './sube.js';
 import { renderAll } from '../uygulama/veri-akisi.js';
 import { YETKI_SAHIP_MI } from '../yonetim/yetkiler.js';
 
@@ -281,16 +281,7 @@ export async function studyoKaydet() {
   const farklar = listeFarklari((eskiB && eskiB.studyolar) || STUDYO_VARSAYILAN, liste, 'Stüdyo');
   ((eskiB && eskiB.studyolar) || []).forEach(e => {
     const y = liste.find(z => String(z.id) === String(e.id));
-    if (y && !!e.pasif !== !!y.pasif)
-      farklar.push({
-        ad: 'Stüdyo',
-        eski: e.ad + (e.pasif ? ' (' + L3('pasif', 'inactive', 'неактивна') + ')' : ''),
-        yeni:
-          y.ad +
-          ' (' +
-          (y.pasif ? L3('pasife alındı', 'deactivated', 'отключена') : L3('aktif edildi', 'activated', 'включена')) +
-          ')'
-      });
+    if (y && !!e.pasif !== !!y.pasif) farklar.push({ ad: 'Stüdyo · ' + y.ad, eski: durumAdi(e), yeni: durumAdi(y) });
   });
   if (!liste.some(x => !x.pasif)) {
     showToast(

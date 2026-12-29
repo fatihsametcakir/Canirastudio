@@ -9,6 +9,7 @@ import { L3, LC, t } from '../dil/ceviri.js';
 import { manuelGecmisTopla, manuelOlayMetin } from '../odeme/manuel-ders.js';
 import { openModal } from '../ortak/pencere.js';
 import { odemeSatirSigdir } from '../ortak/sigdirma.js';
+import { farkSatiri } from '../ortak/fark-satiri.js';
 import { waHtmlEsc } from '../ortak/whatsapp.js';
 
 // Kayıt geçmişi günlüğü — dondurma/çözme/çıkış olaylarını tarihiyle birlikte kaydeder.
@@ -236,7 +237,7 @@ export function openOgrenciGecmisi(ogId) {
         ${degisimVar ? `<div style="font-size:12px;color:var(--text2);margin-top:2px;">${g.eskiDeger} → ${g.yeniDeger}</div>` : ''}
         ${donmaOlayAlt(g) ? `<div style="font-size:12px;color:var(--text2);margin-top:2px;">${donmaOlayAlt(g)}</div>` : ''}
         ${g.ozet ? `<div style="font-size:12px;color:var(--text2);margin-top:2px;">${waHtmlEsc(g.ozet)}</div>` : ''}
-        ${Array.isArray(g.detay) ? g.detay.map(d => `<div style="font-size:12px;color:var(--text2);margin-top:2px;">${waHtmlEsc(d.ad)}: <s style="opacity:.75;">${waHtmlEsc(d.eski)}</s> → <b>${waHtmlEsc(d.yeni)}</b></div>`).join('') : ''}
+        ${Array.isArray(g.detay) ? g.detay.map(d => `<div style="font-size:12px;color:var(--text2);margin-top:2px;overflow-wrap:anywhere;">${farkSatiri(d.ad, d.eski, d.yeni)}</div>`).join('') : ''}
         ${g.talepEden ? `<div style="font-size:11px;color:var(--text3);margin-top:2px;">${t('onay_isteyen')}: ${waHtmlEsc(kisiAdi(g.talepEden))}${g.onaylayan ? ' · ' + t('onay_onaylayan') + ': ' + waHtmlEsc(kisiAdi(g.onaylayan)) : ''}</div>` : ''}
         <div style="font-size:11px;color:var(--text3);margin-top:1px;">${dObj.toLocaleDateString(LC(), { day: 'numeric', month: 'long', year: 'numeric' })}${g.olusturma ? ' · ' + new Date(g.olusturma).toLocaleTimeString(LC(), { hour: '2-digit', minute: '2-digit' }) : ''}${g.kullanici ? ' · 👤 ' + waHtmlEsc(kisiAdi(g.kullanici)) : ''}</div>
       </div>

@@ -99,6 +99,7 @@ export function subeDegistir(id) {
     }
   } catch (e) {}
 }
+export const durumAdi = x => (x.pasif ? L3('Pasif', 'Inactive', 'Неактивно') : L3('Aktif', 'Active', 'Активно'));
 // Şube/stüdyo listelerinde ekleme-silme-yeniden adlandırma farkı (id'ye göre)
 export function listeFarklari(eski, yeni, etiket) {
   const r = [],

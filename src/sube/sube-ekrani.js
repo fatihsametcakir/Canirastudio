@@ -7,7 +7,7 @@ import { goBack } from '../ortak/gezinme.js';
 import { confirm_ } from '../ortak/pencere.js';
 import { openRaporSayfa } from '../rapor/rapor-gezinme.js';
 import { adSatirSonuDuzenle } from './studyo.js';
-import { SUBE, listeFarklari } from './sube.js';
+import { SUBE, durumAdi, listeFarklari } from './sube.js';
 import { YETKI_SAHIP_MI } from '../yonetim/yetkiler.js';
 
 export let SUBE_TASLAK = [];
@@ -90,16 +90,7 @@ export async function subeKaydet() {
   const farklar = listeFarklari(SUBE.liste, liste, 'Şube');
   liste.forEach(b => {
     const e = SUBE.liste.find(x => x.id === b.id);
-    if (e && !!e.pasif !== !!b.pasif)
-      farklar.push({
-        ad: 'Şube',
-        eski: e.ad + (e.pasif ? ' (' + L3('pasif', 'inactive', 'неактивен') + ')' : ''),
-        yeni:
-          b.ad +
-          ' (' +
-          (b.pasif ? L3('pasife alındı', 'deactivated', 'отключён') : L3('aktif edildi', 'activated', 'включён')) +
-          ')'
-      });
+    if (e && !!e.pasif !== !!b.pasif) farklar.push({ ad: 'Şube · ' + b.ad, eski: durumAdi(e), yeni: durumAdi(b) });
   });
   if (!liste.some(b => !b.pasif)) {
     showToast(

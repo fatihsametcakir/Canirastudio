@@ -1,11 +1,11 @@
 import { PAGE } from '../cekirdek/durum.js';
-import { formatDate } from '../cekirdek/tarih.js';
 import { db } from '../cekirdek/veritabani.js';
-import { LC, t } from '../dil/ceviri.js';
+import { t } from '../dil/ceviri.js';
 import { ONAY_ISLEM } from '../onay/onay-islemleri.js';
 import { onayIste } from '../onay/onay-talebi.js';
 import { SUBE, subeAktifMi, subeVarsayilanId } from '../sube/sube.js';
 import { renderAll } from '../uygulama/veri-akisi.js';
+import { giderFarkSatirlari, giderFarki } from '../yonetim/islem-kayitlari.js';
 
 // egitmenler koleksiyonu: {ad, basEgitmen:bool}
 // gider_ayarlari dokümanı: {kira, basEgitmenPayPct}
@@ -125,63 +125,30 @@ export async function giderAyarlariniKaydet(
   else if (GIDER_AYARLARI.ekGelirler) veri.ekGelirler = GIDER_AYARLARI.ekGelirler;
   if (GIDER_AYARLARI.egOdemeTutarlari) veri.egOdemeTutarlari = GIDER_AYARLARI.egOdemeTutarlari;
   // Kira/gider ayarları doğrudan yazılmaz: değişiklik başka bir yöneticinin onayına gider
-  const GA_ETIKET = {
-    ekGiderler: 'Ek giderler',
-    ekGelirler: 'Ek gelirler',
-    kira: 'Özel ders kirası (eski alan)',
-    basEgitmenPayPct: 'Baş eğitmen payı %',
-    grupKiraGecmisi: 'Grup dersleri kirası',
-    pratikKiraGecmisi: 'Cumartesi pratik kirası',
-    pratikIptalTarihleri: 'Pratik iptal günleri',
-    ozelKiraGecmisi: 'Özel ders kirası',
-    pratikIptalAciklamalari: 'Pratik iptal açıklamaları'
-  };
-  const gaMetin = x =>
-    x && x.gecmis
-      ? x.ad +
-        ' [' +
-        x.gecmis.map(g => formatDate(g.tarih) + ' → ' + (Number(g.tutar) || 0).toLocaleString(LC()) + ' ₺').join(', ') +
-        ']'
-      : x && typeof x === 'object'
-        ? x.tarih
-          ? (x.ad && !x.gecmis ? x.ad + ' · ' : '') +
-            formatDate(x.tarih) +
-            (x.tutar != null ? ' → ' + (Number(x.tutar) || 0).toLocaleString(LC()) + ' ₺' : '')
-          : JSON.stringify(x)
-        : String(x);
-  const degisen = [],
-    farklar = [];
-  for (const k of Object.keys(GA_ETIKET)) {
-    if (!(k in veri)) continue;
-    const eskiV = GIDER_AYARLARI[k],
-      yeniV = veri[k];
-    if (JSON.stringify(eskiV ?? null) === JSON.stringify(yeniV ?? null)) continue;
-    degisen.push(k);
-    if (Array.isArray(yeniV) || Array.isArray(eskiV)) {
-      const eA = (eskiV || []).map(z => JSON.stringify(z)),
-        yA = (yeniV || []).map(z => JSON.stringify(z));
-      const sil = (eskiV || []).filter((z, i) => !yA.includes(eA[i])).map(gaMetin),
-        ekl = (yeniV || []).filter((z, i) => !eA.includes(yA[i])).map(gaMetin);
-      farklar.push({ ad: GA_ETIKET[k], eski: sil.join('; ') || '—', yeni: ekl.join('; ') || '—' });
-    } else if (eskiV && yeniV && typeof eskiV === 'object' && typeof yeniV === 'object') {
-      const ks = [...new Set([...Object.keys(eskiV), ...Object.keys(yeniV)])].filter(
-        z => (eskiV[z] || '') !== (yeniV[z] || '')
-      );
-      farklar.push({
-        ad: GA_ETIKET[k],
-        eski: ks.map(z => z + ': ' + (eskiV[z] || '—')).join('; ') || '—',
-        yeni: ks.map(z => z + ': ' + (yeniV[z] || '—')).join('; ') || '—'
-      });
-    } else farklar.push({ ad: GA_ETIKET[k], eski: String(eskiV ?? '—'), yeni: String(yeniV ?? '—') });
-  }
+  const GA_ALAN = [
+    'ekGiderler',
+    'ekGelirler',
+    'kira',
+    'basEgitmenPayPct',
+    'grupKiraGecmisi',
+    'pratikKiraGecmisi',
+    'pratikIptalTarihleri',
+    'ozelKiraGecmisi',
+    'pratikIptalAciklamalari'
+  ];
+  const degisen = GA_ALAN.filter(
+    k => k in veri && JSON.stringify(GIDER_AYARLARI[k] ?? null) !== JSON.stringify(veri[k] ?? null)
+  );
   if (!degisen.length) return;
+  const fark = JSON.stringify(giderFarki(GIDER_AYARLARI, veri, degisen)),
+    farklar = giderFarkSatirlari({ islem: 'gider_ayar', args: { fark } }) || [];
   const ok = await onayIste(
     'gider_ayar',
     giderDocId() + ':' + degisen.join(','),
     'Kira / Gider ayarları',
     [],
     farklar,
-    { docId: giderDocId(), degisen, veri }
+    { docId: giderDocId(), degisen, veri, fark }
   );
   if (!ok) throw new Error(t('onay_zaten'));
   return 'onay';

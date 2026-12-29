@@ -1,7 +1,7 @@
 import { S } from '../cekirdek/durum.js';
 import { L3, LANG, t } from '../dil/ceviri.js';
 import { TRANSLATIONS } from '../dil/sozluk.js';
-import { waHtmlEsc } from '../ortak/whatsapp.js';
+import { farkSatiri } from '../ortak/fark-satiri.js';
 
 /* Düzenleme kayıtları (Fatih 28 Aralık 17:17, Hannah: 17,5 ₺ → 17.500 ₺): grup/özel ders ödemesi, özel ders paketi, ders düşme */
 const DUZENLE_OLAY = ['odeme_duzenlendi', 'ozel_odeme_duzenlendi', 'ozel_paket_duzenlendi', 'ders_dusuldu'];
@@ -58,8 +58,7 @@ export const duzenleTutari = g => {
   const d = duzenleDetay(g).find(d => /₺/.test(d.eski) && /₺/.test(d.yeni));
   return d ? d.yeni : '';
 };
-export const duzenleSatir = d =>
-  waHtmlEsc(d.ad) + ': <s>' + waHtmlEsc(d.eski) + '</s> → <b>' + waHtmlEsc(d.yeni) + '</b>';
+export const duzenleSatir = d => farkSatiri(d.ad, d.eski, d.yeni);
 export const duzenleNedeni = g => (g.dusum && g.dusum.neden) || '';
 /* Eski 'ödeme eklendi' kartı da ödemenin sonradan düzenlendiğini göstersin: ödeme numarası → en son düzenleme */
 export function bildirimDuzenHaritasi() {

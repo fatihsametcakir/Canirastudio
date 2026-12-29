@@ -2,6 +2,8 @@ import { kisiAdi } from '../yonetim/kisi-adi.js';
 import { L3, LC, t } from '../dil/ceviri.js';
 import { ONAY_BASLIK_RENK } from './onay-ayarlari.js';
 import { ONAY_ALANLAR, ONAY_LISTE, ONAY_TUM, ata_ONAY_LISTE, onayKendiEposta, onayTL } from './onay-talebi.js';
+import { farkSatiri } from '../ortak/fark-satiri.js';
+import { giderFarkSatirlari } from '../yonetim/islem-kayitlari.js';
 import { waHtmlEsc } from '../ortak/whatsapp.js';
 import { fsTumBelgeler } from '../yonetim/yedekleme.js';
 
@@ -38,10 +40,10 @@ export function onayKartHtml(x, bekliyor) {
             : `<div style="font-size:12.5px;color:var(--text2);margin-top:2px;">${waHtmlEsc(z)}</div>`
         )
         .join('') +
-      (x.farklar || [])
+      (giderFarkSatirlari(x) || x.farklar || [])
         .map(
           d =>
-            `<div style="font-size:12.5px;color:var(--text2);margin-top:3px;">${waHtmlEsc(d.ad)}: <s style="opacity:.7;">${waHtmlEsc(onayDonemMetni(d.eski))}</s> → <b style="color:var(--text);">${waHtmlEsc(onayDonemMetni(d.yeni))}</b></div>`
+            `<div style="font-size:12.5px;color:var(--text2);margin-top:3px;overflow-wrap:anywhere;">${farkSatiri(d.ad, onayDonemMetni(d.eski), onayDonemMetni(d.yeni))}</div>`
         )
         .join('');
   } else if (x.tip === 'odeme_sil') {
@@ -59,7 +61,7 @@ export function onayKartHtml(x, bekliyor) {
     detay = (x.farklar || [])
       .map(
         d =>
-          `<div style="font-size:12.5px;color:var(--text2);margin-top:3px;">${waHtmlEsc(d.ad)}: <s style="opacity:.7;">${waHtmlEsc(d.eski)}</s> → <b style="color:var(--text);">${waHtmlEsc(d.yeni)}</b></div>`
+          `<div style="font-size:12.5px;color:var(--text2);margin-top:3px;overflow-wrap:anywhere;">${farkSatiri(d.ad, d.eski, d.yeni)}</div>`
       )
       .join('');
   }

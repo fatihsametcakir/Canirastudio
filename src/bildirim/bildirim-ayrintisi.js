@@ -12,6 +12,7 @@ import { donmaCozAd } from '../ogrenci/dondurma.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
 import { hakGoster } from '../ortak/hak-metni.js';
 import { openModal } from '../ortak/pencere.js';
+import { farkSatiri } from '../ortak/fark-satiri.js';
 import { waHtmlEsc } from '../ortak/whatsapp.js';
 import { fmtSaat } from '../ozel-ders/paket-formu.js';
 
@@ -88,9 +89,7 @@ function bildirimDuzenleAc(g) {
     bdHero('✎', 'var(--amber)', tt ? waHtmlEsc(tt) : duzenleAdi(g), waHtmlEsc(ad) + ' · ' + iptalTurAdi(g)) +
       '<div class="bd-kart">' +
       duzenleDetay(g)
-        .map(d =>
-          bdBilgi('✎', waHtmlEsc(d.ad), '<s style="opacity:.7;">' + waHtmlEsc(d.eski) + '</s> → ' + waHtmlEsc(d.yeni))
-        )
+        .map(d => bdBilgi('✎', waHtmlEsc(d.ad), farkSatiri('', d.eski, d.yeni)))
         .join('') +
       (g.sinifAdi ? bdBilgi('🏫', L3('Sınıf', 'Class', 'Группа'), waHtmlEsc(g.sinifAdi)) : '') +
       (ned ? bdBilgi('📝', L3('Neden', 'Reason', 'Причина'), waHtmlEsc(ned)) : '') +
