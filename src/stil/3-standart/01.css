@@ -211,7 +211,9 @@
   font-weight: 500;
   cursor: pointer;
   font-family: 'DM Sans', sans-serif;
-  transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition:
+    opacity 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+    transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 .hafta-gun-btn {
   flex: 1;
@@ -226,7 +228,9 @@
   cursor: pointer;
   background: transparent;
   font-family: 'DM Sans', sans-serif;
-  transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition:
+    opacity 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+    transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 .hafta-gun-ad {
   font-size: 10px;
@@ -313,7 +317,9 @@
   font-weight: 500;
   cursor: pointer;
   font-family: 'DM Sans', sans-serif;
-  transition: all 0.15s;
+  transition:
+    opacity 0.15s,
+    transform 0.15s;
 }
 /* Hamburger menü */
 .hamburger {

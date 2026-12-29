@@ -23,7 +23,9 @@
   font-weight: 500;
   cursor: pointer;
   font-family: 'DM Sans', sans-serif;
-  transition: all 0.15s;
+  transition:
+    opacity 0.15s,
+    transform 0.15s;
   white-space: nowrap;
 }
 .kart-acc-baslik::after {

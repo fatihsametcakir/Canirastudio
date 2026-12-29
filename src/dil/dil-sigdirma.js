@@ -372,7 +372,7 @@ function hepsi() {
   });
   uygula(isle);
   // Yan yana eşit sekme/hap gruplarında hepsi aynı puntoda olsun (biri küçüldüyse kardeşleri de aynı puntoya iner)
-  document.querySelectorAll('.og-seg,.tab-row,.seg-row').forEach(function (g) {
+  document.querySelectorAll('.og-seg,.tab-row,.seg-row,#od-hediye-tur').forEach(function (g) {
     var k = [].slice.call(g.children);
     if (k.length < 2) return;
     var en = 1e9;
@@ -380,6 +380,7 @@ function hepsi() {
       var f = parseFloat(getComputedStyle(c).fontSize);
       if (f < en) en = f;
     });
+    en = seciliyeGore(k, en);
     k.forEach(function (c) {
       var f = parseFloat(getComputedStyle(c).fontSize);
       if (Math.abs(f - en) < 0.1) return;
@@ -407,6 +408,24 @@ function hepsi() {
   });
   // İmza, sığdırma BİTTİKTEN sonra alınır: kendi yaptığımız boy değişikliği 'ekran değişti' sayılıp her şey ikinci kez sığdırılmasın (pırpır yasağı)
   if (TRK_IMZA) TRK_IMZA = LANG + '|' + innerWidth + '|' + trkGorunen();
+}
+// Seçili düğmenin yazısı kalındır: punto, hangisi seçilirse seçilsin sığacak kadar olur (basınca yazılar büyüyüp küçülmesin)
+let TUVAL;
+function seciliyeGore(k, en) {
+  var s = k.filter(function (c) {
+    return c.classList.contains('active');
+  })[0];
+  if (!s || !k[0].closest('#od-hediye-tur')) return en;
+  if (!TUVAL) TUVAL = document.createElement('canvas').getContext('2d');
+  var cs = getComputedStyle(s);
+  TUVAL.font = cs.fontWeight + ' 100px ' + cs.fontFamily;
+  k.forEach(function (c) {
+    var cc = getComputedStyle(c),
+      yer = c.clientWidth - parseFloat(cc.paddingLeft) - parseFloat(cc.paddingRight) - 2,
+      w = TUVAL.measureText(c.textContent).width / 100;
+    if (c.clientWidth && w * en > yer) en = Math.floor((yer / w) * 2) / 2;
+  });
+  return en;
 }
 let KIRLI = 2;
 function planla() {

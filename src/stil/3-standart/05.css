@@ -62,6 +62,9 @@
   min-width: 0;
   gap: 1px;
 }
+.acc-title:has(.mn-bt) {
+  min-width: 0;
+}
 .mn-alt {
   font-size: 11px;
   font-weight: 400;

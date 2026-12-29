@@ -44,7 +44,12 @@ export function txKur() {
         TX.pat[l].push([
           re,
           m => {
-            if (m.slice(1).some(g => g && (parca.some(x => g.includes(x)) || / · | — /.test(g)))) return undefined; // '3. Dönem, 4. Dönem' gibi listeyi tek kalıp sanıp yutmasın
+            if (
+              m
+                .slice(1)
+                .some(g => g && (parca.some(x => g.includes(x)) || / · | — |[.!?] \p{Lu}\p{Ll}+ \p{Ll}/u.test(g)))
+            )
+              return undefined; // '3. Dönem, 4. Dönem' gibi listeyi tek kalıp sanıp yutmasın
             let i = 0;
             return v.replace(/\{(\d*)\}/g, (_, n) => {
               const g = n ? m[+n] : m[++i];
@@ -108,7 +113,7 @@ export function txCevir(s, lang) {
       }
     }
   }
-  if (r === undefined && / · | — |, /.test(core)) {
+  if (r === undefined && (/ · | — /.test(core) || (core.includes(', ') && !/[.!?] \S/.test(core)))) {
     // " · ", " — " ve ", " ile ayrılmış parçaları tek tek çevir
     const sep = core.includes(' · ') ? ' · ' : core.includes(' — ') ? ' — ' : ', ';
     const ps = core.split(sep);
@@ -117,7 +122,8 @@ export function txCevir(s, lang) {
   }
   if (r === undefined && /[.!?:;] \S/.test(core)) {
     // birden çok cümle: cümle cümle çevir (karışık TR/EN uyarılar dahil)
-    const ps = core.split(/(?<=[.!?:;]) +/);
+    // önce cümlelere, cümle tek başına çevrilemiyorsa ':' ve ';' parçalarına (cümle içinden bölünen metin sözlükte bulunamıyordu)
+    const ps = core.split(/[.!?] \S/.test(core) ? /(?<=[.!?]) +/ : /(?<=[:;]) +/);
     if (ps.length > 1) {
       const ts = ps.map(x => txCevir(x, lang));
       if (ts.some((x, i) => x !== ps[i])) r = ts.join(' ');

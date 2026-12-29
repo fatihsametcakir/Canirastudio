@@ -36,14 +36,26 @@ export function boy(el) {
   var r = el.getBoundingClientRect();
   return olcek(el) === 1 ? { width: r.width, height: r.height } : { width: el.offsetWidth, height: el.offsetHeight };
 }
+// Aynı satırdaki parçaların (simge + yazı, kalın + ince) üst kenarı birkaç piksel farklıdır: yeni satır, parça önceki satırın ortasından aşağıda başlıyorsa sayılır.
+// Üst kenarı yuvarlayıp karşılaştırma YAPMA: sonuç öğenin ekrandaki yerine göre değişir, tek satırlık yazı bazen iki satır sayılıp hiç küçültülmez
 export function satirSay(el) {
   var r = document.createRange();
   r.selectNodeContents(el);
-  var t = {};
-  [].forEach.call(r.getClientRects(), function (q) {
-    if (q.width > 1) t[Math.round(q.top / 3)] = 1;
+  var l = [].filter
+      .call(r.getClientRects(), function (q) {
+        return q.width > 1;
+      })
+      .sort(function (a, b) {
+        return a.top - b.top;
+      }),
+    n = 0,
+    orta = -Infinity;
+  l.forEach(function (q) {
+    if (q.top < orta) return;
+    n++;
+    orta = q.top + q.height / 2;
   });
-  return Object.keys(t).length;
+  return n;
 }
 // Uygulamanın kendi satır içi stilleri (örn. font-size:11.5px) silinmesin: ilk değer saklanır, sıfırlamada aynen geri yazılır
 export function sp(el, p, v, imp) {
@@ -89,7 +101,8 @@ export function sifirla(el) {
 // Yazı, iç boşluğa (padding) taşmadan kutunun içeriğine sığmalı (rozet/hap kenarına değmesin)
 export function icTasar(el) {
   var cs = getComputedStyle(el),
-    cw = el.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+    ic = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0),
+    cw = el.clientWidth - ic;
   if (cw <= 0) return false;
   if (/flex/.test(cs.display) && el.children.length >= 2 && !el.firstChild.nodeValue) {
     // iki parçalı hap: justify-content:space-between aralığı uzattığından parçaların doğal genişliği toplanır
@@ -103,7 +116,8 @@ export function icTasar(el) {
   var r = document.createRange();
   r.selectNodeContents(el);
   var b = r.getBoundingClientRect();
-  return b.width / olcek(el) > cw - 1;
+  // İç boşluğu olmayan öğe yazısı kadar geniştir: tam oturması taşma değildir (yoksa hangi puntoda olursa olsun 'sığmadı' sayılıp büyük kalıyordu)
+  return b.width / olcek(el) > cw + (ic ? -1 : 1);
 }
 export function uzunMu(el) {
   return (el.textContent || '').replace(/\s+/g, ' ').trim().length > 40;

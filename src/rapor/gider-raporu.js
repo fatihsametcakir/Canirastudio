@@ -354,22 +354,28 @@ export async function renderGiderRapor() {
                 let neden;
                 if (!(d.sinifGelir > 0)) neden = 'Bu dönem bu sınıftan ödeme alınmadığı için gelir 0 ₺; kâr da 0 ₺.';
                 else {
-                  const kal = [];
-                  if (d.kira > 0) kal.push('kira (' + d.kira.toLocaleString(LC()) + ' ₺)');
-                  if (d.pratikPay > 0) kal.push('pratik kirası payı (' + d.pratikPay.toLocaleString(LC()) + ' ₺)');
-                  (d.bolunenKalemler || []).forEach(k =>
-                    kal.push(k.ad + ' payı (' + k.tutar.toLocaleString(LC()) + ' ₺)')
-                  );
-                  if (isAsistan && d.asistanOdeme > 0)
-                    kal.push((d.asistanAd || 'asistan') + ' payı (' + d.asistanOdeme.toLocaleString(LC()) + ' ₺)');
-                  if (d.asistan2Odeme > 0)
-                    kal.push((d.asistan2Ad || '2. asistan') + ' payı (' + d.asistan2Odeme.toLocaleString(LC()) + ' ₺)');
-                  neden =
+                  const kal = [],
+                    para = n => ' (' + n.toLocaleString(LC()) + ' ₺)',
+                    pay = ad => L3(ad + ' payı', ad + ' share', 'доля: ' + ad);
+                  if (d.kira > 0) kal.push(L3('kira', 'rent', 'аренда') + para(d.kira));
+                  if (d.pratikPay > 0)
+                    kal.push(
+                      L3('pratik kirası payı', 'practice rent share', 'доля аренды практики') + para(d.pratikPay)
+                    );
+                  (d.bolunenKalemler || []).forEach(k => kal.push(pay(k.ad) + para(k.tutar)));
+                  if (isAsistan && d.asistanOdeme > 0) kal.push(pay(d.asistanAd || 'asistan') + para(d.asistanOdeme));
+                  if (d.asistan2Odeme > 0) kal.push(pay(d.asistan2Ad || '2. asistan') + para(d.asistan2Odeme));
+                  const gel = d.sinifGelir.toLocaleString(LC()) + ' ₺',
+                    lis = kal.join(' + ');
+                  neden = L3(
                     'Gelir (' +
-                    d.sinifGelir.toLocaleString(LC()) +
-                    ' ₺) ' +
-                    (kal.length ? kal.join(' + ') + ' ile' : 'giderlerle') +
-                    ' tamamen karşılandığı için geriye kâr kalmadı.';
+                      gel +
+                      ') ' +
+                      (lis ? lis + ' ile' : 'giderlerle') +
+                      ' tamamen karşılandığı için geriye kâr kalmadı.',
+                    'Income (' + gel + ') was fully used by ' + (lis || 'expenses') + ', so no profit remained.',
+                    'Доход (' + gel + ') полностью ушёл на расходы' + (lis ? ': ' + lis : '') + '. Прибыли не осталось.'
+                  );
                 }
                 return (
                   '<div style="font-size:10.5px;color:var(--amber);margin:2px 0 0;line-height:1.4;">ℹ️ ' +

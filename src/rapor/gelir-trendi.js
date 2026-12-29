@@ -54,7 +54,8 @@ export function renderGelirTrend() {
   for (let i = 11; i >= 0; i--) {
     const d = new Date(simdi.getFullYear(), simdi.getMonth() - i - 12 * (GT_OFS || 0), 1);
     const key = ayKey(d.getFullYear(), d.getMonth() + 1);
-    const label = d.toLocaleDateString(LC(), { month: 'long', year: '2-digit' });
+    const label = d.toLocaleDateString(LC(), { month: 'long' });
+    const yil = d.getFullYear();
     const ayBasStr = key + '-01';
 
     const odemelerBuAy = S.odemeler.filter(o => {
@@ -117,6 +118,7 @@ export function renderGelirTrend() {
     aylar.push({
       key,
       label,
+      yil,
       toplam: grup + ozel,
       grup,
       ozel,
@@ -172,7 +174,8 @@ export function renderGelirTrend() {
   const minVal = 0;
 
   // Yığın (stacked) bar + net gelir çizgisi
-  const W = Math.max(300, aylar.length * 52);
+  // Ay adı kısaltılmaz: sütun, en uzun ay adı (сентябрь, September) yanındakine değmeyecek kadar geniş; yıl alt satırda
+  const W = Math.max(300, aylar.length * 60);
   const H = 150;
   const PAD = { top: 14, right: 16, bottom: 36, left: 46 };
   const cW = W - PAD.left - PAD.right;
@@ -224,7 +227,7 @@ export function renderGelirTrend() {
     const netR = isThis ? 5 : 3.5;
     netDots += `<circle cx="${xCenter(i).toFixed(1)}" cy="${yPos(a.net).toFixed(1)}" r="${netR}" fill="var(--cyan)" stroke="var(--bg)" stroke-width="2"/>`;
     {
-      xlabels += `<text x="${xCenter(i).toFixed(1)}" y="${H - PAD.bottom + 14}" text-anchor="middle" font-size="9" fill="${isThis ? 'var(--cyan)' : 'var(--text2)'}" font-weight="${isThis ? '600' : '400'}">${a.label}</text>`;
+      xlabels += `<text x="${xCenter(i).toFixed(1)}" y="${H - PAD.bottom + 14}" text-anchor="middle" font-size="9" fill="${isThis ? 'var(--cyan)' : 'var(--text2)'}" font-weight="${isThis ? '600' : '400'}">${a.label}<tspan x="${xCenter(i).toFixed(1)}" dy="11">${a.yil}</tspan></text>`;
     }
   });
 
@@ -296,7 +299,7 @@ export function renderGelirTrend() {
       iadeAylari
         .map(
           a => `<div style="border:1px solid var(--border2);border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:8px;">
-        <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;"><span>${a.label}</span><span style="color:var(--amber);">−${a.iadeToplam.toLocaleString(LC())} ₺</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;"><span>${a.label} ${a.yil}</span><span style="color:var(--amber);">−${a.iadeToplam.toLocaleString(LC())} ₺</span></div>
         ${a.iadeler.map(x => `<div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--text2);padding:3px 0;"><span>${formatDate(x.tarih)} · ${x.ogrenci} · ${x.sinif} · ${x.ders} ${t('ders')}</span><span style="white-space:nowrap;">−${x.tutar.toLocaleString(LC())} ₺</span></div>`).join('')}
       </div>`
         )

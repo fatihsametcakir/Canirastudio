@@ -1,6 +1,7 @@
 import { sarmala } from '../cekirdek/ekler.js';
 import { S } from '../cekirdek/durum.js';
 import { EG_BEKLEYEN } from '../hesap/egitmen-odemesi.js';
+import { t } from '../dil/ceviri.js';
 import { egBekleyenAyKey } from './egitmen-odemeleri.js';
 import { GIDER_AY } from './gider-raporu.js';
 
@@ -59,7 +60,11 @@ export function baslat() {
     var g = document.createElement('div');
     g.className = 'eg-bek-grup';
     g.innerHTML =
-      '<div class="eg-bek-baslik"><span class="eg-bek-unlem">!</span>Ödeme bekliyor (' + kartlar.length + ')</div>';
+      '<div class="eg-bek-baslik"><span class="eg-bek-unlem">!</span>' +
+      t('eg_odeme_bekliyor') +
+      ' (' +
+      kartlar.length +
+      ')</div>';
     var nav = kap.querySelector('.gider-ay-nav');
     if (nav && nav.nextSibling) kap.insertBefore(g, nav.nextSibling);
     else kap.insertBefore(g, kap.firstChild);

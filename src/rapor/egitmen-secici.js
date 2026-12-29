@@ -1,6 +1,6 @@
 import { sarmala } from '../cekirdek/ekler.js';
 import { S } from '../cekirdek/durum.js';
-import { LANG } from '../dil/ceviri.js';
+import { LANG, t } from '../dil/ceviri.js';
 import { renderGiderRapor } from './gider-raporu.js';
 
 export let sdEgitmenSec;
@@ -101,7 +101,7 @@ export function baslat() {
       if (!gorunen) g.style.display = 'none';
       else {
         var bs = g.querySelector('.eg-bek-baslik');
-        if (bs) bs.lastChild.textContent = 'Ödeme bekliyor (' + gorunen + ')';
+        if (bs) bs.lastChild.textContent = t('eg_odeme_bekliyor') + ' (' + gorunen + ')';
       }
     }
     if (gizliBek > 0) {

@@ -26,14 +26,17 @@ import {
 export function egFarkMetin(f) {
   const tl = n => Math.abs(n).toLocaleString(LC()) + ' ₺';
   return (
-    'Ödendikten sonra tutar değişti: ödenen ' +
+    t('eg_fark_baslik') +
+    ': ' +
+    t('eg_odenen') +
+    ' ' +
     tl(f.odenen) +
-    ' → şimdi ' +
+    ' → ' +
+    t('eg_simdi') +
+    ' ' +
     tl(f.simdi) +
     '. ' +
-    (f.fark < 0
-      ? 'Fazla ödenen ' + tl(f.fark) + ', bir sonraki dönem ödemesinden düşülür.'
-      : 'Eksik ödenen ' + tl(f.fark) + ', bir sonraki dönem ödemesine eklenir.')
+    t(f.fark < 0 ? 'eg_fark_fazla' : 'eg_fark_eksik').replace('{n}', tl(f.fark))
   );
 }
 export async function egTutarOnayla(k) {
