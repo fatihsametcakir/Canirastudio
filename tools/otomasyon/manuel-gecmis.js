@@ -15,7 +15,7 @@ async function kos({ dosya = 'test.html', resim } = {}) {
         S.odemeler = []; S.tatiller = []; S.ogrenciler = [{ id: 'n', ad: 'Nil', soyad: 'Test', durum: 'aktif' }];
         const eski = new Date('2026-11-05T19:00:00').getTime();
         S.siniflar = [{ id: 'a', ad: 'Can & Ira Çarşamba 20:00', gun: 'Çarşamba', saat: '20:00', durum: 'aktif', kayitlar: [{ id: 'k', ogrenciId: 'n', tip: 'paket', manuelHak: 3, manuelGecmis: [{ tur: 'ekle', adet: 1, tarih: '2026-11-05', zaman: eski, ekleyen: 'can@ornek.com' }] }] }, { id: 'b', ad: 'Fatih & Sidar Cuma 20.00', gun: 'Cuma', saat: '20:00', durum: 'aktif', kayitlar: [] }];
-        kisiAdYaz('sidar@ornek.com', 'Sidar Yıldız'); S.ogrenciGecmisi = [{ id: 'e', ogrenciId: 'n', sinifId: 'a', sinifAdi: 'Can & Ira Çarşamba 20:00', olay: 'hak_degisti', ozet: '+1 ders hakkı (manuel)', tarih: '2026-11-06', olusturma: eski + 864e5, kullanici: 'sidar@ornek.com' }];
+        kisiAdYaz('sidar@ornek.com', 'Sidar Demir'); S.ogrenciGecmisi = [{ id: 'e', ogrenciId: 'n', sinifId: 'a', sinifAdi: 'Can & Ira Çarşamba 20:00', olay: 'hak_degisti', ozet: '+1 ders hakkı (manuel)', tarih: '2026-11-06', olusturma: eski + 864e5, kullanici: 'sidar@ornek.com' }];
         CUR_SINIF = 'a'; CUR_KAYIT = 'k'; openKayitIslem = () => {}; { const k = S.siniflar[0].kayitlar[0]; k.manuelHak = 4; k.manuelGecmis.push({ tur: 'ekle', adet: 1, tarih: bugunTarih(), zaman: Date.now(), sinifId: 'a' }); await ogrenciOlayEkle('n', 'a', S.siniflar[0].ad, 'hak_degisti', null, null, { ozet: '+1 ders hakkı (manuel)', manuel: { tur: 'ekle', adet: 1, once: 3, sonra: 4 } }); } // eski +1 düğmesinin yazdığı kayıt
         await ogrenciSinifTasiOrtak('n', 'a', 'b', 'k'); openOgrenciGecmisi('n');
         await new Promise(r => setTimeout(r, 900));
@@ -27,7 +27,7 @@ async function kos({ dosya = 'test.html', resim } = {}) {
       if (o.tasma) hatalar.push(`  ✗ ${dil} taşma ${o.tasma}`); if (o.manuel !== 4) hatalar.push(`  ✗ ${dil} taşınan manuel hak ${o.manuel} (beklenen 4)`);
       if (dil === 'tr') {
         const m = o.olay.join(' | ');
-        for (const x of ['Manuel Ders Eklendi: +1 · Can & Ira Çarşamba 20:00 Toplam manuel: 3 → 4', 'Manuel Ders Taşındı: 4', 'Can & Ira Çarşamba 20:00 → Fatih & Sidar Cuma 20.00', '5 Kasım 2026', '19:00 · can', '19:00 · Sidar Yıldız']) if (!m.includes(x)) hatalar.push('  ✗ geçmişte yok: ' + x + ' || ' + m.slice(0, 900));
+        for (const x of ['Manuel Ders Eklendi: +1 · Can & Ira Çarşamba 20:00 Toplam manuel: 3 → 4', 'Manuel Ders Taşındı: 4', 'Can & Ira Çarşamba 20:00 → Fatih & Sidar Cuma 20.00', '5 Kasım 2026', '19:00 · can', '19:00 · Sidar Demir']) if (!m.includes(x)) hatalar.push('  ✗ geçmişte yok: ' + x + ' || ' + m.slice(0, 900));
         // 3 kayıtlı giriş + 1 giriş kaydı olmayan = 4
         if (!/Çarşamba 20:00\s+3/.test(o.kart) || !/kayıtlı değil\s+1/.test(o.kart)) hatalar.push('  ✗ özet: ' + JSON.stringify(o.kart));
       } else if (/[ğışİ]|Manuel Ders/.test((o.kart + o.olay.join(' ')).replace(/Çarşamba|Fatih/g, ''))) hatalar.push(`  ✗ ${dil} Türkçe kaldı: ` + (o.kart + o.olay.join(' ')).slice(0, 500));

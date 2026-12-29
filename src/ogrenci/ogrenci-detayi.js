@@ -10,7 +10,7 @@ import { L3, LC, t } from '../dil/ceviri.js';
 import { hesaplaKayit } from '../hesap/ders-hakki.js';
 import { saatGeldiMi } from '../hesap/ders-saati.js';
 import { ogDonemNoG } from '../hesap/ogrenci-donemleri.js';
-import { ozelPaketOdenen } from '../hesap/ozel-ders.js';
+import { ozelPaketEksikTutar, ozelPaketOdenen } from '../hesap/ozel-ders.js';
 import { sinifGunNo } from '../hesap/sinif-gunleri.js';
 import { openModal } from '../ortak/pencere.js';
 import { odemeSatirSigdir } from '../ortak/sigdirma.js';
@@ -50,6 +50,7 @@ export function renderOgDetay() {
           .filter(o => o.ogrenciId === og.id)
           .reduce((s, o) => s + (o.tutar || 0) - ((o.iade && o.iade.tutar) || 0), 0)) +
     _pk.reduce((s, p) => s + ozelPaketOdenen(p), 0);
+  const _eksik = _pk.reduce((s, p) => s + Math.max(0, ozelPaketEksikTutar(p)), 0); // özel ders paketlerinin ödenmemiş kısmı
   const _etiket =
     _ozel || (!siniflar.length && _pk.length)
       ? L3('Özel Ders', 'Private Lessons', 'Частные уроки')
@@ -118,9 +119,9 @@ export function renderOgDetay() {
       ${og.not ? `<div style="font-size:13px;color:var(--amber);background:var(--amberbg);border-radius:6px;padding:8px 10px;border:1px solid #fbbf2430;">📝 ${og.not}</div>` : ''}
       <div class="og-eylem-satir" style="display:flex;gap:var(--bosluk,4px);margin-top:8px;">${_eylem}</div>
     </div>
-    <div style="display:flex;gap:6px;margin-bottom:4px;">
+    <div style="display:flex;flex-wrap:wrap;gap:4px 6px;margin-bottom:4px;">
       <span class="badge badge-green" style="justify-content:center;text-align:center;">${_etiket}</span>
-      <span class="badge badge-cyan" style="justify-content:center;text-align:center;">${toplamOdeme.toLocaleString(LC())} ₺ ${t('toplam')}</span>
+      <span class="badge badge-cyan" style="justify-content:center;text-align:center;">${toplamOdeme.toLocaleString(LC())} ₺ ${t('toplam')}</span>${_eksik > 0 ? `<span class="badge badge-red" style="justify-content:center;text-align:center;">${_eksik.toLocaleString(LC())} ₺ ${L3('Eksik', 'Due', 'Долг')}</span>` : ''}
     </div>
     <div class="detay-tab-row" style="margin-top:14px;">
       <div class="detay-tab${OG_DETAY_TAB === 'odemeler' ? ' active' : ''}" onclick="ogDetayTab('odemeler')">${t('nav_odemeler')}</div>
