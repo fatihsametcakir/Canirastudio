@@ -10,6 +10,6 @@ openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -in backups/2026-12-04.json.enc
 Açılmış dosyayı depoya ASLA ekleme (depo herkese açık).
 
 ## Test ortamı (test.html)
-`python3 tools/test-uret.py` → mevcut index.html'den `test.html` üretir (Firebase projesi `caniratest`, kırmızı TEST rozeti,
+`node tools/derle.js` → `test.html` üretir (Firebase projesi `caniratest`, kırmızı TEST rozeti,
 depolama anahtarları `test_` önekli, sunucu fonksiyonları ve service worker kapalı). Canlı veriye dokunmaz.
 Veri: canlı uygulamada "JSON Yedek İndir" → test.html'de "Yedekten Geri Yükle".

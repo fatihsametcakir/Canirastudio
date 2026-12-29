@@ -1,11 +1,12 @@
-name: Test 2 (modüler sürüm) testleri
+name: Test sayfası canlı kaynakla aynı mı
 
-# src/ → test2.html: derleme güncel mi, bütün ekran/hak testleri, hesaplar ve ekranlar test.html ile birebir aynı mı
+# src/ → test.html: derleme güncel mi, hesaplar ve ekranlar kaynak.html'den üretilen sayfayla (kaynak-test.html) birebir aynı mı
 on:
   push:
     paths:
       - 'src/**'
-      - 'test2.html'
+      - 'test.html'
+      - 'kaynak.html'
       - 'tools/derle.js'
       - 'tools/otomasyon/**'
       - '.github/workflows/test2.yml'
@@ -22,12 +23,6 @@ jobs:
       fail-fast: false
       matrix:
         is:
-          - 'node tools/otomasyon/calistir.js --test2 --parca=1/6'
-          - 'node tools/otomasyon/calistir.js --test2 --parca=2/6'
-          - 'node tools/otomasyon/calistir.js --test2 --parca=3/6'
-          - 'node tools/otomasyon/calistir.js --test2 --parca=4/6'
-          - 'node tools/otomasyon/calistir.js --test2 --parca=5/6'
-          - 'node tools/otomasyon/calistir.js --test2 --parca=6/6'
           - 'node tools/otomasyon/hesap-esit.js 2000'
           - 'node tools/otomasyon/ayni-gorunum.js --hizli'
           - 'node tools/otomasyon/ayni-gorunum.js --ru'
@@ -41,9 +36,10 @@ jobs:
         run: |
           cd tools && npm install --no-save --no-audit --no-fund acorn acorn-walk playwright esbuild@0.28.2
           npx playwright install --with-deps chromium
-      - name: test2.html kaynağıyla aynı mı
+      - name: test.html kaynağıyla aynı mı
         run: |
           node tools/derle.js
-          git status --porcelain -- test2.html | tee fark.txt && test ! -s fark.txt
+          python3 -B tools/test-uret.py > /dev/null
+          git status --porcelain -- test.html | tee fark.txt && test ! -s fark.txt
       - name: ${{ matrix.is }}
         run: ${{ matrix.is }}

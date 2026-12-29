@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-/* Modüler kaynağı (src/) derler → test2.html + test2-parca/
- *   node tools/derle.js            Test 2 (caniratest veritabanı)
+/* Modüler kaynağı (src/) derler → test.html + test-parca/
+ *   node tools/derle.js            test sayfası (caniratest veritabanı)
  * Önkoşul: cd tools && npm i --no-save esbuild acorn
  *
- * src/giris-test.js  → modüller (import/export)      → test2-parca/uygulama.<özet>.js
- * src/stil/index.css → konularına göre stil dosyaları → test2-parca/stil.<özet>.css  (açılış ekranının stili ayrıca sayfanın içinde)
- * src/html/sayfa.html → ekran ve pencere parçaları     → test2.html
+ * src/giris-test.js  → modüller (import/export)      → test-parca/uygulama.<özet>.js
+ * src/stil/index.css → konularına göre stil dosyaları → test-parca/stil.<özet>.css  (açılış ekranının stili ayrıca sayfanın içinde)
+ * src/html/sayfa.html → ekran ve pencere parçaları     → test.html
  */
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const bul = ad => { try { return require(path.join(__dirname, 'node_modules', ad)); } catch (e) { return require(ad); } };
@@ -65,7 +65,7 @@ async function sayfaDerle(ortam, { betik, stil, kritik }) {
   let h = oku('html/sayfa.html');
   h = h.replace(/[ \t]*<!-- @ekle ([\w./-]+) -->/g, (m, f) => oku('html/' + f).trimEnd());
   h = h.replace('<head>', () => '<head>\n' + require('./parca-koruma')(stil.split('/')[0], ortam !== 'test'));
-  if (ortam === 'test') h = h.replace('<head>', () => `<head>\n<script>${kucukBetik('test/depo-ayrimi.js')}</script>`).replace('<title>', '<title>[TEST 2] ').replace('<body>', () => '<body>\n' + oku('test/rozet.html').trim());
+  if (ortam === 'test') h = h.replace('<head>', () => `<head>\n<script>${kucukBetik('test/depo-ayrimi.js')}</script>`).replace('<title>', '<title>[TEST] ').replace('<body>', () => '<body>\n' + oku('test/rozet.html').trim());
   h = h.replace(/<!-- @betik ([\w./-]+) -->/g, (m, f) => `<script>${kucukBetik(f)}</script>`);
   h = h.replace('<!-- @kritik-stil -->', () => `<style>${kritik}</style>`).replace('<!-- @stil -->', () => `<link rel="stylesheet" href="${stil}">`).replace('<!-- @uygulama -->', () => `<script src="${betik}"></script>`);
   h = h.replace(/<!--(?!\[)[\s\S]*?-->\n?/g, '');
@@ -74,17 +74,18 @@ async function sayfaDerle(ortam, { betik, stil, kritik }) {
   return h;
 }
 
-async function derle({ ortam = 'test', ad = 'test2' } = {}) {
+async function derle({ ortam = 'test', ad = 'test' } = {}) {
   const [js, css] = await Promise.all([betikDerle(ortam), stilDerle()]);
   if (ortam === 'test' && js.metin.includes('canirinastudio')) throw new Error('Test betiğinde canlı proje adı geçiyor');
   // Bir önceki yayının parçaları da kalır: önbellekte eski sayfası duran telefon eksik dosyayla karşılaşmasın
   const klasor = path.join(KOK, ad + '-parca'); fs.mkdirSync(klasor, { recursive: true });
   // Yayındaki sayfa origin/main'dedir (dalda birkaç commit birikebilir): ikisinin de dosyaları korunur
-  let onceki = ''; for (const d of ['HEAD', 'origin/main']) try { onceki += require('child_process').execFileSync('git', ['show', `${d}:${ad}.html`], { cwd: KOK, maxBuffer: 1e8, stdio: ['ignore', 'pipe', 'ignore'] }).toString(); } catch (e) { }
-  fs.readdirSync(klasor).forEach(f => { if (!onceki.includes(f)) fs.rmSync(path.join(klasor, f)); });
-  const yaz = (f, t, uz) => { const y = `${f}.${ozet(t)}.${uz}`; fs.writeFileSync(path.join(klasor, y), t); return `${ad}-parca/${y}`; };
+  const git = {}; for (const d of ['HEAD', 'origin/main']) try { git[d] = require('child_process').execFileSync('git', ['show', `${d}:${ad}.html`], { cwd: KOK, maxBuffer: 1e8, stdio: ['ignore', 'pipe', 'ignore'] }).toString(); } catch (e) { }
+  const yeni = new Set(), yaz = (f, t, uz) => { const y = `${f}.${ozet(t)}.${uz}`; fs.writeFileSync(path.join(klasor, y), t); yeni.add(y); return `${ad}-parca/${y}`; };
   const h = await sayfaDerle(ortam, { betik: yaz('uygulama', js.metin, 'js'), stil: yaz('stil', css.metin, 'css'), kritik: css.kritik });
   fs.writeFileSync(path.join(KOK, ad + '.html'), h);
+  // Sayfa git'tekiyle aynıysa eski dosyalara dokunulmaz (yeniden derleme fark çıkarmasın)
+  if (git.HEAD !== h) fs.readdirSync(klasor).forEach(f => { if (!yeni.has(f) && !Object.values(git).some(t => t.includes(f))) fs.rmSync(path.join(klasor, f)); });
   const kb = t => Math.round(Buffer.byteLength(t) / 1024) + ' KB';
   return `${ad}.html derlendi: ${js.modul} modül; sayfa ${kb(h)} (açılış stili ${kb(css.kritik)}), betik ${kb(js.metin)}, stil ${kb(css.metin)}`;
 }

@@ -752,7 +752,6 @@ export function veriKontrolHesapla() {
     kayitsizOdeme: [],
     odemesizKayit: [],
     pasifHak: [],
-    ozelPasif: [],
     pasifArti: [],
     ilkOdemeGun: [],
     tasinmisDonuk: [],

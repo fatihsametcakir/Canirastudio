@@ -1,6 +1,6 @@
 // Tek komutla tüm otomatik testler:  node tools/otomasyon/calistir.js [--hizli] [--uretim] [--ceviri]
 //   --hizli   duman testi yalnızca TR/koyu (≈10 sn); varsayılan tam (3 dil × koyu/açık, ≈1 dk)
-//   --uretim  önce `python3 tools/test-uret.py` çalıştırır, test.html/test-parca git'teki halinden farklıysa HATA verir (CI'da kullanılır)
+//   --uretim  önce `node tools/derle.js` çalıştırır, test.html/test-parca git'teki halinden farklıysa HATA verir (CI'da kullanılır)
 //   --ceviri  EN çeviri taramasını da çalıştırır (≈8 dk; Türkçe kalan metin olursa HATA)
 //   --parca=2/6  testleri 6 parçaya böler, yalnız 2.'yi çalıştırır (GitHub 6 bilgisayarda aynı anda). Parçaların toplamı = testlerin tamamı
 // Çıkış kodu: 0 = hepsi geçti, 1 = en az bir kontrol başarısız.
@@ -13,10 +13,7 @@ const sonuc = [];
 // Parçalama: en uzun iki test (TAM TEST) kendi bilgisayarında, kalanlar sırayla öbürlerine
 const PARCA = (arg.find(a => a.startsWith('--parca=')) || '').slice(8).split('/').map(Number); let uzunSira = 0, kisaSira = 0;
 function bende(ad) { if (PARCA.length < 2) return true; const [i, n] = PARCA; if (!(n >= 3 && i >= 1 && i <= n)) throw new Error('--parca=i/n, n>=3'); return (/TAM TEST/.test(ad) ? 1 + (uzunSira++ % 2) : 3 + (kisaSira++ % (n - 2))) === i; }
-// --test2: ekran testlerini modüler Test 2 sayfasına (test2.html, tools/derle.js) karşı çalıştırır; canlıya/bölmeye özel adımlar atlanır
-if (has('--test2')) process.env.TEST_SAYFA = 'test2.html';
 async function adim(ad, fn) {
-  if (has('--test2')) { if (/index\.html\]|sözdizimi|birim testi|Canlı sayfa bölünmesi|inmeyen parçada|üretimi güncel/.test(ad)) return; ad = ad.replace('test.html', 'test2.html'); }
   if (!bende(ad)) return; if (has('--liste')) { console.log('- ' + ad); return; }
   const t0 = Date.now(); let hatalar = []; let bilgi = [];
   try { const r = await fn(); hatalar = r.hatalar || []; bilgi = r.bilgi || []; if (r.ozet) ad += ' — ' + r.ozet; }
@@ -36,8 +33,8 @@ const komut = (c, a, o = {}) => { const r = spawnSync(c, a, { cwd: KOK, encoding
       const g = komut('git', ['status', '--porcelain', '--', 'index.html', 'canli-parca']);
       return { hatalar: g.cikti ? ['  ✗ index.html/canli-parca üretimden farklı (elle düzenlenmez; kaynak.html düzenlenip üretilir):\n' + g.cikti.split('\n').slice(0, 6).join('\n')] : [] };
     });
-    await adim('test.html üretimi güncel mi (test-uret.py → git farkı yok)', () => {
-      const u = komut('python3', ['tools/test-uret.py']);
+    await adim('test.html üretimi güncel mi (derle.js → git farkı yok)', () => {
+      const u = komut('node', ['tools/derle.js']);
       if (u.kod !== 0) return { hatalar: ['  ✗ üretim başarısız:\n' + u.cikti.split('\n').slice(-6).join('\n')] };
       const g = komut('git', ['status', '--porcelain', '--', 'test.html', 'test-parca']);
       return { hatalar: g.cikti ? ['  ✗ test.html/test-parca üretimden farklı (üretip commit etmek gerekir):\n' + g.cikti.split('\n').slice(0, 6).join('\n')] : [] };
@@ -121,7 +118,6 @@ const komut = (c, a, o = {}) => { const r = spawnSync(c, a, { cwd: KOK, encoding
   for (const d of ['test.html', 'index.html']) await adim(`Sınıf Detayları: 'Ödeme bekliyor' kartları sırayla gelir [${d}]`, () => require('./bekleyen-sira').kos({ dosya: d }));
   for (const d of ['test.html', 'index.html']) await adim(`Asistan paneli: telafi kartı + şifre değiştirme [${d}]`, () => require('./asistan-ekran').kos({ dosya: d }));
   await adim('Canlı sayfa bölünmesi: kaynakla birebir + geri dönüş provası', () => require('./canli-bolme').kos());
-  if (has('--test2')) await adim('dosya inmezse çıplak sayfa kalmaz [test.html]', () => require('./test2-koruma').kos());
   await adim('Test sayfası: inmeyen parçada kendini yeniler', () => require('./parca-yukle').kos());
   for (const d of ['test.html', 'index.html']) await adim(`Yönetim: Yoklama/Takvim'de telafi [${d}]`, () => require('./telafi-yonetim').kos({ dosya: d }));
   for (const d of ['test.html', 'index.html']) await adim(`Ders Hareketleri: satırlar kuraldan, son bakiye = ekrandaki hak [${d}]`, () => require('./ders-hareket').kos({ dosya: d }));

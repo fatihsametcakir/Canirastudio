@@ -31,7 +31,7 @@ function sayfada([adet, bas]) {
   }
   return { out, say };
 }
-async function kos({ eski = 'test.html', yeni = 'test2.html', adet = 400 } = {}) {
+async function kos({ eski = 'kaynak-test.html', yeni = 'test.html', adet = 400 } = {}) {
   const b = await tarayici(), H = []; let n = 0; const T = { hak: 0, para: 0, dolu: 0, eksi: 0, hata: 0 };
   try {
     const p = await sayfaAc(b, eski), q = await sayfaAc(b, yeni); for (const x of [p, q]) await x.clock.setFixedTime(new Date('2026-12-28T09:00:00Z')).catch(() => {});

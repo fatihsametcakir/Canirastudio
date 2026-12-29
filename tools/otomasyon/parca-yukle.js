@@ -6,7 +6,7 @@ async function kos() {
   await new Promise(r => sun.listen(0, '127.0.0.1', r)); const KOKU = `http://127.0.0.1:${sun.address().port}/`;
   const b = await tarayici(), H = []; let n = 0; const ok = (k, m) => { n++; if (!k) H.push('  ✗ ' + m); };
   try {
-    for (const [ad, desen, kac] of [['ana parça bir kez', /ana-02\./, 1], ['üç ana parça iki kez', /ana-0[123]\./, 6], ['stil bir kez', /test-ana-ust-sik\..*css/, 1], ['hiç inmiyor', /ana-01\./, 1e9]]) {
+    for (const [ad, desen, kac] of [['betik bir kez', /uygulama\./, 1], ['betik iki kez', /uygulama\./, 2], ['stil bir kez', /test-parca\/stil\./, 1], ['betik hiç inmiyor', /uygulama\./, 1e9], ['stil hiç inmiyor', /test-parca\/stil\./, 1e9]]) {
       const c = await b.newContext({ serviceWorkers: 'block', viewport: { width: 360, height: 780 } }), p = await c.newPage(), E = []; let k = 0, acilis = 0;
       p.on('pageerror', e => E.push(e.message)); p.on('dialog', d => d.dismiss().catch(() => {}));
       await p.route('**/*', r => { const u = r.request().url(); if (!u.startsWith(KOKU)) return r.abort(); if (/test\.html/.test(u)) acilis++; if (desen.test(u) && k < kac) { k++; return r.abort(); } return r.continue(); });

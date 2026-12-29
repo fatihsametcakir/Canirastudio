@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""kaynak.html'den TEST ortamı sayfasını (test.html) üretir.
-Kullanım:  python3 tools/test-uret.py [kaynak.html] [--tek]   (varsayılan: kaynak.html; --tek = bölme yok)
+"""kaynak.html'den KARŞILAŞTIRMA sayfasını (kaynak-test.html, git'e girmez) üretir: test.html modüllerden (src/, tools/derle.js) derlenir,
+hesap-esit.js ve ayni-gorunum.js onu bu sayfayla karşılaştırır. Testi eski haline döndürmek: cp kaynak-test.html test.html
+Kullanım:  python3 -B tools/test-uret.py [kaynak.html]
 
 Test sayfası canlı veritabanına ASLA dokunmaz:
   - Firestore projesi  : caniratest (canlı: canirinastudio)
@@ -12,7 +13,6 @@ Test sayfası canlı veritabanına ASLA dokunmaz:
 import re, sys, pathlib
 KOK = pathlib.Path(__file__).resolve().parent.parent
 _arg = [a for a in sys.argv[1:] if not a.startswith('--')]
-TEK = '--tek' in sys.argv   # --tek: bölme aşamasını atla (karşılaştırma için tek dosyalık test.html)
 kaynak = pathlib.Path(_arg[0]) if _arg else KOK / 'kaynak.html'
 s = kaynak.read_text(encoding='utf-8')
 
@@ -61,15 +61,5 @@ for yp in sorted((KOK / 'tools' / 'test-yamalari').glob('*.py')):
 kalan = [x for x in re.findall(r'.{0,50}canirinastudio.{0,30}', s)]
 if kalan:
     sys.exit('HATA: canlı proje adı hâlâ geçiyor:\n' + '\n'.join(kalan))
-(KOK / 'test.html').write_text(s, encoding='utf-8')
-print('test.html üretildi:', len(s), 'bayt, kaynak:', kaynak)
-
-# Mekanik bölme (yalnızca test): satır içi script/stil blokları test-parca/ klasörüne çıkarılır (tools/bol.js)
-if not TEK:
-    import subprocess
-    r = subprocess.run(['node', str(KOK / 'tools' / 'bol.js'), str(KOK / 'test.html')], capture_output=True, text=True)
-    print(r.stdout.strip())
-    if r.returncode != 0:
-        sys.exit('HATA: bölme başarısız:\n' + r.stderr)
-else:
-    import shutil; shutil.rmtree(KOK / 'test-parca', ignore_errors=True)
+(KOK / 'kaynak-test.html').write_text(s, encoding='utf-8')
+print('kaynak-test.html üretildi:', len(s), 'bayt, kaynak:', kaynak)

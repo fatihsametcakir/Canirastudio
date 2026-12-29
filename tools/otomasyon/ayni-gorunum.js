@@ -43,7 +43,7 @@ async function gez(b, dosya, hizli, al) {
 }
 // Yazı sığdırma betikleri zamana bağlı olduğundan aynı sayfa bile iki açılışta birkaç öğede farklı ölçülebilir. Bu yüzden fark çıkarsa iki sayfa da
 // yeniden gezilir (en çok 4 tur); bir öğe ancak yeni sayfadaki HİÇBİR ölçümü eski sayfadaki hiçbir ölçüme eşit değilse 'farklı' sayılır.
-async function kos({ eski = 'test.html', yeni = 'test2.html', hizli = false } = {}) {
+async function kos({ eski = 'kaynak-test.html', yeni = 'test.html', hizli = false } = {}) {
   const b = await tarayici(), A = new Map(), Y = new Map(); let tur = 0, kalan = [], oge = 0, oynak = 0;
   const ekle = M => (k, v) => { const o = M.get(k) || M.set(k, { n: 0, e: {} }).get(k); o.n++; for (const s in v) { const j = v[s].join('\u0001'); (o.e[s] = o.e[s] || new Map()).set(j, v[s]); } for (const s in o.e) if (!v[s]) o.e[s].set('YOK', null); };
   const farklar = () => { const H = []; oge = 0; for (const k of new Set([...A.keys(), ...Y.keys()])) { const a = A.get(k), y = Y.get(k); if (!a || !y) { H.push([k, ['ekran yalnız ' + (a ? 'eskide' : 'yenide')]]); continue; } const f = [];

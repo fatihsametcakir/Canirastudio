@@ -1,11 +1,11 @@
-# Can & Irina Studio: modüler kaynak (Test 2)
+# Can & Irina Studio: modüler kaynak (test sayfası)
 
-Kaynak bu klasördür; `test2.html` ve `test2-parca/` buradan üretilir, elle düzenlenmez.
+Kaynak bu klasördür; `test.html` ve `test-parca/` buradan üretilir, elle düzenlenmez.
 
     node tools/derle.js                              # derle
-    node tools/otomasyon/calistir.js --test2         # bütün ekran ve hak testleri
-    node tools/otomasyon/hesap-esit.js               # hesaplar test.html ile birebir aynı mı
-    node tools/otomasyon/ayni-gorunum.js --hizli     # ekranlar test.html ile birebir aynı mı
+    node tools/otomasyon/calistir.js                 # bütün ekran ve hak testleri
+    node tools/otomasyon/hesap-esit.js               # hesaplar canlının kaynağıyla (önce: python3 -B tools/test-uret.py) birebir aynı mı
+    node tools/otomasyon/ayni-gorunum.js --hizli     # ekranlar canlının kaynağıyla birebir aynı mı
     npx prettier --write "src/**/*.{js,css}"         # biçimlendirme (.prettierrc.json)
 
 ## Klasörler

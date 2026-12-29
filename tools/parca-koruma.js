@@ -1,4 +1,4 @@
-// Bölünmüş sayfanın dosyası (stil/betik) inmezse yarım sayfa görünmesin: bol.js (canlı, test) ve derle.js (Test 2) aynı korumayı koyar
+// Bölünmüş sayfanın dosyası (stil/betik) inmezse yarım sayfa görünmesin: bol.js (canlı) ve derle.js (test) aynı korumayı koyar
 module.exports = (klasorAd, CANLI) => {
 const METIN = CANLI ? { tr: ['Sayfa tam inmedi. İnternetinizi kontrol edin.', 'Yeniden Dene'], en: ['The page did not load fully. Check your internet connection.', 'Try Again'], ru: ['Страница загрузилась не полностью. Проверьте интернет.', 'Повторить'] } : { tr: ['Test sayfası tam inmedi. İnternetinizi kontrol edin.', 'Yeniden Dene'] };
 // Canlıda 2 yenileme de yetmezse tek dosyalık yedek sayfa (kaynak.html) açılır; o da açılamazsa uyarı (graceful fallback)
