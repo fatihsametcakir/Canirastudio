@@ -1,5 +1,0 @@
-
-.page.sw-komsu{display:block!important;position:fixed!important;z-index:4;pointer-events:none;overflow:hidden;animation:none!important;margin:0!important}
-.page.sw-surukleniyor,.page.sw-komsu{will-change:transform,filter,opacity;transform-origin:50% 30vh}.page.sw-surukleniyor{animation:none!important}
-html.sw-anim-yok .page.active,html.sw-anim-yok .page.active.gec-ileri,html.sw-anim-yok .page.active.gec-geri{animation:none!important}
-html.sw-aktif,html.sw-aktif body{overflow-x:clip}

@@ -126,16 +126,49 @@ function ikMaske(col, k, v) {
   return v;
 }
 const ikAyni = (a, b) =>
-  JSON.stringify(a === undefined || a === '' ? null : a) === JSON.stringify(b === undefined || b === '' ? null : b);
+  ikSira(a === undefined || a === '' ? null : a) === ikSira(b === undefined || b === '' ? null : b);
 const ikMap = v => v && typeof v === 'object' && !Array.isArray(v);
+/* Kayıtta gerçekte değişmeyen parçaları ayıklar (29 Aralık öncesi kayıtlar: veritabanı alanları farklı sırayla verince 'değişti' sanılıyordu).
+   Aynı günlü kaldırılan + eklenen tarih satırı (kira) tek 'eski → yeni' satırı olur */
+const ikSira = v =>
+  JSON.stringify(v, (k, x) =>
+    ikMap(x)
+      ? Object.fromEntries(
+          Object.keys(x)
+            .sort()
+            .map(z => [z, x[z]])
+        )
+      : x
+  );
+function ikSade(o) {
+  const nes = x => x && typeof x === 'object';
+  const a = [];
+  (o.a || []).forEach(f => {
+    if (!f[3]) return a.push(f);
+    let l = f[3].filter(x => !(nes(x[0]) && nes(x[1]) && ikSira(x[0]) === ikSira(x[1])));
+    const esle = ayni => {
+      l.slice().forEach(x => {
+        if (!nes(x[0]) || x[1] !== null || x.length > 2 || !l.includes(x)) return;
+        const y = l.find(z => z[0] === null && nes(z[1]) && z.length === 2 && ayni(x[0], z[1]));
+        if (!y) return;
+        l = l.filter(z => z !== y);
+        l = ikSira(x[0]) === ikSira(y[1]) ? l.filter(z => z !== x) : l.map(z => (z === x ? [x[0], y[1]] : z));
+      });
+    };
+    esle((p, q) => ikSira(p) === ikSira(q));
+    if (/KiraGecmisi$/.test(f[0])) esle((p, q) => p.tarih === q.tarih);
+    if (l.length) a.push([f[0], f[1], f[2], l]);
+  });
+  return o.t === 'd' && !a.length && (o.a || []).length && !o.d ? null : { ...o, a };
+}
 /* Alan farkı: [ad, eski, yeni] ya da listelerde/haritalarda yalnız değişen parçalar [ad, null, null, [[eski, yeni, anahtar?]…]] */
 function ikAlan(col, k, e, y) {
   if (Array.isArray(e) || Array.isArray(y)) {
     const E = e || [],
       Y = y || [],
       no = x => (x && typeof x === 'object' ? x.id : undefined),
-      eJ = E.map(x => JSON.stringify(x)),
-      yJ = Y.map(x => JSON.stringify(x)),
+      eJ = E.map(ikSira),
+      yJ = Y.map(ikSira),
       l = [];
     E.forEach((x, i) => {
       if (yJ.includes(eJ[i])) return;
@@ -658,9 +691,12 @@ function ikKartlar() {
     if (IK.kisi && k.kisi !== IK.kisi) return;
     let l = [];
     try {
-      l = JSON.parse(k.deg || '[]');
+      l = JSON.parse(k.deg || '[]')
+        .map(ikSade)
+        .filter(Boolean);
       l.forEach(f => (f.z = k.zaman));
     } catch (e) {}
+    if (!l.length) return;
     const son = grup[grup.length - 1];
     if (son && k.is && son.k.is === k.is && !son.k.oto === !k.oto) son.l = l.concat(son.l);
     else grup.push({ k, l });
@@ -942,6 +978,7 @@ function ikDeger(v) {
   const p = [
     v.ad,
     v.tutar !== undefined && v.tutar !== null ? ikTl(v.tutar) : '',
+    v.saatlikUcret ? (v.saat || 0) + ' ' + L3('Saat', 'Hours', 'ч') + ' × ' + ikTl(v.saatlikUcret) : '',
     v.tarih ? ikTar(v.tarih) : '',
     v.aciklama,
     v.pasif ? L3('Pasif', 'Inactive', 'Неактивен') : ''
@@ -985,7 +1022,15 @@ function ikSatirlar(o, atla) {
           r.push([
             ad + (x[2] ? ' · ' + (/^\d{4}-/.test(x[2]) ? ikTar(x[2]) : x[2]) : ''),
             f(x[0]),
-            f(x[1]) || L3('Kaldırıldı', 'Removed', 'Удалено')
+            x[1] && f(x[0]) === f(x[1])
+              ? ikMap(x[1]) && x[1].bol !== x[0].bol
+                ? f(x[1]) +
+                  ' · ' +
+                  (x[1].bol
+                    ? L3('Sınıflara Bölünür', 'Split Across Classes', 'Делится на группы')
+                    : L3('Sınıflara Bölünmez', 'Not Split', 'Не делится'))
+                : f(x[1])
+              : f(x[1]) || L3('Kaldırıldı', 'Removed', 'Удалено')
           ])
         );
       return;

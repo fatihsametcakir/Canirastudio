@@ -42,7 +42,8 @@ export function fromFS(val) {
   if ('arrayValue' in val) return (val.arrayValue.values || []).map(fromFS);
   if ('mapValue' in val) {
     const o = {};
-    for (const k in val.mapValue.fields || {}) o[k] = fromFS(val.mapValue.fields[k]);
+    // Veritabanı alan sırasını her okumada değiştirebilir; sabit sıra olmazsa aynı veri 'değişti' sanılır (teknik adı: canonicalization)
+    for (const k of Object.keys(val.mapValue.fields || {}).sort()) o[k] = fromFS(val.mapValue.fields[k]);
     return o;
   }
   return null;
@@ -53,7 +54,7 @@ export function docToObj(doc) {
   const atla = _GUVENLI_ATLA_KOLEKSIYON.includes(kol);
   const id = yol[yol.length - 1];
   const o = { id: atla ? id : id.replace(/[<>"'`\\]/g, '_') };
-  for (const k in doc.fields || {}) {
+  for (const k of Object.keys(doc.fields || {}).sort()) {
     const v = fromFS(doc.fields[k]);
     o[k] = atla ? v : guvenliDeger(v, k);
   }

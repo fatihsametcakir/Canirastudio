@@ -1,8 +1,8 @@
 
 // ── Firestore REST API — harici CDN yok, iOS dahil her yerde çalışır ──
-const FS_PROJECT='caniratest';
+const FS_PROJECT='canirinastudio';
 const FS_API=`https://firestore.googleapis.com/v1/projects/${FS_PROJECT}/databases/(default)/documents`;
-const FS_KEY='AIzaSyBRiPIkZfgrZ7OiKNrZ8y3QrMHi763I7B8';
+const FS_KEY='AIzaSyCzk-_5P70Xd6wBgOVZwkfQO8zn6_Vk2gY';
 
 // Saat: sunucu saati (telefonun/bilgisayarın saati değil), hep Türkiye saatiyle. SAAT_FARK = sunucu − cihaz (ms), saatEsitle doldurur
 let SAAT_FARK=0;
@@ -126,7 +126,8 @@ function fromFS(val){
   if('arrayValue' in val)return(val.arrayValue.values||[]).map(fromFS);
   if('mapValue' in val){
     const o={};
-    for(const k in val.mapValue.fields||{})o[k]=fromFS(val.mapValue.fields[k]);
+    // Veritabanı alan sırasını her okumada değiştirebilir; sabit sıra olmazsa aynı veri 'değişti' sanılır (teknik adı: canonicalization)
+    for(const k of Object.keys(val.mapValue.fields||{}).sort())o[k]=fromFS(val.mapValue.fields[k]);
     return o;
   }
   return null;
@@ -154,7 +155,7 @@ function docToObj(doc){
   const atla=_GUVENLI_ATLA_KOLEKSIYON.includes(kol);
   const id=yol[yol.length-1];
   const o={id:atla?id:id.replace(/[<>"'`\\]/g,'_')};
-  for(const k in doc.fields||{}){const v=fromFS(doc.fields[k]);o[k]=atla?v:guvenliDeger(v,k);}
+  for(const k of Object.keys(doc.fields||{}).sort()){const v=fromFS(doc.fields[k]);o[k]=atla?v:guvenliDeger(v,k);}
   if(kol==='ogrenciler'&&doc.createTime){const _t=Date.parse(doc.createTime);if(_t)o._ct=_t;} if(kol==='ogrenciler'&&o.kayitTarihi){const _k=Date.parse(o.kayitTarihi);if(_k)o._ct=_k;} // Son/İlk Eklenen sıralaması için Firestore oluşturma zamanı (veritabanına geri yazılmaz)
   return o;
 }
