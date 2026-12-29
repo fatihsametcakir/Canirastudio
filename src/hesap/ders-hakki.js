@@ -22,6 +22,17 @@ import { bugunTarih } from '../cekirdek/tarih.js';
 // bittiği yerden devam eder; yalnızca öğrenci arada pasife alınmış/sınıftan çıkmışsa ya da 28 günden fazla gecikmişse ödeme gününden başlar.
 // Manuel haklar önceki paketin hemen ardında durur ve ders günü geçtikçe tükenir. Yeni ödeme (manuelKural) onların yerini
 // değiştirmez, arkalarına eklenir: ödeme eklenince/silinince manuel sayısı değişmez, geçmiş manuel geri gelmez.
+/**
+ * @param {ManuelDefter} D
+ * @param {Kayit} k
+ * @param {Odeme} od
+ * @param {Date} zincirBitis
+ * @param {Sinif} si
+ * @param {GunDenetimi} gecersizFn
+ * @param {TarihYazici} dsFn
+ * @param {Aralik[]} pasifAr
+ * @returns {Date}
+ */
 export function manuelTuket(D, k, od, zincirBitis, si, gecersizFn, dsFn, pasifAr) {
   if (!od || !od.manuelKural) return zincirBitis;
   D.kural = true;
@@ -40,18 +51,21 @@ export function manuelTuket(D, k, od, zincirBitis, si, gecersizFn, dsFn, pasifAr
     azGun = '';
   if (k) {
     // ödemeden SONRA verilen manuel ödemenin arkasında durur; sonra düşülen, geçmiş günlere dokunmaz (önce ileride duran manuelden, yoksa paketin sonundan)
-    const sn = (k.manuelGecmis || []).filter(e => (e.zaman || 0) > od.manuelKural && e.adet);
+    const sn = (k.manuelGecmis || []).filter(e => (e.zaman || 0) > /** @type {number} */ (od.manuelKural) && e.adet);
     const net = sn.reduce((t, e) => t + e.adet, 0);
     havuz = (kes ? pasifArtiManuel(k, kes) : k.manuelHak || 0) - net - D.kul.filter(x => x >= kes).length;
     if (net < 0) {
       azalt = -net;
-      azGun = sn
-        .filter(e => e.adet < 0)
-        .map(e => e.tarih || bugunTarihDe(new Date(e.zaman)))
-        .sort()
-        .pop();
+      azGun = /** @type {Tarih} */ (
+        sn
+          .filter(e => e.adet < 0)
+          .map(e => e.tarih || bugunTarihDe(new Date(/** @type {any} */ (e.zaman))))
+          .sort()
+          .pop()
+      );
     }
   }
+  /** @type {[Tarih, Date][]} */
   const gun = [];
   let t = sinifSonrakiDers(si, zincirBitis),
     g = 0;
@@ -68,8 +82,19 @@ export function manuelTuket(D, k, od, zincirBitis, si, gecersizFn, dsFn, pasifAr
   gun.forEach(x => D.kul.push(x[0]));
   return gun.length ? gun[gun.length - 1][1] : zincirBitis;
 }
+/**
+ * @param {Odeme} od
+ * @param {Date} zincirBitis
+ * @param {Date} odemeIlkDers
+ * @param {string} ogId
+ * @param {string} siId
+ * @param {GunDenetimi} gecersizFn
+ * @param {TarihYazici} dateStrFn
+ * @param {Aralik[]} pasifAr
+ * @returns {Date}
+ */
 export function zincirDonemBasi(od, zincirBitis, odemeIlkDers, ogId, siId, gecersizFn, dateStrFn, pasifAr) {
-  const _si = S.siniflar.find(x => x.id === siId);
+  const _si = /** @type {Sinif} */ (S.siniflar.find(x => x.id === siId));
   const sonraki = () => {
     let d = sinifSonrakiDers(_si, zincirBitis);
     while (gecersizFn(dateStrFn(d))) d = sinifSonrakiDers(_si, d);
@@ -125,6 +150,7 @@ export function zincirDonemBasi(od, zincirBitis, odemeIlkDers, ogId, siId, gecer
       _t = sinifSonrakiDers(_si, _t);
     }
     if (_k >= 4) return odemeIlkDers;
+    // @ts-expect-error: iki Date'in farkı (ms)
   } else if (Math.round((odemeIlkDers - sn) / 86400000) - _pg > 28) return odemeIlkDers;
   const bas = dateStrFn(zincirBitis),
     son = od.tarih || '';
@@ -142,6 +168,7 @@ export function zincirDonemBasi(od, zincirBitis, odemeIlkDers, ogId, siId, gecer
 // Bir ödemenin kapsadığı ders sayısı — AYNI dönem anahtarı (örn. d5) önceki bir ödemede zaten
 // sayıldıysa tekrar sayılmaz. (Hatalı/tekrarlı "aylar" kaydı örn. '6. Dönem, 11. Dönem' ikinci
 // ödemeye 4 ders fazla yazdırıp öğrenciye olmayan ders hakkı veriyordu.)
+/** @param {Odeme} od @param {Set<string>} gorulen @returns {number} */
 export function odemeDersSayisiTekil(od, gorulen) {
   if (od && od.odTip === 'tekders') return 1;
   const ay = (od && od.aylar) || [];
@@ -156,10 +183,12 @@ export function odemeDersSayisiTekil(od, gorulen) {
   return yeni * 4;
 }
 // Tarih sırası; aynı günde önce ücretli, sonra hediye paket, sonra hediye ders (eski günlerde sıra aynen: mevcut haklar değişmez)
+/** @param {Odeme} a @param {Odeme} b */
 export function odSirala(a, b) {
-  const h = o => (!o.hediye ? 0 : o.odTip === 'tekders' ? 2 : 1);
+  const h = /** @param {Odeme} o */ o => (!o.hediye ? 0 : o.odTip === 'tekders' ? 2 : 1);
   return a.tarih.localeCompare(b.tarih) || (a.tarih >= PASIF_SIFIR_TARIHI ? h(a) - h(b) : 0);
 }
+/** @param {Date} bas @param {GunDenetimi} gecersizFn @param {TarihYazici} dsFn @returns {Date} */
 export function dusBosBitis(bas, gecersizFn, dsFn) {
   // 0 derslik ödemenin bitişi: başlangıcından önceki son geçerli ders günü
   let g = 0;
@@ -167,8 +196,9 @@ export function dusBosBitis(bas, gecersizFn, dsFn) {
   while (g++ < 200 && gecersizFn(dsFn(d))) d.setDate(d.getDate() - 7);
   return d;
 }
+/** @param {string} ogId @param {string} siId @param {boolean} [manuelYok] @returns {HakSonucu | null} */
 function hakHesapla(ogId, siId, manuelYok) {
-  const si = S.siniflar.find(s => s.id === siId);
+  const si = /** @type {Sinif} */ (S.siniflar.find(s => s.id === siId));
   if (!si) return null;
   const k = (si.kayitlar || []).find(x => x.ogrenciId === ogId);
   if (!k) return null;
@@ -184,21 +214,25 @@ function hakHesapla(ogId, siId, manuelYok) {
   const donukAraliklari = ogrenciDonukAraliklariniHesapla(ogId, siId);
   const pasifAr = ogrenciPasifAraliklari(ogId, siId);
 
+  /** @param {Date} t */
   function dateStr(t) {
     const y = t.getFullYear(),
       m = String(t.getMonth() + 1).padStart(2, '0'),
       d = String(t.getDate()).padStart(2, '0');
     return y + '-' + m + '-' + d;
   }
+  /** @param {Tarih} tarihStr */
   function gecersiz(tarihStr) {
     return (
       tatilSet.has(tarihStr) || tarihDondurulmusMu(donukAraliklari, tarihStr) || tarihDondurulmusMu(pasifAr, tarihStr)
     );
   }
+  /** @param {Tarih} tarihStr */
   function ilkDersGunu(tarihStr) {
     return sinifIlkDers(si, tarihStr, dersGunu);
   }
 
+  /** @param {Date} bas @param {number} n */
   function nDersSonra(bas, n) {
     let t = new Date(bas.getFullYear(), bas.getMonth(), bas.getDate());
     let sayac = 1;
@@ -215,23 +249,24 @@ function hakHesapla(ogId, siId, manuelYok) {
   const siraliOd = ods.filter(o => o.tarih).sort(odSirala);
   if (!siraliOd.length) return { hak: 0, bitisTarih: k.bitisTarih };
 
-  let zincirBitis = null,
-    toplamBitis = null,
-    ilkDonemBas = null,
+  // null: henüz kurulmadı (aşağıdaki _zincirKur doldurur)
+  let /** @type {Date} */ zincirBitis = /** @type {any} */ (null),
+    /** @type {Date} */ toplamBitis = /** @type {any} */ (null),
+    /** @type {Date} */ ilkDonemBas = /** @type {any} */ (null),
     _kesA1 = '';
   let gorulenDonem2 = new Set();
-  let _kesDiz = null,
+  let _kesDiz = /** @type {number[] | null} */ (null),
     _ix = -1,
-    _mD = { kul: [] };
+    _mD = /** @type {ManuelDefter} */ ({ kul: [] });
   const _zincirKur = function () {
-    zincirBitis = null;
-    toplamBitis = null;
-    ilkDonemBas = null;
+    zincirBitis = /** @type {any} */ (null);
+    toplamBitis = /** @type {any} */ (null);
+    ilkDonemBas = /** @type {any} */ (null);
     _kesA1 = '';
     _mD = { kul: [] };
     for (const od of siraliOd) {
       _ix++;
-      const aySayisi = (od.aylar || []).length > 0 ? od.aylar.length : 1;
+      const aySayisi = (od.aylar || []).length > 0 ? /** @type {string[]} */ (od.aylar).length : 1;
       // Normalde bir ödeme her zaman TAM dönem(ler) (4'er ders) kapsar, o yüzden
       // "kaç ders" = dönem sayısı × 4. AMA sınıf değiştirme/birleştirmede bölünen
       // ödemeler (bkz. ogrenciSinifDegistirOdemeleriBol) tam dönem kapsamayabilir
@@ -270,6 +305,7 @@ function hakHesapla(ogId, siId, manuelYok) {
   };
   _zincirKur();
   // TELAFİ: sınıfa kayıtlı telafi dersleri paketli öğrencinin hakkından 1'er ders düşer; paket bitişi o kadar ders geri gelir
+  /** @type {Telafi[]} */
   let _telUygun = [];
   if (toplamBitis && Array.isArray(si.telafiler) && si.telafiler.length) {
     const _ib = dateStr(ilkDonemBas),
@@ -388,6 +424,7 @@ function hakHesapla(ogId, siId, manuelYok) {
   };
 }
 // Bir öğrencinin sınıftaki kalan dersi, bitişi, gecikmesi ve (varsa) hediye payı
+/** @param {string} ogId @param {string} siId @param {boolean} [manuelYok] @returns {HakSonucu | null} */
 export function hesaplaKayit(ogId, siId, manuelYok) {
   return hediyePayiEkle(hakHesapla(ogId, siId, manuelYok), ogId, siId);
 }

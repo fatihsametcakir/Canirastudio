@@ -23,7 +23,7 @@ export let fsSorgu, kayitKilidiSar, _islemNoDurum;
 export function baslat() {
   /* Tekrarlı veri girişini önleme (çift basma kilidi + kaydetmeden önce taze kontrol) */
   // Tek alana göre taze sorgu (Firestore runQuery)
-  async function fsSorgu(col, alan, deger) {
+  fsSorgu = async (col, alan, deger) => {
     const r = await fsFetch(`${FS_API}:runQuery?key=${FS_KEY}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -39,8 +39,7 @@ export function baslat() {
     return (Array.isArray(d) ? d : [])
       .filter(x => x.document)
       .map(x => ({ ...docToObj(x.document), id: x.document.name.split('/').pop() }));
-  }
-  fsSorgu$ = fsSorgu;
+  };
   kayitKilidiSar = (ad, k) => sar(ad, k);
   const tl = n => (Number(n) || 0).toLocaleString(LC()) + ' ₺';
   const tarihY = s => {

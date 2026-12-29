@@ -10,6 +10,7 @@ import { GIDER_AYARLARI } from '../parametre/gider-ayarlari.js';
 //     sorgulanan tarihe kadarki (o tarih dahil) en güncel değişiklik kullanılır;
 //     sorgulanan tarih listedeki en eski kayıttan da önceyse, bilinen en eski
 //     değer kullanılır (öncesi hakkında bilgimiz yok).
+/** @param {Sinif} si @param {Tarih} tarihStr @returns {number} */
 export function sinifKiraTarihte(si, tarihStr) {
   if (si.kira) return si.kira;
   const gecmis = (GIDER_AYARLARI && GIDER_AYARLARI.grupKiraGecmisi) || [];
@@ -27,6 +28,7 @@ export function sinifKiraTarihte(si, tarihStr) {
 // kaydı girilmemişse (özellik yeni kullanılmaya başlanıyorsa) eski sabit
 // GIDER_AYARLARI.kira değerine düşer; geçmiş bir kez girildiyse artık o
 // tarihe göre değişen değerler kullanılır (sabit değer bir daha öncelikli olmaz).
+/** @param {Tarih} tarihStr @returns {number} */
 export function ozelStudyoKiraTarihte(tarihStr) {
   const gecmis = (GIDER_AYARLARI && GIDER_AYARLARI.ozelKiraGecmisi) || [];
   if (!gecmis.length) return (GIDER_AYARLARI && GIDER_AYARLARI.kira) || 0;
@@ -41,6 +43,7 @@ export function ozelStudyoKiraTarihte(tarihStr) {
 // Cumartesi pratik günü için verilen bir tarihte GEÇERLİ OLAN {saat, saatlikUcret}
 // bilgisini döndürür — "Grup Dersleri Kirası" geçmişiyle birebir aynı mantık
 // (Eğitmenler & Giderler bölümünde tek yerden yönetilir, tüm sınıflar için ortak).
+/** @param {Tarih} tarihStr @returns {{ saat: number, saatlikUcret: number }} */
 export function pratikKiraTarihte(tarihStr) {
   const gecmis = (GIDER_AYARLARI && GIDER_AYARLARI.pratikKiraGecmisi) || [];
   if (!gecmis.length) return { saat: 0, saatlikUcret: 0 };
@@ -57,6 +60,7 @@ export function pratikKiraTarihte(tarihStr) {
 // "Eğitmenler & Giderler" bölümünde pratik yapılmadığı işaretlenen tarihler
 // (tatil, iptal vb.) sayılmaz. Normalde 28 günlük bir dönemde tam 4 Cumartesi
 // olur; bir/birkaç tanesi iptal işaretliyse o kadar eksik sayılır.
+/** @param {Date} bas @param {Date} bitis @returns {number} */
 export function pratikCumartesiSayisi(bas, bitis) {
   const iptaller = new Set((GIDER_AYARLARI && GIDER_AYARLARI.pratikIptalTarihleri) || []);
   let sayac = 0;
@@ -74,6 +78,7 @@ export function pratikCumartesiSayisi(bas, bitis) {
 // Takvim ayı bazlı (Ana Sayfa / Gelir sekmesi / Gelir Trendi gibi dönem değil
 // takvim ayı kullanan ekranlar için) o aydaki toplam Cumartesi pratik kirası.
 // ayBasStr = 'YYYY-MM-01' formatında, o ayın ilk günü.
+/** @param {Tarih} ayBasStr @returns {number} */
 export function pratikKiraAyToplami(ayBasStr) {
   const bas = new Date(ayBasStr + 'T00:00:00');
   const bitis = new Date(bas.getFullYear(), bas.getMonth() + 1, 0);

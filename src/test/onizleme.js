@@ -21,7 +21,7 @@ function testEgVeri() {
         return e.id === TEST_EG_ID;
       })) ||
     (S.egitmenler || []).find(function (e) {
-      return !e.pasif && !e.basEgitmen;
+      return e.durum !== 'pasif' && !e.basEgitmen;
     }) ||
     (S.egitmenler || [])[0];
   if (!eg) return null;
@@ -40,7 +40,7 @@ function testEgVeri() {
         id: s.id,
         ad: s.ad,
         kayitli: true,
-        dondu: !!(k.dondu || k.donduruldu)
+        dondu: !!k.donduruldu
       });
     });
     return {

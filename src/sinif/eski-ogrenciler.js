@@ -74,8 +74,10 @@ function sinifEskiOgrenciler(si) {
   /* Ödemesi olup çıkış kaydı olmayanlar */
   var odId = {};
   S.odemeler.forEach(function (od) {
-    if (od.sinifId === si.id && od.ogrenciId && !simdi.has(od.ogrenciId) && !map[od.ogrenciId])
-      odId[od.ogrenciId] = Math.max(odId[od.ogrenciId] || '', od.tarih || '') || od.tarih || '';
+    if (od.sinifId === si.id && od.ogrenciId && !simdi.has(od.ogrenciId) && !map[od.ogrenciId]) {
+      const t = od.tarih || '';
+      if (!(odId[od.ogrenciId] >= t)) odId[od.ogrenciId] = t; // en yeni ödeme
+    }
   });
   Object.keys(odId).forEach(function (id) {
     var og = S.ogrenciler.find(function (x) {

@@ -3,6 +3,7 @@ import { dersSiniri } from './ders-saati.js';
 import { hesaplaOdemeDersTarihleri } from './odeme-ders-tarihleri.js';
 import { S } from '../cekirdek/durum.js';
 
+/** @param {Odeme[]} liste @returns {number} */
 export function odemelerIadeToplami(liste) {
   return liste.reduce((s, o) => s + ((o.iade && o.iade.tutar) || 0), 0);
 }
@@ -11,8 +12,14 @@ export function odemelerIadeToplami(liste) {
 // iade hesaplanır: ödeme tutarı ÷ o ödemenin kapsadığı ders sayısı × kalan ders.
 // Her sınıf ve her ödeme ayrı hesaplanır. "Kalan" = bugün ve sonrasındaki
 // dersler (hesaplaKayit'teki "kalan ders" ile aynı tanım). Sadece paket kayıtlar.
+/**
+ * @param {string} ogId
+ * @returns {{ siniflar: IadeSinifi[], digerler: { si: Sinif, hak: number, manuel: number }[], toplam: number }}
+ */
 export function ogrenciIadeHesapla(ogId) {
+  /** @type {IadeSinifi[]} */
   const siniflar = [];
+  /** @type {{ si: Sinif, hak: number, manuel: number }[]} */
   const digerler = []; // ödemesi alınmış kalan dersi olmayan ama (manuel) hakkı sürenler: iade yok
   let toplam = 0;
   S.siniflar.forEach(si => {
@@ -20,6 +27,7 @@ export function ogrenciIadeHesapla(ogId) {
     if (!k || k.tip !== 'paket') return;
     const bugunStr = dersSiniri(si); // saati gelmiş ders yapılmıştır, iadeye girmez
     const hk = hesaplaKayit(ogId, si.id); // toplam hak manuel hakkı da içerir (diğer ekranlarla aynı)
+    /** @type {IadeKalemi[]} */
     const kalemler = [];
     hesaplaOdemeDersTarihleri(ogId, si.id).forEach(({ od, tarihler, dusum }) => {
       if (!tarihler.length) return;

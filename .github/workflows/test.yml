@@ -43,7 +43,7 @@ jobs:
           node-version: 22
       - name: Bağımlılıkları kur (acorn + tarayıcı)
         run: |
-          cd tools && npm install --no-save --no-audit --no-fund acorn acorn-walk playwright esbuild@0.28.2
+          cd tools && npm install --no-save --no-audit --no-fund acorn acorn-walk playwright esbuild@0.28.2 typescript@6.0.3
           npx playwright install --with-deps chromium
       - name: Testleri çalıştır
         run: node tools/otomasyon/calistir.js --parca=${{ matrix.parca }}/6 --uretim ${{ inputs.ceviri && '--ceviri' || '' }}

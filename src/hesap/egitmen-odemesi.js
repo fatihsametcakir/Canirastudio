@@ -6,6 +6,7 @@ import { GIDER_AYARLARI, GIDER_AYARLARI_YUKLENDI } from '../parametre/gider-ayar
 
 // Asistan eğitmen ödemesi: sınıfın açılış tarihinden itibaren 4'er haftalık dönemlerle; dönem bitince (5. haftadan itibaren) ödenir.
 // Eğitmen dönem ödemesi ödendi işaretlenirken tutar da saklanır; sonradan tutar değişirse (iade, geç ödeme, taşıma) fark gösterilir
+/** @param {string} siId @param {number} idx @param {string} egId @returns {number | null} */
 export function egDonemKisiTutar(siId, idx, egId) {
   const si = S.siniflar.find(x => x.id === siId);
   if (!si) return null;
@@ -24,6 +25,7 @@ export function egDonemKisiTutar(siId, idx, egId) {
 export function egTutarFarklari() {
   const tut = (GIDER_AYARLARI && GIDER_AYARLARI.egOdemeTutarlari) || {},
     ode = (GIDER_AYARLARI && GIDER_AYARLARI.egOdemeler) || {};
+  /** @type {{ k: string, siId: string, siAd: string, idx: number, egId: string, ad: string, odenen: number, simdi: number, fark: number }[]} */
   const out = [];
   Object.keys(tut).forEach(k => {
     if (!ode[k]) return;
@@ -47,14 +49,18 @@ export function egTutarFarklari() {
 // Her sınıfın 4 haftalık dönemi bitince, baş eğitmen olmayan eğitmenlere ödeme yapılır.
 // Ödenmemiş biten dönemler Gelir/Gider sekmesinde uyarı çıkarır; tikler ayarlar/giderAyarlari*.egOdemeler'e yazılır.
 export const EG_ODEME_BASLANGIC = '2026-11-01'; // bu tarihten önce biten dönemler için uyarı çıkarmaz
+/** @type {EgitmenBekleyen[]} */
 export let EG_BEKLEYEN = [];
+/** @param {string} siId @param {number} idx @param {string} egId */
 export function egOdemeAnahtar(siId, idx, egId) {
   return siId + '|' + idx + '|' + egId;
 }
+/** @param {string} siId @param {number} idx @param {string} egId */
 export function egOdemeYapildiMi(siId, idx, egId) {
   return !!(GIDER_AYARLARI.egOdemeler || {})[egOdemeAnahtar(siId, idx, egId)];
 }
 export function egOdemeBekleyenler() {
+  /** @type {EgitmenBekleyen[]} */
   const sonuc = [];
   if (!GIDER_AYARLARI_YUKLENDI) return sonuc;
   const bugun = bugunTarih();
@@ -81,6 +87,7 @@ export function egOdemeBekleyenler() {
         '-' +
         String(d.donemAralik.bitis.getDate()).padStart(2, '0');
       if (bitisStr >= bugun) continue;
+      /** @type {EgitmenBekleyen['kisiler']} */
       const kisiler = [];
       if (d.egitmen && !d.egitmen.basEgitmen && d.asistanOdeme > 0)
         kisiler.push({ egId: d.egitmen.id, ad: d.egitmen.ad, tutar: d.asistanOdeme });
@@ -97,10 +104,12 @@ export function egOdemeBekleyenler() {
   return sonuc;
 }
 // Başka modüllerden değiştirilebilen değerler
+/** @param {EgitmenBekleyen[]} v */
 export function ata_EG_BEKLEYEN(v) {
   return (EG_BEKLEYEN = v);
 }
 const EG_KAPALI_BORC_TARIHI = '2026-12-26'; // bu tarihten itibaren kapanan sınıfın ödenmemiş dönemi uyarıda kalır (Fatih 26 Aralık 01:47)
+/** @param {Sinif} si */
 export function egKapaliBorcMu(si) {
   return si.durum === 'pasif' && (si.kapanisTarihi || '') >= EG_KAPALI_BORC_TARIHI;
 }

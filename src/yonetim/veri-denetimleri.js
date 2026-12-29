@@ -466,11 +466,7 @@ function ilkOdemeGunuDenetimi(r, _zincirMap) {
               '; the previous lesson day (' + formatDate(_pgS) + ') is a holiday/cancelled, no difference.',
               '; предыдущий день занятий (' + formatDate(_pgS) + ') — праздник/отмена, разницы нет.'
             );
-        else if (
-          (S.yoklamalar || []).some(
-            y => y.sinifId === si.id && y.ogrenciId === k.ogrenciId && y.tarih === _pgS && y.durum !== 'yok'
-          )
-        )
+        else if ((S.yoklamalar || []).some(y => y.sinifId === si.id && y.ogrenciId === k.ogrenciId && y.tarih === _pgS))
           _ek =
             ' · ' +
             _yon +

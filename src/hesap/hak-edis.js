@@ -11,6 +11,16 @@ import { egDonemAraligi } from './sinif-donemleri.js';
 import { sinifGelirDonemProrated, sinifIadeEtkisiDonem } from './sinif-geliri.js';
 import { S } from '../cekirdek/durum.js';
 
+/**
+ * @param {Sinif} si
+ * @param {Ay} ay
+ * @param {number} sinifGelir
+ * @param {number} pratikPay
+ * @param {boolean} gelecek
+ * @param {{ a1: number, a2: number }} as
+ * @param {number} [bolPay]
+ * @returns {PayDagilimi}
+ */
 export function sinifAyPayHesapla(si, ay, sinifGelir, pratikPay, gelecek, as, bolPay) {
   const egitmen = S.egitmenler.find(e => e.id === si.egitmenId);
   const egitmen2 = S.egitmenler.find(e => e.id === si.egitmen2Id);
@@ -37,7 +47,11 @@ export function sinifAyPayHesapla(si, ay, sinifGelir, pratikPay, gelecek, as, bo
       asistanAd = egitmen.ad;
       asistanOdeme = as.a1;
     }
-    if (egitmen2 && (si.asistan2Pct || 0) > 0 && (!egitmen.basEgitmen || egitmen.basEgitmen)) {
+    if (
+      egitmen2 &&
+      (si.asistan2Pct || 0) > 0 &&
+      (!(/** @type {Egitmen} */ (egitmen).basEgitmen) || /** @type {Egitmen} */ (egitmen).basEgitmen)
+    ) {
       if (egitmen2) {
         asistan2Ad = egitmen2.ad;
         asistan2Odeme = as.a2;
@@ -77,6 +91,7 @@ export function sinifAyPayHesapla(si, ay, sinifGelir, pratikPay, gelecek, as, bo
 }
 // Bir sınıfın belirli bir DÖNEMİ için kira, asistan payı ve baş eğitmen kârı dağılımı.
 // Gider Raporu ve eğitmen paneli gelir özeti aynı hesabı kullanır (rakamlar birebir aynı olsun diye tek yerde).
+/** @param {Sinif} si @param {number} donemIdx @param {number} aktifSinifSayisi @returns {PayDagilimi | null} */
 export function sinifDonemPayHesapla(si, donemIdx, aktifSinifSayisi) {
   const egitmen = S.egitmenler.find(e => e.id === si.egitmenId);
   const egitmen2 = S.egitmenler.find(e => e.id === si.egitmen2Id);
@@ -121,6 +136,7 @@ export function sinifDonemPayHesapla(si, donemIdx, aktifSinifSayisi) {
       : 0;
   else pratikPay = aktifSinifSayisi > 0 ? Math.round(pratikDonemTutari / aktifSinifSayisi) : 0;
   // Özel ders stüdyo kirası ve ek giderlerden "bölünür" işaretli olanların dönem payı (aylık × 12 ÷ 13, gün oranlı)
+  /** @type {Kalem[]} */
   const bolunenKalemler = [];
   if (donemBasStr >= BOL_YENI_BASLANGIC)
     bolunenDonemKalemleri(donemBasStr).forEach(k => {
@@ -137,6 +153,7 @@ export function sinifDonemPayHesapla(si, donemIdx, aktifSinifSayisi) {
   let asistan2Odeme = 0;
   let asistan2Ad = null;
   let basEgitmenKar = 0;
+  /** @type {KarPayi[]} */
   let karPaylari = []; // [{egitmenId, ad, tutar}] — bu sınıfın kâr/kalan tutarının kime ne kadar gittiği
   const ikiBasEgitmen = !!(egitmen && egitmen.basEgitmen && egitmen2 && egitmen2.basEgitmen);
 

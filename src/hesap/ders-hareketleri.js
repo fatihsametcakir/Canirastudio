@@ -25,6 +25,7 @@ import { sinifGunNo, sinifGunTarihte, sinifIlkDers, sinifSonrakiDers } from './s
 
 // ── DERS HAREKETLERİ (hesap hareketi gibi; yalnızca gösterim) ──────────
 // hesaplaKayit ile AYNI zinciri kurar, ama her artı/eksiyi tarihli satır olarak döker. Satır: {t:tarih,tur,n:ders,b:bakiye,…}
+/** @param {Sinif} si @param {string} oturum @param {Tarih} tarih @param {string} ogId */
 function dersHareketYoklama(si, oturum, tarih, ogId) {
   // 'geldi' | 'gelmedi' | 'yok' (yoklama alınmamış: belirsiz)
   const l = (S.yoklamalar || []).filter(y => y.sinifId === oturum && y.tarih === tarih);
@@ -33,6 +34,7 @@ function dersHareketYoklama(si, oturum, tarih, ogId) {
     ? 'gelmedi'
     : 'yok'; // yalnız QR okutanların olduğu derste kimin gelmediği bilinmez
 }
+/** @param {string} ogId @param {string} siId */
 export function dersHareketleri(ogId, siId) {
   const si = (S.siniflar || []).find(s => s.id === siId);
   if (!si) return null;
@@ -41,9 +43,16 @@ export function dersHareketleri(ogId, siId) {
     .filter(o => o.tarih)
     .sort(odSirala);
   const bugunS = bugunTarih(),
-    R = [],
-    ekle = (t, s, tur, n, x) => R.push({ t, s, tur, n, i: R.length, ...(x || {}) });
-  const odEk = od => ({
+    R = /** @type {Hareket[]} */ ([]),
+    ekle =
+      /** @param {Tarih} t @param {number} s @param {string} tur @param {number | null} n @param {Record<string, any>} [x] */ (
+        t,
+        s,
+        tur,
+        n,
+        x
+      ) => R.push({ t, s, tur, n, i: R.length, ...(x || {}) });
+  const odEk = /** @param {Odeme} od */ od => ({
     tutar: od.tutar || 0,
     ...(od.hediye ? { hediye: od.hastalik ? 'hasta' : od.odTip === 'tekders' ? 'ders' : 'paket' } : {}),
     ...((od.not || '').indexOf('Sınıf değişikliği') >= 0 ? { tas: true } : {})
@@ -62,6 +71,7 @@ export function dersHareketleri(ogId, siId) {
     dersGunu = gn >= 0 ? gn : 1,
     sinir = dersSiniri(si),
     dS = bugunTarihDe;
+  /** @type {Record<Tarih, string>} */
   const tatilAd = {};
   (S.tatiller || []).forEach(x => {
     if (x.tarih) tatilAd[x.tarih] = x.ad || '';
@@ -69,26 +79,35 @@ export function dersHareketleri(ogId, siId) {
   const iptal = new Set(si.iptalTarihleri || []);
   const donuk = ogrenciDonukAraliklariniHesapla(ogId, siId),
     pasifAr = ogrenciPasifAraliklari(ogId, siId);
-  const tatilMi = d => tatilAd[d] !== undefined || iptal.has(d),
-    gecersiz = d => tatilMi(d) || tarihDondurulmusMu(donuk, d) || tarihDondurulmusMu(pasifAr, d);
-  const kopya = t => new Date(t.getFullYear(), t.getMonth(), t.getDate()),
-    sonraki = t => {
+  const tatilMi = /** @param {Tarih} d */ d => tatilAd[d] !== undefined || iptal.has(d),
+    gecersiz = /** @param {Tarih} d */ d =>
+      tatilMi(d) || tarihDondurulmusMu(donuk, d) || tarihDondurulmusMu(pasifAr, d);
+  const kopya = /** @param {Date} t */ t => new Date(t.getFullYear(), t.getMonth(), t.getDate()),
+    sonraki = /** @param {Date} t */ t => {
       let d = sinifSonrakiDers(si, t),
         g = 0;
       while (gecersiz(dS(d)) && g++ < 900) d = sinifSonrakiDers(si, d);
       return d;
     };
-  let Z;
-  const kur = kes => {
-    Z = { paket: [], kul: [], ilk: null, bitis: null, kesA1: '', kural: false };
-    const D = { kul: [] },
+  /** @type {{ paket: { od: Odeme, ham: number, gun: Tarih[], sifir: number, sifirT: Tarih }[], kul: Tarih[], ilk: Date, bitis: Date, kesA1: Tarih, kural: boolean }} */
+  let Z = /** @type {any} */ (undefined);
+  const kur = /** @param {number[] | null} kes */ kes => {
+    Z = {
+      paket: [],
+      kul: [],
+      ilk: /** @type {any} */ (null),
+      bitis: /** @type {any} */ (null),
+      kesA1: '',
+      kural: false
+    };
+    const D = /** @type {ManuelDefter} */ ({ kul: [] }),
       gor = new Set();
     ods.forEach((od, ix) => {
       const tekil = odemeDersSayisiTekil(od, gor),
         ham = od.dersSayisiOzel != null ? od.dersSayisiOzel : tekil,
         n = ham - ((od.iade && od.iade.ders) || 0) - (kes ? kes[ix] || 0 : 0),
         bos = n === 0 && !!od.dersDusum;
-      const P = { od, ham, gun: [], sifir: 0, sifirT: '' };
+      const P = { od, ham, gun: /** @type {Tarih[]} */ ([]), sifir: 0, sifirT: '' };
       Z.paket.push(P);
       if (n <= 0 && !bos) return;
       const ilkGun = sinifIlkDers(
@@ -101,7 +120,7 @@ export function dersHareketleri(ogId, siId) {
         bas = ilkGun;
         Z.ilk = kopya(bas);
       } else {
-        Z.bitis = manuelTuket(D, k, od, Z.bitis, si, gecersiz, dS, pasifAr);
+        Z.bitis = manuelTuket(D, /** @type {Kayit} */ (k), od, Z.bitis, si, gecersiz, dS, pasifAr);
         bas = zincirDonemBasi(od, Z.bitis, ilkGun, ogId, siId, gecersiz, dS, pasifAr);
       }
       if (bos) {
@@ -131,6 +150,7 @@ export function dersHareketleri(ogId, siId) {
   };
   kur(null);
   // Telafi dersleri (hesaplaKayit ile aynı seçim): sondaki dersler yerine telafi günü düşer
+  /** @type {Telafi[]} */
   let tel = [];
   if (Z.bitis && Array.isArray(si.telafiler) && si.telafiler.length) {
     const ib = dS(Z.ilk),
@@ -156,8 +176,8 @@ export function dersHareketleri(ogId, siId) {
     }
   }
   const h = k ? hesaplaKayit(ogId, siId) : null,
-    ders = new Map(),
-    dersEkle = (d, x) => {
+    ders = /** @type {Map<Tarih, { ayni?: boolean }[]>} */ (new Map()),
+    dersEkle = /** @param {Tarih} d @param {{ ayni?: boolean }} [x] */ (d, x) => {
       if (d < sinir) ders.set(d, (ders.get(d) || []).concat(x || {}));
     };
   Z.paket.forEach(p => {
@@ -214,7 +234,7 @@ export function dersHareketleri(ogId, siId) {
       dersEkle(dS(t));
     }
     genis = t;
-    if (h && h.borc > 0) {
+    if (h && /** @type {number} */ (h.borc) > 0) {
       let n = 0,
         g = 0,
         b = arka < 0 && Z.kural ? new Date(h.bitisTarih + 'T00:00:00') : genis;
@@ -226,7 +246,7 @@ export function dersHareketleri(ogId, siId) {
             .pop() || '',
         gec =
           k.paketeGecis && ods[ods.length - 1].odTip === 'tekders' && !ods[ods.length - 1].hediye ? k.paketeGecis : '';
-      while (n < h.borc && g++ < 400) {
+      while (n < /** @type {number} */ (h.borc) && g++ < 400) {
         b = sonraki(b);
         const d = dS(b);
         if (d >= sinir) break;
@@ -245,7 +265,7 @@ export function dersHareketleri(ogId, siId) {
   if (Z.ilk) {
     let t = kopya(Z.ilk),
       g = 0,
-      bos = null;
+      /** @type {{ t0: Tarih, t: Tarih, n: number } | null} */ bos = null;
     const kapat = () => {
         if (bos) ekle(bos.t, 2, 'bosluk', 0, { t0: bos.t0, adet: bos.n });
         bos = null;
@@ -277,14 +297,14 @@ export function dersHareketleri(ogId, siId) {
     });
   }
   // Mutabakat: son bakiye ekrandaki hakla aynı olmak zorunda; değilse fark en başa 'Devreden Bakiye' yazılır
-  const topla = R.reduce((t, x) => t + x.n, 0),
+  const topla = R.reduce((t, x) => t + /** @type {number} */ (x.n), 0),
     hedef = h ? (h.hak > 0 ? h.hak : 0 - (h.borc || 0)) : topla,
     fark = hedef - topla;
   if (fark) ekle('', 0, 'devreden', fark);
   R.sort((a, b) => a.t.localeCompare(b.t) || a.s - b.s || a.i - b.i);
   let b = 0;
   R.forEach(x => {
-    b += x.n;
+    b += /** @type {number} */ (x.n);
     x.b = b;
     delete x.s;
     delete x.i;

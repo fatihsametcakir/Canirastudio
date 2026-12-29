@@ -5,23 +5,25 @@ import { GUN_MAP } from '../takvim/gunler.js';
 // bu aydan kaç ay ileri/geri
 // Sınıfın ders günü JS dayOfWeek değeri
 // ── SINIF GÜNÜ GEÇMİŞİ ─────────────────────────────────────────────────────
+/** @param {Date} d */
 export function _gunStr(d) {
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 }
+/** @param {Sinif} si @returns {GunDilimi[] | null} */
 export function sinifGunSegmentleri(si) {
   const gec = (si.gunGecmisi || [])
     .filter(x => x && x.gun && x.bitis)
     .slice()
     .sort((a, b) => a.bitis.localeCompare(b.bitis));
   if (!gec.length) return null;
-  const gn = g => {
+  const gn = /** @param {string} g */ g => {
     const n = sinifGunNo({ gun: g });
     return n >= 0 ? n : 1;
   };
-  const segs = gec.map(x => ({ gunNo: gn(x.gun), bitis: x.bitis, bas: null }));
+  const segs = gec.map(x => /** @type {GunDilimi} */ ({ gunNo: gn(x.gun), bitis: x.bitis, bas: null }));
   const gsn = sinifGunNo(si);
   segs.push({ gunNo: gsn >= 0 ? gsn : 1, bitis: null, bas: null });
-  const pzt = d => {
+  const pzt = /** @param {Date} d */ d => {
     const x = new Date(d);
     x.setDate(x.getDate() - ((x.getDay() + 6) % 7));
     return _gunStr(x);
@@ -39,6 +41,7 @@ export function sinifGunSegmentleri(si) {
   return segs;
 }
 // tarihStr'den itibaren (dahil) ilk ders günü
+/** @param {Sinif} si @param {Tarih} tarihStr @param {number} dersGunu @returns {Date} */
 export function sinifIlkDers(si, tarihStr, dersGunu) {
   const p = tarihStr.split('-');
   const d = new Date(+p[0], +p[1] - 1, +p[2]);
@@ -58,6 +61,7 @@ export function sinifIlkDers(si, tarihStr, dersGunu) {
   return d;
 }
 // bir ders gününden sonraki ders günü (tatil/iptal bu fonksiyonda yok sayılır)
+/** @param {Sinif} si @param {Date} t @returns {Date} */
 export function sinifSonrakiDers(si, t) {
   const n = new Date(t.getFullYear(), t.getMonth(), t.getDate());
   n.setDate(n.getDate() + 7);
@@ -68,9 +72,10 @@ export function sinifSonrakiDers(si, t) {
   if (k < 0) return n;
   const sg = segs[k];
   if (!sg.bitis || _gunStr(n) <= sg.bitis) return n;
-  return segs[k + 1] ? new Date(segs[k + 1].bas) : n;
+  return segs[k + 1] ? new Date(/** @type {Date} */ (segs[k + 1].bas)) : n;
 }
 // O tarihte sınıfın ders günü (haftanın günü no); ders olmayan boşluk günleri için -1
+/** @param {Sinif} si @param {Tarih} tarihStr */
 export function sinifGunTarihte(si, tarihStr) {
   const segs = sinifGunSegmentleri(si);
   if (!segs) return sinifGunNo(si);
@@ -82,10 +87,12 @@ export function sinifGunTarihte(si, tarihStr) {
   }
   return sinifGunNo(si);
 }
+/** @param {Pick<Sinif, 'gun'>} si */
 export function sinifGunNo(si) {
   let g = (si.gun || '').trim();
   if (g.normalize) g = g.normalize('NFC'); // farklı klavye/kaynaklardan gelen Unicode kodlama farklarını eşitle
   g = g.toLowerCase();
+  /** @type {Record<string, number>} */
   const esnekMap = {
     pazartesi: 1,
     monday: 1,
@@ -106,11 +113,13 @@ export function sinifGunNo(si) {
     sunday: 0
   };
   if (esnekMap.hasOwnProperty(g)) return esnekMap[g];
-  return GUN_MAP[g] ?? -1;
+  return /** @type {Record<string, number>} */ (GUN_MAP)[g] ?? -1;
 }
 // Bir sınıfın en son N ders tarihini (tatiller hariç), en yeniden eskiye doğru döndürür
+/** @param {Sinif} si @param {number} n */
 export function sinifSonDersTarihleri(si, n) {
   const gunNo = sinifGunNo(si);
+  /** @type {Tarih[]} */
   const tarihler = [];
   if (gunNo < 0) return tarihler;
   let d = new Date(bugunTarih() + 'T00:00:00');

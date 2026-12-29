@@ -4,8 +4,9 @@ import { dersSiniri } from './ders-saati.js';
 import { hesaplaOdemeDersTarihleri } from './odeme-ders-tarihleri.js';
 import { odemelerOgSinif } from './sinif-donemleri.js';
 
+/** @param {HakSonucu} h */
 function hediyeKisa(h) {
-  var g = h.hediye;
+  var g = /** @type {number} */ (h.hediye);
   if (!(g > 0)) return '';
   if (h.hediyeDonem) {
     var p = g / 4;
@@ -17,9 +18,10 @@ function hediyeKisa(h) {
   if (LANG === 'ru') return g + ' ' + (g === 1 ? 'подарочный урок' : g < 5 ? 'подарочных урока' : 'подарочных уроков');
   return g + ' hediye ders';
 }
+/** @param {HakSonucu | null} h @param {boolean} [parantez] */
 export function manuelKisa(h, parantez) {
-  var m = h && h.manuel > 0 ? h.manuel : 0,
-    g = h && h.hediye > 0 ? h.hediye : 0;
+  var m = h && /** @type {number} */ (h.manuel) > 0 ? /** @type {number} */ (h.manuel) : 0,
+    g = h && /** @type {number} */ (h.hediye) > 0 ? /** @type {number} */ (h.hediye) : 0;
   if ((!m && !g) || !h || h.hak == null) return '';
   var w = { en: ['package', 'manual'], ru: ['пакет', 'вручную'] }[LANG] || ['paket', 'manuel'];
   var paket = Math.max(0, h.hak - m - g);
@@ -30,6 +32,7 @@ export function manuelKisa(h, parantez) {
 }
 
 // Kalan dersin kaçı hediye? (yalnız gösterim için h.hediye / h.hediyeDonem ekler, ders sayısını değiştirmez)
+/** @param {HakSonucu | null} h @param {string} ogId @param {string} siId @returns {HakSonucu | null} */
 export function hediyePayiEkle(h, ogId, siId) {
   try {
     if (!h || h.hak == null || !(h.hak > 0)) return h;
@@ -48,7 +51,7 @@ export function hediyePayiEkle(h, ogId, siId) {
     if (!ods.length) return h;
     var G = 0,
       donem = true;
-    var bg = dersSiniri(si);
+    var bg = dersSiniri(/** @type {Sinif} */ (si));
     hesaplaOdemeDersTarihleri(ogId, siId).forEach(function (x) {
       if (!x.od.hediye) return;
       var n = x.tarihler.filter(function (d) {
@@ -58,6 +61,7 @@ export function hediyePayiEkle(h, ogId, siId) {
       G += n;
       if (x.od.odTip === 'tekders' || (x.od.dersSayisiOzel != null && x.od.dersSayisiOzel % 4 !== 0)) donem = false;
     });
+    // @ts-expect-error: manuel yoksa karşılaştırma zaten yanlış çıkar
     var zincir = h.hak - (h.manuel > 0 ? h.manuel : 0);
     var g = Math.min(G, Math.max(0, zincir));
     if (g > 0) {

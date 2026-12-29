@@ -73,6 +73,9 @@ const komut = (c, a, o = {}) => { const r = spawnSync(c, a, { cwd: KOK, encoding
     }
     return { hatalar, ozet: n + ' dosya/blok' };
   });
+  // Uygulamayı açmaz, kaynağı okur (teknik adı: static type checking)
+  adim('tür denetimi: hesap kodu sıkı; bütün kaynakta tanımsız ad ve yanlış alan adı yok', () => require('../tur-denetimi').kos());
+  adim('tür denetimi bozuk kaynağı yakalıyor mu', () => require('../tur-denetimi').kendiniDene());
   for (const t of ['eg-odeme-test.js', 'sube-gelir-test.js', 'asistan-test.js', 'ogrenci-yoklama-test.js']) {
     await adim('sunucu/hesap birim testi: ' + t, () => { const r = komut('node', ['tools/' + t]); return { hatalar: r.kod === 0 ? [] : ['  ✗ ' + r.cikti.split('\n').slice(-5).join('\n    ')] }; });
   }

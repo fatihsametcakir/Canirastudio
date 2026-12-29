@@ -15,6 +15,7 @@ import { S } from '../cekirdek/durum.js';
 // (sinifId ile eşleşen) geçmiş ödemesi bulunanlar. Sınıf birleştirme/taşıma
 // sonrası öğrenci kayıttan çıksa da geçmişte kazanılmış geliri o sınıfın
 // (ve eski eğitmenin) raporlarından kaybolmasın diye.
+/** @param {Sinif} si @returns {Set<string>} */
 export function sinifIlgiliOgrenciIdleri(si) {
   const set = new Set((si.kayitlar || []).map(k => k.ogrenciId));
   S.odemeler.forEach(o => {
@@ -24,7 +25,9 @@ export function sinifIlgiliOgrenciIdleri(si) {
 }
 // Bir sınıfın bir dönemindeki geliri, iade edilen derslerin payı kadar azalmıştır.
 // Bu fonksiyon o azalmayı (öğrenci bazında) gösterir; kâr hesabına tekrar katılmaz.
+/** @param {Sinif} si @param {number} donemIdx @returns {{ toplam: number, kalemler: Kalem[] }} */
 export function sinifIadeEtkisiDonem(si, donemIdx) {
+  /** @type {Kalem[]} */
   const kalemler = [];
   sinifIlgiliOgrenciIdleri(si).forEach(ogId => {
     const ods = odemelerOgSinif(ogId, si.id);
@@ -32,7 +35,7 @@ export function sinifIadeEtkisiDonem(si, donemIdx) {
     const k = (si.kayitlar || []).find(x => x.ogrenciId === ogId);
     const paketMi = k ? k.tip === 'paket' : ods.some(o => o.paketTipi === true);
     if (!paketMi) return;
-    const pay = iadeUygula => {
+    const pay = /** @param {boolean} iadeUygula */ iadeUygula => {
       let t = 0;
       hesaplaOdemeDersTarihleri(ogId, si.id, iadeUygula).forEach(({ od, tarihler, dusum }) => {
         if (dusum) tarihler = tarihler.concat(dusum);
@@ -50,6 +53,7 @@ export function sinifIadeEtkisiDonem(si, donemIdx) {
   });
   return { toplam: kalemler.reduce((a, x) => a + x.tutar, 0), kalemler };
 }
+/** @param {Sinif} si @param {number} donemIdx @returns {number} */
 export function sinifGelirDonemProrated(si, donemIdx) {
   let toplam = 0;
   sinifIlgiliOgrenciIdleri(si).forEach(ogId => {
@@ -78,10 +82,18 @@ export function sinifGelirDonemProrated(si, donemIdx) {
 // Bilgi olarak "hak ediş" (o ay verilen derslere düşen kısım) ayrıca gösterilir.
 // Kira takvim ayı başınadır. Asistan payı, 4 haftalık dönemi bittiği (ödeme günü geldiği) ay gider yazılır.
 // Kâr eksiye düşebilir (zarar gizlenmez).
+/** @type {Record<string, OdemeDersleri[]> | null} */
 export let _hodCache = null;
+/** @param {Sinif} si @returns {AyHaritasi} */
 export function sinifGelirAyHaritasi(si) {
+  /** @type {AyHaritasi} */
   const harita = {};
-  const ekle = (ay, ogId, od, tutar) => {
+  const ekle = /** @param {Ay} ay @param {string} ogId @param {Odeme} od @param {number} tutar */ (
+    ay,
+    ogId,
+    od,
+    tutar
+  ) => {
     const h = harita[ay] || (harita[ay] = { toplam: 0, kalemler: [] });
     h.toplam += tutar;
     let kl = h.kalemler.find(x => x.odemeId === (od && od.id) && x.ogrenciId === ogId);
@@ -111,15 +123,24 @@ export function sinifGelirAyHaritasi(si) {
   });
   return harita;
 }
+/** @param {Sinif} si @returns {AyHaritasi} */
 function sinifNakitAyHaritasi(si) {
+  /** @type {AyHaritasi} */
   const harita = {};
-  const ekle = (ay, ogId, od, tutar, iade) => {
-    const h = harita[ay] || (harita[ay] = { toplam: 0, kalemler: [] });
-    h.toplam += tutar;
-    const kl = h.kalemler.find(x => x.odemeId === od.id && !!x.iade === !!iade);
-    if (kl) kl.tutar += tutar;
-    else h.kalemler.push({ ogrenciId: ogId, odemeId: od.id, tutar, iade: !!iade });
-  };
+  const ekle =
+    /** @param {Ay} ay @param {string} ogId @param {Odeme} od @param {number} tutar @param {boolean} iade */ (
+      ay,
+      ogId,
+      od,
+      tutar,
+      iade
+    ) => {
+      const h = harita[ay] || (harita[ay] = { toplam: 0, kalemler: [] });
+      h.toplam += tutar;
+      const kl = h.kalemler.find(x => x.odemeId === od.id && !!x.iade === !!iade);
+      if (kl) kl.tutar += tutar;
+      else h.kalemler.push({ ogrenciId: ogId, odemeId: od.id, tutar, iade: !!iade });
+    };
   S.odemeler.forEach(o => {
     if (o.sinifId !== si.id) return;
     if (o.tarih) ekle(o.tarih.slice(0, 7), o.ogrenciId, o, o.tutar || 0, false);
@@ -127,6 +148,7 @@ function sinifNakitAyHaritasi(si) {
   });
   return harita;
 }
+/** @returns {SinifAyBilgisi[]} */
 export function ayBilgiHazirla() {
   _hodCache = {};
   setTimeout(() => {
@@ -143,12 +165,13 @@ export function ayBilgiHazirla() {
   });
 }
 // O ay ÖDEME GÜNÜ gelen (dönem bitişinin ertesi günü o ayda olan) asistan dönem ödemeleri toplamı
+/** @param {Sinif} si @param {Ay} ay @param {number} aktifSay @returns {{ a1: number, a2: number }} */
 export function sinifAsistanOdemeleriAyda(si, ay, aktifSay) {
   const eg1 = S.egitmenler.find(e => e.id === si.egitmenId),
     eg2 = S.egitmenler.find(e => e.id === si.egitmen2Id);
   if (!((eg1 && !eg1.basEgitmen) || (eg2 && !eg2.basEgitmen && (si.asistan2Pct || 0) > 0))) return { a1: 0, a2: 0 };
   const [y, m] = ay.split('-').map(Number);
-  const ds = x =>
+  const ds = /** @param {Date} x */ x =>
     x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0');
   const i0 = Math.max(0, egDonemIndex(si, ds(new Date(y, m - 1, 1))) - 1),
     i1 = egDonemIndex(si, ds(new Date(y, m, 0))) + 1;
@@ -172,12 +195,15 @@ export function sinifAsistanOdemeleriAyda(si, ay, aktifSay) {
   return { a1, a2 };
 }
 // Dönem gelirini başka bir işlevle hesaplatarak çalıştırır (kapanan sınıfta: yalnız kapanış gününe kadarki dersler)
+/** @template T @param {(si: Sinif, donemIdx: number) => number} gecici @param {() => T} is */
 export function donemGeliriyle(gecici, is) {
   const asil = sinifGelirDonemProrated;
+  // @ts-expect-error: işlev bilerek geçici olarak değiştirilir
   sinifGelirDonemProrated = gecici;
   try {
     return is();
   } finally {
+    // @ts-expect-error
     sinifGelirDonemProrated = asil;
   }
 }

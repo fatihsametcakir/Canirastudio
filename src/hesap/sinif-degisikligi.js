@@ -6,6 +6,13 @@ import { donemAnahtarlariniHesapla } from './ogrenci-donemleri.js';
 import { SUBE } from '../sube/sube.js';
 import { sinifBulTum, sinifSubeIdsi } from '../sube/sube-siniflari.js';
 
+/**
+ * @param {string} ogId
+ * @param {string} eskiSiId
+ * @param {string} yeniSiId
+ * @param {Tarih} degisimTarihStr
+ * @param {Tarih} [yeniBas]
+ */
 export async function ogrenciSinifDegistirOdemeleriBol(ogId, eskiSiId, yeniSiId, degisimTarihStr, yeniBas) {
   const _gunT = bugunTarih() < degisimTarihStr ? bugunTarih() : degisimTarihStr,
     _yb = yeniBas && yeniBas > _gunT ? yeniBas : ''; // _gunT: işlemin yapıldığı gün
@@ -99,7 +106,7 @@ export async function ogrenciSinifDegistirOdemeleriBol(ogId, eskiSiId, yeniSiId,
     // KENDİ numaralandırmasına göre yeniden hesaplanır. Aynı sebepten (dönem
     // sınırı ortadan kesebilir) her iki parçaya da GERÇEK ders sayısını
     // dersSayisiOzel ile sabitliyoruz.
-    const eskiAylar = donemAnahtarlariniHesapla(eskiSi, gecmis);
+    const eskiAylar = donemAnahtarlariniHesapla(/** @type {Sinif} */ (eskiSi), gecmis);
     const yeniAylar = donemAnahtarlariniHesapla(yeniSi, kalan);
     const eskiTutar = Math.round(((od.tutar || 0) * (gecmis.length + _dn)) / (tarihler.length + _dn));
     const yeniTutar = (od.tutar || 0) - eskiTutar;
@@ -120,6 +127,7 @@ export async function ogrenciSinifDegistirOdemeleriBol(ogId, eskiSiId, yeniSiId,
         paketTipi: true,
         dersSayisiOzel: gecmis.length
       };
+    /** @type {Omit<Odeme, 'id'>} */
     const yeniData = {
       ogrenciId: ogId,
       sinifId: yeniSiId,

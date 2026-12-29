@@ -9,22 +9,23 @@ import { bugunTarih } from '../cekirdek/tarih.js';
 // sınıfın kendi 1. dönemi, açıldığı günden itibaren tam 4 hafta sürer.
 export const DONEM_GUN = 28;
 export let _RD = 0,
-  _ODX = null,
-  _ODX_ARR = null,
+  /** @type {Map<string, Odeme[]>} */ _ODX = /** @type {any} */ (null),
+  /** @type {Odeme[] | null} */ _ODX_ARR = null,
   _ODX_LEN = -1,
-  _SDB_MAP = null;
+  /** @type {Map<string, Tarih>} */ _SDB_MAP = /** @type {any} */ (null);
 export function _rdAc() {
   _RD++;
 }
 export function _rdKapat() {
   if (--_RD <= 0) {
     _RD = 0;
-    _ODX = null;
+    _ODX = /** @type {any} */ (null);
     _ODX_ARR = null;
-    _SDB_MAP = null;
+    _SDB_MAP = /** @type {any} */ (null);
   }
 }
 // Bir öğrencinin bir sınıftaki ödemeleri (S.odemeler sırasıyla). Çizim sürerken dizinden, aksi halde eski yoldan.
+/** @param {string} ogId @param {string} siId @returns {Odeme[]} */
 export function odemelerOgSinif(ogId, siId) {
   if (_RD > 0) {
     const A = S.odemeler || [];
@@ -46,6 +47,7 @@ export function odemelerOgSinif(ogId, siId) {
   }
   return S.odemeler.filter(o => o.ogrenciId === ogId && o.sinifId === siId);
 }
+/** @param {Sinif} si @returns {Tarih} */
 export function sinifDonemBaslangic(si) {
   if (si.donemBaslangic) return si.donemBaslangic;
   // Alan boşsa (eski sınıflar), sabit bir tarihe ihtiyaç var — her seferinde
@@ -73,6 +75,7 @@ export function sinifDonemBaslangic(si) {
   return bugunTarih();
 }
 const _TMS = new Map();
+/** @param {Tarih} str */
 function _tarihMs(str) {
   // 'YYYY-AA-GG' → yerel gece yarısı (ms); saf işlev, kalıcı önbellek
   let v = _TMS.get(str);
@@ -83,6 +86,7 @@ function _tarihMs(str) {
   }
   return v;
 }
+/** @param {Sinif} si @param {Tarih} tarihStr @returns {number} */
 export function sinifDonemIndex(si, tarihStr) {
   const bas = _tarihMs(sinifDonemBaslangic(si));
   const t = _tarihMs(tarihStr);
@@ -91,6 +95,7 @@ export function sinifDonemIndex(si, tarihStr) {
 }
 // ── Ders günü değişen sınıfta EĞİTMEN dönemi ──: yeni gündeki ilk ders (donemGunKayma) sonrasındaki dönemler, aynı takvim haftasında yeni günde başlar.
 // Öğrenci hesapları bunu kullanmaz (sinifDonemIndex / sinifDonemAraligi aynen).
+/** @param {Sinif} si @param {number} idx */
 function egDonemBas(si, idx) {
   const b = sinifDonemAraligi(si, idx).bas,
     L = (si.donemGunKayma || []).filter(Boolean).slice().sort();
@@ -103,12 +108,14 @@ function egDonemBas(si, idx) {
   }
   return b;
 }
+/** @param {Sinif} si @param {number} idx @returns {DonemAralik} */
 export function egDonemAraligi(si, idx) {
   if (!(si.donemGunKayma || []).length) return sinifDonemAraligi(si, idx);
   const bitis = egDonemBas(si, idx + 1);
   bitis.setDate(bitis.getDate() - 1);
   return { bas: egDonemBas(si, idx), bitis };
 }
+/** @param {Sinif} si @param {Tarih} tarihStr @returns {number} */
 export function egDonemIndex(si, tarihStr) {
   const i = sinifDonemIndex(si, tarihStr);
   if (i < 0 || !(si.donemGunKayma || []).length) return i;
@@ -116,9 +123,11 @@ export function egDonemIndex(si, tarihStr) {
   if (t < egDonemBas(si, i).getTime()) return i - 1;
   return t >= egDonemBas(si, i + 1).getTime() ? i + 1 : i;
 }
+/** @param {Sinif} si @returns {number} */
 export function egGuncelDonemIndex(si) {
   return egDonemIndex(si, bugunTarih());
 }
+/** @param {Sinif} si @param {number} idx @returns {DonemAralik} */
 export function sinifDonemAraligi(si, idx) {
   const bas = new Date(sinifDonemBaslangic(si) + 'T00:00:00');
   const donemBas = new Date(bas);
@@ -127,6 +136,7 @@ export function sinifDonemAraligi(si, idx) {
   donemBitis.setDate(donemBitis.getDate() + DONEM_GUN - 1);
   return { bas: donemBas, bitis: donemBitis };
 }
+/** @param {Sinif} si @returns {number} */
 export function sinifGuncelDonemIndex(si) {
   const simdi = simdikiZaman();
   const s =
@@ -138,17 +148,21 @@ export function sinifGuncelDonemIndex(si) {
   return sinifDonemIndex(si, s);
 }
 // ── GRUP ÖDEME ─────────────────────────────────────────
+/** @param {string} ogId @param {string} siId */
 export function ogSiOd(ogId, siId) {
   return odemelerOgSinif(ogId, siId);
 }
 
 // Başka modüllerden değiştirilebilen değerler
+/** @param {Map<string, Odeme[]>} v */
 export function ata__ODX(v) {
   return (_ODX = v);
 }
+/** @param {Odeme[]} v */
 export function ata__ODX_ARR(v) {
   return (_ODX_ARR = v);
 }
+/** @param {Map<string, Tarih>} v */
 export function ata__SDB_MAP(v) {
   return (_SDB_MAP = v);
 }

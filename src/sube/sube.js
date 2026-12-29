@@ -1,5 +1,6 @@
 import { PAGE, S, S_RAW } from '../cekirdek/durum.js';
 import { db } from '../cekirdek/veritabani.js';
+import { L3 } from '../dil/ceviri.js';
 import { ONAY_ISLEM, OnayGecersiz } from '../onay/onay-islemleri.js';
 import { giderDocId, giderSubeYenile } from '../parametre/gider-ayarlari.js';
 import { ata_DEVAMSIZ_SECIM } from '../rapor/pasif-ogrenciler.js';

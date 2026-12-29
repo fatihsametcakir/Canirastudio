@@ -1,4 +1,5 @@
 // State
+/** @type {Veri} */
 export let S = {
   ogrenciler: [],
   siniflar: [],
@@ -13,6 +14,8 @@ export let S = {
   ogrenciGecmisi: [],
   sinifGecmisi: []
 };
+/** Şube süzgecinden geçmemiş hali
+ * @type {Partial<Veri>} */
 export const S_RAW = {};
 export const S_IMZA = {};
 export let SEG_CINSIYET = 'k',

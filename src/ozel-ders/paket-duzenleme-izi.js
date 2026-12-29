@@ -17,7 +17,7 @@ export function ozelPaketFarklar(eski, yeni) {
       (v || [])
         .map(i => {
           const e = S.egitmenler.find(x => x.id === i);
-          return e ? (e.ad + ' ' + (e.soyad || '')).trim() : '?';
+          return e ? e.ad : '?';
         })
         .join(', ') || '—';
   ekle('tutar', t('onay_a_tutar'), onayTL, sayi);

@@ -17,6 +17,7 @@ import { ekGelirAyToplami } from '../parametre/ek-gelirler.js';
 import { ekGiderAyToplami } from '../parametre/ek-giderler.js';
 
 // Bir takvim ayının tüm gelir/gider tablosu — Ana Sayfa, Aylık Gelir, Gider Raporu, Trend hep bunu kullanır
+/** @param {Ay} ay @param {SinifAyBilgisi[]} [bilgi] @returns {AySonucu} */
 export function ayHesapla(ay, bilgi) {
   bilgi = bilgi || ayBilgiHazirla();
   const simdi = simdikiZaman();
@@ -45,12 +46,13 @@ export function ayHesapla(ay, bilgi) {
   const ozelGelir = ozelKalemler.reduce((s, p) => s + (p.tutar || 0), 0);
   const ozelIlk = ozelGelirKalemleri().reduce(
     (mm, p) => (p.tarih && (!mm || p.tarih.slice(0, 7) < mm) ? p.tarih.slice(0, 7) : mm),
-    null
+    /** @type {Ay | null} */ (null)
   );
   const ozelStudyoKira =
     ozelGelir > 0 || (ozelIlk && ozelIlk <= curAy && ozelIlk <= ay) ? ozelStudyoKiraTarihte(ayBas) : 0;
   const _ek = ekGiderAyToplami(ay);
   const _eg = ekGelirAyToplami(ay);
+  /** @type {Kalem[]} */
   const bolKalemler = []; // sınıflara bölünecek kalemler (aylık tutar)
   if (yeniMantik) {
     if (ozelStudyoKira > 0 && ozelKiraBolunurMu(ayBas))
@@ -64,6 +66,7 @@ export function ayHesapla(ay, bilgi) {
     const si_ = x.b.si;
     let pp = yeniMantik ? 0 : taban + (i < artan ? 1 : 0);
     if (pratikBol) pp = pratikCmtPay(si_, aBas, aBit, pratikToplam / pratikCumartesiSayisi(aBas, aBit));
+    /** @type {Kalem[]} */
     const kal = [];
     bolKalemler.forEach(k => {
       const v = bolunmusPay(si_, aBas, aBit, k.tutar);

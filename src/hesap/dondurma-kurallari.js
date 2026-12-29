@@ -10,12 +10,14 @@ import { sinifBulTum } from '../sube/sube-siniflari.js';
 const DONMA_HAK = 4,
   DONMA_HAK_OGR = 8,
   DONMA_EN_AZ = 2;
-export const donmaEnAz = kalan => Math.max(1, Math.min(DONMA_EN_AZ, kalan)); // en az 2 ders; hakkı 1 ders kalan o 1 dersi dondurabilir
+export const donmaEnAz = /** @param {number} kalan */ kalan => Math.max(1, Math.min(DONMA_EN_AZ, kalan)); // en az 2 ders; hakkı 1 ders kalan o 1 dersi dondurabilir
+/** @param {Tarih} t @param {number} n */
 export function donmaGun(t, n) {
   const d = new Date(t + 'T00:00:00');
   d.setDate(d.getDate() + n);
   return _gunStr(d);
 }
+/** @param {Sinif} si @param {Tarih} bas @param {(gun: Tarih) => boolean | void} fn */
 export function donmaDersYuru(si, bas, fn) {
   // başlangıçtan itibaren geçerli (tatil/iptal olmayan) ders günleri; fn true dönünce durur
   const no = sinifGunNo(si),
@@ -28,6 +30,7 @@ export function donmaDersYuru(si, bas, fn) {
   }
   return null;
 }
+/** @param {Sinif} si @param {Tarih} bas @param {Tarih} bit @returns {number} */
 export function donmaDersSay(si, bas, bit) {
   let n = 0;
   if (si && bas < bit)
@@ -37,19 +40,22 @@ export function donmaDersSay(si, bas, bit) {
     });
   return n;
 } // [bas,bit)
+/** @param {Sinif} si @param {Tarih} bas @param {number} n @returns {Tarih} */
 export function donmaSonu(si, bas, n) {
   let k = 0;
   const donus = donmaDersYuru(si, bas, () => k++ === n);
   return donmaGun(donus || donmaGun(bas, n * 7), -1);
 } // n ders donunca son donuk gün = dönüş dersinden bir önceki gün
+/** @param {string} ogId @param {string} siId */
 export function donmaOlaylari(ogId, siId) {
   return S.ogrenciGecmisi.filter(
     g => g.ogrenciId === ogId && g.sinifId === siId && g.olay === 'dondur' && g.donma && g.tarih
   );
 }
+/** @param {GecmisOlay} g @returns {Tarih} */
 export function donmaBitisi(g) {
   // ilk donuk OLMAYAN gün: elle çözme / sınıftan ayrılma / süre sonu, hangisi önceyse
-  let b = donmaGun(g.donma.son, 1);
+  let b = donmaGun(/** @type {Donma} */ (g.donma).son, 1);
   S.ogrenciGecmisi.forEach(x => {
     if (
       x.ogrenciId === g.ogrenciId &&
@@ -65,9 +71,11 @@ export function donmaBitisi(g) {
   return b < g.tarih ? g.tarih : b;
 }
 // Günü henüz gelmemiş otomatik çözme sayılmaz: tarihi ileri olan bir cihaz erken çözdüyse dondurma sürer (donmaEsitle geri düzeltir)
+/** @param {GecmisOlay} g */
 export function donmaErkenCoz(g) {
   return S.ogrenciGecmisi.find(x => x.otomatik && x.olay === 'coz' && x.id === 'coz_' + g.id && x.tarih > bugunTarih());
 }
+/** @param {GecmisOlay} g */
 function donmaKapandiMi(g) {
   return S.ogrenciGecmisi.some(
     x =>
@@ -78,26 +86,30 @@ function donmaKapandiMi(g) {
       (x.olusturma || 0) >= (g.olusturma || 0)
   );
 }
+/** @param {string} ogId @param {string} siId */
 export function donmaAktif(ogId, siId) {
   const l = donmaOlaylari(ogId, siId)
     .filter(g => !donmaKapandiMi(g))
     .sort((a, b) => (a.olusturma || 0) - (b.olusturma || 0));
   return l.length ? l[l.length - 1] : null;
 } // süren ya da planlı
+/** @param {string} ogId @param {string} siId */
 export function donmaPlan(ogId, siId) {
   const g = donmaAktif(ogId, siId);
   return g && g.tarih > bugunTarih() ? g : null;
 }
+/** @param {Ogrenci | undefined} og @param {Tarih} tarih */
 function donmaDonemi(og, tarih) {
   // öğrencinin stüdyoya kayıt tarihinden itibaren 12 aylık dönem [bas,bit)
   const k = og && og._ct ? bugunTarihDe(new Date(og._ct)) : tarih.slice(0, 4) + '-01-01',
     p = k.split('-').map(Number),
-    yil = y => _gunStr(new Date(y, p[1] - 1, p[2]));
+    yil = /** @param {number} y */ y => _gunStr(new Date(y, p[1] - 1, p[2]));
   let y = +tarih.slice(0, 4);
   if (yil(y) > tarih) y--;
   if (y < p[0]) y = p[0];
   return { bas: yil(y), bit: yil(y + 1) };
 }
+/** @param {string} ogId @param {string} siId @param {Tarih} [tarih] @param {boolean} [ogrenciMi] */
 export function donmaKullanim(ogId, siId, tarih, ogrenciMi) {
   // o tarihin 12 aylık döneminde bu sınıfta (taşındığı sınıflar dahil) kullanılan ve kalan dondurma hakkı
   const og = S.ogrenciler.find(o => o.id === ogId),
@@ -118,6 +130,7 @@ export function donmaKullanim(ogId, siId, tarih, ogrenciMi) {
   if (!ogr && ders > 0) kalan = 0; // standart: tek seferde, bölünmez
   return { ogr, hak, ders, kalan, donem: don, ids: [...ids] };
 }
+/** @param {string} ogId @param {string} siId @returns {Aralik[]} */
 export function ogrenciDonukAraliklariniHesapla(ogId, siId) {
   const olaylar = S.ogrenciGecmisi
     .filter(
@@ -128,12 +141,13 @@ export function ogrenciDonukAraliklariniHesapla(ogId, siId) {
         g.tarih
     )
     .sort((a, b) => a.tarih.localeCompare(b.tarih) || (a.olusturma || 0) - (b.olusturma || 0));
+  /** @type {Aralik[]} */
   const araliklar = [];
-  let acikBaslangic = null,
-    sonGun = null; // sonGun: süreli dondurmanın son donuk günü (eski, süresiz dondurmada null)
-  const kapat = t => {
+  let acikBaslangic = /** @type {Tarih | null} */ (null),
+    sonGun = /** @type {Tarih | null} */ (null); // sonGun: süreli dondurmanın son donuk günü (eski, süresiz dondurmada null)
+  const kapat = /** @param {Tarih} t */ t => {
     const b = sonGun ? donmaGun(sonGun, 1) : t;
-    araliklar.push([acikBaslangic, b < t ? b : t]);
+    araliklar.push([/** @type {Tarih} */ (acikBaslangic), b < t ? b : t]);
     acikBaslangic = null;
     sonGun = null;
   };
@@ -162,6 +176,7 @@ export function ogrenciDonukAraliklariniHesapla(ogId, siId) {
   }
   return araliklar;
 }
+/** @param {Aralik[]} araliklar @param {Tarih} tarihStr */
 export function tarihDondurulmusMu(araliklar, tarihStr) {
   return araliklar.some(
     a => (tarihStr >= a[0] && tarihStr < a[1] && !(a.d0 && tarihStr === a[0])) || (a.d1 && tarihStr === a[1])

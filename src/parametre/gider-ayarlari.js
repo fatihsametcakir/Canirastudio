@@ -155,6 +155,7 @@ export async function giderAyarlariniKaydet(
 }
 // Senkron erişim için önbellek — özel ders stüdyo kirası, grup dersleri kira geçmişi
 // ve Cumartesi pratik kirası geçmişi/iptalleri birçok yerde senkron render fonksiyonunda kullanılıyor
+/** @type {GiderAyarlari} */
 export let GIDER_AYARLARI = {
   kira: 0,
   basEgitmenPayPct: 30,

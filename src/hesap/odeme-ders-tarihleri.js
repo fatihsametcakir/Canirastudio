@@ -14,6 +14,7 @@ import { _hodCache } from './sinif-geliri.js';
 import { sinifGunNo, sinifIlkDers, sinifSonrakiDers } from './sinif-gunleri.js';
 
 // iadeUygula=false: iade kayıtları yok sayılır (ödeme kaydına yazan işlemler için ham dağılım)
+/** @param {string} ogId @param {string} siId @param {boolean} [iadeUygula] @returns {OdemeDersleri[]} */
 export function hesaplaOdemeDersTarihleri(ogId, siId, iadeUygula = true) {
   if (typeof _hodCache !== 'undefined' && _hodCache) {
     const _k = ogId + '|' + siId + '|' + iadeUygula;
@@ -21,8 +22,9 @@ export function hesaplaOdemeDersTarihleri(ogId, siId, iadeUygula = true) {
   }
   return _hodAsil(ogId, siId, iadeUygula);
 }
+/** @param {string} ogId @param {string} siId @param {boolean} [iadeUygula] @returns {OdemeDersleri[]} */
 export function _hodAsil(ogId, siId, iadeUygula = true) {
-  const si = S.siniflar.find(s => s.id === siId);
+  const si = /** @type {Sinif} */ (S.siniflar.find(s => s.id === siId));
   if (!si) return [];
   const ods = odemelerOgSinif(ogId, siId);
   const k = (si.kayitlar || []).find(x => x.ogrenciId === ogId);
@@ -43,23 +45,27 @@ export function _hodAsil(ogId, siId, iadeUygula = true) {
   const donukAraliklari = ogrenciDonukAraliklariniHesapla(ogId, siId);
   const pasifAr = ogrenciPasifAraliklari(ogId, siId);
 
+  /** @param {Date} t */
   function dateStr(t) {
     const y = t.getFullYear(),
       m = String(t.getMonth() + 1).padStart(2, '0'),
       d = String(t.getDate()).padStart(2, '0');
     return y + '-' + m + '-' + d;
   }
+  /** @param {Tarih} tarihStr */
   function gecersiz(tarihStr) {
     return (
       tatilSet.has(tarihStr) || tarihDondurulmusMu(donukAraliklari, tarihStr) || tarihDondurulmusMu(pasifAr, tarihStr)
     );
   }
+  /** @param {Tarih} tarihStr */
   function ilkDersGunu(tarihStr) {
     return sinifIlkDers(si, tarihStr, dersGunu);
   }
   // nDersSonra ile birebir aynı ilerleme mantığı, ama sadece son tarihi değil
   // yol boyunca geçtiği TÜM geçerli (tatil olmayan VE dondurulmamış) ders
   // tarihlerini toplar.
+  /** @param {Date} bas @param {number} n */
   function nDersTarihleri(bas, n) {
     const liste = [];
     let t = new Date(bas.getFullYear(), bas.getMonth(), bas.getDate());
@@ -78,12 +84,13 @@ export function _hodAsil(ogId, siId, iadeUygula = true) {
     return { liste, sonTarih: new Date(t.getFullYear(), t.getMonth(), t.getDate()) };
   }
 
+  /** @type {OdemeDersleri[]} */
   const sonuc = [];
-  let zincirBitis = null;
+  let /** @type {Date} */ zincirBitis = /** @type {any} */ (null);
   const gorulenDonem3 = new Set(),
-    _mD = { kul: [] };
+    _mD = /** @type {ManuelDefter} */ ({ kul: [] });
   for (const od of siraliOd) {
-    const aySayisi = (od.aylar || []).length > 0 ? od.aylar.length : 1;
+    const aySayisi = (od.aylar || []).length > 0 ? /** @type {string[]} */ (od.aylar).length : 1;
     // bkz. hesaplaKayit'teki aynı isimli yorum — bölünmüş ödemelerde dönem
     // sayısı × 4 gerçek ders sayısını yansıtmayabilir, dersSayisiOzel varsa
     // onu kullan.
@@ -100,7 +107,7 @@ export function _hodAsil(ogId, siId, iadeUygula = true) {
     if (!zincirBitis) {
       donemBas = ilkDersGunu(od.zincirBas && od.zincirBas > odBasGun(od) ? od.zincirBas : odBasGun(od));
     } else {
-      zincirBitis = manuelTuket(_mD, k, od, zincirBitis, si, gecersiz, dateStr, pasifAr);
+      zincirBitis = manuelTuket(_mD, /** @type {Kayit} */ (k), od, zincirBitis, si, gecersiz, dateStr, pasifAr);
       donemBas = zincirDonemBasi(od, zincirBitis, ilkDersGunu(odBasGun(od)), ogId, siId, gecersiz, dateStr, pasifAr);
     }
     let _pasifKes = false,
@@ -142,6 +149,7 @@ export function _hodAsil(ogId, siId, iadeUygula = true) {
 // "YYYY-AA") ve yeni (dönem, "dN") anahtar formatlarının ikisini de anlar — bir dönem
 // iki takvim ayına yayılıyorsa ikisi de sete eklenir. "Bu ay ödendi mi" rozetleri ve
 // çakışan-ödeme tespiti gibi hâlâ takvim ayına göre çalışan yerler bunu kullanır.
+/** @param {Odeme} od */
 export function odemeGercekAylar(od) {
   const set = new Set();
   (od?.aylar || []).forEach(a => {
@@ -162,6 +170,7 @@ export function odemeGercekAylar(od) {
   });
   return set;
 }
+/** @param {Odeme} od @param {Ay} ayKeyHedef */
 export function odemeAyiKapsiyorMu(od, ayKeyHedef) {
   return odemeGercekAylar(od).has(ayKeyHedef);
 }
