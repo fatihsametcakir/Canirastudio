@@ -1,3 +1,4 @@
+import { ogSadeceOzelIsaretle } from '../ogrenci/ozel-ders-kapsami.js';
 import { CUR_OZEL_OG, S, ata_CUR_OZEL_OG } from '../cekirdek/durum.js';
 import { bugunTarih, formatDate } from '../cekirdek/tarih.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
@@ -180,6 +181,9 @@ export async function saveOzelPaket() {
           olusturma: Date.now(),
           aktif: true
         });
+      try {
+        await ogSadeceOzelIsaretle(CUR_OZEL_OG);
+      } catch (e) {} // paket kaydedildi; işaret yazılamazsa düzenleme penceresi yine işaretli açılır
       // Yeni pakette alınan ilk ödeme de bildirim/geçmişte görünsün
       if ((Number(odenen) || 0) > 0)
         ogrenciOlayEkle(CUR_OZEL_OG, null, null, 'ozel_odeme_eklendi', null, null, {

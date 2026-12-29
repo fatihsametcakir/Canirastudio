@@ -19,7 +19,7 @@ import {
 import { _ogSiraArr, ata__ogSiraArr } from '../ortak/gezinme.js';
 import { bosCta } from '../ortak/metin.js';
 import { RENK_BAR } from '../ortak/renkler.js';
-import { ozelDersPaketiVarMi } from '../ozel-ders/ozel-ogrenciler.js';
+import { ozelPaketAktifMi } from '../hesap/ozel-ders.js';
 import { dansAd, dansAdCevir, dansTuruId } from '../sinif/dans-turleri.js';
 import { SINIF_GUNLER, saatSiraDegeri } from '../sinif/siniflar-ekrani.js';
 
@@ -217,6 +217,27 @@ function ogFiltreKutulari() {
   ss.style.setProperty('color', OG_GRUPLU ? 'var(--green)' : 'var(--text)', 'important');
   if (typeof ogDansKutu === 'function') ogDansKutu();
 }
+// Öğrenciler listesi: özel ders öğrencisi mi, bitmemiş paketi var mı ('aktif' / 'pasif'; değilse '')
+function ogSinifKaydiVar(o) {
+  return S.siniflar.some(si => ogSinifUygun(si) && (si.kayitlar || []).some(k => k.ogrenciId === o.id));
+}
+function ogOzelDurum(o) {
+  if (o.asistan || OG_SINIF !== 'hepsi' || OG_DANS !== 'hepsi') return '';
+  const tum = S.ozelPaketler.filter(p => p.ogrenciId === o.id),
+    durum = (o.durum || 'aktif') === 'aktif' ? 'aktif' : 'pasif';
+  if (!tum.length) return o.sadeceOzelDers && OG_EGITMEN === 'hepsi' && !ogSinifKaydiVar(o) ? durum : ''; // işaretli, paketi henüz girilmemiş
+  const pk = OG_EGITMEN === 'hepsi' ? tum : tum.filter(p => (p.egitmenIds || []).includes(OG_EGITMEN));
+  if (!pk.length) return '';
+  return durum === 'aktif' && pk.some(ozelPaketAktifMi) ? 'aktif' : 'pasif';
+}
+// Durum düğmesi (Aktif / Pasif / Donuk / Tümü) bu öğrenciyi listeye alır mı
+function ogListedeMi(o, f) {
+  if (f === 'hepsi') return true;
+  if (f === 'dondu') return ogDonukMu(o);
+  const oz = ogOzelDurum(o);
+  if (oz === f) return true;
+  return !(oz && !ogSinifKaydiVar(o)) && ((o.durum || 'aktif') === 'pasif' ? 'pasif' : 'aktif') === f;
+}
 function ogSinifUygun(si) {
   return (
     (OG_DANS === 'hepsi' || (typeof dansTuruId === 'function' && dansTuruId(si) === OG_DANS)) &&
@@ -250,8 +271,8 @@ export function renderOgrenciler() {
     };
     const sayilan = S.ogrenciler.filter(o => !o.asistan && _uygun(o));
     const adet = {
-      aktif: sayilan.filter(o => (o.durum || 'aktif') === 'aktif').length,
-      pasif: sayilan.filter(o => o.durum === 'pasif').length,
+      aktif: sayilan.filter(o => ogListedeMi(o, 'aktif')).length,
+      pasif: sayilan.filter(o => ogListedeMi(o, 'pasif')).length,
       dondu: sayilan.filter(ogDonukMu).length,
       hepsi: sayilan.length
     };
@@ -282,9 +303,7 @@ export function renderOgrenciler() {
   const aramaEl = document.getElementById('og-arama');
   const arama = (aramaEl ? aramaEl.value : '').toLowerCase().trim();
   let liste = S.ogrenciler;
-  if (OG_FILTER === 'aktif') liste = liste.filter(o => (o.durum || 'aktif') === 'aktif');
-  else if (OG_FILTER === 'pasif') liste = liste.filter(o => o.durum === 'pasif');
-  else if (OG_FILTER === 'dondu') liste = liste.filter(ogDonukMu);
+  liste = liste.filter(o => ogListedeMi(o, OG_FILTER));
   if (OG_CINSIYET !== 'hepsi') liste = liste.filter(o => o.cinsiyet === OG_CINSIYET);
   if (!arama) liste = liste.filter(o => !o.asistan); // asistanlar yalnız aramada görünür (aktif/pasif/tümü listelerinde yok)
   if (arama)
@@ -323,8 +342,15 @@ export function renderOgrenciler() {
   }
   const gruplar = {};
   const sinifsizlar = [];
-  const sadeceOzel = [];
+  const ozelOgr = [];
   const asistanlar = [];
+  // Özel ders kartına girer mi; sınıf gruplarına yalnız öğrencinin kendi durumu süzgece uyuyorsa girer
+  const ozelde = og =>
+    OG_FILTER !== 'dondu' && !!ogOzelDurum(og) && (OG_FILTER === 'hepsi' || ogOzelDurum(og) === OG_FILTER);
+  const grupta = og =>
+    OG_FILTER === 'hepsi' ||
+    OG_FILTER === 'dondu' ||
+    ((og.durum || 'aktif') === 'pasif' ? 'pasif' : 'aktif') === OG_FILTER;
   liste.forEach(og => {
     if (og.asistan) {
       if (arama) asistanlar.push(og);
@@ -335,10 +361,10 @@ export function renderOgrenciler() {
       const _d = adlar.filter(ad => ogAcikKayitlar(og.id).some(x => x.k.donduruldu && x.si.ad === ad));
       if (_d.length) adlar = _d;
     }
+    if (ozelde(og)) ozelOgr.push(og);
     if (!adlar.length) {
-      if (ozelDersPaketiVarMi(og.id)) sadeceOzel.push(og);
-      else sinifsizlar.push(og);
-    } else
+      if (!ozelde(og)) sinifsizlar.push(og);
+    } else if (grupta(og))
       adlar.forEach(ad => {
         if (!gruplar[ad]) gruplar[ad] = [];
         if (!gruplar[ad].find(x => x.id === og.id)) gruplar[ad].push(og);
@@ -348,9 +374,10 @@ export function renderOgrenciler() {
     g.sort((a, b) => (a.ad + (a.soyad || '')).localeCompare(b.ad + (b.soyad || ''), 'tr'))
   );
   sinifsizlar.sort((a, b) => (a.ad + (a.soyad || '')).localeCompare(b.ad + (b.soyad || ''), 'tr'));
-  sadeceOzel.sort((a, b) => (a.ad + (a.soyad || '')).localeCompare(b.ad + (b.soyad || ''), 'tr'));
+  ozelOgr.sort((a, b) => (a.ad + (a.soyad || '')).localeCompare(b.ad + (b.soyad || ''), 'tr'));
   asistanlar.sort((a, b) => (a.ad + (a.soyad || '')).localeCompare(b.ad + (b.soyad || ''), 'tr'));
-  function row(og, sn, goster, num, renk) {
+  function row(og, sn, goster, num, renk, kapsam) {
+    const ozelSatir = kapsam === 'ozel';
     const p = og.durum === 'pasif';
     const snKisa = sn ? sn.split(',')[0].trim() : '';
     const snSpan =
@@ -363,7 +390,19 @@ export function renderOgrenciler() {
     const pasifBadge = p
       ? '<span class="badge badge-gray" style="font-size:9px;padding:1px 5px;">' + t('filter_pasif') + '</span>'
       : '';
-    const _ak = p ? [] : ogAcikKayitlar(og.id);
+    const _ak = p || ozelSatir ? [] : ogAcikKayitlar(og.id);
+    const ozelRozet = !ozelSatir
+      ? ''
+      : (ogAcikKayitlar(og.id).length
+          ? '<span class="badge badge-green og-grup-roz" style="font-size:9px;padding:1px 5px;flex:none;white-space:nowrap;">' +
+            L3('Grup Dersi', 'Group Class', 'В группе') +
+            '</span>'
+          : '') +
+        (!p && ogOzelDurum(og) === 'pasif'
+          ? '<span class="badge badge-gray" style="font-size:9px;padding:1px 5px;flex:none;white-space:nowrap;">' +
+            L3('Paketi Bitti', 'No Package', 'Нет пакета') +
+            '</span>'
+          : '');
     const _buSinif = !goster && sn; // sınıf grubunun içindeki satır: yalnızca O sınıftaki kayda bakılır
     const donuk = _ak.some(x => x.k.donduruldu && (!_buSinif || x.si.ad === sn));
     const karma = donuk && !_buSinif && _ak.some(x => !x.k.donduruldu); // düz liste: bir sınıfı donuk, bir sınıfı açık
@@ -375,7 +414,7 @@ export function renderOgrenciler() {
     const notIcon = (og.not ? ' 📝' : '') + donduIcon;
     // Dondur / Çöz: yalnızca aktif öğrencide ve açık sınıf kaydı varsa; birden çok sınıfta sınıf seçici (ogDetayDondur)
     let dondurDugme = '';
-    if (!p) {
+    if (!p && !ozelSatir) {
       const _kk = S.siniflar
         .filter(x => (x.durum || 'aktif') !== 'pasif')
         .map(x => (x.kayitlar || []).find(k => k.ogrenciId === og.id))
@@ -387,8 +426,8 @@ export function renderOgrenciler() {
       }
     }
     return `<div class="student-item${p ? ' pasif' : ''}${renk ? ' og-satir' : ''}"${renk ? ` style="--sr:${renk};"` : ''}>
-      <div class="student-info" onclick="openOgDetay('${og.id}')">
-        <div class="student-name${karma ? ' donuk-karma' : ''}"><span class="og-hap og-hap-${og.cinsiyet === 'e' ? 'e' : og.cinsiyet === 'k' ? 'k' : 'yok'}">${og.ad} ${og.soyad || ''}</span>${pasifBadge}${notIcon}</div>${snSpan}
+      <div class="student-info" onclick="openOgDetay('${og.id}',null${kapsam ? ",'" + kapsam + "'" : ''})">
+        <div class="student-name${karma ? ' donuk-karma' : ''}"${ozelRozet ? ' style="display:flex;align-items:center;gap:5px;"' : ''}><span class="og-hap og-hap-${og.cinsiyet === 'e' ? 'e' : og.cinsiyet === 'k' ? 'k' : 'yok'}"${ozelRozet ? ' style="min-width:0;"' : ''}>${og.ad} ${og.soyad || ''}</span>${pasifBadge}${ozelRozet}${notIcon}</div>${snSpan}
       </div>
       <div class="student-actions">
         ${dondurDugme}
@@ -444,23 +483,24 @@ export function renderOgrenciler() {
       const c = (a.ad + (a.soyad || '')).localeCompare(b.ad + (b.soyad || ''), 'tr');
       return OG_AD_TERS ? -c : c;
     });
-    const rowTum = (og, i) => {
+    const rowTum = (og, i, kapsam) => {
       // Satır rengi: öğrencinin ilk (aktif öncelikli) sınıfının rengi; sınıfsızsa mor/gri
       const ss = S.siniflar.filter(x => (x.kayitlar || []).some(k => k.ogrenciId === og.id));
       const si0 = ss.find(x => x.durum !== 'pasif') || ss[0];
       const renk = si0 ? RENK_BAR[S.siniflar.indexOf(si0) % RENK_BAR.length] : 'var(--text3)';
-      return row(og, siniflari(og.id).join(', '), true, i + 1, renk);
+      return row(og, kapsam === 'ozel' ? '' : siniflari(og.id).join(', '), true, i + 1, renk, kapsam);
     };
     // Bölümler: üstte grup sınıfı öğrencileri, altta özel ders öğrencileri, en altta sınıfsız/diğer (sıralama her bölümde aynen uygulanır)
     const bGrup = [],
       bOzel = [],
       bDiger = [];
     tumListe.forEach(og => {
-      if (siniflari(og.id).length) bGrup.push(og);
-      else if (ozelDersPaketiVarMi(og.id)) bOzel.push(og);
-      else bDiger.push(og);
+      if (ozelde(og)) bOzel.push(og);
+      if (siniflari(og.id).length) {
+        if (grupta(og)) bGrup.push(og);
+      } else if (!ozelde(og)) bDiger.push(og);
     });
-    const bolum = (baslik, renk, arr) =>
+    const bolum = (baslik, renk, arr, kapsam) =>
       arr.length
         ? '<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;margin:10px 0 6px;font-size:13px;font-weight:600;border-radius:var(--radius-sm);background:color-mix(in srgb,' +
           renk +
@@ -471,17 +511,22 @@ export function renderOgrenciler() {
           '</span><span style="font-size:12px;color:var(--text2);font-weight:400;">' +
           ogrenciAdet(arr.length) +
           '</span></div><div class="card" style="padding:8px 6px;">' +
-          arr.map(rowTum).join('') +
+          arr.map((og, i) => rowTum(og, i, kapsam)).join('') +
           '</div>'
         : '';
     html =
-      bolum(t('x_grup_ogr'), 'var(--cyan)', bGrup) +
-      bolum(t('sadece_ozel_ders'), 'var(--purple)', bOzel) +
+      bolum(t('x_grup_ogr'), 'var(--cyan)', bGrup, 'grup') +
+      bolum(
+        L3('Özel Ders Öğrencileri', 'Private Lesson Students', 'Ученики частных уроков'),
+        'var(--purple)',
+        bOzel,
+        'ozel'
+      ) +
       bolum(t('sinifsiz'), 'var(--text3)', bDiger);
   } else {
     ata__ogSiraArr([
       ...sira,
-      ...(sadeceOzel.length ? ['__sadeceozel__'] : []),
+      ...(ozelOgr.length ? ['__sadeceozel__'] : []),
       ...(sinifsizlar.length ? ['__sinifsiz__'] : []),
       ...(asistanlar.length ? ['__asistan__'] : []),
       ...siraKapali
@@ -522,12 +567,12 @@ export function renderOgrenciler() {
           ? '<div class="card og-grup-liste" style="--sr:' +
             grupRenk +
             ';padding:0 16px;margin-top:4px;border-radius:var(--radius-sm);">' +
-            gruplar[ad].map((og, i) => row(og, ad, false, i + 1)).join('') +
+            gruplar[ad].map((og, i) => row(og, ad, false, i + 1, '', 'grup')).join('') +
             '</div>'
           : '') +
         '</div>';
     });
-    if (sadeceOzel.length) {
+    if (ozelOgr.length) {
       const soIdx = sira.length;
       const soAcik = _ogGrupAcik.has('__sadeceozel__');
       html +=
@@ -536,23 +581,23 @@ export function renderOgrenciler() {
         soIdx +
         ')" style="--sr:var(--purple);display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--purplebg);border-radius:var(--radius-sm);cursor:pointer;border:1px solid #a78bfa30;border-left:3px solid var(--purple);">' +
         '<div style="font-size:13px;font-weight:600;color:var(--purple);">✦ ' +
-        t('sadece_ozel_ders') +
+        L3('Özel Ders Öğrencileri', 'Private Lesson Students', 'Ученики частных уроков') +
         '</div>' +
         '<div style="display:flex;align-items:center;gap:8px;flex-shrink:0;"><span style="font-size:12px;color:var(--text2);font-weight:400;">' +
-        ogrenciAdet(sadeceOzel.length) +
+        ogrenciAdet(ozelOgr.length) +
         '</span><span class="chev-btn" style="--kart-renk:var(--purple);transform:' +
         (soAcik ? 'rotate(90deg)' : 'rotate(0deg)') +
         ';">›</span></div>' +
         '</div>' +
         (soAcik
           ? '<div class="card" style="padding:0 16px;margin-top:4px;">' +
-            sadeceOzel.map((og, i) => row(og, '', false, i + 1, 'var(--purple)')).join('') +
+            ozelOgr.map((og, i) => row(og, '', false, i + 1, 'var(--purple)', 'ozel')).join('') +
             '</div>'
           : '') +
         '</div>';
     }
     if (sinifsizlar.length) {
-      const sfIdx = sira.length + (sadeceOzel.length ? 1 : 0);
+      const sfIdx = sira.length + (ozelOgr.length ? 1 : 0);
       const sfAcik = _ogGrupAcik.has('__sinifsiz__');
       html +=
         '<div style="margin-bottom:6px;">' +
@@ -576,7 +621,7 @@ export function renderOgrenciler() {
         '</div>';
     }
     if (asistanlar.length) {
-      const asIdx = sira.length + (sadeceOzel.length ? 1 : 0) + (sinifsizlar.length ? 1 : 0);
+      const asIdx = sira.length + (ozelOgr.length ? 1 : 0) + (sinifsizlar.length ? 1 : 0);
       const asAcik = _ogGrupAcik.has('__asistan__');
       html +=
         '<div style="margin-bottom:6px;">' +
@@ -605,7 +650,7 @@ export function renderOgrenciler() {
         t('pasif_siniflar') +
         '</div>';
       const kapBaz =
-        sira.length + (sadeceOzel.length ? 1 : 0) + (sinifsizlar.length ? 1 : 0) + (asistanlar.length ? 1 : 0);
+        sira.length + (ozelOgr.length ? 1 : 0) + (sinifsizlar.length ? 1 : 0) + (asistanlar.length ? 1 : 0);
       siraKapali.forEach((ad, ki) => {
         const acik = _ogGrupAcik.has(ad);
         html +=
@@ -626,7 +671,7 @@ export function renderOgrenciler() {
           '</div>' +
           (acik
             ? '<div class="card" style="padding:0 16px;margin-top:4px;border-radius:var(--radius-sm);">' +
-              gruplar[ad].map((og, i) => row(og, ad, false, i + 1)).join('') +
+              gruplar[ad].map((og, i) => row(og, ad, false, i + 1, '', 'grup')).join('') +
               '</div>'
             : '') +
           '</div>';

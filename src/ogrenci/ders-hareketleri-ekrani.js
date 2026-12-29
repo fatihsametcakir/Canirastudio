@@ -147,9 +147,10 @@ function siniflar(ogId, portal) {
   if (ozelHareketVar(ogId)) L.push({ id: '__ozel', ad: t('ozel_dersler') });
   return L;
 }
-export function dersHareketHtml(ogId, portal, tekSi) {
+export function dersHareketHtml(ogId, portal, tekSi, kapsam) {
   // tekSi: yalnız bu sınıf (Kayıt İşlemleri; sınıf ve bakiye zaten üstte yazar)
   var L = siniflar(ogId, portal);
+  if (kapsam) L = L.filter(x => (x.id === '__ozel') === (kapsam === 'ozel'));
   if (tekSi)
     L = L.filter(function (x) {
       return x.id === tekSi;
@@ -162,7 +163,7 @@ export function dersHareketHtml(ogId, portal, tekSi) {
   if (!L.length)
     return (
       '<div class="empty" style="padding:24px 0;"><div class="empty-text">' +
-      t('henuz_sinif_kaydi_yok') +
+      (kapsam === 'ozel' ? L3('Hareket yok', 'No activity', 'Нет операций') : t('henuz_sinif_kaydi_yok')) +
       '</div></div>'
     );
   if (

@@ -3,12 +3,14 @@ import { dersHareketHtml } from './ders-hareketleri-ekrani.js';
 import { kayitOzet } from './kayit-ozeti.js';
 import { OG_ODE_LIM } from './odeme-listesi-siniri.js';
 import { ogDonukMu } from './ogrenci-bilgi.js';
+import { OG_KAPSAM, ata_OG_KAPSAM, ogKapsamBul, ogOzelOdemeSatirlari } from './ozel-ders-kapsami.js';
 import { CUR_OG_DETAY, OG_DETAY_TAB, S, ata_CUR_OG_DETAY, ata_OG_DETAY_TAB } from '../cekirdek/durum.js';
 import { bugunTarih, formatDate, otTarihStr } from '../cekirdek/tarih.js';
 import { L3, LC, t } from '../dil/ceviri.js';
 import { hesaplaKayit } from '../hesap/ders-hakki.js';
 import { saatGeldiMi } from '../hesap/ders-saati.js';
 import { ogDonemNoG } from '../hesap/ogrenci-donemleri.js';
+import { ozelPaketOdenen } from '../hesap/ozel-ders.js';
 import { sinifGunNo } from '../hesap/sinif-gunleri.js';
 import { openModal } from '../ortak/pencere.js';
 import { odemeSatirSigdir } from '../ortak/sigdirma.js';
@@ -17,10 +19,11 @@ import { gunOturumlari } from '../takvim/ders-oturumlari.js';
 import { iptalListeHtml } from '../yonetim/iptal-listesi.js';
 
 // ── ÖĞRENCİ DETAY ─────────────────────────────────────
-export function openOgDetay(ogId, tab) {
+export function openOgDetay(ogId, tab, kapsam) {
   ata_CUR_OG_DETAY(ogId);
   ata_OG_DETAY_TAB(tab || 'odemeler');
   const og = S.ogrenciler.find(o => o.id === ogId);
+  ata_OG_KAPSAM(og ? ogKapsamBul(og, kapsam) : '');
   document.getElementById('m-og-detay-title').textContent = L3('Öğrenci Detayı', 'Student details', 'Данные ученика');
   renderOgDetay();
   openModal('m-og-detay');
@@ -38,9 +41,22 @@ export function renderOgDetay() {
   }
 
   const siniflar = S.siniflar.filter(s => (s.kayitlar || []).some(k => k.ogrenciId === og.id));
-  const toplamOdeme = S.odemeler
-    .filter(o => o.ogrenciId === og.id)
-    .reduce((s, o) => s + (o.tutar || 0) - ((o.iade && o.iade.tutar) || 0), 0);
+  const _ozel = OG_KAPSAM === 'ozel',
+    _pk = OG_KAPSAM === 'grup' ? [] : S.ozelPaketler.filter(p => p.ogrenciId === og.id);
+  const toplamOdeme =
+    (_ozel
+      ? 0
+      : S.odemeler
+          .filter(o => o.ogrenciId === og.id)
+          .reduce((s, o) => s + (o.tutar || 0) - ((o.iade && o.iade.tutar) || 0), 0)) +
+    _pk.reduce((s, p) => s + ozelPaketOdenen(p), 0);
+  const _etiket =
+    _ozel || (!siniflar.length && _pk.length)
+      ? L3('Özel Ders', 'Private Lessons', 'Частные уроки')
+      : siniflar.map(s => s.ad).join(', ') || t('sinifsiz');
+  const _yokSekme = !_ozel && (siniflar.length > 0 || !_pk.length); // sınıfı olmayan özel ders öğrencisinde Yoklama yok
+  if ((_ozel && OG_DETAY_TAB === 'siniflar') || (!_yokSekme && OG_DETAY_TAB === 'yoklama'))
+    ata_OG_DETAY_TAB('odemeler');
 
   // Pasife alınma / dondurulma tarihi (öğrenci geçmişinden; pasifte kayıtlı pasifTarih önce gelir)
   const _tarihUzun = ms => new Date(ms).toLocaleDateString(LC(), { day: 'numeric', month: 'long', year: 'numeric' });
@@ -56,7 +72,7 @@ export function renderOgDetay() {
         }
       });
     _durumSatirlari += _satir(L3('Pasife alındı', 'Made inactive', 'Переведён в неактивные'), _pm);
-  } else if (ogDonukMu(og)) {
+  } else if (!_ozel && ogDonukMu(og)) {
     const _dsi = new Set(
       S.siniflar
         .filter(
@@ -80,7 +96,7 @@ export function renderOgDetay() {
     si => (si.durum || 'aktif') !== 'pasif' && (si.kayitlar || []).some(k => k.ogrenciId === og.id)
   );
   let _eylem = `<button class="btn ${_pasifMi ? 'btn-green' : 'btn-amber'} btn-sm tek-satir-sigdir" style="flex:1 1 0;min-width:0;white-space:nowrap;" onclick="ogDetayDurumDegistir('${og.id}')">${_pasifMi ? L3('Aktife Al', 'Make Active', 'В активные') : L3('Pasife Al', 'Make Inactive', 'В неактивные')}</button>`;
-  if (!_pasifMi && _acikSin.length) {
+  if (!_ozel && !_pasifMi && _acikSin.length) {
     const _kk = _acikSin.map(si => (si.kayitlar || []).find(x => x.ogrenciId === og.id)).filter(Boolean);
     const _hepsiDonuk = _kk.length > 0 && _kk.every(x => x.donduruldu);
     _eylem += `<button class="btn ${_hepsiDonuk ? 'btn-green' : 'btn-cyan'} btn-sm" style="flex:1 1 0;min-width:0;white-space:nowrap;" onclick="ogDetayDondur('${og.id}')">${_hepsiDonuk ? L3('▶ Çöz', '▶ Unfreeze', '▶ Разморозить') : L3('🥶 Dondur', '🥶 Freeze', '🥶 Заморозить')}</button>`;
@@ -103,19 +119,25 @@ export function renderOgDetay() {
       <div class="og-eylem-satir" style="display:flex;gap:var(--bosluk,4px);margin-top:8px;">${_eylem}</div>
     </div>
     <div style="display:flex;gap:6px;margin-bottom:4px;">
-      <span class="badge badge-green" style="justify-content:center;text-align:center;">${siniflar.map(s => s.ad).join(', ') || t('sinifsiz')}</span>
+      <span class="badge badge-green" style="justify-content:center;text-align:center;">${_etiket}</span>
       <span class="badge badge-cyan" style="justify-content:center;text-align:center;">${toplamOdeme.toLocaleString(LC())} ₺ ${t('toplam')}</span>
     </div>
     <div class="detay-tab-row" style="margin-top:14px;">
       <div class="detay-tab${OG_DETAY_TAB === 'odemeler' ? ' active' : ''}" onclick="ogDetayTab('odemeler')">${t('nav_odemeler')}</div>
       <div class="detay-tab${OG_DETAY_TAB === 'hareket' ? ' active' : ''}" onclick="ogDetayTab('hareket')">${L3('Hareketler', 'Activity', 'Движение')}</div>
-      <div class="detay-tab${OG_DETAY_TAB === 'siniflar' ? ' active' : ''}" onclick="ogDetayTab('siniflar')">${t('nav_siniflar')}</div>
-      <div class="detay-tab${OG_DETAY_TAB === 'yoklama' ? ' active' : ''}" onclick="ogDetayTab('yoklama')">${L3('Yoklama', 'Attendance', 'Явка')}</div>
+      ${_ozel ? '' : `<div class="detay-tab${OG_DETAY_TAB === 'siniflar' ? ' active' : ''}" onclick="ogDetayTab('siniflar')">${t('nav_siniflar')}</div>`}
+      ${_yokSekme ? `<div class="detay-tab${OG_DETAY_TAB === 'yoklama' ? ' active' : ''}" onclick="ogDetayTab('yoklama')">${L3('Yoklama', 'Attendance', 'Явка')}</div>` : ''}
       <div class="detay-tab${OG_DETAY_TAB === 'qr' ? ' active' : ''}" onclick="ogDetayTab('qr')">${L3('Şifre', 'Password', 'Пароль')}</div>
     </div>`;
 
   if (OG_DETAY_TAB === 'odemeler') {
-    const odemeler = S.odemeler.filter(o => o.ogrenciId === og.id).sort((a, b) => b.olusturma - a.olusturma);
+    const _oz = OG_KAPSAM === 'grup' ? [] : ogOzelOdemeSatirlari(og.id),
+      _grup = S.odemeler.filter(o => o.ogrenciId === og.id).sort((a, b) => b.olusturma - a.olusturma);
+    let odemeler = _ozel ? [] : _grup;
+    if (_oz.length)
+      odemeler = [...odemeler.map(o => ({ z: o.tarih || '', s: o.olusturma || 0, od: o })), ..._oz]
+        .sort((a, b) => b.z.localeCompare(a.z) || b.s - a.s)
+        .map(x => x.od || x);
     if (!odemeler.length) {
       html +=
         '<div class="empty" style="padding:24px 0;"><div class="empty-text">' +
@@ -125,6 +147,7 @@ export function renderOgDetay() {
       html += odemeler
         .slice(0, OG_ODE_LIM)
         .map(od => {
+          if (od.html) return od.html;
           const si = S.siniflar.find(s => s.id === od.sinifId);
           return `<div class="odeme-gecmis-item" style="cursor:pointer;" onclick="closeModal('m-og-detay');openOdemeModal('${og.id}','${od.sinifId}','${od.id}')">
           <div class="bil-ode-ust">
@@ -143,9 +166,13 @@ export function renderOgDetay() {
       if (odemeler.length > OG_ODE_LIM)
         html += `<button class="btn btn-sm" style="width:100%;margin-top:4px;" onclick="ogOdeDahaFazla()">${L3('Daha Fazla Göster', 'Show More', 'Показать ещё')} (${odemeler.length - OG_ODE_LIM})</button>`;
     }
-    html += iptalListeHtml((g, i) => g.ogrenciId === og.id && i.tur !== 'ozel_ders');
+    html += iptalListeHtml(
+      (g, i) => g.ogrenciId === og.id && i.tur !== 'ozel_ders' && (!OG_KAPSAM || _ozel === (i.tur !== 'odeme'))
+    );
+    if (_ozel && _grup.length && !_acikSin.length)
+      html += `<button class="btn btn-sm" style="width:100%;margin-top:4px;" onclick="ogDetayHepsi()">${L3('Eski Grup Dersi Ödemeleri', 'Past Group Payments', 'Прошлые оплаты групп')} (${_grup.length})</button>`;
   } else if (OG_DETAY_TAB === 'hareket') {
-    html += dersHareketHtml(og.id);
+    html += dersHareketHtml(og.id, false, null, OG_KAPSAM);
   } else if (OG_DETAY_TAB === 'siniflar') {
     const kayitliSiniflar = S.siniflar.filter(s => (s.kayitlar || []).some(k => k.ogrenciId === og.id));
     const kayitliIds = new Set(kayitliSiniflar.map(s => s.id));

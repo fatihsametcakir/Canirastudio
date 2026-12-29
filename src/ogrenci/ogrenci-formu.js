@@ -3,6 +3,7 @@ import { _poll, db } from '../cekirdek/veritabani.js';
 import { t } from '../dil/ceviri.js';
 import { OG_UYE, ogUyeCiz } from './dondurma.js';
 import { ogrenciOlayEkle } from './ogrenci-gecmisi.js';
+import { ogSadeceOzelMi } from './ozel-ders-kapsami.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
 import { eksikGoster, eksikTemizle } from '../ortak/form-denetimi.js';
 import { closeModal, openModal } from '../ortak/pencere.js';
@@ -28,7 +29,7 @@ export function openOgrenciModal(id) {
     document.getElementById('og-soyad').value = og.soyad || '';
     telFormuDoldur(og.tel || '');
     document.getElementById('og-not').value = og.not || '';
-    document.getElementById('og-sadece-ozel').checked = !!og.sadeceOzelDers;
+    document.getElementById('og-sadece-ozel').checked = ogSadeceOzelMi(og);
     document.getElementById('og-asistan').checked = !!og.asistan;
     setSeg(og.cinsiyet || 'k');
     document.getElementById('m-ogrenci-title').textContent = t('ogrenci_duzenle');
