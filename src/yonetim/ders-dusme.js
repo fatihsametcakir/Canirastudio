@@ -10,15 +10,18 @@ import { renderOgDetay } from '../ogrenci/ogrenci-detayi.js';
 import { ogrenciOlayEkle } from '../ogrenci/ogrenci-gecmisi.js';
 import { onayKendiEposta } from '../onay/onay-talebi.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
+import { RENK_BAR } from '../ortak/renkler.js';
 import { bitisKisa } from '../ortak/kalan-ders-metni.js';
+import { ogrenciAdet } from '../ortak/metin.js';
 import { closeModal, confirm_, openModal } from '../ortak/pencere.js';
 import { waHtmlEsc } from '../ortak/whatsapp.js';
 import { openRaporSayfa } from '../rapor/rapor-gezinme.js';
+import { SINIF_GUNLER, saatSiraDegeri } from '../sinif/siniflar-ekrani.js';
 import { renderAll, setSyncing } from '../uygulama/veri-akisi.js';
 import { YAZMA_RED_MESAJ, yazabilir } from './yetkiler.js';
 
 /* Ders düşme (99zc): fazla ders yalnızca buradan düşülür. Ödemenin ders sayısını azaltır. */
-export let DD = { liste: [], lim: 15, sec: null, n: 1, mesgul: false };
+export let DD = { liste: [], acik: new Set(), sec: null, n: 1, mesgul: false };
 function ddAd(og) {
   return ((og.ad || '') + ' ' + (og.soyad || '')).trim();
 }
@@ -224,7 +227,7 @@ function ddTur(p) {
     .join(' + ');
 }
 export function dersDusAc() {
-  DD.lim = 15;
+  DD.acik.clear();
   openRaporSayfa('ders-dus', 'ders_dus_baslik', renderDersDus);
 }
 function renderDersDus() {
@@ -259,7 +262,7 @@ function renderDersDus() {
       '</div>' +
       '<div class="search-wrap"><input id="dd-ara" type="text" autocomplete="off" placeholder="' +
       L3('İsim / telefon ara', 'Search name / phone', 'Поиск по имени / телефону') +
-      '" oninput="DD.lim=15;ddListe();toggleClear(\'dd-ara-clear\',this.value)"/><button type="button" class="search-clear" id="dd-ara-clear" aria-label="✕" onclick="document.getElementById(\'dd-ara\').value=\'\';toggleClear(\'dd-ara-clear\',\'\');ddListe()">✕</button><span style="position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:14px;pointer-events:none;">🔍</span></div><div id="dd-liste"></div>';
+      '" oninput="ddListe();toggleClear(\'dd-ara-clear\',this.value)"/><button type="button" class="search-clear" id="dd-ara-clear" aria-label="✕" onclick="document.getElementById(\'dd-ara\').value=\'\';toggleClear(\'dd-ara-clear\',\'\');ddListe()">✕</button><span style="position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:14px;pointer-events:none;">🔍</span></div><div id="dd-liste"></div>';
   }
   ddListe();
 }
@@ -292,36 +295,72 @@ export function ddListe() {
       '</div></div>';
     return;
   }
-  el.innerHTML =
-    l
-      .slice(0, DD.lim)
-      .map(function (x) {
-        var c = x.og.cinsiyet;
-        return (
-          '<button type="button" class="dd-satir" onclick="dersDusSec(\'' +
-          x.si.id +
-          "','" +
-          x.og.id +
-          '\')"><span class="dd-orta"><span class="dd-ad og-ad-r ' +
-          (c === 'e' ? 'og-ad-e' : c === 'k' ? 'og-ad-k' : '') +
-          '" style="display:block;">' +
-          waHtmlEsc(ddAd(x.og)) +
-          '</span><span class="dd-alt" style="display:block;">' +
-          waHtmlEsc(x.si.ad) +
-          (x.donuk ? ' · ' + t('donduruldu') : '') +
-          '</span></span><span class="badge badge-cyan">' +
-          ddDers(x.hak) +
-          '</span><span class="dd-ok">›</span></button>'
-        );
-      })
-      .join('') +
-    (l.length > DD.lim
-      ? '<button class="btn btn-sm" style="width:100%;" onclick="DD.lim+=30;ddListe()">' +
-        L3('Daha Fazla Göster', 'Show More', 'Показать ещё') +
-        ' (' +
-        (l.length - DD.lim) +
-        ')</button>'
-      : '');
+  // Açık sınıflar güne, saate göre; aramada eşleşen sınıflar kendiliğinden açılır
+  var gun = function (si) {
+    var g = SINIF_GUNLER.indexOf(si.gun);
+    return g < 0 ? 99 : g;
+  };
+  var sn = S.siniflar
+    .filter(function (si) {
+      return l.some(function (x) {
+        return x.si.id === si.id;
+      });
+    })
+    .sort(function (a, b) {
+      return (
+        gun(a) - gun(b) || saatSiraDegeri(a.saat) - saatSiraDegeri(b.saat) || String(a.ad).localeCompare(b.ad, 'tr')
+      );
+    });
+  el.innerHTML = sn
+    .map(function (si) {
+      var og = l.filter(function (x) {
+          return x.si.id === si.id;
+        }),
+        acik = !!q || DD.acik.has(si.id);
+      return (
+        '<div class="dd-grup" style="--k:' +
+        RENK_BAR[S.siniflar.indexOf(si) % RENK_BAR.length] +
+        ';"><div class="dd-bas" role="button" onclick="ddGrup(\'' +
+        si.id +
+        '\')"><span class="dd-orta dd-ad">' +
+        waHtmlEsc(si.ad) +
+        '</span><span class="dd-adet">' +
+        ogrenciAdet(og.length) +
+        '</span><span class="dd-ok" style="transform:rotate(' +
+        (acik ? 90 : 0) +
+        'deg);">›</span></div>' +
+        (acik
+          ? '<div class="dd-ic">' +
+            og
+              .map(function (x) {
+                var c = x.og.cinsiyet;
+                return (
+                  '<button type="button" class="dd-satir" onclick="dersDusSec(\'' +
+                  si.id +
+                  "','" +
+                  x.og.id +
+                  '\')"><span class="dd-orta"><span class="dd-ad og-ad-r ' +
+                  (c === 'e' ? 'og-ad-e' : c === 'k' ? 'og-ad-k' : '') +
+                  '" style="display:block;">' +
+                  waHtmlEsc(ddAd(x.og)) +
+                  '</span>' +
+                  (x.donuk ? '<span class="dd-alt" style="display:block;">' + t('donduruldu') + '</span>' : '') +
+                  '</span><span class="badge badge-cyan">' +
+                  ddDers(x.hak) +
+                  '</span><span class="dd-ok">›</span></button>'
+                );
+              })
+              .join('') +
+            '</div>'
+          : '') +
+        '</div>'
+      );
+    })
+    .join('');
+}
+export function ddGrup(id) {
+  if (!DD.acik.delete(id)) DD.acik.add(id);
+  ddListe();
 }
 export function dersDusSec(siId, ogId) {
   if (!yazabilir('odeme')) {

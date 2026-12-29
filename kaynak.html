@@ -28135,6 +28135,12 @@ function ogrenciQrGorsel(ogId){ // yönetici 'QR Tara' ekranının okuduğu bağ
 #dd-ara{width:100%;box-sizing:border-box;padding:11px 36px;font-size:14px;color:var(--text);background:var(--surface2);border:1.5px solid #d9ac52a6;border-radius:var(--radius-sm)}
 #dd-liste{display:flex;flex-direction:column;gap:var(--bosluk,4px)}
 .dd-satir{--k:var(--cyan);display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;padding:9px 12px;text-align:left;font:inherit;color:var(--text);cursor:pointer;border:1px solid color-mix(in srgb,var(--k) 35%,transparent);border-left:3px solid var(--k);border-radius:12px;background:color-mix(in srgb,var(--k) 7%,transparent)}
+.dd-grup{border:1px solid color-mix(in srgb,var(--k) 30%,var(--border2));border-left:3px solid var(--k);border-radius:12px;background:color-mix(in srgb,var(--k) 7%,var(--surface))}
+.dd-bas{display:flex;align-items:center;gap:10px;padding:9px 12px;cursor:pointer}
+.dd-adet{flex:none;font-size:12px;color:var(--text2);white-space:nowrap}
+.dd-ic{display:flex;flex-direction:column;gap:var(--bosluk,4px);padding:0 6px 6px}
+.dd-ic .dd-satir{--k:inherit}
+:root[data-acik="1"] .dd-grup .dd-ok{color:color-mix(in srgb,var(--k) 60%,#000);border-color:color-mix(in srgb,var(--k) 55%,transparent)}
 .dd-orta{flex:1;min-width:0}
 .dd-ad{font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dd-alt{font-size:12px;color:var(--text2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -28163,7 +28169,7 @@ function ogrenciQrGorsel(ogId){ // yönetici 'QR Tara' ekranının okuduğu bağ
 </div></div>
 <script id="ders-dus-js">
 /* Ders düşme (99zc): fazla ders yalnızca buradan düşülür. Ödemenin ders sayısını azaltır. */
-var DD={liste:[],lim:15,sec:null,n:1,mesgul:false};
+var DD={liste:[],acik:new Set(),sec:null,n:1,mesgul:false};
 function ddAd(og){return ((og.ad||'')+' '+(og.soyad||'')).trim();}
 function tlDd(n){return Number(n).toLocaleString(LC())+' ₺';}
 function ddDers(n){return n+' '+t('ders');}
@@ -28209,7 +28215,7 @@ async function dersDusYaz(siId,ogId,n,neden){
   return p;
 }
 function ddTur(p){var u=p.n-p.man-p.hed;return [u?u+' '+L3('paket','paid','платных'):'',p.hed?p.hed+' '+L3('hediye','gift','подарочных'):'',p.man?p.man+' '+L3('manuel','manual','ручных'):''].filter(Boolean).join(' + ');}
-function dersDusAc(){DD.lim=15;openRaporSayfa('ders-dus','ders_dus_baslik',renderDersDus);}
+function dersDusAc(){DD.acik.clear();openRaporSayfa('ders-dus','ders_dus_baslik',renderDersDus);}
 function renderDersDus(){
   var el=document.getElementById('ders-dus-content');if(!el)return;
   var l=[];
@@ -28219,7 +28225,7 @@ function renderDersDus(){
   l.sort(function(a,b){return b.hak-a.hak||ddAd(a.og).localeCompare(ddAd(b.og),'tr');});DD.liste=l;
   if(!document.getElementById('dd-ara')||el.dataset.dil!==LANG){el.dataset.dil=LANG;
     el.innerHTML='<div class="dd-not">'+L3('Fazla dersi olan öğrenciyi seçin. Ders eklemek için Ödeme Ekle’den hediye ders girin.','Pick the student with extra lessons. To add lessons, enter gift lessons in Add Payment.','Выберите ученика с лишними уроками. Чтобы добавить уроки, внесите подарочные через оплату.')+'</div>'
-      +'<div class="search-wrap"><input id="dd-ara" type="text" autocomplete="off" placeholder="'+L3('İsim / telefon ara','Search name / phone','Поиск по имени / телефону')+'" oninput="DD.lim=15;ddListe();toggleClear(\'dd-ara-clear\',this.value)"/><button type="button" class="search-clear" id="dd-ara-clear" aria-label="✕" onclick="document.getElementById(\'dd-ara\').value=\'\';toggleClear(\'dd-ara-clear\',\'\');ddListe()">✕</button><span style="position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:14px;pointer-events:none;">🔍</span></div><div id="dd-liste"></div>';}
+      +'<div class="search-wrap"><input id="dd-ara" type="text" autocomplete="off" placeholder="'+L3('İsim / telefon ara','Search name / phone','Поиск по имени / телефону')+'" oninput="ddListe();toggleClear(\'dd-ara-clear\',this.value)"/><button type="button" class="search-clear" id="dd-ara-clear" aria-label="✕" onclick="document.getElementById(\'dd-ara\').value=\'\';toggleClear(\'dd-ara-clear\',\'\');ddListe()">✕</button><span style="position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:14px;pointer-events:none;">🔍</span></div><div id="dd-liste"></div>';}
   ddListe();
 }
 function ddNorm(x){return String(x||'').toLocaleLowerCase('tr').replace(/ı/g,'i').normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
@@ -28228,10 +28234,16 @@ function ddListe(){
   var q=ddNorm(document.getElementById('dd-ara').value).trim(),r=q.replace(/\D/g,'');
   var l=DD.liste.filter(function(x){return !q||ddNorm(ddAd(x.og)).indexOf(q)>=0||(r.length>=3&&String(x.og.tel||'').replace(/\D/g,'').indexOf(r)>=0);});
   if(!l.length){el.innerHTML='<div class="empty" style="padding:28px 0;"><div class="empty-icon">📋</div><div class="empty-text">'+L3('Dersi olan öğrenci bulunamadı','No student with lessons found','Ученики с уроками не найдены')+'</div></div>';return;}
-  el.innerHTML=l.slice(0,DD.lim).map(function(x){var c=x.og.cinsiyet;
-    return '<button type="button" class="dd-satir" onclick="dersDusSec(\''+x.si.id+'\',\''+x.og.id+'\')"><span class="dd-orta"><span class="dd-ad og-ad-r '+(c==='e'?'og-ad-e':c==='k'?'og-ad-k':'')+'" style="display:block;">'+waHtmlEsc(ddAd(x.og))+'</span><span class="dd-alt" style="display:block;">'+waHtmlEsc(x.si.ad)+(x.donuk?' · '+t('donduruldu'):'')+'</span></span><span class="badge badge-cyan">'+ddDers(x.hak)+'</span><span class="dd-ok">›</span></button>';}).join('')
-    +(l.length>DD.lim?'<button class="btn btn-sm" style="width:100%;" onclick="DD.lim+=30;ddListe()">'+L3('Daha Fazla Göster','Show More','Показать ещё')+' ('+(l.length-DD.lim)+')</button>':'');
+  // Açık sınıflar güne, saate göre; aramada eşleşen sınıflar kendiliğinden açılır
+  var gun=function(si){var g=SINIF_GUNLER.indexOf(si.gun);return g<0?99:g;};
+  var sn=S.siniflar.filter(function(si){return l.some(function(x){return x.si.id===si.id;});}).sort(function(a,b){return gun(a)-gun(b)||saatSiraDegeri(a.saat)-saatSiraDegeri(b.saat)||String(a.ad).localeCompare(b.ad,'tr');});
+  el.innerHTML=sn.map(function(si){
+    var og=l.filter(function(x){return x.si.id===si.id;}),acik=!!q||DD.acik.has(si.id);
+    return '<div class="dd-grup" style="--k:'+RENK_BAR[S.siniflar.indexOf(si)%RENK_BAR.length]+';"><div class="dd-bas" role="button" onclick="ddGrup(\''+si.id+'\')"><span class="dd-orta dd-ad">'+waHtmlEsc(si.ad)+'</span><span class="dd-adet">'+ogrenciAdet(og.length)+'</span><span class="dd-ok" style="transform:rotate('+(acik?90:0)+'deg);">›</span></div>'
+      +(acik?'<div class="dd-ic">'+og.map(function(x){var c=x.og.cinsiyet;
+        return '<button type="button" class="dd-satir" onclick="dersDusSec(\''+si.id+'\',\''+x.og.id+'\')"><span class="dd-orta"><span class="dd-ad og-ad-r '+(c==='e'?'og-ad-e':c==='k'?'og-ad-k':'')+'" style="display:block;">'+waHtmlEsc(ddAd(x.og))+'</span>'+(x.donuk?'<span class="dd-alt" style="display:block;">'+t('donduruldu')+'</span>':'')+'</span><span class="badge badge-cyan">'+ddDers(x.hak)+'</span><span class="dd-ok">›</span></button>';}).join('')+'</div>':'')+'</div>';}).join('');
 }
+function ddGrup(id){if(!DD.acik.delete(id))DD.acik.add(id);ddListe();}
 function dersDusSec(siId,ogId){
   if(!yazabilir('odeme')){showToast(YAZMA_RED_MESAJ,'error');return;}
   DD.sec=[siId,ogId];DD.n=1;var og=S.ogrenciler.find(function(o){return o.id===ogId;}),si=S.siniflar.find(function(x){return x.id===siId;});if(!og||!si)return;

@@ -263,6 +263,38 @@ html[lang='en'] #lbl-sinif {
   flex: 1;
   min-width: 0;
 }
+.dd-grup {
+  border: 1px solid color-mix(in srgb, var(--k) 30%, var(--border2));
+  border-left: 3px solid var(--k);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--k) 7%, var(--surface));
+}
+.dd-bas {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  cursor: pointer;
+}
+.dd-adet {
+  flex: none;
+  font-size: 12px;
+  color: var(--text2);
+  white-space: nowrap;
+}
+.dd-ic {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bosluk, 4px);
+  padding: 0 6px 6px;
+}
+.dd-ic .dd-satir {
+  --k: inherit;
+}
+:root[data-acik='1'] .dd-grup .dd-ok {
+  color: color-mix(in srgb, var(--k) 60%, #000);
+  border-color: color-mix(in srgb, var(--k) 55%, transparent);
+}
 .dd-satir {
   --k: var(--cyan);
   display: flex;

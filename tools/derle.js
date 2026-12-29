@@ -64,6 +64,7 @@ async function sayfaDerle(ortam, { betik, stil, kritik }) {
   const kucukBetik = f => esbuild.transformSync(oku(f), KUCULT).code.trim();
   let h = oku('html/sayfa.html');
   h = h.replace(/[ \t]*<!-- @ekle ([\w./-]+) -->/g, (m, f) => oku('html/' + f).trimEnd());
+  h = h.replace('<head>', () => '<head>\n' + require('./parca-koruma')(stil.split('/')[0], ortam !== 'test'));
   if (ortam === 'test') h = h.replace('<head>', () => `<head>\n<script>${kucukBetik('test/depo-ayrimi.js')}</script>`).replace('<title>', '<title>[TEST 2] ').replace('<body>', () => '<body>\n' + oku('test/rozet.html').trim());
   h = h.replace(/<!-- @betik ([\w./-]+) -->/g, (m, f) => `<script>${kucukBetik(f)}</script>`);
   h = h.replace('<!-- @kritik-stil -->', () => `<style>${kritik}</style>`).replace('<!-- @stil -->', () => `<link rel="stylesheet" href="${stil}">`).replace('<!-- @uygulama -->', () => `<script src="${betik}"></script>`);
@@ -78,7 +79,8 @@ async function derle({ ortam = 'test', ad = 'test2' } = {}) {
   if (ortam === 'test' && js.metin.includes('canirinastudio')) throw new Error('Test betiğinde canlı proje adı geçiyor');
   // Bir önceki yayının parçaları da kalır: önbellekte eski sayfası duran telefon eksik dosyayla karşılaşmasın
   const klasor = path.join(KOK, ad + '-parca'); fs.mkdirSync(klasor, { recursive: true });
-  let onceki = ''; try { onceki = require('child_process').execFileSync('git', ['show', `HEAD:${ad}.html`], { cwd: KOK, maxBuffer: 1e8, stdio: ['ignore', 'pipe', 'ignore'] }).toString(); } catch (e) { }
+  // Yayındaki sayfa origin/main'dedir (dalda birkaç commit birikebilir): ikisinin de dosyaları korunur
+  let onceki = ''; for (const d of ['HEAD', 'origin/main']) try { onceki += require('child_process').execFileSync('git', ['show', `${d}:${ad}.html`], { cwd: KOK, maxBuffer: 1e8, stdio: ['ignore', 'pipe', 'ignore'] }).toString(); } catch (e) { }
   fs.readdirSync(klasor).forEach(f => { if (!onceki.includes(f)) fs.rmSync(path.join(klasor, f)); });
   const yaz = (f, t, uz) => { const y = `${f}.${ozet(t)}.${uz}`; fs.writeFileSync(path.join(klasor, y), t); return `${ad}-parca/${y}`; };
   const h = await sayfaDerle(ortam, { betik: yaz('uygulama', js.metin, 'js'), stil: yaz('stil', css.metin, 'css'), kritik: css.kritik });

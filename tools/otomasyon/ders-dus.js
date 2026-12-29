@@ -14,7 +14,7 @@ async function kos({ dosya = 'test.html', resim } = {}) {
         const t = await p.evaluate(() => { const W = innerWidth, o = [], ust = [...document.querySelectorAll('.overlay.open')].pop() || document.querySelector('.page.active');
           ust.querySelectorAll('*').forEach(e => { if (e.closest('svg,.ba-bas') || e.matches('.dk')) return; const r = e.getBoundingClientRect(); if (!r.width) return; if (r.right > W + 1 || r.left < -1) o.push('ekran dışı ' + (e.id || e.className)); if (e.scrollWidth > e.clientWidth + 1 && e.clientWidth && getComputedStyle(e).display !== 'inline' && !/dd-ad/.test(e.className)) o.push('kesik ' + (e.id || e.className) + ' ' + (e.textContent || '').slice(0, 30)); });
           return { o: [...new Set(o)].slice(0, 4), y: ust.innerText }; });
-        bek(ad + ' taşma', t.o, []); if (dil !== 'tr' && /[ğışİ]|Ders|Neden|Sıfır/.test(t.y.replace(/Çarşamba|Ayşe|Işık/g, ''))) H.push(`  ✗ ${et} ${ad} Türkçe kaldı: ` + t.y.slice(0, 300)); return t.y; };
+        bek(ad + ' taşma', t.o, []); if (dil !== 'tr' && /[ğışİ]|Ders|Neden|Sıfır/.test(t.y.replace(/Çarşamba|Pazartesi|Uzun Adlı|Ayşe|Işık/g, ''))) H.push(`  ✗ ${et} ${ad} Türkçe kaldı: ` + t.y.slice(0, 300)); return t.y; };
       await p.evaluate(([d, t]) => {
         ['splash', 'login-screen'].forEach(i => { const e = document.getElementById(i); if (e) e.style.display = 'none'; }); document.getElementById('app').style.display = 'block'; document.documentElement.classList.remove('sg-ilk');
         LANG = d; applyLang(); temaUygula(t); _poll = () => {}; let no = 0; window.__yaz = [];
@@ -34,10 +34,15 @@ async function kos({ dosya = 'test.html', resim } = {}) {
       bek('menü satırı', await p.evaluate(() => { const x = document.querySelector('#acc-yonetim [onclick*="dersDusAc"]'); return !!x && x.classList.contains('mn-satir') && !!x.querySelector('.mn-s').textContent; }), true); await denetle('menu_arka');
       if (resim) await p.screenshot({ path: `${resim}_${dil}_${tema}_menu.png` });
       await p.evaluate(() => document.querySelector('#acc-yonetim [onclick*="dersDusAc"]').click()); await denetle('sayfa');
-      bek('en çok dersli üstte + 15 satır', await p.evaluate(() => [document.querySelector('.dd-satir .dd-ad').textContent, document.querySelectorAll('.dd-satir').length]), ['Ayşe Işık', 15]);
-      await p.evaluate(() => { document.querySelector('#dd-liste>.btn').click(); scrollTo(0, 1e6); }); await p.waitForTimeout(500); if (resim) await p.screenshot({ path: `${resim}_${dil}_${tema}_son.png` });
+      // Sınıfa göre gruplu (Fatih 29 Aralık 16:13): açık sınıflar güne göre, kapalı başlar; kapalı sınıf ve dersi olmayan sınıf çıkmaz; içinde en çok dersli üstte
+      await p.evaluate(() => { const y = (id, ad, gun, saat, durum) => ({ id, ad, gun, saat, durum, donemBaslangic: '2026-01-05', iptalTarihleri: [], kayitlar: [{ id: 'k' + id, ogrenciId: 'q0', tip: 'paket' }] }); S.siniflar.push(y('w1', 'Uzun Adlı Fatih & Sidar Pazartesi 21.00', 'Pazartesi', '21:00', 'aktif'), y('w2', 'Kapalı 19.00', 'Pazartesi', '19:00', 'pasif'), y('w3', 'Boş 19.00', 'Pazartesi', '19:00', 'aktif'), y('w4', 'Can Pazartesi 20.00', 'Pazartesi', '20:00', 'aktif')); ['w1', 'w2', 'w4'].forEach(s => S.odemeler.push({ ...S.odemeler.find(o => o.ogrenciId === 'q0'), id: 'z' + s, sinifId: s, tarih: '2026-12-21' })); dersDusAc(); }); await p.waitForTimeout(500);
+      bek('sınıf grupları', await p.evaluate(() => [[...document.querySelectorAll('.dd-bas')].map(x => x.querySelector('.dd-ad').textContent + '|' + parseInt(x.querySelector('.dd-adet').textContent.replace(/\D+/g, ''))), document.querySelectorAll('.dd-satir').length]), [[({ tr: ['Pazartesi', 'Pazartesi', 'Çarşamba'], en: ['Monday', 'Monday', 'Wednesday'], ru: ['Понедельник', 'Понедельник', 'Среда'] })[dil]].flatMap(g => [`Can ${g[0]} 20.00|1`, `Uzun Adlı Fatih & Sidar ${g[1]} 21.00|1`, `Can & Ira ${g[2]} 20:00|21`]), 0]); await denetle('gruplar');
+      await p.locator('.dd-bas').last().click(); await p.waitForTimeout(700);
+      bek('açılan sınıf: en çok dersli üstte, 21 öğrenci', await p.evaluate(() => [document.querySelector('.dd-satir .dd-ad').textContent, document.querySelectorAll('.dd-satir').length]), ['Ayşe Işık', 21]); await denetle('acik');
+      await p.evaluate(() => scrollTo(0, 1e6)); await p.waitForTimeout(500); if (resim) await p.screenshot({ path: `${resim}_${dil}_${tema}_son.png` });
       bek('pasif listede yok', await p.evaluate(() => [...document.querySelectorAll('.dd-ad')].some(x => /Pasif/.test(x.textContent))), false);
       await p.fill('#dd-ara', 'ayse isik'); bek('arama', await p.evaluate(() => document.querySelectorAll('.dd-satir').length), 1);
+      bek('aramada sınıf kendiliğinden açık, yalnız eşleşen sınıf', await p.evaluate(() => { document.querySelector('.dd-bas').click(); document.querySelector('.dd-bas').click(); return [document.querySelectorAll('.dd-grup').length, document.querySelectorAll('.dd-satir').length]; }), [1, 1]); await p.evaluate(() => { S.siniflar = S.siniflar.filter(x => x.id === 's'); S.odemeler = S.odemeler.filter(o => o.sinifId === 's'); });
       // 3) düşme: 5 → 2 (1 manuel + ÜCRETLİ paketten 2; hediye kalır)
       bek('başlangıç hak', await p.evaluate(() => hesaplaKayit('a', 's').hak), 5);
       await p.click('.dd-satir'); await p.click('#dd-cok'); await p.click('#dd-cok'); await denetle('pencere');
