@@ -6,7 +6,7 @@ async function kos({ dosya = 'test.html', resim } = {}) {
     for (const [dil, tema, W, tz] of [['tr', 'varsayilan', 360, 'Europe/Istanbul'], ['tr', 'white', 390, 'Europe/Berlin'], ['en', 'white', 360, 'America/New_York'], ['ru', 'varsayilan', 360, 'UTC']]) {
       const p = await (await b.newContext({ viewport: { width: W, height: 780 }, timezoneId: tz })).newPage(), et = `${dil}/${tema}/${tz}`;
       p.on('pageerror', e => H.push(`  ✗ ${et} sayfa hatası: ` + e.message.slice(0, 150)));
-      await p.route('**/*', r => (r.request().url().startsWith('file:') ? r.continue() : r.abort()));
+      await p.route('**/*', r => (r.request().url().startsWith('file:') ? r.continue() : require('./ortak').yaziYolu(r)));
       await p.goto('file://' + path.resolve(__dirname, '../..', dosya)); await p.waitForFunction(() => typeof hesaplaKayit === 'function' && document.readyState === 'complete');
       const bek = (a, x, y) => { n++; if (JSON.stringify(x) !== JSON.stringify(y)) H.push(`  ✗ ${et} ${a}: beklenen ${JSON.stringify(y)}, gelen ${JSON.stringify(x)}`); };
       await p.evaluate(([d, t]) => {

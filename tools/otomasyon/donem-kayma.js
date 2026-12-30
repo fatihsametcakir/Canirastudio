@@ -5,7 +5,7 @@ async function kos({ dosya = 'test.html' } = {}) {
   try {
     for (const dil of ['tr', 'en', 'ru']) {
       const p = await (await b.newContext({ viewport: { width: 360, height: 844 } })).newPage(); p.on('pageerror', e => hatalar.push('  ✗ sayfa hatası: ' + e.message.slice(0, 150)));
-      await p.route('**/*', r => (r.request().url().startsWith('file:') ? r.continue() : r.abort()));
+      await p.route('**/*', r => (r.request().url().startsWith('file:') ? r.continue() : require('./ortak').yaziYolu(r)));
       await p.goto('file://' + path.resolve(__dirname, '../..', dosya)); await p.waitForFunction(() => typeof hesaplaKayit === 'function' && document.readyState === 'complete');
       if (!await p.evaluate(() => typeof egDonemAraligi === 'function')) return { hatalar, ozet: 'kural bu dosyada henüz yok (onay bekliyor)' };
       const r = await p.evaluate(async dil => {

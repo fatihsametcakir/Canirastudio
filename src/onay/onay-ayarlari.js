@@ -88,7 +88,7 @@ export function onayAyarAc() {
   };
   ov.innerHTML =
     '<div style="background-color:var(--surface);border:2px solid #d9ac52b0;border-radius:var(--radius);width:100%;max-width:420px;height:min(640px,100%);display:flex;flex-direction:column;box-shadow:0 18px 50px rgba(0,0,0,.6);">' +
-    '<div style="padding:14px 16px 8px;border-bottom:1px solid #d9ac52a6;"><div style="font-family:Fraunces,serif;font-size:19px;font-weight:600;color:#d9ac52;">Onay Ayarları</div>' +
+    '<div style="padding:14px 16px 8px;border-bottom:1px solid #d9ac52a6;"><div style="font-family:Inter,sans-serif;font-size:19px;font-weight:600;color:#d9ac52;">Onay Ayarları</div>' +
     '<div style="font-size:12px;color:var(--text2);margin-top:2px;">Açık: başka yöneticinin onayına gider. Kapalı: hemen uygulanır. Tüm cihazlarda geçerli.</div></div>' +
     '<div style="display:flex;gap:8px;padding:10px 14px 0;"><button class="btn btn-sm" style="flex:1;background:var(--greenbg);color:var(--green);border:1px solid #34d39950;" onclick="onayAyarTumu(true)">Tümünü AÇ</button><button class="btn btn-sm" style="flex:1;background:#ef444422;color:var(--red);border:1px solid #ef444450;" onclick="onayAyarTumu(false)">Tümünü KAPAT</button></div>' +
     '<div id="onay-ayar-liste" style="overflow-y:auto;padding:6px 14px;flex:1;min-height:0;display:flex;flex-direction:column;"><div style="color:var(--text3);font-size:13px;">Yükleniyor…</div></div>' +

@@ -50,7 +50,7 @@
   margin-bottom: 6px;
 }
 .eg-pp-ad {
-  font-family: 'Fraunces', serif;
+  font-family: Inter, sans-serif;
   font-size: 16px;
   font-weight: 600;
   min-width: 0;
@@ -290,7 +290,7 @@
 .yk-ad {
   flex: 1 1 0;
   min-width: 0;
-  font-family: Fraunces, serif;
+  font-family: Inter, sans-serif;
   font-size: 16px;
   font-weight: 600;
   line-height: 1.25;

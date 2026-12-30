@@ -42,7 +42,7 @@ export function pasifOneriHtml() {
         `<div class="odeme-sinif-grup" style="margin:10px 0 8px;overflow:hidden;--grup-renk:var(--accent);">
         <div class="odeme-sinif-baslik" onclick="togglePasifOneri()" style="padding:12px 14px;">
           <div style="min-width:0;">
-            <div style="font-size:14px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${L3('Pasife Alma Önerisi', 'Suggested to Deactivate', 'Предложено отключить')} <span style="color:var(--accent);font-family:'Fraunces',serif;">(${_po.length})</span></div>
+            <div style="font-size:14px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${L3('Pasife Alma Önerisi', 'Suggested to Deactivate', 'Предложено отключить')} <span style="color:var(--accent);font-family:Inter,sans-serif;">(${_po.length})</span></div>
             <div class="tek-satir-sigdir" style="font-size:11.5px;color:var(--text3);margin-top:2px;">${L3('Dersi eksiye düşenler', 'Lessons overdue', 'Есть долг по занятиям')}</div>
           </div>
           <span class="odeme-sinif-chevron${_ac ? ' open' : ''}" id="pasif-oneri-chev">›</span>

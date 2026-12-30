@@ -58,7 +58,7 @@
   transition:
     opacity 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
     transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
-  font-family: 'DM Sans', sans-serif;
+  font-family: Inter, sans-serif;
   -webkit-touch-callout: none;
 }
 /* Tüm ekranlar: nötr (ghost / pasif sekme / pasif filtre) butonların zemini altın tonlu */

@@ -10,7 +10,7 @@
   overscroll-behavior: contain;
 }
 .sheet-title {
-  font-family: 'Fraunces', serif;
+  font-family: Inter, sans-serif;
   font-size: 21px;
   font-weight: 600;
   margin-bottom: 18px;
@@ -110,7 +110,7 @@ html.ios-notch .confirm-sheet {
   background: color-mix(in srgb, var(--bd-c) 22%, transparent);
 }
 #m-bld-detay .bd-hero-baslik {
-  font-family: Fraunces, serif;
+  font-family: Inter, sans-serif;
   font-size: 19px;
   font-weight: 600;
   color: var(--bd-c);
@@ -128,7 +128,7 @@ html.ios-notch .confirm-sheet {
   margin: 0 2px 8px;
 }
 #m-bld-detay .bd-ad {
-  font-family: Fraunces, serif;
+  font-family: Inter, sans-serif;
   font-size: 22px;
   font-weight: 600;
   line-height: 1.2;
@@ -184,7 +184,7 @@ html.ios-notch .confirm-sheet {
   border-top: 1px solid var(--border2);
 }
 #m-bld-detay .bd-hak-sayi {
-  font-family: Fraunces, serif;
+  font-family: Inter, sans-serif;
   font-size: 24px;
   font-weight: 600;
   color: var(--cyan);
@@ -248,7 +248,7 @@ html.ios-notch .confirm-sheet {
   border: 1.5px solid color-mix(in srgb, var(--tu-c) 55%, transparent);
 }
 #m-tasima-uyari .tu-baslik {
-  font-family: Fraunces, serif;
+  font-family: Inter, sans-serif;
   font-size: 19px;
   font-weight: 600;
   line-height: 1.2;
@@ -285,7 +285,7 @@ html.ios-notch .confirm-sheet {
   color: var(--text3);
 }
 #m-tasima-uyari .tu-sayi {
-  font-family: Fraunces, serif;
+  font-family: Inter, sans-serif;
   font-size: 36px;
   font-weight: 600;
   line-height: 1.1;
@@ -414,7 +414,7 @@ html.ios-notch .confirm-sheet {
 }
 /* (2) başlıklar */
 :root:root .sheet-title {
-  font-family: 'Cormorant Garamond', 'Fraunces', serif;
+  font-family: 'Cormorant Garamond', Georgia, serif;
   font-weight: 600;
   font-size: 25px;
   line-height: 1.1;

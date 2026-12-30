@@ -14,7 +14,7 @@ async function ac(b, dosya, dil) {
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }); // hareket azaltma KAPALI: gerçek animasyonlar çalışır
   const p = await ctx.newPage(); p.hatalar = [];
   p.on('pageerror', e => p.hatalar.push(String(e.message).slice(0, 150)));
-  await p.route('**/*', r => (r.request().url().startsWith('file:') ? r.continue() : r.abort()));
+  await p.route('**/*', r => (r.request().url().startsWith('file:') ? r.continue() : require('./ortak').yaziYolu(r)));
   await p.goto('file://' + path.join(KOK, dosya));
   await p.waitForFunction(() => typeof hesaplaKayit === 'function' && typeof S === 'object', null, { timeout: 20000 });
   await p.evaluate(() => { ['splash', 'login-screen'].forEach(i => { const e = document.getElementById(i); if (e) e.style.display = 'none'; }); document.getElementById('app').style.display = 'block'; });

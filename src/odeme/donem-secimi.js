@@ -28,7 +28,7 @@ function donemTarihEni(el, liste) {
   try {
     olcCizim = olcCizim || document.createElement('canvas').getContext('2d');
     olcCizim.font = '600 100px ' + getComputedStyle(el).fontFamily;
-    return ((Math.max(1, ...liste.map(x => olcCizim.measureText(x).width)) / 100) * 1.05).toFixed(2);
+    return ((Math.max(1, ...liste.map(x => olcCizim.measureText(x).width)) / 100) * 1.02).toFixed(2);
   } catch (e) {
     return '13';
   }

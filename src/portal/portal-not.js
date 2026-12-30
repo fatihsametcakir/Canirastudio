@@ -14,7 +14,7 @@ export function renderPortalNot(el, og) {
     <div style="font-size:13px;color:var(--text2);margin-bottom:14px;line-height:1.5;">${t('not_gonder_aciklama')}</div>
     <div class="field" style="margin-bottom:12px;">
       <label>${t('mesajiniz')}</label>
-      <textarea id="portal-not-metin" style="width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:12px 14px;color:var(--text);font-family:DM Sans,sans-serif;font-size:14px;outline:none;resize:none;height:110px;" placeholder="${t('mesajinizi_yazin')}"></textarea>
+      <textarea id="portal-not-metin" style="width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:12px 14px;color:var(--text);font-family:Inter,sans-serif;font-size:14px;outline:none;resize:none;height:110px;" placeholder="${t('mesajinizi_yazin')}"></textarea>
     </div>
     <button class="btn" style="width:100%;padding:13px;background:var(--purplebg);color:var(--purple);border:1px solid #a78bfa40;" onclick="portalNotGonder('${og.id}','${og.ad} ${og.soyad || ''}')">${t('gonder')}</button>
   </div>

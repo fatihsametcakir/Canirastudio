@@ -11,7 +11,7 @@
   padding: 32px 24px;
 }
 .login-logo {
-  font-family: 'Fraunces', serif;
+  font-family: Inter, sans-serif;
   font-size: 32px;
   font-weight: 600;
   text-align: center;
@@ -38,7 +38,7 @@
 /* Giriş ekranı marka yazısı: açılış ekranı / üst çubuk ile aynı (Cormorant Garamond, altın "Studio") */
 #login-screen#login-screen#login-screen .login-logo,
 #login-screen#login-screen#login-screen .login-logo span {
-  font-family: 'Cormorant Garamond', 'Fraunces', serif !important;
+  font-family: 'Cormorant Garamond', Georgia, serif !important;
   font-weight: 700;
   letter-spacing: 0.04em;
   font-style: normal;

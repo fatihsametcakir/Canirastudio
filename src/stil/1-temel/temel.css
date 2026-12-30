@@ -32,7 +32,7 @@ html,
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: 'DM Sans', sans-serif;
+  font-family: Inter, sans-serif;
   font-size: 15px;
   min-height: 100%;
   overflow-x: hidden;
@@ -49,7 +49,7 @@ body {
   gap: 16px;
 }
 #loading .logo {
-  font-family: 'Fraunces', serif;
+  font-family: Inter, sans-serif;
   font-size: 26px;
   font-weight: 600;
   text-align: center;
@@ -501,7 +501,7 @@ body {
 }
 /* Yükleniyor ara ekranı: açılış ekranındaki "Can & Irina Dance Studio" stiliyle aynı (altın, Cormorant) */
 #loading .logo {
-  font-family: 'Cormorant Garamond', 'Fraunces', serif;
+  font-family: 'Cormorant Garamond', Georgia, serif;
   font-size: min(10.5vw, 40px);
   font-weight: 600;
   letter-spacing: 0.04em;
@@ -535,7 +535,7 @@ body {
   color: #60a5fa;
 }
 .cins-k {
-  margin-left: 12px;
+  margin-left: 8px;
 }
 :root[data-acik='1'] .chev-btn:not([style*='--kart-renk']) {
   --kart-renk: #9a6f1c;

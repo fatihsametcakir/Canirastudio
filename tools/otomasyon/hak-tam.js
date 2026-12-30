@@ -105,7 +105,7 @@ function sayfada([ADET, PI, PN]) {
 async function kos({ dosya = 'test.html', adet = 200, zorla = false, parca = [0, 1] } = {}) {
   const b = await chromium.launch(), hatalar = []; let r;
   try { const p = await (await b.newContext()).newPage(); p.on('pageerror', e => hatalar.push('  ✗ sayfa hatası: ' + e.message.slice(0, 150)));
-    await p.route('**/*', q => (q.request().url().startsWith('file:') ? q.continue() : q.abort())); await p.goto('file://' + path.resolve(__dirname, '../..', dosya)); await p.waitForFunction(() => typeof hesaplaKayit === 'function' && typeof manuelKuralEkle === 'function' && document.readyState === 'complete');
+    await p.route('**/*', q => (q.request().url().startsWith('file:') ? q.continue() : require('./ortak').yaziYolu(q))); await p.goto('file://' + path.resolve(__dirname, '../..', dosya)); await p.waitForFunction(() => typeof hesaplaKayit === 'function' && typeof manuelKuralEkle === 'function' && document.readyState === 'complete');
     if (!zorla && !await p.evaluate(() => typeof PASIF_SIFIR_TARIHI !== 'undefined')) return { hatalar, ozet: 'düzeltmeler bu dosyada henüz yok (onay bekliyor)' };
     r = await p.evaluate(sayfada, [adet, ...parca]);
   } finally { await b.close(); }

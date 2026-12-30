@@ -50,7 +50,7 @@
   margin-bottom: 10px;
 }
 .video-kart .vk-ad {
-  font-family: 'Fraunces', serif;
+  font-family: Inter, sans-serif;
   font-size: 15px;
   font-weight: 600;
   line-height: 1.25;
@@ -109,7 +109,7 @@
   border: none;
   color: var(--text);
   font-size: 13px;
-  font-family: 'DM Sans', sans-serif;
+  font-family: Inter, sans-serif;
   cursor: pointer;
 }
 .vk-menu button:active {
@@ -124,7 +124,7 @@
   margin-bottom: 14px;
 }
 .sinif-detay-adi {
-  font-family: 'Fraunces', serif;
+  font-family: Inter, sans-serif;
   font-size: 22px;
   font-weight: 600;
   margin-bottom: 4px;
@@ -443,6 +443,8 @@
   position: relative;
 }
 .sinif-karti > .sv-hap {
+  gap: 4px;
+  padding: 0 8px;
   position: absolute;
   right: 10px;
   bottom: 4px;
@@ -537,7 +539,7 @@ html.sg-ilk .page.active > * {
   will-change: transform, opacity;
 }
 :root:root .sinif-detay-adi {
-  font-family: 'Cormorant Garamond', 'Fraunces', serif;
+  font-family: 'Cormorant Garamond', Georgia, serif;
   font-weight: 600;
   font-size: 27px;
   line-height: 1.3;

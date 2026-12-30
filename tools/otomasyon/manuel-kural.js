@@ -5,7 +5,7 @@ async function kos({ dosya = 'test.html' } = {}) {
   const b = await chromium.launch(), hatalar = []; let sayi = 0;
   try {
     const p = await (await b.newContext()).newPage(); p.on('pageerror', e => hatalar.push('  ✗ sayfa hatası: ' + e.message.slice(0, 150)));
-    await p.route('**/*', r => (r.request().url().startsWith('file:') ? r.continue() : r.abort()));
+    await p.route('**/*', r => (r.request().url().startsWith('file:') ? r.continue() : require('./ortak').yaziYolu(r)));
     await p.goto('file://' + path.resolve(__dirname, '../..', dosya)); await p.waitForFunction(() => typeof hesaplaKayit === 'function' && document.readyState === 'complete');
     if (!await p.evaluate(() => typeof manuelKuralEkle === 'function')) return { hatalar, ozet: 'kural bu dosyada henüz yok (onay bekliyor)' };
     const r = await p.evaluate(async () => {

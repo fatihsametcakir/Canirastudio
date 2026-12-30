@@ -22,7 +22,7 @@
   pointer-events: none;
 }
 #splash .sp-logo {
-  font-family: 'Cormorant Garamond', 'Fraunces', serif;
+  font-family: 'Cormorant Garamond', Georgia, serif;
   font-size: 46px;
   font-weight: 600;
   text-align: center;
@@ -47,7 +47,7 @@
 }
 #splash .sp-logo em {
   display: block;
-  font-family: 'Cormorant Garamond', 'Fraunces', serif;
+  font-family: 'Cormorant Garamond', Georgia, serif;
   font-style: normal;
   font-weight: 600;
   font-size: 14px;
@@ -602,7 +602,7 @@
 #splash .sp-logo,
 #splash .sp-logo span,
 #splash .sp-gold {
-  font-family: 'Cormorant Garamond', 'Fraunces', serif;
+  font-family: 'Cormorant Garamond', Georgia, serif;
   font-style: normal;
   font-weight: 600;
   letter-spacing: 0.04em;
@@ -852,15 +852,28 @@
     animation: none;
   }
 }
-/* === TEK YAZI TİPİ: Fraunces (Sınıflar kartlarındaki gibi). Geri almak için bu bloğu sil. === */
+/* === YAZI TİPİ STANDARDI: her yer Inter, başlık ve marka Cormorant Garamond === */
 body,
 body *:not(#splash):not(#splash *):not(.topbar-title):not(.topbar-title *):not(.drawer-logo):not(.drawer-logo *) {
-  font-family: 'Fraunces', Georgia, serif !important;
+  font-family: Inter, system-ui, sans-serif !important;
+}
+/* Büyük başlıklar: sayfa adı, pencere başlığı, sınıf adı (:not(#_#_#_) yukarıdaki genel kuralı yener). Kart başlıkları Inter. */
+:is(.bb-baslik, .bb-mini, .topbar-page-title, .sheet-title, .sinif-detay-adi):not(#_#_#_),
+:is(.bb-baslik, .bb-mini, .topbar-page-title, .sheet-title, .sinif-detay-adi):not(#_#_#_) * {
+  font-family: 'Cormorant Garamond', Georgia, serif !important;
+}
+:root:root .topbar-page-title,
+:root:root .bb-mini {
+  font-size: 21px;
+  letter-spacing: 0.01em;
+}
+:root:root .bb-baslik {
+  font-size: 33px;
 }
 /* === /ALTIN KART ÇERÇEVE === */
 /* "Created by" = "Management" ile aynı yazı karakteri */
 #splash .sp-imza small {
-  font-family: 'Cormorant Garamond', 'Fraunces', serif;
+  font-family: 'Cormorant Garamond', Georgia, serif;
   font-weight: 600;
   font-size: 13px;
   letter-spacing: 0.5em;

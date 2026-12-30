@@ -24,14 +24,14 @@ export function openOzelSaatModal(paketId) {
   document.getElementById('m-ozel-saat-content').innerHTML = `
   <div class="grad-card gc-cyan" style="margin-bottom:14px;">
     <div style="font-size:13px;color:var(--text2);">${formatDate(p.tarih)} · ${(p.tutar || 0).toLocaleString(LC())} ₺</div>
-    <div style="font-size:22px;font-family:Fraunces,serif;font-weight:600;margin:5px 0;"><span style="color:var(--cyan)">${fmtSaat(kalan)}</span><span style="font-size:13px;color:var(--text2);"> saat kaldı</span></div>
+    <div style="font-size:22px;font-family:Inter,sans-serif;font-weight:600;margin:5px 0;"><span style="color:var(--cyan)">${fmtSaat(kalan)}</span><span style="font-size:13px;color:var(--text2);"> saat kaldı</span></div>
     <div style="font-size:12px;color:var(--text3);">${fmtSaat(p.yapilanSaat)}/${fmtSaat(p.toplamSaat)} saat yapıldı · %${pct}</div>
     <div class="saat-bar" style="margin-top:8px;"><div class="saat-bar-fill${kalan === 0 ? ' bitti-renk' : kalan <= 1 ? ' az' : ''}" style="width:${pct}%"></div></div>
   </div>
   ${bitti ? `<div style="font-size:12px;color:var(--accent);background:var(--accentbg);border:1px solid #ff6b6b30;border-radius:var(--radius-sm);padding:8px 10px;margin-bottom:12px;">${t('paket_bitti_uyari')}</div>` : ''}
   <div style="display:flex;align-items:center;gap:10px;justify-content:center;margin-bottom:12px;">
     <button class="btn btn-danger" style="width:52px;height:52px;padding:0;font-size:24px;font-weight:700;border-radius:14px;${bitti ? 'opacity:.35;pointer-events:none;' : ''}" onclick="osStep(-1)" ${bitti ? 'disabled' : ''}>－</button>
-    <input id="os-miktar" type="text" inputmode="numeric" value="${bitti ? '1' : '－1'}" style="width:96px;height:52px;padding:0;text-align:center;font-size:22px;font-weight:600;font-family:Fraunces,serif;color:var(--text);background:var(--surface2);border:1px solid var(--border2);border-radius:14px;outline:none;box-shadow:inset 0 0 0 1px #ffffff08;" onchange="osInputEdited()"/>
+    <input id="os-miktar" type="text" inputmode="numeric" value="${bitti ? '1' : '－1'}" style="width:96px;height:52px;padding:0;text-align:center;font-size:22px;font-weight:600;font-family:Inter,sans-serif;color:var(--text);background:var(--surface2);border:1px solid var(--border2);border-radius:14px;outline:none;box-shadow:inset 0 0 0 1px #ffffff08;" onchange="osInputEdited()"/>
     <button class="btn btn-green" style="width:52px;height:52px;padding:0;font-size:24px;font-weight:700;border-radius:14px;" onclick="osStep(1)">＋</button>
   </div>
   <div id="os-tarih-wrap" class="field" style="${bitti ? 'opacity:.4;' : ''}">

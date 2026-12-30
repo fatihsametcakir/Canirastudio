@@ -396,7 +396,7 @@
 }
 .dhk-ozet .dhk-son {
   flex: none;
-  font-family: Fraunces, serif;
+  font-family: Inter, sans-serif;
   font-size: 22px;
   font-weight: 600;
   line-height: 1.1;
@@ -544,7 +544,7 @@
   border: 1.5px solid color-mix(in srgb, var(--amber) 55%, transparent);
 }
 #m-pasif-uyari .pu-baslik {
-  font-family: Fraunces, serif;
+  font-family: Inter, sans-serif;
   font-size: 19px;
   font-weight: 600;
   line-height: 1.2;

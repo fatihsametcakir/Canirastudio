@@ -9,7 +9,7 @@ export async function renderPortalOdemeler(el, og) {
   const obHtml = ''; // IBAN/QR ile ödeme alınmıyor: ödeme bilgileri kaldırıldı
   let html = `${obHtml}<div class="portal-card" style="background:linear-gradient(135deg,#a78bfa18,#a78bfa08);border-color:#a78bfa30;margin-bottom:14px;">
     <div style="font-size:11px;color:var(--text3);margin-bottom:2px;text-transform:uppercase;letter-spacing:.08em;">${t('toplam_odeme')}</div>
-    <div style="font-family:Fraunces,serif;font-size:26px;font-weight:600;color:var(--purple);">${toplam.toLocaleString(LC())} ₺</div>
+    <div style="font-family:Inter,sans-serif;font-size:26px;font-weight:600;color:var(--purple);">${toplam.toLocaleString(LC())} ₺</div>
     <div style="font-size:12px;color:var(--text3);margin-top:2px;">${odemeler.length} ${t('kayit')}</div>
   </div>`;
 
@@ -24,7 +24,7 @@ export async function renderPortalOdemeler(el, og) {
         const si = S.siniflar.find(s => s.id === od.sinifId);
         return `<div class="portal-card">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-          <span style="font-family:Fraunces,serif;font-size:19px;font-weight:600;color:var(--green);">${(od.tutar || 0).toLocaleString(LC())} ₺</span>
+          <span style="font-family:Inter,sans-serif;font-size:19px;font-weight:600;color:var(--green);">${(od.tutar || 0).toLocaleString(LC())} ₺</span>
           <span class="badge badge-amber" style="font-size:11px;">${od.yontem || '—'}</span>
         </div>
         <div style="font-size:12px;color:var(--text3);">${formatDate(od.tarih)}${od.aylar && od.aylar.length ? ' · ' + [...new Set(od.aylar.map(a => ogDonemNoG(a, od.ogrenciId, od.sinifId)))].join(', ') : ''}</div>

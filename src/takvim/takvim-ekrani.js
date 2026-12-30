@@ -131,7 +131,7 @@ function renderTakvimAy() {
 
   let html = `<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
     <button class="btn btn-ghost btn-sm ay-nav-btn" onclick="takAyDegis(-1)">‹</button>
-    <div style="font-size:17px;font-weight:600;cursor:pointer;font-family:Fraunces,serif;background:linear-gradient(90deg,var(--accent),var(--purple,#a78bfa));-webkit-background-clip:text;background-clip:text;color:transparent;" onclick="takAyDegis(0)">${ayLabel}</div>
+    <div style="font-size:17px;font-weight:600;cursor:pointer;font-family:Inter,sans-serif;background:linear-gradient(90deg,var(--accent),var(--purple,#a78bfa));-webkit-background-clip:text;background-clip:text;color:transparent;" onclick="takAyDegis(0)">${ayLabel}</div>
     <button class="btn btn-ghost btn-sm ay-nav-btn" onclick="takAyDegis(1)">›</button>
   </div>
   <div class="ay-grid-wrap">

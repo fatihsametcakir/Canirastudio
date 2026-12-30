@@ -197,7 +197,7 @@ export function baslat() {
         var src = ogrenciQrGorsel(og.id);
         var kart =
           '<div class="portal-card" id="portal-yoklama-kart" style="margin-bottom:var(--bosluk,4px);">' +
-          '<div style="font-family:Fraunces,serif;font-size:16px;font-weight:600;margin-bottom:4px;">' +
+          '<div style="font-family:Inter,sans-serif;font-size:16px;font-weight:600;margin-bottom:4px;">' +
           L3('Yoklamaya Katıl', 'Join Attendance', 'Отметиться на занятии') +
           '</div>' +
           '<div style="font-size:12.5px;color:var(--text2);line-height:1.45;margin-bottom:12px;">' +

@@ -59,17 +59,17 @@ export function ozelEksikHtml() {
         .map(
           x => `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;box-sizing:border-box;min-height:26px;margin-bottom:var(--bosluk);">
           <span style="display:flex;align-items:center;box-sizing:border-box;min-width:0;flex:1;height:26px;padding:0 12px;border-radius:99px;font-size:12px;color:var(--text);border:1px solid color-mix(in srgb,var(--text) 24%,transparent);background:color-mix(in srgb,var(--text) 5%,transparent);"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${waHtmlEsc(x.ad)}</span></span>
-          <span style="display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:74px;height:26px;padding:0 10px;border-radius:99px;font-size:12px;font-weight:700;font-family:'Fraunces',serif;white-space:nowrap;flex-shrink:0;color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);border:1px solid color-mix(in srgb,var(--accent) 50%,transparent);">${_para(x.ek)}</span></div>`
+          <span style="display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:74px;height:26px;padding:0 10px;border-radius:99px;font-size:12px;font-weight:700;font-family:Inter,sans-serif;white-space:nowrap;flex-shrink:0;color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);border:1px solid color-mix(in srgb,var(--accent) 50%,transparent);">${_para(x.ek)}</span></div>`
         )
         .join('');
       html +=
         `<div class="yen-bolum yen-bekleyen" id="ozel-eksik-bolum"><div class="sec-header" style="margin-top:0;cursor:pointer;" onclick="toggleOzelEksik()">
-        <span class="sec-title">${L3('Özel Ders · Eksik Ödemeler', 'Private Lessons · Unpaid', 'Частные · Долги')} <span style="color:var(--accent);font-family:'Fraunces',serif;">(${ozelEksik.length})</span></span>
+        <span class="sec-title">${L3('Özel Ders · Eksik Ödemeler', 'Private Lessons · Unpaid', 'Частные · Долги')} <span style="color:var(--accent);font-family:Inter,sans-serif;">(${ozelEksik.length})</span></span>
         <span style="display:flex;align-items:center;gap:10px;"><span id="ozel-eksik-hdr-top" style="font-size:12px;font-weight:700;color:var(--accent);display:${_acik ? 'inline' : 'none'};">${_para(toplamEksik)}</span><span class="odeme-sinif-chevron${_acik ? ' open' : ''}" id="ozel-eksik-chev">›</span></span>
       </div>
       <div id="ozel-eksik-ozet" style="display:${_acik ? 'none' : 'block'};padding:0 2px 8px;cursor:pointer;" onclick="toggleOzelEksik()">
         <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;">
-          <span class="tek-satir-sigdir" style="font-family:'Fraunces',serif;font-size:26px;font-weight:600;line-height:1.2;color:var(--accent);min-width:0;">${_para(toplamEksik)}</span>
+          <span class="tek-satir-sigdir" style="font-family:Inter,sans-serif;font-size:26px;font-weight:600;line-height:1.2;color:var(--accent);min-width:0;">${_para(toplamEksik)}</span>
           <span class="tek-satir-sigdir" style="flex:none;font-size:12px;color:var(--text3);">${L3('%' + _pct + ' tahsil edildi', '%' + _pct + ' collected', 'получено %' + _pct)}</span>
         </div>
         <div style="box-sizing:border-box;height:16px;padding:3px;border-radius:999px;margin:8px 0 10px;border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);background:color-mix(in srgb,var(--accent) 14%,transparent);overflow:hidden;"><div style="height:100%;width:${_pct}%;min-width:${_pct > 0 ? 6 : 0}px;border-radius:999px;background:var(--green);"></div></div>

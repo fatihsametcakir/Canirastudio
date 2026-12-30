@@ -6,7 +6,7 @@ async function kos({ dosya = 'test.html', resim } = {}) {
     for (const dil of ['tr', 'en', 'ru']) {
       const p = await (await b.newContext({ viewport: { width: 360, height: 780 } })).newPage();
       p.on('pageerror', e => hatalar.push('  ✗ sayfa hatası: ' + e.message.slice(0, 150)));
-      await p.route('**/*', r => (r.request().url().startsWith('file:') ? r.continue() : r.abort()));
+      await p.route('**/*', r => (r.request().url().startsWith('file:') ? r.continue() : require('./ortak').yaziYolu(r)));
       await p.goto('file://' + path.resolve(__dirname, '../..', dosya)); await p.waitForFunction(() => typeof manuelGecmisTopla === 'function' && document.readyState === 'complete');
       const o = await p.evaluate(async d => {
         ['splash', 'login-screen'].forEach(i => { const e = document.getElementById(i); if (e) e.style.display = 'none'; }); document.getElementById('app').style.display = 'block';

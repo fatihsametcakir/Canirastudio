@@ -79,7 +79,7 @@
   border: 1px solid color-mix(in srgb, var(--gold, #c9a24b) 55%, transparent);
 }
 .so-baslik {
-  font-family: Fraunces, serif;
+  font-family: Inter, sans-serif;
   font-size: 19px;
   font-weight: 700;
   color: var(--gold, #c9a24b);

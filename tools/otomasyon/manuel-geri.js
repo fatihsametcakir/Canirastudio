@@ -5,7 +5,7 @@ async function kos({ dosya = 'test.html' } = {}) {
   try {
     const p = await (await b.newContext({ viewport: { width: 360, height: 780 } })).newPage();
     p.on('pageerror', e => hatalar.push('  ✗ sayfa hatası: ' + e.message.slice(0, 150)));
-    await p.route('**/*', r => (r.request().url().startsWith('file:') ? r.continue() : r.abort()));
+    await p.route('**/*', r => (r.request().url().startsWith('file:') ? r.continue() : require('./ortak').yaziYolu(r)));
     await p.goto('file://' + path.resolve(__dirname, '../..', dosya)); await p.waitForFunction(() => typeof veriKontrolHesapla === 'function' && document.readyState === 'complete');
     const o = await p.evaluate(() => {
       simdikiZaman = () => new Date(2026, 11, 23, 12); S.tatiller = []; S.ozelSeanslar = []; S.ozelPaketler = []; S.egitmenler = [];

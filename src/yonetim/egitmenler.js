@@ -68,7 +68,7 @@ export function egListeAra() {
 function egitmenKartHtml() {
   const ara =
     S.egitmenler.length >= 7
-      ? `<div class="search-wrap" style="margin-bottom:10px;"><input id="eg-liste-ara" placeholder="${L3('Eğitmen ara...', 'Search instructors...', 'Поиск тренера...')}" oninput="egListeAra()" style="width:100%;background:var(--surface2);border:1.5px solid #d9ac52a6;border-radius:var(--radius-sm);padding:11px 38px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;"/><button id="eg-liste-ara-clear" class="search-clear" onclick="clearSearch('eg-liste-ara',egListeAra)">✕</button><span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:15px;color:var(--text3);pointer-events:none;">🔍</span></div>`
+      ? `<div class="search-wrap" style="margin-bottom:10px;"><input id="eg-liste-ara" placeholder="${L3('Eğitmen ara...', 'Search instructors...', 'Поиск тренера...')}" oninput="egListeAra()" style="width:100%;background:var(--surface2);border:1.5px solid #d9ac52a6;border-radius:var(--radius-sm);padding:11px 38px;color:var(--text);font-family:Inter,sans-serif;font-size:14px;outline:none;"/><button id="eg-liste-ara-clear" class="search-clear" onclick="clearSearch('eg-liste-ara',egListeAra)">✕</button><span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:15px;color:var(--text3);pointer-events:none;">🔍</span></div>`
       : '';
   return `
     <div style="margin-bottom:14px;padding:14px;background:linear-gradient(135deg,#a78bfa14,var(--surface2) 60%);border-radius:var(--radius);border:1px solid #a78bfa35;">
@@ -174,11 +174,11 @@ export function egitmenEkleModal(id) {
   document.getElementById('m-kayit-islem-title').textContent = id ? t('egitmeni_duzenle') : t('yeni_egitmen');
   document.getElementById('m-kayit-islem-content').innerHTML = `
     <div class="field"><label>${t('ad_soyad')}</label>
-      <input id="eg-ad" value="${e ? e.ad : ''}" placeholder="${t('ad_soyad')}" style="background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:10px 12px;color:var(--text);font-family:DM Sans,sans-serif;font-size:14px;outline:none;width:100%;"/>
+      <input id="eg-ad" value="${e ? e.ad : ''}" placeholder="${t('ad_soyad')}" style="background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:10px 12px;color:var(--text);font-family:Inter,sans-serif;font-size:14px;outline:none;width:100%;"/>
     </div>
     <div style="margin-bottom:14px;">
       <label style="font-size:12px;color:var(--text3);display:block;margin-bottom:6px;">${t('egf_tel')}</label>
-      <input id="eg-tel" type="tel" value="${e && e.tel ? e.tel : ''}" placeholder="905551112233" style="background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:10px 12px;color:var(--text);font-family:DM Sans,sans-serif;font-size:14px;outline:none;width:100%;"/>
+      <input id="eg-tel" type="tel" value="${e && e.tel ? e.tel : ''}" placeholder="905551112233" style="background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:10px 12px;color:var(--text);font-family:Inter,sans-serif;font-size:14px;outline:none;width:100%;"/>
       <div style="font-size:11px;color:var(--text3);margin-top:4px;">${t('egf_tel_not')}</div>
       ${e && e.tel ? `<button class="btn btn-ghost btn-sm" style="margin-top:8px;" onclick="egitmenSifreSifirla('${e.id}')">${t('egf_sifirla')}</button>` : ''}
     </div>
@@ -188,7 +188,7 @@ export function egitmenEkleModal(id) {
     </div>
     <div style="margin-bottom:16px;">
       <label style="font-size:12px;color:var(--text3);display:block;margin-bottom:6px;">${t('egf_ozel_pct')}</label>
-      <input id="eg-ozel-pct" type="number" inputmode="decimal" min="0" max="100" step="1" value="${e && e.basEgitmen ? 100 : e && e.ozelPayPct !== undefined && e.ozelPayPct !== null && e.ozelPayPct !== '' ? e.ozelPayPct : ''}" placeholder="%" style="background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:10px 12px;color:var(--text);font-family:DM Sans,sans-serif;font-size:14px;outline:none;width:100%;box-sizing:border-box;"/>
+      <input id="eg-ozel-pct" type="number" inputmode="decimal" min="0" max="100" step="1" value="${e && e.basEgitmen ? 100 : e && e.ozelPayPct !== undefined && e.ozelPayPct !== null && e.ozelPayPct !== '' ? e.ozelPayPct : ''}" placeholder="%" style="background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:10px 12px;color:var(--text);font-family:Inter,sans-serif;font-size:14px;outline:none;width:100%;box-sizing:border-box;"/>
       <div style="font-size:11px;color:var(--text3);margin-top:4px;">${t('egf_ozel_pct_not')}</div>
     </div>
     <div style="display:flex;gap:8px;">

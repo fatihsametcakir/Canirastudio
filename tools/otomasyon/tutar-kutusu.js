@@ -10,7 +10,7 @@ async function kos({ dosya = 'test.html' } = {}) {
     for (const locale of ['tr-TR', 'en-US']) {
       const p = await (await b.newContext({ viewport: { width: 360, height: 780 }, locale })).newPage();
       p.on('pageerror', e => H.push('  ✗ sayfa hatası: ' + e.message.slice(0, 150)));
-      await p.route('**/*', r => (r.request().url().startsWith('file:') ? r.continue() : r.abort()));
+      await p.route('**/*', r => (r.request().url().startsWith('file:') ? r.continue() : require('./ortak').yaziYolu(r)));
       await p.goto('file://' + path.resolve(__dirname, '../..', dosya)); await p.waitForFunction(() => typeof hesaplaKayit === 'function' && document.readyState === 'complete');
       esit('para kutusu sayı tipinde kalmasın', await p.evaluate(() => [...document.querySelectorAll('input[type=number]')].map(e => e.id).filter(i => /tutar|ucret|odenen|paket|tekders/.test(i))), []);
       await p.evaluate(() => { ['splash', 'login-screen'].forEach(i => { const e = document.getElementById(i); if (e) e.style.display = 'none'; }); document.getElementById('app').style.display = 'block'; });
@@ -26,7 +26,7 @@ async function kos({ dosya = 'test.html' } = {}) {
       await p.context().close();
     }
     // Uçtan uca: sınıf ücreti ve ödeme formu
-    const p = await (await b.newContext({ viewport: { width: 360, height: 780 }, locale: 'tr-TR' })).newPage(); await p.route('**/*', r => (r.request().url().startsWith('file:') ? r.continue() : r.abort()));
+    const p = await (await b.newContext({ viewport: { width: 360, height: 780 }, locale: 'tr-TR' })).newPage(); await p.route('**/*', r => (r.request().url().startsWith('file:') ? r.continue() : require('./ortak').yaziYolu(r)));
     await p.goto('file://' + path.resolve(__dirname, '../..', dosya)); await p.waitForFunction(() => typeof hesaplaKayit === 'function' && document.readyState === 'complete');
     await p.evaluate(() => { ['splash', 'login-screen'].forEach(i => { const e = document.getElementById(i); if (e) e.style.display = 'none'; }); document.getElementById('app').style.display = 'block'; _poll = () => {}; window.__y = []; onayGerekliMi = async () => false; fsTumBelgeler = async () => []; fsSorgu = async () => []; db = { collection: c => ({ add: async v => { __y.push([c, v]); return { id: 'y' + __y.length }; }, doc: () => ({ get: async () => ({ exists: false, data: () => ({}) }), update: async v => { __y.push([c, v]); }, set: async v => { __y.push([c, v]); } }) }) };
       S.egitmenler = [{ id: 'e', ad: 'Can', basEgitmen: true }]; S.ogrenciler = [{ id: 'a', ad: 'Ada', soyad: 'Kaya', durum: 'aktif', tel: '5551112233' }]; S.siniflar = [{ id: 's', ad: 'Salı', gun: 'Salı', saat: '20:00', durum: 'aktif', paket: 1500, donemBaslangic: '2026-12-01', kayitlar: [{ id: 'k', ogrenciId: 'a', tip: 'paket' }] }]; S.odemeler = []; S.ozelPaketler = []; openOdemeModal('a', 's'); });

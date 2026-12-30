@@ -34,7 +34,7 @@ export function renderPortalYoklama(el, og) {
     const renk = pct >= 70 ? 'var(--green)' : pct >= 40 ? 'var(--amber)' : 'var(--accent)';
 
     html += `<div class="portal-card" style="margin-bottom:12px;">
-      <div style="font-family:Fraunces,serif;font-size:16px;font-weight:600;margin-bottom:4px;">${si.ad}</div>
+      <div style="font-family:Inter,sans-serif;font-size:16px;font-weight:600;margin-bottom:4px;">${si.ad}</div>
       <div style="font-size:11px;color:var(--text3);margin-bottom:12px;">${si.gun} · ${si.saat}</div>
       <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:6px;">
         <div style="font-size:12px;color:var(--text2);">${t('son_30_gun_katilim')}</div>

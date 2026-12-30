@@ -9,7 +9,7 @@ async function kos({ dosya = 'test.html' } = {}) {
       window.__ist = []; for (const o of ['', 'test_', 't_']) { localStorage.setItem(o + 'giris_kalici', '1'); localStorage.setItem(o + 'fb_refresh', 'x'); } // veri isteği anı ve o an yüklü olmayan işlev
       const f = u => { if (/documents/.test(String(u && u.url || u))) __ist.push([document.readyState, typeof kalanDersMetni, String(u && u.url || u).split('documents').pop().slice(0,60)]); return Promise.resolve(new Response('{"documents":[],"id_token":"x","refresh_token":"x","expires_in":"3600"}', { status: 200 })); }; window.fetch = f;
     });
-    await p.route('**/*', async r => { const u = r.request().url(); if (!u.startsWith('file:')) return r.abort(); if (/kalan-ders-tek-hap/.test(u)) await new Promise(z => setTimeout(z, 2500)); r.continue(); });
+    await p.route('**/*', async r => { const u = r.request().url(); if (!u.startsWith('file:')) return require('./ortak').yaziYolu(r); if (/kalan-ders-tek-hap/.test(u)) await new Promise(z => setTimeout(z, 2500)); r.continue(); });
     await p.goto('file://' + path.join(KOK, dosya)); await p.waitForTimeout(2500);
     const s = await p.evaluate(() => ({ ist: __ist, giris: getComputedStyle(document.getElementById('login-screen')).display }));
     if (s.giris !== 'none') hatalar.push('  ✗ test kurulamadı: giriş ekranı açık (oturum anahtarı değişmiş olabilir)');

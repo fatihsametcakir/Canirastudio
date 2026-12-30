@@ -140,7 +140,7 @@ export function bekleyenOdemeHtml(yaklasanlar) {
 
   if (herhangiVar) {
     html += `<div class="yen-bolum yen-bekleyen"><div class="sec-header" style="margin-top:0;">
-      <span class="sec-title">${t('bekleyen_odeme')} <span style="color:var(--accent);font-family:'Fraunces',serif;">(${tumBekleyenler.length})</span></span>
+      <span class="sec-title">${t('bekleyen_odeme')} <span style="color:var(--accent);font-family:Inter,sans-serif;">(${tumBekleyenler.length})</span></span>
       <div class="grp-seg">
         <button class="grp-seg-btn${BEK_GRUPLAMA === 'sinif' ? ' active' : ''}" onclick="setBekGruplama('sinif')">${t('siniftagore')}</button>
         <button class="grp-seg-btn${BEK_GRUPLAMA === 'sure' ? ' active' : ''}" onclick="setBekGruplama('sure')">${t('sureyegore')}</button>

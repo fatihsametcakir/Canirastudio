@@ -6,7 +6,7 @@ async function kos({ dosya = 'index.html' } = {}) {
   try {
     for (const dil of ['tr', 'ru']) for (const eg of ['hepsi', 'e2']) {
       const p = await b.newPage({ viewport: { width: 360, height: 780 } }); p.on('pageerror', e => H.push('  ✗ ' + e.message.slice(0, 150)));
-      await p.route('**/*', r => (r.request().url().startsWith('file:') ? r.continue() : r.abort())); await p.goto('file://' + path.join(KOK, dosya)); await p.waitForFunction(() => typeof hesaplaKayit === 'function'); await p.waitForTimeout(1500);
+      await p.route('**/*', r => (r.request().url().startsWith('file:') ? r.continue() : require('./ortak').yaziYolu(r))); await p.goto('file://' + path.join(KOK, dosya)); await p.waitForFunction(() => typeof hesaplaKayit === 'function'); await p.waitForTimeout(1500);
       const L = await p.evaluate(async ([d, eg]) => {
         ['splash', 'login-screen'].forEach(i => { const e = document.getElementById(i); if (e) e.style.display = 'none'; }); document.getElementById('app').style.display = 'block'; _poll = () => {}; simdikiZaman = () => new Date(2026, 11, 25, 12); LANG = d; applyLang();
         S.egitmenler = [{ id: 'e', ad: 'Fatih', basEgitmen: true }, { id: 'e2', ad: 'Sidar' }]; S.ogrenciler = [{ id: 'a', ad: 'A', soyad: 'B', durum: 'aktif' }]; S.tatiller = []; S.siniflar = []; S.odemeler = [];
@@ -15,7 +15,7 @@ async function kos({ dosya = 'index.html' } = {}) {
         const op = e => { let o = 1; for (let a = e; a && a !== document.body; a = a.parentElement) o *= +getComputedStyle(a).opacity; return o; }, M = new Map();
         openSinifDetaylari(); if (eg !== 'hepsi') { await new Promise(r => setTimeout(r, 1500)); sdEgitmenSec(eg); } const t0 = performance.now();
         while (performance.now() - t0 < 1800) { await new Promise(requestAnimationFrame); document.querySelectorAll('#pg-sinif-detaylari .eg-bek-baslik,#pg-sinif-detaylari .egitmen-pay-kart').forEach(e => { if (e.offsetHeight && op(e) > .5 && !M.has(e)) M.set(e, performance.now() - t0); }); }
-        return [...document.querySelectorAll('#pg-sinif-detaylari .eg-bek-baslik,#pg-sinif-detaylari .egitmen-pay-kart')].filter(e => e.offsetHeight).map(e => ({ y: e.getBoundingClientRect().top, t: M.get(e), bek: !!e.closest('.eg-bek-grup'), ad: e.textContent.trim().slice(0, 10) })).filter(x => x.y < 780).sort((a, b) => a.y - b.y);
+        return [...document.querySelectorAll('#pg-sinif-detaylari .eg-bek-baslik,#pg-sinif-detaylari .egitmen-pay-kart')].filter(e => e.offsetHeight).map(e => ({ y: e.getBoundingClientRect().top, t: M.get(e), bek: !!e.closest('.eg-bek-grup'), ad: e.textContent.trim().slice(0, 10) })).filter(x => x.y < 760 /* son şerit alt menünün arkasında, uygulama da canlandırmaz */).sort((a, b) => a.y - b.y);
       }, [dil, eg]);
       const et = dil + '/' + eg; n += L.length; if (process.env.AYRINTI) console.log(et, L.map(x => x.ad + ' ' + Math.round(x.t)).join(' | '));
       if (L.filter(x => x.bek).length !== 3) H.push(`  ✗ ${et} 'Ödeme bekliyor' grubu yok: ${JSON.stringify(L)}`);

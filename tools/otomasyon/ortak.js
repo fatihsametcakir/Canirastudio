@@ -3,6 +3,15 @@ const { chromium } = require('playwright');
 const path = require('path');
 const KOK = path.resolve(__dirname, '..', '..');
 
+// Sayfa Inter istiyorsa Google'ın yerine yazi-tipi/ klasöründeki aynı dosyalar verilir: bütün testler telefondaki yazı tipiyle ölçer (Fatih 30 Aralık 08:58)
+const YAZI = 'https://yerel-yazi.test/', yaziYanit = b => ({ headers: { 'access-control-allow-origin': '*' }, ...b });
+function yaziYolu(r) {
+  const u = r.request().url();
+  if (u.startsWith(YAZI)) return r.fulfill(yaziYanit({ contentType: 'font/woff2', path: path.join(__dirname, 'yazi-tipi', path.basename(u)) }));
+  if (/^https:\/\/fonts\.googleapis\.com\/.*family=Inter/.test(u)) return r.fulfill(yaziYanit({ contentType: 'text/css', body: require('./telefon-yazisi').standart(YAZI) }));
+  return r.abort();
+}
+
 async function tarayici() { return chromium.launch(); }
 
 // Gerçek Firestore bir belgenin alanlarını her okumada başka sırayla verebilir (29 Aralık: kira değişince bütün giderler 'değişti' yazmıştı).
@@ -25,10 +34,11 @@ async function sayfaAc(b, dosya = 'test.html', { genislik = 390, yukseklik = 844
   p.on('pageerror', e => p.hatalar.push(String(e.message || e).slice(0, 200)));
   p.on('console', m => { if (m.text().startsWith('Başlatılamadı')) p.hatalar.push(m.text().slice(0, 300)); }); // modüler sürümde bir adımın kurulamaması
   p.on('dialog', d => { d.dismiss().catch(() => {}); });
-  await p.route('**/*', r => (r.request().url().startsWith('file:') ? r.continue() : r.abort()));
+  await p.route('**/*', r => (r.request().url().startsWith('file:') ? r.continue() : yaziYolu(r)));
   await p.goto('file://' + path.join(KOK, dosya));
   if (!animasyon) await p.addStyleTag({ content: '*{animation:none!important;transition:none!important}' }); // animasyon:true = telefondaki gibi (pencere açılırken ölçüm hatalarını yakalar)
   await p.waitForFunction(() => typeof hesaplaKayit === 'function' && typeof S === 'object', null, { timeout: 15000 });
+  await p.evaluate(() => Promise.all([...document.fonts].map(f => f.load().catch(() => {}))).then(() => document.fonts.ready).then(() => {}));
   await p.evaluate(() => {
     ['splash', 'login-screen'].forEach(i => { const e = document.getElementById(i); if (e) e.style.display = 'none'; });
     const a = document.getElementById('app'); if (a) a.style.display = 'block';
@@ -42,4 +52,4 @@ const bugunKur = (p, tarih) => p.evaluate(t => {
   window.simdikiZaman = function () { return new Date(y, m - 1, d, 12, 0, 0); };
 }, tarih);
 
-module.exports = { tarayici, sayfaAc, bugunKur, KOK };
+module.exports = { tarayici, sayfaAc, bugunKur, yaziYolu, KOK };

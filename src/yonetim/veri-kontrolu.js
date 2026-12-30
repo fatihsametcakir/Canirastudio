@@ -293,7 +293,7 @@ export function veriKontrolAc() {
         ' 55%,transparent);border-left:4px solid ' +
         b[3] +
         ';border-radius:var(--radius-sm);background:var(--surface2);padding:8px 10px;">' +
-        '<div style="display:flex;align-items:center;gap:8px;"><span style="font-family:Fraunces,serif;font-size:18px;font-weight:600;color:var(--text);">' +
+        '<div style="display:flex;align-items:center;gap:8px;"><span style="font-family:Inter,sans-serif;font-size:18px;font-weight:600;color:var(--text);">' +
         l.length +
         '</span><b style="font-size:13px;color:var(--text);font-weight:600;">' +
         b[1] +
@@ -342,7 +342,7 @@ export function veriKontrolAc() {
   };
   ov.innerHTML =
     '<div style="background-color:var(--surface);border:2px solid #d9ac52b0;border-radius:var(--radius);width:100%;max-width:420px;max-height:100%;display:flex;flex-direction:column;box-shadow:0 18px 50px rgba(0,0,0,.6);">' +
-    '<div style="padding:14px 16px 8px;border-bottom:1px solid #d9ac52a6;"><div style="font-family:Fraunces,serif;font-size:19px;font-weight:600;color:#d9ac52;">Veri Kontrolü</div>' +
+    '<div style="padding:14px 16px 8px;border-bottom:1px solid #d9ac52a6;"><div style="font-family:Inter,sans-serif;font-size:19px;font-weight:600;color:#d9ac52;">Veri Kontrolü</div>' +
     '<div style="font-size:12px;color:var(--text2);margin-top:2px;">' +
     (toplam
       ? toplam + ' şüpheli kayıt bulundu. Bu ekran yalnızca gösterir, hiçbir veriyi değiştirmez.'

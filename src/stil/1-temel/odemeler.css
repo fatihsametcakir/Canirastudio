@@ -10,7 +10,7 @@
   transform: scale(0.98);
 }
 .odeme-sinif-adi {
-  font-family: 'Fraunces', serif;
+  font-family: Inter, sans-serif;
   font-size: 15px;
   font-weight: 600;
 }
@@ -68,14 +68,15 @@
   display: grid;
   --sut: 3;
   grid-template-columns: repeat(var(--sut), minmax(0, 1fr));
-  gap: 6px;
+  gap: 6px 4px;
   margin-top: 8px;
   container-type: inline-size;
 }
 /* Tarihler tek satır ve hepsi aynı puntoda: en uzun tarihin eni (--en, em) kutuya sığacak kadar küçülür (container query units) */
 .ay-tarih {
   font-size: 9px;
-  font-size: min(9px, calc(((100cqw - (var(--sut) - 1) * 6px) / var(--sut) - 8px) / var(--en, 10)));
+  font-size: min(9px, calc(((100cqw - (var(--sut) - 1) * 4px) / var(--sut) - 6px) / var(--en, 10)));
+  letter-spacing: -0.02em;
   opacity: 0.75;
   margin-top: 1px;
   white-space: nowrap;
@@ -348,7 +349,7 @@
   color: var(--text3);
 }
 #m-odeme-detay .odg-buyuk {
-  font-family: Fraunces, serif;
+  font-family: Inter, sans-serif;
   font-size: 26px;
   font-weight: 600;
   color: var(--green);
@@ -366,7 +367,7 @@
   gap: 8px;
 }
 #m-odeme-detay .odg-tutar {
-  font-family: Fraunces, serif;
+  font-family: Inter, sans-serif;
   font-size: 21px;
   font-weight: 600;
   color: var(--green);
@@ -515,7 +516,7 @@
   padding-top: 1px;
 }
 #m-odeme-detay .gk-gun {
-  font-family: Fraunces, serif;
+  font-family: Inter, sans-serif;
   font-size: 22px;
   font-weight: 600;
   color: var(--text);
@@ -534,7 +535,7 @@
   min-width: 0;
 }
 #m-odeme-detay .gk-tutar {
-  font-family: Fraunces, serif;
+  font-family: Inter, sans-serif;
   font-size: 19px;
   font-weight: 600;
   color: var(--text);
@@ -593,7 +594,7 @@
   -webkit-line-clamp: 2;
   overflow: hidden;
   overflow-wrap: anywhere;
-  font-family: 'DM Sans', sans-serif;
+  font-family: Inter, sans-serif;
   font-size: 13px;
   font-weight: 500;
   color: var(--text2);
@@ -634,7 +635,7 @@
   margin-top: 1px;
 }
 .odeme-card .oc-top {
-  font-family: Fraunces, serif;
+  font-family: Inter, sans-serif;
   font-size: 14px !important;
   font-weight: 600 !important;
   color: var(--text) !important;
@@ -676,7 +677,7 @@ html:not([lang='ru']) :is(.badge, .bil-hap, .sd-hap, .oc-tip) {
 :root:root .gg-card-baslik,
 :root:root .odeme-sinif-adi,
 :root:root .takvim-ders-ad {
-  font-family: 'Cormorant Garamond', 'Fraunces', serif;
+  font-family: 'Cormorant Garamond', Georgia, serif;
   font-weight: 600;
   font-size: 18px;
   letter-spacing: 0.01em;

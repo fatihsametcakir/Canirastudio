@@ -15,7 +15,7 @@ export function baslat() {
     var c = ad.cloneNode(true);
     c.removeAttribute('id');
     c.style.cssText =
-      'position:absolute;visibility:hidden;white-space:nowrap;font-family:Fraunces,serif;font-weight:600;font-size:' +
+      'position:absolute;visibility:hidden;white-space:nowrap;font-family:Inter,sans-serif;font-weight:600;font-size:' +
       TAM +
       'px';
     ad.parentNode.appendChild(c);

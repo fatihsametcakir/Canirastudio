@@ -91,7 +91,7 @@
 }
 .eg-pp-genel b {
   color: var(--accent);
-  font-family: 'Fraunces', serif;
+  font-family: Inter, sans-serif;
   font-size: 17px;
 }
 .eg-pp-top {

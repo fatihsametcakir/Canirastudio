@@ -38,8 +38,8 @@
   background: transparent;
   color: var(--text2);
   font:
-    600 11px/15px Fraunces,
-    serif;
+    600 11px/15px Inter,
+    sans-serif;
   padding: 0;
   text-align: center;
   cursor: pointer;
@@ -183,8 +183,8 @@
   background: color-mix(in srgb, var(--amber) 14%, transparent);
   color: var(--amber);
   font:
-    600 13px/1 Fraunces,
-    serif;
+    600 13px/1 Inter,
+    sans-serif;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -276,7 +276,7 @@
   padding: 12px 14px !important;
 }
 .bb-baslik {
-  font-family: 'Cormorant Garamond', 'Fraunces', serif;
+  font-family: 'Cormorant Garamond', Georgia, serif;
   font-weight: 700;
   font-size: 30px;
   line-height: 1.1;
@@ -296,7 +296,7 @@
   min-width: 0;
 }
 .bb-mini {
-  font-family: 'Cormorant Garamond', 'Fraunces', serif;
+  font-family: 'Cormorant Garamond', Georgia, serif;
   font-weight: 700;
   font-size: 17px;
   letter-spacing: 0.03em;

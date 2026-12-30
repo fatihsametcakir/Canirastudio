@@ -39,7 +39,7 @@ body.portal-modu .overlay {
   min-width: 0;
 }
 .portal-logo {
-  font-family: 'Fraunces', serif;
+  font-family: Inter, sans-serif;
   font-size: 18px;
   font-weight: 600;
 }

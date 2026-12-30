@@ -2,7 +2,7 @@
 const { chromium } = require('playwright'); const path = require('path');
 async function kos({ dosya = 'index.html' } = {}) {
   const b = await chromium.launch(), hatalar = []; let r;
-  try { const p = await (await b.newContext()).newPage(); await p.route('**/*', q => (q.request().url().startsWith('file:') ? q.continue() : q.abort())); await p.goto('file://' + path.resolve(__dirname, '../..', dosya)); await p.waitForFunction(() => typeof veriKontrolHesapla === 'function' && document.readyState === 'complete');
+  try { const p = await (await b.newContext()).newPage(); await p.route('**/*', q => (q.request().url().startsWith('file:') ? q.continue() : require('./ortak').yaziYolu(q))); await p.goto('file://' + path.resolve(__dirname, '../..', dosya)); await p.waitForFunction(() => typeof veriKontrolHesapla === 'function' && document.readyState === 'complete');
     r = await p.evaluate(() => {
       const H = []; let n = 0, bug = '2026-12-24', tohum = 5; const rnd = m => (tohum = (tohum * 48271) % 2147483647) % m;
       const G = t => { const [y, m, d] = t.split('-').map(Number); return new Date(y, m - 1, d, 12); }, art = (t, k) => { const d = G(t); d.setDate(d.getDate() + k); return bugunTarihDe(d); }; simdikiZaman = () => G(bug);

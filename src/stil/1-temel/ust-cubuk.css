@@ -33,7 +33,7 @@
   overflow-y: visible;
 }
 .topbar-title {
-  font-family: 'Cormorant Garamond', 'Fraunces', serif;
+  font-family: 'Cormorant Garamond', Georgia, serif;
   font-size: 17px;
   font-weight: 600;
   line-height: 1.02;
@@ -65,7 +65,7 @@
   display: none;
 }
 .topbar-page-title {
-  font-family: 'Fraunces', serif;
+  font-family: Inter, sans-serif;
   font-size: 17px;
   font-weight: 600;
   white-space: nowrap;

@@ -50,7 +50,7 @@ body:has(.overlay.open, .drawer-overlay.open) {
   opacity: 0.5;
 }
 .drawer-logo {
-  font-family: 'Cormorant Garamond', 'Fraunces', serif;
+  font-family: 'Cormorant Garamond', Georgia, serif;
   font-size: 17.5px;
   font-weight: 600;
   line-height: 1.1;
@@ -208,7 +208,7 @@ body:has(.overlay.open, .drawer-overlay.open) {
 .drawer-logo,
 .drawer-logo span,
 .drawer-logo .tb-gold {
-  font-family: 'Cormorant Garamond', 'Fraunces', serif;
+  font-family: 'Cormorant Garamond', Georgia, serif;
   font-style: normal;
   font-weight: 700;
   letter-spacing: 0.03em;

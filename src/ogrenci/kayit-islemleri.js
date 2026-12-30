@@ -43,7 +43,7 @@ export function openKayitIslem(siId, kayitId) {
         ${donduruldu ? '<span style="font-size:18px;">🥶</span><span style="font-size:13px;color:var(--amber);font-weight:600;">Donduruldu</span>' : ''}
         <div style="font-size:13px;color:var(--text2);">${si.ad} · ${k.tip === 'paket' ? '4 Haftalık Paket' : 'Tek Ders'}</div>
       </div>
-      <div class="hak-sigdir" style="font-size:20px;font-family:Fraunces,serif;font-weight:600;margin:5px 0;white-space:nowrap;overflow:hidden;">
+      <div class="hak-sigdir" style="font-size:20px;font-family:Inter,sans-serif;font-weight:600;margin:5px 0;white-space:nowrap;overflow:hidden;">
         ${
           k.tip === 'paket'
             ? `<span style="color:${donduruldu ? 'var(--amber)' : 'var(--cyan)'}">${hakGoster(h, gh)}</span>

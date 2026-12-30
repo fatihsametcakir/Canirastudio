@@ -28,7 +28,7 @@ export function otSeansDetay(id) {
   document.getElementById('m-seans-detay-content').innerHTML = `
     <div class="grad-card gc-cyan" style="margin-bottom:16px;">
       <div style="font-size:14px;color:var(--text2);margin-bottom:4px;">${formatDate(s.tarih)} · ${s.saat}</div>
-      <div style="font-size:18px;font-weight:600;font-family:Fraunces,serif;">${fmtSaat(s.sure || 1)} saat${eg ? ' · ' + eg.ad : ''} · ${studyoAd(s.studyo || 1)}</div>
+      <div style="font-size:18px;font-weight:600;font-family:Inter,sans-serif;">${fmtSaat(s.sure || 1)} saat${eg ? ' · ' + eg.ad : ''} · ${studyoAd(s.studyo || 1)}</div>
       <div style="font-size:12px;color:var(--text3);margin-top:6px;">${durum}</div>
     </div>
     <div style="display:flex;gap:8px;">

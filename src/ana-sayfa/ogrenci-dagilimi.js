@@ -186,7 +186,7 @@ export function ogKartBilgiAc(ev) {
     ' 60%,transparent);border-left:4px solid ' +
     renk +
     ';border-radius:var(--radius-sm);">' +
-    '<span style="font-family:Fraunces,serif;font-size:18px;font-weight:600;color:var(--text);min-width:30px;">' +
+    '<span style="font-family:Inter,sans-serif;font-size:18px;font-weight:600;color:var(--text);min-width:30px;">' +
     sayi +
     '</span>' +
     '<span style="font-size:13.5px;color:var(--text2);line-height:1.3;">' +
@@ -248,7 +248,7 @@ export function ogKartBilgiAc(ev) {
     T.baslik +
     etiket(T.kisi, '#ff6b6b') +
     '</div>' +
-    '<div style="font-family:Fraunces,serif;font-size:42px;font-weight:600;color:var(--text);line-height:1.1;margin:2px 0;">' +
+    '<div style="font-family:Inter,sans-serif;font-size:42px;font-weight:600;color:var(--text);line-height:1.1;margin:2px 0;">' +
     d.toplam +
     '</div>' +
     '<div style="font-size:11.5px;color:var(--text3);margin-bottom:12px;">' +
