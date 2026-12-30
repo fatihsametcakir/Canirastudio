@@ -1,8 +1,9 @@
-# Can & Irina Studio: modüler kaynak (test sayfası)
+# Can & Irina Studio: modüler kaynak (canlı ve test)
 
-Kaynak bu klasördür; `test.html` ve `test-parca/` buradan üretilir, elle düzenlenmez.
+Kaynak bu klasördür; canlı (`index.html` + `canli-parca/`) ve test (`test.html` + `test-parca/`) buradan üretilir, elle düzenlenmez.
 
-    node tools/derle.js                              # derle
+    node tools/derle.js                              # testi derle
+    python3 -B tools/canli-uret.py --surum           # canlıyı derle, sürümü artır
     node tools/otomasyon/calistir.js                 # bütün ekran ve hak testleri
     node tools/otomasyon/hesap-esit.js               # hesaplar canlının kaynağıyla (önce: python3 -B tools/test-uret.py) birebir aynı mı
     node tools/otomasyon/ayni-gorunum.js --hizli     # ekranlar canlının kaynağıyla birebir aynı mı
