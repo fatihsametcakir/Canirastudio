@@ -1,4 +1,0 @@
-
-#gelirgider-stats-row .stat-card,#pg-gelirgider .stat-card{position:relative}
-.spark{position:absolute;top:11px;right:12px;width:48px;height:18px;pointer-events:none;overflow:visible}
-#pg-gelirgider .stat-card:has(>.spark)>.stat-label{padding-right:54px;white-space:nowrap;overflow:hidden;text-overflow:clip}

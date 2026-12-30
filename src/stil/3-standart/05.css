@@ -2,7 +2,7 @@
 :root:root .drawer {
   border: 1px solid var(--border2) !important;
   border-radius: 26px;
-  box-shadow: 0 18px 48px -12px rgba(0, 0, 0, 0.7) !important;
+  box-shadow: var(--menu-golge, none) !important;
   background: color-mix(in srgb, var(--surface) 94%, transparent);
 }
 :root:root .drawer .drawer-close {

@@ -19,8 +19,11 @@ body:has(.overlay.open, .drawer-overlay.open) {
 .drawer-overlay.open {
   display: block;
 }
+/* Gölge yalnız menü açıkken: kapalı menü ekranın solunda bekler, gölgesi sol kenara sızıyordu. Kapanırken kayma bitince kalkar */
 .drawer.open {
+  --menu-golge: 0 18px 48px -12px rgba(0, 0, 0, 0.7);
   transform: translateX(0);
+  transition-delay: 0s;
 }
 .drawer-header {
   padding: 14px 20px 12px;
