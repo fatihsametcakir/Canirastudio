@@ -1,11 +1,10 @@
 import { S } from '../cekirdek/durum.js';
 import { simdikiZaman } from '../cekirdek/saat.js';
-import { ogKartBilgiAc } from '../ana-sayfa/ogrenci-dagilimi.js';
+import { ogKartBilgiAc } from './ogrenci-dagilimi.js';
 import { L3, LC } from '../dil/ceviri.js';
-import { TRANSLATIONS } from '../dil/sozluk.js';
 import { ogSayilanAktifMi } from '../ogrenci/ogrenci-bilgi.js';
 
-// AKTİF ÖĞRENCİ TRENDİ (Fatih 31 Aralık 00:54; onay bekliyor, canlıya alınınca src/ana-sayfa/ altına taşınır).
+// AKTİF ÖĞRENCİ TRENDİ (Fatih 31 Aralık 00:54): Ana Sayfa → Aktif Öğrenci kartındaki kare grafik düğmesi.
 // Yalnız okur, hiçbir kayda ve hesaba dokunmaz. Her ayın son günü kaç kişi aktifti:
 //   başlangıç  = ilk ödeme / özel ders / yoklama / sınıfa giriş / kayıt tarihinin en erkeni
 //   ara verme  = öğrenci geçmişindeki 'pasif' → 'aktif' günleri; kaydı olmayan eskilerde son paketin bittiği gün
@@ -238,26 +237,4 @@ export function aktifTrendAc(ev) {
   p.scrollTop = 0;
   const g = p.querySelector('.at-graf');
   if (g) g.scrollLeft = g.scrollWidth;
-}
-// Aktif Öğrenci kartı: 'Dağılımı gör ›' yerine 'Detay' + yanında küçük kare grafik düğmesi (Fatih 31 Aralık 01:08).
-// 'Detay' kutusu üç dilde de aynı ve en uzun yazıya (Details / Детали) yetecek genişliktedir, yazı küçülmez
-export function baslat() {
-  TRANSLATIONS.tr.og_dagilim_gor = 'Detay';
-  const pil = /** @type {HTMLElement | null} */ (document.querySelector('.stat-card.s1 > .og-bilgi-pil'));
-  if (!pil) return;
-  const yazi = /** @type {HTMLElement} */ (pil.firstElementChild);
-  yazi.textContent = 'Detay';
-  if (pil.lastElementChild !== yazi) /** @type {Element} */ (pil.lastElementChild).remove();
-  const ORTAK =
-    'box-sizing:border-box;height:26px;margin:0;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;';
-  pil.style.cssText = ORTAK + 'width:52px;padding:0;font-size:11px;';
-  const d = document.createElement('div');
-  d.id = 'at-dugmeler';
-  d.style.cssText = 'grid-column:2;justify-self:end;display:flex;align-items:center;gap:4px;margin-right:-7px;';
-  pil.replaceWith(d);
-  d.appendChild(pil);
-  d.insertAdjacentHTML(
-    'beforeend',
-    `<button type="button" class="og-bilgi-pil" id="at-dugme" aria-label="Aktif Öğrenci Trendi" style="${ORTAK}width:26px;padding:0;" onclick="aktifTrendAc(event)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-9M15 6h6v6"/></svg></button>`
-  );
 }

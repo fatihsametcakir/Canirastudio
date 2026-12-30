@@ -139,6 +139,7 @@ import { baslat as kYonetimIslemKayitlari } from './yonetim/islem-kayitlari.js';
 
 // Yalnız ekrandaki düğmelerden çağrılan modüller
 import './ana-sayfa/ogrenci-dagilimi.js';
+import './ana-sayfa/aktif-trend.js';
 import './giris/giris-ekrani.js';
 import './ogrenci/bilgi-yildizlama.js';
 import './yoklama/yoklama-al.js';
