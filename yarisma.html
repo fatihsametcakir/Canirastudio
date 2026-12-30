@@ -22,7 +22,7 @@
 </script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Fraunces:ital,wght@0,300;0,600;1,300&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
   /* Stüdyo teması ile aynı değişkenler (koyu varsayılan; açık tema data-acik="1") */
@@ -56,23 +56,23 @@
     color-scheme:light;
   }
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
-  html,body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;min-height:100%;overflow-x:hidden;}
+  html,body{background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;font-size:15px;min-height:100%;overflow-x:hidden;}
   body{min-height:100vh;}
   .shell{max-width:480px;margin:0 auto;padding:calc(80px + env(safe-area-inset-top)) 14px 60px;min-height:100vh;position:relative;}
-  h1,h2,h3{font-family:'Fraunces',serif;margin:0;font-weight:600;}
+  h1,h2,h3{font-family:Inter,system-ui,sans-serif;margin:0;font-weight:600;}
 
   /* üst çubuk: stüdyo uygulamasındaki hap (pill) başlık */
   .topbar{padding:0 14px 0 12px;min-height:56px;display:flex;align-items:center;gap:9px;position:fixed;top:max(10px,calc(env(safe-area-inset-top) + 4px));left:50%;transform:translateX(-50%);width:calc(100% - 20px);max-width:456px;z-index:200;background:color-mix(in srgb,var(--surface) 38%,transparent);border:1.5px solid color-mix(in srgb,var(--text) 34%,transparent);border-radius:999px;box-shadow:0 0 0 5px color-mix(in srgb,var(--bg) 55%,transparent),0 14px 34px -8px rgba(0,0,0,.85),0 2px 10px -2px rgba(0,0,0,.5),inset 0 1px 0 color-mix(in srgb,var(--text) 14%,transparent);backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);}
   :root[data-acik="1"] .topbar{box-shadow:0 0 0 5px color-mix(in srgb,var(--bg) 55%,transparent),0 14px 30px -10px rgba(26,26,46,.35),0 2px 8px -2px rgba(26,26,46,.2),inset 0 1px 0 #fff;}
   .tb-mark{flex-shrink:0;}
-  .topbar-title{font-family:'Cormorant Garamond','Fraunces',serif;font-size:17px;font-weight:600;line-height:1.02;letter-spacing:.03em;white-space:nowrap;}
+  .topbar-title{font-family:'Cormorant Garamond',Georgia,serif;font-size:17px;font-weight:600;line-height:1.02;letter-spacing:.03em;white-space:nowrap;}
   .topbar-title .tb-gold{display:block;background:linear-gradient(100deg,#f8e7ae,#d9ac52 40%,#f4dc92 65%,#b0842f);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;font-weight:700;}
   :root[data-acik="1"] .topbar-title .tb-gold{background:linear-gradient(100deg,#8a6112,#b8872a 40%,#9a6f1c 65%,#6e4c0c);-webkit-background-clip:text;background-clip:text;}
   .topbar-title span{display:block;color:var(--accent);font-style:italic;font-weight:600;font-size:16px;letter-spacing:.05em;}
   /* Ana ekrandaki başlıkla aynı görünüm */
   .topbar-title span{background:linear-gradient(100deg,#fbeab4,#e0b457 38%,#f6e19a 62%,#c8963a);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;}
   :root[data-acik="1"] .topbar-title span{background:linear-gradient(100deg,#9a6f1c,#c8963a 40%,#a87a22 62%,#7a540f);-webkit-background-clip:text;background-clip:text;}
-  .topbar-title,.topbar-title span,.topbar-title .tb-gold{font-family:'Cormorant Garamond','Fraunces',serif;font-style:normal;font-weight:700;letter-spacing:.03em}
+  .topbar-title,.topbar-title span,.topbar-title .tb-gold{font-family:'Cormorant Garamond',Georgia,serif;font-style:normal;font-weight:700;letter-spacing:.03em}
   .topbar-title{display:flex;align-items:baseline;gap:5px;font-size:14.5px;line-height:1.1;white-space:nowrap}
   .topbar-title .tb-gold,.topbar-title span{display:inline!important;font-size:clamp(11px,3.5vw,14.5px)!important}
   .topbar-tag{margin-left:auto;font-size:11px;font-weight:600;letter-spacing:.06em;color:var(--purple);background:var(--purplebg);border:1px solid #a78bfa35;border-radius:99px;padding:5px 11px;white-space:nowrap;}
@@ -90,10 +90,10 @@
   .choice:hover{transform:translateY(-2px);border-color:#ff6b6b70;background:var(--accentbg);}
   .choice .ic{font-size:28px;display:block;margin-bottom:8px;transition:transform .25s var(--ease);}
   .choice:hover .ic{transform:scale(1.12) rotate(-4deg);}
-  .choice .lbl{font-family:'Fraunces',serif;font-weight:600;font-size:16.5px;}
+  .choice .lbl{font-family:Inter,system-ui,sans-serif;font-weight:600;font-size:16.5px;}
   .choice .hint{font-size:11.5px;color:var(--text3);margin-top:3px;}
 
-  button{font-family:'DM Sans',sans-serif;cursor:pointer;}
+  button{font-family:Inter,system-ui,sans-serif;cursor:pointer;}
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:13px 18px;border-radius:var(--radius-sm);border:none;font-weight:600;font-size:14.5px;transition:opacity .15s,transform .1s;}
   .btn:active{transform:scale(.96);opacity:.8;}
   .btn:disabled{opacity:.4;cursor:not-allowed;}
@@ -108,7 +108,7 @@
 
   label{font-size:11px;font-weight:600;color:var(--text2);display:block;margin:14px 0 6px;letter-spacing:.08em;text-transform:uppercase;}
   label:first-of-type{margin-top:0;}
-  input[type=text],input[type=date],textarea,select{width:100%;padding:12px 14px;border-radius:var(--radius-sm);border:1px solid var(--border2);font-family:'DM Sans',sans-serif;font-size:15px;background:var(--surface2);color:var(--text);transition:border-color .2s;outline:none;}
+  input[type=text],input[type=date],textarea,select{width:100%;padding:12px 14px;border-radius:var(--radius-sm);border:1px solid var(--border2);font-family:Inter,system-ui,sans-serif;font-size:15px;background:var(--surface2);color:var(--text);transition:border-color .2s;outline:none;}
   @supports (-webkit-touch-callout:none){input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;box-sizing:border-box;max-width:100%;min-width:0;text-align:left;}input::-webkit-date-and-time-value{text-align:left;margin:0;min-height:1.35em;}} /* iPhone: tarih kutusu taşmasın */
   .card.dark input[type=text],.card.dark input[type=date],.card.dark textarea,.card.dark select{background:var(--surface);}
   select option{background:var(--surface2);color:var(--text);}
@@ -128,7 +128,7 @@
   @keyframes pulseSoft{0%,100%{opacity:1;}50%{opacity:.6;}}
   .card.dark .chip{background:var(--surface);}
 
-  .bib{width:44px;height:44px;border-radius:50%;flex:none;background:var(--accentbg);color:var(--accent);display:flex;align-items:center;justify-content:center;font-family:'Fraunces',serif;font-weight:700;font-size:15px;border:1.5px solid #ff6b6b60;}
+  .bib{width:44px;height:44px;border-radius:50%;flex:none;background:var(--accentbg);color:var(--accent);display:flex;align-items:center;justify-content:center;font-family:Inter,system-ui,sans-serif;font-weight:700;font-size:15px;border:1.5px solid #ff6b6b60;}
   .stud-row{display:flex;align-items:center;gap:12px;padding:12px 6px;border-bottom:1px solid var(--border);}
   .stud-row:last-child{border-bottom:none;}
   .stud-name{font-weight:600;font-size:14.5px;}
@@ -144,7 +144,7 @@
   @keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
   .modal-card{background:var(--surface);border:1px solid var(--border2);border-radius:20px;padding:24px;max-width:360px;width:100%;box-shadow:0 20px 50px -20px rgba(0,0,0,.8);animation:modalIn .22s var(--ease);}
   @keyframes modalIn{from{transform:scale(.92) translateY(8px);opacity:0;}to{transform:none;opacity:1;}}
-  .modal-title{font-family:'Fraunces',serif;font-weight:600;font-size:19px;color:var(--text);margin-bottom:8px;}
+  .modal-title{font-family:Inter,system-ui,sans-serif;font-weight:600;font-size:19px;color:var(--text);margin-bottom:8px;}
   .modal-msg{font-size:14px;line-height:1.55;color:var(--text2);}
 
   /* öğrenci listesinden çoklu seçim paneli */
@@ -161,7 +161,7 @@
 
   /* jüri puanlama */
   .crit-block{margin-bottom:16px;}
-  .crit-name{font-family:'Fraunces',serif;font-weight:600;font-size:15px;margin-bottom:8px;}
+  .crit-name{font-family:Inter,system-ui,sans-serif;font-weight:600;font-size:15px;margin-bottom:8px;}
   .num-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;}
   .num-btn{aspect-ratio:1;border-radius:var(--radius-sm);border:1px solid var(--border2);background:var(--surface2);color:var(--text);font-weight:700;font-size:12.5px;display:flex;align-items:center;justify-content:center;transition:transform .12s var(--ease),background .16s ease,box-shadow .16s ease;}
   .card.dark .num-btn{background:var(--surface);}
@@ -201,13 +201,13 @@
   /* podyum */
   .podium{display:flex;align-items:flex-end;gap:10px;justify-content:center;margin:22px 0 8px;}
   .p-col{flex:1;text-align:center;}
-  .p-bib{width:52px;height:52px;margin:0 auto 8px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Fraunces',serif;font-weight:700;font-size:18px;border:2px solid var(--accent);background:var(--accentbg);color:var(--accent);}
+  .p-bib{width:52px;height:52px;margin:0 auto 8px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:Inter,system-ui,sans-serif;font-weight:700;font-size:18px;border:2px solid var(--accent);background:var(--accentbg);color:var(--accent);}
   .p-name{font-size:12.5px;font-weight:600;color:var(--text);margin-bottom:2px;}
   .p-score{font-size:11px;color:var(--text3);margin-bottom:8px;font-weight:600;}
   .p-bar{border-radius:14px 14px 0 0;background:linear-gradient(180deg,var(--accent),var(--purple));position:relative;overflow:hidden;opacity:.92;}
   .p-bar::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.4) 48%,transparent 66%);background-size:250% 100%;animation:shine 2.6s ease-in-out infinite;}
   @keyframes shine{0%{background-position:160% 0;}100%{background-position:-60% 0;}}
-  .p-rank{font-family:'Fraunces',serif;font-weight:700;color:var(--on-accent);padding-top:8px;font-size:20px;position:relative;z-index:1;}
+  .p-rank{font-family:Inter,system-ui,sans-serif;font-weight:700;color:var(--on-accent);padding-top:8px;font-size:20px;position:relative;z-index:1;}
   .p-col.first .p-bar{height:96px;}
   .p-col.second .p-bar{height:72px;}
   .p-col.third .p-bar{height:54px;}
@@ -304,7 +304,7 @@ input[type=checkbox]:disabled{opacity:.45;cursor:not-allowed;}
  --cam-bg:color-mix(in srgb,var(--surface) 58%,transparent);--cam-kenar:rgba(60,45,20,.16);--cam-ic:rgba(255,255,255,.55);--cam-dugme:rgba(60,45,20,.07);--cam-golge:0 16px 34px -14px rgba(60,45,20,.38),0 2px 8px -2px rgba(60,45,20,.18)}
 
 /* yazı tipi: stüdyo uygulamasıyla aynı (marka başlığı hariç) */
-body,body *:not(.topbar-title):not(.topbar-title *){font-family:'Fraunces',Georgia,serif!important}
+body,body *:not(.topbar-title):not(.topbar-title *){font-family:Inter,system-ui,sans-serif!important}
 
 /* üst çubuk: yarı saydam cam */
 :root:root .topbar{border:1px solid var(--cam-kenar)!important;border-radius:30px!important;background:var(--cam-bg)!important;backdrop-filter:blur(26px) saturate(180%)!important;-webkit-backdrop-filter:blur(26px) saturate(180%)!important;box-shadow:var(--cam-golge),inset 0 1px 0 var(--cam-ic)!important;min-height:58px;padding:0 10px 0 12px!important;gap:8px}
@@ -964,13 +964,13 @@ function renderCompetitionForm(comp){
       <input type="date" id="f-tarih">
 
       <label>Yarışma Türü</label>
-      <select id="f-tur" style="width:100%;padding:12px 13px;border-radius:10px;border:1px solid var(--border2);font-family:'DM Sans',sans-serif;font-size:15px;background:var(--surface2);color:var(--text);">
+      <select id="f-tur" style="width:100%;padding:12px 13px;border-radius:10px;border:1px solid var(--border2);font-family:Inter,system-ui,sans-serif;font-size:15px;background:var(--surface2);color:var(--text);">
         <option value="karisik" selected>Karışık — Kız ve Erkek birlikte, tek sıralama</option>
         <option value="ayri">Kız ve Erkek Ayrı Sıralanır</option>
       </select>
 
       <label>Oylama Şekli</label>
-      <select id="f-oylama" onchange="togglePuanAyar()" style="width:100%;padding:12px 13px;border-radius:10px;border:1px solid var(--border2);font-family:'DM Sans',sans-serif;font-size:15px;background:var(--surface2);color:var(--text);">
+      <select id="f-oylama" onchange="togglePuanAyar()" style="width:100%;padding:12px 13px;border-radius:10px;border:1px solid var(--border2);font-family:Inter,system-ui,sans-serif;font-size:15px;background:var(--surface2);color:var(--text);">
         <option value="puan" selected>Puanlama (kriter başına puan)</option>
         <option value="siralama">Sıralama (1.'den sonuncuya)</option>
       </select>
@@ -1004,7 +1004,7 @@ function renderCompetitionForm(comp){
       <button class="btn btn-ghost" style="margin-top:8px;" onclick="addCriterionField()">+ Kriter Ekle</button>
 
       <label>Puanlama Skalası <span style="font-weight:400;color:var(--text2);">(kaç üzerinden puanlanacak)</span></label>
-      <select id="f-skala" style="width:100%;padding:12px 13px;border-radius:10px;border:1px solid var(--border2);font-family:'DM Sans',sans-serif;font-size:15px;background:var(--surface2);color:var(--text);">
+      <select id="f-skala" style="width:100%;padding:12px 13px;border-radius:10px;border:1px solid var(--border2);font-family:Inter,system-ui,sans-serif;font-size:15px;background:var(--surface2);color:var(--text);">
         <option value="5">5 üzerinden</option>
         <option value="6">6 üzerinden</option>
         <option value="7">7 üzerinden</option>

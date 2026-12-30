@@ -1,9 +1,8 @@
 // Günü/saati geçmiş ders iptali ve telafi kaldırılamaz, sahip dahil (Fatih 28 Aralık 22:58); geçmişe eklenen, girildiği gün kaldırılabilir (23:54). 360px, TR/EN/RU
 const { tarayici, sayfaAc, bugunKur } = require('./ortak'), fs = require('fs');
-async function kos({ dosya = 'test.html', resim, font } = {}) {
+async function kos({ dosya = 'test.html', resim } = {}) {
   const b = await tarayici(), H = []; let n = 0; const esit = (ad, v, bek) => { n++; if (JSON.stringify(v) !== JSON.stringify(bek)) H.push(`  ✗ ${ad}: ${JSON.stringify(v)} (beklenen ${JSON.stringify(bek)})`); };
   try { const p = await sayfaAc(b, dosya, { genislik: 360, yukseklik: 780 });
-    if (font) await p.addStyleTag({ content: `@font-face{font-family:"Fraunces";src:url(data:font/woff2;base64,${fs.readFileSync(font).toString('base64')});font-weight:100 900}` });
     const saat = h => p.evaluate(h => { window.simdikiZaman = () => new Date(2026, 11, 25, h, 0, 0); }, h); // 25 Aralık 2026 Cuma
     await p.evaluate(() => { _poll = () => {}; renderAll = () => {}; YETKI_SAHIP_MI = true; onayKendiEposta = () => 'fatih@x'; window.T = []; showToast = m => T.push(m); window.Y = 0; sinifOlayEkle = () => {};
       S.egitmenler = [{ id: 'e', ad: 'Can', basEgitmen: true }]; S.ogrenciler = [{ id: 'o', ad: 'Ada', soyad: 'K', durum: 'aktif' }]; S.tatiller = [];
@@ -51,4 +50,4 @@ async function kos({ dosya = 'test.html', resim, font } = {}) {
   return { hatalar: H, ozet: `${n} denetim` };
 }
 module.exports = { kos };
-if (require.main === module) kos({ dosya: process.argv[2] || 'test.html', resim: process.argv[3], font: process.argv[4] }).then(r => { console.log(r.hatalar.join('\n') + '\n' + r.ozet); process.exit(r.hatalar.length ? 1 : 0); });
+if (require.main === module) kos({ dosya: process.argv[2] || 'test.html', resim: process.argv[3] }).then(r => { console.log(r.hatalar.join('\n') + '\n' + r.ozet); process.exit(r.hatalar.length ? 1 : 0); });

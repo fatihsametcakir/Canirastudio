@@ -5,7 +5,7 @@ async function kos({ dosya = 'test.html', resim } = {}) {
   try {
     for (const dil of ['tr', 'en', 'ru']) for (const tema of ['varsayilan', 'white']) for (const tutar of [5308, 125308, 1250000]) {
       const p = await sayfaAc(b, dosya, { genislik: 360, yukseklik: 780 }), et = `${dil}/${tema}/${tutar}`; await bugunKur(p, '2026-12-25');
-      // gerçek yazı tipi (Fraunces) test makinesinde yok: harf aralığıyla en az onun kadar genişletilir
+      // gerçek yazı tipi ölçüsünden payla: harf aralığı biraz genişletilir
       await p.addStyleTag({ content: '.eg-odenmemis{letter-spacing:.35px}' });
       const r = await p.evaluate(async ([d, t, m]) => {
         _poll = () => {}; LANG = d; applyLang(); temaUygula(t);
@@ -46,6 +46,19 @@ async function kos({ dosya = 'test.html', resim } = {}) {
         if (i === r.length - 1) { if (Math.abs(t(v.slice(0, -1)) - v[v.length - 1]) > 1) H.push(`  ✗ ${et} kasa ${v}`); }
         else { const kal = k.v.findIndex(x => x.top); if (Math.max(0, t(v.slice(0, kal))) !== v[kal] || v[kal] - t(v.slice(kal + 1, -1)) !== v[v.length - 1]) H.push(`  ✗ ${et} dönem ${v}`); } });
       if (process.env.AYRINTI) console.log(et, r.map(k => k.v.map(x => x.n).join(' '))); H.push(...p.hatalar.map(x => `  ✗ ${et} ${x}`)); await p.context().close();
+    }
+    // Eğitmene pay çıkmayan dönem de görünür: ne toplandı, ne kadar daha gerekiyor (Fatih 30 Aralık 13:30). Gider: 19.600 × 12 ÷ 13 = 18.092 + pratik 4 × 8.400 = 33.600 (tek sınıf) = 51.692
+    for (const dil of ['tr', 'en', 'ru']) for (const tema of ['white', 'varsayilan']) for (const [ad, bugun, ay, tutar, durum, bek] of [['süren', '2026-12-30', '2027-01', 50000, 'aktif', ['50.000', '1.692', 'daha gerekiyor']], ['süren, ödeme yok', '2026-12-30', '2027-01', 0, 'aktif', ['0', '51.692', 'daha gerekiyor']], ['biten', '2027-01-25', '2027-01', 50000, 'aktif', ['50.000', '1.692', 'çıkmadı']], ['başlamamış', '2026-12-30', '2027-02', 0, 'aktif', null], ['kapalı sınıf', '2026-12-30', '2027-01', 50000, 'pasif', null], ['pay çıkan', '2026-12-30', '2027-01', 60000, 'aktif', null]]) {
+      const p = await sayfaAc(b, dosya, { genislik: 360, yukseklik: 900 }), et = `${dil}/${tema} ${ad}`; await bugunKur(p, bugun);
+      const r = await p.evaluate(async ([l, t, ay, tutar, durum]) => { _poll = () => {}; LANG = l; applyLang(); temaUygula(t); window.sinifKiraTarihte = () => 19600; window.pratikKiraTarihte = () => ({ saat: 6, saatlikUcret: 1400 });
+        S.egitmenler = [{ id: 'e', ad: 'Fatih' }, { id: 'e2', ad: 'Sidoş' }]; S.ogrenciler = [{ id: 'a', ad: 'A', soyad: 'B', durum: 'aktif' }]; S.siniflar = [{ id: 's', ad: 'Cuma 20.00', gun: 'Cuma', saat: '20:00', durum, egitmenId: 'e', egitmen2Id: 'e2', asistanPct: 50, asistan2Pct: 50, donemBaslangic: '2026-12-25', acilisTarihi: '2026-12-25', kayitlar: [{ ogrenciId: 'a', tip: 'paket' }] }];
+        S.odemeler = tutar ? [{ id: 'q', ogrenciId: 'a', sinifId: 's', tutar, tarih: '2026-12-25', odTip: 'aylik', aylar: ['d1'], zincirDevam: true, olusturma: 1 }] : [];
+        document.body.insertAdjacentHTML('beforeend', '<div id="dnm" style="width:300px;position:fixed;top:0;z-index:99999;background:var(--surface)">' + egDonemBlokHtml(S.siniflar[0], ay) + '</div>'); await new Promise(z => setTimeout(z, 600)); const k = document.querySelector('#dnm .hs-payyok');
+        return { pay: document.querySelectorAll('#dnm .hs-kutu').length, yok: k && { m: k.innerText, tas: [...k.querySelectorAll('*')].some(e => e.getBoundingClientRect().right > k.getBoundingClientRect().right + 1), t: [...k.querySelectorAll('.gider-satir>b,.gider-satir>:last-child')].map(x => Number(x.textContent.replace('−', '-').replace(/[^\d-]/g, ''))) } }; }, [dil, tema, ay, tutar, durum]);
+      n++; if (!bek) { if (r.yok) H.push(`  ✗ ${et}: kutu çıkmamalı`); if (ad === 'pay çıkan' && r.pay !== 1) H.push(`  ✗ ${et}: hak ediş kutusu yok`); }
+      else if (!r.yok) H.push(`  ✗ ${et}: kutu yok`);
+      else { const rk = x => x.replace(/[.,\s\u00a0\u202f]/g, ''), not = rk(r.yok.m); if (!not.includes(rk(bek[0]) + '₺') || !not.includes(rk(bek[1]) + '₺')) H.push(`  ✗ ${et}: rakam ${r.yok.m}`); if (dil === 'tr' && !r.yok.m.includes(bek[2])) H.push(`  ✗ ${et}: metin ${r.yok.m}`); if (dil !== 'tr' && /[ğışŞİ]|Dönem|Kira|Aralık/.test(r.yok.m)) H.push(`  ✗ ${et}: Türkçe ${r.yok.m}`); if (r.yok.tas) H.push(`  ✗ ${et}: taşma`); if (r.yok.t[r.yok.t.length - 1] !== 0) H.push(`  ✗ ${et}: pay ${r.yok.t}`); }
+      if (resim && ad === 'süren') await p.screenshot({ path: `${resim}_pay_${dil}_${tema}.png` }); H.push(...p.hatalar.map(x => `  ✗ ${et} ${x}`)); await p.context().close();
     }
   } finally { await b.close(); }
   return { hatalar: H, ozet: `${n} denetim` };

@@ -1,7 +1,7 @@
 // Fatih'in telefonunda gördükleri (30 Aralık 01:49): telefonun gerçek yazı tipiyle, ANİMASYONLAR AÇIK, 384 ve 360px'te EN/RU ekranları.
 // Denetlenen: düğme/hap yazısı tek satır ve kutusunda; hediye düğmeleri basınca büyüyüp küçülmez; menü kartları Türkçedeki boyda; ay adları birbirine değmez; Türkçe kalan metin yok;
 // yazılı öğede punto geçiş animasyonuyla değişmez (transition: all YASAK: sığdırıcı ara değeri ölçüp yanlış karar veriyordu).
-const { tarayici, sayfaAc } = require('./ortak'), { veriKur } = require('./duman'), yaziTipi = require('./telefon-yazisi');
+const { tarayici, sayfaAc } = require('./ortak'), { veriKur } = require('./duman');
 function veri() {
   const T = n => { const d = new Date(2026, 11, 30); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
   simdikiZaman = () => new Date(2026, 11, 30, 12);
@@ -25,7 +25,7 @@ async function kos({ dosya = 'test.html' } = {}) {
   const b = await tarayici(), hatalar = []; let n = 0;
   try {
     for (const genislik of [384, 360]) {
-      const p = await sayfaAc(b, dosya, { genislik, yukseklik: 780, animasyon: true }); await yaziTipi(p);
+      const p = await sayfaAc(b, dosya, { genislik, yukseklik: 780, animasyon: true });
       await p.evaluate(() => { _poll = () => {}; }); await p.evaluate(veriKur); await p.evaluate(veri);
       const ref = {};
       for (const dil of ['tr', 'en', 'ru']) {

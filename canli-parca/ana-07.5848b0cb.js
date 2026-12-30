@@ -1052,12 +1052,12 @@ function renderPortalBilgiler(el,og){
 }
 
 async function renderPortalOdemeler(el,og){
-  const odemeler=S.odemeler.filter(o=>o.ogrenciId===og.id).sort((a,b)=>b.olusturma-a.olusturma);
+  const odemeler=S.odemeler.filter(o=>o.ogrenciId===og.id).sort((a,b)=>(b.olusturma||0)-(a.olusturma||0));
   const toplam=odemeler.reduce((s,o)=>s+(o.tutar||0),0);
   const obHtml=''; // IBAN/QR ile ödeme alınmıyor: ödeme bilgileri kaldırıldı
   let html=`${obHtml}<div class="portal-card" style="background:linear-gradient(135deg,#a78bfa18,#a78bfa08);border-color:#a78bfa30;margin-bottom:14px;">
     <div style="font-size:11px;color:var(--text3);margin-bottom:2px;text-transform:uppercase;letter-spacing:.08em;">${t('toplam_odeme')}</div>
-    <div style="font-family:Fraunces,serif;font-size:26px;font-weight:600;color:var(--purple);">${toplam.toLocaleString(LC())} ₺</div>
+    <div style="font-family:Inter,sans-serif;font-size:26px;font-weight:600;color:var(--purple);">${toplam.toLocaleString(LC())} ₺</div>
     <div style="font-size:12px;color:var(--text3);margin-top:2px;">${odemeler.length} ${t('kayit')}</div>
   </div>`;
 
@@ -1068,7 +1068,7 @@ async function renderPortalOdemeler(el,og){
       const si=S.siniflar.find(s=>s.id===od.sinifId);
       return `<div class="portal-card">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-          <span style="font-family:Fraunces,serif;font-size:19px;font-weight:600;color:var(--green);">${(od.tutar||0).toLocaleString(LC())} ₺</span>
+          <span style="font-family:Inter,sans-serif;font-size:19px;font-weight:600;color:var(--green);">${(od.tutar||0).toLocaleString(LC())} ₺</span>
           <span class="badge badge-amber" style="font-size:11px;">${od.yontem||'—'}</span>
         </div>
         <div style="font-size:12px;color:var(--text3);">${formatDate(od.tarih)}${od.aylar&&od.aylar.length?' · '+[...new Set(od.aylar.map(a=>ogDonemNoG(a,od.ogrenciId,od.sinifId)))].join(', '):''}</div>
@@ -1106,7 +1106,7 @@ function renderPortalYoklama(el,og){
     const renk=pct>=70?'var(--green)':pct>=40?'var(--amber)':'var(--accent)';
 
     html+=`<div class="portal-card" style="margin-bottom:12px;">
-      <div style="font-family:Fraunces,serif;font-size:16px;font-weight:600;margin-bottom:4px;">${si.ad}</div>
+      <div style="font-family:Inter,sans-serif;font-size:16px;font-weight:600;margin-bottom:4px;">${si.ad}</div>
       <div style="font-size:11px;color:var(--text3);margin-bottom:12px;">${si.gun} · ${si.saat}</div>
       <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:6px;">
         <div style="font-size:12px;color:var(--text2);">${t('son_30_gun_katilim')}</div>
@@ -1136,7 +1136,7 @@ function renderPortalNot(el,og){
     <div style="font-size:13px;color:var(--text2);margin-bottom:14px;line-height:1.5;">${t('not_gonder_aciklama')}</div>
     <div class="field" style="margin-bottom:12px;">
       <label>${t('mesajiniz')}</label>
-      <textarea id="portal-not-metin" style="width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:12px 14px;color:var(--text);font-family:DM Sans,sans-serif;font-size:14px;outline:none;resize:none;height:110px;" placeholder="${t('mesajinizi_yazin')}"></textarea>
+      <textarea id="portal-not-metin" style="width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:12px 14px;color:var(--text);font-family:Inter,sans-serif;font-size:14px;outline:none;resize:none;height:110px;" placeholder="${t('mesajinizi_yazin')}"></textarea>
     </div>
     <button class="btn" style="width:100%;padding:13px;background:var(--purplebg);color:var(--purple);border:1px solid #a78bfa40;" onclick="portalNotGonder('${og.id}','${og.ad} ${og.soyad||''}')">${t('gonder')}</button>
   </div>
@@ -1191,8 +1191,8 @@ function portalSifreDegistirModal(ilkGiris=false){
 
   const html=`<div style="font-size:13px;color:var(--text2);margin-bottom:16px;">${mesaj}</div>
     ${(!ilkGiris&&PORTAL_TOKEN)?`<div class="field"><label>${t('mevcut_sifre')}</label><input id="ps-eski" type="password" autocomplete="current-password" style="width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:12px 14px;color:var(--text);font-size:15px;"/></div>`:''}
-    <div class="field"><label>${t('yeni_sifre')}</label><input id="ps-yeni" type="password" placeholder="${t('en_az_6')}" style="width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:12px 14px;color:var(--text);font-family:DM Sans,sans-serif;font-size:15px;outline:none;"/></div>
-    <div class="field"><label>${t('tekrar')}</label><input id="ps-tekrar" type="password" placeholder="${t('tekrar_girin')}" style="width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:12px 14px;color:var(--text);font-family:DM Sans,sans-serif;font-size:15px;outline:none;"/></div>
+    <div class="field"><label>${t('yeni_sifre')}</label><input id="ps-yeni" type="password" placeholder="${t('en_az_6')}" style="width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:12px 14px;color:var(--text);font-family:Inter,sans-serif;font-size:15px;outline:none;"/></div>
+    <div class="field"><label>${t('tekrar')}</label><input id="ps-tekrar" type="password" placeholder="${t('tekrar_girin')}" style="width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:12px 14px;color:var(--text);font-family:Inter,sans-serif;font-size:15px;outline:none;"/></div>
     <div style="display:flex;gap:8px;margin-top:16px;">
       ${!ilkGiris?`<button class="btn btn-ghost" style="flex:1;" onclick="closeModal('m-kayit-islem')" data-i18n="btn_iptal">İptal</button>`:''}
       <button class="btn" style="flex:1;padding:13px;background:var(--purplebg);color:var(--purple);border:1px solid #a78bfa40;" onclick="portalSifreKaydet(${ilkGiris})" data-i18n="btn_kaydet">Kaydet</button>
@@ -1324,7 +1324,7 @@ function onayAyarAc(){
   ov.style.cssText='position:fixed;inset:0;z-index:9000;background:rgba(8,8,14,.72);display:flex;align-items:flex-start;justify-content:center;padding:max(16px,calc(env(safe-area-inset-top,0px) + 8px)) 14px max(16px,env(safe-area-inset-bottom,0px));';
   ov.onclick=e=>{if(e.target===ov)ov.remove();};
   ov.innerHTML='<div style="background-color:var(--surface);border:2px solid #d9ac52b0;border-radius:var(--radius);width:100%;max-width:420px;height:min(640px,100%);display:flex;flex-direction:column;box-shadow:0 18px 50px rgba(0,0,0,.6);">'
-    +'<div style="padding:14px 16px 8px;border-bottom:1px solid #d9ac52a6;"><div style="font-family:Fraunces,serif;font-size:19px;font-weight:600;color:#d9ac52;">Onay Ayarları</div>'
+    +'<div style="padding:14px 16px 8px;border-bottom:1px solid #d9ac52a6;"><div style="font-family:Inter,sans-serif;font-size:19px;font-weight:600;color:#d9ac52;">Onay Ayarları</div>'
     +'<div style="font-size:12px;color:var(--text2);margin-top:2px;">Açık: başka yöneticinin onayına gider. Kapalı: hemen uygulanır. Tüm cihazlarda geçerli.</div></div>'
     +'<div style="display:flex;gap:8px;padding:10px 14px 0;"><button class="btn btn-sm" style="flex:1;background:var(--greenbg);color:var(--green);border:1px solid #34d39950;" onclick="onayAyarTumu(true)">Tümünü AÇ</button><button class="btn btn-sm" style="flex:1;background:#ef444422;color:var(--red);border:1px solid #ef444450;" onclick="onayAyarTumu(false)">Tümünü KAPAT</button></div>'
     +'<div id="onay-ayar-liste" style="overflow-y:auto;padding:6px 14px;flex:1;min-height:0;display:flex;flex-direction:column;"><div style="color:var(--text3);font-size:13px;">Yükleniyor…</div></div>'

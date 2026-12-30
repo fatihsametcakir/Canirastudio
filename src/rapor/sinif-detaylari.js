@@ -109,6 +109,53 @@ export function hesapSatir(ad, tutar, toplam) {
   const n = Math.round(tutar || 0);
   return `<div class="gider-satir hs-satir${toplam ? ' hs-top' : ''}"><span>${ad}</span><b${n < 0 ? ' style="color:var(--sr-neg);"' : ''}>${(n < 0 ? '−' : '') + Math.abs(n).toLocaleString(LC())} ₺</b></div>`;
 }
+// Dönemde eğitmene henüz pay çıkmıyorsa: ne toplandı, giderleri karşılamak için ne kadar daha gerekiyor (kutu gizlenince para kaybolmuş sanılıyordu)
+/** @param {Sinif} si @param {number} idx @param {PayDagilimi} d @param {number} aylikKira */
+function egPayYokHtml(si, idx, d, aylikKira) {
+  const tarih = x =>
+    x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0');
+  const fmt = x => x.toLocaleDateString(LC(), { day: 'numeric', month: 'long' }),
+    tl = n => Math.round(n).toLocaleString(LC()) + ' ₺';
+  const bas = d.donemAralik.bas,
+    bitis = d.donemAralik.bitis,
+    bugun = bugunTarih(),
+    bitti = tarih(bitis) < bugun;
+  const eksik = d.kira + d.pratikPay + (d.bolunenPay || 0) - d.sinifGelir;
+  if (!(eksik > 0) || (si.durum || 'aktif') === 'pasif' || (tarih(bas) > bugun && !d.sinifGelir)) return ''; // başlamamış ve ödemesi olmayan dönem yazılmaz
+  const g = tl(d.sinifGelir),
+    e = tl(eksik),
+    p = pratikKiraTarihte(tarih(bas));
+  const not = bitti
+    ? L3(
+        'Bu dönem için ' + g + ' toplandı. Giderleri karşılamaya ' + e + ' yetmedi, eğitmen payı çıkmadı.',
+        'Collected for this period: ' + g + '. This was ' + e + ' short of the costs, so there is no instructor share.',
+        'За период собрано ' + g + '. До покрытия расходов не хватило ' + e + ', доли преподавателя нет.'
+      )
+    : L3(
+        'Şu ana kadar ' +
+          g +
+          ' toplandı. Giderleri karşılamak için ' +
+          e +
+          ' daha gerekiyor, üstü eğitmen payına ayrılır.',
+        'Collected so far: ' +
+          g +
+          '. Another ' +
+          e +
+          ' is needed to cover the costs; the instructor share comes from what is above that.',
+        'Пока собрано ' +
+          g +
+          '. Для покрытия расходов нужно ещё ' +
+          e +
+          ', доля преподавателя считается из суммы сверх этого.'
+      );
+  return `<div class="hs-kutu hs-payyok"><div class="hs-bas">${L3('Eğitmen Hak Edişi', 'Instructor Earnings', 'Заработок преподавателей')}</div><div class="hs-alt">${L3(idx + 1 + '. Dönem', 'Period ' + (idx + 1), 'Период ' + (idx + 1))} · ${fmt(bas)} – ${fmt(bitis)}</div>
+      ${hesapSatir(L3('Toplanan Ders Ücreti', 'Lesson Fees Collected', 'Собрано за уроки'), d.sinifGelir)}
+      ${hesapSatir(t('kira') + ' <small>(' + aylikKira.toLocaleString(LC()) + ' × 12 ÷ 13)</small>', -d.kira)}
+      ${d.pratikPay > 0 ? hesapSatir(t('x_pratik_kira_payi') + pratikHesapNot(si, bas, bitis, (p.saat || 0) * (p.saatlikUcret || 0) * pratikCumartesiSayisi(bas, bitis), d.pratikPay), -d.pratikPay) : ''}
+      ${(d.bolunenKalemler || []).map(k => hesapSatir(egEsc(k.ad), -k.tutar)).join('')}
+      ${hesapSatir(L3('Eğitmen Payı', 'Instructor Share', 'Доля преподавателя'), 0, true)}
+      <div class="hs-not">${not}</div></div>`;
+}
 /** @param {Sinif} si @param {string} ay */
 export function egDonemBlokHtml(si, ay) {
   const eg1 = S.egitmenler.find(e => e.id === si.egitmenId),
@@ -151,7 +198,10 @@ export function egDonemBlokHtml(si, ay) {
           h += `<div style="font-size:10.5px;color:var(--amber);margin:-2px 0 6px;line-height:1.4;">⚠ ${egFarkMetin(_f)} <button type="button" class="btn btn-sm btn-ghost" style="padding:1px 8px;font-size:10.5px;" onclick="egTutarOnayla('${_f.k}')">Not edildi</button></div>`;
       }
     });
-    if (!h) continue;
+    if (!h) {
+      cikti += egPayYokHtml(si, idx, d, _aylikKira);
+      continue;
+    }
     const _kalan = Math.max(0, d.sinifGelir - d.kira - d.pratikPay - (d.bolunenPay || 0));
     cikti += `<div class="hs-kutu"><div class="hs-bas">${L3('Eğitmen Hak Edişi', 'Instructor Earnings', 'Заработок преподавателей')}</div><div class="hs-alt">${L3(idx + 1 + '. Dönem', 'Period ' + (idx + 1), 'Период ' + (idx + 1))} · ${fmt(d.donemAralik.bas)} – ${fmt(d.donemAralik.bitis)}</div>
       ${hesapSatir(L3('Yapılan Derslerin Ücreti', 'Fees for Lessons Held', 'Оплата проведённых уроков'), d.sinifGelir)}
