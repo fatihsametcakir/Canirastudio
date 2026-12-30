@@ -48,7 +48,7 @@ const komut = (c, a, o = {}) => { const r = spawnSync(c, a, { cwd: KOK, encoding
       const u = komut('python3', ['-B', 'tools/canli-uret.py']);
       if (u.kod !== 0) return { hatalar: ['  ✗ üretim başarısız:\n' + u.cikti.split('\n').slice(-6).join('\n')] };
       const g = komut('git', ['status', '--porcelain', '--', 'index.html', 'canli-parca']);
-      return { hatalar: g.cikti ? ['  ✗ index.html/canli-parca üretimden farklı (elle düzenlenmez; kaynak.html düzenlenip üretilir):\n' + g.cikti.split('\n').slice(0, 6).join('\n')] : [] };
+      return { hatalar: g.cikti ? ['  ✗ index.html/canli-parca üretimden farklı (elle düzenlenmez; src/ düzenlenip üretilir):\n' + g.cikti.split('\n').slice(0, 6).join('\n')] : [] };
     });
     await adim('test.html üretimi güncel mi (derle.js → git farkı yok)', () => {
       const u = komut('node', ['tools/derle.js']);
@@ -83,6 +83,7 @@ const komut = (c, a, o = {}) => { const r = spawnSync(c, a, { cwd: KOK, encoding
   for (const t of ['eg-odeme-test.js', 'sube-gelir-test.js', 'asistan-test.js', 'ogrenci-yoklama-test.js']) {
     await adim('sunucu/hesap birim testi: ' + t, () => { const r = komut('node', ['tools/' + t]); return { hatalar: r.kod === 0 ? [] : ['  ✗ ' + r.cikti.split('\n').slice(-5).join('\n    ')] }; });
   }
+  adim('sunucu hesabı (hesap.js) canlı sayfayla birebir aynı', () => require('./sunucu-hesap-esit').kos());
   const senaryo = require('./senaryo');
   for (const d of ['test.html', 'index.html']) {
     await adim(`ödeme/hak senaryoları [${d}]`, async () => { const r = await senaryo.kos(d); return { hatalar: r.hatalar, ozet: `${r.gecen}/${r.toplam}` }; });
@@ -155,7 +156,7 @@ const komut = (c, a, o = {}) => { const r = spawnSync(c, a, { cwd: KOK, encoding
   for (const d of ['test.html', 'index.html']) await adim(`Sınıf Detayları: ödenmemiş eğitmen tutarı tek satır [${d}]`, () => require('./egitmen-uyari').kos({ dosya: d }));
   for (const d of ['test.html', 'index.html']) await adim(`Sınıf Detayları: 'Ödeme bekliyor' kartları sırayla gelir [${d}]`, () => require('./bekleyen-sira').kos({ dosya: d }));
   for (const d of ['test.html', 'index.html']) await adim(`Asistan paneli: telafi kartı + şifre değiştirme [${d}]`, () => require('./asistan-ekran').kos({ dosya: d }));
-  await adim('Canlı sayfa bölünmesi: kaynakla birebir + geri dönüş provası', () => require('./canli-bolme').kos());
+  await adim('Modüler canlı: test aracı yok, güncelleme ve geri dönüş provası', () => require('./canli-bolme').kos());
   await adim('Test sayfası: inmeyen parçada kendini yeniler', () => require('./parca-yukle').kos());
   for (const d of ['test.html', 'index.html']) await adim(`Yönetim: Yoklama/Takvim'de telafi [${d}]`, () => require('./telafi-yonetim').kos({ dosya: d }));
   for (const d of ['test.html', 'index.html']) await adim(`Ders Hareketleri: satırlar kuraldan, son bakiye = ekrandaki hak [${d}]`, () => require('./ders-hareket').kos({ dosya: d }));

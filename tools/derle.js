@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-/* Modüler kaynağı (src/) derler → test.html + test-parca/
- *   node tools/derle.js            test sayfası (caniratest veritabanı)
+/* Modüler kaynağı (src/) derler
+ *   node tools/derle.js            test sayfası: test.html + test-parca/ (caniratest veritabanı)
+ *   node tools/derle.js --canli    canlı sayfa: index.html + canli-parca/ (canirinastudio). Elle değil, tools/canli-uret.py çağırır (düzen 'moduler')
  * Önkoşul: cd tools && npm i --no-save esbuild acorn
  *
  * src/giris-test.js  → modüller (import/export)      → test-parca/uygulama.<özet>.js
@@ -14,6 +15,7 @@ const KOK = path.resolve(__dirname, '..'), SRC = path.join(KOK, 'src');
 const ozet = t => crypto.createHash('md5').update(t).digest('hex').slice(0, 8);
 const oku = f => fs.readFileSync(path.join(SRC, f), 'utf8');
 const dosyalar = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(x => x.isDirectory() ? dosyalar(path.join(d, x.name)) : [path.join(d, x.name)]);
+const TEST_IZI = /🧪|TEST ORTAMI|proje:\s*["']caniratest|test-ortami-sunucu|AIzaSyBRiPIk/; // canlıda bulunamaz
 const KUCULT = { minifyWhitespace: true, minifySyntax: true, charset: 'utf8', legalComments: 'none', target: 'esnext', logLevel: 'error' };
 
 /* Köprü: HTML içindeki onclick="…" gibi yazılar işlevleri adıyla (window üzerinden) bulur. Her modülün dışa verdiği (export) adlar
@@ -71,18 +73,21 @@ async function sayfaDerle(ortam, { betik, stil, kritik }) {
   h = h.replace('<!-- @kritik-stil -->', () => `<style>${kritik}</style>`).replace('<!-- @stil -->', () => `<link rel="stylesheet" href="${stil}">`).replace('<!-- @uygulama -->', () => `<script src="${betik}"></script>`);
   h = h.replace(/<!--(?!\[)[\s\S]*?-->\n?/g, '');
   const kalan = h.match(/@(ekle|betik|stil|uygulama|kritik-stil)\b/); if (kalan) throw new Error('Yerine konmamış: ' + kalan[0]);
+  if (ortam === 'canli' && TEST_IZI.test(h)) throw new Error('Canlı sayfada test parçası var');
   if (ortam === 'test' && /canirinastudio(?!\.)/.test(h)) throw new Error('Test sayfasında canlı proje adı geçiyor');
   return h;
 }
 
-async function derle({ ortam = 'test', ad = 'test' } = {}) {
+async function derle({ ortam = 'test', ad = 'test', parca = ad + '-parca' } = {}) {
   const [js, css] = await Promise.all([betikDerle(ortam), stilDerle()]);
   if (ortam === 'test' && js.metin.includes('canirinastudio')) throw new Error('Test betiğinde canlı proje adı geçiyor');
+  // Canlıya test aracı girmesin: test veritabanının adı ve 🧪 düğmeleri yalnız src/test/ içindedir
+  if (ortam === 'canli' && TEST_IZI.test(js.metin)) throw new Error('Canlı betikte test parçası var');
   // Bir önceki yayının parçaları da kalır: önbellekte eski sayfası duran telefon eksik dosyayla karşılaşmasın
-  const klasor = path.join(KOK, ad + '-parca'); fs.mkdirSync(klasor, { recursive: true });
+  const klasor = path.join(KOK, parca); fs.mkdirSync(klasor, { recursive: true });
   // Yayındaki sayfa origin/main'dedir (dalda birkaç commit birikebilir): ikisinin de dosyaları korunur
   const git = {}; for (const d of ['HEAD', 'origin/main']) try { git[d] = require('child_process').execFileSync('git', ['show', `${d}:${ad}.html`], { cwd: KOK, maxBuffer: 1e8, stdio: ['ignore', 'pipe', 'ignore'] }).toString(); } catch (e) { }
-  const yeni = new Set(), yaz = (f, t, uz) => { const y = `${f}.${ozet(t)}.${uz}`; fs.writeFileSync(path.join(klasor, y), t); yeni.add(y); return `${ad}-parca/${y}`; };
+  const yeni = new Set(), yaz = (f, t, uz) => { const y = `${f}.${ozet(t)}.${uz}`; fs.writeFileSync(path.join(klasor, y), t); yeni.add(y); return `${parca}/${y}`; };
   const h = await sayfaDerle(ortam, { betik: yaz('uygulama', js.metin, 'js'), stil: yaz('stil', css.metin, 'css'), kritik: css.kritik });
   fs.writeFileSync(path.join(KOK, ad + '.html'), h);
   // Sayfa git'tekiyle aynıysa eski dosyalara dokunulmaz (yeniden derleme fark çıkarmasın)
@@ -101,4 +106,4 @@ function fotograf(guncelle) {
   return f.length ? `UYARI: fotoğraftan sonra değişti (${f.join(', ')}); düzeltmeyi src/ içine de işle, sonra "node tools/derle.js --fotograf"` : '';
 }
 module.exports.fotograf = fotograf;
-if (require.main === module) derle().then(m => { const u = fotograf(process.argv.includes('--fotograf')); console.log(m + (u ? '\n' + u : '')); }).catch(e => { console.error('HATA: ' + (e.message || e)); process.exit(1); });
+if (require.main === module) derle(process.argv.includes('--canli') ? { ortam: 'canli', ad: 'index', parca: 'canli-parca' } : {}).then(m => { const u = fotograf(process.argv.includes('--fotograf')); console.log(m + (u ? '\n' + u : '')); }).catch(e => { console.error('HATA: ' + (e.message || e)); process.exit(1); });

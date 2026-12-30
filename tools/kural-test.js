@@ -1,4 +1,4 @@
-// İşlem Kayıtları uçtan uca (GitHub'da kural-test.yml): firestore.rules + kaynak.html + functions/index.js, GERÇEK Firestore benzeticisinde. Canlı veriye dokunmaz.
+// İşlem Kayıtları uçtan uca (GitHub'da kural-test.yml): firestore.rules + canlı sayfa (index.html) + functions/index.js, GERÇEK Firestore benzeticisinde. Canlı veriye dokunmaz.
 const { chromium } = require('playwright'), path = require('path'), crypto = require('crypto'), Module = require('module');
 const EMU = 'http://' + (process.env.FIRESTORE_EMULATOR_HOST || '127.0.0.1:8080'), KOK = '/v1/projects/canirinastudio/databases/(default)/documents';
 if (!process.env.FIRESTORE_EMULATOR_HOST) throw new Error('yalnız benzeticide çalışır'); // canlıya asla bağlanmasın
@@ -31,7 +31,7 @@ const loglar = async () => (await adm.collection('islem_kayitlari').get()).docs.
       const y = await fetch(EMU + u.slice('https://firestore.googleapis.com'.length), { method: q.method(), headers: { 'content-type': 'application/json', ...(q.headers().authorization ? { authorization: q.headers().authorization } : {}) }, ...(q.postData() ? { body: q.postData() } : {}) });
       return r.fulfill({ status: y.status, headers: { ...cors, 'content-type': 'application/json' }, body: await y.text() });
     });
-    await p.goto('file://' + path.resolve(__dirname, '../kaynak.html')); await p.waitForFunction(() => typeof hesaplaKayit === 'function' && document.readyState === 'complete');
+    await p.goto('file://' + path.resolve(__dirname, '..', process.argv[2] || 'index.html')); await p.waitForFunction(() => typeof hesaplaKayit === 'function' && document.readyState === 'complete');
     await p.evaluate(async ([t, e]) => {
       ['splash', 'login-screen'].forEach(i => { const x = document.getElementById(i); if (x) x.style.display = 'none'; }); document.getElementById('app').style.display = 'block';
       Object.assign(AUTH, { idToken: t, exp: Date.now() + 36e5, email: null }); for (const k of ['ogrenciler', 'siniflar', 'egitmenler', 'odemeler', 'ogrenciGecmisi']) { S[k] = await fsTumBelgeler(k); S_RAW[k] = S[k]; } IK.dokunus = Date.now(); renderAll = () => {}; await yetkiYukle(); }, [jeton(uid, email), email]);

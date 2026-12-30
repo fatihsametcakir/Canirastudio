@@ -1,12 +1,13 @@
 name: Test sayfası canlı kaynakla aynı mı
 
-# src/ → test.html: derleme güncel mi, hesaplar ve ekranlar kaynak.html'den üretilen sayfayla (kaynak-test.html) birebir aynı mı
+# src/ → test.html ve index.html: derleme güncel mi, hesaplar ve ekranlar tek dosyalık kaynakla (kaynak.html / kaynak-test.html) birebir aynı mı
 on:
   push:
     paths:
       - 'src/**'
       - 'test.html'
       - 'kaynak.html'
+      - 'index.html'
       - 'tools/derle.js'
       - 'tools/otomasyon/**'
       - '.github/workflows/test2.yml'
@@ -26,6 +27,9 @@ jobs:
           - 'node tools/otomasyon/hesap-esit.js 2000'
           - 'node tools/otomasyon/ayni-gorunum.js --hizli'
           - 'node tools/otomasyon/ayni-gorunum.js --ru'
+          - 'node tools/otomasyon/hesap-esit.js kaynak.html index.html 2000'
+          - 'node tools/otomasyon/ayni-gorunum.js kaynak.html index.html --hizli'
+          - 'node tools/otomasyon/ayni-gorunum.js kaynak.html index.html --ru'
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4

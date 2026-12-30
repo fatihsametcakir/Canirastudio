@@ -1,19 +1,25 @@
 #!/usr/bin/env python3
-"""Canlı sayfayı (index.html) tek dosyalık kaynaktan (kaynak.html) üretir.
+"""Canlı sayfayı (index.html + canli-parca/) üretir. Düzen 'moduler': src/ içindeki modüllerden (tools/derle.js --canli).
   python3 -B tools/canli-uret.py               kayıtlı düzene göre üretir (tools/canli-mod.txt)
   python3 -B tools/canli-uret.py --tek         GERİ DÖNÜŞ (rollback): canlı yeniden TEK DOSYA (index.html = kaynak.html, birebir)
-  python3 -B tools/canli-uret.py --bolunmus    canlı yeniden bölünmüş (canli-parca/)
+  python3 -B tools/canli-uret.py --moduler     canlı yeniden modüler kaynaktan (src/)
+  python3 -B tools/canli-uret.py --bolunmus    kaynak.html'in mekanik bölünmüş hali (28-31 Aralık düzeni)
   --surum                                      sw.js CACHE sürümünü bir artırır
 Geri dönüşte canli-parca/ SİLİNMEZ: telefonda önbellekte kalan bölünmüş sayfa dosyalarını bulmaya devam eder.
-Veritabanına dokunmaz; geri dönüş sonradan eklenen özellikleri de geri almaz (kaynak aynı)."""
+Veritabanına dokunmaz; geri dönüş sonradan eklenen özellikleri de geri almaz: her düzeltme hem src/ hem kaynak.html'e işlenir."""
 import pathlib, re, subprocess, sys
 KOK = pathlib.Path(__file__).resolve().parent.parent
 MOD = KOK / 'tools' / 'canli-mod.txt'
 if '--tek' in sys.argv: MOD.write_text('tek\n')
 elif '--bolunmus' in sys.argv: MOD.write_text('bolunmus\n')
+elif '--moduler' in sys.argv: MOD.write_text('moduler\n')
 mod = MOD.read_text().strip()
-if mod not in ('tek', 'bolunmus'): sys.exit('HATA: tools/canli-mod.txt tek ya da bolunmus olmalı')
-(KOK / 'index.html').write_bytes((KOK / 'kaynak.html').read_bytes())
+if mod not in ('tek', 'bolunmus', 'moduler'): sys.exit('HATA: tools/canli-mod.txt tek, bolunmus ya da moduler olmalı')
+if mod == 'moduler':
+    r = subprocess.run(['node', str(KOK / 'tools' / 'derle.js'), '--canli'], capture_output=True, text=True)
+    print(r.stdout.strip())
+    if r.returncode: sys.exit('HATA: derleme başarısız:\n' + r.stderr)
+else: (KOK / 'index.html').write_bytes((KOK / 'kaynak.html').read_bytes())
 if mod == 'bolunmus':
     r = subprocess.run(['node', str(KOK / 'tools' / 'bol.js'), str(KOK / 'index.html'), 'canli-parca'], capture_output=True, text=True)
     print(r.stdout.strip())
