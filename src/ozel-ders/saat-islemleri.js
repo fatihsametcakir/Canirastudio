@@ -1,6 +1,6 @@
 import { ekraniCiz } from '../cekirdek/cizim.js';
 import { PAGE, S } from '../cekirdek/durum.js';
-import { alanYaz } from '../cekirdek/havuz.js';
+import { alanYaz, kayitCikar } from '../cekirdek/havuz.js';
 import { simdikiZaman } from '../cekirdek/saat.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { ozelDusumPlani, ozelIadePlani, ozelPaketAktifMi } from '../hesap/ozel-ders.js';
@@ -149,6 +149,30 @@ export function otOtoDusKontrol() {
 // Kendini onaran tutarlılık: "düşüldü" işaretli derslerin (dusumler kaydı olan) paketlere işlediği saat,
 // paketteki yapilanSaat'ten fazlaysa eksik kalan saat otomatik tamamlanır (yalnızca artırır, asla azaltmaz).
 // Elle yapılan düzeltmeler p.bazSaat ile tutulur, böylece ders toplamıyla çakışmaz.
+// Ekrandaki ders listesi eski olabilir (başka telefonda iptal edilmiş ders hâlâ görünür); bu yüzden dersler
+// veritabanından tek tek yeniden okunur.
+/** @param {string} paketId @returns {Promise<number>} */
+async function ozelTazeDusulen(paketId) {
+  let n = 0;
+  const dersler = S.ozelSeanslar.filter(
+    x => x.dusuldu && Array.isArray(x.dusumler) && x.dusumler.some(d => d.paketId === paketId)
+  );
+  for (const s of dersler) {
+    const d = await db.collection('ozelSeanslar').doc(s.id).get();
+    if (!d.exists) {
+      kayitCikar('ozelSeanslar', x => x.id === s.id);
+      continue;
+    }
+    const v = d.data();
+    if (v.dusuldu && Array.isArray(v.dusumler))
+      v.dusumler.forEach(
+        /** @param {OzelDusum} x */ x => {
+          if (x.paketId === paketId) n += Number(x.saat) || 0;
+        }
+      );
+  }
+  return n;
+}
 let _ozelOnarimSuruyor = false;
 export async function ozelPaketTutarlilikOnar() {
   if (_ozelOnarimSuruyor || Date.now() < _ozelKilitSon || !yazabilir('ozel') || !S.ozelPaketler.length) return;
@@ -172,7 +196,9 @@ export async function ozelPaketTutarlilikOnar() {
   try {
     for (const p of adaylar) {
       await ozelPaketTazele(p);
-      const hedef = Math.round(Math.min(Number(p.toplamSaat) || 0, top[p.id] + (Number(p.bazSaat) || 0)) * 10) / 10;
+      const dusulen = await ozelTazeDusulen(p.id); // paketten SONRA okunur: arada iptal edilen ders sayılmaz
+      if (!dusulen) continue;
+      const hedef = Math.round(Math.min(Number(p.toplamSaat) || 0, dusulen + (Number(p.bazSaat) || 0)) * 10) / 10;
       if (hedef - (Number(p.yapilanSaat) || 0) <= 0.01) continue;
       const toplamS = Number(p.toplamSaat) || 0,
         eskiYapilan = Number(p.yapilanSaat) || 0;
