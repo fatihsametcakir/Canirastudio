@@ -1,10 +1,10 @@
+import { cizimKur } from '../cekirdek/cizim.js';
 import { egBekleyenAyKey, egOdenmemisEtiket, egYolDugme } from './egitmen-odemeleri.js';
 import { asistanBirikenHtml, egDonemBlokHtml, hesapSatir, pratikHesapNot, zararNotu } from './sinif-detaylari.js';
 import { S } from '../cekirdek/durum.js';
 import { simdikiZaman } from '../cekirdek/saat.js';
 import { ayDevamMi, ayKey } from '../cekirdek/tarih.js';
 import { L3, LANG, LC, t } from '../dil/ceviri.js';
-import { egEsc } from '../egitmen-paneli/baglanti.js';
 import { ayHesapla } from '../hesap/ay-hesabi.js';
 import { EG_BEKLEYEN } from '../hesap/egitmen-odemesi.js';
 import { pratikKiraAyToplami } from '../hesap/kira.js';
@@ -13,9 +13,10 @@ import { ayBilgiHazirla } from '../hesap/sinif-geliri.js';
 import { RENK_BAR } from '../ortak/renkler.js';
 import { odemeSatirSigdir } from '../ortak/sigdirma.js';
 import { SINIF_GUNLER, saatSiraDegeri } from '../sinif/siniflar-ekrani.js';
+import { GIDER_AY, ata_GIDER_AY } from './gider-ayi.js';
+import { egEsc } from '../ortak/metin.js';
 
 export let GIDER_RAPOR_ACIK = new Set();
-/** @type {any} */ export let GIDER_AY = null;
 let GIDER_DONEM_IDX = {};
 export function toggleGiderKart(id) {
   if (GIDER_RAPOR_ACIK.has(id)) GIDER_RAPOR_ACIK.delete(id);
@@ -32,7 +33,7 @@ export async function renderGiderRapor() {
   if (!el) return;
 
   const simdi = simdikiZaman();
-  if (!GIDER_AY) GIDER_AY = `${simdi.getFullYear()}-${String(simdi.getMonth() + 1).padStart(2, '0')}`;
+  if (!GIDER_AY) ata_GIDER_AY(`${simdi.getFullYear()}-${String(simdi.getMonth() + 1).padStart(2, '0')}`);
 
   const [yil, ay] = GIDER_AY.split('-').map(Number);
   const ayLabel_ = new Date(yil, ay - 1, 1).toLocaleDateString(LC(), { month: 'long', year: 'numeric' });
@@ -477,12 +478,13 @@ function giderRaporSigdir() {
 }
 /** @param {string} ay */
 export function giderAyDegis(ay) {
-  GIDER_AY = ay;
+  ata_GIDER_AY(ay);
   GIDER_DONEM_IDX = {}; // ay değişince sınıf bazlı dönem seçimleri sıfırlanır, seçilen aya göre belirlenir
   renderGiderRapor();
 }
 
 export function baslat() {
+  cizimKur('gider-raporu', () => renderGiderRapor());
   window.addEventListener('resize', () => {
     try {
       giderRaporSigdir();

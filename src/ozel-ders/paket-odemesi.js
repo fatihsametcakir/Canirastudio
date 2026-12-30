@@ -3,14 +3,14 @@ import { bugunTarih, formatDate, formatDateTamYil } from '../cekirdek/tarih.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { LC, t } from '../dil/ceviri.js';
 import { ozelPaketEksikTutar, ozelPaketOdemeleri, ozelPaketOdenen } from '../hesap/ozel-ders.js';
-import { ogrenciOlayEkle } from '../ogrenci/ogrenci-gecmisi.js';
 import { ONAY_ISLEM, OnayGecersiz } from '../onay/onay-islemleri.js';
 import { onayIste } from '../onay/onay-talebi.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
 import { onayAsync, openModal } from '../ortak/pencere.js';
-import { baslikSigdir } from './ozel-dersler-ekrani.js';
-import { fmtSaat } from './paket-formu.js';
-import { renderAll, setSyncing } from '../uygulama/veri-akisi.js';
+import { renderAll, setSyncing } from '../cekirdek/cizim.js';
+import { fmtSaat } from '../ortak/metin.js';
+import { baslikSigdir } from '../ortak/sigdirma.js';
+import { ogrenciOlayEkle } from '../ogrenci/olay-kaydi.js';
 
 export let _ooSonId;
 

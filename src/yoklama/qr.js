@@ -8,8 +8,8 @@ import { showToast } from '../ortak/bildirim-kutusu.js';
 import { closeModal, openModal } from '../ortak/pencere.js';
 import { sinifAcikMi } from '../sinif/sinif-acilisi.js';
 import { gunOturumlari, suAnkiOturum, telafiAd, yokAlan } from '../takvim/ders-oturumlari.js';
-import { setSyncing } from '../uygulama/veri-akisi.js';
 import { ogBugunGeldiMi, yoklamaKaydet } from './yoklama-ekrani.js';
+import { setSyncing } from '../cekirdek/cizim.js';
 
 export let _yoklamaRenderCb;
 
@@ -264,7 +264,8 @@ export async function ogrenciQRYoklama(ogrenciId) {
   }
   dersSecAc(og, dersler, tarih);
 }
-/** @type {any} */ export let DERS_SEC = null;
+/** @type {any} */
+export let DERS_SEC = null;
 /** @param {Ogrenci} og @param {string} tarih */
 function dersSecAc(og, dersler, tarih) {
   const dk = s => {

@@ -3,9 +3,9 @@ import { S } from '../cekirdek/durum.js';
 import { L3 } from '../dil/ceviri.js';
 import { sinifGunNo } from '../hesap/sinif-gunleri.js';
 import { topbarBaslikSigdir } from '../ortak/gezinme.js';
-import { openRaporSayfa } from './rapor-gezinme.js';
-import { subeStudyolari, subeStudyolariAktif } from '../sube/studyo.js';
-import { SUBE, subeAktifMi } from '../sube/sube.js';
+import { subeStudyolari, subeStudyolariAktif } from '../sube/studyo-verisi.js';
+import { SUBE, subeAktifMi } from '../sube/sube-verisi.js';
+import { openRaporSayfa } from '../ortak/tam-sayfa.js';
 
 export let renderDoluluk;
 

@@ -1,4 +1,3 @@
-import { EG, EG_DUZENLE, ata_EG_DUZENLE, egApi, egEsc, egVeriTazele } from './baglanti.js';
 import { egBugun, egKalan, egOgAdi, egSaatYaz } from './ozel-dersler.js';
 import { egRender } from './panel.js';
 import { sarmala } from '../cekirdek/ekler.js';
@@ -6,6 +5,9 @@ import { guvenliDeger } from '../cekirdek/guvenli-metin.js';
 import { L3, LC, t } from '../dil/ceviri.js';
 import { toastGoster } from '../ortak/bildirim-kutusu.js';
 import { closeModal, openModal } from '../ortak/pencere.js';
+import { egEsc } from '../ortak/metin.js';
+import { EG, EG_DUZENLE, ata_EG_DUZENLE } from './durum.js';
+import { egApi, egVeriTazele } from './sunucu.js';
 
 export let egDersUyari;
 let B = 9,
@@ -420,6 +422,7 @@ export async function egDersKaydet() {
     btn.disabled = false;
   }
 }
+
 // Sunucudan gelen stüdyo listesi ve dolu saatler panel verisine
 
 export function baslat() {

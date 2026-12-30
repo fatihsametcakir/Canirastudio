@@ -1,6 +1,6 @@
 import { S } from '../cekirdek/durum.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
-import { renderAll } from '../uygulama/veri-akisi.js';
+import { renderAll } from '../cekirdek/cizim.js';
 
 // Silmeden ÖNCE etkilenecek kayıtların kopyasını alır; geri alınca aynen yazar
 export function yedekAl(liste) {

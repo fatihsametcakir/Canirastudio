@@ -4,11 +4,12 @@ import { _poll, db } from '../cekirdek/veritabani.js';
 import { L3, t } from '../dil/ceviri.js';
 import { geriAlBildirimi } from '../ortak/bildirim-kutusu.js';
 import { confirm_, openModal } from '../ortak/pencere.js';
-import { fmtSaat } from './paket-formu.js';
-import { ozelDersPaketSaati, ozelEskiIadeUyarisi, ozelIadeUygula } from './saat-islemleri.js';
-import { setSyncing } from '../uygulama/veri-akisi.js';
+import { ozelIadeUygula } from './saat-islemleri.js';
 import { seansYedegi, yedegiGeriYukle } from '../yonetim/geri-alma.js';
-import { ozelDersBekliyorMu, ozelDersKilitliMi } from './ozel-ders-iptali.js';
+import { fmtSaat } from '../ortak/metin.js';
+import { ozelDersPaketSaati, ozelEskiIadeUyarisi } from './saat-metni.js';
+import { ozelDersBekliyorMu, ozelDersKilitliMi } from './ders-durumu.js';
+import { setSyncing } from '../cekirdek/cizim.js';
 
 /** @param {string | undefined} paketId */
 export function openPaketDersler(paketId) {

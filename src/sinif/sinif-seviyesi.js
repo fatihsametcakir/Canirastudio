@@ -1,7 +1,7 @@
+import { ekraniCiz } from '../cekirdek/cizim.js';
 import { S } from '../cekirdek/durum.js';
 import { L3 } from '../dil/ceviri.js';
 import { sinifAcilisBilgisi } from './sinif-acilisi.js';
-import { renderSiniflar } from './siniflar-ekrani.js';
 
 export function seviyeListe() {
   return [
@@ -54,7 +54,7 @@ export function seviyeHap(si) {
 export let SINIF_SEVIYE_FILTRE = 'hepsi';
 function setSinifSeviyeFiltre(g) {
   SINIF_SEVIYE_FILTRE = g;
-  renderSiniflar();
+  ekraniCiz('siniflar');
 }
 export function seviyeUygun(s) {
   return (

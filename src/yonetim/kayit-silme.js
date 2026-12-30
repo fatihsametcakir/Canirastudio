@@ -1,7 +1,5 @@
 import { kilitMetni, kullanimNedenleri } from './kullanim-nedenleri.js';
-import { _VERI_SIL, veriSilSiniflar } from './ogrenci-sinif-sil.js';
 import { adet, esc, gunluk, ham, kisiAd, sahipUyari } from './silme-kilidi-metin.js';
-import { fsTumBelgeler } from './yedekleme.js';
 import { S } from '../cekirdek/durum.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { L3 } from '../dil/ceviri.js';
@@ -9,8 +7,10 @@ import { onayIste } from '../onay/onay-talebi.js';
 import { showToast, toastGoster } from '../ortak/bildirim-kutusu.js';
 import { closeModal, confirm_, openModal } from '../ortak/pencere.js';
 import { dansAdCevir, dansListe, dansTuruId } from '../sinif/dans-turleri.js';
-import { listeFarklari } from '../sube/sube.js';
-import { drawerKapat } from '../uygulama/menu.js';
+import { _VERI_SIL, veriSilSiniflar } from './silme-secimi.js';
+import { drawerKapat } from '../ortak/yan-menu.js';
+import { fsTumBelgeler } from '../cekirdek/firestore.js';
+import { listeFarklari } from '../ortak/liste-farklari.js';
 
 /* ── Öğrenci / Sınıf Sil ── */
 export function veriSilListele() {

@@ -1,18 +1,24 @@
 import { openPaketDersler } from './paket-dersleri.js';
-import { fmtSaat, ozelPaketSilinebilir } from './paket-formu.js';
 import { OO_PAKET, ooAdi, ooCiz } from './paket-odemesi.js';
-import { otSeansGecmisMi } from './seans-detayi.js';
 import { seansKisi } from './seans-kisi.js';
 import { S } from '../cekirdek/durum.js';
 import { formatDate } from '../cekirdek/tarih.js';
 import { L3, t } from '../dil/ceviri.js';
-import { ozelPaketAktifMi, ozelIadePlani, ozelPaketOdemeleri, ozelPaketOdenen } from '../hesap/ozel-ders.js';
-import { onayKapaliMi } from '../onay/onay-ayarlari.js';
+import {
+  ozelIadePlani,
+  ozelPaketAktifMi,
+  ozelPaketOdemeleri,
+  ozelPaketOdenen,
+  ozelPaketSilinebilir
+} from '../hesap/ozel-ders.js';
 import { ONAY_LISTE, onayIste } from '../onay/onay-talebi.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
 import { closeModal } from '../ortak/pencere.js';
 import { nedenSor } from '../yonetim/iptal-nedeni.js';
 import { NEDEN, kisiAd, tl } from '../yonetim/silme-kilidi-metin.js';
+import { onayKapaliMi } from '../onay/onay-durumu.js';
+import { fmtSaat } from '../ortak/metin.js';
+import { dersOzet, ozelDersBekliyorMu } from './ders-durumu.js';
 
 /* ═══ ÖZEL DERS: taksit, başlamamış paket, saati geçmiş ders ═══ */
 export async function ooSil(id) {
@@ -111,12 +117,6 @@ export async function silOzelPaket(id) {
   )
     closeModal('m-ozel-saat');
 }
-// Saati geçmiş ders: silinmez, HER ZAMAN başka yöneticinin onayıyla iptal edilir (Onay Ayarları'ndan bağımsız)
-export const ozelDersKilitliMi = s => !!s && (!!s.dusuldu || otSeansGecmisMi(s));
-export const ozelDersBekliyorMu = id =>
-  ONAY_LISTE.some(x => x.durum === 'bekliyor' && x.anahtar === 'ozel_ders_iptal:' + id);
-export const dersOzet = s =>
-  (s.tarih ? formatDate(s.tarih) : '—') + (s.saat ? ' ' + s.saat : '') + ' · ' + fmtSaat(s.sure || 1) + ' ' + t('saat');
 export async function ozelDersIptalAc(id) {
   const s = S.ozelSeanslar.find(x => x.id === id);
   if (!s) return;

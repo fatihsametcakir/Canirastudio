@@ -1,10 +1,8 @@
 import { egSatirlarHtml } from './egitmen-pasife-alma.js';
-import { fsTumBelgeler } from './yedekleme.js';
 import { yetkiPasifTara } from './yetkiler.js';
 import { EDIT_EGITMEN, S, ata_EDIT_EGITMEN } from '../cekirdek/durum.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { L3, LANG, LC, t } from '../dil/ceviri.js';
-import { onayAciklama, onayBaslik } from '../onay/onay-ayarlari.js';
 import { ONAY_ISLEM, OnayGecersiz } from '../onay/onay-islemleri.js';
 import { onayIste } from '../onay/onay-talebi.js';
 import { KART_ACIK, kartAkordeon } from '../ortak/akordeon.js';
@@ -13,17 +11,16 @@ import { toastGoster } from '../ortak/bildirim-kutusu.js';
 import { closeModal, confirm_, openModal } from '../ortak/pencere.js';
 import { renderEkGelirListe } from '../parametre/ek-gelirler.js';
 import { renderEkGiderListe } from '../parametre/ek-giderler.js';
-import {
-  GIDER_AYARLARI,
-  giderAyarlariTazele,
-  giderAyarlariniKaydet,
-  giderAyarlariniOnbellekleYukle
-} from '../parametre/gider-ayarlari.js';
+import { giderAyarlariniKaydet } from '../parametre/gider-ayarlari.js';
 import { renderGaGrupKiraListe, renderGaOzelKiraListe } from '../parametre/kira-ayarlari.js';
 import { renderGaPratikIptalListe, renderGaPratikKiraListe } from '../parametre/pratik-ayarlari.js';
 import { dansCiz, dansTaslakYukle } from '../sinif/dans-turleri.js';
 import { renderTatilListe } from '../takvim/tatiller.js';
-import { renderAll, setSyncing } from '../uygulama/veri-akisi.js';
+import { cizimKur, renderAll, setSyncing } from '../cekirdek/cizim.js';
+import { EGL_ACIK } from './egitmen-bilgi.js';
+import { GIDER_AYARLARI, giderAyarlariTazele, giderAyarlariniOnbellekleYukle } from '../parametre/gider-verisi.js';
+import { fsTumBelgeler } from '../cekirdek/firestore.js';
+import { onayAciklama, onayBaslik } from '../onay/onay-durumu.js';
 
 export let _egitmenKartIlk;
 export function renderEgitmenlerSayfa() {
@@ -40,21 +37,6 @@ export function renderEgitmenlerSayfa() {
     try {
       yetkiPasifTara();
     } catch (e) {}
-}
-export const EGL_ACIK = new Set();
-export function egSecilir(dahil) {
-  return S.egitmenler.filter(e => e.durum !== 'pasif' || (dahil || []).includes(e.id));
-}
-/** @param {string} x */
-export function egNorm(x) {
-  return String(x || '')
-    .toLocaleLowerCase('tr')
-    .replace(/ı/g, 'i')
-    .replace(/ş/g, 's')
-    .replace(/ğ/g, 'g')
-    .replace(/ü/g, 'u')
-    .replace(/ö/g, 'o')
-    .replace(/ç/g, 'c');
 }
 export function egSatirAc(id) {
   EGL_ACIK.has(id) ? EGL_ACIK.delete(id) : EGL_ACIK.add(id);
@@ -330,6 +312,8 @@ export async function egitmenKaydet() {
 }
 
 export function baslat() {
+  cizimKur('egitmenler', () => renderEgitmenlerSayfa());
+  cizimKur('parametreler', () => renderEgitmenPanel());
   ONAY_ISLEM.egitmen_duzenle = async (a, ek) => {
     const d = await db.collection('egitmenler').doc(a.id).get();
     if (!d.exists) throw new OnayGecersiz();

@@ -4,9 +4,7 @@ import { simdikiZaman } from '../cekirdek/saat.js';
 import { LANG, LC, t } from '../dil/ceviri.js';
 import { ozelGelirKalemleri } from '../hesap/ozel-ders.js';
 import { topbarBaslikSigdir } from '../ortak/gezinme.js';
-import { renderGelirTrend } from '../rapor/gelir-trendi.js';
-
-export let GT_OFS;
+import { GT_OFS, ata_GT_OFS, renderGelirTrend } from '../rapor/gelir-trendi.js';
 
 /* Sadeleştirme (test): sayfa başlığında simge yok, formlarda "Diğer ayarlar" */
 
@@ -75,7 +73,7 @@ function ogrenciDurum() {
   g.classList.add('acik');
 }
 export function gtGit(d) {
-  GT_OFS = Math.max(0, (GT_OFS || 0) + d);
+  ata_GT_OFS(Math.max(0, (GT_OFS || 0) + d));
   renderGelirTrend();
 }
 
@@ -130,12 +128,12 @@ export function baslat() {
         return r;
       }
   );
-  GT_OFS = 0;
+  ata_GT_OFS(0);
   sarmala(
     'openAylikGelirTrend',
     _ag =>
       function () {
-        GT_OFS = 0;
+        ata_GT_OFS(0);
         return _ag.apply(this, arguments);
       }
   );

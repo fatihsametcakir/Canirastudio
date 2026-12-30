@@ -1,5 +1,4 @@
 import { FS_KEY } from './ortam.js';
-import { yetkiJwtEposta } from '../yonetim/yetkiler.js';
 
 // ── Firebase Authentication (REST) — yönetici girişi ──
 // Giriş yapılınca Firestore isteklerine "Authorization: Bearer <token>" eklenir. Kurallar kilitlenince
@@ -93,6 +92,31 @@ export function authGerekli() {
     localStorage.removeItem('giris_kalici');
     location.reload();
   } catch (e) {}
+}
+
+export function yetkiJwtUid(tk) {
+  try {
+    const p = JSON.parse(atob(tk.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+    return String(p.user_id || p.sub || '');
+  } catch (e) {
+    return '';
+  }
+}
+export function yetkiJwtEposta(tk) {
+  try {
+    const p = JSON.parse(atob(tk.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+    return String(p.email || '').toLowerCase();
+  } catch (e) {
+    return '';
+  }
+}
+
+export function onayKendiEposta() {
+  try {
+    return (AUTH.idToken ? yetkiJwtEposta(AUTH.idToken) : '') || String(AUTH.email || '').toLowerCase();
+  } catch (e) {
+    return String(AUTH.email || '').toLowerCase();
+  }
 }
 
 export function baslat() {

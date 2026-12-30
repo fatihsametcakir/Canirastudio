@@ -2,10 +2,10 @@ import { CUR_SINIF, S, SEG_TIP, ata_CUR_SINIF, ata_SEG_TIP } from '../cekirdek/d
 import { addDays, bugunTarih } from '../cekirdek/tarih.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { ogSayilanAktifMi } from '../ogrenci/ogrenci-bilgi.js';
-import { ogrenciOlayEkle } from '../ogrenci/ogrenci-gecmisi.js';
 import { SO_MUSAIT, SO_SECILEN, ata_SO_MUSAIT, ata_SO_SECILEN } from '../ogrenci/sinif-degistirme.js';
 import { closeModal, openModal } from '../ortak/pencere.js';
-import { renderAll, setSyncing } from '../uygulama/veri-akisi.js';
+import { renderAll, setSyncing } from '../cekirdek/cizim.js';
+import { ogrenciOlayEkle } from '../ogrenci/olay-kaydi.js';
 
 export function openSinifOgrenci(id) {
   ata_CUR_SINIF(id);

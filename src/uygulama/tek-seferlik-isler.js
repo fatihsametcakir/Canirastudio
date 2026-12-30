@@ -2,16 +2,17 @@ import { sarmala } from '../cekirdek/ekler.js';
 import { EDIT_ODEME, S } from '../cekirdek/durum.js';
 import { AUTH } from '../cekirdek/oturum.js';
 import { db } from '../cekirdek/veritabani.js';
-import { OD_TIP } from '../odeme/odeme-formu.js';
 import { buildAyGrid } from '../odeme/donem-secimi.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
-import { PORTAL_OG_ID } from '../portal/portal.js';
+import { PORTAL_OG_ID } from '../portal/durum.js';
+import { OD_TIP } from '../odeme/form-durumu.js';
 
 /* Tek seferlik: Stüdyo bilgisi olmayan eski özel dersleri veritabanında Stüdyo 1 yapar (yalnızca sahip hesabıyla, bir kez) */
 
 let n = 0,
   bitti = false,
   iv;
+
 /* Buton ve pop-up standardı sınıflayıcı */
 
 const IK = { onay: '?', uyari: '!', bilgi: 'i', hata: '×', sil: '!' };

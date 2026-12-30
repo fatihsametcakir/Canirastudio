@@ -1,11 +1,9 @@
 import { PAGE } from '../cekirdek/durum.js';
 import { bugunTarih } from '../cekirdek/tarih.js';
-import { SO_TIP, sonOdemelerFiltre } from '../odeme/son-odemeler.js';
 import { showToast, toastGoster } from './bildirim-kutusu.js';
 import { MENU_SAYFALAR, goBack, menuSayfaAc } from './gezinme.js';
-import { _DRAWER_FLAG, _MODAL_DRAWER, ata__DRAWER_FLAG, ata__SAYFA_DRAWER, drawerAc } from '../uygulama/menu.js';
-import { YAZMA_MODAL } from '../yonetim/yetki-haritasi.js';
-import { YAZMA_RED_MESAJ, yazabilir } from '../yonetim/yetkiler.js';
+import { YAZMA_MODAL, YAZMA_RED_MESAJ, yazabilir } from '../cekirdek/yetki.js';
+import { _DRAWER_FLAG, _MODAL_DRAWER, ata__DRAWER_FLAG, ata__SAYFA_DRAWER, drawerAc } from './yan-menu.js';
 
 let CONFIRM_CB = null;
 /** @param {string} id */
@@ -122,6 +120,9 @@ export function confirm_(title, desc, cb, aciklamaAlani, okMetin, tarihEtiketi) 
   if (drawer.classList.contains('open')) drawer.style.zIndex = '1';
   openModal('m-confirm');
 }
+/** Bir pencere kapanınca çalışacak işler
+ * @type {((id: string) => void)[]} */
+export const PENCERE_KAPANINCA = [];
 /** @param {string} id */
 export function closeModal(id) {
   if (MENU_SAYFALAR[id]) {
@@ -133,14 +134,7 @@ export function closeModal(id) {
   if (id === 'm-demo-sec') el.style.display = 'none';
   document.body.style.overflow = '';
   // Son Ödemeler arkada açıksa: kaydırma kilidini koru, listeyi yenile (arama/filtre aynen kalır)
-  const _so = document.getElementById('m-son-odemeler');
-  if (_so && _so.classList.contains('open') && id !== 'm-son-odemeler') {
-    if (id === 'm-odeme' || id === 'm-ozel-paket') {
-      try {
-        sonOdemelerFiltre(SO_TIP);
-      } catch (e) {}
-    }
-  }
+  PENCERE_KAPANINCA.forEach(is => is(id));
   // Drawer z-index'ini geri ver
   if (id === 'm-confirm') {
     const drawer = document.getElementById('drawer');

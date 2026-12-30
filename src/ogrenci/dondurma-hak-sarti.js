@@ -3,8 +3,8 @@ import { CUR_KAYIT, CUR_SINIF, S } from '../cekirdek/durum.js';
 import { L3 } from '../dil/ceviri.js';
 import { hesaplaKayit } from '../hesap/ders-hakki.js';
 import { _rdAc, _rdKapat } from '../hesap/sinif-donemleri.js';
-import { donmaHakBittiMetni, donmaHakBittiMi } from './dondurma.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
+import { donmaHakBittiMetni, donmaHakBittiMi } from './dondurma-metni.js';
 
 /* TEST: dondurma hak şartı (99xz) */
 

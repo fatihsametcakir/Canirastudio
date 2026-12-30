@@ -1,7 +1,7 @@
 import { AUTH, authGiris } from '../cekirdek/oturum.js';
-import { girisHataKaydet, girisHataSifirla, girisKilitMesaj, girisKilitSaniye } from '../giris/yonetici-girisi.js';
 import { closeModal, openModal } from '../ortak/pencere.js';
-import { drawerAc, drawerKapat } from '../uygulama/menu.js';
+import { drawerAc, drawerKapat } from '../ortak/yan-menu.js';
+import { girisHataKaydet, girisHataSifirla, girisKilitMesaj, girisKilitSaniye } from '../giris/giris-kilidi.js';
 
 let _SIFRELI_ISLEM = null;
 /** @param {string} baslik @param {string} mesaj */

@@ -1,6 +1,5 @@
 import {
   FAB_KATEGORI,
-  YAZMA_HARITA,
   YAZMA_KATEGORILER,
   YETKI_ISLEM_RE,
   YETKI_LISTE,
@@ -8,15 +7,30 @@ import {
 } from './yetki-haritasi.js';
 import { PAGE } from '../cekirdek/durum.js';
 import { goTo } from '../ortak/gezinme.js';
-import { authToken } from '../cekirdek/oturum.js';
+import { authTemizle, authToken, yetkiJwtEposta, yetkiJwtUid } from '../cekirdek/oturum.js';
 import { db } from '../cekirdek/veritabani.js';
-import { erisimKapandi } from './kullanici-erisimi.js';
-import { IK } from './islem-kaydi-yazma.js';
-import { _kullaniciListesi, topbarKullaniciAdi } from './kullanicilar.js';
-import { kisiAdlariYukle } from './kisi-adi.js';
+import { ata_KISI_AD, kisiAdYaz } from './kisi-adi.js';
 import { L3 } from '../dil/ceviri.js';
-import { setSyncing } from '../uygulama/veri-akisi.js';
 import { showToast, toastGoster } from '../ortak/bildirim-kutusu.js';
+import {
+  YAZMA_RED_MESAJ,
+  YETKI_GIZLI,
+  YETKI_HAZIR,
+  YETKI_SAHIP_MI,
+  YETKI_YAZMA,
+  ata_YETKI_EPOSTA,
+  ata_YETKI_GIZLI,
+  ata_YETKI_HAZIR,
+  ata_YETKI_SAHIP_MI,
+  ata_YETKI_YAZMA,
+  yazabilir
+} from '../cekirdek/yetki.js';
+import { IK } from './islem-kaydi-durumu.js';
+import { _kullaniciListesi, topbarKullaniciAdi } from './kullanici-adi.js';
+import { setSyncing } from '../cekirdek/cizim.js';
+import { uyariPencere } from '../ortak/pencere.js';
+import { fsTumBelgeler } from '../cekirdek/firestore.js';
+import { ikListe } from './islem-kayitlari.js';
 
 // ── Kullanıcı yönetimi (Firebase Authentication + yoneticiler koleksiyonu) ──
 // Yeni kullanıcı: Firebase'de hesap açılır, uid'si 'yoneticiler' koleksiyonuna yazılır.
@@ -27,59 +41,6 @@ import { showToast, toastGoster } from '../ortak/bildirim-kutusu.js';
 // Kayıt yoksa hassas bölümler (YETKI_VARSAYILAN_GIZLI) gizli gelir.
 // NOT: Bu, arayüz düzeyinde gizlemedir; veritabanı kuralları tüm yöneticilere açıktır.
 const YETKI_SAHIP = 'fatihsametcakir@gmail.com';
-export let YETKI_GIZLI = new Set();
-export let YETKI_SAHIP_MI = false;
-export let YETKI_EPOSTA = '';
-let YETKI_YAZMA = null;
-export let YETKI_HAZIR = false;
-export const YAZMA_RED_MESAJ = 'Bu işlem için yetkiniz yok (salt okunur hesap). Yetki için hesap sahibine başvurun.';
-/** @param {string} islem */
-function yazmaIzni(col, islem, data) {
-  if (!YETKI_HAZIR || YETKI_SAHIP_MI || YETKI_YAZMA === null) return true;
-  if (col === 'yoneticiler') return false;
-  const k = YAZMA_HARITA[col];
-  if (k === 'serbest') return true;
-  if (k === '*') return YETKI_YAZMA.size > 0; // günlük kayıtları: herhangi bir yazma yetkisi olan kullanıcı
-  if (!k) return false; // bilinmeyen koleksiyon: kapalı
-  if (YETKI_YAZMA.has(k)) return true;
-  // Öğrenci kayıt/yoklama/ödeme/özel ders işlemleri sınıfın yalnızca "kayitlar/iptalTarihleri" alanını günceller
-  if (col === 'siniflar' && islem === 'update' && data) {
-    const keys = Object.keys(data).filter(x => x !== 'id');
-    if (
-      keys.every(x => x === 'kayitlar' || x === 'iptalTarihleri' || x === 'iptalGiris' || x === 'telafiler') &&
-      ['ogrenci', 'yoklama', 'odeme', 'ozel'].some(c => YETKI_YAZMA.has(c))
-    )
-      return true;
-  }
-  return false;
-}
-/** @param {string} islem @param {any} [data] */
-export function yazmaReddi(col, islem, data) {
-  if (yazmaIzni(col, islem, data)) return null;
-  return Promise.reject(new Error(YAZMA_RED_MESAJ));
-}
-/** @param {string} kategori */
-export function yazabilir(kategori) {
-  if (!YETKI_HAZIR || YETKI_SAHIP_MI || YETKI_YAZMA === null) return true;
-  if (kategori === 'sahip') return false;
-  return YETKI_YAZMA.has(kategori);
-}
-export function yetkiJwtUid(tk) {
-  try {
-    const p = JSON.parse(atob(tk.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
-    return String(p.user_id || p.sub || '');
-  } catch (e) {
-    return '';
-  }
-}
-export function yetkiJwtEposta(tk) {
-  try {
-    const p = JSON.parse(atob(tk.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
-    return String(p.email || '').toLowerCase();
-  } catch (e) {
-    return '';
-  }
-}
 export function yetkiPasifTara(kok) {
   const kapali = !YETKI_HAZIR || YETKI_SAHIP_MI || YETKI_YAZMA === null;
   const liste = kok
@@ -230,8 +191,8 @@ export async function yetkiYukle() {
     const tk = await authToken();
     if (!tk) return;
     const email = yetkiJwtEposta(tk);
-    YETKI_EPOSTA = email;
-    YETKI_SAHIP_MI = email === YETKI_SAHIP;
+    ata_YETKI_EPOSTA(email);
+    ata_YETKI_SAHIP_MI(email === YETKI_SAHIP);
     let gizli = [],
       yazma = null;
     if (YETKI_SAHIP_MI) {
@@ -256,9 +217,9 @@ export async function yetkiYukle() {
       } catch (e) {}
     }
     topbarKullaniciAdi();
-    YETKI_GIZLI = new Set(gizli);
-    YETKI_YAZMA = yazma === null ? null : new Set(yazma);
-    YETKI_HAZIR = true;
+    ata_YETKI_GIZLI(new Set(gizli));
+    ata_YETKI_YAZMA(yazma === null ? null : new Set(yazma));
+    ata_YETKI_HAZIR(true);
     kisiAdlariYukle(YETKI_SAHIP_MI, YETKI_SAHIP);
     try {
       localStorage.setItem('yetki_gizli', JSON.stringify(gizli));
@@ -329,6 +290,34 @@ export async function yetkiKaydet(id) {
   setSyncing(false);
 }
 
+export async function erisimKapandi() {
+  // kapatılan yönetici açık oturumdaysa çıkar
+  await uyariPencere({
+    baslik: L3('Erişiminiz Kapatıldı', 'Your Access Is Closed', 'Доступ закрыт'),
+    mesaj: L3('Stüdyo sahibiyle görüşün.', 'Please contact the studio owner.', 'Свяжитесь с владельцем студии.')
+  });
+  sessionStorage.removeItem('giris_yapildi');
+  localStorage.removeItem('giris_kalici');
+  authTemizle();
+  location.reload();
+}
+
+/** @param {boolean} sahip @param {string} sahipEposta */
+export async function kisiAdlariYukle(sahip, sahipEposta) {
+  try {
+    ata_KISI_AD(JSON.parse(localStorage.getItem('kisi_adlari') || '{}') || {});
+  } catch (e) {}
+  try {
+    const sp = await db.collection('ayarlar').doc('sahipProfil').get();
+    kisiAdYaz(sahipEposta, (sp.exists && sp.data().ad) || 'Fatih Samet Çakır');
+  } catch (e) {}
+  if (sahip)
+    try {
+      (await fsTumBelgeler('yoneticiler')).forEach(k => kisiAdYaz(k.email, k.ad));
+    } catch (e) {}
+  if (IK.konu) ikListe(); // İşlem Kayıtları açıksa adlar yerine gelir
+}
+
 export function baslat() {
   document.addEventListener(
     'click',
@@ -359,11 +348,11 @@ export function baslat() {
   try {
     const c = JSON.parse(localStorage.getItem('yetki_gizli') || 'null');
     if (Array.isArray(c)) {
-      YETKI_GIZLI = new Set(c);
+      ata_YETKI_GIZLI(new Set(c));
       const y = JSON.parse(localStorage.getItem('yetki_yazma') || 'null');
-      YETKI_YAZMA = Array.isArray(y) ? new Set(y) : null;
-      YETKI_SAHIP_MI = localStorage.getItem('yetki_sahip') === '1';
-      YETKI_HAZIR = true;
+      ata_YETKI_YAZMA(Array.isArray(y) ? new Set(y) : null);
+      ata_YETKI_SAHIP_MI(localStorage.getItem('yetki_sahip') === '1');
+      ata_YETKI_HAZIR(true);
     }
   } catch (e) {}
   document.addEventListener('DOMContentLoaded', () => {

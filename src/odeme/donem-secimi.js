@@ -10,14 +10,21 @@ import {
 } from '../hesap/sinif-donemleri.js';
 import { ogDonemGercek, ogDonemZinciri } from '../hesap/ogrenci-donemleri.js';
 import { bugunTarih } from '../cekirdek/tarih.js';
-import { OD_SIRA, ata_OD_SIRA } from './odemeler-ekrani.js';
-import { OD_TIP } from './odeme-formu.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
+import {
+  OD_AYLAR,
+  OD_BASKA,
+  OD_ESKI_AYLAR,
+  OD_ONCEKI,
+  OD_SIRA,
+  OD_TIP,
+  ata_OD_AYLAR,
+  ata_OD_BASKA,
+  ata_OD_ESKI_AYLAR,
+  ata_OD_ONCEKI,
+  ata_OD_SIRA
+} from './form-durumu.js';
 
-export let OD_AYLAR = [],
-  OD_ONCEKI = new Set(),
-  OD_ESKI_AYLAR = [],
-  OD_BASKA = new Set();
 const donemKartAd = x => {
   const m = /^(\d+)\. Dönem$/.exec(x);
   return m ? L3(x, 'Period ' + m[1], 'Период ' + m[1]) : x;
@@ -37,9 +44,9 @@ function donemTarihEni(el, liste) {
 export function buildAyGrid(ogId, siId, editId, koru) {
   // koru: tarih değişince kartları yenile, seçili dönemleri koru
   if (!koru) {
-    OD_AYLAR = [];
-    OD_ONCEKI = new Set();
-    OD_ESKI_AYLAR = [];
+    ata_OD_AYLAR([]);
+    ata_OD_ONCEKI(new Set());
+    ata_OD_ESKI_AYLAR([]);
   }
   const si = S.siniflar.find(s => s.id === siId);
   const grid = document.getElementById('od-ay-grid');
@@ -53,7 +60,7 @@ export function buildAyGrid(ogId, siId, editId, koru) {
     if (o.id === editId) return;
     (o.aylar || []).filter(a => donemKeyRegex.test(a)).forEach(a => odenenDonemler.add(a));
   });
-  OD_BASKA = odenenDonemler; // başka ödemede zaten yazılı dönemler: tekrar seçilemez
+  ata_OD_BASKA(odenenDonemler); // başka ödemede zaten yazılı dönemler: tekrar seçilemez
   let eskiFormatliUyari = false;
   if (editId && koru) eskiFormatliUyari = OD_ESKI_AYLAR.length > 0;
   if (editId && !koru) {
@@ -214,7 +221,7 @@ export function buildAyGrid(ogId, siId, editId, koru) {
   if (!editId) {
     // yeni ödeme: sıradaki dönem hazır seçili; tarih değişince (koru) seçili ADET korunur
     ata_OD_SIRA(donemler.filter(d => d.yeni).map(d => ({ key: d.key, no: d.sira })));
-    OD_AYLAR = OD_TIP === 'aylik' ? OD_SIRA.slice(0, koru ? OD_AYLAR.length : 1).map(d => d.key) : [];
+    ata_OD_AYLAR(OD_TIP === 'aylik' ? OD_SIRA.slice(0, koru ? OD_AYLAR.length : 1).map(d => d.key) : []);
   }
   const siraKapali = new Set(editId ? [] : OD_SIRA.slice(OD_AYLAR.length + 1).map(d => d.key));
   grid.style.setProperty(
@@ -263,7 +270,7 @@ export function toggleAy(el, k, ekler) {
       );
       return;
     }
-    OD_AYLAR = OD_SIRA.slice(0, i < n ? i : n + 1).map(d => d.key); // seçiliye basınca o ve sonrakiler kalkar
+    ata_OD_AYLAR(OD_SIRA.slice(0, i < n ? i : n + 1).map(d => d.key)); // seçiliye basınca o ve sonrakiler kalkar
     document.querySelectorAll('#od-ay-grid .ay-btn').forEach(b => {
       const j = OD_SIRA.findIndex(d => d.key === b.dataset.d);
       if (j < 0) return;
@@ -275,7 +282,7 @@ export function toggleAy(el, k, ekler) {
   el.classList.toggle('active');
   if (OD_AYLAR.includes(k)) {
     const _k = [k, ...(ekler ? ekler.split(',') : [])];
-    OD_AYLAR = OD_AYLAR.filter(x => !_k.includes(x));
+    ata_OD_AYLAR(OD_AYLAR.filter(x => !_k.includes(x)));
   } else OD_AYLAR.push(k, ...(ekler ? ekler.split(',') : []));
   // Düzenlemede seçime göre sonraki dönemlerin tarihleri/numaraları hemen yenilensin
   try {
@@ -285,7 +292,4 @@ export function toggleAy(el, k, ekler) {
       if (ogId && siId) buildAyGrid(ogId, siId, EDIT_ODEME, true);
     }
   } catch (_) {}
-}
-export function ata_OD_AYLAR(v) {
-  return (OD_AYLAR = v);
 }

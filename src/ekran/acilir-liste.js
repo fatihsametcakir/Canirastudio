@@ -1,5 +1,6 @@
 import { sarmala } from '../cekirdek/ekler.js';
-import { L3, LANG, applyLang, ata_LANG } from '../dil/ceviri.js';
+import { L3, LANG, ata_LANG } from '../dil/ceviri.js';
+import { applyLang } from '../dil/dil-degisimi.js';
 
 export let CB_ACIK, cbKapat;
 

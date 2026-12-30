@@ -2,8 +2,9 @@ import { S } from '../cekirdek/durum.js';
 import { t } from '../dil/ceviri.js';
 import { toastGoster } from '../ortak/bildirim-kutusu.js';
 import { closeModal, openModal } from '../ortak/pencere.js';
-import { ata_PORTAL_OG_ID, portalAc } from './portal.js';
-import { PORTAL_TOKEN, portalApi, portalVeriYukle } from './portal-baglanti.js';
+import { portalAc } from './portal.js';
+import { PORTAL_TOKEN, ata_PORTAL_OG_ID } from './durum.js';
+import { portalApi, portalVeriYukle } from './portal-sunucu.js';
 
 // Portal şifre değiştir
 /** @param {boolean} [ilkGiris] */

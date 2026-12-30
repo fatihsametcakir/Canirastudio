@@ -9,12 +9,11 @@ import {
   pratikBolunurMu,
   pratikCmtPay
 } from './gider-bolusumu.js';
-import { sinifAyPayHesapla } from './hak-edis.js';
+import { sinifAsistanOdemeleriAyda, sinifAyPayHesapla } from './hak-edis.js';
 import { ozelStudyoKiraTarihte, pratikCumartesiSayisi, pratikKiraAyToplami } from './kira.js';
 import { ozelGelirKalemleri, ozelKomisyonPayToplam } from './ozel-ders.js';
-import { ayBilgiHazirla, sinifAsistanOdemeleriAyda } from './sinif-geliri.js';
-import { ekGelirAyToplami } from '../parametre/ek-gelirler.js';
-import { ekGiderAyToplami } from '../parametre/ek-giderler.js';
+import { ayBilgiHazirla } from './sinif-geliri.js';
+import { ekGelirAyToplami, ekGiderAyToplami } from './ek-kalemler.js';
 
 // Bir takvim ayının tüm gelir/gider tablosu — Ana Sayfa, Aylık Gelir, Gider Raporu, Trend hep bunu kullanır
 /** @param {Ay} ay @param {SinifAyBilgisi[]} [bilgi] @returns {AySonucu} */

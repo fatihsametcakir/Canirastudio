@@ -1,8 +1,8 @@
 /* İşlem kaydı: değişen alanların 'eski → yeni' satırları */
 import { IK_ALAN, IK_SESSIZ, ikEvet, ikTar, ikTl, ikYon } from './islem-kaydi-alanlari.js';
 import { L3 } from '../dil/ceviri.js';
-import { IK_YOK, ikAlan, ikAyni, ikKiraOnceki, ikMap, ikSade } from './islem-kaydi-yazma.js';
-import { GIDER_AYARLARI, giderDocId } from '../parametre/gider-ayarlari.js';
+import { IK_YOK, ikAlan, ikAyni, ikKiraOnceki, ikMap, ikSade } from './islem-kaydi-karsilastirma.js';
+import { GIDER_AYARLARI, giderDocId } from '../parametre/gider-verisi.js';
 
 /* Nesne değer (kira, ek gider, stüdyo…): ad · tutar · tarih */
 function ikDeger(v) {

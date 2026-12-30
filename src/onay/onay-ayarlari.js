@@ -1,8 +1,9 @@
 import { db } from '../cekirdek/veritabani.js';
-import { L3, t } from '../dil/ceviri.js';
-import { onayKendiEposta } from './onay-talebi.js';
+import { L3 } from '../dil/ceviri.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
 import { confirm_ } from '../ortak/pencere.js';
+import { ata_ONAY_KAPALI_ONBELLEK, onayAyarYetkili, onayKapaliYukle } from './onay-durumu.js';
+import { onayKendiEposta } from '../cekirdek/oturum.js';
 
 export const ONAY_BASLIK_RENK = {
   sinif_birlestir: 'var(--purple)',
@@ -13,8 +14,6 @@ export const ONAY_BASLIK_RENK = {
   ozel_odeme_sil: 'var(--accent)',
   gider_ayar: 'var(--amber)'
 };
-// ── ONAY AYARLARI (yalnızca yetkili kişi): işlem türü bazında onay gerekli mi? ──
-const ONAY_AYAR_EPOSTA = 'fatihsametcakir@gmail.com';
 export const ONAY_TURLER = [
   { k: 'odeme_duzenle', ad: 'Ödeme düzenleme (grup)' },
   { k: 'odeme_sil', ad: 'Ödeme iptali (grup)' },
@@ -33,49 +32,6 @@ export const ONAY_TURLER = [
   { k: 'ozel_studyo_ayar', ad: 'Özel stüdyo ayarları' },
   { k: 'dans_ayar', ad: 'Dans türü ayarları' }
 ];
-export function onayAyarYetkili() {
-  try {
-    return onayKendiEposta() === ONAY_AYAR_EPOSTA;
-  } catch (e) {
-    return false;
-  }
-}
-export let _ONAYSIZ = 0;
-// Onay kapalı mı? (senkron okuma için önbellek; asıl karar işlem anında Firestore'dan verilir)
-const ONAY_DOGRUDAN_METIN = ''; // onay kapalıyken onayla ilgili hiçbir metin gösterilmez
-export let ONAY_KAPALI_ONBELLEK = {};
-/** @param {string} tur */
-export function onayKapaliMi(tur) {
-  if (tur === 'sinif_ac') tur = 'sinif_kapat';
-  return ONAY_KAPALI_ONBELLEK[tur] === true;
-}
-/** @param {string} tur */
-export function onayBaslik(tur) {
-  return onayKapaliMi(tur) ? 'Emin misiniz?' : t('onay_baslik');
-}
-/** @param {string} tur @param {string} [anahtar] */
-export function onayAciklama(tur, anahtar) {
-  return onayKapaliMi(tur) ? ONAY_DOGRUDAN_METIN : t(anahtar || 'onay_gonderilecek');
-}
-async function onayKapaliYukle() {
-  try {
-    const d = await db.collection('ayarlar').doc('onayAyarlari').get();
-    ONAY_KAPALI_ONBELLEK = (d.exists && d.data() && d.data().kapali) || {};
-  } catch (e) {}
-}
-// Tüm cihazlarda ortak (Firestore ayarlar/onayAyarlari). Okunamazsa güvenli taraf: onay GEREKLİ.
-/** @param {string} tur */
-export async function onayGerekliMi(tur) {
-  try {
-    if (tur === 'sinif_ac') tur = 'sinif_kapat';
-    if (tur === 'ozel_ders_iptal') return true; // yapılmayan geçmiş özel dersin iptali her zaman onaya gider (Fatih 26 Aralık)
-    const d = await db.collection('ayarlar').doc('onayAyarlari').get();
-    ONAY_KAPALI_ONBELLEK = (d.exists && d.data() && d.data().kapali) || {};
-    return !(d.exists && d.data() && d.data().kapali && d.data().kapali[tur] === true);
-  } catch (e) {
-    return true;
-  }
-}
 export function onayAyarAc() {
   if (!onayAyarYetkili()) {
     showToast('Bu ayar yalnızca yetkili kişiye açık.', 'error');
@@ -171,7 +127,7 @@ export async function onayAyarTumu(acik) {
         .collection('ayarlar')
         .doc('onayAyarlari')
         .set({ kapali, guncelleyen: onayKendiEposta(), zaman: Date.now() });
-      ONAY_KAPALI_ONBELLEK = kapali;
+      ata_ONAY_KAPALI_ONBELLEK(kapali);
       document.querySelectorAll('.onay-ayar-btn').forEach(btn => {
         btn.dataset.acik = acik ? '1' : '0';
         btn.textContent = acik ? 'Onay AÇIK' : 'Onay KAPALI';
@@ -236,7 +192,7 @@ async function onayAyarUygula(btn, k, yeniAcik) {
       .collection('ayarlar')
       .doc('onayAyarlari')
       .set({ kapali, guncelleyen: onayKendiEposta(), zaman: Date.now() });
-    ONAY_KAPALI_ONBELLEK = kapali;
+    ata_ONAY_KAPALI_ONBELLEK(kapali);
     btn.dataset.acik = yeniAcik ? '1' : '0';
     btn.textContent = yeniAcik ? 'Onay AÇIK' : 'Onay KAPALI';
     onayBtnStilYaz(btn, yeniAcik);
@@ -245,12 +201,6 @@ async function onayAyarUygula(btn, k, yeniAcik) {
     showToast('Kaydedilemedi: ' + e.message, 'error');
   }
   btn.disabled = false;
-}
-
-// Başka modüllerden değiştirilebilen değerler
-/** @param {number} v */
-export function ata__ONAYSIZ(v) {
-  return (_ONAYSIZ = v);
 }
 
 export function baslat() {

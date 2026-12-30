@@ -1,7 +1,8 @@
+import { ekraniCiz } from '../cekirdek/cizim.js';
 import { db } from '../cekirdek/veritabani.js';
-import { _kEsc, kayitAdminCiz } from './yonetim.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
 import { girdiAsync, onayAsync } from '../ortak/pencere.js';
+import { _kEsc } from '../ortak/metin.js';
 
 // ── KAYIT FORMU (yönetim) ─────────────────────────────
 const KAYIT_VARSAYILAN = {
@@ -305,7 +306,7 @@ export async function kayitAvukatYukle() {
     rizalar: riz,
     ceviri: {}
   };
-  kayitAdminCiz();
+  ekraniCiz('kayit-formu');
   showToast('Hazır metin yüklendi. Kontrol edip "Metinleri kaydet ve yayınla"ya basın.');
 }
 export async function kayitMetinKaydet() {
@@ -350,7 +351,7 @@ export async function kayitMetinKaydet() {
     KAYIT_DATA.metinTaslak = null;
     KAYIT_ONAY = {};
     showToast('Metinler yayınlandı (sürüm ' + veri.surum + ').');
-    kayitAdminCiz();
+    ekraniCiz('kayit-formu');
   } catch (e) {
     showToast('Kaydedilemedi: ' + (e.message || e), 'error');
   }

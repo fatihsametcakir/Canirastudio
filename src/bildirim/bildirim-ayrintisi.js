@@ -7,37 +7,14 @@ import { bitisCumle, formatDateTamYil } from '../cekirdek/tarih.js';
 import { L3, LC, t } from '../dil/ceviri.js';
 import { hesaplaKayit } from '../hesap/ders-hakki.js';
 import { ozelPaketOdemeleri, ozelPaketOdenen } from '../hesap/ozel-ders.js';
-import { openOdemeModal } from '../odeme/odeme-formu.js';
-import { donmaCozAd } from '../ogrenci/dondurma.js';
+import { odSaltOkunur, openOdemeModal } from '../odeme/odeme-formu.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
 import { hakGoster } from '../ortak/hak-metni.js';
 import { openModal } from '../ortak/pencere.js';
 import { farkSatiri } from '../ortak/fark-satiri.js';
-import { waHtmlEsc } from '../ortak/whatsapp.js';
-import { fmtSaat } from '../ozel-ders/paket-formu.js';
+import { fmtSaat, waHtmlEsc } from '../ortak/metin.js';
+import { donmaCozAd } from '../ogrenci/dondurma-metni.js';
 
-/** @param {boolean} on */
-export function odSaltOkunur(on) {
-  const m = document.getElementById('m-odeme');
-  if (!m) return;
-  m.classList.toggle('od-salt-okunur', !!on);
-  const kayit = document.getElementById('btn-save-od'),
-    sil = document.getElementById('od-edit-sil-row'),
-    iptal = m.querySelector('.form-actions .btn-ghost');
-  if (on) {
-    m.querySelectorAll('input,select,textarea').forEach(e => {
-      e.disabled = true;
-    });
-    if (kayit) kayit.style.display = 'none';
-    if (sil) sil.style.display = 'none';
-    if (iptal) iptal.textContent = 'Kapat';
-    const bs = document.getElementById('m-odeme-title');
-    if (bs) bs.textContent = 'Ödeme Detayı';
-  } else {
-    if (kayit) kayit.style.display = '';
-    if (iptal) iptal.textContent = t('btn_iptal');
-  }
-}
 function bildirimOlay(gid) {
   return (S.ogrenciGecmisi || []).find(x => x.id === gid);
 }

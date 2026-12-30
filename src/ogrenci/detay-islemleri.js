@@ -1,40 +1,17 @@
 import { S, ata_CUR_KAYIT, ata_CUR_SINIF } from '../cekirdek/durum.js';
 import { L3 } from '../dil/ceviri.js';
-import { hesaplaKayit } from '../hesap/ders-hakki.js';
-import { ata__DONMA_COZ_ONAY, donmaCozMetni, toggleDondur } from './dondurma-kaydi.js';
 import { dondurmaAc } from './dondurma.js';
-import { renderOgDetay } from './ogrenci-detayi.js';
 import { toggleOgrenciDurum } from './ogrenci-durumu.js';
 import { closeModal, confirm_, openModal } from '../ortak/pencere.js';
 import { odemeSatirSigdir } from '../ortak/sigdirma.js';
-import { renderAll } from '../uygulama/veri-akisi.js';
+import { ekraniCiz, renderAll } from '../cekirdek/cizim.js';
+import { ogDetayHak } from '../ortak/hak-metni.js';
+import { donmaCozMetni } from './dondurma-metni.js';
+import { ata__DONMA_COZ_ONAY, toggleDondur } from './dondur-coz.js';
 
 /* Öğrenci Detayı işlem düğmeleri (20-og-detay-islem-dugmeleri) */
 export function ogDetayDurumDegistir(id) {
   toggleOgrenciDurum(id);
-}
-/** @param {string} ogId @param {string} siId */
-export function ogDetayHak(ogId, siId) {
-  var h = hesaplaKayit(ogId, siId);
-  if (!h) return '';
-  var _si = S.siniflar.find(function (x) {
-      return x.id === siId;
-    }),
-    _k =
-      _si &&
-      (_si.kayitlar || []).find(function (x) {
-        return x.ogrenciId === ogId;
-      });
-  if (_k && _k.tip !== 'paket')
-    return L3(
-      'Tek ders',
-      'Drop-in',
-      'Разовое занятие'
-    ); /* tek ders kaydında paket hakkı yok; eski k.hak değeri '4 ders kaldı' diye görünüyordu */
-  var n = h.hak || 0;
-  if (n <= 0 && /** @type {number} */ (h.borc) > 0)
-    return L3('Ödeme bekliyor (−' + h.borc + ')', 'Payment due (−' + h.borc + ')', 'Ждёт оплаты (−' + h.borc + ')');
-  return L3(n + ' ders kaldı', n + ' lesson' + (n === 1 ? '' : 's') + ' left', 'Осталось занятий: ' + n);
 }
 /** @param {string} siId @param {string} kayitId */
 export function ogDetayDondurKayit(siId, kayitId) {
@@ -75,7 +52,7 @@ export function ogDetayDondurKayit(siId, kayitId) {
       closeModal('m-kayit-islem');
       try {
         renderAll();
-        renderOgDetay();
+        ekraniCiz('ogrenci-detayi');
       } catch (e) {}
     }
   );

@@ -1,6 +1,5 @@
-import { sinifDonemPayHesapla } from './hak-edis.js';
-import { hesaplaOdemeDersTarihleri } from './odeme-ders-tarihleri.js';
-import { egDonemAraligi, egDonemIndex, odemelerOgSinif } from './sinif-donemleri.js';
+import { ata__hodCache, hesaplaOdemeDersTarihleri } from './odeme-ders-tarihleri.js';
+import { egDonemIndex, odemelerOgSinif } from './sinif-donemleri.js';
 import { S } from '../cekirdek/durum.js';
 
 // Bir sınıfın belirli bir takvim ayındaki gelirini, o ay içinde GERÇEKTEN
@@ -77,13 +76,6 @@ export function sinifGelirDonemProrated(si, donemIdx) {
   });
   return Math.round(toplam);
 }
-// ══ AYLIK GELİR/GİDER HESABI (takvim ayı) ══════════════════════════
-// GELİR = o ay KASAYA GİREN para (ödeme tarihine göre; iade, iade edildiği ayın gelirinden düşer).
-// Bilgi olarak "hak ediş" (o ay verilen derslere düşen kısım) ayrıca gösterilir.
-// Kira takvim ayı başınadır. Asistan payı, 4 haftalık dönemi bittiği (ödeme günü geldiği) ay gider yazılır.
-// Kâr eksiye düşebilir (zarar gizlenmez).
-/** @type {Record<string, OdemeDersleri[]> | null} */
-export let _hodCache = null;
 /** @param {Sinif} si @returns {AyHaritasi} */
 export function sinifGelirAyHaritasi(si) {
   /** @type {AyHaritasi} */
@@ -150,9 +142,9 @@ function sinifNakitAyHaritasi(si) {
 }
 /** @returns {SinifAyBilgisi[]} */
 export function ayBilgiHazirla() {
-  _hodCache = {};
+  ata__hodCache({});
   setTimeout(() => {
-    _hodCache = null;
+    ata__hodCache(null);
   }, 0); // aynı çizim içinde ders-tarihi hesapları tekrar yapılmasın
   return S.siniflar.map(si => {
     const h = sinifGelirAyHaritasi(si),
@@ -163,36 +155,6 @@ export function ayBilgiHazirla() {
     ].sort();
     return { si, h, n, ilk: aylar[0] || null };
   });
-}
-// O ay ÖDEME GÜNÜ gelen (dönem bitişinin ertesi günü o ayda olan) asistan dönem ödemeleri toplamı
-/** @param {Sinif} si @param {Ay} ay @param {number} aktifSay @returns {{ a1: number, a2: number }} */
-export function sinifAsistanOdemeleriAyda(si, ay, aktifSay) {
-  const eg1 = S.egitmenler.find(e => e.id === si.egitmenId),
-    eg2 = S.egitmenler.find(e => e.id === si.egitmen2Id);
-  if (!((eg1 && !eg1.basEgitmen) || (eg2 && !eg2.basEgitmen && (si.asistan2Pct || 0) > 0))) return { a1: 0, a2: 0 };
-  const [y, m] = ay.split('-').map(Number);
-  const ds = /** @param {Date} x */ x =>
-    x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0');
-  const i0 = Math.max(0, egDonemIndex(si, ds(new Date(y, m - 1, 1))) - 1),
-    i1 = egDonemIndex(si, ds(new Date(y, m, 0))) + 1;
-  let a1 = 0,
-    a2 = 0;
-  for (let idx = i0; idx <= i1; idx++) {
-    const ar = egDonemAraligi(si, idx);
-    const og = new Date(ar.bitis);
-    og.setDate(og.getDate() + 1);
-    if (ds(og).slice(0, 7) !== ay) continue;
-    let d;
-    try {
-      d = sinifDonemPayHesapla(si, idx, aktifSay);
-    } catch (e) {
-      continue;
-    }
-    if (!d) continue;
-    a1 += d.asistanOdeme;
-    a2 += d.asistan2Odeme;
-  }
-  return { a1, a2 };
 }
 // Dönem gelirini başka bir işlevle hesaplatarak çalıştırır (kapanan sınıfta: yalnız kapanış gününe kadarki dersler)
 /** @template T @param {(si: Sinif, donemIdx: number) => number} gecici @param {() => T} is */

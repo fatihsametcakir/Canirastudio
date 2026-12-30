@@ -8,7 +8,7 @@ import { sinifGunNo, sinifGunTarihte } from '../hesap/sinif-gunleri.js';
 import { RENK_BAR } from '../ortak/renkler.js';
 import { sinifAcikMi } from '../sinif/sinif-acilisi.js';
 import { gunOturumlari, gunTelafi, telafiSatir, yokAlan } from '../takvim/ders-oturumlari.js';
-import { setSyncing } from '../uygulama/veri-akisi.js';
+import { setSyncing } from '../cekirdek/cizim.js';
 
 /** @param {string} sinifId @param {string} ogrenciId */
 export async function yoklamaKaydet(sinifId, ogrenciId) {
@@ -31,7 +31,8 @@ export function ogBugunGeldiMi(sinifId, ogrenciId) {
   return S.yoklamalar.find(y => y.sinifId === sinifId && y.ogrenciId === ogrenciId && y.tarih === tarih) || null;
 }
 // (yoklamaBtnHTML kaldırıldı — sınıf detayındaki eski hızlı yoklama butonu artık kullanılmıyor, yerini Yoklama sekmesi aldı)
-/** @type {any} */ export let YOK_SEC_TARIH = null;
+/** @type {any} */
+export let YOK_SEC_TARIH = null;
 export function yokTarihDegistir(yon) {
   // Bir sonraki/önceki DERS GÜNÜNE atla (boş günleri atla), doğru yerel tarih hesabıyla
   let d = new Date((YOK_SEC_TARIH || bugunTarih()) + 'T00:00:00');

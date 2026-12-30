@@ -1,7 +1,11 @@
 import { t } from '../dil/ceviri.js';
 import { openModal } from '../ortak/pencere.js';
-import { WA_SABLON, WA_VARSAYILAN, telGecerliMi, waHtmlEsc, waLink, waReplaceVars } from '../ortak/whatsapp.js';
-import { DEVAMSIZ_SECIM, pasifOgrenciSinifAdlari, pasifOgrencileriGrupla } from './pasif-ogrenciler.js';
+import { waLink, waReplaceVars } from '../ortak/whatsapp.js';
+import { DEVAMSIZ_SECIM, pasifOgrencileriGrupla } from './pasif-ogrenciler.js';
+import { telGecerliMi } from '../ortak/whatsapp-dugmesi.js';
+import { pasifOgrenciSinifAdlari } from '../ogrenci/eski-sinif-adlari.js';
+import { WA_SABLON, WA_VARSAYILAN } from '../ortak/whatsapp-sablonu.js';
+import { waHtmlEsc } from '../ortak/metin.js';
 
 // Toplu gönderim: WhatsApp (wa.me) tek seferde tek sohbet açabilir ve mesajı kullanıcı kendisi gönderir;
 // bu yüzden seçili öğrenciler sırayla açılır ("sıradaki" akışı).

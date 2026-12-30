@@ -1,8 +1,8 @@
 import { adet, ham } from './silme-kilidi-metin.js';
 import { S } from '../cekirdek/durum.js';
 import { L3 } from '../dil/ceviri.js';
-import { GIDER_AYARLARI } from '../parametre/gider-ayarlari.js';
 import { yokAnaId } from '../takvim/ders-oturumlari.js';
+import { GIDER_AYARLARI } from '../parametre/gider-verisi.js';
 
 /* ═══ NEDEN SİLİNEMEZ? Boş dizi = hiç kullanılmamış, silinebilir ═══ */
 /** @param {string | null} tur */

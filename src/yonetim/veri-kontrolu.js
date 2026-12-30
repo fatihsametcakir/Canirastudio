@@ -1,14 +1,14 @@
 import { veriKontrolHesapla } from './veri-denetimleri.js';
-import { YAZMA_RED_MESAJ, yazabilir } from './yetkiler.js';
 import { S } from '../cekirdek/durum.js';
 import { formatDateTamYil } from '../cekirdek/tarih.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { L3, t } from '../dil/ceviri.js';
-import { ogrenciOlayEkle } from '../ogrenci/ogrenci-gecmisi.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
 import { confirm_ } from '../ortak/pencere.js';
-import { waHtmlEsc } from '../ortak/whatsapp.js';
-import { renderAll, setSyncing } from '../uygulama/veri-akisi.js';
+import { renderAll, setSyncing } from '../cekirdek/cizim.js';
+import { YAZMA_RED_MESAJ, yazabilir } from '../cekirdek/yetki.js';
+import { ogrenciOlayEkle } from '../ogrenci/olay-kaydi.js';
+import { waHtmlEsc } from '../ortak/metin.js';
 
 // Aynı öğrencinin aynı sınıftaki tekrarlı kayıtlarını TEK kayıtta birleştirir:
 // ilk kayıt kalır, manuel haklar toplanır, kayıt yalnızca hepsi dondurulmuşsa dondurulmuş kalır.

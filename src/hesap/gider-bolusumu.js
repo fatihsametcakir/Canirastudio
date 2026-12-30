@@ -1,8 +1,8 @@
 import { S } from '../cekirdek/durum.js';
 import { ozelStudyoKiraTarihte, pratikCumartesiSayisi } from './kira.js';
 import { ozelGelirKalemleri } from './ozel-ders.js';
-import { ekGiderTutarAyda, ekGiderlerListe } from '../parametre/ek-giderler.js';
-import { GIDER_AYARLARI } from '../parametre/gider-ayarlari.js';
+import { GIDER_AYARLARI } from '../parametre/gider-verisi.js';
+import { ekGiderTutarAyda, ekGiderlerListe } from './ek-kalemler.js';
 
 // ── GİDERLERİN SINIFLARA BÖLÜNMESİ (gün oranlı) ─────────────────────────────
 // Pratik kirası, özel ders stüdyo kirası ve ek giderlerin her tarihli kaydında "bol" (sınıflara bölünsün) bayrağı vardır.

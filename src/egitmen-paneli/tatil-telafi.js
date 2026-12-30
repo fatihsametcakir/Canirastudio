@@ -1,10 +1,11 @@
 import { sarmala } from '../cekirdek/ekler.js';
 import { guvenliDeger } from '../cekirdek/guvenli-metin.js';
 import { L3, LC } from '../dil/ceviri.js';
-import { EG, egEsc } from './baglanti.js';
 import { egBugun } from './ozel-dersler.js';
 import { egRender } from './panel.js';
 import { sinifGunTarihte } from '../hesap/sinif-gunleri.js';
+import { egEsc } from '../ortak/metin.js';
+import { EG } from './durum.js';
 
 let ACIK = true,
   UFUK = 60;
@@ -144,6 +145,7 @@ function egTatilTelafiHtml() {
     '</div>'
   );
 }
+
 // Sunucudan gelen tatil listesini panel verisine al
 // Sınıflar sekmesinin tepesine kart
 

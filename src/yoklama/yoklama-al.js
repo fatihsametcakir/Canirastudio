@@ -5,8 +5,8 @@ import { L3, t } from '../dil/ceviri.js';
 import { toastGoster } from '../ortak/bildirim-kutusu.js';
 import { closeModal, openModal } from '../ortak/pencere.js';
 import { yokAlan, yokAnaId, yokBaslik, yokOturum } from '../takvim/ders-oturumlari.js';
-import { setSyncing } from '../uygulama/veri-akisi.js';
 import { yoklamaOgrenciListesi } from './yoklama-listesi.js';
+import { setSyncing } from '../cekirdek/cizim.js';
 
 /** @param {string} sinifId @param {string} tarih */
 export function yoklamaAlBaslat(sinifId, tarih, zorlaEdit) {

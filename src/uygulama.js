@@ -5,17 +5,21 @@ import './cekirdek/durum.js';
 import './dil/sozluk.js';
 import './dil/ek-sozluk.js';
 import './dil/ceviri.js';
+import { baslat as kUygulamaVeriAkisi } from './uygulama/veri-akisi.js';
+import { baslat as kEgitmenPaneliPanel } from './egitmen-paneli/panel.js';
+import { baslat as kKayitFormuYonetim } from './kayit-formu/yonetim.js';
+import { baslat as kOdemeSonOdemeler } from './odeme/son-odemeler.js';
 import { baslat as kAsistanPaneliPanel } from './asistan-paneli/panel.js';
 import { baslat as kCekirdekOturum } from './cekirdek/oturum.js';
-import { baslat as kCekirdekSaat } from './cekirdek/saat.js';
+import { baslat as kUygulamaSaatEsitleme } from './uygulama/saat-esitleme.js';
 import { baslat as kCekirdekVeritabani } from './cekirdek/veritabani.js';
 import { baslat as kSubeSube } from './sube/sube.js';
 import { baslat as kDilOtomatikCeviri } from './dil/otomatik-ceviri.js';
 import { baslat as kOrtakPencere } from './ortak/pencere.js';
 import { baslat as kOrtakGezinme } from './ortak/gezinme.js';
-import { baslat as kOrtakMasaustu } from './ortak/masaustu.js';
+import { baslat as kSinifMasaustuDetayi } from './sinif/masaustu-detayi.js';
 import { baslat as kOrtakSigdirma } from './ortak/sigdirma.js';
-import { baslat as kSinifSinifFormu } from './sinif/sinif-formu.js';
+import { baslat as kSinifSinifKaydet } from './sinif/sinif-kaydet.js';
 import { baslat as kSinifDersVideolari } from './sinif/ders-videolari.js';
 import { baslat as kSinifSinifDurumu } from './sinif/sinif-durumu.js';
 import { baslat as kOgrenciOgrenciDurumu } from './ogrenci/ogrenci-durumu.js';
@@ -106,7 +110,7 @@ import { baslat as kOdemeOdemeTuruKilidi } from './odeme/odeme-turu-kilidi.js';
 import { baslat as kOdemeSonOdemeNotu } from './odeme/son-odeme-notu.js';
 import { baslat as kTakvimTatilKapsami } from './takvim/tatil-kapsami.js';
 import { baslat as kEkranStudyoAdiYenile } from './ekran/studyo-adi-yenile.js';
-import { baslat as kCekirdekCizimOnbellegi } from './cekirdek/cizim-onbellegi.js';
+import { baslat as kHesapCizimOnbellegi } from './hesap/cizim-onbellegi.js';
 import { baslat as kRaporTumSubeler } from './rapor/tum-subeler.js';
 import { baslat as kRaporHaftalikDoluluk } from './rapor/haftalik-doluluk.js';
 import { baslat as kYonetimTehlikeliIslemler } from './yonetim/tehlikeli-islemler.js';
@@ -148,21 +152,40 @@ import './sinif/ders-iptali.js';
 import './sube/sube-ekrani.js';
 import './yoklama/yoklama-gecmisi.js';
 import './yonetim/excel.js';
+import './bildirim/bildirim-ayrintisi.js';
+import './giris/sifre-talebi-karari.js';
+import './odeme/odeme-iptali.js';
+import './odeme/odeme-kaydet.js';
+import './ogrenci/ogrenci-gecmisi.js';
+import './ozel-ders/paket-listesi.js';
+import './ozel-ders/saat-denetimi.js';
+import './ozel-ders/seans-detayi.js';
+import './portal/not-gonderme.js';
+import './rapor/rapor-gezinme.js';
+import './sinif/sinif-ac.js';
+import './uygulama/hizli-ekle.js';
+import './yonetim/kullanici-erisimi.js';
+import './yonetim/ogrenci-sinif-sil.js';
+import './yonetim/yedekleme.js';
 
 // Sıra önemlidir: her satır kendinden öncekilerin kurduğu şeye dayanabilir
 /** @type {[string, () => void][]} */
 const ADIMLAR = [
+  ['uygulama/veri-akisi', kUygulamaVeriAkisi],
+  ['egitmen-paneli/panel', kEgitmenPaneliPanel],
+  ['kayit-formu/yonetim', kKayitFormuYonetim],
+  ['odeme/son-odemeler', kOdemeSonOdemeler],
   ['asistan-paneli/panel', kAsistanPaneliPanel],
   ['cekirdek/oturum', kCekirdekOturum],
-  ['cekirdek/saat', kCekirdekSaat],
+  ['uygulama/saat-esitleme', kUygulamaSaatEsitleme],
   ['cekirdek/veritabani', kCekirdekVeritabani],
   ['sube/sube', kSubeSube],
   ['dil/otomatik-ceviri', kDilOtomatikCeviri],
   ['ortak/pencere', kOrtakPencere],
   ['ortak/gezinme', kOrtakGezinme],
-  ['ortak/masaustu', kOrtakMasaustu],
+  ['sinif/masaustu-detayi', kSinifMasaustuDetayi],
   ['ortak/sigdirma', kOrtakSigdirma],
-  ['sinif/sinif-formu', kSinifSinifFormu],
+  ['sinif/sinif-kaydet', kSinifSinifKaydet],
   ['sinif/ders-videolari', kSinifDersVideolari],
   ['sinif/sinif-durumu', kSinifSinifDurumu],
   ['ogrenci/ogrenci-durumu', kOgrenciOgrenciDurumu],
@@ -253,7 +276,7 @@ const ADIMLAR = [
   ['odeme/son-odeme-notu', kOdemeSonOdemeNotu],
   ['takvim/tatil-kapsami', kTakvimTatilKapsami],
   ['ekran/studyo-adi-yenile', kEkranStudyoAdiYenile],
-  ['cekirdek/cizim-onbellegi', kCekirdekCizimOnbellegi],
+  ['hesap/cizim-onbellegi', kHesapCizimOnbellegi],
   ['rapor/tum-subeler', kRaporTumSubeler],
   ['rapor/haftalik-doluluk', kRaporHaftalikDoluluk],
   ['yonetim/tehlikeli-islemler', kYonetimTehlikeliIslemler],

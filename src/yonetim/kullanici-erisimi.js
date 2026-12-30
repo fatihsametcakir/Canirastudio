@@ -1,10 +1,10 @@
-import { _kullaniciListesi, kullaniciListele } from './kullanicilar.js';
+import { kullaniciListele } from './kullanicilar.js';
 import { gunluk } from './silme-kilidi-metin.js';
-import { authTemizle } from '../cekirdek/oturum.js';
 import { db } from '../cekirdek/veritabani.js';
 import { L3 } from '../dil/ceviri.js';
 import { showToast, toastGoster } from '../ortak/bildirim-kutusu.js';
-import { confirm_, uyariPencere } from '../ortak/pencere.js';
+import { confirm_ } from '../ortak/pencere.js';
+import { _kullaniciListesi } from './kullanici-adi.js';
 
 /* ═══ YÖNETİCİ: Kaldır yerine Erişimi Kapat ═══ */
 export function kullaniciErisim(id) {
@@ -53,15 +53,4 @@ export function kullaniciErisim(id) {
     false,
     kapat ? L3('Erişimi Kapat', 'Close Access', 'Закрыть') : L3('Erişimi Aç', 'Open Access', 'Открыть')
   );
-}
-export async function erisimKapandi() {
-  // kapatılan yönetici açık oturumdaysa çıkar
-  await uyariPencere({
-    baslik: L3('Erişiminiz Kapatıldı', 'Your Access Is Closed', 'Доступ закрыт'),
-    mesaj: L3('Stüdyo sahibiyle görüşün.', 'Please contact the studio owner.', 'Свяжитесь с владельцем студии.')
-  });
-  sessionStorage.removeItem('giris_yapildi');
-  localStorage.removeItem('giris_kalici');
-  authTemizle();
-  location.reload();
 }

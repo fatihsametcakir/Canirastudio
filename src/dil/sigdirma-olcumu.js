@@ -1,5 +1,4 @@
 /* Dil sığdırma: yazının kutuya sığıp sığmadığını ölçer, en büyük sığan puntoyu bulur, eski hale döndürür */
-import { kayit } from './dil-sigdirma.js';
 
 let BLOK = /^(DIV|P|UL|OL|LI|TABLE|SECTION|HEADER|FOOTER|NAV|FORM|H1|H2|H3|H4|H5|H6)$/i;
 export function oz(el) {
@@ -204,4 +203,21 @@ export function enBuyuk(L, son, yaz, tamam) {
   L.forEach(function (x) {
     if (x.k > 0 && x.den !== x.k) yaz(x, x.k);
   });
+}
+
+/* Dil değişince kutuya sığdırma: Türkçe tasarım referanstır (her satır, etiket, düğme, hap Türkçe'de tek satıra ve kutusuna sığar; kart yükseklikleri buna göre).
+   EN/RU'da çevrilmiş metin ikinci satıra düşüyor ya da kutudan taşıyorsa, yazının puntosu (içindeki alt yazılarla orantılı) tek satıra sığana kadar küçülür (en çok %62'ye kadar).
+   Bu hâlde bile sığmazsa normal (çok satırlı) görünüme döner. Türkçe'de hiçbir şeye dokunmaz; Türkçe'ye dönünce eski punto geri gelir.
+   Hedef: içinde blok öğe olmayan, en çok 100 karakterlik metin öğeleri (satır, etiket, düğme, hap, sekme, başlık). Uzun paragraflara dokunulmaz. */
+export let FG = 0,
+  kayit = new Set(),
+  bekle = false,
+  YOK = /^(SCRIPT|STYLE|SVG|PATH|OPTION|SELECT|TEXTAREA|INPUT|CANVAS|HEAD|META|LINK|BR)$/i;
+
+export function ata_bekle(v) {
+  return (bekle = v);
+}
+
+export function ata_FG(v) {
+  return (FG = v);
 }

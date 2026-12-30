@@ -7,7 +7,7 @@ import { ogSiOd } from '../hesap/sinif-donemleri.js';
 import { odTutarMetni } from './odeme-formu.js';
 import { ogTasinmisMi } from '../ogrenci/sinif-degistirme.js';
 import { openModal } from '../ortak/pencere.js';
-import { waHtmlEsc } from '../ortak/whatsapp.js';
+import { waHtmlEsc } from '../ortak/metin.js';
 
 // Geçmiş/paket ekranı başlık standardı: öğrenci adı (en çok 2 satır) + altında sınıf/konu adı (en çok 2 satır)
 /** @param {string} ad @param {string} alt */

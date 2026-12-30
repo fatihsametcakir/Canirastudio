@@ -1,18 +1,12 @@
-import {
-  asSrvMsg,
-  asistanBaslat,
-  ata_AS_ILK,
-  ata_AS_TOKEN,
-  ata_asApi,
-  ata_asistanCikis
-} from '../asistan-paneli/panel.js';
+import { asSrvMsg, asistanBaslat, ata_asApi, ata_asistanCikis } from '../asistan-paneli/panel.js';
 import { S } from '../cekirdek/durum.js';
 import { bugunTarih } from '../cekirdek/tarih.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { sinifGunNo } from '../hesap/sinif-gunleri.js';
 import { gunOturumlari, gunTelafi, yokAlan, yokAnaId, yokOturum } from '../takvim/ders-oturumlari.js';
-import { drawerKapat } from '../uygulama/menu.js';
 import { yoklamaOgrenciListesi } from '../yoklama/yoklama-listesi.js';
+import { drawerKapat } from '../ortak/yan-menu.js';
+import { ata_AS_ILK, ata_AS_TOKEN } from '../asistan-paneli/durum.js';
 
 export function testAsOnizle() {
   try {

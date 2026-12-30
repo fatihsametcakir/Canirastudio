@@ -1,4 +1,4 @@
-import { GIDER_AY, renderGiderRapor } from './gider-raporu.js';
+import { ekraniCiz } from '../cekirdek/cizim.js';
 import { S } from '../cekirdek/durum.js';
 import { bugunTarih } from '../cekirdek/tarih.js';
 import { db } from '../cekirdek/veritabani.js';
@@ -15,13 +15,9 @@ import {
 } from '../hesap/egitmen-odemesi.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
 import { openModal } from '../ortak/pencere.js';
-import { waHtmlEsc } from '../ortak/whatsapp.js';
-import {
-  GIDER_AYARLARI,
-  GIDER_AYARLARI_YUKLENDI,
-  giderAyarlariTazele,
-  giderDocId
-} from '../parametre/gider-ayarlari.js';
+import { GIDER_AYARLARI, GIDER_AYARLARI_YUKLENDI, giderAyarlariTazele, giderDocId } from '../parametre/gider-verisi.js';
+import { waHtmlEsc } from '../ortak/metin.js';
+import { GIDER_AY } from './gider-ayi.js';
 
 export function egFarkMetin(f) {
   const tl = n => Math.abs(n).toLocaleString(LC()) + ' ₺';
@@ -47,14 +43,14 @@ export async function egTutarOnayla(k) {
   yeni[k] = f.simdi;
   GIDER_AYARLARI.egOdemeTutarlari = yeni;
   try {
-    renderGiderRapor();
+    ekraniCiz('gider-raporu');
   } catch (e) {}
   try {
     await db.collection('ayarlar').doc(giderDocId()).update({ egOdemeTutarlari: yeni });
   } catch (e) {
     GIDER_AYARLARI.egOdemeTutarlari = eski;
     try {
-      renderGiderRapor();
+      ekraniCiz('gider-raporu');
     } catch (e2) {}
     showToast('Kaydedilemedi, tekrar deneyin');
   }
@@ -245,7 +241,7 @@ export async function egOdemeIsaretle(siId, idx, egId, yapildi) {
   GIDER_AYARLARI.egOdemeTutarlari = yeniT;
   egBildirimGuncelle();
   try {
-    renderGiderRapor();
+    ekraniCiz('gider-raporu');
   } catch (e) {}
   try {
     await db.collection('ayarlar').doc(giderDocId()).update({ egOdemeler: yeni, egOdemeTutarlari: yeniT });
@@ -254,7 +250,7 @@ export async function egOdemeIsaretle(siId, idx, egId, yapildi) {
     GIDER_AYARLARI.egOdemeTutarlari = eskiT;
     egBildirimGuncelle();
     try {
-      renderGiderRapor();
+      ekraniCiz('gider-raporu');
     } catch (e2) {}
     showToast('Kaydedilemedi, tekrar deneyin');
   }

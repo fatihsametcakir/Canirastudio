@@ -1,7 +1,8 @@
 import { t } from '../dil/ceviri.js';
-import { EG, EG_ACIK, egEsc } from './baglanti.js';
 import { egSinifRenk } from './ogrenciler.js';
-import { egAd, egAdSirala, egAvatar, egCins, egDurumRozet, egPasifMi, egTelHtml } from './panel.js';
+import { EG, EG_ACIK } from './durum.js';
+import { egAd, egAdSirala, egAvatar, egCins, egDurumRozet, egPasifMi, egTelHtml } from './ogrenci-satiri.js';
+import { egEsc } from '../ortak/metin.js';
 
 export function egRenderSiniflar(el) {
   if (!EG.siniflar.length) {

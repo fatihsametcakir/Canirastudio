@@ -2,7 +2,7 @@ import { sinifDonemPayHesapla } from './hak-edis.js';
 import { egGuncelDonemIndex } from './sinif-donemleri.js';
 import { S } from '../cekirdek/durum.js';
 import { bugunTarih } from '../cekirdek/tarih.js';
-import { GIDER_AYARLARI, GIDER_AYARLARI_YUKLENDI } from '../parametre/gider-ayarlari.js';
+import { GIDER_AYARLARI, GIDER_AYARLARI_YUKLENDI } from '../parametre/gider-verisi.js';
 
 // Asistan eğitmen ödemesi: sınıfın açılış tarihinden itibaren 4'er haftalık dönemlerle; dönem bitince (5. haftadan itibaren) ödenir.
 // Eğitmen dönem ödemesi ödendi işaretlenirken tutar da saklanır; sonradan tutar değişirse (iade, geç ödeme, taşıma) fark gösterilir

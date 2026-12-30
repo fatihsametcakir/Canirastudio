@@ -1,9 +1,9 @@
-import { AUTH } from '../cekirdek/oturum.js';
+import { AUTH, yetkiJwtUid } from '../cekirdek/oturum.js';
 import { db } from '../cekirdek/veritabani.js';
 import { LC } from '../dil/ceviri.js';
 import { toastGoster } from '../ortak/bildirim-kutusu.js';
 import { confirm_, openModal } from '../ortak/pencere.js';
-import { YETKI_GIZLI, YETKI_SAHIP_MI, yetkiJwtUid } from './yetkiler.js';
+import { YETKI_GIZLI, YETKI_SAHIP_MI } from '../cekirdek/yetki.js';
 
 // ── HATA GÜNLÜĞÜ (veri: localStorage 'hataGunlugu', yakalama en baştaki script'te) ──
 function hataOkunmamis() {

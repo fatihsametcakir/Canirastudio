@@ -1,10 +1,10 @@
 import { S } from '../cekirdek/durum.js';
 import { L3 } from '../dil/ceviri.js';
-import { ogDetayHak } from './detay-islemleri.js';
-import { donmaKisa } from './dondurma.js';
 import { ogAcikKayitlar } from './ogrenci-bilgi.js';
 import { openModal } from '../ortak/pencere.js';
 import { odemeSatirSigdir } from '../ortak/sigdirma.js';
+import { ogDetayHak } from '../ortak/hak-metni.js';
+import { donmaKisa } from './dondurma-metni.js';
 
 /* Dondurma bilgisi: hangi sınıfta donuk, hangisinde aktif (99xzx) */
 /** @param {string} ogId */

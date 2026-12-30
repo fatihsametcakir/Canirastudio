@@ -10,7 +10,7 @@ import { showToast } from '../ortak/bildirim-kutusu.js';
 import { closeModal } from '../ortak/pencere.js';
 import { sinifAcikMi } from '../sinif/sinif-acilisi.js';
 import { sinifOlayEkle } from '../sinif/sinif-gecmisi.js';
-import { renderAll, setSyncing } from '../uygulama/veri-akisi.js';
+import { renderAll, setSyncing } from '../cekirdek/cizim.js';
 import { gecmiseEkleOnay } from '../yonetim/gecmis-kayit-izni.js';
 
 export let tatilKapsamSec;

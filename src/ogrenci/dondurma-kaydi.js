@@ -1,30 +1,17 @@
 /* Dondurma ve çözmenin kaydedilmesi, süresi dolunca kendiliğinden çözülme */
-import { CUR_KAYIT, CUR_SINIF, S, S_IMZA, S_RAW, ata_CUR_KAYIT, ata_CUR_SINIF } from '../cekirdek/durum.js';
+import { S, S_IMZA, S_RAW } from '../cekirdek/durum.js';
 import { hesaplaOdemeDersTarihleri } from '../hesap/odeme-ders-tarihleri.js';
 import { donemAnahtarlariniHesapla } from '../hesap/ogrenci-donemleri.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
-import {
-  donmaAktif,
-  donmaBitisi,
-  donmaDersSay,
-  donmaErkenCoz,
-  donmaGun,
-  donmaKullanim,
-  donmaSonu
-} from '../hesap/dondurma-kurallari.js';
-import { dersSiniri } from '../hesap/ders-saati.js';
+import { donmaAktif, donmaErkenCoz, donmaSonu } from '../hesap/dondurma-kurallari.js';
 import { L3 } from '../dil/ceviri.js';
-import { bugunTarih } from '../cekirdek/tarih.js';
-import { ogrenciOlayKaydi } from './ogrenci-gecmisi.js';
-import { SAAT_ESIT } from '../cekirdek/saat.js';
-import { onayKendiEposta } from '../onay/onay-talebi.js';
-import { yazabilir } from '../yonetim/yetkiler.js';
-import { renderAllSonra, setSyncing } from '../uygulama/veri-akisi.js';
+import { bugunTarih, donmaGun } from '../cekirdek/tarih.js';
 import { notifBadgeGuncelle } from '../bildirim/bildirimler.js';
-import { dondurmaAc } from './dondurma.js';
-import { closeModal, confirm_ } from '../ortak/pencere.js';
-import { showToast } from '../ortak/bildirim-kutusu.js';
-import { openKayitIslem } from './kayit-islemleri.js';
+import { ogrenciOlayKaydi } from './olay-kaydi.js';
+import { SAAT_ESIT } from '../uygulama/saat-esitleme.js';
+import { onayKendiEposta } from '../cekirdek/oturum.js';
+import { yazabilir } from '../cekirdek/yetki.js';
+import { renderAllSonra } from '../cekirdek/cizim.js';
 
 // Dondurma çözülünce (dondurulmuş haftalar artık gerçek ders tarihlerini
 // ileri ittiği için) bu öğrencinin o sınıftaki ödemelerinin "Kapsanan Aylar"
@@ -55,26 +42,6 @@ export async function paketOdemeleriniYenidenEtiketle(ogId, siId) {
       /* etiket güncellenemezse ana işlemi engellemez */
     }
   }
-}
-export let _DONMA_COZ_ONAY = false;
-/** @param {string} ogId @param {string} siId */
-export function donmaCozMetni(ogId, siId) {
-  // süreli dondurmada çözme onayına eklenir
-  const g = donmaAktif(ogId, siId);
-  if (!g) return '';
-  const si = /** @type {Sinif} */ (S.siniflar.find(s => s.id === siId)),
-    n = donmaDersSay(si, g.tarih, dersSiniri(si)),
-    u = donmaKullanim(ogId, siId, g.tarih),
-    top = u.ders - donmaDersSay(si, g.tarih, donmaBitisi(g)) + n;
-  const kal = n && !u.ogr ? 0 : Math.max(0, u.hak - top);
-  return (
-    '\n' +
-    L3(
-      'Donan ders: ' + n + '. Çözünce kalan dondurma hakkı: ' + kal + ' ders.',
-      'Frozen lessons: ' + n + '. Freeze allowance left after unfreezing: ' + kal + '.',
-      'Заморожено уроков: ' + n + '. Останется права на заморозку: ' + kal + ' ур.'
-    )
-  );
 }
 // Kayıt + geçmiş olayı tek seferde yazılır (99zg'deki atomik yazım); yazılamazsa ekrandaki veri de değişmez
 /** @param {string} siId @param {string | null} kayitId @param {any} [ogAlan] */
@@ -237,89 +204,4 @@ export async function donmaIsle(x) {
   try {
     notifBadgeGuncelle();
   } catch (e) {}
-}
-export async function toggleDondur() {
-  const si = /** @type {Sinif} */ (S.siniflar.find(s => s.id === CUR_SINIF));
-  const k = /** @type {Kayit} */ (si.kayitlar.find(x => x.id === CUR_KAYIT));
-  if (!k.donduruldu) {
-    dondurmaAc(CUR_SINIF, CUR_KAYIT);
-    return;
-  }
-  const onayli = _DONMA_COZ_ONAY;
-  _DONMA_COZ_ONAY = false;
-  if (!onayli && donmaAktif(k.ogrenciId, CUR_SINIF)) {
-    const sId = CUR_SINIF,
-      kId = CUR_KAYIT;
-    confirm_(
-      L3('Dondurma çözülsün mü?', 'Unfreeze?', 'Разморозить?'),
-      si.ad + donmaCozMetni(k.ogrenciId, CUR_SINIF),
-      () => {
-        ata_CUR_SINIF(sId);
-        ata_CUR_KAYIT(kId);
-        _DONMA_COZ_ONAY = true;
-        return toggleDondur();
-      }
-    );
-    return;
-  }
-  setSyncing(true);
-  try {
-    await donmaKaydet(
-      CUR_SINIF,
-      CUR_KAYIT,
-      x => {
-        const { donmaBas, donmaSon, ...kal } = x;
-        return { ...kal, donduruldu: false };
-      },
-      ogrenciOlayKaydi(
-        k.ogrenciId,
-        CUR_SINIF,
-        si.ad,
-        'coz',
-        null,
-        null,
-        dersSiniri(si) > bugunTarih() ? { dersYapildi: true } : null
-      )
-    );
-    await paketOdemeleriniYenidenEtiketle(k.ogrenciId, CUR_SINIF); // çözüldü — etiketleri güncel tarihlere göre yenile
-    _poll('siniflar');
-    _poll('odemeler');
-  } catch (e) {
-    showToast(L3('İşlem tamamlanamadı: ', 'Could not complete: ', 'Не удалось: ') + e.message, 'error');
-  }
-  setSyncing(false);
-  openKayitIslem(CUR_SINIF, CUR_KAYIT);
-}
-/** @param {string} siId @param {string} kayitId */
-export function anaKayitDondur(siId, kayitId) {
-  const si = S.siniflar.find(x => x.id === siId);
-  const k = si && si.kayitlar.find(x => x.id === kayitId);
-  if (!k) return;
-  const og = S.ogrenciler.find(o => o.id === k.ogrenciId);
-  if (!k.donduruldu) {
-    dondurmaAc(siId, kayitId);
-    return;
-  }
-  confirm_(
-    'Devam Ettir',
-    (og ? og.ad + ' ' + (og.soyad || '') : '') +
-      ' · ' +
-      si.ad +
-      '\n' +
-      L3('Kayıt yeniden başlatılacak.', 'The registration will be resumed.', 'Участие будет возобновлено.') +
-      donmaCozMetni(k.ogrenciId, siId),
-    async () => {
-      ata_CUR_SINIF(siId);
-      ata_CUR_KAYIT(kayitId);
-      _DONMA_COZ_ONAY = true;
-      await toggleDondur();
-      closeModal('m-kayit-islem');
-    }
-  );
-}
-
-// Başka modüllerden değiştirilebilen değerler
-/** @param {boolean} v */
-export function ata__DONMA_COZ_ONAY(v) {
-  return (_DONMA_COZ_ONAY = v);
 }

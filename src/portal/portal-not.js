@@ -1,12 +1,9 @@
 import { S } from '../cekirdek/durum.js';
-import { bugunTarih, formatDate } from '../cekirdek/tarih.js';
-import { db } from '../cekirdek/veritabani.js';
+import { formatDate } from '../cekirdek/tarih.js';
 import { t } from '../dil/ceviri.js';
-import { toastGoster } from '../ortak/bildirim-kutusu.js';
-import { waHtmlEsc } from '../ortak/whatsapp.js';
-import { renderPortalIcerik } from './portal.js';
-import { PORTAL_TOKEN, portalApi, portalVeriYukle } from './portal-baglanti.js';
-import { fsTumBelgeler } from '../yonetim/yedekleme.js';
+import { PORTAL_TOKEN } from './durum.js';
+import { fsTumBelgeler } from '../cekirdek/firestore.js';
+import { waHtmlEsc } from '../ortak/metin.js';
 
 /** @param {Ogrenci} og */
 export function renderPortalNot(el, og) {
@@ -46,41 +43,4 @@ export function renderPortalNot(el, og) {
           .join('');
     })
     .catch(() => {});
-}
-/** @param {string} ogId */
-export async function portalNotGonder(ogId, ad) {
-  const metin = document.getElementById('portal-not-metin')?.value.trim();
-  if (!metin) {
-    alert(t('mesaj_bos_olamaz'));
-    return;
-  }
-  const btn = document.querySelector('#portal-icerik .btn');
-  if (btn) {
-    btn.disabled = true;
-    btn.textContent = t('gonderiliyor');
-  }
-  try {
-    if (PORTAL_TOKEN) {
-      await portalApi('not', { mesaj: metin });
-      await portalVeriYukle();
-    } else {
-      await db.collection('ogrenci_notlar').add({
-        ogrenciId: ogId,
-        ad,
-        mesaj: metin,
-        tarih: bugunTarih(),
-        olusturma: Date.now(),
-        okundu: false
-      });
-    }
-    toastGoster('✓ ' + t('notunuz_iletildi'));
-    document.getElementById('portal-not-metin').value = '';
-    renderPortalIcerik(); // listeyi tazele
-  } catch (e) {
-    alert(t('gonderilemedi') + ': ' + e.message);
-    if (btn) {
-      btn.disabled = false;
-      btn.textContent = t('gonder');
-    }
-  }
 }

@@ -2,7 +2,7 @@
 import { S, S_RAW } from '../cekirdek/durum.js';
 import { L3, LC } from '../dil/ceviri.js';
 import { formatDate } from '../cekirdek/tarih.js';
-import { studyoAd } from '../sube/studyo.js';
+import { studyoAd } from '../sube/studyo-verisi.js';
 
 /* ── 3) Kaydı insan diline çevir ── */
 export const ikHam = k => S_RAW[k] || S[k] || [];

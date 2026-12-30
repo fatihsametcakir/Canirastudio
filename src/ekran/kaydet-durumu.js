@@ -1,5 +1,5 @@
 import { sarmala } from '../cekirdek/ekler.js';
-import { PORTAL_OG_ID } from '../portal/portal.js';
+import { PORTAL_OG_ID } from '../portal/durum.js';
 
 export let __kmIsk;
 

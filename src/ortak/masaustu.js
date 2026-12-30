@@ -1,13 +1,10 @@
-import { sarmala } from '../cekirdek/ekler.js';
-import { S, ata_CUR_SINIF } from '../cekirdek/durum.js';
-import { giderAyarlariTazele } from '../parametre/gider-ayarlari.js';
-import { renderSinifDetay } from '../sinif/sinif-detayi.js';
+import { giderAyarlariTazele } from '../parametre/gider-verisi.js';
 
 // ── Bilgisayarda (geniş ekran) kartlar yeni sayfa yerine kartın hemen altında açılır ──
 export const MASAUSTU = () => window.matchMedia && window.matchMedia('(min-width:900px)').matches;
 const INLINE_ORG = {};
 /** @param {string} pgId @param {boolean} grid */
-function inlineYerlestir(pgId, anchor, grid) {
+export function inlineYerlestir(pgId, anchor, grid) {
   const pg = document.getElementById('pg-' + pgId);
   if (!pg || !anchor) return null;
   if (!INLINE_ORG[pgId]) INLINE_ORG[pgId] = { parent: pg.parentNode, next: pg.nextSibling };
@@ -35,34 +32,6 @@ export function inlineKaldir(pgId) {
     if (slot && slot.classList && slot.classList.contains('inline-slot')) slot.remove();
   }
   delete INLINE_ORG[pgId];
-}
-let INLINE_SINIF = null;
-function sinifInlineGoster() {
-  const id = INLINE_SINIF;
-  if (!id) return;
-  const kart = document.querySelector('#sinif-list .sinif-karti[onclick*="\'' + id + '\'"]');
-  if (!kart || !S.siniflar.some(x => x.id === id)) {
-    INLINE_SINIF = null;
-    inlineKaldir('sinif-detay');
-    return;
-  }
-  ata_CUR_SINIF(id);
-  inlineYerlestir('sinif-detay', kart, false);
-  document.querySelectorAll('#sinif-list .sinif-karti').forEach(k => k.classList.toggle('inline-acik', k === kart));
-  renderSinifDetay(id);
-}
-export function sinifInlineToggle(id) {
-  if (INLINE_SINIF === id) {
-    INLINE_SINIF = null;
-    inlineKaldir('sinif-detay');
-    document.querySelectorAll('#sinif-list .sinif-karti').forEach(k => k.classList.remove('inline-acik'));
-    return;
-  }
-  inlineKaldir('sinif-detay');
-  INLINE_SINIF = id;
-  sinifInlineGoster();
-  const sl = document.querySelector('.inline-slot');
-  if (sl && sl.scrollIntoView) setTimeout(() => sl.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 60);
 }
 /** @type {string | null} */
 export let GG_INLINE = null;
@@ -107,19 +76,4 @@ export function ggInline(id, renderFn) {
 // Başka modüllerden değiştirilebilen değerler
 export function ata_GG_INLINE(v) {
   return (GG_INLINE = v);
-}
-export function ata_INLINE_SINIF(v) {
-  return (INLINE_SINIF = v);
-}
-
-export function baslat() {
-  sarmala(
-    'renderSiniflar',
-    _renderSiniflarOrj =>
-      function () {
-        inlineKaldir('sinif-detay');
-        _renderSiniflarOrj.apply(this, arguments);
-        if (INLINE_SINIF) sinifInlineGoster();
-      }
-  );
 }

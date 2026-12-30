@@ -6,7 +6,7 @@ import { db } from '../cekirdek/veritabani.js';
 import { L3, LC, t } from '../dil/ceviri.js';
 import { openModal } from '../ortak/pencere.js';
 import { odemeSatirSigdir } from '../ortak/sigdirma.js';
-import { waHtmlEsc } from '../ortak/whatsapp.js';
+import { waHtmlEsc } from '../ortak/metin.js';
 
 // Sınıf geçmişi günlüğü — ad/gün/saat/eğitmen/ücret/pasife-alma değişikliklerini tarihiyle tutar
 /** @param {string} sinifId @param {string} olay */

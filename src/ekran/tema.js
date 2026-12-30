@@ -1,4 +1,4 @@
-import { renderTemaGrid } from './tema-anahtari.js';
+import { ekraniCiz } from '../cekirdek/cizim.js';
 
 // ── TEMA SİSTEMİ ───────────────────────────────────────
 export const TEMALAR = {
@@ -187,7 +187,7 @@ export function temaUygula(secim) {
   }
   // Tema grid'ini güncelle
   const grid = document.getElementById('tema-grid');
-  if (grid) renderTemaGrid();
+  if (grid) ekraniCiz('tema');
 }
 
 export function baslat() {

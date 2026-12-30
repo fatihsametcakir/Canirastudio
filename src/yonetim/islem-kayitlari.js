@@ -1,18 +1,20 @@
-import { YETKI_SAHIP_MI } from './yetkiler.js';
-import { IK, ikDepo, ikSade, ikYaz } from './islem-kaydi-yazma.js';
+import { ikDepo, ikYaz } from './islem-kaydi-yazma.js';
 import { L3, LC, t } from '../dil/ceviri.js';
-import { openRaporSayfa } from '../rapor/rapor-gezinme.js';
 import { setTopbar } from '../ortak/gezinme.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
-import { onayKendiEposta } from '../onay/onay-talebi.js';
 import { kisiAdi } from './kisi-adi.js';
 import { ikEg, ikOg } from './islem-kaydi-alanlari.js';
 import { ikAnlat } from './islem-kaydi-anlatimi.js';
-import { waHtmlEsc } from '../ortak/whatsapp.js';
 import { farkSatiri } from '../ortak/fark-satiri.js';
 import { TRANSLATIONS } from '../dil/sozluk.js';
 import { sarmala } from '../cekirdek/ekler.js';
 import { PAGE } from '../cekirdek/durum.js';
+import { YETKI_SAHIP_MI } from '../cekirdek/yetki.js';
+import { IK, IK_EN_COK, IK_GUN, ikBugun, ikGunEkle, ikHazir, ikSonGunler } from './islem-kaydi-durumu.js';
+import { openRaporSayfa } from '../ortak/tam-sayfa.js';
+import { onayKendiEposta } from '../cekirdek/oturum.js';
+import { ikSade } from './islem-kaydi-karsilastirma.js';
+import { waHtmlEsc } from '../ortak/metin.js';
 
 /* ── 2) Ekran ── */
 export const IK_KONU = [
@@ -100,18 +102,6 @@ export const IK_KONU = [
   ]
 ];
 export const ikGorebilir = () => !!(YETKI_SAHIP_MI || IK.izin);
-/* Tarih aralığı: varsayılan son 7 gün, en fazla 1 yıl (bugün dahil) */
-export const IK_GUN = 7,
-  IK_EN_COK = 365,
-  ikGunEkle = (g, n) => new Date(Date.parse(g + 'T00:00:00Z') + n * 86400000).toISOString().slice(0, 10),
-  ikBugun = () => new Date(Date.now() + 10800000).toISOString().slice(0, 10), // kayıt saati gerçektir: 'Test tarihi' buraya karışmaz
-  ikSonGunler = n => ({ bas: ikGunEkle(ikBugun(), 1 - n), bit: ikBugun() }),
-  ikHazir = () => [
-    [1, L3('Bugün', 'Today', 'Сегодня')],
-    [7, L3('7 Gün', '7 Days', '7 дней')],
-    [30, L3('30 Gün', '30 Days', '30 дней')],
-    [365, L3('1 Yıl', '1 Year', '1 год')]
-  ];
 export function islemKayitAc() {
   if (!ikGorebilir()) return;
   Object.assign(IK, { konu: '', ...ikSonGunler(IK_GUN) });

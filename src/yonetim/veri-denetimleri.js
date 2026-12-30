@@ -2,19 +2,19 @@ import { S } from '../cekirdek/durum.js';
 import { seansKisi } from '../ozel-ders/seans-kisi.js';
 import { ogAcikKayitlar, ogAsistanMi } from '../ogrenci/ogrenci-bilgi.js';
 import { bugunTarih, formatDate } from '../cekirdek/tarih.js';
-import { ozelSaatDuzelt } from '../ozel-ders/saat-islemleri.js';
 import { dpAktifPaket } from '../ozel-ders/ders-planlama.js';
 import { L3, t } from '../dil/ceviri.js';
 import { eskiKuralDenetimi, hakSifirDenetimi, manuelHakDenetimi, ogAd, pasifHakDenetimi } from './hak-denetimleri.js';
 import { hesaplaOdemeDersTarihleri } from '../hesap/odeme-ders-tarihleri.js';
 import { ogOzelKalanSaat } from '../ogrenci/ozel-ders-kapsami.js';
-import { fmtSaat } from '../ozel-ders/paket-formu.js';
 import {
   egitmenTutarDenetimi,
   ilkOdemeGunuDenetimi,
   tasinmisDonukDenetimi,
   tekrarDonemDenetimi
 } from './odeme-denetimleri.js';
+import { ozelSaatDuzelt } from '../ozel-ders/ders-durumu.js';
+import { fmtSaat } from '../ortak/metin.js';
 
 // Özel dersler: düşmeyen ve eksik düşen saatler
 function ozelDersDenetimi(r) {

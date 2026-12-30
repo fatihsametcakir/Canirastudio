@@ -1,7 +1,9 @@
+import { ekraniCiz } from '../cekirdek/cizim.js';
 import { t } from '../dil/ceviri.js';
-import { EG, EG_ARA, EG_FILTRE, EG_OG_ACIK, egEsc } from './baglanti.js';
-import { egAd, egAdSirala, egAvatar, egCins, egDurumRozet, egPasifMi, egRender, egTelHtml } from './panel.js';
 import { RENK_BAR } from '../ortak/renkler.js';
+import { EG, EG_ARA, EG_FILTRE, EG_OG_ACIK } from './durum.js';
+import { egEsc } from '../ortak/metin.js';
+import { egAd, egAdSirala, egAvatar, egCins, egDurumRozet, egPasifMi, egTelHtml } from './ogrenci-satiri.js';
 
 export function egRenderOgrenciler(el) {
   const ara = EG_ARA.toLocaleLowerCase('tr');
@@ -21,7 +23,7 @@ export const egSinifRenk = id =>
   ];
 export function egOgKartToggle(id, suAnAcik) {
   EG_OG_ACIK[id] = !suAnAcik;
-  egRender();
+  ekraniCiz('egitmen-paneli');
 }
 export function egAraYenile() {
   const l = document.getElementById('eg-liste');

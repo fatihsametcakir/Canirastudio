@@ -1,6 +1,5 @@
 import { S } from '../cekirdek/durum.js';
 import { ayKey } from '../cekirdek/tarih.js';
-import { db } from '../cekirdek/veritabani.js';
 
 // ── ÖZEL DERS PAKET DÜŞME / İADE ───────────────────────────────────────
 // Bir ders, seçili paketin kalan saatinden uzunsa kalan kısım öğrencinin diğer
@@ -36,37 +35,6 @@ export function ozelDusumPlani(ogId, miktar, oncelikliPaketId) {
     }
   }
   return { dusumler, fazla: Math.max(0, Math.round(kalanIs * 10) / 10) };
-}
-// Yazmadan önce paketi sunucudan taze okur: ekrandaki kopya eskiyse (başka cihaz/ekran saat düştüyse)
-// üzerine yazıp düşümü kaybetmeyi önler.
-/** @param {OzelPaket} p */
-export async function ozelPaketTazele(p) {
-  try {
-    const d = await db.collection('ozelPaketler').doc(p.id).get();
-    if (d.exists) {
-      const v = d.data();
-      p.yapilanSaat = v.yapilanSaat;
-      p.toplamSaat = v.toplamSaat;
-      p.aktif = v.aktif;
-    }
-  } catch (e) {}
-  return p;
-}
-/** @param {DusumPlani} plan @param {Tarih} [sonDersTarihi] */
-export async function ozelDusumUygula(plan, sonDersTarihi) {
-  for (const d of plan.dusumler) {
-    const p = S.ozelPaketler.find(x => x.id === d.paketId);
-    if (!p) continue;
-    await ozelPaketTazele(p);
-    const toplamS = Number(p.toplamSaat) || 0;
-    const yeni = Math.round(Math.max(0, Math.min(toplamS, (Number(p.yapilanSaat) || 0) + d.saat)) * 10) / 10;
-    /** @type {Partial<OzelPaket>} */
-    const alanlar = { yapilanSaat: yeni, aktif: yeni < toplamS };
-    if (sonDersTarihi) alanlar.sonDersTarihi = sonDersTarihi;
-    await db.collection('ozelPaketler').doc(p.id).update(alanlar);
-    p.yapilanSaat = yeni;
-    p.aktif = yeni < toplamS; // ekran poll'u beklemeden güncellensin
-  }
 }
 // Silinen dersin hangi paketlere kaç saat geri vereceği
 /** @param {OzelSeans} seans @returns {OzelDusum[]} */
@@ -176,4 +144,16 @@ export function ozelKomisyonAy(key) {
 /** @param {Ay} key @returns {number} */
 export function ozelKomisyonPayToplam(key) {
   return Object.values(ozelKomisyonAy(key)).reduce((s, g) => s + g.pay, 0);
+}
+
+// Paket yalnızca hiç başlamamışsa silinebilir: saat düşülmemiş ve düşülmüş ders yok.
+/** @param {OzelPaket} p */
+export function ozelPaketSilinebilir(p) {
+  if ((Number(p.yapilanSaat) || 0) > 0.0001) return false;
+  return !S.ozelSeanslar.some(
+    s =>
+      s.dusuldu &&
+      (s.paketId === p.id ||
+        (Array.isArray(s.dusumler) && s.dusumler.some(d => d.paketId === p.id && (Number(d.saat) || 0) > 0)))
+  );
 }

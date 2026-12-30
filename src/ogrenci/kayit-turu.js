@@ -1,36 +1,15 @@
 import { CUR_KAYIT, CUR_SINIF, S } from '../cekirdek/durum.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { L3 } from '../dil/ceviri.js';
-import { hesaplaKayit } from '../hesap/ders-hakki.js';
 import { dersSiniri } from '../hesap/ders-saati.js';
 import { openKayitIslem } from './kayit-islemleri.js';
-import { ogrenciOlayEkle } from './ogrenci-gecmisi.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
 import { confirm_ } from '../ortak/pencere.js';
-import { renderAll, setSyncing } from '../uygulama/veri-akisi.js';
+import { renderAll, setSyncing } from '../cekirdek/cizim.js';
+import { kayitTurKilitUyari, kayitTurKilitli } from './kayit-turu-kilidi.js';
+import { ogrenciOlayEkle } from './olay-kaydi.js';
 
 export let __ktOk;
-
-// Kayıt türünü (4 haftalık paket ↔ tek ders) değiştirir. Tek ders kayıtları ana sayfada "bekleyen ödeme" sayılmaz. Ödeme/hak verisine dokunmaz.
-/** @param {string} ogId @param {string} siId */
-export function kayitTurKilitli(ogId, siId) {
-  // paketinde ders hakkı varken tür değişmez; 0/eksi ve tek ders serbest
-  const si = S.siniflar.find(s => s.id === siId),
-    k = si && (si.kayitlar || []).find(x => x.ogrenciId === ogId);
-  if (!k || k.tip !== 'paket') return false;
-  const h = hesaplaKayit(ogId, siId);
-  return !!h && (h.hak || 0) >= 1;
-}
-export function kayitTurKilitUyari() {
-  showToast(
-    L3(
-      'Paketinde dersi var: kayıt türü değiştirilemez.',
-      'Package has lessons left: type can’t be changed.',
-      'В пакете есть занятия: тип изменить нельзя.'
-    ),
-    'error'
-  );
-}
 export function kayitTipDegistir() {
   const si = S.siniflar.find(s => s.id === CUR_SINIF);
   const k = si && (si.kayitlar || []).find(x => x.id === CUR_KAYIT);

@@ -1,78 +1,16 @@
-import { ORTAM } from '../cekirdek/ortam.js';
 import { S } from '../cekirdek/durum.js';
-import { guvenliDeger } from '../cekirdek/guvenli-metin.js';
 import { t } from '../dil/ceviri.js';
-import { srvMsg } from '../egitmen-paneli/baglanti.js';
-import { PORTAL_OG_ID, ata_PORTAL_OG_ID, portalAc, renderPortalIcerik } from './portal.js';
+import { portalAc, renderPortalIcerik } from './portal.js';
 import { portalSifreDegistirModal } from './portal-sifre.js';
+import { PORTAL_OG_ID, PORTAL_TOKEN, ata_PORTAL_OG_ID, ata_PORTAL_TOKEN } from './durum.js';
+import { portalApi, portalOturumDustu, portalVeriYukle } from './portal-sunucu.js';
 
-// Portal oturum kontrolü
-// Güvenli portal: tüm işlemler sunucu fonksiyonundan geçer (veritabanına doğrudan erişim yok)
-export const PORTAL_API = ORTAM.sunucu;
-/** @type {any} */ export let PORTAL_TOKEN = null;
-/** @param {string} islem @param {any} [ekstra] */
-export async function portalApi(islem, ekstra) {
-  let r;
-  try {
-    r = await fetch(PORTAL_API, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ islem, token: PORTAL_TOKEN, ...(ekstra || {}) })
-    });
-  } catch (e) {
-    throw new Error(t('srv_ag_hata'));
-  }
-  let d = {};
-  try {
-    d = await r.json();
-  } catch (e) {}
-  if (!r.ok) {
-    if (r.status === 401 && d.oturum === false) {
-      portalOturumDustu();
-    }
-    const err = new Error(srvMsg(d.hata) || t('srv_islem_basarisiz') + ' (' + r.status + ')');
-    err.durum = r.status;
-    throw err;
-  }
-  return d;
-}
-function portalOturumDustu() {
-  try {
-    sessionStorage.removeItem('portal_token');
-    localStorage.removeItem('portal_token');
-  } catch (e) {}
-  PORTAL_TOKEN = null;
-  ata_PORTAL_OG_ID(null);
-  location.reload();
-}
-// Sunucudan yalnızca bu öğrencinin verisi gelir; S'ye yerleştirilir
-export async function portalVeriYukle() {
-  const d = await portalApi('veri');
-  if (d.ilkGiris) return { ilkGiris: true };
-  const g = guvenliDeger;
-  for (const k of [
-    'ogrenciler',
-    'siniflar',
-    'odemeler',
-    'yoklamalar',
-    'ozelPaketler',
-    'ozelSeanslar',
-    'ogrenciGecmisi',
-    'tatiller',
-    'egitmenler'
-  ])
-    S[k] = (d[k] || []).map(x => g(x));
-  S._portalNotlar = (d.notlarim || []).map(x => g(x));
-  S._portalHareket = d.hareketler ? g(d.hareketler) : null;
-  S._portalOzel = d.ozel ? g(d.ozel) : null;
-  return { ilkGiris: false };
-}
 export function portalLoginKontrol() {
   try {
     sessionStorage.removeItem('portal_og_id'); // eski biçim
     const tk = sessionStorage.getItem('portal_token') || localStorage.getItem('portal_token');
     if (tk) {
-      PORTAL_TOKEN = tk;
+      ata_PORTAL_TOKEN(tk);
       document.getElementById('login-screen').style.display = 'none';
       return true;
     }
@@ -116,12 +54,45 @@ export function portalIlkGirisAc(ad) {
   portalSifreDegistirModal(true);
 }
 
-// Başka modüllerden değiştirilebilen değerler
-export function ata_PORTAL_TOKEN(v) {
-  return (PORTAL_TOKEN = v);
-}
-export function ata_portalApi(v) {
-  return (portalApi = v);
+export async function portalLoginDene() {
+  const girilenTel = document.getElementById('login-tel').value;
+  const sifre = document.getElementById('login-og-sifre').value.trim();
+  const errEl = document.getElementById('login-error');
+  if (!girilenTel.trim() || !sifre) {
+    errEl.style.display = 'block';
+    errEl.textContent = t('tel_sifre_zorunlu');
+    return;
+  }
+  const btn = document.querySelector('#login-ogrenci-fields .btn');
+  btn.disabled = true;
+  btn.textContent = t('kontrol_ediliyor');
+  try {
+    const hatirla = !!document.getElementById('og-beni-hatirla')?.checked;
+    const d = await portalApi('giris', { tel: girilenTel, sifre, hatirla });
+    ata_PORTAL_TOKEN(d.token);
+    // "Beni hatırla": şifre değil, sunucuda süreli oturum anahtarı saklanır (60 gün); telefon numarası forma otomatik yazılır
+    try {
+      sessionStorage.removeItem('portal_token');
+      localStorage.removeItem('portal_token');
+      (hatirla ? localStorage : sessionStorage).setItem('portal_token', d.token);
+      if (hatirla) localStorage.setItem('portal_tel', girilenTel);
+      else localStorage.removeItem('portal_tel');
+    } catch (e) {}
+    document.getElementById('login-screen').style.display = 'none';
+    if (d.ilkGiris) {
+      portalIlkGirisAc(d.ad);
+      return;
+    }
+    const r = await portalVeriYukle();
+    ata_PORTAL_OG_ID(S.ogrenciler[0].id);
+    portalAc();
+  } catch (e) {
+    errEl.style.display = 'block';
+    errEl.textContent = e.message || t('eg_giris_basarisiz');
+    setTimeout(() => (errEl.style.display = 'none'), 5000);
+    btn.disabled = false;
+    btn.textContent = t('giris_yap');
+  }
 }
 
 export function baslat() {

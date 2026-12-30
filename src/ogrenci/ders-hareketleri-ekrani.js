@@ -1,14 +1,14 @@
+import { ekraniCiz } from '../cekirdek/cizim.js';
 import { sarmala } from '../cekirdek/ekler.js';
 import { S } from '../cekirdek/durum.js';
 import { L3, LANG, LC, t } from '../dil/ceviri.js';
 import { dersHareketleri } from '../hesap/ders-hareketleri.js';
 import { kiKartAc } from './kayit-islemleri-duzeni.js';
-import { renderOgDetay } from './ogrenci-detayi.js';
 import { bitisKisa } from '../ortak/kalan-ders-metni.js';
-import { waHtmlEsc } from '../ortak/whatsapp.js';
 import { ozelHareketHtml, ozelHareketVar } from '../ozel-ders/saat-hareketleri.js';
-import { PORTAL_OG_ID, PORTAL_TAB, renderPortalIcerik } from '../portal/portal.js';
-import { PORTAL_TOKEN } from '../portal/portal-baglanti.js';
+import { renderPortalIcerik } from '../portal/portal.js';
+import { waHtmlEsc } from '../ortak/metin.js';
+import { PORTAL_OG_ID, PORTAL_TAB, PORTAL_TOKEN } from '../portal/durum.js';
 
 export let PORTAL_ODE_TAB;
 
@@ -311,7 +311,7 @@ function ciz() {
   var g = document.querySelector('#m-kayit-islem.open .ki-kart.acik #ki-hareket');
   if (g && ki && !document.querySelector('#m-og-detay.open')) kiCiz();
   else if (document.getElementById('portal-screen').style.display === 'flex' && PORTAL_OG_ID) renderPortalIcerik();
-  else renderOgDetay();
+  else ekraniCiz('ogrenci-detayi');
 }
 export function dersHareketSinif(v) {
   DHK.si = v;

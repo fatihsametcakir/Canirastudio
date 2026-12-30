@@ -1,6 +1,4 @@
-import { EGL_ACIK, egNorm, renderEgitmenlerSayfa } from './egitmenler.js';
 import { esc, gunluk, ham, kisiAd, sahipMi, sahipUyari, tl } from './silme-kilidi-metin.js';
-import { fsTumBelgeler } from './yedekleme.js';
 import { S } from '../cekirdek/durum.js';
 import { simdikiZaman } from '../cekirdek/saat.js';
 import { ayKey, bugunTarih, formatDate } from '../cekirdek/tarih.js';
@@ -20,17 +18,14 @@ import { egDonemAraligi, egDonemIndex, egGuncelDonemIndex, odemelerOgSinif } fro
 import { donemGeliriyle, sinifIlgiliOgrenciIdleri } from '../hesap/sinif-geliri.js';
 import { showToast, toastGoster } from '../ortak/bildirim-kutusu.js';
 import { closeModal, confirm_, openModal } from '../ortak/pencere.js';
-import { ozelDersKilitliMi } from '../ozel-ders/ozel-ders-iptali.js';
 import { ooAdi } from '../ozel-ders/paket-odemesi.js';
 import { seansKisi } from '../ozel-ders/seans-kisi.js';
-import {
-  GIDER_AYARLARI,
-  GIDER_AYARLARI_YUKLENDI,
-  giderAyarlariTazele,
-  giderDocId
-} from '../parametre/gider-ayarlari.js';
 import { egBildirimGuncelle } from '../rapor/egitmen-odemeleri.js';
-import { renderAll, setSyncing } from '../uygulama/veri-akisi.js';
+import { ekraniCiz, renderAll, setSyncing } from '../cekirdek/cizim.js';
+import { EGL_ACIK, egNorm } from './egitmen-bilgi.js';
+import { GIDER_AYARLARI, GIDER_AYARLARI_YUKLENDI, giderAyarlariTazele, giderDocId } from '../parametre/gider-verisi.js';
+import { ozelDersKilitliMi } from '../ozel-ders/ders-durumu.js';
+import { fsTumBelgeler } from '../cekirdek/firestore.js';
 
 /* ═══ EĞİTMENİ PASİFE ALMA ═══ */
 function egSatirHtml(e) {
@@ -374,7 +369,7 @@ export async function egitmenPasifUygula() {
     _poll('egitmenler');
     try {
       egBildirimGuncelle();
-      renderEgitmenlerSayfa();
+      ekraniCiz('egitmenler');
       renderAll();
     } catch (_) {}
     toastGoster('✓ ' + L3('Pasife alındı', 'Made inactive', 'Деактивирован'));
@@ -397,7 +392,7 @@ export function egitmenAktifEt(id) {
         e.pasifTarih = null;
         gunluk(L3('Eğitmen aktife alındı', 'Instructor made active', 'Преподаватель активирован') + ': ' + e.ad);
         _poll('egitmenler');
-        renderEgitmenlerSayfa();
+        ekraniCiz('egitmenler');
       } catch (x) {
         showToast(x.message, 'error');
       }

@@ -1,18 +1,18 @@
 import { S } from '../cekirdek/durum.js';
-import { simdikiZaman } from '../cekirdek/saat.js';
 import { formatDate } from '../cekirdek/tarih.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { L3, t } from '../dil/ceviri.js';
-import { ogrenciOlayEkle } from '../ogrenci/ogrenci-gecmisi.js';
 import { geriAlBildirimi, showToast } from '../ortak/bildirim-kutusu.js';
 import { closeModal, confirm_, openModal } from '../ortak/pencere.js';
-import { fmtSaat } from './paket-formu.js';
-import { ozelEskiIadeUyarisi, ozelIadeUygula, ozelSaatDuzelt } from './saat-islemleri.js';
+import { ozelIadeUygula } from './saat-islemleri.js';
 import { seansKisi } from './seans-kisi.js';
-import { studyoAd } from '../sube/studyo.js';
-import { setSyncing } from '../uygulama/veri-akisi.js';
 import { seansYedegi, yedegiGeriYukle } from '../yonetim/geri-alma.js';
-import { ozelDersBekliyorMu, ozelDersKilitliMi } from './ozel-ders-iptali.js';
+import { fmtSaat } from '../ortak/metin.js';
+import { studyoAd } from '../sube/studyo-verisi.js';
+import { otSeansGecmisMi, ozelDersBekliyorMu, ozelDersKilitliMi } from './ders-durumu.js';
+import { setSyncing } from '../cekirdek/cizim.js';
+import { ozelEskiIadeUyarisi } from './saat-metni.js';
+import { ogrenciOlayEkle } from '../ogrenci/olay-kaydi.js';
 
 export function otSeansDetay(id) {
   const s = S.ozelSeanslar.find(x => x.id === id);
@@ -39,12 +39,6 @@ export function otSeansDetay(id) {
     ${s.dusuldu ? '<div style="font-size:11px;color:var(--text3);margin-top:10px;">Paketten düşülmüş dersler düzenlenemez.</div>' : ''}
   `;
   openModal('m-seans-detay');
-}
-/** @param {OzelSeans | undefined} s */
-export function otSeansGecmisMi(s) {
-  if (!s || !s.tarih) return false;
-  const dt = new Date(s.tarih + 'T' + ozelSaatDuzelt(s.saat || '00:00') + ':00');
-  return !isNaN(dt.getTime()) && dt.getTime() <= simdikiZaman().getTime();
 }
 export function otSeansSil(id) {
   const s = S.ozelSeanslar.find(x => x.id === id);

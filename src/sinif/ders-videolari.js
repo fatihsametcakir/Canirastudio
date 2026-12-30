@@ -1,11 +1,10 @@
+import { ekraniCiz, setSyncing } from '../cekirdek/cizim.js';
 import { S } from '../cekirdek/durum.js';
 import { AYLAR, formatDate } from '../cekirdek/tarih.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { LC, t } from '../dil/ceviri.js';
 import { geriAlBildirimi } from '../ortak/bildirim-kutusu.js';
 import { closeModal, confirm_, openModal } from '../ortak/pencere.js';
-import { renderVideolar } from './ders-videolari-ekrani.js';
-import { setSyncing } from '../uygulama/veri-akisi.js';
 import { yedegiGeriYukle, yedekAl } from '../yonetim/geri-alma.js';
 
 // ── YouTube Data API (Ders Videoları için) ──
@@ -65,12 +64,12 @@ export async function silVideoSinif(id) {
 export function toggleVideoSinif(id) {
   if (VS_ACIK.has(id)) VS_ACIK.delete(id);
   else VS_ACIK.add(id);
-  renderVideolar();
+  ekraniCiz('videolar');
 }
 export let VS_MENU_OPEN = null;
 export function toggleVideoMenu(id) {
   VS_MENU_OPEN = VS_MENU_OPEN === id ? null : id;
-  renderVideolar();
+  ekraniCiz('videolar');
 }
 let VS_SORT = {}; // id -> 'desc' (yeni->eski, varsayılan) | 'asc' (eski->yeni)
 export function setVideoSort(id, playlistId, order) {
@@ -199,7 +198,7 @@ export function baslat() {
   document.addEventListener('click', e => {
     if (VS_MENU_OPEN && !e.target.closest('.vk-dots') && !e.target.closest('.vk-menu')) {
       VS_MENU_OPEN = null;
-      renderVideolar();
+      ekraniCiz('videolar');
     }
   });
 }

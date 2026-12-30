@@ -1,22 +1,28 @@
 import { L3, LANG, t } from '../dil/ceviri.js';
-import { portalApiAnonim, srvMsg } from '../egitmen-paneli/baglanti.js';
-import { PORTAL_API } from '../portal/portal-baglanti.js';
 import { closeModal, openModal } from '../ortak/pencere.js';
 import { showToast, toastGoster } from '../ortak/bildirim-kutusu.js';
 import { asIlkAcik, asKartGuncelle, asKaydetAcik, asKirli, asRender } from './ders-kartlari.js';
 import { guvenliDeger } from '../cekirdek/guvenli-metin.js';
+import { PORTAL_API, portalApiAnonim, srvMsg } from '../ortak/sunucu.js';
+import {
+  AS,
+  AS_ACIK,
+  AS_ILK,
+  AS_ILKG,
+  AS_KAYDEDILIYOR,
+  AS_ORIJ,
+  AS_SEC,
+  AS_TOKEN,
+  ata_AS_ACIK,
+  ata_AS_HATA,
+  ata_AS_ILK,
+  ata_AS_ILKG,
+  ata_AS_KAYDEDILIYOR,
+  ata_AS_TOKEN,
+  ata_k,
+  k
+} from './durum.js';
 
-/* ═══════ ASİSTAN PANELİ ═══════
-   Giriş: kullanıcı adı + şifre (sahip Yönetim → Asistanlar'dan tanımlar). Yalnızca BUGÜNÜN sınıflarının yoklaması alınır/güncellenir;
-   tarihi sunucu belirler. Kayıtlar yönetim panelindeki yoklamayla aynı koleksiyona (yoklamalar) düşer. */
-export let /** @type {any} */ AS_TOKEN = null,
-  AS = { tarih: '', ad: '', siniflar: /** @type {any[]} */ ([]) },
-  /** @type {any} */ AS_SEC = {},
-  /** @type {any} */ AS_ORIJ = {},
-  AS_ACIK = null,
-  AS_ILK = true,
-  AS_HATA = '',
-  AS_KAYDEDILIYOR = false;
 const AS_SRV = {
   'Kullanıcı adı ve şifre zorunludur.': [
     'Kullanıcı adı ve şifre zorunludur.',
@@ -56,14 +62,13 @@ export function asistanLoginKontrol() {
   try {
     const tk = sessionStorage.getItem('asistan_token') || localStorage.getItem('asistan_token');
     if (tk) {
-      AS_TOKEN = tk;
+      ata_AS_TOKEN(tk);
       document.getElementById('login-screen').style.display = 'none';
       return true;
     }
   } catch (e) {}
   return false;
 }
-export let k;
 /** @param {string} islem @param {any} [ekstra] */
 export async function asApi(islem, ekstra) {
   let r;
@@ -93,7 +98,7 @@ function asOturumDustu() {
     sessionStorage.removeItem('asistan_token');
     localStorage.removeItem('asistan_token');
   } catch (e) {}
-  AS_TOKEN = null;
+  ata_AS_TOKEN(null);
   location.reload();
 }
 export async function asistanLoginDene() {
@@ -115,7 +120,7 @@ export async function asistanLoginDene() {
   try {
     const hatirla = !!document.getElementById('as-beni-hatirla')?.checked;
     const d = await portalApiAnonim('asistan_giris', { kullanici, sifre, hatirla });
-    AS_TOKEN = d.token;
+    ata_AS_TOKEN(d.token);
     try {
       sessionStorage.removeItem('asistan_token');
       localStorage.removeItem('asistan_token');
@@ -148,10 +153,9 @@ export function asistanCikis() {
     sessionStorage.removeItem('asistan_token');
     localStorage.removeItem('asistan_token');
   } catch (e) {}
-  AS_TOKEN = null;
+  ata_AS_TOKEN(null);
   location.reload();
 }
-export let AS_ILKG = false;
 export function asSifreModal() {
   const alan = (id, ad, ac) =>
     `<div class="field"><label>${ad}</label><input class="eg-in" id="${id}" type="password" maxlength="60" autocomplete="${ac}"/></div>`;
@@ -188,8 +192,8 @@ export async function asSifreKaydet() {
     closeModal('m-kayit-islem');
     toastGoster('✓ ' + t('sifre_guncellendi'));
     if (AS_ILKG) {
-      AS_ILKG = false;
-      AS_ILK = true;
+      ata_AS_ILKG(false);
+      ata_AS_ILK(true);
       await asYukle();
     }
   } catch (e) {
@@ -200,18 +204,16 @@ export async function asSifreKaydet() {
 // Geçici şifreyle giriş: şifre belirlenmeden ders listesi açılmaz
 function asIlkGiris(ad) {
   const yeni = !AS_ILKG;
-  AS_ILKG = true;
+  ata_AS_ILKG(true);
   AS.ad = ad || '';
   AS.tarih = '';
   AS.siniflar = [];
-  AS_HATA = '';
+  ata_AS_HATA('');
   if (yeni) {
     asRender();
     asSifreModal();
   }
 }
-export const asIlkKart = () =>
-  `<div class="as-bos"><div class="as-bos-ik">🔑</div><b>${L3('Geçici şifreyle girdin', 'You signed in with a temporary password', 'Вы вошли с временным паролем')}</b>${L3('Devam etmek için kendi şifreni belirle.', 'Set your own password to continue.', 'Чтобы продолжить, задайте свой пароль.')}<button class="btn btn-accent" style="margin-top:12px;width:100%;" onclick="asSifreModal()">${t('sifre_belirle')}</button></div>`;
 export function asistanBaslat() {
   document.body.classList.add('portal-modu');
   document.getElementById('asistan-screen').style.display = 'flex';
@@ -231,7 +233,7 @@ export async function asYukle() {
     AS.tarih = d.tarih;
     AS.ad = d.ad;
     AS.siniflar = (d.siniflar || []).map(x => guvenliDeger(x));
-    AS_HATA = '';
+    ata_AS_HATA('');
     AS.siniflar.forEach(s => {
       if (s.durum !== 'acik') return;
       const sunucu = new Set(s.gelenler || []);
@@ -240,18 +242,18 @@ export async function asYukle() {
       if (!kirliydi) AS_SEC[s.id] = new Set(sunucu); // elle değiştirilmiş seçim yenilemede ezilmez
     });
     if (AS_ILK) {
-      AS_ILK = false;
-      AS_ACIK = asIlkAcik();
+      ata_AS_ILK(false);
+      ata_AS_ACIK(asIlkAcik());
     }
   } catch (e) {
-    AS_HATA = e.message || 'Hata';
+    ata_AS_HATA(e.message || 'Hata');
   }
   asRender();
 }
 function asKartAc(id) {
   const s = AS.siniflar.find(x => x.id === id);
   if (!s || s.durum !== 'acik') return;
-  AS_ACIK = AS_ACIK === id ? null : id;
+  ata_AS_ACIK(AS_ACIK === id ? null : id);
   asRender();
   if (AS_ACIK === id) {
     const k = document.getElementById('as-k-' + id);
@@ -261,11 +263,11 @@ function asKartAc(id) {
 async function asKaydet(id) {
   const s = AS.siniflar.find(x => x.id === id);
   if (!s || AS_KAYDEDILIYOR || !asKaydetAcik(s)) return;
-  AS_KAYDEDILIYOR = true;
+  ata_AS_KAYDEDILIYOR(true);
   asKartGuncelle(id);
   try {
     await asApi('a_kaydet', { sinifId: id, gelenler: [...(AS_SEC[id] || [])] });
-    AS_KAYDEDILIYOR = false;
+    ata_AS_KAYDEDILIYOR(false);
     await asYukle();
     toastGoster('✓ ' + L3('Yoklama kaydedildi', 'Attendance saved', 'Посещаемость сохранена'));
     // Kaydedince sıradaki bekleyen derse geç
@@ -275,7 +277,7 @@ async function asKaydet(id) {
       .slice(i + 1)
       .concat(sira.slice(0, i))
       .find(x => !x.alindi);
-    AS_ACIK = sonraki ? sonraki.id : null;
+    ata_AS_ACIK(sonraki ? sonraki.id : null);
     asRender();
     if (sonraki) {
       const k = document.getElementById('as-k-' + sonraki.id);
@@ -285,19 +287,10 @@ async function asKaydet(id) {
       if (sc && sc.scrollTo) sc.scrollTo({ top: 0, behavior: 'smooth' });
     }
   } catch (e) {
-    AS_KAYDEDILIYOR = false;
+    ata_AS_KAYDEDILIYOR(false);
     showToast(e.message || 'Hata', 'error');
     asKartGuncelle(id);
   }
-}
-// Başka modüllerden değiştirilebilen değerler
-/** @param {boolean} v */
-export function ata_AS_ILK(v) {
-  return (AS_ILK = v);
-}
-/** @param {string} v */
-export function ata_AS_TOKEN(v) {
-  return (AS_TOKEN = v);
 }
 export function ata_asApi(v) {
   return (asApi = v);
@@ -307,7 +300,7 @@ export function ata_asistanCikis(v) {
 }
 
 export function baslat() {
-  k = localStorage.getItem('asistan_kullanici');
+  ata_k(localStorage.getItem('asistan_kullanici'));
   document.addEventListener('DOMContentLoaded', () => {
     const i = document.getElementById('login-as-kullanici');
     if (i && k) i.value = k;

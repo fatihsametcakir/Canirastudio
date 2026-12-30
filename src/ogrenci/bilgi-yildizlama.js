@@ -1,16 +1,16 @@
-import { ogrenciOlayKaydi } from './ogrenci-gecmisi.js';
 import { S } from '../cekirdek/durum.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { L3 } from '../dil/ceviri.js';
 import { ozelPaketAktifMi } from '../hesap/ozel-ders.js';
-import { hakSayi } from '../odeme/odeme-iptali.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
 import { closeModal } from '../ortak/pencere.js';
-import { renderAll, setSyncing } from '../uygulama/veri-akisi.js';
+import { renderAll, setSyncing } from '../cekirdek/cizim.js';
 import { sifreliOnayAc } from '../yonetim/sifreli-onay.js';
 import { ham, kisiAd, sahipUyari } from '../yonetim/silme-kilidi-metin.js';
 import { TESTTE } from '../yonetim/silme-kilidi.js';
-import { fsTumBelgeler } from '../yonetim/yedekleme.js';
+import { hakSayi } from '../odeme/odeme-iptal-kaydi.js';
+import { fsTumBelgeler } from '../cekirdek/firestore.js';
+import { ogrenciOlayKaydi } from './olay-kaydi.js';
 
 /* ═══ BİLGİLERİ YILDIZLAMA (data masking): kayıtlı veride, geri dönüşü yok ═══ */
 const yAd = s => {

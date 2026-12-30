@@ -1,37 +1,16 @@
-import { PAGE, S, ata_CUR_SINIF, ata_PAGE, ata_PREV_PAGE } from '../cekirdek/durum.js';
+import { S } from '../cekirdek/durum.js';
 import { simdikiZaman } from '../cekirdek/saat.js';
 import { ayKey, daysLeft } from '../cekirdek/tarih.js';
 import { L3, LC, t } from '../dil/ceviri.js';
 import { hesaplaKayit } from '../hesap/ders-hakki.js';
 import { manuelKisa } from '../hesap/hediye-etiketi.js';
 import { odemeAyiKapsiyorMu } from '../hesap/odeme-ders-tarihleri.js';
-import { setTopbar, showPage } from '../ortak/gezinme.js';
 import { hakGoster } from '../ortak/hak-metni.js';
 import { bitisKisa } from '../ortak/kalan-ders-metni.js';
-import { MASAUSTU, ata_INLINE_SINIF, inlineKaldir, sinifInlineToggle } from '../ortak/masaustu.js';
 import { RENK_GC } from '../ortak/renkler.js';
 import { odemeSatirSigdir } from '../ortak/sigdirma.js';
 import { sinifAcilisMetni } from './sinif-acilisi.js';
 
-export function openSinifDetay(id) {
-  if (MASAUSTU() && PAGE === 'siniflar') {
-    sinifInlineToggle(id);
-    return;
-  }
-  inlineKaldir('sinif-detay');
-  ata_INLINE_SINIF(null);
-  ata_PREV_PAGE(PAGE);
-  ata_PAGE('sinif-detay');
-  ata_CUR_SINIF(id);
-  showPage('sinif-detay');
-  {
-    const f = document.getElementById('mainFab');
-    if (f) f.style.display = 'none';
-  }
-  const si = S.siniflar.find(s => s.id === id);
-  setTopbar(true, si ? si.ad : 'Sınıf');
-  renderSinifDetay(id);
-}
 // Sınıf detayı + Ödemeler sınıf listesi sırası: kalan ders azdan çoğa (−2, −1, 0, 1…), eşitse ada göre; hiç ödemesi olmayan 0'ların başında; ders sayısı olmayan Tek Ders en altta (Ödemeler aramasındaki eski kayıtlar onun da altında)
 /** @param {string} siId */
 export function sinifKalanSira(kayitlar, siId) {

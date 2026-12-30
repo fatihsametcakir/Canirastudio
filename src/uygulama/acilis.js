@@ -1,17 +1,17 @@
 import { asistanBaslat, asistanLoginKontrol } from '../asistan-paneli/panel.js';
 import { S } from '../cekirdek/durum.js';
 import { _paused } from '../cekirdek/veritabani.js';
-import { applyLang } from '../dil/ceviri.js';
 import { egitmenBaslat, egitmenLoginKontrol } from '../egitmen-paneli/baglanti.js';
 import { AKTİF_TEMA, temaUygula } from '../ekran/tema.js';
 import { loginKontrol } from '../giris/yonetici-girisi.js';
-import { waSablonYukle } from '../ortak/whatsapp.js';
 import { otOtoDusKontrol } from '../ozel-ders/saat-islemleri.js';
-import { giderAyarlariniOnbellekleYukle } from '../parametre/gider-ayarlari.js';
-import { PORTAL_OG_ID } from '../portal/portal.js';
 import { portalLoginKontrol, portalOturumBaslat } from '../portal/portal-baglanti.js';
 import { startListeners } from './veri-akisi.js';
 import { urlYoklamaKontrol } from '../yoklama/qr.js';
+import { applyLang } from '../dil/dil-degisimi.js';
+import { giderAyarlariniOnbellekleYukle } from '../parametre/gider-verisi.js';
+import { waSablonYukle } from '../ortak/whatsapp-sablonu.js';
+import { PORTAL_OG_ID } from '../portal/durum.js';
 
 export function baslat() {
   // Görünür yükseklik (iOS adres çubuğu / klavye): 1vh yerine --vh kullanılır

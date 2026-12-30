@@ -1,10 +1,10 @@
-import { YETKI_SAHIP_MI } from './yetkiler.js';
 import { S, S_RAW } from '../cekirdek/durum.js';
 import { db } from '../cekirdek/veritabani.js';
 import { L3, LC } from '../dil/ceviri.js';
-import { onayKendiEposta } from '../onay/onay-talebi.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
-import { waHtmlEsc } from '../ortak/whatsapp.js';
+import { waHtmlEsc } from '../ortak/metin.js';
+import { YETKI_SAHIP_MI } from '../cekirdek/yetki.js';
+import { onayKendiEposta } from '../cekirdek/oturum.js';
 
 export const esc = x => waHtmlEsc(x),
   tl = n => Math.round(Number(n) || 0).toLocaleString(LC()) + ' ₺';

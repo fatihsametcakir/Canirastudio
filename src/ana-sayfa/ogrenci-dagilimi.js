@@ -2,7 +2,7 @@ import { S } from '../cekirdek/durum.js';
 import { LANG } from '../dil/ceviri.js';
 import { ozelPaketAktifMi } from '../hesap/ozel-ders.js';
 import { ogSayilanAktifMi } from '../ogrenci/ogrenci-bilgi.js';
-import { waHtmlEsc } from '../ortak/whatsapp.js';
+import { waHtmlEsc } from '../ortak/metin.js';
 
 // Aktif öğrenci kartındaki "i" düğmesi: kişi sayısı, dağılım ve sınıf kayıtlarını ayrı ayrı gösterir
 const OG_BILGI_METIN = {

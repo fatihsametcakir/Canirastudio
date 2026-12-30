@@ -1,14 +1,8 @@
 import { L3, LC } from '../dil/ceviri.js';
 import { ogDetayDondur } from './detay-islemleri.js';
-import {
-  _PASIF_CTX,
-  ata__PASIF_CTX,
-  ata_ogrenciPasifeAlTamam,
-  ogrenciPasifeAlTamam,
-  pasifHakListe,
-  pasifHakSayi
-} from './ogrenci-durumu.js';
+import { _PASIF_CTX, ata__PASIF_CTX, ata_ogrenciPasifeAlTamam, ogrenciPasifeAlTamam } from './ogrenci-durumu.js';
 import { closeModal, openModal } from '../ortak/pencere.js';
+import { pasifHakListe, pasifHakSayi } from './pasif-metni.js';
 
 /* TEST: iadesiz pasife alırken ders hakkı uyarısı */
 let _pasifTamamOrij;

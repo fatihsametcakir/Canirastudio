@@ -1,7 +1,6 @@
 import { _ogSiraArr, ata__ogSiraArr } from '../ortak/gezinme.js';
 import { __kartUste } from '../ekran/acilir-kart.js';
 import {
-  OG_DANS,
   OG_EGITMEN,
   OG_SINIF,
   ogFiltreKutulari,
@@ -17,6 +16,7 @@ import { L3, t } from '../dil/ceviri.js';
 import { bosCta, ogrenciAdet } from '../ortak/metin.js';
 import { SINIF_GUNLER, saatSiraDegeri } from '../sinif/siniflar-ekrani.js';
 import { RENK_BAR } from '../ortak/renkler.js';
+import { OG_DANS } from './dans-suzgeci.js';
 
 export let _ogGrupAcik;
 export function toggleOgGrupByIdx(gi) {

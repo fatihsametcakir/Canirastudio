@@ -7,6 +7,7 @@ Kaynak bu klasördür; `test.html` ve `test-parca/` buradan üretilir, elle düz
     node tools/otomasyon/hesap-esit.js               # hesaplar canlının kaynağıyla (önce: python3 -B tools/test-uret.py) birebir aynı mı
     node tools/otomasyon/ayni-gorunum.js --hizli     # ekranlar canlının kaynağıyla birebir aynı mı
     node tools/tur-denetimi.js [klasör]              # tür denetimi (çalıştırmadan okur)
+    node tools/baglilik-denetimi.js [dosya]          # halka var mı; dosya verilirse kim kimi kullanıyor
     npx prettier --write "src/**/*.{js,css}"         # biçimlendirme (.prettierrc.json)
 
 ## Klasörler
@@ -31,7 +32,10 @@ Kaynak bu klasördür; `test.html` ve `test-parca/` buradan üretilir, elle düz
 3. Var olan bir işleve davranış eklemenin tek yolu `sarmala('ad', asil => function () { … })` (decorator). Ad yanlışsa derleme durur. Konsolda `ekler()` hangi işlevin kaç ek aldığını gösterir.
 4. Açılışta çalışacak satırlar modülün `baslat()` işlevindedir; sıra `uygulama.js`'tedir. Bir adım hata verirse kalanı çalışmaya devam eder, hata günlüğüne yazılır.
 5. Yalnız düğmeden çağrılan modül `uygulama.js`'in alt listesine eklenir; unutulursa derleme durur.
-6. `hesap/` ekran modüllerinden bir şey almaz; tek istisna ayar verisi (`parametre/`, `sube/`).
+6. Dosyalar halka halinde bağlanmaz: A, B'yi kullanıyorsa B dolaylı da olsa A'yı kullanmaz (circular dependency). Katman sırası: `cekirdek` → `dil/ceviri` → `hesap` → `ortak` → ekranlar; alttaki üsttekini kullanmaz. `hesap/` ekranlardan bir şey almaz, yalnız ayar verisi (`parametre/gider-verisi`, `sube/sube-verisi`, `sube/sube-siniflari`). `tools/baglilik-denetimi.js` denetler; halka çıkarsa en kısa turu yazar.
+   - Ortak parça (durum, metin, kayıt yazma) ayrı dosyaya alınır: ekran `x.js`, okunan durum `durum.js` / `x-verisi.js`, metin `x-metni.js`.
+   - Kaydeden ya da süzen modül ekranı adıyla çizdirir: `ekraniCiz('siniflar')`, hepsi için `renderAll()` (`cekirdek/cizim.js`). Ekranın sahibi adını `cizimKur` ile bildirir.
+   - Sayfa açılınca / pencere kapanınca yapılacak iş, sahibinin `baslat()` işlevinde `SAYFA_ACILINCA` / `PENCERE_KAPANINCA`ya yazılır.
 7. Stil sırası önemlidir: `1-temel` → `2-ekran` → `3-standart` (`stil/index.css`).
 8. Bir dosya 500 satırı geçmez (çeviri sözlükleri hariç); geçecekse konusuna göre bölünür.
 9. Yeni işlevin girişlerinin türü üstüne yazılır (`/** @param {Sinif} si @param {string} ogId */`); yeni veritabanı alanı `tipler.d.ts`e eklenir.

@@ -1,7 +1,6 @@
+import { ekraniCiz } from '../cekirdek/cizim.js';
 import { S } from '../cekirdek/durum.js';
 import { L3 } from '../dil/ceviri.js';
-import { OG_DANS, ata_OG_DANS } from './liste-suzgeci.js';
-import { renderOgrenciler } from './liste.js';
 import { dansAdCevir, dansListe, dansTuruId } from '../sinif/dans-turleri.js';
 
 /* Öğrenciler: dans türü süzgeci (99xzg) */
@@ -27,7 +26,7 @@ function ogDansGoster() {
 }
 export function setOgDans(v) {
   ata_OG_DANS(v);
-  renderOgrenciler();
+  ekraniCiz('ogrenciler');
 }
 export function ogDansKutu() {
   var kutu = document.getElementById('og-dans-kutu'),
@@ -58,4 +57,11 @@ export function ogDansKutu() {
   if (ds.classList.contains('og-durum-act') !== act) ds.classList.toggle('og-durum-act', act);
   var d = goster ? 'block' : 'none';
   if (kutu.style.display !== d) kutu.style.display = d;
+}
+
+export let OG_DANS = 'hepsi';
+// Başka modüllerden değiştirilebilen değerler
+/** @param {string} v */
+export function ata_OG_DANS(v) {
+  return (OG_DANS = v);
 }

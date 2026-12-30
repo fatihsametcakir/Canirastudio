@@ -3,7 +3,7 @@ import { NEDEN, esc, tl } from './silme-kilidi-metin.js';
 import { S } from '../cekirdek/durum.js';
 import { formatDate } from '../cekirdek/tarih.js';
 import { L3 } from '../dil/ceviri.js';
-import { dersOzet } from '../ozel-ders/ozel-ders-iptali.js';
+import { dersOzet } from '../ozel-ders/ders-durumu.js';
 
 /* ═══ İptal edilenler listelerde kalır ═══ */
 const TURAD = () => ({

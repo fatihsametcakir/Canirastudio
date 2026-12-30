@@ -1,5 +1,5 @@
+import { ekraniCiz } from '../cekirdek/cizim.js';
 import { ogrenciAdet } from '../ortak/metin.js';
-import { renderAnasayfa } from './ana-sayfa.js';
 import { S } from '../cekirdek/durum.js';
 import { simdikiZaman } from '../cekirdek/saat.js';
 import { ayKey, daysLeft } from '../cekirdek/tarih.js';
@@ -9,7 +9,7 @@ import { odemeAyiKapsiyorMu } from '../hesap/odeme-ders-tarihleri.js';
 import { ogSayilanAktifMi } from '../ogrenci/ogrenci-bilgi.js';
 import { bitisKisa, kalanDersMetni } from '../ortak/kalan-ders-metni.js';
 import { RENK_BAR } from '../ortak/renkler.js';
-import { waBtnPopup } from '../ortak/whatsapp.js';
+import { waBtnPopup } from '../ortak/whatsapp-dugmesi.js';
 
 let BEK_GRUPLAMA = 'sure',
   BEK_ACIK = new Set();
@@ -28,7 +28,7 @@ export function toggleBekGrup(id) {
 export function setBekGruplama(tip) {
   BEK_GRUPLAMA = tip;
   BEK_ACIK.clear();
-  renderAnasayfa();
+  ekraniCiz('ana-sayfa');
 }
 // Bekleyen Ödeme kartı
 export function bekleyenOdemeHtml(yaklasanlar) {

@@ -1,15 +1,8 @@
-import { CUR_SINIF, PAGE, PREV_PAGE, ata_PAGE, ata_PREV_PAGE } from '../cekirdek/durum.js';
+import { PAGE, PREV_PAGE, ata_PAGE, ata_PREV_PAGE } from '../cekirdek/durum.js';
 import { t } from '../dil/ceviri.js';
-import { openOdemeModal } from '../odeme/odeme-formu.js';
-import { openOgrenciModal } from '../ogrenci/ogrenci-formu.js';
-import { ozelSekme } from '../ozel-ders/haftalik-takvim.js';
-import { ozelEkleBaslat } from '../ozel-ders/ogrenci-ekle.js';
-import { RAPOR_SAYFA_ID_LISTESI } from '../rapor/rapor-gezinme.js';
-import { openSinifOgrenci } from '../sinif/ogrenci-ekle.js';
-import { openSinifModal } from '../sinif/sinif-formu.js';
-import { _SAYFA_DRAWER, ata__SAYFA_DRAWER, drawerAc } from '../uygulama/menu.js';
-import { renderAll } from '../uygulama/veri-akisi.js';
-import { YETKI_GIZLI } from '../yonetim/yetkiler.js';
+import { renderAll } from '../cekirdek/cizim.js';
+import { YETKI_GIZLI } from '../cekirdek/yetki.js';
+import { _SAYFA_DRAWER, ata__SAYFA_DRAWER, drawerAc } from './yan-menu.js';
 
 export let _ogSiraArr;
 
@@ -39,11 +32,14 @@ export function menuSayfaAc(ms) {
   window.scrollTo(0, 0);
 }
 // Nav
+/** Sayfa açılınca çalışacak iş (sahibi kendi baslat() işlevinde yazar)
+ * @type {Record<string, () => void>} */
+export const SAYFA_ACILINCA = {};
 /** @param {string} p */
 export function showPage(p) {
   document.querySelectorAll('.page').forEach(x => x.classList.remove('active'));
   document.getElementById('pg-' + p).classList.add('active');
-  if (p === 'ozel' && typeof ozelSekme === 'function') ozelSekme('takvim', true);
+  if (SAYFA_ACILINCA[p]) SAYFA_ACILINCA[p]();
 }
 /** @param {string} p */
 export function goTo(p, btn) {
@@ -202,14 +198,6 @@ export function setTopbar(d, t = '') {
   if (sagTaraf) sagTaraf.style.display = d ? 'none' : 'flex';
   if (d) topbarBaslikSigdir(); /* düğmeler gizlendikten sonra: önce dar alana göre küçülüp sonra büyüyordu */
 }
-export function fabAction() {
-  if (PAGE === 'ogrenciler') openOgrenciModal();
-  else if (PAGE === 'siniflar') openSinifModal();
-  else if (PAGE === 'sinif-detay') openSinifOgrenci(CUR_SINIF);
-  else if (PAGE === 'ozel') ozelEkleBaslat();
-  else if (PAGE === 'odemeler') openOdemeModal();
-  else openOgrenciModal();
-}
 
 // Başka modüllerden değiştirilebilen değerler
 export function ata__ogSiraArr(v) {
@@ -218,6 +206,36 @@ export function ata__ogSiraArr(v) {
 export function ata_goTo(v) {
   return (goTo = v);
 }
+
+export const RAPOR_SAYFA_ID_LISTESI = [
+  'ders-dus',
+  'islem',
+  'yedek',
+  'veri',
+  'tehlike',
+  'guvenlik',
+  'doluluk',
+  'dans-gelir',
+  'tum-subeler',
+  'studyolar',
+  'subeler',
+  'asistanlar',
+  'aylik-gelir',
+  'gider-rapor',
+  'sinif-detaylari',
+  'gelir-trend',
+  'egitmen-panel',
+  'egitmenler',
+  'odeme-bilgi-ayar',
+  'tutma-orani',
+  'pasif-ogr',
+  'tel-eksik',
+  'ozel-saat',
+  'devamsiz',
+  'yoklama-log',
+  'wa-sablon',
+  'hata-log'
+];
 
 export function baslat() {
   // ── SEKMELER ARASI KAYDIRMA (izole özellik — sorun çıkarsa sadece bu bloğu geri al) ──

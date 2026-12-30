@@ -1,9 +1,9 @@
 import { sarmala } from '../cekirdek/ekler.js';
 import { bildirimYeniSayi } from './bildirim-olaylari.js';
-import { _NOTIF_B, _NOTIF_N, _NOTIF_O } from './bildirimler.js';
 import { LANG } from '../dil/ceviri.js';
 import { ata_onayKarar, onayKarar } from '../onay/onay-karari.js';
 import { geriAlBildirimi } from '../ortak/bildirim-kutusu.js';
+import { _NOTIF_B, _NOTIF_N, _NOTIF_O } from './durum.js';
 
 let L = function (tr, en, ru) {
   return typeof LANG !== 'undefined' && LANG === 'en' ? en : LANG === 'ru' ? ru : tr;

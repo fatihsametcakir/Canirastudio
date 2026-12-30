@@ -1,7 +1,6 @@
 import { S } from '../cekirdek/durum.js';
 import { ayDevamMi, ayLabel } from '../cekirdek/tarih.js';
 import { LC, t } from '../dil/ceviri.js';
-import { egEsc } from '../egitmen-paneli/baglanti.js';
 import { ayHesapla } from '../hesap/ay-hesabi.js';
 import { ozelGelirKalemleri, ozelKalemKomisyon, ozelPaketAktifMi } from '../hesap/ozel-ders.js';
 import { ayBilgiHazirla } from '../hesap/sinif-geliri.js';
@@ -11,9 +10,10 @@ import { closeModal } from '../ortak/pencere.js';
 import { RENK_BAR } from '../ortak/renkler.js';
 import { openOzelPaketModal } from '../ozel-ders/paket-formu.js';
 import { openOzelOdemeModal } from '../ozel-ders/paket-odemesi.js';
-import { ekGelirAdGoster, ekGelirlerListe } from '../parametre/ek-gelirler.js';
 import { SINIF_GUNLER, saatSiraDegeri } from '../sinif/siniflar-ekrani.js';
 import { srRenk } from './gider-raporu.js';
+import { ekGelirAdGoster, ekGelirlerListe } from '../hesap/ek-kalemler.js';
+import { egEsc } from '../ortak/metin.js';
 
 // Ayın sınıfları güne (Pazartesi → Pazar), sonra saate, sonra ada göre; günü bilinmeyen en sonda
 function gelirSinifSirala(gruplar) {

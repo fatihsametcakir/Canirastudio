@@ -4,9 +4,9 @@ import { LC, t } from '../dil/ceviri.js';
 import { ogDonemNoG } from '../hesap/ogrenci-donemleri.js';
 import { ozelPaketOdemeleri } from '../hesap/ozel-ders.js';
 import { odTutarMetni } from './odeme-formu.js';
-import { openModal } from '../ortak/pencere.js';
+import { PENCERE_KAPANINCA, openModal } from '../ortak/pencere.js';
 import { RENK_BAR } from '../ortak/renkler.js';
-import { fmtSaat } from '../ozel-ders/paket-formu.js';
+import { fmtSaat } from '../ortak/metin.js';
 
 // ── ÇAKIŞAN ÖDEMELER (aynı öğrenci, farklı sınıf, çakışan aylar) ────────
 export let SO_TIP = 'hafta',
@@ -148,4 +148,15 @@ export function sonOdemelerFiltre(tip) {
     </div>`;
     })
     .join('');
+}
+
+export function baslat() {
+  // Ödeme ya da paket penceresi kapanınca arkada açık duran liste yenilenir
+  PENCERE_KAPANINCA.push(id => {
+    const el = document.getElementById('m-son-odemeler');
+    if (!el || !el.classList.contains('open') || (id !== 'm-odeme' && id !== 'm-ozel-paket')) return;
+    try {
+      sonOdemelerFiltre(SO_TIP);
+    } catch (e) {}
+  });
 }

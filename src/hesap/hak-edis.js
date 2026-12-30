@@ -7,7 +7,7 @@ import {
   pratikEskiKural
 } from './gider-bolusumu.js';
 import { pratikCumartesiSayisi, pratikKiraTarihte, sinifKiraTarihte } from './kira.js';
-import { egDonemAraligi } from './sinif-donemleri.js';
+import { egDonemAraligi, egDonemIndex } from './sinif-donemleri.js';
 import { sinifGelirDonemProrated, sinifIadeEtkisiDonem } from './sinif-geliri.js';
 import { S } from '../cekirdek/durum.js';
 
@@ -242,4 +242,35 @@ export function sinifDonemPayHesapla(si, donemIdx, aktifSinifSayisi) {
     donemIdx,
     donemAralik
   };
+}
+
+// O ay ÖDEME GÜNÜ gelen (dönem bitişinin ertesi günü o ayda olan) asistan dönem ödemeleri toplamı
+/** @param {Sinif} si @param {Ay} ay @param {number} aktifSay @returns {{ a1: number, a2: number }} */
+export function sinifAsistanOdemeleriAyda(si, ay, aktifSay) {
+  const eg1 = S.egitmenler.find(e => e.id === si.egitmenId),
+    eg2 = S.egitmenler.find(e => e.id === si.egitmen2Id);
+  if (!((eg1 && !eg1.basEgitmen) || (eg2 && !eg2.basEgitmen && (si.asistan2Pct || 0) > 0))) return { a1: 0, a2: 0 };
+  const [y, m] = ay.split('-').map(Number);
+  const ds = /** @param {Date} x */ x =>
+    x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0');
+  const i0 = Math.max(0, egDonemIndex(si, ds(new Date(y, m - 1, 1))) - 1),
+    i1 = egDonemIndex(si, ds(new Date(y, m, 0))) + 1;
+  let a1 = 0,
+    a2 = 0;
+  for (let idx = i0; idx <= i1; idx++) {
+    const ar = egDonemAraligi(si, idx);
+    const og = new Date(ar.bitis);
+    og.setDate(og.getDate() + 1);
+    if (ds(og).slice(0, 7) !== ay) continue;
+    let d;
+    try {
+      d = sinifDonemPayHesapla(si, idx, aktifSay);
+    } catch (e) {
+      continue;
+    }
+    if (!d) continue;
+    a1 += d.asistanOdeme;
+    a2 += d.asistan2Odeme;
+  }
+  return { a1, a2 };
 }
