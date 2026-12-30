@@ -199,6 +199,7 @@ export function renderOgrenciler() {
           L3('Paketi Bitti', 'No Package', 'Нет пакета') +
           '</span>'
         : '');
+    const ikiRozet = paketiBitti && ozelRozet.includes('og-grup-roz'); // iki etiket yan yana adı kısaltıyordu: adın altında
     const _buSinif = !goster && sn; // sınıf grubunun içindeki satır: yalnızca O sınıftaki kayda bakılır
     const donuk = _ak.some(x => x.k.donduruldu && (!_buSinif || x.si.ad === sn));
     const karma = donuk && !_buSinif && _ak.some(x => !x.k.donduruldu); // düz liste: bir sınıfı donuk, bir sınıfı açık
@@ -223,7 +224,7 @@ export function renderOgrenciler() {
     }
     return `<div class="student-item${p ? ' pasif' : ''}${renk ? ' og-satir' : ''}"${renk ? ` style="--sr:${renk};"` : ''}>
       <div class="student-info" onclick="openOgDetay('${og.id}',null${kapsam ? ",'" + kapsam + "'" : ''})">
-        <div class="student-name${karma ? ' donuk-karma' : ''}"${ozelRozet ? ' style="display:flex;align-items:center;gap:5px;"' : ''}><span class="og-hap og-hap-${og.cinsiyet === 'e' ? 'e' : og.cinsiyet === 'k' ? 'k' : 'yok'}"${ozelRozet ? ' style="min-width:0;"' : ''}>${og.ad} ${og.soyad || ''}</span>${pasifBadge}${ozelRozet}${notIcon}</div>${snSpan}
+        <div class="student-name${karma ? ' donuk-karma' : ''}"${ozelRozet ? ' style="display:flex;align-items:center;gap:5px;"' : ''}><span class="og-hap og-hap-${og.cinsiyet === 'e' ? 'e' : og.cinsiyet === 'k' ? 'k' : 'yok'}"${ozelRozet ? ' style="min-width:0;"' : ''}>${og.ad} ${og.soyad || ''}</span>${pasifBadge}${ikiRozet ? '' : ozelRozet}${notIcon}</div>${ikiRozet ? `<div class="og-iki-roz" style="display:flex;align-items:center;gap:5px;margin-top:3px;">${ozelRozet}</div>` : ''}${snSpan}
       </div>
       <div class="student-actions">
         ${dondurDugme}
