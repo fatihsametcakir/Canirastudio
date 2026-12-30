@@ -37,6 +37,9 @@ export function ogeBtnMetin() {
     m = L3('Seçilen Sınıflara Ekle', 'Add to Selected Classes', 'Добавить в выбранные классы');
   return n ? m + ' (' + n + ') →' : m + ' →';
 }
+function ogeTamamMetin() {
+  return L3('Tamam', 'Done', 'Готово') + (OGE_SEC.length ? ' (' + OGE_SEC.length + ')' : '');
+}
 function ogeYenile() {
   var sl = document.getElementById('oge-sel'),
     b = document.getElementById('oge-btn');
@@ -57,12 +60,30 @@ export function ogeAc(alan) {
   cbKapat();
   var liste = ogeDiger();
   if (!liste.length) return;
+  var ilk = OGE_SEC.slice(); // Vazgeç: pencere açılmadan önceki seçim
   var ov = document.createElement('div');
   ov.id = 'cb-ov';
   ov.className = 'cb-combo';
   ov.setAttribute('data-oge', '1');
   var dd = document.createElement('div');
   dd.className = 'cb-dd';
+  var alt = document.createElement('div'),
+    vaz = document.createElement('button'),
+    tamam = document.createElement('button');
+  alt.className = 'cb-alt';
+  vaz.type = tamam.type = 'button';
+  vaz.className = 'btn b-vz';
+  tamam.className = 'btn b-ok';
+  vaz.dataset.fix = tamam.dataset.fix = '1'; // renk her dilde aynı kalsın
+  vaz.textContent = L3('Vazgeç', 'Cancel', 'Отмена');
+  tamam.textContent = ogeTamamMetin();
+  vaz.onclick = function () {
+    OGE_SEC = ilk;
+    ogeYenile();
+    ogeKapat();
+  };
+  tamam.onclick = ogeKapat;
+  alt.append(vaz, tamam);
   liste.forEach(function (si) {
     var b = document.createElement('button');
     b.type = 'button';
@@ -81,6 +102,7 @@ export function ogeAc(alan) {
       b.classList.toggle('sec', sec);
       c.textContent = sec ? '✓' : '';
       ogeYenile();
+      tamam.textContent = ogeTamamMetin();
     };
     dd.appendChild(b);
   });
@@ -128,6 +150,7 @@ export function ogeAc(alan) {
       suz();
     });
   }
+  dd.appendChild(alt);
   ov.appendChild(dd);
   ov.addEventListener('click', function (e) {
     if (e.target === ov) ogeKapat();

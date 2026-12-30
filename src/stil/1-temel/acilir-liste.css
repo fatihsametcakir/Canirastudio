@@ -149,6 +149,19 @@ select:not([data-native]) {
   text-transform: uppercase;
   color: var(--text3);
 }
+#cb-ov .cb-dd .cb-alt {
+  position: sticky;
+  bottom: -4px;
+  z-index: 2;
+  flex: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 0 -4px -4px;
+  padding: 8px;
+  background: var(--surface);
+  border-top: 1px solid var(--border2);
+}
 #cb-ov .cb-dd .cb-ara {
   position: sticky;
   top: 0;
