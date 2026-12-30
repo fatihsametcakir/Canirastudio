@@ -1,5 +1,6 @@
 import { esc, gunluk, ham, kisiAd, sahipMi, sahipUyari, tl } from './silme-kilidi-metin.js';
 import { S } from '../cekirdek/durum.js';
+import { alanYaz } from '../cekirdek/havuz.js';
 import { simdikiZaman } from '../cekirdek/saat.js';
 import { ayKey, bugunTarih, formatDate } from '../cekirdek/tarih.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
@@ -23,7 +24,13 @@ import { seansKisi } from '../ozel-ders/seans-kisi.js';
 import { egBildirimGuncelle } from '../rapor/egitmen-odemeleri.js';
 import { ekraniCiz, renderAll, setSyncing } from '../cekirdek/cizim.js';
 import { EGL_ACIK, egNorm } from './egitmen-bilgi.js';
-import { GIDER_AYARLARI, GIDER_AYARLARI_YUKLENDI, giderAyarlariTazele, giderDocId } from '../parametre/gider-verisi.js';
+import {
+  GIDER_AYARLARI,
+  GIDER_AYARLARI_YUKLENDI,
+  giderAyarlariTazele,
+  giderDocId,
+  giderAlanYaz
+} from '../parametre/gider-verisi.js';
 import { ozelDersKilitliMi } from '../ozel-ders/ders-durumu.js';
 import { fsTumBelgeler } from '../cekirdek/firestore.js';
 
@@ -336,12 +343,11 @@ export async function egitmenPasifUygula() {
         tu[k] = x.tutar;
       });
       await db.collection('ayarlar').doc(giderDocId()).update({ egOdemeler: od, egOdemeTutarlari: tu });
-      GIDER_AYARLARI.egOdemeler = od;
-      GIDER_AYARLARI.egOdemeTutarlari = tu;
+      giderAlanYaz({ egOdemeler: od, egOdemeTutarlari: tu });
     }
     const v = { durum: 'pasif', pasifTarih: bugunTarih() };
     await db.collection('egitmenler').doc(id).update(v);
-    Object.assign(e, v);
+    alanYaz(e, v);
     try {
       for (const o of (await fsTumBelgeler('portal_oturum')).filter(o => o.egitmenId === id))
         await db.collection('portal_oturum').doc(o.id).delete();
@@ -388,8 +394,7 @@ export function egitmenAktifEt(id) {
     async () => {
       try {
         await db.collection('egitmenler').doc(id).update({ durum: 'aktif', pasifTarih: null });
-        e.durum = 'aktif';
-        e.pasifTarih = null;
+        alanYaz(e, { durum: 'aktif', pasifTarih: null });
         gunluk(L3('Eğitmen aktife alındı', 'Instructor made active', 'Преподаватель активирован') + ': ' + e.ad);
         _poll('egitmenler');
         ekraniCiz('egitmenler');

@@ -4,6 +4,7 @@ import { PORTAL_TOKEN, ata_PORTAL_OG_ID, ata_PORTAL_TOKEN } from './durum.js';
 import { t } from '../dil/ceviri.js';
 import { guvenliDeger } from '../cekirdek/guvenli-metin.js';
 import { S } from '../cekirdek/durum.js';
+import { listeYaz } from '../cekirdek/havuz.js';
 
 /** @param {string} islem @param {any} [ekstra] */
 export async function portalApi(islem, ekstra) {
@@ -56,10 +57,16 @@ export async function portalVeriYukle() {
     'tatiller',
     'egitmenler'
   ])
-    S[k] = (d[k] || []).map(x => g(x));
-  S._portalNotlar = (d.notlarim || []).map(x => g(x));
-  S._portalHareket = d.hareketler ? g(d.hareketler) : null;
-  S._portalOzel = d.ozel ? g(d.ozel) : null;
+    listeYaz(
+      k,
+      (d[k] || []).map(x => g(x))
+    );
+  listeYaz(
+    '_portalNotlar',
+    (d.notlarim || []).map(x => g(x))
+  );
+  listeYaz('_portalHareket', d.hareketler ? g(d.hareketler) : null);
+  listeYaz('_portalOzel', d.ozel ? g(d.ozel) : null);
   return { ilkGiris: false };
 }
 export function ata_portalApi(v) {

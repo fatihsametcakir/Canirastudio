@@ -118,6 +118,9 @@ export async function giderAyarlariTazele(force) {
 }
 
 // Başka modüllerden değiştirilebilen değerler
+export function giderAlanYaz(alanlar) {
+  Object.assign(GIDER_AYARLARI, alanlar);
+}
 export function ata_GIDER_AYARLARI(v) {
   return (GIDER_AYARLARI = v);
 }

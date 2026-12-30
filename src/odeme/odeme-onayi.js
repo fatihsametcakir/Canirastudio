@@ -5,6 +5,7 @@ import { L3, t } from '../dil/ceviri.js';
 import { ata__ONAYSIZ, onayGerekliMi } from '../onay/onay-durumu.js';
 import { onayKendiEposta } from '../cekirdek/oturum.js';
 import { S } from '../cekirdek/durum.js';
+import { kayitYenile } from '../cekirdek/havuz.js';
 import { odemeIptalEt } from './odeme-iptal-kaydi.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { ogrenciOlayEkle } from '../ogrenci/olay-kaydi.js';
@@ -37,8 +38,7 @@ export async function onayTalepGonder(tip, od, yeni) {
         await odemeIptalEt(od, si0 ? si0.ad : '?', ek);
       } else {
         await db.collection('odemeler').doc(od.id).update(yeni);
-        const i = S.odemeler.findIndex(o => o.id === od.id);
-        if (i >= 0) S.odemeler[i] = { ...S.odemeler[i], ...yeni, id: od.id };
+        kayitYenile('odemeler', od.id, { ...yeni, id: od.id });
         await ogrenciOlayEkle(
           yeni.ogrenciId || od.ogrenciId,
           yeni.sinifId || od.sinifId,

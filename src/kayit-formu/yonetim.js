@@ -1,4 +1,5 @@
 import { S, S_RAW } from '../cekirdek/durum.js';
+import { kayitEkle } from '../cekirdek/havuz.js';
 import { db } from '../cekirdek/veritabani.js';
 import { L3 } from '../dil/ceviri.js';
 import { KAYIT_DATA, kayitMetinHtml } from './metinler.js';
@@ -279,7 +280,7 @@ export async function kayitBasvuruEkle(id) {
   };
   try {
     const r = await db.collection('ogrenciler').add({ ...data, durum: 'aktif', kayitTarihi: new Date().toISOString() });
-    S.ogrenciler.push({ ...data, durum: 'aktif', id: r.id, _ct: Date.now() });
+    kayitEkle('ogrenciler', { ...data, durum: 'aktif', id: r.id, _ct: Date.now() });
     ogrenciOlayEkle(r.id, null, null, 'ogrenci_eklendi', null, null, {
       ozet: (data.ad + ' ' + (data.soyad || '')).trim()
     });

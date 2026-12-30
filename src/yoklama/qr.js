@@ -1,4 +1,5 @@
 import { S } from '../cekirdek/durum.js';
+import { kayitEkle } from '../cekirdek/havuz.js';
 import { simdikiZaman } from '../cekirdek/saat.js';
 import { bugunTarih } from '../cekirdek/tarih.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
@@ -365,7 +366,7 @@ async function ogrenciQRYaz(og, siniflar, tarih) {
       yaz.map(async si => {
         const y = { ...yokAlan(si.id), ogrenciId: og.id, tarih, olusturma: Date.now() };
         const r = await db.collection('yoklamalar').add(y);
-        S.yoklamalar.push(Object.assign({ id: r && r.id }, y)); // art arda okutmada ikinci kez yazılmasın
+        kayitEkle('yoklamalar', Object.assign({ id: r && r.id }, y)); // art arda okutmada ikinci kez yazılmasın
       })
     );
     try {

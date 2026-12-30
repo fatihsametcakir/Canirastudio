@@ -1,4 +1,5 @@
 import { CUR_KAYIT, CUR_SINIF, S } from '../cekirdek/durum.js';
+import { kayitYenile } from '../cekirdek/havuz.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { ogrenciIadeHesapla } from '../hesap/iade.js';
 import { paketOdemeleriniIsaretle } from '../odeme/manuel-ders.js';
@@ -30,8 +31,7 @@ export async function ogrenciSinifCikarCekirdek(siId, kayitId, ek) {
   if (k.tip === 'paket') await paketOdemeleriniIsaretle(k.ogrenciId, siId);
   const kayitlar = si.kayitlar.filter(x => x.id !== kayitId);
   await db.collection('siniflar').doc(siId).update({ kayitlar });
-  const i = S.siniflar.findIndex(x => x.id === siId);
-  if (i >= 0) S.siniflar[i] = { ...S.siniflar[i], kayitlar };
+  kayitYenile('siniflar', siId, { kayitlar });
   await ogrenciOlayEkle(k.ogrenciId, siId, si.ad, 'cikis', null, null, ek);
   if (/** @type {number} */ (k.manuelHak) > 0)
     await ogrenciOlayEkle(k.ogrenciId, siId, si.ad, 'hak_degisti', null, null, {

@@ -1,4 +1,5 @@
 import { S } from '../cekirdek/durum.js';
+import { kayitYenile, listeDene } from '../cekirdek/havuz.js';
 import { formatDate } from '../cekirdek/tarih.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { egGuncelDonemIndex } from '../hesap/sinif-donemleri.js';
@@ -34,18 +35,11 @@ function odemeOnarimEtki(sinifId, seciliIdSet) {
   const idx = egGuncelDonemIndex(si);
   const once = sinifGelirDonemProrated(si, idx);
   const hedefler = S.odemeler.filter(o => o.sinifId === sinifId && seciliIdSet.has(o.id));
-  const eskiler = hedefler.map(o => o.paketTipi);
-  let sonra = once;
-  try {
-    hedefler.forEach(o => {
-      o.paketTipi = true;
-    });
-    sonra = sinifGelirDonemProrated(si, idx);
-  } finally {
-    hedefler.forEach((o, i) => {
-      o.paketTipi = eskiler[i];
-    });
-  }
+  const sonra = listeDene(
+    'odemeler',
+    S.odemeler.map(o => (hedefler.includes(o) ? { ...o, paketTipi: true } : o)),
+    () => sinifGelirDonemProrated(si, idx)
+  );
   return { donem: idx + 1, once, sonra };
 }
 export function odemeOnarimOnizleme() {
@@ -130,8 +124,7 @@ export async function odemeOnarimUygula() {
       for (const id of secili) {
         try {
           await db.collection('odemeler').doc(id).update({ paketTipi: true });
-          const i = S.odemeler.findIndex(o => o.id === id);
-          if (i >= 0) S.odemeler[i] = { ...S.odemeler[i], paketTipi: true };
+          kayitYenile('odemeler', id, { paketTipi: true });
           ok++;
         } catch (e) {
           hata++;

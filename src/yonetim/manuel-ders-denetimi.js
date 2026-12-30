@@ -1,5 +1,6 @@
 import { kisiAdi } from './kisi-adi.js';
 import { S } from '../cekirdek/durum.js';
+import { alanDene, listeDene } from '../cekirdek/havuz.js';
 import { bugunTarih, formatDateTamYil } from '../cekirdek/tarih.js';
 import { L3, t } from '../dil/ceviri.js';
 import { hesaplaKayit } from '../hesap/ders-hakki.js';
@@ -158,12 +159,7 @@ export function manuelGeriGelen(ogId, si, k) {
           .reduce((t, x) => t + x.tarihler.length, 0)
     );
   if (!fazla || (fazla < 0 && !yeniDuzeltme)) return null;
-  try {
-    k.manuelHak = Math.max(0, kalanM - fazla);
-    y = hesaplaKayit(ogId, si.id);
-  } finally {
-    k.manuelHak = asil;
-  }
+  y = alanDene(k, { manuelHak: Math.max(0, kalanM - fazla) }, () => hesaplaKayit(ogId, si.id));
   const net = x => (x.hak > 0 ? x.hak : -(x.borc || 0));
   if (net(h) <= 0 && net(y) <= -4) return null; // kullanılabilir dersi yok ve −4 gerçek öğrencide olmaz (Fatih'in kuralı): listelenmez (Volkan, 24 Aralık)
   return { h, y, simdi: net(h), olmasi: net(y), gunler, giris, kayitsiz, duzeltme, belirsiz };
@@ -269,21 +265,18 @@ export function donenEksikDersler(ogId, siId) {
       if (x.tarihler[n - 1] > son) son = x.tarihler[n - 1];
     });
   if (!bindi) return null;
-  const eski = S.odemeler,
-    net = h => (h ? (h.hak > 0 ? h.hak : -(h.borc || 0)) : 0),
+  const net = h => (h ? (h.hak > 0 ? h.hak : -(h.borc || 0)) : 0),
     simdi = net(hesaplaKayit(ogId, siId));
-  let olmasi;
-  try {
-    const sil = new Set(grup.flatMap(g => g.sil));
-    S.odemeler = eski
+  const sil = new Set(grup.flatMap(g => g.sil));
+  const olmasi = listeDene(
+    'odemeler',
+    S.odemeler
       .filter(o => !sil.has(o.id))
       .map(o => {
         const g = grup.find(x => x.id === o.id && x.sil.length);
         return g ? { ...o, dersSayisiOzel: g.n, iade: null } : o;
-      });
-    olmasi = net(hesaplaKayit(ogId, siId));
-  } finally {
-    S.odemeler = eski;
-  }
+      }),
+    () => net(hesaplaKayit(ogId, siId))
+  );
   return olmasi > simdi ? { simdi, olmasi } : null;
 }

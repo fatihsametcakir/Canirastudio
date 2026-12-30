@@ -15,7 +15,13 @@ import {
 } from '../hesap/egitmen-odemesi.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
 import { openModal } from '../ortak/pencere.js';
-import { GIDER_AYARLARI, GIDER_AYARLARI_YUKLENDI, giderAyarlariTazele, giderDocId } from '../parametre/gider-verisi.js';
+import {
+  GIDER_AYARLARI,
+  GIDER_AYARLARI_YUKLENDI,
+  giderAyarlariTazele,
+  giderDocId,
+  giderAlanYaz
+} from '../parametre/gider-verisi.js';
 import { waHtmlEsc } from '../ortak/metin.js';
 import { GIDER_AY } from './gider-ayi.js';
 
@@ -41,14 +47,14 @@ export async function egTutarOnayla(k) {
   const eski = GIDER_AYARLARI.egOdemeTutarlari || {},
     yeni = Object.assign({}, eski);
   yeni[k] = f.simdi;
-  GIDER_AYARLARI.egOdemeTutarlari = yeni;
+  giderAlanYaz({ egOdemeTutarlari: yeni });
   try {
     ekraniCiz('gider-raporu');
   } catch (e) {}
   try {
     await db.collection('ayarlar').doc(giderDocId()).update({ egOdemeTutarlari: yeni });
   } catch (e) {
-    GIDER_AYARLARI.egOdemeTutarlari = eski;
+    giderAlanYaz({ egOdemeTutarlari: eski });
     try {
       ekraniCiz('gider-raporu');
     } catch (e2) {}
@@ -237,8 +243,7 @@ export async function egOdemeIsaretle(siId, idx, egId, yapildi) {
     delete yeni[k];
     delete yeniT[k];
   }
-  GIDER_AYARLARI.egOdemeler = yeni;
-  GIDER_AYARLARI.egOdemeTutarlari = yeniT;
+  giderAlanYaz({ egOdemeler: yeni, egOdemeTutarlari: yeniT });
   egBildirimGuncelle();
   try {
     ekraniCiz('gider-raporu');
@@ -246,8 +251,7 @@ export async function egOdemeIsaretle(siId, idx, egId, yapildi) {
   try {
     await db.collection('ayarlar').doc(giderDocId()).update({ egOdemeler: yeni, egOdemeTutarlari: yeniT });
   } catch (e) {
-    GIDER_AYARLARI.egOdemeler = eski;
-    GIDER_AYARLARI.egOdemeTutarlari = eskiT;
+    giderAlanYaz({ egOdemeler: eski, egOdemeTutarlari: eskiT });
     egBildirimGuncelle();
     try {
       ekraniCiz('gider-raporu');

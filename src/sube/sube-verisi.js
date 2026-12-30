@@ -1,5 +1,6 @@
 // Şube listesi, seçili şube ve verinin şubeye göre süzülmesi
 import { S, S_RAW } from '../cekirdek/durum.js';
+import { listeYaz } from '../cekirdek/havuz.js';
 
 /* ── ŞUBE KATMANI ── ayarlar/subeler belgesinde 2+ şube varsa devreye girer; yoksa uygulama eskisi gibi çalışır.
    subeId'si olmayan eski kayıtlar listedeki İLK şubeye (Kadıköy) aittir. Öğrenci ve eğitmen kartları ortak havuzdadır. */
@@ -8,6 +9,10 @@ export let SUBE = {
   liste: /** @type {any[]} */ ([]),
   aktif: /** @type {any} */ (null)
 }; /* son gelen verinin imzası: bellekteki nesneler yerinde değişse de aynı veri ekranı yeniden çizmez (pırpır) */
+/** @param {any} id */
+export function subeAktifYaz(id) {
+  SUBE.aktif = id;
+}
 export function subeAktifMi() {
   return SUBE.liste.length >= 2 && !!SUBE.aktif;
 }
@@ -35,7 +40,7 @@ export function subeSuz(key, arr) {
 }
 export function subeYenidenUygula() {
   [...SUBE_KOLEKSIYON, 'ogrenciler'].forEach(k => {
-    if (S_RAW[k]) S[k] = subeSuz(k, S_RAW[k]);
+    if (S_RAW[k]) listeYaz(k, subeSuz(k, S_RAW[k]));
   });
 }
 /** @param {boolean} yeni */

@@ -1,4 +1,5 @@
 import { CUR_SINIF, S, SEG_TIP, ata_CUR_SINIF, ata_SEG_TIP } from '../cekirdek/durum.js';
+import { kayitYenile } from '../cekirdek/havuz.js';
 import { addDays, bugunTarih } from '../cekirdek/tarih.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { ogSayilanAktifMi } from '../ogrenci/ogrenci-bilgi.js';
@@ -54,8 +55,7 @@ export async function saveSinifOgrenci() {
     ];
     await db.collection('siniflar').doc(CUR_SINIF).update({ kayitlar });
     // Local state güncelle
-    const idx = S.siniflar.findIndex(s => s.id === CUR_SINIF);
-    if (idx >= 0) S.siniflar[idx] = { ...S.siniflar[idx], kayitlar };
+    kayitYenile('siniflar', CUR_SINIF, { kayitlar });
     Promise.all(yeniKayitlar.map(k => ogrenciOlayEkle(k.ogrenciId, CUR_SINIF, si ? si.ad : null, 'giris')));
     closeModal('m-sinif-ogrenci');
     renderAll();

@@ -2,6 +2,7 @@ import { iptalListeHtml } from './iptal-listesi.js';
 import { kilitMetni, kullanimNedenleri } from './kullanim-nedenleri.js';
 import { NEDEN, saf, sahipUyari, tl } from './silme-kilidi-metin.js';
 import { S } from '../cekirdek/durum.js';
+import { alanYaz, kayitCikar, kayitEkle } from '../cekirdek/havuz.js';
 import { sarmala } from '../cekirdek/ekler.js';
 import { FS_PROJECT } from '../cekirdek/ortam.js';
 import { formatDate } from '../cekirdek/tarih.js';
@@ -70,11 +71,8 @@ export function baslat() {
       { col: 'ogrenciGecmisi', add: g }
     ]);
     const lp = S.ozelPaketler.find(x => x.id === p.id);
-    if (lp) {
-      lp.odemeler = kalan;
-      lp.tarih = tarih;
-    }
-    S.ogrenciGecmisi.push({ ...g, id: ids[1] });
+    if (lp) alanYaz(lp, { odemeler: kalan, tarih });
+    kayitEkle('ogrenciGecmisi', { ...g, id: ids[1] });
     _poll('ozelPaketler');
   };
   ONAY_ISLEM.ozel_paket_sil = async (a, ek) => {
@@ -100,9 +98,9 @@ export function baslat() {
       ...ds.map(s => ({ col: 'ozelSeanslar', id: s.id, sil: true })),
       { col: 'ogrenciGecmisi', add: g }
     ]);
-    S.ozelPaketler = S.ozelPaketler.filter(x => x.id !== p.id);
-    S.ozelSeanslar = S.ozelSeanslar.filter(s => s.paketId !== p.id);
-    S.ogrenciGecmisi.push({ ...g, id: ids[ids.length - 1] });
+    kayitCikar('ozelPaketler', x => x.id === p.id);
+    kayitCikar('ozelSeanslar', s => s.paketId === p.id);
+    kayitEkle('ogrenciGecmisi', { ...g, id: ids[ids.length - 1] });
     _poll('ozelPaketler');
     _poll('ozelSeanslar');
   };
@@ -138,10 +136,10 @@ export function baslat() {
     const ids = await db.atomik(ops);
     yeni.forEach(([id, al]) => {
       const p = S.ozelPaketler.find(x => x.id === id);
-      if (p) Object.assign(p, al);
+      if (p) alanYaz(p, al);
     });
-    S.ozelSeanslar = S.ozelSeanslar.filter(x => x.id !== s.id);
-    S.ogrenciGecmisi.push({ ...g, id: ids[ids.length - 1] });
+    kayitCikar('ozelSeanslar', x => x.id === s.id);
+    kayitEkle('ogrenciGecmisi', { ...g, id: ids[ids.length - 1] });
     _poll('ozelPaketler');
     _poll('ozelSeanslar');
   };

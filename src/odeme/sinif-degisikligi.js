@@ -1,8 +1,9 @@
 import { S } from '../cekirdek/durum.js';
+import { kayitCikar, kayitEkle, kayitYenile } from '../cekirdek/havuz.js';
 import { bugunTarih, formatDate } from '../cekirdek/tarih.js';
 import { db } from '../cekirdek/veritabani.js';
-import { hesaplaOdemeDersTarihleri } from './odeme-ders-tarihleri.js';
-import { donemAnahtarlariniHesapla } from './ogrenci-donemleri.js';
+import { hesaplaOdemeDersTarihleri } from '../hesap/odeme-ders-tarihleri.js';
+import { donemAnahtarlariniHesapla } from '../hesap/ogrenci-donemleri.js';
 import { sinifBulTum, sinifSubeIdsi } from '../sube/sube-siniflari.js';
 import { SUBE } from '../sube/sube-verisi.js';
 
@@ -30,8 +31,7 @@ export async function ogrenciSinifDegistirOdemeleriBol(ogId, eskiSiId, yeniSiId,
     const _dn = dusum ? dusum.length : 0;
     if (_dn && !od.paketTipi && !tarihler.length) {
       await db.collection('odemeler').doc(od.id).update({ paketTipi: true });
-      const _i = S.odemeler.findIndex(o => o.id === od.id);
-      if (_i >= 0) S.odemeler[_i] = { ...S.odemeler[_i], paketTipi: true };
+      kayitYenile('odemeler', od.id, { paketTipi: true });
     }
     if (od.iade) {
       sonuc.dokunulmayan++;
@@ -50,8 +50,7 @@ export async function ogrenciSinifDegistirOdemeleriBol(ogId, eskiSiId, yeniSiId,
       // (bkz. hesaplaOdemeDersTarihleri / sinifIlgiliOgrenciIdleri).
       if (!od.paketTipi) {
         await db.collection('odemeler').doc(od.id).update({ paketTipi: true });
-        const idx = S.odemeler.findIndex(o => o.id === od.id);
-        if (idx >= 0) S.odemeler[idx] = { ...S.odemeler[idx], paketTipi: true };
+        kayitYenile('odemeler', od.id, { paketTipi: true });
       }
       sonuc.dokunulmayan++;
       continue;
@@ -83,21 +82,17 @@ export async function ogrenciSinifDegistirOdemeleriBol(ogId, eskiSiId, yeniSiId,
           not: notT,
           ..._tamEk
         });
-      const idx = S.odemeler.findIndex(o => o.id === od.id);
-      if (idx >= 0) {
-        if (subeArasi)
-          S.odemeler.splice(idx, 1); // başka şubeye geçti: bu şubenin görünümünden çıkar
-        else
-          S.odemeler[idx] = {
-            ...S.odemeler[idx],
-            sinifId: yeniSiId,
-            aylar: yeniAylarTam,
-            paketTipi: true,
-            dersSayisiOzel: tarihler.length,
-            not: notT,
-            ..._tamEk
-          };
-      }
+      if (subeArasi)
+        kayitCikar('odemeler', o => o.id === od.id); // başka şubeye geçti: bu şubenin görünümünden çıkar
+      else
+        kayitYenile('odemeler', od.id, {
+          sinifId: yeniSiId,
+          aylar: yeniAylarTam,
+          paketTipi: true,
+          dersSayisiOzel: tarihler.length,
+          not: notT,
+          ..._tamEk
+        });
       sonuc.tasinanTam++;
       continue;
     }
@@ -117,16 +112,13 @@ export async function ogrenciSinifDegistirOdemeleriBol(ogId, eskiSiId, yeniSiId,
       .collection('odemeler')
       .doc(od.id)
       .update({ tutar: eskiTutar, aylar: eskiAylar, not: not_, paketTipi: true, dersSayisiOzel: gecmis.length });
-    const eskiIdx = S.odemeler.findIndex(o => o.id === od.id);
-    if (eskiIdx >= 0)
-      S.odemeler[eskiIdx] = {
-        ...S.odemeler[eskiIdx],
-        tutar: eskiTutar,
-        aylar: eskiAylar,
-        not: not_,
-        paketTipi: true,
-        dersSayisiOzel: gecmis.length
-      };
+    kayitYenile('odemeler', od.id, {
+      tutar: eskiTutar,
+      aylar: eskiAylar,
+      not: not_,
+      paketTipi: true,
+      dersSayisiOzel: gecmis.length
+    });
     /** @type {Omit<Odeme, 'id'>} */
     const yeniData = {
       ogrenciId: ogId,
@@ -145,7 +137,7 @@ export async function ogrenciSinifDegistirOdemeleriBol(ogId, eskiSiId, yeniSiId,
     };
     if (subeArasi) yeniData.subeId = hedefSube; // aksi halde o an seçili şubenin etiketi vurulurdu
     const yeniSonuc = await db.collection('odemeler').add(yeniData);
-    if (!subeArasi) S.odemeler.push({ ...yeniData, id: yeniSonuc.id }); // şubeler arası: hedef şube görünümünde yoklama/poll ile gelir
+    if (!subeArasi) kayitEkle('odemeler', { ...yeniData, id: yeniSonuc.id }); // şubeler arası: hedef şube görünümünde yoklama/poll ile gelir
     sonuc.bolunen++;
   }
   return sonuc;

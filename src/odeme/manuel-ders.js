@@ -1,4 +1,5 @@
 import { S } from '../cekirdek/durum.js';
+import { alanDene, alanYaz, kayitEkle, kayitYenile, listeDene } from '../cekirdek/havuz.js';
 import { bugunTarih } from '../cekirdek/tarih.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { L3, t } from '../dil/ceviri.js';
@@ -33,11 +34,8 @@ export function manuelHediyePlan(siId, ogId) {
           ]
         }
   );
-  const eskiK = si.kayitlar,
-    eskiO = S.odemeler;
-  let /** @type {any} */ od, sonra;
-  try {
-    si.kayitlar = kayitlar;
+  let /** @type {any} */ od;
+  const sonra = alanDene(si, { kayitlar }, () => {
     od = {
       ogrenciId: ogId,
       sinifId: siId,
@@ -54,12 +52,8 @@ export function manuelHediyePlan(siId, ogId) {
       zincirDevam: true
     };
     manuelKuralEkle(od);
-    S.odemeler = [...eskiO, { .../** @type {Odeme} */ (od), id: '_dene' }];
-    sonra = hesaplaKayit(ogId, siId);
-  } finally {
-    si.kayitlar = eskiK;
-    S.odemeler = eskiO;
-  }
+    return listeDene('odemeler', [...S.odemeler, { ...od, id: '_dene' }], () => hesaplaKayit(ogId, siId));
+  });
   return {
     si,
     k,
@@ -126,8 +120,8 @@ export function manuelHediyeyeCevir(siId, ogId) {
           await db.collection('siniflar').doc(siId).update({ kayitlar: q.si.kayitlar });
           throw e;
         }
-        q.si.kayitlar = q.kayitlar;
-        S.odemeler.push({ .../** @type {Odeme} */ (q.od), id: r.id });
+        alanYaz(q.si, { kayitlar: q.kayitlar });
+        kayitEkle('odemeler', { .../** @type {Odeme} */ (q.od), id: r.id });
         await ogrenciOlayEkle(ogId, siId, q.si.ad, 'hak_degisti', null, null, {
           ozet: q.n + ' manuel ders hediye derse çevrildi',
           manuel: { tur: 'cikar', adet: -q.n, once: q.k.manuelHak || 0, sonra: (q.k.manuelHak || 0) - q.n }
@@ -155,8 +149,7 @@ export async function paketOdemeleriniIsaretle(ogId, siId) {
   for (const od of dokunulacaklar) {
     try {
       await db.collection('odemeler').doc(od.id).update({ paketTipi: true });
-      const idx = S.odemeler.findIndex(o => o.id === od.id);
-      if (idx >= 0) S.odemeler[idx] = { ...S.odemeler[idx], paketTipi: true };
+      kayitYenile('odemeler', od.id, { paketTipi: true });
     } catch (e) {
       /* işaretleme başarısız olursa ana işlemi engellemez */
     }

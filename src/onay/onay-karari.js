@@ -1,5 +1,6 @@
 import { bildirimlerAc } from '../bildirim/bildirimler.js';
 import { S } from '../cekirdek/durum.js';
+import { kayitYenile } from '../cekirdek/havuz.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { t } from '../dil/ceviri.js';
 import { ONAY_ISLEM, OnayGecersiz } from './onay-islemleri.js';
@@ -99,8 +100,7 @@ export async function onayKarar(id, karar) {
           await odemeIptalEt({ ...x.eski, id: x.odemeId }, x.sinifAd, ek);
         } else {
           await db.collection('odemeler').doc(x.odemeId).update(x.yeni);
-          const i = S.odemeler.findIndex(o => o.id === x.odemeId);
-          if (i >= 0) S.odemeler[i] = { ...S.odemeler[i], ...x.yeni, id: x.odemeId };
+          kayitYenile('odemeler', x.odemeId, { ...x.yeni, id: x.odemeId });
           await ogrenciOlayEkle(
             x.yeni.ogrenciId || x.ogrenciId,
             x.yeni.sinifId || x.sinifId,

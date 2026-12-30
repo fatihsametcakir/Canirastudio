@@ -1,4 +1,5 @@
 import { S } from '../cekirdek/durum.js';
+import { alanYaz, kayitEkle } from '../cekirdek/havuz.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { L3 } from '../dil/ceviri.js';
 import { ozelPaketAktifMi } from '../hesap/ozel-ders.js';
@@ -251,15 +252,15 @@ export async function yildizUygula(og) {
   ]);
   [S.ogrenciler, ham('ogrenciler')].forEach(L => {
     const o = L.find(x => x.id === id);
-    if (o) Object.assign(o, v);
+    if (o) alanYaz(o, v);
   });
   degis.forEach(([c, b, u]) =>
     [S[c], ham(c)].forEach(L => {
       const o = (L || []).find(x => x.id === b);
-      if (o) Object.assign(o, u);
+      if (o) alanYaz(o, u);
     })
   );
-  S.ogrenciGecmisi.push({ ...g, id: ids[1] });
+  kayitEkle('ogrenciGecmisi', { ...g, id: ids[1] });
   ['ogrenciler', 'ogrenciGecmisi', 'sinifGecmisi', 'odemeler'].forEach(k => _poll(k));
   try {
     renderAll();

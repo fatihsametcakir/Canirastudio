@@ -1,4 +1,5 @@
 import { S } from '../cekirdek/durum.js';
+import { alanYaz, kayitCikar, kayitEkle } from '../cekirdek/havuz.js';
 import { bugunTarih } from '../cekirdek/tarih.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { egTab } from '../egitmen-paneli/panel.js';
@@ -228,7 +229,7 @@ export function testEgApiKur() {
         kaynak: 'egitmen'
       };
       var r = await db.collection('ozelSeanslar').add(yeni);
-      S.ozelSeanslar.push(Object.assign({ id: r.id }, yeni));
+      kayitEkle('ozelSeanslar', Object.assign({ id: r.id }, yeni));
       try {
         _poll('ozelSeanslar');
       } catch (e) {}
@@ -248,7 +249,7 @@ export function testEgApiKur() {
         studyo: /^b/.test(String(ek.studyo)) ? String(ek.studyo) : Number(ek.studyo)
       };
       await db.collection('ozelSeanslar').doc(ek.id).update(alan);
-      Object.assign(sx, alan);
+      alanYaz(sx, alan);
       try {
         _poll('ozelSeanslar');
       } catch (e) {}
@@ -256,9 +257,7 @@ export function testEgApiKur() {
     }
     if (islem === 'e_plan_sil') {
       await db.collection('ozelSeanslar').doc(ek.id).delete();
-      S.ozelSeanslar = S.ozelSeanslar.filter(function (x) {
-        return x.id !== ek.id;
-      });
+      kayitCikar('ozelSeanslar', x => x.id === ek.id);
       try {
         _poll('ozelSeanslar');
       } catch (e) {}

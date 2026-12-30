@@ -1,6 +1,7 @@
 import { ekraniCiz } from '../cekirdek/cizim.js';
 import { ogAcikKayitlar } from './ogrenci-bilgi.js';
 import { S } from '../cekirdek/durum.js';
+import { alanYaz } from '../cekirdek/havuz.js';
 import { formatDate } from '../cekirdek/tarih.js';
 import { db } from '../cekirdek/veritabani.js';
 import { L3, LC } from '../dil/ceviri.js';
@@ -33,7 +34,7 @@ export async function ogSadeceOzelIsaretle(ogId) {
   const og = S.ogrenciler.find(o => o.id === ogId);
   if (!og || og.asistan || og.sadeceOzelDers || ogAcikKayitlar(/** @type {string} */ (ogId)).length) return;
   await db.collection('ogrenciler').doc(ogId).update({ sadeceOzelDers: true });
-  og.sadeceOzelDers = true;
+  alanYaz(og, { sadeceOzelDers: true });
 }
 // Süren (bitmemiş) özel ders paketlerinde kalan toplam saat
 /** @param {string} ogId */

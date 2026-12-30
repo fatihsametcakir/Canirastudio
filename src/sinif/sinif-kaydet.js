@@ -5,6 +5,7 @@ import { sinifDonemBaslangic } from '../hesap/sinif-donemleri.js';
 import { EDIT_SINIF } from './sinif-formu.js';
 import { SEVIYE_TR, seviyeAd } from './sinif-seviyesi.js';
 import { S } from '../cekirdek/durum.js';
+import { alanYaz } from '../cekirdek/havuz.js';
 import { eksikGoster, eksikTemizle } from '../ortak/form-denetimi.js';
 import { setSyncing } from '../cekirdek/cizim.js';
 import { bugunTarih, formatDate } from '../cekirdek/tarih.js';
@@ -208,7 +209,7 @@ export async function sinifLegacyKiraTemizle() {
   try {
     await db.collection('siniflar').doc(EDIT_SINIF).update({ kira: null });
     const si = S.siniflar.find(s => s.id === EDIT_SINIF);
-    if (si) si.kira = null;
+    if (si) alanYaz(si, { kira: null });
     const legacyBox = document.getElementById('si-legacy-kira-box');
     if (legacyBox) legacyBox.style.display = 'none';
     _poll('siniflar');

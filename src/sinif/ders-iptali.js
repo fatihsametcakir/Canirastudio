@@ -1,5 +1,6 @@
 import { sinifOlayEkle } from './sinif-gecmisi.js';
 import { S } from '../cekirdek/durum.js';
+import { kayitYenile } from '../cekirdek/havuz.js';
 import { bugunTarih, formatDate, otTarihStr } from '../cekirdek/tarih.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { L3 } from '../dil/ceviri.js';
@@ -176,8 +177,7 @@ export async function dersIptalKaydet(onayli) {
       sinifOlayEkle(id, 'ders_iptal', null, null, {
         ozet: tarihler.map(x => formatDate(x)).join(', ') + ' tarihli ders iptal edildi'
       });
-      const i = S.siniflar.findIndex(x => x.id === id);
-      if (i >= 0) S.siniflar[i] = { ...S.siniflar[i], iptalTarihleri: iptal, iptalGiris, kayitlar };
+      kayitYenile('siniflar', id, { iptalTarihleri: iptal, iptalGiris, kayitlar });
     }
     for (const d of _dusLog)
       await ogrenciOlayEkle(d[0], d[1], d[2], 'hak_degisti', null, null, {
@@ -237,8 +237,7 @@ export function dersIptalKaldir(siId, tarih) {
         const iptal = ((fresh.exists && fresh.data().iptalTarihleri) || []).filter(x => x !== tarih);
         await db.collection('siniflar').doc(siId).update({ iptalTarihleri: iptal });
         sinifOlayEkle(siId, 'ders_iptal', null, null, { ozet: formatDate(tarih) + ' ders iptali kaldırıldı' });
-        const i = S.siniflar.findIndex(x => x.id === siId);
-        if (i >= 0) S.siniflar[i] = { ...S.siniflar[i], iptalTarihleri: iptal };
+        kayitYenile('siniflar', siId, { iptalTarihleri: iptal });
         _poll('siniflar');
         renderAll();
         if (_IPTAL_CTX) dersIptalCiz();

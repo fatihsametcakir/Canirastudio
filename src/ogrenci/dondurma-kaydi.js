@@ -1,5 +1,6 @@
 /* Dondurma ve çözmenin kaydedilmesi, süresi dolunca kendiliğinden çözülme */
 import { S, S_IMZA, S_RAW } from '../cekirdek/durum.js';
+import { alanYaz, kayitCikar, kayitEkle, kayitYenile } from '../cekirdek/havuz.js';
 import { hesaplaOdemeDersTarihleri } from '../hesap/odeme-ders-tarihleri.js';
 import { donemAnahtarlariniHesapla } from '../hesap/ogrenci-donemleri.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
@@ -36,8 +37,7 @@ export async function paketOdemeleriniYenidenEtiketle(ogId, siId) {
     if (eskiAylarStr === yeniAylarStr && od.dersSayisiOzel === tarihler.length) continue; // değişiklik yok, gereksiz yazma
     try {
       await db.collection('odemeler').doc(od.id).update({ aylar: yeniAylar, dersSayisiOzel: tarihler.length });
-      const idx = S.odemeler.findIndex(o => o.id === od.id);
-      if (idx >= 0) S.odemeler[idx] = { ...S.odemeler[idx], aylar: yeniAylar, dersSayisiOzel: tarihler.length };
+      kayitYenile('odemeler', od.id, { aylar: yeniAylar, dersSayisiOzel: tarihler.length });
     } catch (e) {
       /* etiket güncellenemezse ana işlemi engellemez */
     }
@@ -62,15 +62,15 @@ export async function donmaKaydet(siId, kayitId, degis, olay, ogAlan) {
   const { _id, ...veri } = olay;
   ops.push({ col: 'ogrenciGecmisi', add: veri, id: _id });
   const ids = await db.atomik(ops);
-  si.kayitlar = kayitlar;
+  alanYaz(si, { kayitlar });
   const rs = ((typeof S_RAW !== 'undefined' && S_RAW.siniflar) || []).find(x => x.id === siId);
-  if (rs) rs.kayitlar = kayitlar;
+  if (rs) alanYaz(rs, { kayitlar });
   if (ogAlan) {
     const o = S.ogrenciler.find(x => x.id === k.ogrenciId);
-    if (o) Object.assign(o, ogAlan);
+    if (o) alanYaz(o, ogAlan);
   }
   const yid = ids[ids.length - 1];
-  if (!S.ogrenciGecmisi.some(g => g.id === yid)) S.ogrenciGecmisi.push({ ...veri, id: yid });
+  if (!S.ogrenciGecmisi.some(g => g.id === yid)) kayitEkle('ogrenciGecmisi', { ...veri, id: yid });
   return k;
 }
 /** @param {string} siId @param {string} kayitId */
@@ -115,14 +115,14 @@ export function donmaEsitle() {
       if (/** @type {Donma} */ (g.donma).acik && /** @type {Donma} */ (g.donma).ders) {
         const s = donmaSonu(si, g.tarih, /** @type {Donma} */ (g.donma).ders);
         if (s !== /** @type {Donma} */ (g.donma).son) {
-          g.donma = { ...g.donma, son: s };
+          alanYaz(g, { donma: { ...g.donma, son: s } });
           uzat = s;
         }
       } // sonradan girilen/silinen tatil: bitiş seçilmemişse hak ders sayısıyla sürer
       const doldu = bugun > /** @type {Donma} */ (g.donma).son,
         donuk = !doldu && bugun >= g.tarih;
       if (!!k.donduruldu !== donuk || uzat || doldu) {
-        k.donduruldu = donuk;
+        alanYaz(k, { donduruldu: donuk });
         is.push({ si, k, g, donuk, doldu, uzat });
       }
     });
@@ -174,7 +174,7 @@ export async function donmaIsle(x) {
     const er = donmaErkenCoz(x.g);
     if (er) {
       await db.collection('ogrenciGecmisi').doc(er.id).delete();
-      S.ogrenciGecmisi = S.ogrenciGecmisi.filter(y => y.id !== er.id);
+      kayitCikar('ogrenciGecmisi', y => y.id === er.id);
       await paketOdemeleriniYenidenEtiketle(x.k.ogrenciId, x.si.id);
       _poll('siniflar');
       _poll('ogrenciGecmisi');

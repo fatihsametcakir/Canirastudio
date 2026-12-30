@@ -1,4 +1,5 @@
 import { CUR_KAYIT, CUR_SINIF, S } from '../cekirdek/durum.js';
+import { alanYaz } from '../cekirdek/havuz.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { L3 } from '../dil/ceviri.js';
 import { dersSiniri } from '../hesap/ders-saati.js';
@@ -31,7 +32,7 @@ export function kayitTipDegistir() {
           x.id !== CUR_KAYIT ? x : { ...x, tip: yeni, paketeGecis: yeni === 'paket' ? dersSiniri(si) : null }
         );
         await db.collection('siniflar').doc(CUR_SINIF).update({ kayitlar });
-        si.kayitlar = /** @type {Kayit[]} */ (kayitlar);
+        alanYaz(si, { kayitlar });
         ogrenciOlayEkle(k.ogrenciId, CUR_SINIF, si.ad, 'hak_degisti', null, null, {
           ozet: 'Kayıt türü: ' + (yeni === 'paket' ? 'Tek Ders → Paket' : 'Paket → Tek Ders')
         });

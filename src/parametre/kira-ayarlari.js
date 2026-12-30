@@ -1,4 +1,5 @@
 import { S } from '../cekirdek/durum.js';
+import { alanYaz } from '../cekirdek/havuz.js';
 import { bugunTarih, formatDate, formatDateTamYil } from '../cekirdek/tarih.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { L3, LC, t } from '../dil/ceviri.js';
@@ -21,7 +22,7 @@ export async function tumLegacyKiralariTemizle() {
       try {
         for (const si of legacySiniflar) {
           await db.collection('siniflar').doc(si.id).update({ kira: null });
-          si.kira = null;
+          alanYaz(si, { kira: null });
         }
         _poll('siniflar');
         ekraniCiz('parametreler');

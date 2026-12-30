@@ -1,6 +1,7 @@
 // Özel ders saatinin paketten düşülmesi (veritabanına yazar)
 import { db } from '../cekirdek/veritabani.js';
 import { S } from '../cekirdek/durum.js';
+import { alanYaz } from '../cekirdek/havuz.js';
 
 // Yazmadan önce paketi sunucudan taze okur: ekrandaki kopya eskiyse (başka cihaz/ekran saat düştüyse)
 // üzerine yazıp düşümü kaybetmeyi önler.
@@ -10,9 +11,7 @@ export async function ozelPaketTazele(p) {
     const d = await db.collection('ozelPaketler').doc(p.id).get();
     if (d.exists) {
       const v = d.data();
-      p.yapilanSaat = v.yapilanSaat;
-      p.toplamSaat = v.toplamSaat;
-      p.aktif = v.aktif;
+      alanYaz(p, { yapilanSaat: v.yapilanSaat, toplamSaat: v.toplamSaat, aktif: v.aktif });
     }
   } catch (e) {}
   return p;
@@ -29,7 +28,6 @@ export async function ozelDusumUygula(plan, sonDersTarihi) {
     const alanlar = { yapilanSaat: yeni, aktif: yeni < toplamS };
     if (sonDersTarihi) alanlar.sonDersTarihi = sonDersTarihi;
     await db.collection('ozelPaketler').doc(p.id).update(alanlar);
-    p.yapilanSaat = yeni;
-    p.aktif = yeni < toplamS; // ekran poll'u beklemeden güncellensin
+    alanYaz(p, { yapilanSaat: yeni, aktif: yeni < toplamS }); // ekran poll'u beklemeden güncellensin
   }
 }

@@ -1,5 +1,6 @@
 import { kisiAdi } from '../yonetim/kisi-adi.js';
 import { S } from '../cekirdek/durum.js';
+import { kayitEkle } from '../cekirdek/havuz.js';
 import { AUTH } from '../cekirdek/oturum.js';
 import { bugunTarih } from '../cekirdek/tarih.js';
 import { db } from '../cekirdek/veritabani.js';
@@ -23,7 +24,7 @@ export async function sinifOlayEkle(sinifId, olay, eskiDeger, yeniDeger, ek) {
       ...(ek || {})
     };
     const result = await db.collection('sinifGecmisi').add(yeniKayit);
-    S.sinifGecmisi.push({ ...yeniKayit, id: result.id });
+    kayitEkle('sinifGecmisi', { ...yeniKayit, id: result.id });
   } catch (e) {
     /* günlük tutulamazsa sessizce geç, ana işlemi engellemez */
   }
