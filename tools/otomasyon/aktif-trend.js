@@ -1,0 +1,56 @@
+// Aktif Öğrenci Trendi (Fatih 31 Aralık 00:54): ay sonu sayıları elle türetildi; son nokta karttaki sayıyla aynı; önceki + gelen − ayrılan = sayı
+const { tarayici, sayfaAc, bugunKur } = require('./ortak');
+// Bugün 15 Aralık 2026. Pasif/aktif kayıtları 10 Ekim 2026'da tutulmaya başladı
+function kur() {
+  const ms = t => new Date(t + 'T10:00:00').getTime(), od = (id, o, t, ek) => ({ id, ogrenciId: o, sinifId: 's1', tutar: 1000, tarih: t, odTip: 'aylik', aylar: ['d1'], ...ek }), ol = (id, o, olay, t, k) => ({ id, ogrenciId: o, olay, tarih: t, olusturma: ms(k || t) });
+  _poll = () => { };
+  S.siniflar = [{ id: 's1', ad: 'Sınıf A', gun: 'Salı', saat: '20:00', durum: 'aktif', kayitlar: [] }]; S.egitmenler = []; S.yoklamalar = []; S.ozelSeanslar = [];
+  const og = (id, ek) => ({ id, ad: id, soyad: 'X', durum: 'aktif', _ct: ms('2026-10-05'), ...ek });
+  S.ogrenciler = [og('a'), og('b'), og('c', { durum: 'pasif', pasifTarih: ms('2026-11-20') }), og('d', { durum: 'pasif' }), og('e'), og('f', { asistan: true }), og('g', { _ct: ms('2026-12-02') }), og('h'), og('i')];
+  S.odemeler = [
+    od('1', 'a', '2026-06-10'), od('2', 'a', '2026-07-08'), od('3', 'a', '2026-08-05', { aylar: ['d3', 'd4', 'd5'] }), od('4', 'a', '2026-11-03'), // Haziran'dan beri sürekli
+    od('5', 'b', '2026-10-13'), // 10 Kasım'da pasif, 8 Aralık'ta aktif
+    od('6', 'c', '2026-07-14'), od('6b', 'c', '2026-08-11'), od('6c', 'c', '2026-09-08'), od('6d', 'c', '2026-10-06'), // 20 Kasım'da pasif
+    od('7', 'd', '2026-06-20'), // pasif, günü kayıtlı değil: paket 18 Temmuz'da bitti
+    od('8', 'e', '2026-06-02'), od('9', 'e', '2026-10-20'), // 30 Haziran - 20 Ekim arası kayıtsız uzun ara
+    od('10', 'f', '2026-06-02'), // asistan: hiç sayılmaz
+    od('11', 'h', '2026-06-16'), od('12', 'h', '2026-11-24') // uzun boşluk ama dondurulmuş: aktif sayılır
+  ];
+  S.ozelPaketler = [{ id: 'p1', ogrenciId: 'i', tarih: '2026-09-01', toplamSaat: 5, yapilanSaat: 5 }]; // özel ders öğrencisi, Eylül'den beri
+  S.ogrenciGecmisi = [ol('x1', 'z', 'pasif', '2026-10-10'), ol('x2', 'b', 'pasif', '2026-11-10'), ol('x3', 'b', 'aktif', '2026-12-08'), ol('x4', 'c', 'pasif', '2026-11-20'), ol('x5', 'h', 'dondur', '2026-07-10'), ol('x6', 'h', 'coz', '2026-11-20')];
+}
+// Haziran: a d h (e'nin paketi 30 Haziran'da bitti) · Temmuz: a c h (d gitti) · Ağustos: a c h · Eylül: +i · Ekim: +b +e · Kasım: b c gitti · Aralık: +b +g
+const BEKLENEN = [['2026-06', 3, 1], ['2026-07', 3, 1, 1, 1], ['2026-08', 3, 1, 0, 0], ['2026-09', 4, 1, 1, 0], ['2026-10', 6, 1, 2, 0], ['2026-11', 4, 0, 0, 2], ['2026-12', 6, 0, 2, 0]];
+async function kos({ dosya = 'test.html', resim } = {}) {
+  const b = await tarayici(), H = []; let n = 0;
+  try {
+    const p = await sayfaAc(b, dosya, { genislik: 360 }); await bugunKur(p, '2026-12-15'); await p.evaluate(kur);
+    const L = await p.evaluate(() => aktifTrendHesapla());
+    n++; if (L.length !== BEKLENEN.length) H.push(`  ✗ ${L.length} ay çıktı, beklenen ${BEKLENEN.length}: ${L.map(x => x.key)}`);
+    BEKLENEN.forEach(([k, s, y, g, a], i) => { const x = L[i] || {}; n++; if (x.key !== k || x.sayi !== s || x.yaklasik !== !!y || (i && (x.gelen !== g || x.ayrilan !== a))) H.push(`  ✗ ${k}: beklenen ${s} (+${g} −${a}, yaklaşık ${!!y}), çıkan ${JSON.stringify(x)}`); });
+    L.forEach((x, i) => { n++; if (i && L[i - 1].sayi + x.gelen - x.ayrilan !== x.sayi) H.push(`  ✗ ${x.key}: önceki + gelen − ayrılan tutmuyor`); });
+    // Rastgele okullar: son nokta hep karttaki sayı, hesap veriyi değiştirmez
+    const r = await p.evaluate(() => { let kotu = 0; const g = () => new Date(2025, Math.floor(Math.random() * 24), 1 + Math.floor(Math.random() * 28)).toLocaleDateString('sv-SE'), id = () => 'o' + Math.floor(Math.random() * 40);
+      const sakla = { ...S }; for (let k = 0; k < 150; k++) { S.ogrenciler = Array.from({ length: 40 }, (_, i) => ({ id: 'o' + i, ad: 'A', durum: Math.random() < .5 ? 'pasif' : 'aktif', asistan: Math.random() < .1, pasifTarih: Math.random() < .3 ? Date.parse(g()) : undefined, _ct: Math.random() < .8 ? Date.parse(g()) : undefined }));
+        S.odemeler = Array.from({ length: 90 }, (_, i) => ({ id: 'd' + i, ogrenciId: id(), sinifId: 's1', tarih: g(), aylar: ['d1'], odTip: 'aylik' })); S.ogrenciGecmisi = Array.from({ length: 60 }, (_, i) => ({ id: 'g' + i, ogrenciId: id(), olay: ['pasif', 'aktif', 'giris', 'dondur'][i % 4], tarih: g(), olusturma: i }));
+        const once = JSON.stringify([S.ogrenciler, S.odemeler, S.ogrenciGecmisi]), t = aktifTrendHesapla(), gercek = S.ogrenciler.filter(o => o.durum === 'aktif' && !o.asistan).length;
+        if (t[t.length - 1].sayi !== gercek || t.some((x, i) => i && t[i - 1].sayi + x.gelen - x.ayrilan !== x.sayi) || once !== JSON.stringify([S.ogrenciler, S.odemeler, S.ogrenciGecmisi])) kotu++; } Object.assign(S, sakla); return kotu; });
+    n += 150; if (r) H.push(`  ✗ rastgele 150 okulun ${r} tanesinde son nokta karttaki sayıdan farklı`);
+    for (const [dil, tema] of [['tr', 'varsayilan'], ['tr', 'white'], ['en', 'white'], ['ru', 'varsayilan']]) {
+      await p.evaluate(([d, t]) => { LANG = d; applyLang(); temaUygula(t); renderAll(); goTo('anasayfa'); ogKartBilgiAc(); }, [dil, tema]); await p.waitForTimeout(700); if (resim) await p.screenshot({ path: `${resim}_${dil}_${tema}_1.png` });
+      const d = await p.evaluate(() => { const x = document.getElementById('at-dugme'), p = document.querySelector('.ogb'); if (!x) return null; const r = x.getBoundingClientRect(), q = p.getBoundingClientRect(); return { sag: q.right - r.right, h: r.height, tas: x.scrollWidth > x.clientWidth }; });
+      n++; if (!d || d.sag < 8 || d.h < 30 || d.tas) H.push(`  ✗ ${dil} Grafik düğmesi yok ya da taşıyor: ${JSON.stringify(d)}`); if (!d) continue;
+      await p.click('#at-dugme'); await p.waitForTimeout(900); if (resim) await p.screenshot({ path: `${resim}_${dil}_${tema}_2.png` });
+      const y = await p.evaluate(() => { const p = document.querySelector('.ogb'), g = p.querySelector('.at-graf'), q = p.getBoundingClientRect(), k = [];
+        if (p.scrollWidth > p.clientWidth) k.push('pencere yana taşıyor'); if (q.top < 0 || q.bottom > innerHeight) k.push('ekrandan taşıyor'); if (g.scrollLeft < g.scrollWidth - g.clientWidth - 2) k.push('grafik son ayda açılmıyor');
+        p.querySelectorAll('div,span,button,b').forEach(e => { if (e !== g && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline' && !e.contains(g)) k.push('sığmıyor: ' + e.textContent.slice(0, 30)); });
+        const t = [...p.querySelectorAll('svg text')].map(e => e.getBoundingClientRect()); t.forEach((a, i) => t.slice(i + 1).forEach(b => { if (Math.abs(a.top - b.top) < 3 && a.left < b.right && b.left < a.right) k.push('ay adları çakışıyor'); })); if (p.querySelectorAll('.at-satir').length !== 7) k.push('7 ay satırı yok'); return k; });
+      n++; if (y.length) H.push(`  ✗ ${dil} ${tema}: ${[...new Set(y)].join(', ')}`);
+      await p.evaluate(() => aktifTrendGeri()); n++; if (!(await p.$('#at-dugme'))) H.push('  ✗ Dağılım düğmesi geri dönmüyor'); await p.evaluate(() => document.getElementById('og-kart-bilgi').remove());
+    }
+    if (p.hatalar.length) H.push('  ✗ sayfa hatası: ' + p.hatalar[0]);
+  } finally { await b.close(); }
+  return { hatalar: H, ozet: `${n} denetim` };
+}
+module.exports = { kos };
+if (require.main === module) kos({ dosya: process.argv.find(x => x.endsWith('.html')), resim: process.argv.find(x => x.startsWith('--resim='))?.slice(8) }).then(r => { console.log(r.hatalar.join('\n') + '\n' + r.ozet); process.exit(r.hatalar.length ? 1 : 0); });
