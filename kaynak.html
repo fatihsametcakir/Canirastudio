@@ -15253,8 +15253,9 @@ function renderOdemeler(){try{setTimeout(odemeSatirSigdir,0);}catch(e){}
   const aramaEslesir=(ad,soyad)=>!aramaKucuk||(ad+' '+(soyad||'')).toLocaleLowerCase('tr').includes(aramaKucuk);
   // Özel dersler grubu
   const ozelListe=ozelDersOgrencileri().filter(og=>aramaEslesir(og.ad,og.soyad));
-  // Ödemesi eksik olan özel ders öğrencileri listenin en üstünde (kalan sıra aynı; yalnızca gösterim sırası)
-  {const _ek=og=>S.ozelPaketler.filter(p=>p.ogrenciId===og.id).reduce((t0,p)=>t0+ozelPaketEksikTutar(p),0)>0?0:1;const _s=ozelListe.map((og,i)=>({og,i,k:_ek(og)}));_s.sort((x,y)=>x.k-y.k||x.i-y.i);ozelListe.splice(0,ozelListe.length,..._s.map(x=>x.og));}
+  // Sıra, Özel Dersler sayfasıyla aynı: ödemesi eksik → devam eden → paketi biten; her grupta ada göre (yalnızca gösterim)
+  {const _sira=og=>{const pk=S.ozelPaketler.filter(p=>p.ogrenciId===og.id);return pk.some(p=>ozelPaketEksikTutar(p)>0)?0:pk.some(ozelPaketAktifMi)?1:2;},_ad=og=>(og.ad||'')+' '+(og.soyad||'');
+   const _s=ozelListe.map(og=>({og,k:_sira(og)}));_s.sort((x,y)=>x.k-y.k||_ad(x.og).localeCompare(_ad(y.og),'tr'));ozelListe.splice(0,ozelListe.length,..._s.map(x=>x.og));}
   if(ozelListe.length){
     const acik=aramaKucuk?true:ODEME_ACIK.has('_ozel_');
     html+=`<div class="odeme-sinif-grup" style="--grup-renk:var(--purple);"><div class="odeme-sinif-baslik" onclick="toggleOdemeSinif('_ozel_')" style="--grup-renk:var(--purple);"><div><div class="odeme-sinif-adi" style="color:var(--purple);">${t('ozel_dersler')}</div><div style="font-size:12px;color:var(--text2);margin-top:2px;">${ogrenciAdet(ozelListe.length)}</div></div><span class="odeme-sinif-chevron${acik?' open':''}" id="odeme-chev-_ozel_">›</span></div><div class="odeme-sinif-body${acik?' open':''}" id="odeme-body-_ozel_">`;
