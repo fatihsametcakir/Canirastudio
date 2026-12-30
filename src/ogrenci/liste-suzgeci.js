@@ -218,9 +218,9 @@ export function ogOzelDurum(o) {
 export function ogListedeMi(o, f) {
   if (f === 'hepsi') return true;
   if (f === 'dondu') return ogDonukMu(o);
-  const oz = ogOzelDurum(o);
-  if (oz === f) return true;
-  return !(oz && !ogSinifKaydiVar(o)) && ((o.durum || 'aktif') === 'pasif' ? 'pasif' : 'aktif') === f;
+  // Eğitmen seçiliyken onunla süren paketi de sınıfı da kalmamış aktif öğrenci listelenmez
+  if (f === 'aktif' && OG_EGITMEN !== 'hepsi' && ogOzelDurum(o) === 'pasif' && !ogSinifKaydiVar(o)) return false;
+  return ((o.durum || 'aktif') === 'pasif' ? 'pasif' : 'aktif') === f; // öğrencinin gerçek durumu; özel ders paketinin bitmesi pasif yapmaz
 }
 /** @param {Sinif} si */
 export function ogSinifUygun(si) {
