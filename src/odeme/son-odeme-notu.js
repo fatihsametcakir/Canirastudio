@@ -5,6 +5,7 @@ import { OD_TIP } from './odeme-formu.js';
 
 export let odSonNotGuncelle;
 
+/** @param {string} i */
 function el(i) {
   return document.getElementById(i);
 }

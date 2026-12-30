@@ -76,6 +76,7 @@ export const ONAY_ALANLAR = [
   { k: 'hediye', a: 'onay_a_hediye', f: v => (v ? 'Evet' : 'Hayır'), eq: (x, y) => !!x === !!y },
   { k: 'hastalik', a: 'onay_a_hasta', f: v => (v ? 'Evet' : 'Hayır'), eq: (x, y) => !!x === !!y }
 ];
+/** @param {Odeme} eski */
 export function onayFarklar(eski, yeni) {
   const r = [];
   for (const al of ONAY_ALANLAR) {
@@ -105,6 +106,7 @@ export function onayOdemeOzet(od) {
     .filter(Boolean)
     .join(' · ');
 }
+/** @param {string} tip */
 export async function onayTalepGonder(tip, od, yeni) {
   try {
     const _farklar =
@@ -178,6 +180,7 @@ export async function onayTalepGonder(tip, od, yeni) {
   }
 }
 // Genel onay talebi: kritik bir işlem doğrudan yapılmaz; ONAY_ISLEM[islem] başka bir yönetici onaylayınca çalıştırılır.
+/** @param {string} islem @param {string} hedefAd */
 export async function onayIste(islem, hedefId, hedefAd, satirlar, farklar, args) {
   try {
     if (!(await onayGerekliMi(islem))) {

@@ -11,6 +11,7 @@ import { dpStudyoDeger, studyoAd, studyoSecenekleri } from '../sube/studyo.js';
 import { setSyncing } from '../uygulama/veri-akisi.js';
 import { egSecilir } from '../yonetim/egitmenler.js';
 
+/** @param {string | undefined} secili */
 function dpEgitmenCombo(secili) {
   const el = document.getElementById('dp-ogrenci-eg');
   if (!el) return;
@@ -52,8 +53,9 @@ function dpOgrenciSecenekleri() {
   const ids = new Set(S.ozelPaketler.map(p => p.ogrenciId));
   return S.ogrenciler.filter(o => (o.asistan ? (o.durum || 'aktif') === 'aktif' : ids.has(o.id)));
 }
-export let DP_TARIH = null,
+export let /** @type {any} */ DP_TARIH = null,
   EDIT_DERS_PLAN = null;
+/** @param {string} tarih */
 export function otHucreTikla(tarih, saat) {
   DP_TARIH = tarih;
   EDIT_DERS_PLAN = null;
@@ -73,6 +75,7 @@ export function otHucreTikla(tarih, saat) {
   baslikSigdir(document.getElementById('m-ders-planla-title'));
   openModal('m-ders-planla');
 }
+/** @param {string | undefined} ogId */
 export function dpAktifPaket(ogId) {
   // Saati kalan paketlerden en eskisi (düşme sırasıyla aynı)
   return S.ozelPaketler
@@ -80,6 +83,7 @@ export function dpAktifPaket(ogId) {
     .sort((a, b) => (a.tarih || '').localeCompare(b.tarih || '') || (a.olusturma || 0) - (b.olusturma || 0))[0];
 }
 // Eğitmen seçiliyse öğrenci listesi o eğitmenin öğrencileriyle sınırlanır (aktif paketi o eğitmeni içerenler + asistanlar)
+/** @param {string} secili */
 function dpOgrenciListele(secili) {
   const el = document.getElementById('dp-ogrenci');
   if (!el) return;
@@ -194,7 +198,7 @@ export async function saveDersPlan() {
       const m = /^(\d{1,2}):(\d{2})/.exec(x || '');
       return m ? +m[1] * 60 + +m[2] : null;
     };
-    const bas = dk(saat),
+    const bas = /** @type {number} */ (dk(saat)),
       bit = bas + Math.round((sure || 1) * 60);
     const cakisan = S.ozelSeanslar.filter(
       x =>
@@ -213,7 +217,7 @@ export async function saveDersPlan() {
       const fmtDk = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
       const satirlar = cakisan.map(x => {
         const eg = S.egitmenler.find(e => e.id === x.egitmenId);
-        const b0 = dk(x.saat),
+        const b0 = /** @type {number} */ (dk(x.saat)),
           b1 = b0 + Math.round((x.sure || 1) * 60);
         return (eg ? eg.ad : 'Eğitmen atanmamış') + ' (' + fmtDk(b0) + '–' + fmtDk(b1) + ')';
       });

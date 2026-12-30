@@ -8,8 +8,9 @@ export const TX = {
   ru: new Map(),
   pat: { en: [], ru: [] },
   frag: { en: null, ru: null },
-  fragList: []
+  fragList: /** @type {any[]} */ ([])
 };
+/** @param {string} s */
 export function txNorm(s) {
   return String(s).replace(/\s+/g, ' ').trim();
 }
@@ -82,7 +83,7 @@ export function txKur() {
       .map(f => [f[0], f[ix + 1]])
       .filter(f => f[1] !== undefined && f[0] !== f[1])
       .sort((a, b) => b[0].length - a[0].length);
-    const mp = new Map(liste);
+    const mp = new Map(/** @type {[any, any][]} */ (liste));
     if (liste.length)
       TX.frag[l] = {
         re: new RegExp(
@@ -96,11 +97,12 @@ export function txKur() {
       };
   });
 }
+/** @param {string} s @param {any} [lang] */
 export function txCevir(s, lang) {
   lang = lang || LANG;
   if (lang === 'tr' || !s || typeof s !== 'string') return s;
   if (!TX.built) txKur();
-  const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(s);
+  const m = /** @type {RegExpExecArray} */ (/^(\s*)([\s\S]*?)(\s*)$/.exec(s));
   const core = txNorm(m[2]);
   if (!core || !/[A-Za-zÇĞİÖŞÜçğıöşü]/.test(core)) return s;
   let r = TX[lang].get(core);
@@ -211,6 +213,7 @@ const TX_GIDER_SOZ = {
   katkı: ['Contribution', 'Вклад'],
   katkısı: ['Contribution', 'Вклад']
 };
+/** @param {string} core */
 function txGiderAd(core, lang) {
   if (lang !== 'en' && lang !== 'ru') return undefined;
   const i = lang === 'en' ? 0 : 1;
@@ -334,6 +337,7 @@ export const TX_ORJ = new WeakMap(),
   TX_ATTR = ['placeholder', 'title', 'aria-label'];
 let TX_MESGUL = false;
 // Metin zaten seçili dildeki bir çeviriyse (ör. kısa etiket 'Неакт.') yeniden çevrilmez; yoksa uzun haline dönüp kutudan taşıyordu
+/** @param {string} core */
 function txHazir(core) {
   if (!TX.hazir || TX.hazir.l !== LANG)
     TX.hazir = {
@@ -356,7 +360,7 @@ function txMetin(n) {
     n.nodeValue = r;
   } else {
     if (LANG !== 'tr' && !o) {
-      const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(v);
+      const m = /** @type {RegExpExecArray} */ (/^(\s*)([\s\S]*?)(\s*)$/.exec(v));
       const k = TX.rev && TX.rev.get(txNorm(m[2]));
       if (k) {
         const r2 = txHazir(txNorm(m[2])) ? v : txCevir(m[1] + k + m[3]);
@@ -368,6 +372,7 @@ function txMetin(n) {
     if (o) TX_ORJ.delete(n);
   }
 }
+/** @param {string | null} a */
 function txOznitelik(e, a) {
   const v = e.getAttribute(a);
   if (v == null) return;
@@ -400,7 +405,7 @@ function txGez(kok) {
       });
   };
   isle(n);
-  while ((n = w.nextNode())) isle(n);
+  while ((n = /** @type {any} */ (w.nextNode()))) isle(n);
 }
 // Dil değişince: önce Türkçe asıllarına dön, sonra yeni dile çevir
 export function txYenidenUygula() {
@@ -421,7 +426,7 @@ export function txYenidenUygula() {
         });
     };
     geri(n);
-    while ((n = w.nextNode())) geri(n);
+    while ((n = /** @type {any} */ (w.nextNode()))) geri(n);
     if (LANG !== 'tr') txGez(document.body);
   } finally {
     TX_MESGUL = false;

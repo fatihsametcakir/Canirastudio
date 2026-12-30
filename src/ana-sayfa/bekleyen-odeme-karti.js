@@ -72,7 +72,7 @@ export function bekleyenOdemeHtml(yaklasanlar) {
   const herhangiVar = bekYeniKayit.length > 0 || bekGrupSirali.some(k => bekGruplar[k].ogList.length > 0);
 
   // Tüm bekleyenler düz liste
-  const tumBekleyenler = [];
+  /** @type {any[]} */ const tumBekleyenler = [];
   bekYeniKayit.forEach(og => tumBekleyenler.push({ og, si: null, hicOdeme: true, yeniKayit: true }));
   bekGrupSirali.forEach(siAd => {
     const { si, ogList } = bekGruplar[siAd];
@@ -178,7 +178,13 @@ export function bekleyenOdemeHtml(yaklasanlar) {
     } else {
       // Süre bazlı gruplama
       const gruplama = [
-        { id: 'sure_gecmis', baslik: t('son_ders_geldi_baslik'), items: [], badge: 'badge-red', renk: 'var(--accent)' },
+        {
+          id: 'sure_gecmis',
+          baslik: t('son_ders_geldi_baslik'),
+          items: /** @type {any[]} */ ([]),
+          badge: 'badge-red',
+          renk: 'var(--accent)'
+        },
         { id: 'sure_doldu', baslik: t('sure_doldu'), items: [], badge: 'badge-amber', renk: 'var(--amber)' },
         { id: 'sure_1_3', baslik: t('gun_1_3_kaldi'), items: [], badge: 'badge-amber', renk: 'var(--amber)' },
         { id: 'sure_4_7', baslik: t('gun_4_7_kaldi'), items: [], badge: 'badge-cyan', renk: 'var(--cyan)' },

@@ -13,6 +13,7 @@ export function ekGiderlerListe() {
   return (GIDER_AYARLARI && GIDER_AYARLARI.ekGiderler) || [];
 }
 // Bir ek giderin verilen ayda ('YYYY-MM') geçerli aylık tutarı: tarihi o aya (ya da öncesine) denk gelen son kayıt
+/** @param {string} ay */
 export function ekGiderTutarAyda(g, ay) {
   let tutar = 0;
   (g.gecmis || [])
@@ -23,6 +24,7 @@ export function ekGiderTutarAyda(g, ay) {
     });
   return tutar;
 }
+/** @param {string} ay */
 export function ekGiderAyToplami(ay) {
   const liste = ekGiderlerListe().map(g => ({ id: g.id, ad: g.ad, tutar: ekGiderTutarAyda(g, ay) }));
   return { liste, toplam: liste.reduce((s, x) => s + x.tutar, 0) };
@@ -98,6 +100,7 @@ export async function ekGiderKaydetListe(liste) {
 let EKG_MOD = null,
   EKG_ID = null,
   EKG_IDX = null;
+/** @param {string} mod @param {string} baslik */
 function ekGiderForm(mod, baslik, alanlar) {
   EKG_MOD = mod;
   document.getElementById('ekg-baslik').textContent = baslik;

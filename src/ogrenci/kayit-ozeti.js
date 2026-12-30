@@ -11,6 +11,7 @@ import { bitisKisa } from '../ortak/kalan-ders-metni.js';
 
 /* Kayıt özeti (kart düzeni standardı, Fatih 14 Aralık): sağ üstte P/T harf hapı + renkli kalan ders rozeti, altında Bitiş / Son Ödeme / Ders Detayı hapları.
    Sınıf detayı kartıyla aynı kurallar; arama sonucu ve Öğrenci Detayı → Sınıflar kullanır. Yalnızca gösterim. */
+/** @param {string} ogId @param {string} siId @param {boolean} [donmaGoster] */
 export function kayitOzet(ogId, siId, donmaGoster) {
   var si = S.siniflar.find(function (x) {
     return x.id === siId;

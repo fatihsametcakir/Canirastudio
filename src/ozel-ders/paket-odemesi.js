@@ -17,8 +17,9 @@ export let _ooSonId;
 export function ooYeniId() {
   return 'od' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 }
-export let OO_PAKET = null,
-  OO_EDIT = null;
+export let /** @type {string | null} */ OO_PAKET = null,
+  /** @type {string | null} */ OO_EDIT = null;
+/** @param {string} paketId */
 export function openOzelOdemeModal(paketId) {
   OO_PAKET = paketId;
   OO_EDIT = null;
@@ -84,6 +85,7 @@ export function ooDuzenle(id) {
   document.getElementById('oo-kaydet').textContent = '✓ Kaydet';
   document.getElementById('oo-iptal').style.display = '';
 }
+/** @param {OzelPaket} p */
 async function ooYazCekirdek(p, liste) {
   const sirali = [...liste].sort((a, b) => (a.tarih || '').localeCompare(b.tarih || ''));
   const temiz = liste.map(o => ({ ...o, id: o.id === 'legacy' ? ooYeniId() : o.id }));
@@ -92,10 +94,12 @@ async function ooYazCekirdek(p, liste) {
   p.tarih = sirali[0].tarih;
   _poll('ozelPaketler');
 }
+/** @param {OzelPaket} p */
 export function ooAdi(p) {
   const og = S.ogrenciler.find(o => o.id === p.ogrenciId);
   return og ? (og.ad + ' ' + (og.soyad || '')).trim() : '?';
 }
+/** @param {OzelPaket} p */
 async function ooYaz(p, liste) {
   setSyncing(true);
   try {
@@ -122,7 +126,7 @@ export async function ooKaydet() {
     return;
   }
   let liste = ozelPaketOdemeleri(p).map(o => ({ ...o }));
-  const eskiOdeme = OO_EDIT ? liste.find(o => o.id === OO_EDIT) : null;
+  const eskiOdeme = /** @type {OzelOdeme} */ (OO_EDIT ? liste.find(o => o.id === OO_EDIT) : null);
   if (OO_EDIT) liste = liste.map(o => (o.id === OO_EDIT ? { ...o, tarih, tutar, yontem } : o));
   else liste.push({ id: (_ooSonId = ooYeniId()), tarih, tutar, yontem });
   const toplamOdenen = liste.reduce((s, o) => s + (Number(o.tutar) || 0), 0),

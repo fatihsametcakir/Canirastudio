@@ -10,6 +10,7 @@ function vh0() {
     document.documentElement.style.setProperty('--vh0', h / 100 + 'px');
   } catch (e) {}
 }
+/** @param {string} v */
 function uygula(v) {
   document.documentElement.style.setProperty('--yz', String(v));
   var b = document.querySelectorAll('.yz-seg button');

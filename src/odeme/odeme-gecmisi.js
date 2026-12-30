@@ -10,6 +10,7 @@ import { openModal } from '../ortak/pencere.js';
 import { waHtmlEsc } from '../ortak/whatsapp.js';
 
 // Geçmiş/paket ekranı başlık standardı: öğrenci adı (en çok 2 satır) + altında sınıf/konu adı (en çok 2 satır)
+/** @param {string} ad @param {string} alt */
 export function odemeDetayBaslik(ad, alt) {
   const tt = document.getElementById('m-odeme-detay-title');
   if (!tt) return;
@@ -26,10 +27,11 @@ export function odemeDetayBaslik(ad, alt) {
     e.title = alt;
   }
 }
+/** @param {string} ogId @param {string} siId */
 export function openOdemeDetay(ogId, siId) {
   const og = S.ogrenciler.find(o => o.id === ogId),
     si = S.siniflar.find(s => s.id === siId);
-  const list = ogSiOd(ogId, siId).sort((a, b) => b.olusturma - a.olusturma);
+  const list = ogSiOd(ogId, siId).sort((a, b) => (b.olusturma || 0) - (a.olusturma || 0));
   odemeDetayBaslik(og ? (og.ad + ' ' + (og.soyad || '')).trim() : '', si ? si.ad : '');
   const el = document.getElementById('m-odeme-detay-content');
   const tl = n => (Number(n) || 0).toLocaleString(LC()) + ' ₺',
@@ -53,7 +55,9 @@ export function openOdemeDetay(ogId, siId) {
     .map(o => o.tarih || '')
     .sort()
     .pop();
-  const _ilkOdId = ([...list].sort((x, y) => (x.tarih || '').localeCompare(y.tarih || ''))[0] || {}).id;
+  const _ilkOdId = (
+    [...list].sort((x, y) => (x.tarih || '').localeCompare(y.tarih || ''))[0] || /** @type {Partial<Odeme>} */ ({})
+  ).id;
   const ozet =
     '<div class="odg-ozet"><div><div class="odg-et">Toplam ödenen</div><div class="odg-buyuk">' +
     tl(net) +

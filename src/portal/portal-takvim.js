@@ -7,6 +7,7 @@ import { RENK_BAR } from '../ortak/renkler.js';
 import { gunOturumlari } from '../takvim/ders-oturumlari.js';
 
 // ── PORTAL TAKVİM ─────────────────────────────────────
+/** @param {Ogrenci} og */
 export function renderPortalTakvim(el, og) {
   const siniflar = S.siniflar.filter(
     si => (si.kayitlar || []).some(k => k.ogrenciId === og.id) && (si.durum || 'aktif') !== 'pasif'

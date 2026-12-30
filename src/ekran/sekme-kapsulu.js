@@ -23,7 +23,7 @@ export function baslat() {
       bt = dugmeler(c),
       m = x + w / 2,
       en = 1e9,
-      hd = null;
+      /** @type {any} */ hd = null;
     bt.forEach(function (b) {
       var d = Math.abs(b.offsetLeft + b.offsetWidth / 2 - m);
       if (d < en) {
@@ -137,6 +137,7 @@ export function baslat() {
   function surukle(c) {
     if (c.__sgs) return;
     c.__sgs = 1;
+    /** @type {any} */
     var d = null;
     c.addEventListener('pointerdown', function (e) {
       if (e.button > 0) return;

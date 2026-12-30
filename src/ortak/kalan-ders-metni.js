@@ -2,6 +2,7 @@ import { L3, LC } from '../dil/ceviri.js';
 import { manuelKisa } from '../hesap/hediye-etiketi.js';
 import { hakGoster } from './hak-metni.js';
 
+/** @param {string | undefined} d */
 export function bitisKisa(d) {
   if (!d) return '—';
   try {
@@ -11,6 +12,7 @@ export function bitisKisa(d) {
     return d;
   }
 }
+/** @param {number} gh */
 export function kalanDersMetni(h, gh) {
   const mk = manuelKisa(h, true);
   return L3('Kalan ders', 'Lessons', 'Уроков') + ': ' + hakGoster(h, gh) + (mk ? ' ' + mk : '');

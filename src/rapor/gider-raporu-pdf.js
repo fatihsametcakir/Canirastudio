@@ -1,11 +1,13 @@
 import { sarmala } from '../cekirdek/ekler.js';
 import { L3, LC } from '../dil/ceviri.js';
 
+/** @param {string} x */
 function esc(x) {
   return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) {
     return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
   });
 }
+/** @param {string} t */
 function temiz(t) {
   return String(t || '')
     .replace(/\s+/g, ' ')

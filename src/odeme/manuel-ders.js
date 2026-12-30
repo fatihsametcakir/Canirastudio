@@ -14,12 +14,13 @@ import { veriKontrolAc } from '../yonetim/veri-kontrolu.js';
 import { YAZMA_RED_MESAJ, yazabilir } from '../yonetim/yetkiler.js';
 
 // Kalan manuel dersleri aynı sayıda HEDİYE derse çevirir. Önce bellekte dener: hak ya da bitiş değişiyorsa hiçbir şey yazmaz.
+/** @param {string} siId @param {string} ogId */
 export function manuelHediyePlan(siId, ogId) {
   const si = S.siniflar.find(x => x.id === siId),
     k = si && (si.kayitlar || []).find(x => x.ogrenciId === ogId);
   if (!k) return null;
-  const once = hesaplaKayit(ogId, siId),
-    n = once && once.manuel > 0 ? once.manuel : 0;
+  const once = /** @type {HakSonucu} */ (hesaplaKayit(ogId, siId)),
+    n = once && /** @type {number} */ (once.manuel) > 0 ? once.manuel : 0;
   if (!n) return null;
   const kayitlar = si.kayitlar.map(x =>
     x !== k
@@ -35,7 +36,7 @@ export function manuelHediyePlan(siId, ogId) {
   );
   const eskiK = si.kayitlar,
     eskiO = S.odemeler;
-  let od, sonra;
+  let /** @type {any} */ od, sonra;
   try {
     si.kayitlar = kayitlar;
     od = {
@@ -54,7 +55,7 @@ export function manuelHediyePlan(siId, ogId) {
       zincirDevam: true
     };
     manuelKuralEkle(od);
-    S.odemeler = [...eskiO, { ...od, id: '_dene' }];
+    S.odemeler = [...eskiO, { .../** @type {Odeme} */ (od), id: '_dene' }];
     sonra = hesaplaKayit(ogId, siId);
   } finally {
     si.kayitlar = eskiK;
@@ -68,9 +69,14 @@ export function manuelHediyePlan(siId, ogId) {
     sonra,
     kayitlar,
     od,
-    uygun: !!sonra && sonra.hak === once.hak && sonra.bitisTarih === once.bitisTarih && !(sonra.manuel > 0)
+    uygun:
+      !!sonra &&
+      sonra.hak === once.hak &&
+      sonra.bitisTarih === once.bitisTarih &&
+      !(/** @type {number} */ (sonra.manuel) > 0)
   };
 }
+/** @param {string} siId @param {string} ogId */
 export function manuelHediyeyeCevir(siId, ogId) {
   if (!yazabilir('sinif')) {
     showToast(YAZMA_RED_MESAJ, 'error');
@@ -103,11 +109,11 @@ export function manuelHediyeyeCevir(siId, ogId) {
         'manual → gift lessons. Total stays: ',
         'ручных → подарочных. Всего без изменений: '
       ) +
-      p.once.hak +
+      /** @type {HakSonucu} */ (p.once).hak +
       ' ' +
       t('ders') +
       ' · ' +
-      bitisKisa(p.once.bitisTarih),
+      bitisKisa(/** @type {HakSonucu} */ (p.once).bitisTarih),
     async () => {
       const q = manuelHediyePlan(siId, ogId);
       if (!q || !q.uygun) return;
@@ -122,7 +128,7 @@ export function manuelHediyeyeCevir(siId, ogId) {
           throw e;
         }
         q.si.kayitlar = q.kayitlar;
-        S.odemeler.push({ ...q.od, id: r.id });
+        S.odemeler.push({ .../** @type {Odeme} */ (q.od), id: r.id });
         await ogrenciOlayEkle(ogId, siId, q.si.ad, 'hak_degisti', null, null, {
           ozet: q.n + ' manuel ders hediye derse çevrildi',
           manuel: { tur: 'cikar', adet: -q.n, once: q.k.manuelHak || 0, sonra: (q.k.manuelHak || 0) - q.n }
@@ -144,6 +150,7 @@ export function manuelHediyeyeCevir(siId, ogId) {
 // sonra bile hesaplaOdemeDersTarihleri/sinifGelirDonemProrated bu öğrencinin
 // (o ana kadar) GERÇEKTEN KAZANILMIŞ hakedişini eğitmenin raporunda saymaya
 // devam eder — "sınıftan çıkarınca eğitmenin hakedişi kaybolmasın" kuralı.
+/** @param {string} ogId @param {string} siId */
 export async function paketOdemeleriniIsaretle(ogId, siId) {
   const dokunulacaklar = S.odemeler.filter(o => o.ogrenciId === ogId && o.sinifId === siId && !o.paketTipi);
   for (const od of dokunulacaklar) {
@@ -157,11 +164,13 @@ export async function paketOdemeleriniIsaretle(ogId, siId) {
   }
 }
 // Öğrenci geçmişinde manuel dersler: kayıtlı olaylar + yalnızca sınıf kaydında duran eski girişler (veri yazmaz)
+/** @param {GecmisOlay} g */
 function manuelOlay(g) {
   if (g.manuel) return g.manuel;
   const m = g.olay === 'hak_degisti' && /^([+-]?\d+) ders hakkı \(manuel\)/.exec(g.ozet || '');
   return m ? { tur: +m[1] > 0 ? 'ekle' : 'cikar', adet: +m[1] } : null;
 }
+/** @param {string} ogId */
 export function manuelGecmisTopla(ogId, olaylar) {
   const ham = (typeof S_RAW !== 'undefined' && S_RAW && S_RAW.siniflar) || [],
     sl = [...S.siniflar, ...ham.filter(x => !S.siniflar.some(y => y.id === x.id))];
@@ -247,6 +256,7 @@ export function manuelGecmisTopla(ogId, olaylar) {
       .filter(x => x.n > 0)
   };
 }
+/** @param {GecmisOlay} g */
 export function manuelOlayMetin(g) {
   const m = manuelOlay(g);
   if (!m) return null;

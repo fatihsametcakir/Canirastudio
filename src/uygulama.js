@@ -150,6 +150,7 @@ import './yoklama/yoklama-gecmisi.js';
 import './yonetim/excel.js';
 
 // Sıra önemlidir: her satır kendinden öncekilerin kurduğu şeye dayanabilir
+/** @type {[string, () => void][]} */
 const ADIMLAR = [
   ['asistan-paneli/panel', kAsistanPaneliPanel],
   ['cekirdek/oturum', kCekirdekOturum],

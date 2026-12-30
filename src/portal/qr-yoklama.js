@@ -9,7 +9,7 @@ import { PORTAL_TOKEN, portalApi, portalVeriYukle } from './portal-baglanti.js';
 import { PORTAL_YOKLAMA_YEREL } from '../test/portal-yoklama.js';
 
 /* Öğrencinin kendi yoklaması: portal oturumu kimliği belirler; kamera sınıf QR'ını okur, sunucu bugünü/saati/kaydı denetler */
-let PQ = { akim: null, tim: null, mesgul: false, yaz: '' };
+let PQ = { akim: /** @type {any} */ (null), tim: /** @type {any} */ (null), mesgul: false, yaz: '' };
 let PQ_SRV = {
   'Bugün bu sınıfın dersi yok.': [
     'Bugün bu sınıfın dersi yok.',
@@ -34,6 +34,7 @@ function pqMsg(m) {
   if (x) return L3(x[0], x[1], x[2]);
   return srvMsg(m);
 }
+/** @param {string} msg @param {string} tur */
 function pqSonuc(msg, tur) {
   // değer aynıysa DOM'a yazmaz (pırpır yasağı)
   var e = document.getElementById('pq-sonuc');
@@ -94,6 +95,7 @@ export async function portalYoklamaAc() {
     pqSonuc(t('kamera_erisim_yok') + (e && e.message ? ': ' + e.message : ''), 'hata');
   }
 }
+/** @param {string} sinifId */
 async function portalYoklamaGonder(sinifId) {
   if (PORTAL_TOKEN) return await portalApi('o_yoklama', { sinifId: sinifId });
   if (typeof PORTAL_YOKLAMA_YEREL === 'function') return await PORTAL_YOKLAMA_YEREL(sinifId, PORTAL_OG_ID);
@@ -159,6 +161,7 @@ function izle() {
   }).observe(m, { attributes: true, attributeFilter: ['class'] });
 }
 let OG_QR_KAYIT = {}; // öğrenci başına bir kez üretilir (yeniden çizimde aynı görüntü: kıpırdama yok)
+/** @param {string} ogId */
 function ogrenciQrGorsel(ogId) {
   // yönetici 'QR Tara' ekranının okuduğu bağlantı: ?ogQR=<öğrenci>
   if (OG_QR_KAYIT[ogId]) return OG_QR_KAYIT[ogId];

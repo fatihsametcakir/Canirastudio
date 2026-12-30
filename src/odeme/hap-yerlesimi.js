@@ -48,6 +48,7 @@ function yerles() {
     ust.parentNode.insertBefore(row, ust.nextSibling);
   });
 }
+/** @param {string} ad @param {number} [gec] */
 function sar(ad, gec) {
   var o = window[ad];
   if (typeof o !== 'function') return;

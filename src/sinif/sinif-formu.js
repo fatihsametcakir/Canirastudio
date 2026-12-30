@@ -56,7 +56,7 @@ export function openSinifModal(id) {
   egSel2.onchange = guncelleSinif2Alani;
 
   if (id) {
-    const si = S.siniflar.find(s => s.id === id);
+    const si = /** @type {Sinif} */ (S.siniflar.find(s => s.id === id));
     document.getElementById('si-ad').value = si.ad;
     document.getElementById('si-gun').value = si.gun;
     document.getElementById('si-saat').value = si.saat;
@@ -98,6 +98,7 @@ export function openSinifModal(id) {
   openModal('m-sinif');
 }
 // 'Yeni Gündeki İlk Ders' alanı: yalnızca düzenlemede; formda gün değiştirilince yeni gündeki ilk ders kendiliğinden yazılır
+/** @param {Sinif | null | undefined} si */
 function kaymaFormKur(si) {
   const al = document.getElementById('si-kayma-alan'),
     el = document.getElementById('si-kayma'),
@@ -112,14 +113,19 @@ function kaymaFormKur(si) {
           el.value = son;
           return;
         }
-        const sg = sinifGunSegmentleri({
-          gun: g.value,
-          gunGecmisi: [...(si.gunGecmisi || []), { gun: si.gun, bitis: bugunTarih() }]
-        });
-        el.value = _gunStr(sg[sg.length - 1].bas);
+        const sg = /** @type {GunDilimi[]} */ (
+          sinifGunSegmentleri(
+            /** @type {Sinif} */ ({
+              gun: g.value,
+              gunGecmisi: [...(si.gunGecmisi || []), { gun: si.gun, bitis: bugunTarih() }]
+            })
+          )
+        );
+        el.value = _gunStr(/** @type {Date} */ (sg[sg.length - 1].bas));
       };
 }
 // Formdaki tarihe göre yeni liste; hatalıysa {hata}
+/** @param {Sinif} si */
 export function kaymaFormOku(si, gun) {
   const v = document.getElementById('si-kayma').value,
     L = (si.donemGunKayma || []).slice(),
@@ -157,7 +163,8 @@ export async function saveSinif() {
     if (!document.getElementById('si-dans').value) eksik.push('si-dans');
     if (
       !document.getElementById('si-seviye').value &&
-      (!EDIT_SINIF || seviyeAd((S.siniflar.find(s => s.id === EDIT_SINIF) || {}).seviye))
+      (!EDIT_SINIF ||
+        seviyeAd((S.siniflar.find(s => s.id === EDIT_SINIF) || /** @type {Partial<Sinif>} */ ({})).seviye))
     )
       eksik.push('si-seviye');
     if (!ad) eksik.push('si-ad');
@@ -202,7 +209,7 @@ export async function saveSinif() {
     if (EDIT_SINIF) {
       // Sınıf düzenleme doğrudan uygulanmaz: başka bir yöneticinin onayına gider
       const sid = EDIT_SINIF,
-        eski = S.siniflar.find(s => s.id === sid);
+        eski = /** @type {Sinif} */ (S.siniflar.find(s => s.id === sid));
       if (eski && eski.gun && data.gun && eski.gun !== data.gun)
         data.gunGecmisi = [...(eski.gunGecmisi || []), { gun: eski.gun, bitis: bugunTarih() }]; // ders günü geçmişi: bu tarihe kadar eski günde
       if (eski) {
@@ -266,6 +273,7 @@ export async function saveSinif() {
   btn.disabled = false;
   setSyncing(false);
 }
+/** @type {[string, string, (v: any) => string][]} */
 const SINIF_ALAN = [
   ['seviye', 'Sınıf Seviyesi', v => seviyeAd(v) || '—'],
   ['dansTuru', 'Dans türü', v => (v ? dansAdCevir(dansAd(v)) : '—')],
@@ -275,8 +283,16 @@ const SINIF_ALAN = [
   ['paket', 'Paket ücreti', v => (Number(v) || 0).toLocaleString(LC()) + ' ₺'],
   ['tekders', 'Tek ders ücreti', v => (Number(v) || 0).toLocaleString(LC()) + ' ₺'],
   ['asistanPct', 'Asistan %', v => '%' + (Number(v) || 0)],
-  ['egitmenId', 'Eğitmen', v => (v ? (S.egitmenler.find(e => e.id === v) || {}).ad || '?' : '—')],
-  ['egitmen2Id', '2. eğitmen', v => (v ? (S.egitmenler.find(e => e.id === v) || {}).ad || '?' : '—')],
+  [
+    'egitmenId',
+    'Eğitmen',
+    v => (v ? (S.egitmenler.find(e => e.id === v) || /** @type {Partial<Egitmen>} */ ({})).ad || '?' : '—')
+  ],
+  [
+    'egitmen2Id',
+    '2. eğitmen',
+    v => (v ? (S.egitmenler.find(e => e.id === v) || /** @type {Partial<Egitmen>} */ ({})).ad || '?' : '—')
+  ],
   ['asistan2Pct', '2. asistan %', v => '%' + (Number(v) || 0)],
   ['donemBaslangic', 'Dönem başlangıcı', v => (v ? formatDate(v) : '—')],
   ['acilisTarihi', 'Açılış tarihi', v => (v ? formatDate(v) : '—')],
@@ -323,6 +339,7 @@ export function kaymaGunleri(eski, yeni) {
   return e ? { eski: e, yeni: y } : null;
 }
 // Sınıf düzenlemesinde hangi alanların değiştiğini tespit edip sinifGecmisi'ne kaydeder
+/** @param {string} sinifId */
 export async function sinifDegisiklikleriGunlukle(sinifId, eski, yeni, ek) {
   const egAd = id => (id ? S.egitmenler.find(e => e.id === id)?.ad || '—' : '—');
   const alanlar = [

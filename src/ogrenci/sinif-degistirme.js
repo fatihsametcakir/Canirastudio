@@ -38,6 +38,7 @@ export function tasiKayit() {
     false
   );
 }
+/** @param {string} ogId @param {string} yeniSiId */
 async function ogrenciTasiOnayaGonder(ogId, eskiSiId, yeniSiId, eskiKayitId) {
   const og = S.ogrenciler.find(o => o.id === ogId),
     e = sinifBulTum(eskiSiId),
@@ -69,6 +70,7 @@ let _TASI_CTX = null;
 const TASI_UYARI_METNI =
   ' zaten başka bir sınıfta kayıtlı. Taşırsan kalan dersler ve ödemenin o kısmı yeni sınıfa (yeni eğitmene) geçer; verilmiş derslerin payı eski sınıfta kalır.';
 // Öğrenci bu sınıfa başka bir sınıftan taşınmış mı? (aynı gün başka sınıftan çıkış + bu sınıfa giriş kaydı; eski kayıtlarda giriş kaydı yoksa çıkış yeter)
+/** @param {string} ogId @param {string} siId */
 export function ogTasinmisMi(ogId, siId) {
   try {
     const g = (S.ogrenciGecmisi || []).filter(e => e.ogrenciId === ogId);
@@ -83,6 +85,7 @@ export function ogTasinmisMi(ogId, siId) {
 function tuAdimlar() {
   return '<div class="tu-adim"><div><b>1.</b> Yeni sınıftaki kalan ders sayısını kontrol edin.</div><div><b>2.</b> Yanlışsa ödemeyi düzenleyip ödeme tarihini güncelleyin.</div></div>';
 }
+/** @param {string} solEt @param {string} solSinif @param {string} sagEt @param {string} sagSinif */
 function tuKiyas(solEt, solSayi, solSinif, sagEt, sagSayi, sagSinif) {
   return (
     '<div class="tu-kiyas"><div class="tu-kart"><div class="tu-et">' +
@@ -101,6 +104,7 @@ function tuKiyas(solEt, solSayi, solSinif, sagEt, sagSayi, sagSinif) {
     '</div></div></div>'
   );
 }
+/** @param {string} renk @param {string} ikon @param {string} baslik @param {string} alt @param {string} govde */
 function tuGoster(renk, ikon, baslik, alt, govde) {
   const sh = document.getElementById('tu-sheet');
   sh.style.setProperty('--tu-c', renk);
@@ -115,6 +119,7 @@ function tuGoster(renk, ikon, baslik, alt, govde) {
     govde;
   openModal('m-tasima-uyari');
 }
+/** @param {string} ogAd @param {string} eskiAd @param {string} yeniAd @param {number} eskiHak @param {number} yeniHak */
 export function tasimaUyariAc(ogAd, eskiAd, yeniAd, eskiHak, yeniHak) {
   const fark = eskiHak !== yeniHak,
     d = yeniHak - eskiHak;
@@ -161,11 +166,14 @@ export function tasimaBilgiAc(odId) {
       tuAdimlar()
   );
 }
+/** @param {string} ogId */
 export async function ogrenciSinifTasiOrtak(ogId, eskiSiId, yeniSiId, eskiKayitId, ek) {
   const eski = S.siniflar.find(s => s.id === eskiSiId);
   const yeni = sinifBulTum(yeniSiId);
   const _subeArasi = SUBE.liste.length >= 2 && !!eski && !!yeni && sinifSubeIdsi(eski) !== sinifSubeIdsi(yeni);
-  let eskiKayit = eski && (eski.kayitlar || []).find(k => (eskiKayitId ? k.id === eskiKayitId : k.ogrenciId === ogId));
+  let eskiKayit = /** @type {Kayit} */ (
+    eski && (eski.kayitlar || []).find(k => (eskiKayitId ? k.id === eskiKayitId : k.ogrenciId === ogId))
+  );
   if (!eski || !yeni || !eskiKayit) throw new Error('Eski sınıf kaydı bulunamadı');
   let _eskiHak = null;
   try {
@@ -173,13 +181,13 @@ export async function ogrenciSinifTasiOrtak(ogId, eskiSiId, yeniSiId, eskiKayitI
     _eskiHak = _h0 ? _h0.hak : null;
     if (
       eskiKayit.tip === 'paket' &&
-      eskiKayit.manuelHak > 0 &&
+      /** @type {number} */ (eskiKayit.manuelHak) > 0 &&
       _h0 &&
-      _h0.manuel >= 0 &&
-      _h0.manuel < eskiKayit.manuelHak
+      /** @type {number} */ (_h0.manuel) >= 0 &&
+      /** @type {number} */ (_h0.manuel) < /** @type {number} */ (eskiKayit.manuelHak)
     ) {
       // günü geçmiş manueller yeni sınıfta yeniden canlanmasın
-      const _kul = eskiKayit.manuelHak - _h0.manuel;
+      const _kul = /** @type {number} */ (eskiKayit.manuelHak) - /** @type {number} */ (_h0.manuel);
       eskiKayit = {
         ...eskiKayit,
         manuelHak: _h0.manuel,
@@ -204,11 +212,11 @@ export async function ogrenciSinifTasiOrtak(ogId, eskiSiId, yeniSiId, eskiKayitI
   const eskiKalan = (eski.kayitlar || []).filter(k => k.id !== eskiKayit.id);
   // Öğrenci hedef sınıfta zaten kayıtlıysa İKİNCİ kayıt açılmaz (tekrarlı kayıt hak/ödeme hesabını bozuyordu);
   // eski kaydın manuel hakkı mevcut kayda eklenir.
-  const _dnm = donmaAktif(ogId, eskiSiId),
+  const _dnm = /** @type {any} */ (donmaAktif(ogId, eskiSiId)),
     _dnmIds = donmaKullanim(ogId, eskiSiId).ids,
     _snE = dersSiniri(eski),
     _snY = [_snE, dersSiniri(yeni)].sort()[1],
-    _dnmBas = _dnm && (_dnm.tarih > _snY ? _dnm.tarih : _snY),
+    _dnmBas = /** @type {string} */ (_dnm && (_dnm.tarih > _snY ? _dnm.tarih : _snY)),
     _dnmN = _dnm ? Math.max(0, (_dnm.donma.ders || 0) - donmaDersSay(eski, _dnm.tarih, _snE)) : 0,
     _dnmSon = _dnmN ? donmaSonu(yeni, _dnmBas, _dnmN) : '';
   if (_dnm) {
@@ -250,7 +258,7 @@ export async function ogrenciSinifTasiOrtak(ogId, eskiSiId, yeniSiId, eskiKayitI
     null,
     _dnmIds.length ? { ...(ek || {}), donmaDevir: _dnmIds } : ek
   );
-  if (eskiKayit.manuelHak > 0)
+  if (/** @type {number} */ (eskiKayit.manuelHak) > 0)
     await ogrenciOlayEkle(ogId, yeniSiId, yeni.ad, 'hak_degisti', null, null, {
       ...(ek || {}),
       ozet: eskiKayit.manuelHak + ' manuel ders taşındı: ' + eski.ad + ' → ' + yeni.ad,
@@ -306,6 +314,7 @@ export async function ogrenciSinifTasiOrtak(ogId, eskiSiId, yeniSiId, eskiKayitI
 }
 // Taşıma onay penceresi. ekSecenegi=true ise (öğrenci detayı) "Ek sınıf olarak
 // ekle" seçeneği de gösterilir; sınıf içi taşımada gösterilmez.
+/** @param {boolean} ekSecenegi */
 function tasimaOnayAc(ctx, mevcutlar, ekSecenegi) {
   _TASI_CTX = ctx;
   const og = S.ogrenciler.find(o => o.id === ctx.ogId);
@@ -350,6 +359,7 @@ export function tasimaOnayKabul(eskiSiId) {
 // bunun TAŞIMA mı yoksa EK SINIF mı olduğu sorulur. Taşıma seçilirse sınıf
 // içindeki "Taşı" ile birebir aynı akış çalışır. Ek sınıf seçilirse hiçbir
 // ödeme değişmez.
+/** @param {string} siId */
 export function ogDetaySinifEkle(siId) {
   const og = S.ogrenciler.find(o => o.id === CUR_OG_DETAY);
   if (!og) return;
@@ -366,6 +376,7 @@ export function ogDetaySinifEkle(siId) {
   }
   tasimaOnayAc({ kaynak: 'detay', ogId: og.id, hedefId: siId }, mevcutlar, true);
 }
+/** @param {string} siId */
 export async function ogDetaySinifEkleYap(siId, tasinacakSiId) {
   const og = S.ogrenciler.find(o => o.id === CUR_OG_DETAY);
   if (!og) return;
@@ -404,6 +415,7 @@ export async function ogDetaySinifEkleYap(siId, tasinacakSiId) {
   }
   setSyncing(false);
 }
+/** @param {string} siId */
 export function ogDetaySinifTasi(siId) {
   const og = S.ogrenciler.find(o => o.id === CUR_OG_DETAY);
   if (!og) return;
@@ -420,6 +432,7 @@ export function ogDetaySinifTasi(siId) {
   if (!si) return;
   tasimaOnayAc({ kaynak: 'detay', ogId: og.id, hedefId: hId }, [si], false);
 }
+/** @param {string} siId @param {string} kayitId */
 export async function ogDetaySinifSil(siId, kayitId) {
   const si = S.siniflar.find(s => s.id === siId);
   const k = si && (si.kayitlar || []).find(x => x.id === kayitId);

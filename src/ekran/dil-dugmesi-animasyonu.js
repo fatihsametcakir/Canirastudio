@@ -86,7 +86,7 @@ export function baslat() {
       cv: cv,
       ctx: cv.getContext('2d'),
       A: metinNokta(b, eski, r.width, r.height),
-      B: null,
+      B: /** @type {any} */ (null),
       t0: 0,
       el: 0,
       son: 0,

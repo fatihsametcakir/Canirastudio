@@ -139,6 +139,7 @@ function kayitBelgeHtml(dil) {
   return h;
 }
 const KAYIT_BELGE_CSS = `body{font-family:Arial,Helvetica,sans-serif;color:#111;font-size:12.5px;line-height:1.5;margin:0;padding:0}h1{font-size:20px;letter-spacing:.08em;text-align:center;margin:0 0 2px}h2{font-size:15px;text-align:center;font-weight:600;margin:0 0 14px}h3{font-size:14px;margin:0 0 4px;border-bottom:1px solid #b8872a;padding-bottom:2px}.bl{margin:12px 0 4px}h3{page-break-after:avoid}p{margin:4px 0}.nt{font-style:italic;color:#666;font-size:12px}.alt{margin-top:10px;font-weight:600}.ck{margin:4px 0 10px;font-weight:600}table{width:100%;border-collapse:collapse}td.lb{width:42%;padding:5px 6px 5px 0}td.ln{border-bottom:1px solid #666}table.im{margin-top:24px}table.im td{padding:10px 0;width:50%}`;
+/** @param {boolean} yazdirDugme */
 function kayitBelgeSayfa(dil, yazdirDugme) {
   const E = KAYIT_BELGE_ET[dil] || KAYIT_BELGE_ET.tr;
   return `<!doctype html><html lang="${E.lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Can &amp; Irina Studio – ${_kEsc(E.baslik)}</title><style>${KAYIT_BELGE_CSS}body{max-width:760px;margin:0 auto;padding:24px 18px}.pr{position:sticky;top:0;background:#fff;padding:8px 0;text-align:right}.pr button{font:inherit;padding:8px 16px;border:1.5px solid #b8872a;border-radius:99px;background:#fff;cursor:pointer}@media print{.pr{display:none}body{padding:0}}</style></head><body>${yazdirDugme ? '<div class="pr"><button onclick="window.print()">🖨 Yazdır / PDF olarak kaydet</button></div>' : ''}${kayitBelgeHtml(dil)}</body></html>`;
@@ -156,6 +157,7 @@ export function kayitBelgeOnizle() {
   w.document.write(kayitBelgeSayfa(kayitBelgeDil(), true));
   w.document.close();
 }
+/** @param {string} ad */
 function kayitBelgeIndir(blob, ad) {
   const u = URL.createObjectURL(blob),
     a = document.createElement('a');

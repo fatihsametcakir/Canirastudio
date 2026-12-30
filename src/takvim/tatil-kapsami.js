@@ -15,11 +15,13 @@ import { gecmiseEkleOnay } from '../yonetim/gecmis-kayit-izni.js';
 
 export let tatilKapsamSec;
 let KAPSAM = 'tum';
+/** @param {string} x */
 function esc(x) {
   return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) {
     return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
   });
 }
+/** @param {string} tarih */
 function gunSiniflari(tarih) {
   if (!tarih) return [];
   var g = new Date(tarih + 'T00:00:00').getDay();
@@ -72,6 +74,7 @@ function liste() {
     })
     .join('');
 }
+/** @param {string} k */
 function kapsamSec(k) {
   KAPSAM = k;
   [].forEach.call(document.querySelectorAll('#tatil-kapsam .tk-seg button'), function (b) {

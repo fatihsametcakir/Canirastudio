@@ -26,13 +26,15 @@ import { renderOgDetay } from './ogrenci-detayi.js';
 import { uyeTuruAd } from './uye-turu.js';
 
 // ── Dondurma penceresi ──
-export let DNM = null;
+/** @type {any} */ export let DNM = null;
 function donmaTarihUzun(d) {
   return new Date(d + 'T00:00:00').toLocaleDateString(LC(), { day: 'numeric', month: 'long', weekday: 'long' });
 }
+/** @param {number} n */
 function donmaDersYaz(n) {
   return LANG === 'en' ? n + ' Lesson' + (n === 1 ? '' : 's') : LANG === 'ru' ? n + ' ур.' : n + ' Ders';
 }
+/** @param {string} ogId @param {string} siId */
 export function donmaKisa(ogId, siId) {
   // hap metni: donuksa/planlıysa tarihleri
   const g = donmaAktif(ogId, siId);
@@ -44,9 +46,10 @@ export function donmaKisa(ogId, siId) {
     ': ' +
     formatDateUzun(g.tarih) +
     ' – ' +
-    formatDateUzun(donmaGun(g.donma.son, 1))
+    formatDateUzun(donmaGun(/** @type {Donma} */ (g.donma).son, 1))
   );
 }
+/** @param {string} ogId @param {string} siId */
 export function donmaHakMetni(ogId, siId) {
   const u = donmaKullanim(ogId, siId);
   return (
@@ -56,9 +59,11 @@ export function donmaHakMetni(ogId, siId) {
   );
 }
 // Dondurma hakkı bitmişse (planlı dondurma iptal edilebilir kalır) düğme kapanır
+/** @param {string} ogId @param {string} siId */
 export function donmaHakBittiMi(ogId, siId) {
   return donmaKullanim(ogId, siId).kalan < 1 && !donmaPlan(ogId, siId);
 }
+/** @param {string} ogId @param {string} siId */
 export function donmaHakBittiMetni(ogId, siId) {
   return (
     L3(
@@ -68,6 +73,7 @@ export function donmaHakBittiMetni(ogId, siId) {
     ) + formatDateTamYil(donmaKullanim(ogId, siId).donem.bit)
   );
 }
+/** @param {string} siId @param {string | null} kayitId */
 export function dondurmaAc(siId, kayitId) {
   const si = S.siniflar.find(s => s.id === siId),
     k = si && (si.kayitlar || []).find(x => x.id === kayitId);
@@ -76,7 +82,7 @@ export function dondurmaAc(siId, kayitId) {
     showToast(YAZMA_RED_MESAJ, 'error');
     return;
   }
-  const og = S.ogrenciler.find(o => o.id === k.ogrenciId) || {},
+  const og = S.ogrenciler.find(o => o.id === k.ogrenciId) || /** @type {Partial<Ogrenci>} */ ({}),
     plan = donmaPlan(k.ogrenciId, siId);
   if (plan) {
     confirm_(
@@ -149,6 +155,7 @@ export function dondurmaAc(siId, kayitId) {
   donmaCiz();
   openModal('m-dondur');
 }
+/** @param {Sinif} si @param {Kayit} k @param {string} son @param {any} ogr */
 export function donmaPlanla(si, k, bas, son, ogr) {
   // seçimin sonucu; hata varsa yalnız {hata,...}
   const bugun = bugunTarih(),
@@ -259,9 +266,12 @@ export function donmaPlanla(si, k, bas, son, ogr) {
   }
   return r;
 }
+/** @param {string | null} t */
 export function donmaTurSec(t) {
   // 'std' | 'ogr' | null
-  const kilit = !!(DNM && (S.ogrenciler.find(o => o.id === DNM.ogId) || {}).okulOgrencisi);
+  const kilit = !!(
+    DNM && (S.ogrenciler.find(o => o.id === DNM.ogId) || /** @type {Partial<Ogrenci>} */ ({})).okulOgrencisi
+  );
   if (kilit && t === 'std') {
     showToast(
       L3(
@@ -291,11 +301,13 @@ function donmaOku() {
   };
 }
 // Bitiş takviminde yalnızca ders günleri açık: en az sayıdan kalan hakka kadar, her biri yeniden derse girdiği gün
+/** @param {Sinif} si @param {number} kalan */
 export function donmaBitisGunleri(si, bas, kalan) {
   const l = [];
   for (let n = donmaEnAz(kalan); n <= kalan; n++) l.push(donmaGun(donmaSonu(si, bas, n), 1));
   return l;
 }
+/** @param {Sinif} si @param {Kayit} k */
 function donmaBitisListesi(si, k) {
   const s = document.getElementById('dnm-son'),
     o = donmaOku(),
@@ -415,6 +427,7 @@ export const donmaCozAd = g =>
   g.otomatik
     ? L3('Dondurması Otomatik Çözüldü', 'Unfrozen Automatically', 'Разморожен автоматически')
     : L3('Dondurması Manuel Çözüldü', 'Unfrozen Manually', 'Разморожен вручную'); // zil
+/** @param {GecmisOlay} g */
 export function donmaOlayAlt(g) {
   // öğrenci geçmişi satırı
   if (g.olay === 'uye_turu_degisti' && g.uyeTuru) return uyeTuruAd(g.uyeTuru.eski) + ' → ' + uyeTuruAd(g.uyeTuru.yeni);
@@ -424,7 +437,7 @@ export function donmaOlayAlt(g) {
       ' – ' +
       formatDateTamYil(donmaGun(g.donma.son, 1)) +
       ' · ' +
-      donmaDersYaz(g.donma.ders) +
+      donmaDersYaz(/** @type {number} */ (g.donma.ders)) +
       (g.donma.ogr ? ' · ' + L3('Öğrenci', 'Student Status', 'Учащийся') : '')
     );
   if (g.olay === 'coz' && g.otomatik)

@@ -16,8 +16,9 @@ import { sinifSonrakiDers } from '../hesap/sinif-gunleri.js';
 
 // Günü geçtiği halde yeni ödemeyle geri gelen manuel dersler (yalnızca RAPOR; hak hesabını değiştirmez).
 // İki ücretli paket arasında kalan geçmiş ders günleri manuel derslerin kullanıldığı günlerdir; hesap ise manuelleri hep son paketin arkasına koyar.
+/** @param {string} ogId @param {Sinif} si @param {Kayit} k */
 export function manuelGeriGelen(ogId, si, k) {
-  if (k.tip !== 'paket' || !(k.manuelHak > 0 || (k.manuelGecmis || []).length)) return null;
+  if (k.tip !== 'paket' || !(/** @type {any} */ (k.manuelHak) > 0 || (k.manuelGecmis || []).length)) return null;
   const dg = hesaplaOdemeDersTarihleri(ogId, si.id).filter(x => x.tarihler && x.tarihler.length);
   if (dg.length < 2) return null;
   const bugun = dersSiniri(si),
@@ -29,7 +30,7 @@ export function manuelGeriGelen(ogId, si, k) {
     if (pasifUzunMu(a) && a[1] >= PASIF_ARTI_KURAL_TARIHI && a[1] > kes) kes = a[1];
   });
   // Pasif olduğu günlerde manuel kullanılmış sayılmaz. ogrenciPasifAraliklari yalnız 10 Aralık ve sonrasını verir; burada ESKİ pasif aralıkları da gerekir (Akın, 24 Aralık)
-  const tumPasif = pasifAr.map(a => [a[0], a[1]]);
+  const tumPasif = pasifAr.map(a => /** @type {Aralik} */ ([a[0], a[1]]));
   {
     let bas = null;
     (S.ogrenciGecmisi || [])
@@ -239,16 +240,19 @@ export function manuelGeriMetin(x) {
   );
 }
 // 4 haftadan uzun pasif kalıp dönen öğrencide 2. ve sonraki ödeme/hediye öncekinin üstüne binmişse kaybolan dersler (yalnızca RAPOR)
+/** @param {string} ogId @param {string} siId */
 export function donenEksikDersler(ogId, siId) {
   // {simdi,olmasi} ya da null: binen ödemeler geçici olarak öncekine eklenip hak yeniden hesaplanır
   const uz = (ogrenciPasifAraliklari(ogId) || []).filter(
     a => pasifUzunMu(a) && a[1] >= PASIF_ARTI_KURAL_TARIHI && a[1] <= bugunTarih()
   );
   if (!uz.length) return null;
-  const don = uz
-      .map(a => a[1])
-      .sort()
-      .pop(),
+  const don = /** @type {string} */ (
+      uz
+        .map(a => a[1])
+        .sort()
+        .pop()
+    ),
     grup = [];
   let bindi = false,
     son = '';

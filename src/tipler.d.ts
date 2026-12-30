@@ -19,7 +19,8 @@ interface Ogrenci {
   not?: string;
   cinsiyet?: 'k' | 'e';
   durum?: Durum;
-  pasifTarih?: number | string;
+  /** Pasife alındığı an (ms) */
+  pasifTarih?: number | null;
   asistan?: boolean;
   sadeceOzelDers?: boolean;
   okulOgrencisi?: boolean;
@@ -41,6 +42,9 @@ interface ManuelKayit {
   kisi?: string;
   /** Taşınan manuel ders */
   tur?: string;
+  sinifId?: string;
+  sinifAdi?: string;
+  ekleyen?: string | null;
 }
 
 /** Öğrencinin bir sınıftaki kaydı */
@@ -60,6 +64,8 @@ interface Kayit {
   /** Süreli dondurma (gösterim ve otomatik çözme için kopya; hesap öğrenci geçmişini okur) */
   donmaBas?: Tarih | null;
   donmaSon?: Tarih | null;
+  /** Yalnız Ödemeler ekranında: sınıftan ayrılmış öğrencinin geçici satırı */
+  _eski?: boolean;
 }
 
 interface Telafi {
@@ -76,13 +82,13 @@ interface Sinif {
   gun?: string;
   saat?: string;
   durum?: Durum;
-  kayitlar?: Kayit[];
+  kayitlar: Kayit[];
   egitmenId?: string | null;
   egitmen2Id?: string | null;
   asistanPct?: number;
   asistan2Pct?: number;
   /** Eski, tarihsiz sınıf kirası */
-  kira?: number;
+  kira?: number | null;
   acilisTarihi?: Tarih | null;
   kapanisTarihi?: Tarih | null;
   donemBaslangic?: Tarih;
@@ -113,6 +119,8 @@ interface DersDusum {
   adet: number;
   tarih: Tarih;
   neden?: string;
+  zaman?: number;
+  kim?: string | null;
 }
 
 interface Odeme {
@@ -156,7 +164,8 @@ interface Egitmen {
   basEgitmen?: boolean;
   ozelPayPct?: SayiYaziOlabilir | null;
   durum?: Durum;
-  pasifTarih?: number | string | null;
+  /** Pasife alındığı gün (öğrencide ms, eğitmende gün yazılır) */
+  pasifTarih?: Tarih | null;
 }
 
 interface OzelOdeme {
@@ -233,6 +242,8 @@ interface Tatil {
 interface Donma {
   son: Tarih;
   ders?: number;
+  /** Dondurma hakkı okul öğrencisi kuralıyla mı */
+  ogr?: boolean;
   acik?: boolean;
 }
 
@@ -265,6 +276,10 @@ interface GecmisOlay {
   yeniDeger?: any;
   talepEden?: string;
   onaylayan?: string;
+  /** İşlem türü için onay kapalıydı, doğrudan yapıldı */
+  onaysiz?: boolean;
+  /** Üye türü değişti: okul öğrencisi mi */
+  uyeTuru?: { eski: boolean | null; yeni: boolean };
 }
 
 /** Tarihli kira: o tarihten itibaren geçerli tutar */
@@ -377,6 +392,8 @@ interface DonemKarti extends DonemAralik {
   no: number;
   ek?: boolean;
   ana?: string;
+  /** Tarihler gerçek ders günlerinden (ilk ders–son ders) */
+  gercek?: boolean;
 }
 
 interface GelirKalemi {
@@ -538,6 +555,19 @@ interface Hareket {
 }
 
 /* ── Sayfaya ayrıca yüklenen kütüphaneler ve sayfa başındaki küçük betikler ── */
+/** .filter(Boolean) boş olanları eler */
+interface Array<T> {
+  filter(eleyen: BooleanConstructor): NonNullable<T>[];
+}
+/** Tarayıcı sayıyı yazıya çevirip okur */
+declare function parseFloat(deger: string | number | null | undefined): number;
+declare function parseInt(deger: string | number | null | undefined, taban?: number): number;
+declare function isNaN(deger: number | Date): boolean;
+/** Sunucu hatasına eklenen bilgi: yanıtın durum numarası, hata kodu */
+interface Error {
+  durum?: number;
+  kod?: any;
+}
 declare const jsQR: any;
 declare const QRCode: any;
 declare const XLSX: any;

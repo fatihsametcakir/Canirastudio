@@ -14,6 +14,7 @@ function kayitTip() {
   const k = s && (s.kayitlar || []).find(x => x.ogrenciId === og);
   return k ? (k.tip === 'paket' ? 'aylik' : 'tekders') : null;
 }
+/** @param {string} id */
 function el(id) {
   return document.getElementById(id);
 }

@@ -4,7 +4,8 @@ import { yetkiJwtEposta } from '../yonetim/yetkiler.js';
 // ── Firebase Authentication (REST) — yönetici girişi ──
 // Giriş yapılınca Firestore isteklerine "Authorization: Bearer <token>" eklenir. Kurallar kilitlenince
 // kimliği olmayan hiçbir istek veriye ulaşamaz. (Kurallar henüz açıkken de uygulama sorunsuz çalışır.)
-export const AUTH = { idToken: null, refresh: null, exp: 0, email: null };
+export const AUTH = { idToken: null, refresh: /** @type {any} */ (null), exp: 0, email: /** @type {any} */ (null) };
+/** @param {boolean} kalici */
 export function authSakla(refresh, kalici) {
   AUTH.refresh = refresh;
   try {

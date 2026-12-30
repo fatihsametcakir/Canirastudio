@@ -14,6 +14,7 @@ export function ekGelirlerListe() {
 export function ekGelirAdGoster(g) {
   return g && g.ad ? g.ad : L3('Ek gelir', 'Extra income', 'Доп. доход');
 }
+/** @param {string} ay */
 export function ekGelirAyToplami(ay) {
   const liste = ekGelirlerListe()
     .filter(g => (g.tarih || '').slice(0, 7) === ay && (Number(g.tutar) || 0) > 0)

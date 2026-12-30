@@ -9,6 +9,7 @@ import { bitisKisa } from '../ortak/kalan-ders-metni.js';
 import { waHtmlEsc } from '../ortak/whatsapp.js';
 
 /* Düzenlenen ödeme kaydedilseydi ders sayısı ne olurdu? (99zd) Yalnızca bellekte dener, veri yazmaz. */
+/** @param {Odeme} orijinal */
 export function odemeEtki(orijinal, data) {
   if (!orijinal || !data || !data.tarih) return [];
   var d = Object.assign({}, data);
@@ -52,13 +53,13 @@ export function odemeEtki(orijinal, data) {
                 ? ((
                     S.ogrenciler.find(function (o) {
                       return o.id === c[0];
-                    }) || {}
+                    }) || /** @type {Partial<Ogrenci>} */ ({})
                   ).ad || '?') +
                   ' · ' +
                   ((
                     S.siniflar.find(function (x) {
                       return x.id === c[1];
-                    }) || {}
+                    }) || /** @type {Partial<Sinif>} */ ({})
                   ).ad || '?')
                 : '',
             once: once[i],
@@ -137,6 +138,7 @@ export function odEtkiYeniGoster() {
   el.innerHTML = html;
   el.style.display = html ? '' : 'none';
 }
+/** @param {number} v */
 export function odEtkiSayi(v) {
   return (v < 0 ? '−' + -v : v) + ' ' + t('ders');
 }

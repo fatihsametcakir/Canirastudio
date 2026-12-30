@@ -100,7 +100,9 @@ export function renderOdemeler() {
     const acik = aramaKucuk ? true : ODEME_ACIK.has('_ozel_');
     html += `<div class="odeme-sinif-grup" style="--grup-renk:var(--purple);"><div class="odeme-sinif-baslik" onclick="toggleOdemeSinif('_ozel_')" style="--grup-renk:var(--purple);"><div><div class="odeme-sinif-adi" style="color:var(--purple);">${t('ozel_dersler')}</div><div style="font-size:12px;color:var(--text2);margin-top:2px;">${ogrenciAdet(ozelListe.length)}</div></div><span class="odeme-sinif-chevron${acik ? ' open' : ''}" id="odeme-chev-_ozel_">›</span></div><div class="odeme-sinif-body${acik ? ' open' : ''}" id="odeme-body-_ozel_">`;
     ozelListe.forEach(og => {
-      const paketler = S.ozelPaketler.filter(p => p.ogrenciId === og.id).sort((a, b) => b.olusturma - a.olusturma);
+      const paketler = S.ozelPaketler
+        .filter(p => p.ogrenciId === og.id)
+        .sort((a, b) => (b.olusturma || 0) - (a.olusturma || 0));
       const topOzel = paketler.reduce((s, p) => s + ozelPaketOdenen(p), 0);
       const eksikO = paketler.reduce((s, p) => s + ozelPaketEksikTutar(p), 0);
       const aktif = paketler.find(ozelPaketAktifMi);
@@ -161,7 +163,9 @@ export function renderOdemeler() {
               !(si.kayitlar || []).some(k => k.ogrenciId === og.id) &&
               ogSiOd(og.id, si.id).length
           )
-          .forEach(og => kayitlar.push({ ogrenciId: og.id, tip: 'paket', _eski: true, id: 'eski_' + og.id }));
+          .forEach(og =>
+            kayitlar.push(/** @type {Kayit} */ ({ ogrenciId: og.id, tip: 'paket', _eski: true, id: 'eski_' + og.id }))
+          );
       if (!kayitlar.length) return;
       if (kapali && !kapaliBaslikYazildi) {
         kapaliBaslikYazildi = true;

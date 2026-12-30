@@ -15,6 +15,7 @@ import { waHtmlEsc } from '../ortak/whatsapp.js';
 // Kayıt geçmişi günlüğü — dondurma/çözme/çıkış olaylarını tarihiyle birlikte kaydeder.
 // Mevcut "kayitlar" yapısına dokunmaz, ayrı ve ek bir alan olarak tutulur.
 // Öğrenci geçmişi günlüğü — dondurma/çözme/çıkış/giriş/pasif/aktif gibi tüm olayları tek merkezi koleksiyonda tutar
+/** @param {string | null} ogrenciId @param {string | null} sinifId @param {string | null} sinifAdi @param {string} olay @param {string | null | undefined} eskiDeger @param {string | null | undefined} yeniDeger */
 export function ogrenciOlayKaydi(ogrenciId, sinifId, sinifAdi, olay, eskiDeger, yeniDeger, ek) {
   return {
     ogrenciId,
@@ -30,6 +31,7 @@ export function ogrenciOlayKaydi(ogrenciId, sinifId, sinifAdi, olay, eskiDeger, 
   };
 }
 // Öğrenci durumu + geçmiş olayları (+ iade) tek seferde; yazılamazsa ekrandaki veri de değişmez
+/** @param {string} id @param {any} [odemeler] */
 export async function durumTekKayit(id, alan, olaylar, odemeler) {
   const ops = [
     { col: 'ogrenciler', id, update: alan },
@@ -62,6 +64,7 @@ export async function durumTekKayit(id, alan, olaylar, odemeler) {
   const o = S.ogrenciler.find(z => z.id === id);
   if (o) Object.assign(o, alan);
 }
+/** @param {string | null} ogrenciId @param {string | null} sinifId @param {string | null} sinifAdi @param {string} olay @param {string | null} [eskiDeger] @param {string | null} [yeniDeger] @param {any} [ek] */
 export async function ogrenciOlayEkle(ogrenciId, sinifId, sinifAdi, olay, eskiDeger, yeniDeger, ek) {
   try {
     const yeniKayit = ogrenciOlayKaydi(ogrenciId, sinifId, sinifAdi, olay, eskiDeger, yeniDeger, ek);
@@ -72,6 +75,7 @@ export async function ogrenciOlayEkle(ogrenciId, sinifId, sinifAdi, olay, eskiDe
     /* günlük tutulamazsa ana işlemi engellemez */ return false;
   }
 }
+/** @param {string} ogId */
 export function openOgrenciGecmisi(ogId) {
   const og = S.ogrenciler.find(o => o.id === ogId);
   if (!og) return;

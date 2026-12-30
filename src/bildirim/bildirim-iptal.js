@@ -3,6 +3,7 @@ import { L3, LC } from '../dil/ceviri.js';
 import { ozelPaketOdemeleri } from '../hesap/ozel-ders.js';
 
 /* İptal kaydındaki ödemeler (paket iptalinde paketin bütün taksitleri) */
+/** @param {GecmisOlay} g */
 function iptalOdemeleri(g) {
   const i = g.iptal,
     v = (i && i.veri) || {};

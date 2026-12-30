@@ -12,12 +12,15 @@ let B = 9,
   S = 22,
   SLOT; // 09:00 - 22:00, yarım saatlik
 let HAFTA = null;
+/** @param {string} x */
 function esc(x) {
   return egEsc(x);
 }
+/** @param {Date} d */
 function yaz(d) {
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 }
+/** @param {string} t */
 function pzt(t) {
   var d = new Date(t + 'T00:00:00');
   var g = d.getDay();
@@ -178,7 +181,7 @@ export function egOtTakvimHtml() {
         return { k: 'dolu', x: x };
       });
     benim.concat(dolu).forEach(function (o) {
-      var b = slot(o.x.saat);
+      var b = /** @type {number} */ (slot(o.x.saat));
       if (b < 0 || b >= SLOT) return;
       var span = Math.min(sureSlot(o.x.sure), SLOT - b);
       var yarim = o.k === 'dolu';
@@ -229,7 +232,7 @@ function uyariHesapla() {
   u.textContent = '';
   if (btn) btn.disabled = false;
   if (!tarih || !saat) return;
-  var a1 = dk(saat),
+  var a1 = /** @type {number} */ (dk(saat)),
     a2 = a1 + Math.round(sure * 60);
   var kes = function (x) {
     var b1 = dk(x.saat);
@@ -297,7 +300,7 @@ export function egDersForm(id, tarih0, saat0) {
     );
     return;
   }
-  var ogs = [];
+  /** @type {any[]} */ var ogs = [];
   EG.paketler
     .filter(function (p) {
       return egKalan(p) > 0.0001;

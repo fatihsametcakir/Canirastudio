@@ -12,6 +12,7 @@ import { renderAll, setSyncing } from '../uygulama/veri-akisi.js';
 export let __ktOk;
 
 // Kayıt türünü (4 haftalık paket ↔ tek ders) değiştirir. Tek ders kayıtları ana sayfada "bekleyen ödeme" sayılmaz. Ödeme/hak verisine dokunmaz.
+/** @param {string} ogId @param {string} siId */
 export function kayitTurKilitli(ogId, siId) {
   // paketinde ders hakkı varken tür değişmez; 0/eksi ve tek ders serbest
   const si = S.siniflar.find(s => s.id === siId),
@@ -51,7 +52,7 @@ export function kayitTipDegistir() {
           x.id !== CUR_KAYIT ? x : { ...x, tip: yeni, paketeGecis: yeni === 'paket' ? dersSiniri(si) : null }
         );
         await db.collection('siniflar').doc(CUR_SINIF).update({ kayitlar });
-        si.kayitlar = kayitlar;
+        si.kayitlar = /** @type {Kayit[]} */ (kayitlar);
         ogrenciOlayEkle(k.ogrenciId, CUR_SINIF, si.ad, 'hak_degisti', null, null, {
           ozet: 'Kayıt türü: ' + (yeni === 'paket' ? 'Tek Ders → Paket' : 'Paket → Tek Ders')
         });
@@ -70,6 +71,7 @@ export function kayitTipDegistir() {
 }
 
 // Başka modüllerden değiştirilebilen değerler
+/** @param {number} v */
 export function ata___ktOk(v) {
   return (__ktOk = v);
 }

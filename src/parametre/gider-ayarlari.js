@@ -90,6 +90,7 @@ async function giderAyarlariniYukle() {
     throw e;
   }
 }
+/** @param {number} kira @param {number} pct @param {any} [grupKiraGecmisi] @param {any} [pratikKiraGecmisi] @param {any} [pratikIptalTarihleri] @param {any} [ozelKiraGecmisi] @param {any} [pratikIptalAciklamalari] @param {any} [ekGiderler] @param {any} [ekGelirler] */
 export async function giderAyarlariniKaydet(
   kira,
   pct,
@@ -106,6 +107,7 @@ export async function giderAyarlariniKaydet(
     await giderAyarlariTazele(true);
     if (!GIDER_AYARLARI_YUKLENDI) throw new Error('Gider ayarları yüklenemedi, tekrar deneyin.');
   }
+  /** @type {GiderAyarlari} */
   const veri = { kira: parseFloat(kira) || 0, basEgitmenPayPct: parseFloat(pct) || 0 };
   if (grupKiraGecmisi !== undefined) veri.grupKiraGecmisi = grupKiraGecmisi;
   else if (GIDER_AYARLARI.grupKiraGecmisi) veri.grupKiraGecmisi = GIDER_AYARLARI.grupKiraGecmisi;
@@ -181,6 +183,7 @@ export async function giderAyarlariniOnbellekleYukle() {
   }
 }
 // Kısa süre içinde tekrar tekrar okumamak için sınırlı yenileme (force=true: hemen oku)
+/** @param {boolean} [force] */
 export async function giderAyarlariTazele(force) {
   if (!force && GIDER_AYARLARI_YUKLENDI && Date.now() - _giderAyarSon < 60000) return false;
   return giderAyarlariniOnbellekleYukle();

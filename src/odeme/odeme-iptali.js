@@ -11,6 +11,7 @@ import { nedenSor } from '../yonetim/iptal-nedeni.js';
 import { NEDEN, kisiAd, saf } from '../yonetim/silme-kilidi-metin.js';
 
 /* ═══ ÖDEME İPTALİ ═══ */
+/** @param {string} o @param {string} s */
 export function hakSayi(o, s) {
   const si = S.siniflar.find(x => x.id === s),
     k = si && (si.kayitlar || []).find(x => x.ogrenciId === o);
@@ -22,6 +23,7 @@ export function hakSayi(o, s) {
     return null;
   }
 }
+/** @param {Odeme} od */
 function odemeIptalEtki(od) {
   // ödeme iptal edilirse kalan ders: önce → sonra (bellekte denenir)
   const a = hakSayi(od.ogrenciId, od.sinifId),
@@ -68,6 +70,7 @@ export async function silOdeme() {
     onayGonderildiPopup();
   }
 }
+/** @param {Odeme} od @param {string} sinifAd */
 export async function odemeIptalEt(od, sinifAd, ek) {
   const veri = saf(od),
     neden = veri.iptalNeden || '';

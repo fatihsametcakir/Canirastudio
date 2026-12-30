@@ -2,6 +2,7 @@ import { S } from '../cekirdek/durum.js';
 
 export const RENK_BAR = ['#ff6b6b', '#a78bfa', '#22d3ee', '#34d399', '#f472b6', '#fbbf24'];
 export const RENK_GC = ['gc-red', 'gc-purple', 'gc-cyan', 'gc-green', 'gc-pink', 'gc-amber'];
+/** @param {string | undefined} id */
 export function egitmenRenk(id) {
   if (!id) return '#5c5a78';
   const idx = S.egitmenler.findIndex(e => e.id === id);

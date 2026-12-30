@@ -6,6 +6,7 @@ import { yazmaReddi } from '../yonetim/yetkiler.js';
 
 export let db, _firebaseReady;
 
+/** @param {string} url @param {any} [opts] */
 export async function fsFetch(url, opts) {
   opts = opts || {};
   let tok = await authToken();
@@ -75,6 +76,7 @@ export function objToFields(obj) {
 }
 // Polling tabanlı realtime (Firestore REST stream desteği yoktur, 3sn polling yeterli)
 const _listeners = {};
+/** @param {string} col */
 export function _poll(col) {
   // Tüm dokümanları say sayfalı çek (Firestore REST max 300/sayfa)
   const taban = `${FS_API}/${col}?pageSize=300&key=${FS_KEY}`;

@@ -33,7 +33,7 @@ export function ozelEksikHtml() {
   try {
     const ozelEksik = (S.ozelPaketler || [])
       .filter(p => ozelPaketEksikTutar(p) > 0.0001)
-      .map(p => ({ p, og: S.ogrenciler.find(o => o.id === p.ogrenciId) }))
+      .map(p => ({ p, og: /** @type {Ogrenci} */ (S.ogrenciler.find(o => o.id === p.ogrenciId)) }))
       .filter(x => x.og)
       .sort((a, b) =>
         ((a.og.ad || '') + ' ' + (a.og.soyad || '')).localeCompare((b.og.ad || '') + ' ' + (b.og.soyad || ''), 'tr')
@@ -51,7 +51,11 @@ export function ozelEksikHtml() {
       const _ogMap = {};
       ozelEksik.forEach(x => {
         const k = x.og.id;
-        if (!_ogMap[k]) _ogMap[k] = { ad: ((x.og.ad || '') + ' ' + (x.og.soyad || '')).trim(), ek: 0 };
+        if (!_ogMap[k])
+          _ogMap[k] = {
+            ad: ((x.og.ad || '') + ' ' + (x.og.soyad || '')).trim(),
+            ek: 0
+          };
         _ogMap[k].ek += ozelPaketEksikTutar(x.p);
       });
       const _sirali = Object.values(_ogMap).sort((a, b) => b.ek - a.ek || a.ad.localeCompare(b.ad, 'tr'));

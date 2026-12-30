@@ -9,9 +9,11 @@ import { confirm_ } from '../ortak/pencere.js';
 /* Başka sınıfa ekle: çoklu seçimli combo box + onay */
 export let OGE_SEC = [];
 function ogeDiger() {
-  var og = S.ogrenciler.find(function (o) {
-    return o.id === CUR_OG_DETAY;
-  });
+  var og = /** @type {Ogrenci} */ (
+    S.ogrenciler.find(function (o) {
+      return o.id === CUR_OG_DETAY;
+    })
+  );
   if (!og) return [];
   return S.siniflar.filter(function (s) {
     return (

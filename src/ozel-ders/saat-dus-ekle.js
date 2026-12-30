@@ -10,6 +10,7 @@ import { ozelSaatIz } from './saat-hareketleri.js';
 import { setSyncing } from '../uygulama/veri-akisi.js';
 
 let CUR_PAKET_EGITMENLER = [];
+/** @param {string | null} paketId */
 export function openOzelSaatModal(paketId) {
   ata_CUR_OZEL_PAKET(paketId);
   const p = S.ozelPaketler.find(x => x.id === paketId);

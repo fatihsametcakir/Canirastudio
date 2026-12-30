@@ -13,8 +13,8 @@ import { yoklamaLogAc } from '../yoklama/yoklama-gunlugu.js';
    subeId'si olmayan eski kayıtlar listedeki İLK şubeye (Kadıköy) aittir. Öğrenci ve eğitmen kartları ortak havuzdadır. */
 export const SUBE_KOLEKSIYON = ['siniflar', 'odemeler', 'ozelPaketler', 'ozelSeanslar', 'yoklamalar', 'videoSiniflar']; // onaylanınca çalışacak işlemler (ayrıntı: ÖDEME ONAY SİSTEMİ bölümü)
 export let SUBE = {
-  liste: [],
-  aktif: null
+  liste: /** @type {any[]} */ ([]),
+  aktif: /** @type {any} */ (null)
 }; /* son gelen verinin imzası: bellekteki nesneler yerinde değişse de aynı veri ekranı yeniden çizmez (pırpır) */
 export function subeAktifMi() {
   return SUBE.liste.length >= 2 && !!SUBE.aktif;
@@ -25,6 +25,7 @@ export function subeVarsayilanId() {
 function subeKayitUygun(r) {
   return (r.subeId || subeVarsayilanId()) === SUBE.aktif;
 }
+/** @param {string} key */
 export function subeSuz(key, arr) {
   if (!subeAktifMi() || !Array.isArray(arr)) return arr;
   if (SUBE_KOLEKSIYON.includes(key)) return arr.filter(subeKayitUygun);
@@ -45,6 +46,7 @@ export function subeYenidenUygula() {
     if (S_RAW[k]) S[k] = subeSuz(k, S_RAW[k]);
   });
 }
+/** @param {boolean} yeni */
 export function subeEtiketle(col, data, yeni) {
   if (!subeAktifMi() || !data || typeof data !== 'object') return data;
   if (SUBE_KOLEKSIYON.includes(col) && data.subeId === undefined) return { ...data, subeId: SUBE.aktif };
@@ -102,6 +104,7 @@ export function subeDegistir(id) {
 }
 export const durumAdi = x => (x.pasif ? L3('Pasif', 'Inactive', 'Неактивно') : L3('Aktif', 'Active', 'Активно'));
 // Şube/stüdyo listelerinde ekleme-silme-yeniden adlandırma farkı (id'ye göre)
+/** @param {string} etiket */
 export function listeFarklari(eski, yeni, etiket) {
   const r = [],
     e = new Map((eski || []).map(x => [String(x.id), x.ad])),

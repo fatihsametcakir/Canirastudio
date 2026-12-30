@@ -18,6 +18,7 @@ import { waHtmlEsc } from '../ortak/whatsapp.js';
 import { renderAll, setSyncing } from '../uygulama/veri-akisi.js';
 import { aktifHakKaydet, aktifHakUyari } from '../yonetim/aktif-hak-uyarisi.js';
 
+/** @param {string} [ozet] @param {string} id */
 export async function ogrenciAktifeAlYap(id, ozet) {
   setSyncing(true);
   try {
@@ -51,6 +52,7 @@ export async function ogrenciAktifeAlYap(id, ozet) {
   aktifHakUyari(id);
   return true;
 }
+/** @param {string} id */
 export async function toggleOgrenciDurum(id) {
   const og = S.ogrenciler.find(o => o.id === id);
   if (!og) return;
@@ -62,8 +64,9 @@ export async function toggleOgrenciDurum(id) {
   confirm_('Aktife Al', 'Öğrenci aktif yapılacak.', () => ogrenciAktifeAlYap(id));
 }
 /* Pasife alma anındaki dersler: açık sınıflardaki paket kayıtları, +N / −N (0 olanlar yok) */
+/** @param {string} ogId */
 export function pasifHakListe(ogId) {
-  const r = [];
+  /** @type {any[]} */ const r = [];
   S.siniflar.forEach(si => {
     if ((si.durum || 'aktif') === 'pasif') return;
     const k = (si.kayitlar || []).find(x => x.ogrenciId === ogId);
@@ -87,6 +90,7 @@ function pasifSifirMetni(l) {
     '.'
   );
 }
+/** @param {GecmisOlay} g */
 export function pasifOlayMetin(g) {
   // geçmiş satırı
   const p = g.olay === 'pasif' && g.pasifHak;
@@ -124,7 +128,8 @@ export function pasifOlayMetin(g) {
       .join(' · ')
   };
 }
-export let _PASIF_CTX = null;
+/** @type {any} */ export let _PASIF_CTX = null;
+/** @param {string} id */
 export function ogrenciPasifeAlAkis(id) {
   const og = S.ogrenciler.find(o => o.id === id);
   if (!og) return;
@@ -224,6 +229,7 @@ function pasifPlanSade(plan) {
     }))
   };
 }
+/** @param {string} id */
 async function pasifOnayaGonder(id, plan, aciklama) {
   const og = S.ogrenciler.find(o => o.id === id);
   if (!og) return;

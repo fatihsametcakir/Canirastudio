@@ -25,6 +25,7 @@ function ikDeger(v) {
 }
 const ikItibar = d => L3(ikTar(d) + ' itibarıyla', 'from ' + ikTar(d), 'с ' + ikTar(d));
 /* Uzun metinde (WhatsApp şablonu, form metni) baştaki ve sondaki aynı kelimeler yazılmaz */
+/** @param {string} e @param {string} y */
 function ikKirp(e, y) {
   const kes = v => (v.length > 160 ? v.slice(0, 160) + '…' : v);
   if (e.length < 60 || y.length < 60) return [kes(e), kes(y)];
@@ -41,6 +42,7 @@ function ikKirp(e, y) {
 }
 /* İki hali de olan nesnede (kira, ek gider, ek gelir, taksit, şube, stüdyo…) YALNIZ değişen parça: [[alan, eski, yeni]…].
    Eski ve yeni halin tamamı yan yana yazılmaz (Fatih 29 Aralık 22:14) */
+/** @param {string} k @param {string} ad */
 export function ikIc(k, ad, e, y) {
   const r = [],
     kira = /KiraGecmisi$/.test(k),
@@ -110,6 +112,7 @@ export function ikIc(k, ad, e, y) {
   return r.length ? r : [[alan(''), '', L3('Değişti', 'Changed', 'Изменено')]];
 }
 /* Listedeki bir satır: eklendi, kaldırıldı ya da içinden bir parçası değişti */
+/** @param {string} k @param {string} ad @param {any} [once] */
 function ikCift(k, ad, e, y, once) {
   if (ikMap(e) && ikMap(y)) return ikIc(k, ad, e, y);
   const kira = /KiraGecmisi$/.test(k),

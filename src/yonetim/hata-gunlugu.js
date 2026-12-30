@@ -9,7 +9,7 @@ import { YETKI_GIZLI, YETKI_SAHIP_MI, yetkiJwtUid } from './yetkiler.js';
 function hataOkunmamis() {
   let son = 0;
   try {
-    son = +localStorage.getItem('hataOkunduZaman') || 0;
+    son = +(/** @type {string} */ (localStorage.getItem('hataOkunduZaman'))) || 0;
   } catch (e) {}
   return (window.hataListeOku ? hataListeOku() : []).filter(h => h.z > son).length;
 }

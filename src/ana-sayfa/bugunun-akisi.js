@@ -7,23 +7,27 @@ import { seansKisi } from '../ozel-ders/seans-kisi.js';
 import { sinifAcikMi } from '../sinif/sinif-acilisi.js';
 import { studyoAd } from '../sube/studyo.js';
 
+/** @param {string | undefined} s */
 function dk(s) {
   var p = String(s || '').split(/[:.]/);
   var h = parseInt(p[0], 10),
     m = parseInt(p[1] || '0', 10);
   return isNaN(h) ? null : h * 60 + (isNaN(m) ? 0 : m);
 }
+/** @param {string} x */
 function esc(x) {
   return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) {
     return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
   });
 }
+/** @param {string | null | undefined} id */
 function egAd(id) {
   var e = (S.egitmenler || []).find(function (x) {
     return x.id === id;
   });
   return e ? e.ad || '' : '';
 }
+/** @param {string | undefined} id */
 function kisi(id) {
   if (typeof seansKisi === 'function') {
     var sk = seansKisi(id);
@@ -39,6 +43,7 @@ function kisi(id) {
     null
   );
 }
+/** @param {string | undefined} id */
 function kisiAd(id) {
   var o = kisi(id);
   return o ? ((o.ad || '') + ' ' + (o.soyad || '')).trim() : '';
@@ -49,6 +54,7 @@ function gunSon() {
   var d = simdikiZaman().getDay();
   return d === 0 ? 0 : 7 - d;
 }
+/** @param {Date} d */
 function ds(d) {
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 }

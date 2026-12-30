@@ -147,7 +147,7 @@ function ikCiz() {
 }
 export function ikKonuAc(k) {
   Object.assign(IK, { konu: k, kayit: [], son: null, bitti: false, ara: '', kisi: '', yuk: false, hata: '' });
-  setTopbar(true, L3(...IK_KONU.find(x => x[0] === k)[3]));
+  setTopbar(true, L3(.../** @type {any} */ (IK_KONU.find(x => x[0] === k))[3]));
   ikCiz();
   window.scrollTo(0, 0);
   ikYukle();
@@ -264,7 +264,7 @@ function ikKartlar() {
     grup = []; // aynı işlemin parçaları (ör. bir yoklamadaki öğrenciler) birlikte anlatılır
   IK.kayit.forEach(k => {
     if (IK.kisi && k.kisi !== IK.kisi) return;
-    let l = [];
+    /** @type {any[]} */ let l = [];
     try {
       l = JSON.parse(k.deg || '[]')
         .map(ikSade)
@@ -307,7 +307,7 @@ export function ikListe() {
   }
   const l = ikKartlar();
   let gun = '';
-  const renk = IK_KONU.find(x => x[0] === IK.konu)[2];
+  const renk = /** @type {any} */ (IK_KONU.find(x => x[0] === IK.konu))[2];
   el.innerHTML =
     l
       .map(x => {
@@ -429,7 +429,10 @@ export function baslat() {
       function () {
         const r = asil.apply(this, arguments);
         if (PAGE === 'islem') {
-          setTopbar(true, IK.konu ? L3(...IK_KONU.find(x => x[0] === IK.konu)[3]) : t('ik_baslik'));
+          setTopbar(
+            true,
+            IK.konu ? L3(.../** @type {any} */ (IK_KONU.find(x => x[0] === IK.konu))[3]) : t('ik_baslik')
+          );
           ikCiz();
         }
         return r;

@@ -51,6 +51,7 @@ function kapsayici(c) {
   if (gc.length >= 3 && dg >= gc.length * 0.6) return false; /* düğme/seçici satırı (gün butonları vb.) tek blok */
   return gc.length >= 2 || (gc.length === 1 && c.children.length === 1);
 }
+/** @param {number} d */
 function topla(el, d, out) {
   var ch = [].slice.call(el.children).filter(gorunur);
   for (var i = 0; i < ch.length; i++) {
@@ -130,6 +131,7 @@ function bloklar(pg) {
     })
     .slice(0, MAXN);
 }
+/** @param {number} gecikme */
 function uygula(c, gecikme) {
   c.__sg = 1;
   if (gecikme <= 0 && c.__sgYeni)
@@ -226,6 +228,7 @@ function sirali(pg) {
     }, PENCERE + 100);
   } catch (e) {}
 }
+/** @param {string} ad */
 function sar(ad, sayfaBul) {
   var o = window[ad];
   if (typeof o !== 'function') return;

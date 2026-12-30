@@ -8,6 +8,7 @@ import { renderPortalIcerik } from './portal.js';
 import { PORTAL_TOKEN, portalApi, portalVeriYukle } from './portal-baglanti.js';
 import { fsTumBelgeler } from '../yonetim/yedekleme.js';
 
+/** @param {Ogrenci} og */
 export function renderPortalNot(el, og) {
   el.innerHTML = `<div class="portal-card" style="margin-bottom:12px;">
     <div style="font-size:14px;font-weight:600;margin-bottom:4px;">${t('egitime_not_gonder')}</div>
@@ -46,6 +47,7 @@ export function renderPortalNot(el, og) {
     })
     .catch(() => {});
 }
+/** @param {string} ogId */
 export async function portalNotGonder(ogId, ad) {
   const metin = document.getElementById('portal-not-metin')?.value.trim();
   if (!metin) {

@@ -236,7 +236,7 @@ export function renderOgrenciler() {
     S.siniflar
       .filter(x => x.ad === ad)
       .forEach(x => {
-        const g = SINIF_GUNLER.indexOf(x.gun),
+        const g = SINIF_GUNLER.indexOf(/** @type {string} */ (x.gun)),
           k = [g < 0 ? 99 : g, saatSiraDegeri(x.saat)];
         if (k[0] < best[0] || (k[0] === best[0] && k[1] < best[1]) || (best[0] === 99 && k[0] === 99)) best = k;
       });
@@ -256,7 +256,8 @@ export function renderOgrenciler() {
       if (og.pasifTarih) return og.pasifTarih;
       let m = 0;
       (S.ogrenciGecmisi || []).forEach(e => {
-        if (e.ogrenciId === og.id && e.olay === 'pasif' && (e.olusturma || 0) > m) m = e.olusturma;
+        if (e.ogrenciId === og.id && e.olay === 'pasif' && (e.olusturma || 0) > m)
+          m = /** @type {number} */ (e.olusturma);
       });
       return m;
     };

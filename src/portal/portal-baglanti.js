@@ -9,7 +9,8 @@ import { portalSifreDegistirModal } from './portal-sifre.js';
 // Portal oturum kontrolü
 // Güvenli portal: tüm işlemler sunucu fonksiyonundan geçer (veritabanına doğrudan erişim yok)
 export const PORTAL_API = ORTAM.sunucu;
-export let PORTAL_TOKEN = null;
+/** @type {any} */ export let PORTAL_TOKEN = null;
+/** @param {string} islem @param {any} [ekstra] */
 export async function portalApi(islem, ekstra) {
   let r;
   try {
@@ -94,6 +95,7 @@ export async function portalOturumBaslat() {
     portalOturumDustu();
   }
 }
+/** @param {string} ad */
 export function portalIlkGirisAc(ad) {
   document.body.classList.add('portal-modu');
   document.getElementById('login-screen').style.display = 'none';

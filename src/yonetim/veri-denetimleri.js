@@ -48,7 +48,7 @@ function ozelDersDenetimi(r) {
       r.ozelDusmeyen.push({ ad, sinif: tarihTxt, not: neden + ' · ' + (x.sure || 1) + ' saat' });
     } else {
       const dus = Array.isArray(x.dusumler) ? x.dusumler.reduce((t, d) => t + (Number(d.saat) || 0), 0) : null;
-      if (x.fazla > 0)
+      if (/** @type {number} */ (x.fazla) > 0)
         r.ozelDusumEksik.push({
           ad,
           sinif: tarihTxt,

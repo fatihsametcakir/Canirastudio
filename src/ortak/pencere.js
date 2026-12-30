@@ -8,6 +8,7 @@ import { YAZMA_MODAL } from '../yonetim/yetki-haritasi.js';
 import { YAZMA_RED_MESAJ, yazabilir } from '../yonetim/yetkiler.js';
 
 let CONFIRM_CB = null;
+/** @param {string} id */
 export function openModal(id) {
   const gk = YAZMA_MODAL[id];
   if (gk && !yazabilir(gk)) {
@@ -79,6 +80,7 @@ export const onayAsync = (mesaj, baslik) =>
   uyariPencere({ baslik: baslik || 'Emin misiniz?', mesaj, iptal: true, tamam: 'Evet' });
 export const girdiAsync = (mesaj, yerTutucu, baslik) =>
   uyariPencere({ baslik: baslik || 'Bilgi gir', mesaj, girdi: true, yerTutucu });
+/** @param {string} title @param {string} desc @param {boolean} [aciklamaAlani] @param {string} [okMetin] @param {any} [tarihEtiketi] */
 export function confirm_(title, desc, cb, aciklamaAlani, okMetin, tarihEtiketi) {
   CONFIRM_CB = cb;
   {
@@ -120,6 +122,7 @@ export function confirm_(title, desc, cb, aciklamaAlani, okMetin, tarihEtiketi) 
   if (drawer.classList.contains('open')) drawer.style.zIndex = '1';
   openModal('m-confirm');
 }
+/** @param {string} id */
 export function closeModal(id) {
   if (MENU_SAYFALAR[id]) {
     if (PAGE === MENU_SAYFALAR[id].pg) goBack();

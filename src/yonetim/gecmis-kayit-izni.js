@@ -5,6 +5,7 @@ import { showToast } from '../ortak/bildirim-kutusu.js';
 import { confirm_ } from '../ortak/pencere.js';
 
 /* Geçmişe işlemiş tatil / kira / ek gelir: yalnız sahip, neden yazarak. Gelecekteki kayıt eskisi gibi kaldırılır */
+/** @param {boolean} gecmis @param {string} ad */
 export async function gecmisIzin(gecmis, ad) {
   if (!gecmis) return true;
   if (!sahipMi()) {
@@ -30,6 +31,7 @@ export async function gecmisIzin(gecmis, ad) {
   return true;
 }
 /* Ders iptali ve telafi: günü/saati geçtiyse, girildiği gün bittikten sonra sahip dahil kimse kaldıramaz */
+/** @param {boolean} gecmis @param {string} baslik @param {string} mesaj */
 export function gecmisOnay(gecmis, baslik, mesaj, cb) {
   if (gecmis) {
     showToast(

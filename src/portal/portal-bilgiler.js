@@ -2,6 +2,7 @@ import { S } from '../cekirdek/durum.js';
 import { t } from '../dil/ceviri.js';
 import { RENK_BAR } from '../ortak/renkler.js';
 
+/** @param {Ogrenci} og */
 export function renderPortalBilgiler(el, og) {
   const siniflar = S.siniflar.filter(si => (si.kayitlar || []).some(k => k.ogrenciId === og.id));
 

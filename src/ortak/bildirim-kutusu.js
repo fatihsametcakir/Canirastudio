@@ -1,6 +1,7 @@
 import { L3 } from '../dil/ceviri.js';
 
 // Silmeden sonra birkaç saniye "Geri al" bildirimi gösterir
+/** @param {string} mesaj */
 export function geriAlBildirimi(mesaj, geriAl) {
   const c = document.getElementById('toast-container');
   if (!c) return;
@@ -35,6 +36,7 @@ export function geriAlBildirimi(mesaj, geriAl) {
   requestAnimationFrame(() => requestAnimationFrame(() => t.classList.add('show')));
   setTimeout(kapat, 8000);
 }
+/** @param {string} msg @param {string} [type] */
 export function showToast(msg, type = 'success') {
   const c = document.getElementById('toast-container');
   const t = document.createElement('div');
@@ -52,6 +54,7 @@ export function showToast(msg, type = 'success') {
     setTimeout(() => t.remove(), 300);
   }, dur);
 }
+/** @param {string} msg */
 export function toastGoster(msg, sure = 2800) {
   document.querySelectorAll('.toast').forEach(t => t.remove());
   const t = document.createElement('div');

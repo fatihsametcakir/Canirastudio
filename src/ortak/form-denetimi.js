@@ -1,4 +1,5 @@
 // Zorunlu alan eksikse pop-up yok: eksik alan kızarıp parlar, altta yazı çıkar
+/** @param {string} modalId */
 export function eksikTemizle(modalId) {
   const m = document.getElementById(modalId);
   if (!m) return;
@@ -6,6 +7,7 @@ export function eksikTemizle(modalId) {
   const h = m.querySelector('.eksik-mesaj');
   if (h) h.style.display = 'none';
 }
+/** @param {string} modalId @param {any} [mesaj] */
 export function eksikGoster(modalId, idler, mesaj) {
   const m = document.getElementById(modalId);
   if (!m) return;
@@ -30,6 +32,7 @@ export function eksikGoster(modalId, idler, mesaj) {
 export function dpEksikTemizle() {
   eksikTemizle('m-ders-planla');
 }
+/** @param {string} [mesaj] */
 export function dpEksikGoster(idler, mesaj) {
   eksikGoster('m-ders-planla', idler, mesaj || 'Zorunlu alanları seçiniz');
 }

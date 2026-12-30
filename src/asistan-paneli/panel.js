@@ -9,10 +9,10 @@ import { guvenliDeger } from '../cekirdek/guvenli-metin.js';
 /* ═══════ ASİSTAN PANELİ ═══════
    Giriş: kullanıcı adı + şifre (sahip Yönetim → Asistanlar'dan tanımlar). Yalnızca BUGÜNÜN sınıflarının yoklaması alınır/güncellenir;
    tarihi sunucu belirler. Kayıtlar yönetim panelindeki yoklamayla aynı koleksiyona (yoklamalar) düşer. */
-export let AS_TOKEN = null,
-  AS = { tarih: '', ad: '', siniflar: [] },
-  AS_SEC = {},
-  AS_ORIJ = {},
+export let /** @type {any} */ AS_TOKEN = null,
+  AS = { tarih: '', ad: '', siniflar: /** @type {any[]} */ ([]) },
+  /** @type {any} */ AS_SEC = {},
+  /** @type {any} */ AS_ORIJ = {},
   AS_ACIK = null,
   AS_ILK = true,
   AS_HATA = '',
@@ -46,6 +46,7 @@ const AS_SRV = {
   'Sınıf bulunamadı.': ['Sınıf bulunamadı.', 'Class not found.', 'Группа не найдена.'],
   'Sınıf aktif değil.': ['Sınıf aktif değil.', 'This class is not active.', 'Группа не активна.']
 };
+/** @param {string} m */
 export function asSrvMsg(m) {
   const x = AS_SRV[m];
   if (x) return L3(x[0], x[1], x[2]);
@@ -63,6 +64,7 @@ export function asistanLoginKontrol() {
   return false;
 }
 export let k;
+/** @param {string} islem @param {any} [ekstra] */
 export async function asApi(islem, ekstra) {
   let r;
   try {
@@ -289,9 +291,11 @@ async function asKaydet(id) {
   }
 }
 // Başka modüllerden değiştirilebilen değerler
+/** @param {boolean} v */
 export function ata_AS_ILK(v) {
   return (AS_ILK = v);
 }
+/** @param {string} v */
 export function ata_AS_TOKEN(v) {
   return (AS_TOKEN = v);
 }

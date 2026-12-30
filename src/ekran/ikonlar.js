@@ -96,6 +96,7 @@ function svg(k) {
 }
 let YASAK = { OPTION: 1, TEXTAREA: 1, TITLE: 1, SCRIPT: 1, STYLE: 1, INPUT: 1, SELECT: 1, svg: 1, SVG: 1, CANVAS: 1 };
 /* innerHTML metnindeki emoji'ler (yalnızca etiket dışındaki metin; option/textarea/script/style içi hariç) */
+/** @param {string} h */
 function donustur(h) {
   if (typeof h !== 'string' || !RX.test(h)) {
     RX.lastIndex = 0;
@@ -142,7 +143,7 @@ function metinTara(kok) {
   while (w.nextNode()) ns.push(w.currentNode);
   ns.forEach(function (n) {
     RX.lastIndex = 0;
-    var t = n.nodeValue,
+    var t = /** @type {string} */ (n.nodeValue),
       frag = document.createElement('template');
     frag.innerHTML = t
       .replace(/[&<>]/g, function (c) {

@@ -188,12 +188,12 @@ export function testEgApiKur() {
       return m ? +m[1] * 60 + +m[2] : null;
     };
     var cak = function (tarih, saat, sure, haric, studyo) {
-      var b0 = dk(saat),
+      var b0 = /** @type {number} */ (dk(saat)),
         b1 = b0 + Math.round((sure || 1) * 60);
       var sonuc = null;
       (S.ozelSeanslar || []).forEach(function (x) {
         if (x.id === haric || x.tarih !== tarih || x.saat == null) return;
-        var c0 = dk(x.saat),
+        var c0 = /** @type {number} */ (dk(x.saat)),
           c1 = c0 + Math.round((x.sure || 1) * 60);
         if (!(b0 < c1 && c0 < b1)) return;
         if (String(x.studyo || 1) === String(studyo)) sonuc = 'studyo';
@@ -339,9 +339,9 @@ function testEgGelir(eg) {
   return { siniflar: sin, guncelleme: Date.now() };
 }
 function testEgOzelGelir(eg) {
-  var pct = egOzelPayPct(eg);
+  var pct = /** @type {number} */ (egOzelPayPct(eg));
   if (pct === null) return null;
-  var m = {};
+  /** @type {any} */ var m = {};
   ozelGelirKalemleri().forEach(function (p) {
     var egs = (p.egitmenIds || [])
       .map(function (id) {
@@ -360,13 +360,13 @@ function testEgOzelGelir(eg) {
         (
           egs.find(function (e) {
             return egOzelPayPct(e) !== null;
-          }) || {}
+          }) || /** @type {Partial<Egitmen>} */ ({})
         ).id === eg.id;
     if (!al) return;
     var og =
       S.ogrenciler.find(function (o) {
         return o.id === p.ogrenciId;
-      }) || {};
+      }) || /** @type {Partial<Ogrenci>} */ ({});
     var ay = String(p.tarih).slice(0, 7),
       pay = Math.round((p.tutar * pct) / 100),
       g = m[ay] || (m[ay] = { ay: ay, tutar: 0, pay: 0, satirlar: [] });

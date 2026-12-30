@@ -10,7 +10,7 @@ import { renderAll, setSyncing } from '../uygulama/veri-akisi.js';
 export function openSinifOgrenci(id) {
   ata_CUR_SINIF(id);
   ata_SEG_TIP('paket');
-  const si = S.siniflar.find(s => s.id === id);
+  const si = /** @type {Sinif} */ (S.siniflar.find(s => s.id === id));
   const kayitliIds = new Set((si.kayitlar || []).map(k => k.ogrenciId));
   ata_SO_MUSAIT(
     S.ogrenciler
@@ -29,7 +29,7 @@ export async function saveSinifOgrenci() {
   const btn = document.getElementById('btn-save-so');
   btn.disabled = true;
   setSyncing(true);
-  const si = S.siniflar.find(s => s.id === CUR_SINIF);
+  const si = /** @type {Sinif} */ (S.siniflar.find(s => s.id === CUR_SINIF));
   const hak = 4;
   const bas = bugunTarih();
   const bit = addDays(bas, 28);
@@ -66,6 +66,7 @@ export async function saveSinifOgrenci() {
   btn.disabled = false;
   setSyncing(false);
 }
+/** @param {string} q */
 export function soAra(q) {
   const liste = document.getElementById('so-liste');
   const filtre = q.trim().toLowerCase();

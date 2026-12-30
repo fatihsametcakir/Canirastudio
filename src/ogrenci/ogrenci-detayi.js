@@ -19,6 +19,7 @@ import { gunOturumlari } from '../takvim/ders-oturumlari.js';
 import { iptalListeHtml } from '../yonetim/iptal-listesi.js';
 
 // ── ÖĞRENCİ DETAY ─────────────────────────────────────
+/** @param {string} ogId */
 export function openOgDetay(ogId, tab, kapsam) {
   ata_CUR_OG_DETAY(ogId);
   ata_OG_DETAY_TAB(tab || 'odemeler');
@@ -133,12 +134,12 @@ export function renderOgDetay() {
 
   if (OG_DETAY_TAB === 'odemeler') {
     const _oz = OG_KAPSAM === 'grup' ? [] : ogOzelOdemeSatirlari(og.id),
-      _grup = S.odemeler.filter(o => o.ogrenciId === og.id).sort((a, b) => b.olusturma - a.olusturma);
+      _grup = S.odemeler.filter(o => o.ogrenciId === og.id).sort((a, b) => (b.olusturma || 0) - (a.olusturma || 0));
     let odemeler = _ozel ? [] : _grup;
     if (_oz.length)
       odemeler = [...odemeler.map(o => ({ z: o.tarih || '', s: o.olusturma || 0, od: o })), ..._oz]
         .sort((a, b) => b.z.localeCompare(a.z) || b.s - a.s)
-        .map(x => x.od || x);
+        .map((/** @type {any} */ x) => x.od || x);
     if (!odemeler.length) {
       html +=
         '<div class="empty" style="padding:24px 0;"><div class="empty-text">' +
@@ -237,6 +238,7 @@ export function renderOgDetay() {
     } else {
       siniflar.forEach(si => {
         const gunNo = sinifGunNo(si);
+        /** @type {{ tarih: Tarih, geldi: boolean, telafi?: boolean }[]} */
         const tarihler = [];
         if (gunNo >= 0) {
           let d = new Date(bugunTarih() + 'T00:00:00');

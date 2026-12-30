@@ -11,6 +11,7 @@ import { ozelDersPaketiVarMi } from '../ozel-ders/ozel-ogrenciler.js';
 
 let zt = 0,
   Q = '';
+/** @param {string} x */
 function ka(x) {
   return String(x || '')
     .toLocaleLowerCase('tr')
@@ -18,14 +19,17 @@ function ka(x) {
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '');
 }
+/** @param {string} x */
 function esc(x) {
   return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) {
     return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
   });
 }
+/** @param {number} n */
 function para(n) {
   return Math.round(n || 0).toLocaleString((LC && LC()) || 'tr-TR') + ' ₺';
 }
+/** @param {string} s */
 function tarih(s) {
   var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || '');
   if (!m) return '';
@@ -34,12 +38,14 @@ function tarih(s) {
     month: 'long'
   });
 }
+/** @param {string} hay */
 function eslesir(hay, tokens) {
   for (var i = 0; i < tokens.length; i++) {
     if (hay.indexOf(tokens[i]) < 0) return false;
   }
   return true;
 }
+/** @param {Ogrenci} og */
 function ogSinifKayitlari(og) {
   return S.siniflar.filter(function (si) {
     return (si.kayitlar || []).some(function (k) {
@@ -47,6 +53,7 @@ function ogSinifKayitlari(og) {
     });
   });
 }
+/** @param {Ogrenci} og */
 function durumHap(og) {
   var d = og.durum || 'aktif';
   if (og.asistan) return L3('Asistan', 'Assistant', 'Ассистент');
@@ -56,6 +63,7 @@ function durumHap(og) {
   } catch (e) {}
   return '';
 }
+/** @param {Ogrenci} og */
 function ogKart(og) {
   var sinifs = ogSinifKayitlari(og),
     hap = durumHap(og);
@@ -179,6 +187,7 @@ function ogKart(og) {
     '</div></div>'
   );
 }
+/** @param {Sinif} si */
 function siniflKart(si) {
   var eg = [si.egitmenId, si.egitmen2Id]
     .map(function (id) {
@@ -322,6 +331,7 @@ function dilYenile() {
   if (i) i.placeholder = L3('Öğrenci veya sınıf ara', 'Search student or class', 'Поиск ученика или класса');
   araCiz();
 }
+/** @param {string} ad */
 function sar(ad) {
   var f = window[ad];
   if (typeof f !== 'function' || f.__ara) return;

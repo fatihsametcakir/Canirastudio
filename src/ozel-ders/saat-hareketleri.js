@@ -39,6 +39,7 @@ let V = function () {
 };
 let SIRA = { paket: 0, elleEski: 1, ekle: 2, duzelt: 2, ders: 3, taksit: 4, geri: 5, paketIptal: 6 };
 // Elle yapılan saat değişikliğinin izi (n: kalan saate etkisi); eski değişikliklerin izi yok
+/** @param {string} tur @param {number} n */
 export function ozelSaatIz(p, tur, n) {
   var L = ((p && p.saatGecmis) || []).slice();
   n = y1(n);
@@ -54,6 +55,7 @@ function paketDus(s, pid) {
   return s.paketId === pid ? Number(s.sure) || 1 : 0;
 }
 // Tek paketin ya da (pid yoksa) öğrencinin bütün paketlerinin saat hareketleri. Son bakiye = ekrandaki kalan saat.
+/** @param {string} ogId @param {string | null} pid */
 export function ozelHareketleri(ogId, pid) {
   var K = V(),
     P = K.paketler.filter(function (p) {
@@ -261,6 +263,7 @@ function alt(x, portal) {
     });
   return h.length ? '<div class="dhk-alt">' + h.join(' ') + '</div>' : '';
 }
+/** @param {string} ogId @param {string | null} pid @param {number} lim @param {string} daha @param {any} [portal] */
 export function ozelHareketHtml(ogId, pid, lim, daha, portal) {
   var H = ozelHareketleri(ogId, pid),
     b = H.bakiye,
@@ -343,6 +346,7 @@ export function ozelHareketHtml(ogId, pid, lim, daha, portal) {
   return html;
 }
 // Öğrencinin özel paketi (iptal edilmiş olsa da) var mı: Hareketler seçicisinde 'Özel Dersler' çıkar
+/** @param {string} ogId */
 export function ozelHareketVar(ogId) {
   var K = V();
   return (
@@ -368,9 +372,11 @@ function ciz() {
     );
 }
 export function openOzelHareket(pid) {
-  var p = S.ozelPaketler.find(function (x) {
-    return x.id === pid;
-  });
+  var p = /** @type {OzelPaket} */ (
+    S.ozelPaketler.find(function (x) {
+      return x.id === pid;
+    })
+  );
   if (!p) return;
   var og = S.ogrenciler.find(function (o) {
     return o.id === p.ogrenciId;

@@ -73,7 +73,7 @@ let ACCALT = {
   'acc-veri': 's_veri',
   'acc-tehlike': 's_tehlike'
 };
-let DIN = { veriN: null, yedekYas: null };
+let DIN = { veriN: /** @type {any} */ (null), yedekYas: /** @type {any} */ (null) };
 function mt(k) {
   var a = MK[k];
   if (!a) return '';
@@ -138,6 +138,7 @@ function satirYap(b) {
     (key ? '<small class="mn-s" data-mk="' + key + '"></small>' : '') +
     '</span><span class="mn-ok">›</span>';
 }
+/** @param {string} id */
 function baslikHazirla(item, id) {
   var t = item.querySelector('.acc-title');
   if (!t || t.querySelector('.mn-bt')) return;
@@ -326,6 +327,7 @@ function onizle() {
   var para = function (n) {
     return (n || 0).toLocaleString(L) + ' ₺';
   };
+  /** @type {[string, () => string][]} */
   var eslem = [
     [
       'x_pratik_yok_baslik',

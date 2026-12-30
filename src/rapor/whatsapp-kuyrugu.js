@@ -5,7 +5,7 @@ import { DEVAMSIZ_SECIM, pasifOgrenciSinifAdlari, pasifOgrencileriGrupla } from 
 
 // Toplu gönderim: WhatsApp (wa.me) tek seferde tek sohbet açabilir ve mesajı kullanıcı kendisi gönderir;
 // bu yüzden seçili öğrenciler sırayla açılır ("sıradaki" akışı).
-let WA_KUYRUK = { liste: [], i: 0, acilan: 0, atlanan: [] };
+let WA_KUYRUK = { liste: /** @type {any[]} */ ([]), i: 0, acilan: 0, atlanan: /** @type {string[]} */ ([]) };
 export function waKuyrukBaslat() {
   const { tekil } = pasifOgrencileriGrupla();
   const secili = tekil.filter(o => DEVAMSIZ_SECIM.has(o.id));

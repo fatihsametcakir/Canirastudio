@@ -60,7 +60,10 @@ const ozet = async s => {
   return { hash: await asSifreOzetle(s, tuz), tuz, iter: 100000 };
 };
 const kisiler = (tip, tel) =>
-  (tip === 'ogrenci' ? S.ogrenciler : S.egitmenler).filter(x => s10(x.tel) === s10(tel) && s10(tel).length === 10);
+  /** @type {{ id: string, ad: string, soyad?: string, tel?: string }[]} */ (
+    tip === 'ogrenci' ? S.ogrenciler : S.egitmenler
+  ).filter(x => s10(x.tel) === s10(tel) && s10(tel).length === 10);
+/** @param {string} tip */
 async function giris(tip, ek) {
   if (tip === 'asistan') {
     const h = liste('asistan_hesaplar').find(
@@ -76,6 +79,7 @@ async function giris(tip, ek) {
   }
   throw new Error(srvMsg('Telefon numarası veya şifre hatalı.'));
 }
+/** @param {string} tip @param {string} id */
 async function sifre(tip, id, ek) {
   const c = tip + '_hesaplar',
     h = D[c][id],

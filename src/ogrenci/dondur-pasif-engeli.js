@@ -4,6 +4,7 @@ import { L3 } from '../dil/ceviri.js';
 import { donmaPlan } from '../hesap/dondurma-kurallari.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
 
+/** @param {Ogrenci} og */
 function donukKayitVar(og) {
   return S.siniflar.some(function (si) {
     return (
@@ -14,6 +15,7 @@ function donukKayitVar(og) {
     );
   });
 }
+/** @param {string} ogId @param {Kayit} k */
 function pasifDondurEngel(ogId, k) {
   var og = S.ogrenciler.find(function (o) {
     return o.id === ogId;

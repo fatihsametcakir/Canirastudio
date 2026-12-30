@@ -13,6 +13,7 @@ import { renderAll } from '../uygulama/veri-akisi.js';
 export function ogDetayDurumDegistir(id) {
   toggleOgrenciDurum(id);
 }
+/** @param {string} ogId @param {string} siId */
 export function ogDetayHak(ogId, siId) {
   var h = hesaplaKayit(ogId, siId);
   if (!h) return '';
@@ -31,19 +32,23 @@ export function ogDetayHak(ogId, siId) {
       'Разовое занятие'
     ); /* tek ders kaydında paket hakkı yok; eski k.hak değeri '4 ders kaldı' diye görünüyordu */
   var n = h.hak || 0;
-  if (n <= 0 && h.borc > 0)
+  if (n <= 0 && /** @type {number} */ (h.borc) > 0)
     return L3('Ödeme bekliyor (−' + h.borc + ')', 'Payment due (−' + h.borc + ')', 'Ждёт оплаты (−' + h.borc + ')');
   return L3(n + ' ders kaldı', n + ' lesson' + (n === 1 ? '' : 's') + ' left', 'Осталось занятий: ' + n);
 }
+/** @param {string} siId @param {string} kayitId */
 export function ogDetayDondurKayit(siId, kayitId) {
-  var si = S.siniflar.find(function (x) {
-    return x.id === siId;
-  });
-  var k =
+  var si = /** @type {Sinif} */ (
+    S.siniflar.find(function (x) {
+      return x.id === siId;
+    })
+  );
+  var k = /** @type {Kayit} */ (
     si &&
-    si.kayitlar.find(function (x) {
-      return x.id === kayitId;
-    });
+      si.kayitlar.find(function (x) {
+        return x.id === kayitId;
+      })
+  );
   if (!k) return;
   var og = S.ogrenciler.find(function (o) {
     return o.id === k.ogrenciId;
@@ -75,6 +80,7 @@ export function ogDetayDondurKayit(siId, kayitId) {
     }
   );
 }
+/** @param {string} ogId */
 export function ogDetayDondur(ogId) {
   var liste = [];
   S.siniflar.forEach(function (si) {

@@ -1,6 +1,7 @@
 // Kartları kapalı/açılır (akordeon) yap — render sonrası çağrılır, açık kalan kartlar yeniden çizimde korunur
 export const KART_ACIK = new Set();
 const KART_ILK_ACIK = new Set();
+/** @param {string} sayfaId */
 export function kartAkordeon(sayfaId) {
   const pg = document.getElementById('pg-' + sayfaId);
   if (!pg) return;

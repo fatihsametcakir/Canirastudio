@@ -9,6 +9,7 @@ import { donmaOlaylari, ogrenciDonukAraliklariniHesapla, tarihDondurulmusMu } fr
 function olaySirala(a, b) {
   return a.tarih.localeCompare(b.tarih) || (a.olusturma || 0) - (b.olusturma || 0);
 }
+/** @param {Sinif} si @param {string} ogrenciId @param {string} tarih */
 export function kayitOTarihteDonukMu(si, ogrenciId, tarih) {
   if (donmaOlaylari(ogrenciId, si.id).length)
     return tarihDondurulmusMu(ogrenciDonukAraliklariniHesapla(ogrenciId, si.id), tarih);
@@ -27,6 +28,7 @@ export function kayitOTarihteDonukMu(si, ogrenciId, tarih) {
 // Bir öğrencinin GENEL (sınıftan bağımsız) aktif/pasif durumunu, belirli bir tarih için hesaplar.
 // O tarihe kadar kaydedilmiş bir aktif/pasif geçmişi varsa ona göre; hiç geçmiş yoksa (bu takip
 // başlamadan önceki tarihler için) şu anki duruma göre karar verir.
+/** @param {string} ogrenciId @param {string} tarih */
 function ogrenciOTarihteAktifMi(ogrenciId, tarih) {
   const tumOlaylar = S.ogrenciGecmisi
     .filter(g => g.ogrenciId === ogrenciId && (g.olay === 'aktif' || g.olay === 'pasif') && g.tarih)
@@ -50,6 +52,7 @@ function ogrenciOTarihteAktifMi(ogrenciId, tarih) {
 // Bir sınıf + tarih için yoklamada gösterilecek öğrenci listesini hesaplar.
 // Her kayıt için, o TARİHTEKİ gerçek durum (öğrenci geçmişi günlüğüne göre) dikkate alınır —
 // şu anki dondurulmuş/çıkarılmış/pasif olması geçmiş tarihleri etkilemez.
+/** @param {Sinif} si @param {string} tarih @param {string} yokId */
 export function yoklamaOgrenciListesi(si, tarih, yokId) {
   const eklenenIds = new Set();
   const liste = [];

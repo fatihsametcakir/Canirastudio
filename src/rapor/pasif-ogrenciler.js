@@ -8,6 +8,7 @@ import { DEVAMSIZ_ACIK } from '../yoklama/devamsizlar.js';
 
 // ── PASİF ÖĞRENCİLER: sınıf gruplu liste, çoklu seçim, WhatsApp kampanya mesajı ──────────
 export let DEVAMSIZ_SECIM = new Set();
+/** @param {Ogrenci} og */
 export function pasifOgrenciSinifAdlari(og) {
   // Önce hâlâ kayıtlı olduğu sınıflar; yoksa geçmişteki son "çıkış" kayıtlarındaki sınıf adları
   let adlar = S.siniflar.filter(si => (si.kayitlar || []).some(k => k.ogrenciId === og.id)).map(si => si.ad);
@@ -15,7 +16,7 @@ export function pasifOgrenciSinifAdlari(og) {
     const cikislar = (S.ogrenciGecmisi || [])
       .filter(g => g.ogrenciId === og.id && g.olay === 'cikis' && g.sinifAdi)
       .sort((a, b) => (b.tarih || '').localeCompare(a.tarih || '') || (b.olusturma || 0) - (a.olusturma || 0));
-    adlar = [...new Set(cikislar.map(g => sinifGuncelAd(g.sinifId, g.sinifAdi)))];
+    adlar = [...new Set(/** @type {string[]} */ (cikislar.map(g => sinifGuncelAd(g.sinifId, g.sinifAdi))))];
   }
   return adlar;
 }
@@ -23,6 +24,7 @@ export function pasifOgrenciSinifAdlari(og) {
    yoksa aynı eski adın başka bir geçmiş kaydında (ödeme, kayıt, taşıma…) geçen numaradan bulunur. Sınıf silinmişse eski ad kalır. */
 let _SINIF_AD_HARITA = null,
   _SINIF_AD_HARITA_N = -1;
+/** @param {string | undefined} sinifId @param {string | null | undefined} eskiAd */
 function sinifGuncelAd(sinifId, eskiAd) {
   const bul = id => (id ? sinifBulTum(id) : null);
   let si = bul(sinifId);
@@ -68,6 +70,7 @@ export function pasifOgrencileriGrupla() {
   sirali.forEach(g => g.ogrenciler.forEach(o => tekil.set(o.id, o)));
   return { gruplar: sirali, tekil: [...tekil.values()] };
 }
+/** @param {string} ogId */
 export function devamsizPasifSecimDegis(ogId, secili) {
   if (secili) DEVAMSIZ_SECIM.add(ogId);
   else DEVAMSIZ_SECIM.delete(ogId);

@@ -9,6 +9,7 @@ import { odemeSatirSigdir } from '../ortak/sigdirma.js';
 import { waHtmlEsc } from '../ortak/whatsapp.js';
 
 // Sınıf geçmişi günlüğü — ad/gün/saat/eğitmen/ücret/pasife-alma değişikliklerini tarihiyle tutar
+/** @param {string} sinifId @param {string} olay */
 export async function sinifOlayEkle(sinifId, olay, eskiDeger, yeniDeger, ek) {
   try {
     const yeniKayit = {
@@ -27,6 +28,7 @@ export async function sinifOlayEkle(sinifId, olay, eskiDeger, yeniDeger, ek) {
     /* günlük tutulamazsa sessizce geç, ana işlemi engellemez */
   }
 }
+/** @param {string} sinifId */
 export function openSinifGecmisi(sinifId) {
   const si = S.siniflar.find(s => s.id === sinifId);
   if (!si) return;

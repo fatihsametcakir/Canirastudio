@@ -3,9 +3,11 @@ import { LANG } from '../dil/ceviri.js';
 // Toplam ders hakkının kaç tanesinin elle eklendiğini gösteren kısa etiket: " (+2 manuel)"
 // '3 paket + 12 manuel = toplam 15' (manuel hak yoksa boş)
 // Hak 0 ama paket bittikten sonra ders günleri geçmişse −N (gecikme) göster; aksi halde hakkı olduğu gibi yaz
+/** @param {number} gh */
 export function hakGoster(h, gh) {
   return gh <= 0 && h && h.borc > 0 ? '−' + h.borc : gh;
 }
+/** @param {boolean} [uzun] */
 export function manuelHakEtiketi(h, uzun) {
   const m = h && h.manuel;
   if (!m) return '';

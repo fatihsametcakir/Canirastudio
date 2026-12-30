@@ -24,6 +24,7 @@ const yTel = s => {
   return d.length === 10 ? '0' + d.slice(0, 3) + ' *** ** **' : s ? '****' : '';
 };
 const kacis = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/** @param {Ogrenci} og */
 function yildizFn(og) {
   // (değer, kendi belgesi mi) → adı ve numarası yıldızlanmış kopya
   const ad = String(og.ad || '').trim(),
@@ -131,6 +132,7 @@ export function ogrenciYildizla(id) {
     }
   );
 }
+/** @param {Ogrenci} og */
 export async function yildizUygula(og) {
   const y = yildizFn(og),
     id = og.id,
@@ -202,7 +204,7 @@ export async function yildizUygula(og) {
     ['odemeler', od],
     ['ozelPaketler', op],
     ['ozelSeanslar', os]
-  ].forEach(([c, L]) => L.filter(x => x.ogrenciId === id).forEach(x => fark(c, x, true)));
+  ].forEach(([c, L]) => /** @type {any[]} */ (L).filter(x => x.ogrenciId === id).forEach(x => fark(c, x, true)));
   const yazGrup = async L => {
     for (let i = 0; i < L.length; i += 300)
       await db.atomik(L.slice(i, i + 300).map(([col, bid, update]) => ({ col, id: bid, update })));

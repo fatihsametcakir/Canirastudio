@@ -33,6 +33,7 @@ export let YETKI_EPOSTA = '';
 let YETKI_YAZMA = null;
 export let YETKI_HAZIR = false;
 export const YAZMA_RED_MESAJ = 'Bu işlem için yetkiniz yok (salt okunur hesap). Yetki için hesap sahibine başvurun.';
+/** @param {string} islem */
 function yazmaIzni(col, islem, data) {
   if (!YETKI_HAZIR || YETKI_SAHIP_MI || YETKI_YAZMA === null) return true;
   if (col === 'yoneticiler') return false;
@@ -52,10 +53,12 @@ function yazmaIzni(col, islem, data) {
   }
   return false;
 }
+/** @param {string} islem @param {any} [data] */
 export function yazmaReddi(col, islem, data) {
   if (yazmaIzni(col, islem, data)) return null;
   return Promise.reject(new Error(YAZMA_RED_MESAJ));
 }
+/** @param {string} kategori */
 export function yazabilir(kategori) {
   if (!YETKI_HAZIR || YETKI_SAHIP_MI || YETKI_YAZMA === null) return true;
   if (kategori === 'sahip') return false;

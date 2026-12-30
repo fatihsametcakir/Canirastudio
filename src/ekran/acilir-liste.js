@@ -39,6 +39,7 @@ function dilCombo(btn) {
   };
   acCombo(sahte);
 }
+/** @param {number} idx */
 function sec(sel, idx) {
   sel.selectedIndex = idx;
   try {
@@ -235,6 +236,7 @@ function altindakiSelect(e) {
 }
 
 // Başka modüllerden değiştirilebilen değerler
+/** @param {boolean} v */
 export function ata_CB_ACIK(v) {
   return (CB_ACIK = v);
 }

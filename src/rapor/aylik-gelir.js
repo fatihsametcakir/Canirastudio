@@ -18,12 +18,12 @@ import { srRenk } from './gider-raporu.js';
 // Ayın sınıfları güne (Pazartesi → Pazar), sonra saate, sonra ada göre; günü bilinmeyen en sonda
 function gelirSinifSirala(gruplar) {
   const sira = ad => {
-    const si = S.siniflar.find(x => x.ad === ad) || {};
-    const g = SINIF_GUNLER.indexOf(si.gun);
+    const si = S.siniflar.find(x => x.ad === ad) || /** @type {Partial<Sinif>} */ ({});
+    const g = SINIF_GUNLER.indexOf(/** @type {string} */ (si.gun));
     return [g < 0 ? 99 : g, saatSiraDegeri(si.saat)];
   };
   return Object.entries(gruplar)
-    .map(x => [x, sira(x[0])])
+    .map(x => /** @type {any[]} */ ([x, sira(x[0])]))
     .sort((a, b) => a[1][0] - b[1][0] || a[1][1] - b[1][1] || a[0][0].localeCompare(b[0][0], 'tr'))
     .map(x => x[0]);
 }
@@ -68,7 +68,7 @@ export function renderGelir() {
     hs.siniflar.forEach(d => {
       if (d.sinifGelir !== 0 || _devam) {
         gruplar[d.si.ad] = d.sinifGelir;
-        adet += d.kalemler.filter(x => !x.iade).length;
+        adet += /** @type {GelirKalemi[]} */ (d.kalemler).filter(x => !x.iade).length;
       }
     });
     ayMap[key] = { toplam: hs.toplamGelir, adet, gruplar, ozel: [], hesap: hs };
@@ -131,13 +131,13 @@ export function renderGelir() {
       <div class="gelir-detay${acik ? ' open' : ''}" id="gelir-detay-${key}">
         ${gelirSinifSirala(gruplar)
           .map(([siAd, siToplam]) => {
-            const si = S.siniflar.find(s => s.ad === siAd);
+            const si = /** @type {Sinif} */ (S.siniflar.find(s => s.ad === siAd));
             const siAcik = GELIR_ACIK.has(key + '_' + siAd);
             // O ay o sınıfa ait ödemeler
             const _sd = si ? v.hesap.siniflar.find(x => x.si.id === si.id) : null;
             const siOd = _sd
               ? _sd.kalemler.map(kl => {
-                  const po = S.odemeler.find(x => x.id === kl.odemeId) || {};
+                  const po = S.odemeler.find(x => x.id === kl.odemeId) || /** @type {Partial<Odeme>} */ ({});
                   return {
                     id: kl.odemeId,
                     ogrenciId: kl.ogrenciId,

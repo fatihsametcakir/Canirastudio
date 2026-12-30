@@ -58,6 +58,7 @@ export function satirSay(el) {
   return n;
 }
 // Uygulamanın kendi satır içi stilleri (örn. font-size:11.5px) silinmesin: ilk değer saklanır, sıfırlamada aynen geri yazılır
+/** @param {string} p @param {string} v @param {number} [imp] */
 export function sp(el, p, v, imp) {
   var o = el.__orj;
   if (!o) {
@@ -165,6 +166,7 @@ export function turAyir(l, al) {
      öğeler tek tek değil HEP BİRLİKTE küçültülür: önce hepsine yazılır, sonra hepsi okunur. Döngü içinde yaz-oku-yaz-oku YAPMA:
      her okuma tarayıcıya tüm sayfayı yeniden hesaplatır. */
 // Sığan en büyük puntoyu ikiye bölerek arar (binary search): 17 yerine en çok 6 ölçüm. yaz(x,k) puntoyu uygular, tamam(x) sığdı mı; sonuç x.k (sığmazsa -1)
+/** @param {number} son */
 export function enBuyuk(L, son, yaz, tamam) {
   L.forEach(function (x) {
     x.k = x.lo = 0;

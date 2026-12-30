@@ -45,6 +45,7 @@ export const EGL_ACIK = new Set();
 export function egSecilir(dahil) {
   return S.egitmenler.filter(e => e.durum !== 'pasif' || (dahil || []).includes(e.id));
 }
+/** @param {string} x */
 export function egNorm(x) {
   return String(x || '')
     .toLocaleLowerCase('tr')
@@ -281,14 +282,14 @@ export async function egitmenKaydet() {
   try {
     if (EDIT_EGITMEN) {
       const eid = EDIT_EGITMEN,
-        eskiE = S.egitmenler.find(x => x.id === eid) || {};
+        eskiE = S.egitmenler.find(x => x.id === eid) || /** @type {Partial<Egitmen>} */ ({});
       const eskiPct =
         eskiE.ozelPayPct === undefined || eskiE.ozelPayPct === null
           ? eskiE.basEgitmen
             ? 100
             : null
           : eskiE.ozelPayPct;
-      const farklar = [];
+      /** @type {any[]} */ const farklar = [];
       if ((eskiE.ad || '') !== ad) farklar.push({ ad: t('ad_soyad'), eski: eskiE.ad || '—', yeni: ad });
       if ((eskiE.tel || '') !== tel) farklar.push({ ad: t('lbl_telefon'), eski: eskiE.tel || '—', yeni: tel || '—' });
       if (!!eskiE.basEgitmen !== basEgitmen)

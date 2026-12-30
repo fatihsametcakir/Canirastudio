@@ -12,10 +12,11 @@ import { sinifAcikMi } from '../sinif/sinif-acilisi.js';
 import { yoklamaOgrenciListesi } from '../yoklama/yoklama-listesi.js';
 
 let TAK_MOD = 'hafta'; // 'hafta' | 'ay'
-export let TAK_SEL_GUN = null; // seçili gün ISO string (YYYY-MM-DD)
+/** @type {any} */ export let TAK_SEL_GUN = null; // seçili gün ISO string (YYYY-MM-DD)
 let TAK_HAFTA_OFFSET = 0; // bu haftadan kaç hafta ileri/geri
 let TAK_AY_OFFSET = 0;
 // O tarihte ders olan sınıfları getir
+/** @param {string} tarihStr */
 function gunDersleri(tarihStr) {
   const d = new Date(tarihStr + 'T00:00:00');
   const gunNo = d.getDay();
@@ -31,6 +32,7 @@ function gunDersleri(tarihStr) {
     .sort((a, b) => gunDersSaati(a, tarihStr).localeCompare(gunDersSaati(b, tarihStr)));
 }
 // Bu hafta için Pzt-Paz tarih dizisi
+/** @param {number} [offset] */
 function haftaGunleri(offset = 0) {
   const bugun = simdikiZaman();
   const gun = bugun.getDay(); // 0=Paz
@@ -195,6 +197,7 @@ function renderTakvimAy() {
   <div id="takvim-gun-detay" style="margin-top:14px;"></div>`;
   return html;
 }
+/** @param {string} tarih */
 export function takGunSec(tarih) {
   TAK_SEL_GUN = tarih;
   // Hafta modunda, seçilen gün hafta offset'ini güncelle

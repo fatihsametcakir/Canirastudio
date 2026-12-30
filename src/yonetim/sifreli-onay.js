@@ -4,6 +4,7 @@ import { closeModal, openModal } from '../ortak/pencere.js';
 import { drawerAc, drawerKapat } from '../uygulama/menu.js';
 
 let _SIFRELI_ISLEM = null;
+/** @param {string} baslik @param {string} mesaj */
 export function sifreliOnayAc(baslik, mesaj, islem, opts) {
   opts = opts || {};
   if (typeof drawerKapat === 'function') drawerKapat();

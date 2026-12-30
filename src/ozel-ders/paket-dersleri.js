@@ -10,6 +10,7 @@ import { setSyncing } from '../uygulama/veri-akisi.js';
 import { seansYedegi, yedegiGeriYukle } from '../yonetim/geri-alma.js';
 import { ozelDersBekliyorMu, ozelDersKilitliMi } from './ozel-ders-iptali.js';
 
+/** @param {string | undefined} paketId */
 export function openPaketDersler(paketId) {
   const p = S.ozelPaketler.find(x => x.id === paketId);
   if (!p) return;

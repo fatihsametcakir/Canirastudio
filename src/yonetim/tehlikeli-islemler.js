@@ -30,6 +30,7 @@ function sahip() {
   return true;
 }
 let TH_TUR = null;
+/** @param {string} tur @param {string} baslik */
 function ac(tur, baslik, not) {
   if (!sahip()) return;
   TH_TUR = tur;

@@ -15,6 +15,7 @@ export let OG_CINSIYET = 'hepsi',
   OG_AD_TERS = false,
   ODEME_TAB = 'odemeler';
 export let OD_BOS = false;
+/** @param {string} [preOg] @param {string} [preSi] @param {string} [editId] */
 export function openOdemeModal(preOg, preSi, editId) {
   odSaltOkunur(false);
   ata_EDIT_ODEME(editId || null);
@@ -91,6 +92,7 @@ export function openOdemeModal(preOg, preSi, editId) {
   odNotCiz();
   openModal('m-odeme');
 }
+/** @param {Odeme} od */
 export function odTutarMetni(od) {
   return od && od.hastalik
     ? '🎁 ' + L3('Hastalık (Raporlu)', 'Sick (With Report)', 'Болезнь (со справкой)')
@@ -98,6 +100,7 @@ export function odTutarMetni(od) {
       ? '🎁 Hediye'
       : ((od && od.tutar) || 0).toLocaleString(LC()) + ' ₺';
 }
+/** @param {boolean} [skipOgChange] */
 export function odSinifChange(skipOgChange) {
   const siId = document.getElementById('od-sinif').value;
   const s = S.siniflar.find(x => x.id === siId);
@@ -161,6 +164,7 @@ export function odOgrenciChange() {
   else document.getElementById('od-ay-grid').innerHTML = '';
 }
 export let OD_TIP = 'aylik';
+/** @param {string} tip */
 export function setOdTip(tip) {
   OD_TIP = tip;
   odIlkUyariGuncelle();
@@ -196,15 +200,19 @@ export function setOdTip(tip) {
 }
 
 // Başka modüllerden değiştirilebilen değerler
+/** @param {boolean} v */
 export function ata_OG_AD_TERS(v) {
   return (OG_AD_TERS = v);
 }
+/** @param {string} v */
 export function ata_OG_CINSIYET(v) {
   return (OG_CINSIYET = v);
 }
+/** @param {string} v */
 export function ata_OG_FILTER(v) {
   return (OG_FILTER = v);
 }
+/** @param {boolean} v */
 export function ata_OG_GRUPLU(v) {
   return (OG_GRUPLU = v);
 }

@@ -5,6 +5,7 @@ import { GIDER_AYARLARI } from '../parametre/gider-ayarlari.js';
 import { yokAnaId } from '../takvim/ders-oturumlari.js';
 
 /* ═══ NEDEN SİLİNEMEZ? Boş dizi = hiç kullanılmamış, silinebilir ═══ */
+/** @param {string | null} tur */
 export function kullanimNedenleri(tur, id) {
   const r = [],
     say = (n, a) => {

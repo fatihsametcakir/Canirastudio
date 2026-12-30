@@ -15,11 +15,12 @@ export function kayitIslemAcikysaYenile() {
     if (m && m.classList.contains('open') && CUR_SINIF && CUR_KAYIT) openKayitIslem(CUR_SINIF, CUR_KAYIT);
   } catch (e) {}
 }
+/** @param {string} siId */
 export function openKayitIslem(siId, kayitId) {
   ata_CUR_SINIF(siId);
   ata_CUR_KAYIT(kayitId);
-  const si = S.siniflar.find(s => s.id === siId);
-  const k = si.kayitlar.find(x => x.id === kayitId);
+  const si = /** @type {Sinif} */ (S.siniflar.find(s => s.id === siId));
+  const k = /** @type {Kayit} */ (si.kayitlar.find(x => x.id === kayitId));
   const og = S.ogrenciler.find(o => o.id === k.ogrenciId);
   document.getElementById('m-kayit-islem-title').textContent = og ? og.ad + ' ' + (og.soyad || '') : 'İşlemler';
   const diger = S.siniflar.filter(s => s.id !== siId && (s.durum || 'aktif') !== 'pasif');
@@ -32,7 +33,9 @@ export function openKayitIslem(siId, kayitId) {
     gb = h ? h.bitisTarih : k.bitisTarih;
   const turKilit = kayitTurKilitli(k.ogrenciId, siId);
   const donduruldu = !!k.donduruldu;
-  const _kiPasifMi = ((S.ogrenciler.find(o => o.id === k.ogrenciId) || {}).durum || 'aktif') === 'pasif';
+  const _kiPasifMi =
+    ((S.ogrenciler.find(o => o.id === k.ogrenciId) || /** @type {Partial<Ogrenci>} */ ({})).durum || 'aktif') ===
+    'pasif';
   const dondurBtn =
     _kiPasifMi && !donduruldu
       ? ''

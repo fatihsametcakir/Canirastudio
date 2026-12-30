@@ -372,7 +372,7 @@ export function baslat() {
       const m = /^(\d{1,2}):(\d{2})/.exec(x || '');
       return m ? +m[1] * 60 + +m[2] : null;
     };
-    const bas = dk(saat),
+    const bas = /** @type {number} */ (dk(saat)),
       bit = bas + Math.round((sure || 1) * 60);
     const v = (await fsSorgu('ozelSeanslar', 'tarih', DP_TARIH)).find(
       x =>

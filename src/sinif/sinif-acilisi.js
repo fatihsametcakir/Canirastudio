@@ -10,6 +10,7 @@ import { sinifGunNo } from '../hesap/sinif-gunleri.js';
 // sınıfın İLK ÖDEME HAFTASI açılış sayılır (o haftadaki sınıf günü). Daha önce
 // yoklama kaydı varsa sınıf o zaman da çalışıyordur, onda en eski olan alınır.
 // ("Dönem Başlangıç Tarihi" hakediş dönemleri içindir, açılış tarihi değildir.)
+/** @param {Sinif} si */
 function sinifAcilis(si) {
   if (!si) return null;
   if (si.acilisTarihi) return { tarih: si.acilisTarihi, kaynak: 'girildi' };
@@ -33,15 +34,18 @@ function sinifAcilis(si) {
   if (!adaylar.length) return null;
   return adaylar.reduce((m, x) => (x.tarih < m.tarih ? x : m));
 }
+/** @param {Sinif} si */
 function sinifAcilisTarihi(si) {
   const a = sinifAcilis(si);
   return a ? a.tarih : null;
 }
 // Açılış tarihinden önceki günlerde sınıfın dersi yoktur
+/** @param {Sinif} si @param {string} tarihStr */
 export function sinifAcikMi(si, tarihStr) {
   const a = sinifAcilisTarihi(si);
   return !a || tarihStr >= a;
 }
+/** @param {Sinif | null} si */
 export function sinifAcilisIpucuGuncelle(si) {
   const el = document.getElementById('si-acilis-ipucu');
   if (!el) return;
@@ -58,6 +62,7 @@ export function sinifAcilisIpucuGuncelle(si) {
       : '');
 }
 // Kapalı sınıfın kapanış tarihi: sınıf geçmişindeki son "kapatıldı" olayı
+/** @param {Sinif} si */
 function sinifKapanisTarihi(si) {
   if ((si.durum || 'aktif') !== 'pasif') return null;
   const ol = (S.sinifGecmisi || [])
@@ -76,6 +81,7 @@ export function telafiGectiMi(x) {
 }
 // Açılıştan bugüne (kapalıysa kapanışa kadar) geçen hafta ve işlenen ders sayısı.
 // Ders sayısı: sınıf gününe denk gelen, tatil/iptal olmayan ve gerçekleşmiş dersler.
+/** @param {Sinif} si @returns {any} */
 export function sinifAcilisBilgisi(si) {
   const ac = sinifAcilis(si);
   if (!ac) return { durum: 'yok' };
@@ -116,6 +122,7 @@ export function sinifAcilisBilgisi(si) {
   ders += (si.telafiler || []).filter(x => x.tarih >= acilis && x.tarih <= bitisStr && telafiGectiMi(x)).length;
   return { durum: kapanis ? 'kapali' : 'acik', acilis, kaynak: ac.kaynak, kapanis, hafta, ders };
 }
+/** @param {Sinif} si */
 export function sinifAcilisMetni(si) {
   const ab = sinifAcilisBilgisi(si);
   if (ab.durum === 'yok') return '📅 ' + t('acilis_yok');

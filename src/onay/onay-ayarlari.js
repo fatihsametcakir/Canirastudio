@@ -44,13 +44,16 @@ export let _ONAYSIZ = 0;
 // Onay kapalı mı? (senkron okuma için önbellek; asıl karar işlem anında Firestore'dan verilir)
 const ONAY_DOGRUDAN_METIN = ''; // onay kapalıyken onayla ilgili hiçbir metin gösterilmez
 export let ONAY_KAPALI_ONBELLEK = {};
+/** @param {string} tur */
 export function onayKapaliMi(tur) {
   if (tur === 'sinif_ac') tur = 'sinif_kapat';
   return ONAY_KAPALI_ONBELLEK[tur] === true;
 }
+/** @param {string} tur */
 export function onayBaslik(tur) {
   return onayKapaliMi(tur) ? 'Emin misiniz?' : t('onay_baslik');
 }
+/** @param {string} tur @param {string} [anahtar] */
 export function onayAciklama(tur, anahtar) {
   return onayKapaliMi(tur) ? ONAY_DOGRUDAN_METIN : t(anahtar || 'onay_gonderilecek');
 }
@@ -61,6 +64,7 @@ async function onayKapaliYukle() {
   } catch (e) {}
 }
 // Tüm cihazlarda ortak (Firestore ayarlar/onayAyarlari). Okunamazsa güvenli taraf: onay GEREKLİ.
+/** @param {string} tur */
 export async function onayGerekliMi(tur) {
   try {
     if (tur === 'sinif_ac') tur = 'sinif_kapat';
@@ -132,6 +136,7 @@ export function onayAyarAc() {
   })();
 }
 // cssText'i baştan yazmak dokunma alanı betiğinin eklediği 'position:relative' ve --dkx/--dky'yi siliyordu: görünmez dokunma alanı (.dk::after) tüm pencereye yayılıp sonraki dokunuşları bu düğmeye çeviriyordu (Fatih 20 Aralık 15:13)
+/** @param {boolean} acik */
 function onayBtnStilYaz(btn, acik) {
   var p = btn.style.position,
     x = btn.style.getPropertyValue('--dkx'),
@@ -141,6 +146,7 @@ function onayBtnStilYaz(btn, acik) {
   if (x) btn.style.setProperty('--dkx', x);
   if (y) btn.style.setProperty('--dky', y);
 }
+/** @param {boolean} acik */
 function onayAyarStil(acik) {
   return (
     'width:80px;min-width:0;padding:3px 4px;font-size:11.5px;' +
@@ -218,6 +224,7 @@ export async function onayAyarDegistir(btn) {
     }
   );
 }
+/** @param {boolean} yeniAcik */
 async function onayAyarUygula(btn, k, yeniAcik) {
   btn.disabled = true;
   try {
@@ -241,6 +248,7 @@ async function onayAyarUygula(btn, k, yeniAcik) {
 }
 
 // Başka modüllerden değiştirilebilen değerler
+/** @param {number} v */
 export function ata__ONAYSIZ(v) {
   return (_ONAYSIZ = v);
 }

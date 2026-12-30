@@ -7,6 +7,7 @@ export const bosCta = (etiket, fn) =>
   '</button>';
 
 // '1 ученик, 2 ученика, 5 учеников' / '1 student, 2 students' (teknik adı: pluralization)
+/** @param {number} n */
 export function ogrenciAdet(n) {
   const o = n % 10,
     y = n % 100;

@@ -18,6 +18,7 @@ function temizle(s) {
   s.style.opacity = '';
   s.classList.remove('sd-surukle');
 }
+/** @param {boolean} iptal */
 function bitir(iptal) {
   if (!m) return;
   var k = m;

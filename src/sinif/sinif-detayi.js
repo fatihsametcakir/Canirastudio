@@ -33,11 +33,12 @@ export function openSinifDetay(id) {
   renderSinifDetay(id);
 }
 // Sınıf detayı + Ödemeler sınıf listesi sırası: kalan ders azdan çoğa (−2, −1, 0, 1…), eşitse ada göre; hiç ödemesi olmayan 0'ların başında; ders sayısı olmayan Tek Ders en altta (Ödemeler aramasındaki eski kayıtlar onun da altında)
+/** @param {string} siId */
 export function sinifKalanSira(kayitlar, siId) {
   return kayitlar
     .map(k => {
       if (k._eski) return { k, ad: '', n: Infinity, hic: false, eski: 1 };
-      const og = S.ogrenciler.find(o => o.id === k.ogrenciId) || {},
+      const og = S.ogrenciler.find(o => o.id === k.ogrenciId) || /** @type {Partial<Ogrenci>} */ ({}),
         h = hesaplaKayit(k.ogrenciId, siId),
         hak = Number(h ? h.hak : k.hak) || 0;
       const hic = !S.odemeler.some(o => o.ogrenciId === k.ogrenciId && o.sinifId === siId);
@@ -64,6 +65,7 @@ export function sinifKalanSira(kayitlar, siId) {
     )
     .map(x => x.k);
 }
+/** @param {string} siId */
 export function renderSinifDetay(siId) {
   const si = S.siniflar.find(s => s.id === siId);
   if (!si) {
@@ -84,7 +86,8 @@ export function renderSinifDetay(siId) {
           const gh = h ? h.hak : k.hak,
             gb = h ? h.bitisTarih : k.bitisTarih;
           const dl = daysLeft(gb);
-          const sinifKapali = ((S.siniflar.find(x => x.id === siId) || {}).durum || 'aktif') === 'pasif';
+          const sinifKapali =
+            ((S.siniflar.find(x => x.id === siId) || /** @type {Partial<Sinif>} */ ({})).durum || 'aktif') === 'pasif';
           const buAyOdendi = S.odemeler.some(
             o => o.ogrenciId === og.id && o.sinifId === siId && odemeAyiKapsiyorMu(o, bk)
           );

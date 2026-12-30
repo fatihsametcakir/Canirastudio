@@ -20,6 +20,7 @@ export function togglePaketAcik(id) {
 }
 export let OZEL_OG_ACIK = new Set();
 // Ödemeler > Özel Dersler > Ödeme Al: ödemesi eksik tek paket varsa doğrudan onun ödeme ekranı, birden fazlaysa paket seçtirmek için paket listesi
+/** @param {string} ogId */
 export function ozelOdemeAl(ogId) {
   const paketler = S.ozelPaketler
     .filter(p => p.ogrenciId === ogId)
@@ -72,6 +73,7 @@ export function baslikSigdir(el) {
   setTimeout(uygula, 150);
   setTimeout(uygula, 450); // pencere açılırken genişlik 0 olabilir, birkaç kez dene
 }
+/** @param {string} ogId */
 export function ozelPaketleriAc(ogId) {
   const og = S.ogrenciler.find(o => o.id === ogId);
   odemeDetayBaslik(og ? (og.ad + ' ' + (og.soyad || '')).trim() : '', t('ozel_dersler'));
@@ -183,12 +185,14 @@ const OZEL_OG_PALET = [
   '#f87171',
   '#facc15'
 ];
+/** @param {number} sira */
 function ozelOgRenk(sira) {
   if (sira < OZEL_OG_PALET.length) return OZEL_OG_PALET[sira];
   return 'hsl(' + Math.round((sira * 137.508) % 360) + ',72%,64%)';
 }
 export let OZEL_ARA = '';
 let OZEL_OG_EG = 'hepsi';
+/** @param {Ogrenci} og */
 function ozelOgEgitmenIds(og) {
   const pk = S.ozelPaketler.filter(p => p.ogrenciId === og.id);
   const akt = pk.filter(p => ozelPaketKalan(p) > 0.0001);
@@ -200,9 +204,10 @@ function ozelOgEgitmenIds(og) {
   );
   return ids;
 }
+/** @param {Ogrenci} og */
 function ozelOgEgitmenAdlari(og) {
   return ozelOgEgitmenIds(og)
-    .map(id => (S.egitmenler.find(e => e.id === id) || {}).ad)
+    .map(id => (S.egitmenler.find(e => e.id === id) || /** @type {Partial<Egitmen>} */ ({})).ad)
     .filter(Boolean)
     .join(', ');
 }

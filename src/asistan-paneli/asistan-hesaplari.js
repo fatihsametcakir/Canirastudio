@@ -72,6 +72,7 @@ export function asistanSayfaCiz() {
           .join('')
       : `<div style="text-align:center;color:var(--text3);padding:26px 0;">${L3('Henüz asistan eklenmedi.', 'No assistants yet.', 'Ассистентов пока нет.')}</div>`);
 }
+/** @param {string} tuz */
 export async function asSifreOzetle(sifre, tuz) {
   const enc = new TextEncoder();
   const k = await crypto.subtle.importKey('raw', enc.encode(sifre), 'PBKDF2', false, ['deriveBits']);

@@ -6,6 +6,7 @@ Kaynak bu klasördür; `test.html` ve `test-parca/` buradan üretilir, elle düz
     node tools/otomasyon/calistir.js                 # bütün ekran ve hak testleri
     node tools/otomasyon/hesap-esit.js               # hesaplar canlının kaynağıyla (önce: python3 -B tools/test-uret.py) birebir aynı mı
     node tools/otomasyon/ayni-gorunum.js --hizli     # ekranlar canlının kaynağıyla birebir aynı mı
+    node tools/tur-denetimi.js [klasör]              # tür denetimi (çalıştırmadan okur)
     npx prettier --write "src/**/*.{js,css}"         # biçimlendirme (.prettierrc.json)
 
 ## Klasörler
@@ -33,3 +34,4 @@ Kaynak bu klasördür; `test.html` ve `test-parca/` buradan üretilir, elle düz
 6. `hesap/` ekran modüllerinden bir şey almaz; tek istisna ayar verisi (`parametre/`, `sube/`).
 7. Stil sırası önemlidir: `1-temel` → `2-ekran` → `3-standart` (`stil/index.css`).
 8. Bir dosya 500 satırı geçmez (çeviri sözlükleri hariç); geçecekse konusuna göre bölünür.
+9. Yeni işlevin girişlerinin türü üstüne yazılır (`/** @param {Sinif} si @param {string} ogId */`); yeni veritabanı alanı `tipler.d.ts`e eklenir.

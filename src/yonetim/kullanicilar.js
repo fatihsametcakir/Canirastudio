@@ -145,6 +145,7 @@ export async function kullaniciListele() {
       '<div style="font-size:12px;color:var(--accent);">Liste alınamadı: ' + waHtmlEsc(e.message) + '</div>';
   }
 }
+/** @param {boolean} ac */
 export function kullaniciEkleAc(ac) {
   const f = document.getElementById('ku-form'),
     b = document.getElementById('ku-ac-btn');

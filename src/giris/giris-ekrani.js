@@ -5,6 +5,7 @@ import { t } from '../dil/ceviri.js';
 // Firestore: ogrenci_notlar/{id} = {ogrenciId, ad, mesaj, tarih, okundu:bool}
 
 // Login ekranı mod geçişi
+/** @param {string} mod */
 export function loginModeSet(mod) {
   document.getElementById('login-admin-fields').style.display = mod === 'admin' ? 'block' : 'none';
   document.getElementById('login-ogrenci-fields').style.display = mod === 'ogrenci' ? 'block' : 'none';

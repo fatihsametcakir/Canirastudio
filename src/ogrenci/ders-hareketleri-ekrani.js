@@ -25,6 +25,7 @@ let tl = function (n) {
 let gun = function (t) {
   return new Date(t + 'T00:00:00').toLocaleDateString(LC(), { day: 'numeric', month: 'long' });
 };
+/** @param {number} n */
 function dersAdet(n) {
   return LANG === 'tr'
     ? n + ' Ders'
@@ -38,6 +39,7 @@ function dersAdet(n) {
             ? 'урока'
             : 'уроков');
 }
+/** @param {boolean} portal */
 function ad(x, portal) {
   switch (x.tur) {
     case 'odeme':
@@ -94,6 +96,7 @@ function ad(x, portal) {
   }
   return '';
 }
+/** @param {boolean} portal */
 function alt(x, portal) {
   var h = [],
     p = function (m, s) {
@@ -122,6 +125,7 @@ function alt(x, portal) {
   return h.length ? '<div class="dhk-alt">' + h.join(' ') + '</div>' : '';
 }
 // Öğrencinin sınıfları: kayıtlı olduğu + (yönetimde) daha önce ödemesi olan eski sınıfları
+/** @param {string} ogId @param {boolean} portal */
 function siniflar(ogId, portal) {
   var L = S.siniflar
     .filter(function (s) {
@@ -147,6 +151,7 @@ function siniflar(ogId, portal) {
   if (ozelHareketVar(ogId)) L.push({ id: '__ozel', ad: t('ozel_dersler') });
   return L;
 }
+/** @param {string} ogId @param {boolean} portal @param {any} [tekSi] @param {string} [kapsam] */
 export function dersHareketHtml(ogId, portal, tekSi, kapsam) {
   // tekSi: yalnız bu sınıf (Kayıt İşlemleri; sınıf ve bakiye zaten üstte yazar)
   var L = siniflar(ogId, portal);
@@ -172,9 +177,11 @@ export function dersHareketHtml(ogId, portal, tekSi, kapsam) {
     })
   )
     DHK.si = L[0].id;
-  var sec = L.find(function (x) {
-      return x.id === DHK.si;
-    }),
+  var sec = /** @type {any} */ (
+      L.find(function (x) {
+        return x.id === DHK.si;
+      })
+    ),
     H =
       portal && PORTAL_TOKEN
         ? (S._portalHareket || {})[DHK.si]
@@ -291,6 +298,7 @@ let ki = null; // Kayıt İşlemleri penceresinde açık olan kart
 function kiCiz() {
   document.getElementById('ki-hareket').innerHTML = dersHareketHtml(ki[0], false, ki[1]);
 }
+/** @param {string} ogId @param {string} siId */
 export function kiHareketAc(b, ogId, siId) {
   if (!b.closest('.ki-kart').classList.contains('acik')) {
     ki = [ogId, siId];

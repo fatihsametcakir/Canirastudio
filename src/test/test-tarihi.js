@@ -14,6 +14,7 @@ function okuSaat() {
     return '';
   }
 }
+/** @param {string} x */
 function yazSaat(x) {
   try {
     if (x) localStorage.setItem('testSimSaat', x);
@@ -27,6 +28,7 @@ function oku() {
     return '';
   }
 }
+/** @param {string} s */
 function ay(s) {
   var p = s.split('-');
   return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString('tr-TR', {
@@ -43,6 +45,7 @@ function rozet() {
   r.textContent = 'TEST ORTAMI' + (s ? ' · ' + ay(s) : '') + (sa ? ' · ' + sa : '');
   r.style.whiteSpace = 'nowrap';
 }
+/** @param {string} s */
 function yaz(s) {
   try {
     if (s) localStorage.setItem(KEY, s);
@@ -55,6 +58,7 @@ function yaz(s) {
     renderAll();
   } catch (e) {}
 }
+/** @param {Date} d */
 function ds(d) {
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 }

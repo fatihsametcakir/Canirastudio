@@ -23,12 +23,15 @@ function kapat() {
   }
   hedefInput = null;
 }
+/** @param {number} n */
 function p2(n) {
   return (n < 10 ? '0' : '') + n;
 }
+/** @param {number} y @param {number} m @param {number} d */
 function iso(y, m, d) {
   return y + '-' + p2(m + 1) + '-' + p2(d);
 }
+/** @param {string} v */
 function degerYaz(inp, v) {
   inp.value = v;
   inp.dispatchEvent(new Event('input', { bubbles: true }));

@@ -14,6 +14,7 @@ export function onayDurumEtiket(d) {
 function onayDonemMetni(m) {
   return String(m == null ? '' : m).replace(/(?<!dönemi )(\d+)\. Dönem(?: \(sınıf\))?/g, 'Sınıf dönemi $1');
 }
+/** @param {boolean} bekliyor */
 export function onayKartHtml(x, bekliyor) {
   const ben = onayKendiEposta(),
     benim = x.talepEden === ben;

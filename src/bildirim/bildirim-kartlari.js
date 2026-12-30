@@ -23,6 +23,7 @@ import { L3, LC, t } from '../dil/ceviri.js';
 import { donmaCozAd } from '../ogrenci/dondurma.js';
 import { waHtmlEsc } from '../ortak/whatsapp.js';
 
+/** @param {string} tab */
 export function bildirimHareketHtml(tab) {
   const _tm = tab === 'tumu',
     g0 = _tm ? 0 : bildirimGoruldu(tab),

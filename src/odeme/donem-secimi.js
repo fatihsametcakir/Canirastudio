@@ -33,6 +33,7 @@ function donemTarihEni(el, liste) {
     return '13';
   }
 }
+/** @param {string} ogId @param {string} siId @param {boolean} [koru] @param {string | null} editId */
 export function buildAyGrid(ogId, siId, editId, koru) {
   // koru: tarih değişince kartları yenile, seçili dönemleri koru
   if (!koru) {
@@ -101,6 +102,7 @@ export function buildAyGrid(ogId, siId, editId, koru) {
       }
     }
   }
+  /** @type {any} */
   const _ovr = editId
     ? { id: editId, tarih: (document.getElementById('od-tarih') || {}).value, aylar: ovrAylar }
     : null;
@@ -196,10 +198,17 @@ export function buildAyGrid(ogId, siId, editId, koru) {
       }
     } // tam dönemden az ders taşıyan ödeme tek dönem gösterilir: diğer anahtarları aynı kutuda (seçim birlikte değişir)
     if (!zz && label !== '—' && gd && gd.sonraki[yeniSay - 1]) {
-      b = gd.sonraki[yeniSay - 1].bas;
-      e = gd.sonraki[yeniSay - 1].bitis;
+      b = /** @type {any} */ (gd.sonraki[yeniSay - 1]).bas;
+      e = /** @type {any} */ (gd.sonraki[yeniSay - 1]).bitis;
     } // sıradaki dönem: gerçekten başlayacağı ders günü
-    donemler.push({ key: k, ekler: [], label, sira, yeni: !zz, altLabel: donemFmt(b) + '–' + donemFmt(e) });
+    donemler.push({
+      key: k,
+      ekler: /** @type {any[]} */ ([]),
+      label,
+      sira,
+      yeni: !zz,
+      altLabel: donemFmt(b) + '–' + donemFmt(e)
+    });
   }
   donemler.sort((x, y) => x.sira - y.sira); // kartlar öğrencinin dönem sırasıyla (1., 2., 3. …); ödenmemiş boşluklar sona
   if (!editId) {

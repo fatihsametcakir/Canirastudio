@@ -38,6 +38,7 @@ export function soAramaTemizle() {
   }
   sonOdemelerFiltre(SO_TIP);
 }
+/** @param {string} tip */
 export function sonOdemelerFiltre(tip) {
   SO_TIP = tip;
   ['hafta', 'ay', 'tumu'].forEach(t => {
@@ -62,6 +63,7 @@ export function sonOdemelerFiltre(tip) {
     const t0 = new Date((o.tarih || p.tarih || '') + 'T12:00:00').getTime();
     return { ts: isNaN(t0) ? 0 : t0, saatli: false };
   };
+  /** @type {any[]} */
   let liste = S.odemeler
     .map(o => {
       // 'olusturma' alanı olmayan (eski/başka yoldan girilmiş) ödemeler de listelenir: zaman ödeme tarihinden alınır

@@ -10,9 +10,11 @@ export let GT_OFS;
 
 /* Sadeleştirme (test): sayfa başlığında simge yok, formlarda "Diğer ayarlar" */
 
+/** @param {string} a @param {string} b @param {string} c */
 function mt(a, b, c) {
   return LANG === 'en' ? b : LANG === 'ru' ? c : a;
 }
+/** @param {string} modalId */
 function grup(modalId, oge, sonraki, ozet) {
   var m = document.getElementById(modalId);
   if (!m) return null;
@@ -155,9 +157,9 @@ export function baslat() {
           var bas = new Date(y, m - 11 - 12 * o, 1),
             son = new Date(y, m - 12 * o, 1);
           var ar = f(bas) + ' – ' + f(son);
-          var enEski = null;
+          /** @type {any} */ var enEski = null;
           try {
-            (S.odemeler || []).concat(ozelGelirKalemleri()).forEach(function (x) {
+            /** @type {any[]} */ (S.odemeler || []).concat(ozelGelirKalemleri()).forEach(function (x) {
               if (x.tarih && (!enEski || x.tarih < enEski)) enEski = x.tarih;
             });
           } catch (e) {}

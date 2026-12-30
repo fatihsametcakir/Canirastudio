@@ -41,6 +41,7 @@ export function loginKontrol() {
   return false;
 }
 // ── Güvenlik: art arda hatalı girişte geçici kilit (5 hatadan sonra 1 dk, sonra katlanarak, en çok 15 dk) ──
+/** @param {string} anahtar */
 export function girisKilitSaniye(anahtar) {
   try {
     const k = JSON.parse(localStorage.getItem(anahtar) || '{}');
@@ -48,6 +49,7 @@ export function girisKilitSaniye(anahtar) {
   } catch (e) {}
   return 0;
 }
+/** @param {string} anahtar */
 export function girisHataKaydet(anahtar) {
   try {
     const k = JSON.parse(localStorage.getItem(anahtar) || '{}');
@@ -56,11 +58,13 @@ export function girisHataKaydet(anahtar) {
     localStorage.setItem(anahtar, JSON.stringify(k));
   } catch (e) {}
 }
+/** @param {string} anahtar */
 export function girisHataSifirla(anahtar) {
   try {
     localStorage.removeItem(anahtar);
   } catch (e) {}
 }
+/** @param {number} sn */
 export function girisKilitMesaj(sn) {
   return (
     'Çok fazla hatalı deneme. ' + (sn > 60 ? Math.ceil(sn / 60) + ' dakika' : sn + ' saniye') + ' sonra tekrar deneyin.'
@@ -206,6 +210,7 @@ export function cikisYap() {
     location.reload();
   });
 }
+/** @param {string} ogId */
 export function adminSifreSifirla(ogId, ad) {
   confirm_(
     'Şifreyi Sıfırla',

@@ -21,6 +21,7 @@ function egTarihYaz(t) {
     return t;
   }
 }
+/** @param {number} s */
 export function egSaatYaz(s) {
   return s % 1 === 0 ? String(s) : Math.floor(s) + (LANG === 'tr' || LANG === 'ru' ? ',5' : '.5');
 }

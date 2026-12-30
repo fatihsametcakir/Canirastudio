@@ -39,7 +39,11 @@ const KAYIT_VARSAYILAN = {
       '18 yaşından küçük öğrencinin velisi/vasisi olduğumu, yukarıdaki aydınlatma metnini ve bilgilendirmeleri okuduğumu ve öğrencinin kaydına izin verdiğimi beyan ederim.'
   }
 };
-export let KAYIT_DATA = { basvurular: [], linkler: [], metin: null };
+export let KAYIT_DATA = {
+  basvurular: /** @type {any[]} */ ([]),
+  linkler: /** @type {any[]} */ ([]),
+  metin: /** @type {any} */ (null)
+};
 // ── Form metinleri: çeviri (EN/RU) ──
 const KAYIT_CEVIRI_VARSAYILAN = {
   en: {
@@ -115,6 +119,7 @@ function kayitEtiket(a) {
   const mm = a.match(/^r_(.+)_(baslik|metin|kutu)$/);
   return mm ? 'Rıza (' + mm[1] + ') ' + { baslik: 'başlığı', metin: 'metni', kutu: 'onay kutusu yazısı' }[mm[2]] : a;
 }
+/** @param {string} dil */
 function kayitCeviriDeger(dil, a, trDeger) {
   const st = ((KAYIT_DATA.metinTaslak || KAYIT_DATA.metin || {}).ceviri || {})[dil] || {};
   if (st[a]) return st[a];
@@ -136,6 +141,7 @@ export function kayitDilSec(d) {
     }
   });
 } /* b-ok/b-nt: ortak düğme rengi; yalnız btn-accent değişince seçili düğme eski renginde kalıyordu */
+/** @param {string} dil */
 function kayitCevirePaneHtml(dil, m) {
   const tr = kayitTrAnahtar(m);
   KAYIT_CEVIRI_YUKLU[dil] = {};

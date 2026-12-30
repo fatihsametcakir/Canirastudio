@@ -27,6 +27,7 @@ function ulkeSelectDoldur() {
   };
 }
 // Kaydedilmiş tam telefon numarasını (ör. "905554442211") ülke kodu + yerel numara olarak ayırır
+/** @param {string} tamTel */
 function telAyristir(tamTel) {
   const d = (tamTel || '').replace(/\D/g, '');
   if (!d) return { ulke: '90', numara: '' };
@@ -38,6 +39,7 @@ function telAyristir(tamTel) {
   // Bilinen kod yoksa: tamamını "diğer" olarak numara alanına koy
   return { ulke: 'diger', numaraDiger: d, numara: '' };
 }
+/** @param {string} tamTel */
 export function telFormuDoldur(tamTel) {
   ulkeSelectDoldur();
   const { ulke, numara, numaraDiger } = telAyristir(tamTel);
@@ -68,6 +70,7 @@ export function telFormuBirlestir() {
   return ulke + numara;
 }
 // ── Telefon numaralarını topluca temizle ─────────────────
+/** @param {string} raw */
 export function telNormalizeEt(raw) {
   let d = (raw || '').replace(/\D/g, '');
   if (!d) return '';

@@ -37,6 +37,7 @@ export async function ozelStudyoYukle() {
   }
 }
 // Ad satırı: salt okunur çubuk + ✎ (düzenle) + ✕ (sil). ✎'ye basınca çubuk düzenlenebilir olur, odak kaybolunca tekrar kilitlenir.
+/** @param {string} dizi @param {number} i @param {string} silFn @param {string} ph */
 export function adSatirHtml(ad, dizi, i, silFn, ph) {
   const e = String(ad).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
   return (
@@ -71,6 +72,7 @@ export function adSatirDuzenle(btn) {
     { once: true }
   );
 }
+/** @param {string} kapId */
 export function adSatirSonuDuzenle(kapId) {
   const b = document.querySelectorAll('#' + kapId + ' > div > button[aria-label="Düzenle"]');
   if (b.length) adSatirDuzenle(b[b.length - 1]);
@@ -165,6 +167,7 @@ function subeStudyoBul(id) {
 export function studyoTumListe() {
   return studyoListe().concat(subeStudyolari().map(x => ({ id: 'b' + x.id, ad: x.ad })));
 }
+/** @param {string} [ilkHepsi] */
 export function studyoSecenekleri(ilkHepsi) {
   const esc = s => String(s).replace(/</g, '&lt;').replace(/"/g, '&quot;');
   const b = studyoSube();
@@ -190,8 +193,8 @@ export function dpStudyoDeger() {
   const v = document.getElementById('dp-studyo').value;
   return subeStudyoMu(v) ? v : parseInt(v);
 }
-export let STD_TASLAK = [],
-  STD_SUBE = null;
+export let /** @type {any[]} */ STD_TASLAK = [],
+  /** @type {any} */ STD_SUBE = null;
 export function studyoSayfaAc() {
   if (typeof YETKI_SAHIP_MI !== 'undefined' && !YETKI_SAHIP_MI) {
     showToast('Stüdyoları yalnızca işletme sahibi yönetebilir.', 'error');

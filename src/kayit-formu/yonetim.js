@@ -24,6 +24,7 @@ function kayitZamanStr(ms) {
     p(d.getDate()) + '.' + p(d.getMonth() + 1) + '.' + d.getFullYear() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes())
   );
 }
+/** @param {string} kod */
 function kayitLinkUrl(kod, dil) {
   return (
     location.origin + location.pathname.replace(/[^/]*$/, '') + 'kayit.html?k=' + kod + (dil ? '&lang=' + dil : '')
@@ -171,6 +172,7 @@ export async function kayitLinkOlustur() {
     showToast('Bağlantı oluşturulamadı: ' + (e.message || e), 'error');
   }
 }
+/** @param {Ogrenci} o */
 export function ogBaskaSubeNot(o) {
   try {
     if (!subeAktifMi() || !o || S.ogrenciler.some(x => x.id === o.id)) return '';
@@ -185,6 +187,7 @@ export function ogBaskaSubeNot(o) {
     return '';
   }
 }
+/** @param {string} kod */
 export function kayitLinkKopyala(kod) {
   const lk = KAYIT_DATA.linkler.find(x => x.id === kod);
   const u = kayitLinkUrl(kod, lk && lk.dil);
@@ -267,6 +270,7 @@ export async function kayitBasvuruEkle(id) {
   ]
     .filter(Boolean)
     .join(' | ');
+  /** @type {Partial<Ogrenci> & { ad: string }} */
   const data = {
     ad: o.ad,
     soyad: o.soyad,

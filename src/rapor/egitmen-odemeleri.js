@@ -147,7 +147,7 @@ export function egBekleyenPopupAc(ev) {
           '</span><b>' +
           Math.round(Number(q.tutar) || 0).toLocaleString(LC()) +
           ' ₺</b>' +
-          (egKapaliBorcMu(S.siniflar.find(z => z.id === r.x.siId) || {})
+          (egKapaliBorcMu(S.siniflar.find(z => z.id === r.x.siId) || /** @type {Sinif} */ ({}))
             ? '<button class="btn btn-green btn-sm" style="flex:none;margin-left:8px;" onclick="egOdemeIsaretle(\'' +
               r.x.siId +
               "'," +
@@ -177,15 +177,15 @@ export function egBekleyenPopupAc(ev) {
 export function egBildirimGuncelle() {
   try {
     if (!GIDER_AYARLARI_YUKLENDI) {
-      if (!egBildirimGuncelle._bekliyor) {
-        egBildirimGuncelle._bekliyor = true;
+      if (!(/** @type {any} */ (egBildirimGuncelle)._bekliyor)) {
+        /** @type {any} */ (egBildirimGuncelle)._bekliyor = true;
         giderAyarlariTazele()
           .then(() => {
-            egBildirimGuncelle._bekliyor = false;
+            /** @type {any} */ (egBildirimGuncelle)._bekliyor = false;
             if (GIDER_AYARLARI_YUKLENDI) egBildirimGuncelle();
           })
           .catch(() => {
-            egBildirimGuncelle._bekliyor = false;
+            /** @type {any} */ (egBildirimGuncelle)._bekliyor = false;
           });
       }
       return;
@@ -226,6 +226,7 @@ export function egBildirimGuncelle() {
     g.textContent = enEski > 0 ? t('eg_en_eski').replace('{n}', enEski) : t('eg_odeme_bugun');
   });
 }
+/** @param {string} siId */
 export async function egOdemeIsaretle(siId, idx, egId, yapildi) {
   const eski = GIDER_AYARLARI.egOdemeler || {};
   const yeni = Object.assign({}, eski);
@@ -266,6 +267,7 @@ export function egBekleyenAyKey(b) {
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
 }
 // Ok hep BİR ay gider; '!' işareti, o yönde ödenmemiş eğitmen tutarı olan aya varana kadar kalır (Fatih 28 Aralık)
+/** @param {string} yon @param {string} adimAy */
 export function egYolDugme(yon, adimAy) {
   const anahtarlar = [...new Set(EG_BEKLEYEN.filter(b => b.kisiler.some(k => !k.odendi)).map(egBekleyenAyKey))].sort();
   const hedef = yon === 'geri' ? anahtarlar.filter(k => k < GIDER_AY).pop() : anahtarlar.find(k => k > GIDER_AY);
@@ -275,17 +277,20 @@ export function egYolDugme(yon, adimAy) {
   const ad = new Date(y, m - 1, 1).toLocaleDateString(LC(), { month: 'long', year: 'numeric' });
   return `<button class="btn btn-ghost btn-sm eg-yol" title="${ad}: ödenmemiş eğitmen tutarı var" aria-label="${ad}: ödenmemiş eğitmen tutarı var" onclick="giderAyDegis('${adimAy}')">${sembol}</button>`;
 }
+/** @param {string} siId */
 export function egOdenmemisToplam(siId) {
   return EG_BEKLEYEN.filter(b => b.siId === siId && egBekleyenAyKey(b) === GIDER_AY).reduce(
     (t, b) => t + b.kisiler.filter(k => !k.odendi).reduce((x, k) => x + k.tutar, 0),
     0
   );
 }
+/** @param {string} siId */
 export function egOdenmemisEtiket(siId) {
   const n = egOdenmemisToplam(siId);
   if (!(n > 0)) return '';
   return `<div class="eg-odenmemis"><span class="eg-donem-unlem2">!</span><span class="tek-satir-sigdir" style="flex:1;min-width:0;">(Ödenmemiş eğitmen tutarı: ${n.toLocaleString(LC())} ₺)</span></div>`;
 }
+/** @param {string} siId @param {number} idx @param {string} egId @param {Date} bitis */
 function egSatirDurum(siId, idx, egId, bitis) {
   if (egOdemeYapildiMi(siId, idx, egId)) return 'odendi';
   const bugun = new Date(bugunTarih() + 'T00:00:00');
@@ -293,11 +298,13 @@ function egSatirDurum(siId, idx, egId, bitis) {
   const bek = EG_BEKLEYEN.some(x => x.siId === siId && x.idx === idx && x.kisiler.some(k => k.egId === egId));
   return bek ? 'bekliyor' : 'gecmis';
 }
+/** @param {string} siId @param {number} idx @param {string} egId @param {Date} bitis @param {number} tutar */
 export function egSatirSinif(siId, idx, egId, bitis, tutar) {
   if (!(tutar > 0)) return '';
   const d = egSatirDurum(siId, idx, egId, bitis);
   return d === 'bekliyor' ? ' eg-satir-yan' : d === 'odendi' ? ' eg-satir-ok' : '';
 }
+/** @param {string} siId @param {number} idx @param {string} egId @param {Date} bitis @param {number} tutar */
 export function egSatirTik(siId, idx, egId, bitis, tutar) {
   if (!(tutar > 0)) return '';
   const d = egSatirDurum(siId, idx, egId, bitis);

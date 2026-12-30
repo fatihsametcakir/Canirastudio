@@ -100,6 +100,7 @@ export async function saveOdeme() {
   }
   saveOdemeDevam(siId, ogId, tutar);
 }
+/** @param {string} siId @param {string} ogId @param {number} tutar */
 export function odemeFormVeri(siId, ogId, tutar) {
   const kaydedilecekAylar = OD_AYLAR.length ? OD_AYLAR : OD_ESKI_AYLAR;
   const _hed = !!(document.getElementById('od-hediye') || {}).checked;
@@ -109,7 +110,7 @@ export function odemeFormVeri(siId, ogId, tutar) {
       : {}),
     ...(_hed && OD_TIP === 'tekders' && document.getElementById('od-hasta').checked
       ? { hastalik: true, dersSayisiOzel: 1 }
-      : EDIT_ODEME && (S.odemeler.find(o => o.id === EDIT_ODEME) || {}).hastalik
+      : EDIT_ODEME && (S.odemeler.find(o => o.id === EDIT_ODEME) || /** @type {Partial<Odeme>} */ ({})).hastalik
         ? { hastalik: false }
         : {}),
     ogrenciId: ogId,
@@ -130,6 +131,7 @@ export function odemeFormVeri(siId, ogId, tutar) {
 // Çakışmalı (ilk dersi önceki paketin son dersiyle aynı güne düşen) ESKİ bir ödeme elle düzenlenirken: yeni zincir kuralı kayıp dersi
 // geri verirdi (hak +1). Kullanıcı "kalan hak değişmesin" dediği için o ödemenin ders sayısı 1 düşürülür (dersSayisiOzel);
 // böylece paket aynı günde biter ve kalan hak aynı kalır. Çakışması olmayan ödemelere dokunulmaz.
+/** @param {Odeme} orijinal */
 export function cakismaTelafiUygula(orijinal, data) {
   try {
     if (!orijinal || orijinal.zincirDevam || data.ogrenciId !== orijinal.ogrenciId || data.sinifId !== orijinal.sinifId)
@@ -167,6 +169,7 @@ export function cakismaTelafiUygula(orijinal, data) {
     return false;
   }
 }
+/** @param {string} siId @param {string} ogId @param {number} tutar */
 export async function saveOdemeDevam(siId, ogId, tutar) {
   const btn = document.getElementById('btn-save-od');
   btn.disabled = true;
@@ -190,9 +193,9 @@ export async function saveOdemeDevam(siId, ogId, tutar) {
       setSyncing(false);
       return;
     } else {
-      manuelKuralEkle(data);
+      manuelKuralEkle(/** @type {Odeme} */ (data));
       result = await db.collection('odemeler').add(data);
-      S.odemeler.push({ ...data, id: result.id });
+      S.odemeler.push({ .../** @type {Odeme} */ (data), id: result.id });
       const _si = S.siniflar.find(x => x.id === siId);
       ogrenciOlayEkle(ogId, siId, _si ? _si.ad : null, 'odeme_eklendi', null, null, {
         ozet: onayOdemeOzet(data),

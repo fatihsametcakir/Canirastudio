@@ -14,6 +14,7 @@ import { renderAll, setSyncing } from '../uygulama/veri-akisi.js';
 // ilk kayıt kalır, manuel haklar toplanır, kayıt yalnızca hepsi dondurulmuşsa dondurulmuş kalır.
 // Dondurulmuşken taşınmış öğrencide yeni sınıfa, taşıma gününden geçerli 'dondur' olayı yazar.
 // Yalnız o öğrencinin o sınıftaki geçmişine bir satır ekler; ödeme ve sınıf kaydı değişmez.
+/** @param {string} ogId @param {string} siId @param {string} tarih */
 export function tasinmisDonukDuzelt(ogId, siId, tarih) {
   if (!yazabilir('sinif')) {
     showToast(YAZMA_RED_MESAJ, 'error');
@@ -55,6 +56,7 @@ export function tasinmisDonukDuzelt(ogId, siId, tarih) {
     'İşle'
   );
 }
+/** @param {string} siId @param {string} ogId */
 export function tekrarKayitBirlestir(siId, ogId) {
   if (!yazabilir('sinif')) {
     showToast(YAZMA_RED_MESAJ, 'error');
@@ -65,12 +67,13 @@ export function tekrarKayitBirlestir(siId, ogId) {
   const kl = (si.kayitlar || []).filter(k => k.ogrenciId === ogId);
   if (kl.length < 2) return;
   const o = S.ogrenciler.find(x => x.id === ogId);
+  /** @type {Partial<Kayit> & { manuelGecmis?: ManuelKayit[] }} */
   const birlesik = {
     ...kl[0],
     manuelHak: kl.reduce((t, k) => t + (k.manuelHak || 0), 0),
     manuelGecmis: kl.flatMap(k => k.manuelGecmis || []).sort((a, b) => (a.zaman || 0) - (b.zaman || 0))
   };
-  if (!birlesik.manuelGecmis.length) delete birlesik.manuelGecmis;
+  if (!(/** @type {any} */ (birlesik.manuelGecmis).length)) delete birlesik.manuelGecmis;
   if (!birlesik.manuelHak) delete birlesik.manuelHak;
   birlesik.donduruldu = kl.every(k => k.donduruldu) ? true : false;
   if (!birlesik.donduruldu) delete birlesik.donduruldu;
@@ -121,7 +124,7 @@ export function tekrarKayitBirlestir(siId, ogId) {
         if (!b2.donduruldu) delete b2.donduruldu;
         yeni = guncel.filter(k => k.ogrenciId !== ogId || k.id === g[0].id).map(k => (k.id === g[0].id ? b2 : k));
         await db.collection('siniflar').doc(siId).update({ kayitlar: yeni });
-        si.kayitlar = yeni;
+        si.kayitlar = /** @type {Kayit[]} */ (yeni);
         _poll('siniflar');
         ogrenciOlayEkle(ogId, siId, si.ad, 'hak_degisti', null, null, { ozet: 'Tekrarlı sınıf kaydı birleştirildi' });
         showToast('Kayıtlar birleştirildi ✓', 'success');

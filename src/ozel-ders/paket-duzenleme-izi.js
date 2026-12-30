@@ -39,6 +39,7 @@ export function ozelPaketFarklar(eski, yeni) {
   ekle('not', t('onay_a_not'), v => v || '—', yazi);
   return r;
 }
+/** @param {OzelPaket | undefined} p */
 export async function ozelPaketDuzenIzi(p, farklar) {
   if (p && p.ogrenciId && farklar.length)
     await ogrenciOlayEkle(p.ogrenciId, null, null, 'ozel_paket_duzenlendi', null, null, {

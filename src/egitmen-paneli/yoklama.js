@@ -8,7 +8,8 @@ import { openModal } from '../ortak/pencere.js';
 import { telafiAd } from '../takvim/ders-oturumlari.js';
 
 // ── Eğitmen yoklaması: yönetim panelindeki yoklama ekranının aynısı; sunucu üzerinden, yalnızca bugün ve geçmiş ──
-let EG_YOK = { sinifId: null, tarihler: [] };
+let EG_YOK = { sinifId: /** @type {string | null} */ (null), tarihler: /** @type {any[]} */ ([]) };
+/** @param {string} sinifId */
 export async function egYoklamaAc(sinifId) {
   EG_YOK.sinifId = sinifId;
   const si = EG.siniflar.find(x => x.id === sinifId);
@@ -51,6 +52,7 @@ export function egYoklamaListeCiz() {
     `<div style="font-size:12px;color:var(--text3);margin-bottom:12px;">${t('eg_yoklama_not')}</div>` +
     (h || `<div style="text-align:center;color:var(--text3);padding:20px 0;">${t('eg_yoklama_yok')}</div>`);
 }
+/** @param {number} i @param {any} [duzenle] */
 export function egYoklamaGun(i, duzenle) {
   const x = EG_YOK.tarihler[i];
   if (!x) return;

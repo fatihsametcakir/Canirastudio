@@ -18,6 +18,7 @@ export function buSubeSecenekHtml(liste) {
     '<optgroup label="' + String(b ? b.ad : '?').replace(/"/g, '&quot;') + ' şubesi (bu şube)">' + o + '</optgroup>'
   );
 }
+/** @param {Sinif} si */
 export function subeAdiSinif(si) {
   const b = SUBE.liste.find(z => z.id === sinifSubeIdsi(si));
   return b ? b.ad : '';
@@ -43,9 +44,11 @@ export function digerSubeSecenekHtml() {
     .join('');
 }
 // Sınıfı şubeden bağımsız bulur (aktif şube filtresi dışındaki sınıflar için S_RAW'a bakar)
+/** @param {string | undefined} id */
 export function sinifBulTum(id) {
   return S.siniflar.find(x => x.id === id) || ((S_RAW && S_RAW.siniflar) || []).find(x => x.id === id) || null;
 }
+/** @param {Sinif | null | undefined} si */
 export function sinifSubeIdsi(si) {
   return (si && si.subeId) || subeVarsayilanId();
 }

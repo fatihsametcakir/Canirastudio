@@ -45,7 +45,7 @@ export let PORTAL_YOKLAMA_YEREL = async function (sinifId, ogId) {
   var og =
     (S.ogrenciler || []).find(function (o) {
       return o.id === ogId;
-    }) || {};
+    }) || /** @type {Partial<Ogrenci>} */ ({});
   var yeni = {
     ...yokAlan(o.id),
     ogrenciId: ogId,

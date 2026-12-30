@@ -133,7 +133,7 @@ export function veriSilSec(id) {
 }
 /* ── Eğitmen / Asistan / Dans Türü / Kayıt Formu Sil (Tehlikeli İşlemler) ── */
 let SK_TUR = '',
-  SK_L = [];
+  /** @type {any[]} */ SK_L = [];
 const SKB = () => ({
   egitmen: L3('Eğitmen Sil', 'Delete Instructor', 'Удалить преподавателя'),
   asistan: L3('Asistan Sil', 'Delete Assistant', 'Удалить ассистента'),
@@ -146,7 +146,7 @@ export async function skSilAc(tur) {
     drawerKapat();
   } catch (e) {}
   SK_TUR = tur;
-  SK_L = null;
+  SK_L = /** @type {any} */ (null);
   document.getElementById('th-baslik').textContent = SKB()[tur];
   document.getElementById('th-not').textContent =
     tur === 'form'

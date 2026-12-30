@@ -9,21 +9,25 @@ import { SUBE, subeAktifMi } from '../sube/sube.js';
 
 export let renderDoluluk;
 
-let DL = { sec: null, ilk: true };
+let DL = { sec: /** @type {any} */ (null), ilk: true };
+/** @param {string} x */
 function esc(x) {
   return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) {
     return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
   });
 }
+/** @param {string | undefined} s */
 function dk(s) {
   var p = String(s || '').split(/[:.]/);
   var h = parseInt(p[0], 10),
     m = parseInt(p[1] || '0', 10);
   return isNaN(h) ? null : h * 60 + (isNaN(m) ? 0 : m);
 }
+/** @param {number} m */
 function hh(m) {
   return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
 }
+/** @param {string | null | undefined} id */
 function egAd(id) {
   var e = (S.egitmenler || []).find(function (x) {
     return x.id === id;
@@ -48,6 +52,7 @@ let GUNTAM = [
   ['Cumartesi', 'Saturday', 'Суббота'],
   ['Pazar', 'Sunday', 'Воскресенье']
 ];
+/** @param {number} i */
 function gk(a, i) {
   return L3(a[i][0], a[i][1], a[i][2]);
 }
@@ -77,6 +82,7 @@ function veri() {
   });
   return o;
 }
+/** @param {number} h */
 function cakisir(o, h) {
   return o.b < (h + 1) * 60 && o.e > h * 60;
 }

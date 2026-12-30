@@ -44,6 +44,7 @@ function butonSinifla(b) {
 function sinifla(kok) {
   (kok && kok.querySelectorAll ? kok : document).querySelectorAll('button.btn,a.btn').forEach(butonSinifla);
 }
+/** @param {string} tip */
 function cerceve(sheet, tip, baslikEl) {
   sheet.classList.remove('t-onay', 't-uyari', 't-bilgi', 't-hata', 't-sil');
   sheet.classList.add('tip', 't-' + tip);

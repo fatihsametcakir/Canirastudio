@@ -39,11 +39,13 @@ export function menuSayfaAc(ms) {
   window.scrollTo(0, 0);
 }
 // Nav
+/** @param {string} p */
 export function showPage(p) {
   document.querySelectorAll('.page').forEach(x => x.classList.remove('active'));
   document.getElementById('pg-' + p).classList.add('active');
   if (p === 'ozel' && typeof ozelSekme === 'function') ozelSekme('takvim', true);
 }
+/** @param {string} p */
 export function goTo(p, btn) {
   if (p === 'gelirgider' && YETKI_GIZLI.has('gelirgider')) return; // yetkisiz
   // Geçiş yönü: alt çubuktaki sekme sırasına göre (sağdaki sekmeye → soldan kayarak, soldakine → tersi)
@@ -165,8 +167,8 @@ export function topbarBaslikSigdir() {
   e.style.textOverflow = 'clip';
   const av = p.clientWidth;
   if (!(av > 40)) {
-    clearTimeout(topbarBaslikSigdir.__t);
-    topbarBaslikSigdir.__t = setTimeout(topbarBaslikSigdir, 120);
+    clearTimeout(/** @type {any} */ (topbarBaslikSigdir).__t);
+    /** @type {any} */ (topbarBaslikSigdir).__t = setTimeout(topbarBaslikSigdir, 120);
     return;
   }
   let px = parseFloat(getComputedStyle(e).fontSize) || 17;
@@ -181,14 +183,15 @@ export function topbarBaslikSigdir() {
     px -= 0.5;
     e.style.fontSize = px + 'px';
   }
-  if (!topbarBaslikSigdir.__r) {
-    topbarBaslikSigdir.__r = 1;
+  if (!(/** @type {any} */ (topbarBaslikSigdir).__r)) {
+    /** @type {any} */ (topbarBaslikSigdir).__r = 1;
     requestAnimationFrame(() => {
-      topbarBaslikSigdir.__r = 0;
+      /** @type {any} */ (topbarBaslikSigdir).__r = 0;
       if (document.getElementById('topbarPageTitle').parentElement.clientWidth !== av) topbarBaslikSigdir();
     });
   }
 }
+/** @param {boolean} d @param {string} [t] */
 export function setTopbar(d, t = '') {
   document.getElementById('backBtn').style.display = d ? 'flex' : 'none';
   document.getElementById('topbar-brand').style.display = d ? 'none' : 'block';

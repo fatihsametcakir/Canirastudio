@@ -14,6 +14,7 @@ import { openOzelPaketModal } from '../ozel-ders/paket-formu.js';
 import { renderAll, setSyncing } from '../uygulama/veri-akisi.js';
 
 // ── GRUP ÖĞRENCİ ──────────────────────────────────────
+/** @param {string} v */
 export function setSeg(v) {
   ata_SEG_CINSIYET(v);
   document.getElementById('seg-k').classList.toggle('active', v === 'k');
@@ -24,7 +25,7 @@ export function openOgrenciModal(id) {
   ogUyeCiz(id ? S.ogrenciler.find(o => o.id === id) : null);
   eksikTemizle('m-ogrenci');
   if (id) {
-    const og = S.ogrenciler.find(o => o.id === id);
+    const og = /** @type {Ogrenci} */ (S.ogrenciler.find(o => o.id === id));
     document.getElementById('og-ad').value = og.ad;
     document.getElementById('og-soyad').value = og.soyad || '';
     telFormuDoldur(og.tel || '');
@@ -47,6 +48,7 @@ export function openOgrenciModal(id) {
   openModal('m-ogrenci');
 }
 // Öğrenci bilgisi düzenlemesinde hangi alanların değiştiğini tespit edip ogrenciGecmisi'ne kaydeder
+/** @param {Ogrenci} eski */
 function ogrenciBilgiDegisiklikleriGunlukle(ogId, eski, yeni) {
   if ('okulOgrencisi' in yeni && yeni.okulOgrencisi !== eski.okulOgrencisi)
     ogrenciOlayEkle(ogId, null, null, 'uye_turu_degisti', null, null, {
@@ -126,10 +128,11 @@ export async function saveOgrenci() {
   if (btn.disabled) return; // Çift tıklamayı önle
   btn.disabled = true;
   setSyncing(true);
+  /** @type {Partial<Ogrenci> & { ad: string }} */
   const data = {
     ad,
     soyad: so,
-    cinsiyet: SEG_CINSIYET,
+    cinsiyet: /** @type {'k' | 'e'} */ (SEG_CINSIYET),
     tel,
     not: document.getElementById('og-not').value.trim(),
     sadeceOzelDers: document.getElementById('og-sadece-ozel').checked,

@@ -19,10 +19,12 @@ export const SEVIYE_TR = {
   orta_ileri: 'Orta İleri',
   ileri: 'İleri'
 };
+/** @param {string | undefined} v */
 export function seviyeAd(v) {
   const x = seviyeListe().find(a => a[0] === v);
   return x ? x[1] : '';
 }
+/** @param {string | undefined} v */
 function seviyeCubuk(v) {
   const n = seviyeListe().findIndex(a => a[0] === v) + 1;
   return (
@@ -33,6 +35,7 @@ function seviyeCubuk(v) {
     '</span>'
   );
 }
+/** @param {Sinif} si */
 export function sinifHaftaMetni(si) {
   try {
     const b = sinifAcilisBilgisi(si);
@@ -43,6 +46,7 @@ export function sinifHaftaMetni(si) {
     return '';
   }
 }
+/** @param {Sinif} si */
 export function seviyeHap(si) {
   const a = seviyeAd(si.seviye);
   return a ? '<span class="sv-hap">' + seviyeCubuk(si.seviye) + '<span>' + a + '</span></span>' : '';
@@ -91,6 +95,7 @@ export function seviyeSecici() {
 }
 
 // Başka modüllerden değiştirilebilen değerler
+/** @param {string} v */
 export function ata_SINIF_SEVIYE_FILTRE(v) {
   return (SINIF_SEVIYE_FILTRE = v);
 }

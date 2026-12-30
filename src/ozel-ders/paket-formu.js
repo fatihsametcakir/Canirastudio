@@ -15,8 +15,10 @@ import { ozelIadeUygula } from './saat-islemleri.js';
 import { setSyncing } from '../uygulama/veri-akisi.js';
 import { egSecilir } from '../yonetim/egitmenler.js';
 
+/** @type {string | null} */
 export let EDIT_OZEL_PAKET = null;
 // Biten pakette saat düşme/ekleme ve düzenleme yok (ödemeler ve hareketler açık kalır)
+/** @param {OzelPaket | undefined} p */
 export function ozelPaketBittiEngel(p) {
   if (!p || ozelPaketAktifMi(p)) return false;
   showToast(
@@ -29,6 +31,7 @@ export function ozelPaketBittiEngel(p) {
   );
   return true;
 }
+/** @param {string} ogId @param {string} [paketId] */
 export function openOzelPaketModal(ogId, paketId) {
   if (paketId && ozelPaketBittiEngel(S.ozelPaketler.find(x => x.id === paketId))) return;
   ata_CUR_OZEL_OG(ogId);
@@ -133,14 +136,17 @@ export async function saveOzelPaket() {
         tutar,
         not: document.getElementById('op-not').value,
         egitmenIds,
-        aktif: yapilan < toplam
+        aktif: /** @type {any} */ (yapilan) < toplam
       };
       {
         const dsum = S.ozelSeanslar
           .filter(x => x.dusuldu && Array.isArray(x.dusumler))
           .reduce(
             (t, x) =>
-              t + x.dusumler.filter(d => d.paketId === EDIT_OZEL_PAKET).reduce((a, d) => a + (Number(d.saat) || 0), 0),
+              t +
+              /** @type {OzelDusum[]} */ (x.dusumler)
+                .filter(d => d.paketId === EDIT_OZEL_PAKET)
+                .reduce((a, d) => a + (Number(d.saat) || 0), 0),
             0
           );
         alanlar.bazSaat = Math.round((yapilan - dsum) * 10) / 10;
@@ -201,7 +207,7 @@ export async function saveOzelPaket() {
       try {
         await ogSadeceOzelIsaretle(CUR_OZEL_OG);
       } catch (e) {} // paket kaydedildi; işaret yazılamazsa düzenleme penceresi yine işaretli açılır
-      _yeniOg = CUR_OZEL_OG;
+      _yeniOg = /** @type {any} */ (CUR_OZEL_OG);
       // Yeni pakette alınan ilk ödeme de bildirim/geçmişte görünsün
       if ((Number(odenen) || 0) > 0)
         ogrenciOlayEkle(CUR_OZEL_OG, null, null, 'ozel_odeme_eklendi', null, null, {
@@ -225,6 +231,7 @@ export function fmtSaat(s) {
   return s % 1 === 0 ? s.toString() : Math.floor(s) + '.5';
 }
 // Paket yalnızca hiç başlamamışsa silinebilir: saat düşülmemiş ve düşülmüş ders yok.
+/** @param {OzelPaket} p */
 export function ozelPaketSilinebilir(p) {
   if ((Number(p.yapilanSaat) || 0) > 0.0001) return false;
   return !S.ozelSeanslar.some(

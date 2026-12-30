@@ -6,6 +6,7 @@ import { ikGunEkle } from './islem-kayitlari.js';
 
 export const ikVar = (o, k) => o.a.find(x => x[0] === k);
 /* Kayda eklenmiş ayrıntı; yoksa (eski kayıt ya da ayrı yazılan geçmiş) aynı andaki öğrenci geçmişi satırından okunur */
+/** @param {string} ogId */
 export function ikAyr(o, ogId, olay) {
   const x = (o.d || []).find(y => y[0] === ogId && olay.includes(y[1].olay));
   if (x) return x[1];

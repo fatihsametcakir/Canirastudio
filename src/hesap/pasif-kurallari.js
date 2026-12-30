@@ -96,7 +96,7 @@ export function pasifBaslangicTahmin(og) {
   const e = ds(d);
   return e <= ds(lim) ? e : null;
 }
-/** @param {string} ogId @param {string} siId @returns {Aralik[]} */
+/** @param {string} ogId @param {string} [siId] @returns {Aralik[]} */
 export function ogrenciPasifAraliklari(ogId, siId) {
   const og = (S.ogrenciler || []).find(x => x.id === ogId);
   if (!og) return [];

@@ -7,6 +7,7 @@ import { openModal } from '../ortak/pencere.js';
 import { odemeSatirSigdir } from '../ortak/sigdirma.js';
 
 /* Dondurma bilgisi: hangi sınıfta donuk, hangisinde aktif (99xzx) */
+/** @param {string} ogId */
 export function donukBilgiAc(ogId) {
   var og = S.ogrenciler.find(function (o) {
     return o.id === ogId;

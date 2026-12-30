@@ -17,6 +17,7 @@ import { gecmisOnay, gecmiseEkleOnay } from '../yonetim/gecmis-kayit-izni.js';
 // ders zinciri o tarihi atlar, böylece kalan ders, bitiş tarihi, iade ve
 // eğitmen hakedişi otomatik doğru hesaplanır; elle +1 hak gerekmez.
 let _IPTAL_CTX = null;
+/** @param {string} siId */
 export function dersIptalAc(siId) {
   const si = S.siniflar.find(x => x.id === siId);
   if (!si || si.durum === 'pasif') return;
@@ -28,6 +29,7 @@ export function dersIptalAc(siId) {
   dersIptalCiz();
   openModal('m-ders-iptal');
 }
+/** @param {Sinif} si */
 function dersIptalAdayTarihleri(si) {
   // Son ders gününden 4 hafta geriden başlayıp 6 hafta ileriye kadar
   const gunNo = sinifGunNo(si);
@@ -123,6 +125,7 @@ export function dersIptalOnizle() {
   btn.style.opacity = '1';
   ozet.textContent = `${sinifIds.length} sınıf, ${tarihler.length} hafta: ${etkilenen} paketli aktif öğrencinin ders zinciri ${tarihler.length} hafta kayacak, iptal haftasının hakediş geliri sonraki ders gününe geçecek.`;
 }
+/** @param {boolean} onayli */
 export async function dersIptalKaydet(onayli) {
   const c = _IPTAL_CTX;
   if (!c) return;
@@ -193,18 +196,21 @@ export async function dersIptalKaydet(onayli) {
   }
   setSyncing(false);
 }
+/** @param {Sinif | undefined} si @param {string} ts */
 export function iptalGectiMi(si, ts) {
   return ts < bugunTarih() || (ts === bugunTarih() && !!(si && si.saat) && saatGeldiMi(si.saat));
 }
 // Saati gelmiş iptal, girildiği gün kaldırılabilir; o gün bitince 'Geçti' yazar, kimse kaldıramaz
+/** @param {Sinif | undefined} si @param {string} ts */
 export function iptalKilitliMi(si, ts) {
   return iptalGectiMi(si, ts) && ((si && si.iptalGiris) || {})[ts] !== bugunTarih();
 }
 // {iptal edilen gün: girildiği gün}. Yalnız bugün girilenler tutulur; öncekiler zaten kilitlidir
+/** @param {Sinif} si */
 export function iptalGirisEkle(si, tarihler) {
   const b = bugunTarih(),
     var_ = si.iptalTarihleri || [],
-    o = {};
+    o = /** @type {Record<Tarih, Tarih>} */ ({});
   Object.entries(si.iptalGiris || {}).forEach(([k, v]) => {
     if (v === b && var_.includes(k)) o[k] = v;
   });
@@ -213,6 +219,7 @@ export function iptalGirisEkle(si, tarihler) {
   });
   return o;
 }
+/** @param {string} siId @param {string} tarih */
 export function dersIptalKaldir(siId, tarih) {
   gecmisOnay(
     iptalKilitliMi(

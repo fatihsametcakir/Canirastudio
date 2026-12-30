@@ -20,7 +20,7 @@ import { YETKI_SAHIP_MI } from '../yonetim/yetkiler.js';
 export let SU_TIP = '',
   ST_LISTE = [],
   ST_BASLADI = false,
-  ST_AKTIF = null;
+  /** @type {any} */ ST_AKTIF = null;
 const suAd = () => L3('Şifremi Unuttum', 'Forgot My Password', 'Забыл(а) пароль');
 const stTipAd = t =>
   t === 'asistan'
@@ -100,6 +100,7 @@ export const sifreTalepGecmisHtml = () =>
         .map(sifreTalepKart)
         .join('')
     : '';
+/** @param {string} durum */
 async function sifreTalepKarar(x, durum) {
   const karar = { kisi: onayKendiEposta(), zaman: Date.now() };
   await db.collection('sifre_talepleri').doc(x.id).update({ durum, karar });

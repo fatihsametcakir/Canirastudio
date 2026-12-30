@@ -6,6 +6,7 @@ import { ata_PORTAL_OG_ID, portalAc } from './portal.js';
 import { PORTAL_TOKEN, portalApi, portalVeriYukle } from './portal-baglanti.js';
 
 // Portal şifre değiştir
+/** @param {boolean} [ilkGiris] */
 export function portalSifreDegistirModal(ilkGiris = false) {
   const mesaj = ilkGiris ? t('ilk_giris_mesaj') : t('yeni_sifre_gir_mesaj');
 

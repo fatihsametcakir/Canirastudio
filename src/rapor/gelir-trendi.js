@@ -99,20 +99,20 @@ export function renderGelirTrend() {
     // İade satırları (aynı öğrenci + sınıf + gün birleştirilir)
     const iadeSatirMap = {};
     iadelerBuAy.forEach(o => {
-      const anahtar = o.ogrenciId + '|' + o.sinifId + '|' + o.iade.tarih;
+      const anahtar = o.ogrenciId + '|' + o.sinifId + '|' + /** @type {Iade} */ (o.iade).tarih;
       if (!iadeSatirMap[anahtar]) {
         const og = S.ogrenciler.find(x => x.id === o.ogrenciId),
           si = S.siniflar.find(x => x.id === o.sinifId);
         iadeSatirMap[anahtar] = {
-          tarih: o.iade.tarih,
+          tarih: /** @type {Iade} */ (o.iade).tarih,
           ogrenci: og ? ((og.ad || '') + ' ' + (og.soyad || '')).trim() : '(silinmiş öğrenci)',
           sinif: si ? si.ad : '(silinmiş sınıf)',
           tutar: 0,
           ders: 0
         };
       }
-      iadeSatirMap[anahtar].tutar += o.iade.tutar || 0;
-      iadeSatirMap[anahtar].ders += o.iade.ders || 0;
+      iadeSatirMap[anahtar].tutar += /** @type {Iade} */ (o.iade).tutar || 0;
+      iadeSatirMap[anahtar].ders += /** @type {Iade} */ (o.iade).ders || 0;
     });
     const iadeSatirlari = Object.values(iadeSatirMap).sort((a, b) => b.tarih.localeCompare(a.tarih));
     aylar.push({

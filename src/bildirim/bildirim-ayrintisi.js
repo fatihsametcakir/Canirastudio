@@ -16,6 +16,7 @@ import { farkSatiri } from '../ortak/fark-satiri.js';
 import { waHtmlEsc } from '../ortak/whatsapp.js';
 import { fmtSaat } from '../ozel-ders/paket-formu.js';
 
+/** @param {boolean} on */
 export function odSaltOkunur(on) {
   const m = document.getElementById('m-odeme');
   if (!m) return;
@@ -40,6 +41,7 @@ export function odSaltOkunur(on) {
 function bildirimOlay(gid) {
   return (S.ogrenciGecmisi || []).find(x => x.id === gid);
 }
+/** @param {string} baslik @param {string} html */
 function bildirimDetayAc(baslik, html) {
   document.getElementById('m-bld-detay-title').textContent = baslik;
   document.getElementById('m-bld-detay-content').innerHTML = html;
@@ -77,6 +79,7 @@ function bildirimIptalAc(g) {
       '</div>'
   );
 }
+/** @param {GecmisOlay} g */
 function bildirimDuzenleAc(g) {
   const og = S.ogrenciler.find(o => o.id === g.ogrenciId),
     ad = og ? (og.ad + ' ' + (og.soyad || '')).trim() : '—',
@@ -151,6 +154,7 @@ export function bildirimOdemeAc(gid) {
   openOdemeModal(od.ogrenciId, od.sinifId, od.id);
   odSaltOkunur(true);
 }
+/** @param {string} emoji @param {string} renk @param {string} baslik @param {string} alt @param {any} [sag] */
 function bdHero(emoji, renk, baslik, alt, sag) {
   return (
     '<div class="bd-hero" style="--bd-c:' +
@@ -166,6 +170,7 @@ function bdHero(emoji, renk, baslik, alt, sag) {
     '</div>'
   );
 }
+/** @param {string} ikon @param {string} et @param {string} deg */
 function bdBilgi(ikon, et, deg) {
   return (
     '<div class="bd-bilgi"><span class="bd-bilgi-ikon">' +
@@ -177,6 +182,7 @@ function bdBilgi(ikon, et, deg) {
     '</div></div></div>'
   );
 }
+/** @param {GecmisOlay} g */
 function bildirimOzelOdemeAc(g) {
   const og = S.ogrenciler.find(o => o.id === g.ogrenciId),
     ad = og ? (og.ad + ' ' + (og.soyad || '')).trim() : '—';
@@ -281,12 +287,12 @@ export function bildirimOgrenciAc(gid) {
           '</span></div>' +
           (paketMi
             ? '<div class="bd-hak"><span class="bd-hak-sayi">' +
-              hakGoster(h, h.hak) +
+              hakGoster(h, /** @type {HakSonucu} */ (h).hak) +
               '</span><span style="font-size:12.5px;color:var(--text2);"> ders kaldı</span>' +
               (dnd
                 ? ''
                 : '<div style="font-size:12px;color:var(--text3);margin-top:2px;">' +
-                  bitisCumle(h.bitisTarih) +
+                  bitisCumle(/** @type {HakSonucu} */ (h).bitisTarih) +
                   '</div>') +
               '</div>'
             : '') +

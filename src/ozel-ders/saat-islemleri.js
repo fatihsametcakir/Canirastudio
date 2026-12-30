@@ -45,6 +45,7 @@ export async function ozelIadeUygula(seans) {
   return plan;
 }
 // Eski kayıtlarda iade miktarı tahmindir; kullanıcıya haber ver
+/** @param {OzelSeans} seans */
 export function ozelEskiIadeUyarisi(seans, plan) {
   if (Array.isArray(seans.dusumler) || !plan.length) return;
   const toplam = plan.reduce((a, d) => a + d.saat, 0);
@@ -243,6 +244,7 @@ export function ozelKalanSaatMetni(paketler) {
     .join(' · ');
 }
 // Bir dersin belirli pakete düşen saati (ders listesinde göstermek için)
+/** @param {OzelSeans} seans @param {string | undefined} paketId */
 export function ozelDersPaketSaati(seans, paketId) {
   if (Array.isArray(seans.dusumler)) {
     const d = seans.dusumler.find(x => x.paketId === paketId);
@@ -253,6 +255,7 @@ export function ozelDersPaketSaati(seans, paketId) {
 // Ders saati geçen takvim seanslarını otomatik olarak paketten düşer
 export let OT_ISLENEN = new Set();
 // '9:00' gibi tek haneli saatleri '09:00' yapar (ISO tarih ayrıştırması tek haneli saati geçersiz sayabiliyor)
+/** @param {string} sa */
 export function ozelSaatDuzelt(sa) {
   const m = /^(\d{1,2}):(\d{2})/.exec(String(sa || ''));
   return m ? m[1].padStart(2, '0') + ':' + m[2] : String(sa || '');
@@ -311,7 +314,7 @@ export function otOtoDusKontrol() {
         }
         if (p) {
           for (const x of S.ozelPaketler.filter(x => x.ogrenciId === s.ogrenciId)) await ozelPaketTazele(x);
-          const plan = ozelDusumPlani(s.ogrenciId, Number(s.sure) || 1, paketId);
+          const plan = ozelDusumPlani(/** @type {string} */ (s.ogrenciId), Number(s.sure) || 1, paketId);
           const guncel = {
             dusuldu: true,
             paketId,
@@ -321,7 +324,7 @@ export function otOtoDusKontrol() {
           // Önce dersi "düşüldü" olarak işaretle, sonra pakete yansıt; paket güncellenemezse işareti geri al
           await db.collection('ozelSeanslar').doc(s.id).update(guncel);
           try {
-            await ozelDusumUygula(plan, null);
+            await ozelDusumUygula(plan, /** @type {any} */ (null));
           } catch (e) {
             await db.collection('ozelSeanslar').doc(s.id).update({ dusuldu: false });
             throw e;
@@ -347,7 +350,7 @@ export async function ozelPaketTutarlilikOnar() {
   S.ozelSeanslar
     .filter(x => x.dusuldu && Array.isArray(x.dusumler))
     .forEach(x =>
-      x.dusumler.forEach(d => {
+      /** @type {OzelDusum[]} */ (x.dusumler).forEach(d => {
         top[d.paketId] = (top[d.paketId] || 0) + (Number(d.saat) || 0);
       })
     );
@@ -396,6 +399,7 @@ export async function ozelPaketTutarlilikOnar() {
 }
 
 // Başka modüllerden değiştirilebilen değerler
+/** @param {number} v */
 export function ata__ozelKilitSon(v) {
   return (_ozelKilitSon = v);
 }

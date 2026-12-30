@@ -45,7 +45,7 @@ export function manuelHakDenetimi(r) {
                   ' · ' +
                   bitisKisa(h.bitisTarih)
                 : L3('Şu an: ', 'Now: ', 'Сейчас: ') + (h ? hakGoster(h, h.hak || 0) : 0);
-          if (h && h.manuel > 0)
+          if (h && /** @type {number} */ (h.manuel) > 0)
             r.manuelListe.push({
               ad: ogAd(k.ogrenciId),
               sinif: si.ad + pas,
@@ -75,7 +75,7 @@ export function manuelHakDenetimi(r) {
             });
         }
         try {
-          const dh = dersHareketleri(k.ogrenciId, si.id);
+          const dh = /** @type {any} */ (dersHareketleri(k.ogrenciId, si.id));
           if (dh && dh.fark)
             r.hareketFark.push({
               ad: ogAd(k.ogrenciId),
@@ -110,13 +110,13 @@ export function manuelHakDenetimi(r) {
     (si.kayitlar || [])
       .filter((k, i, a) => a.findIndex(x => x.ogrenciId === k.ogrenciId) === i)
       .forEach(k => {
-        if (!(k.manuelHak > 0)) return;
+        if (!(/** @type {number} */ (k.manuelHak) > 0)) return;
         const o = S.ogrenciler.find(x => x.id === k.ogrenciId);
         if (!o || (o.durum || 'aktif') !== 'aktif') return;
         const h = hesaplaKayit(k.ogrenciId, si.id) || { hak: 0, manuel: 0 };
         const odSay = S.odemeler.filter(x => x.ogrenciId === k.ogrenciId && x.sinifId === si.id).length;
-        const kalanManuel = h.manuel > 0 ? h.manuel : 0,
-          odenenKalan = Math.max(0, (h.hak || 0) - kalanManuel);
+        const kalanManuel = /** @type {number} */ (h.manuel) > 0 ? h.manuel : 0,
+          odenenKalan = Math.max(0, (h.hak || 0) - /** @type {number} */ (kalanManuel));
         let durum;
         if (k.tip !== 'paket') durum = '⚠ paket tipi değil: manuel hak hesaba katılmıyor';
         else if (!odSay) durum = '⚠ hiç ödeme yok: manuel hak hesaba katılmıyor (0 ders görünür)';

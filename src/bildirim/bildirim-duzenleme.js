@@ -39,6 +39,7 @@ function dzCevir(m) {
     ? t(k)
     : m.replace(/Sınıf dönemi (\d+)/g, (_, n) => L3('Sınıf dönemi', 'Class period', 'Период группы') + ' ' + n);
 }
+/** @param {GecmisOlay} g */
 export function duzenleDetay(g) {
   if (g.dusum)
     return [

@@ -14,6 +14,7 @@ import { kayitIslemAcikysaYenile } from '../ogrenci/kayit-islemleri.js';
 import { renderOgDetay } from '../ogrenci/ogrenci-detayi.js';
 
 /* Pasiften dönen: açık sınıflardaki paket kayıtlarında ders 0 değilse uyarı */
+/** @param {string} ogId */
 export function aktifHakListe(ogId) {
   var r = [];
   S.siniflar.forEach(function (si) {
@@ -29,11 +30,13 @@ export function aktifHakListe(ogId) {
   });
   return r;
 }
+/** @param {string} ogId */
 export function aktifHakKaydet(ogId) {
   aktifHakListe(ogId).forEach(function (x) {
     ogrenciOlayEkle(ogId, x.si.id, x.si.ad, 'aktif_hak', null, null, { aktifHak: x.v });
   });
 } // geçmişe: −1 dersle aktif edildi
+/** @param {string} ogId */
 export function aktifHakUyari(ogId) {
   var l = aktifHakListe(ogId),
     og = S.ogrenciler.find(function (o) {
@@ -102,6 +105,7 @@ export function aktifHakUyari(ogId) {
   openModal('m-aktif-hak');
   return true;
 }
+/** @param {string} ogId */
 export async function aktifHakSifirla(ogId) {
   if (!yazabilir('odeme')) {
     showToast(YAZMA_RED_MESAJ, 'error');

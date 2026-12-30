@@ -12,6 +12,7 @@ import { ata_DEVAMSIZ_ACIK } from '../yoklama/devamsizlar.js';
 
 // Gelir/Gider ekranındaki rapor kartları: popup yerine tam sayfa olarak açılır
 // (mobil ve masaüstünde aynı — sadece geri tuşu/topbar back ile kapanır).
+/** @param {string} id @param {string} i18nKey */
 export function openRaporSayfa(id, i18nKey, renderFn) {
   if (MASAUSTU() && PAGE === 'gelirgider' && ggInline(id, renderFn)) return;
   if (GG_INLINE) {

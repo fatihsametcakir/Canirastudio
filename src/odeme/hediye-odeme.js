@@ -5,6 +5,7 @@ import { L3, t } from '../dil/ceviri.js';
 import { bugunTarih, formatDateUzun } from '../cekirdek/tarih.js';
 import { OD_TIP } from './odeme-formu.js';
 
+/** @param {number} [n] */
 export function odThAdetSec(n) {
   const h = document.getElementById('od-th-adet');
   if (!h) return;
@@ -13,6 +14,7 @@ export function odThAdetSec(n) {
   document.querySelectorAll('.od-th-kutu').forEach(b => b.classList.toggle('sec', b.dataset.n === v));
 }
 // ── Hastalık (raporlu) hediye ders ── her 4 derslik pakette 1 kez; paket, ödeme tarihinden önceki (ya da o günkü) son derse göre bulunur
+/** @param {string} ogId @param {string} siId @param {string} tarih */
 export function hastaPaketi(ogId, siId, tarih) {
   // [ilk ders, son ders] ya da null
   const p = [];
@@ -25,6 +27,7 @@ export function hastaPaketi(ogId, siId, tarih) {
   const q = g.length ? g[g.length - 1] : null;
   return q ? [q[0], q[q.length - 1]] : null;
 }
+/** @param {string} ogId @param {string} siId @param {string} tarih */
 function hastaDurum(ogId, siId, tarih, haric) {
   // {paket, eski: aynı pakette daha önce verilen}
   const paket = hastaPaketi(ogId, siId, tarih);
@@ -40,6 +43,7 @@ function hastaDurum(ogId, siId, tarih, haric) {
     );
   return { paket, eski: eski || null };
 }
+/** @param {string} ogId @param {string} siId @param {string} tarih */
 export function hastaEngel(ogId, siId, tarih, haric) {
   const d = hastaDurum(ogId, siId, tarih, haric);
   if (!d.paket)
@@ -138,6 +142,7 @@ export function odHediyeDegisti() {
       OD_HEDIYE_ONCEKI_TUTAR && OD_HEDIYE_ONCEKI_TUTAR !== '0' ? OD_HEDIYE_ONCEKI_TUTAR : sn ? sn.paket || '' : '';
   }
 }
+/** @param {string} v */
 export function ata_OD_HEDIYE_ONCEKI_TUTAR(v) {
   return (OD_HEDIYE_ONCEKI_TUTAR = v);
 }

@@ -19,9 +19,11 @@ const BILDIRIM_OLAYLAR = {
   ogrenci: ['ogrenci_eklendi', 'pasif', 'aktif', 'dondur', 'coz']
 };
 export const bildirimOdemeMi = g => BILDIRIM_OLAYLAR.odeme.includes(g.olay);
+/** @param {string} tab */
 function bildirimAnahtar(tab) {
   return 'bgoruldu_' + tab + '_' + String(onayKendiEposta() || '').toLowerCase();
 }
+/** @param {string} tab */
 export function bildirimGoruldu(tab) {
   try {
     const a = bildirimAnahtar(tab);
@@ -35,6 +37,7 @@ export function bildirimGoruldu(tab) {
     return Date.now();
   }
 }
+/** @param {string} tab */
 export function bildirimGoruldu_isaretle(tab) {
   try {
     localStorage.setItem(bildirimAnahtar(tab), String(Date.now()));
@@ -42,6 +45,7 @@ export function bildirimGoruldu_isaretle(tab) {
 }
 export let BLD_LIM = 60,
   BLD_ESKI = false;
+/** @param {GecmisOlay} g */
 function bildirimSubedeMi(g) {
   if (!subeAktifMi()) return true;
   try {
@@ -55,10 +59,12 @@ function bildirimSubedeMi(g) {
   }
 }
 /* İşlemi yapan, bakan kişinin kendisi mi: listede 'Siz' yazar, zil sayısına ve 'Yeni' işaretine girmez */
+/** @param {GecmisOlay} g */
 export function bildirimBenden(g) {
   const ben = String(onayKendiEposta() || '').toLowerCase();
   return !!ben && String(g.kullanici || '').toLowerCase() === ben;
 }
+/** @param {string} tab @param {boolean} [sinirsiz] */
 export function bildirimOlaylari(tab, sinirsiz) {
   const lim = BLD_ESKI ? BILDIRIM_BASLANGIC : Math.max(Date.now() - 14 * 86400000, BILDIRIM_BASLANGIC);
   const l = (S.ogrenciGecmisi || [])
@@ -79,6 +85,7 @@ export function bildirimDahaEski() {
     bildirimlerAc(BILDIRIM_TAB);
   } catch (e) {}
 }
+/** @param {string} tab */
 export function bildirimDahaEskiVarMi(tab) {
   try {
     const ts = tab === 'tumu' ? ['odeme', 'ogrenci'] : [tab];
@@ -100,6 +107,7 @@ export function bildirimDahaEskiVarMi(tab) {
   } catch (e) {}
   return false;
 }
+/** @param {string} tab */
 export function bildirimYeniSayi(tab) {
   try {
     const g = bildirimGoruldu(tab);

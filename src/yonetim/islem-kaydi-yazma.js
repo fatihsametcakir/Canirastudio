@@ -13,14 +13,14 @@ import { authToken } from '../cekirdek/oturum.js';
    Kişisel bilgi (öğrenci adı, telefon, not) maskeli tutulur, ad ekranda öğrenci kaydından okunur: kayıt silinemediği için yıldızlama bozulmasın. */
 export let IK = {
   konu: '',
-  kayit: [],
+  kayit: /** @type {any[]} */ ([]),
   son: null,
   bitti: false,
   ara: '',
   kisi: '',
   bas: '',
   bit: '',
-  yuk: false,
+  yuk: /** @type {string | boolean} */ (false),
   dokunus: 0,
   oto: 0,
   dur: 0,
@@ -46,7 +46,7 @@ export let ikDepo = {
     updateTransforms: [{ fieldPath: 's.' + k.konu, setToServerValue: 'REQUEST_TIME' }],
     currentDocument: { exists: false }
   }),
-  yazildi: () => {},
+  yazildi: /** @type {(id: string, k: any) => void} */ (() => {}),
   getir: async (konu, son, bas, bit) => {
     const al = { fieldPath: 's.' + konu },
       z = ms => ({ timestampValue: new Date(ms).toISOString() }),
@@ -108,6 +108,7 @@ const ikNesne = f => Object.fromEntries(Object.entries(f || {}).map(([k, v]) => 
 export const IK_MASKE = ['tel', 'not', 'eposta', 'acil', 'veli', 'dogum', 'mesaj', 'linkNot', 'ogrenci', 'imza', 'yas'],
   IK_YOK = ['hash', 'tuz', 'iter', 'kanit', 'metinKopya', 'metinKopyaTR', 'surum', 'guncelleme'],
   IK_ADLI = ['ogrenciler', 'ozelOgrenciler', 'kayit_basvurulari', 'kayit_linkleri', 'ogrenci_notlar'];
+/** @param {string} k @param {string} col */
 function ikMaske(col, k, v) {
   if (v === null || v === undefined || v === '') return null;
   if (k === 'tel') return '•••' + String(v).slice(-4);
@@ -168,6 +169,7 @@ export const ikKiraOnceki = (l, tarih) =>
     .filter(g => g && g.tarih < tarih)
     .sort((p, q) => (p.tarih < q.tarih ? -1 : 1))
     .pop();
+/** @param {string} col @param {string} k */
 export function ikAlan(col, k, e, y) {
   if (Array.isArray(e) || Array.isArray(y)) {
     const E = e || [],
@@ -197,6 +199,7 @@ export function ikAlan(col, k, e, y) {
   }
   return [k, ikMaske(col, k, e), ikMaske(col, k, y)];
 }
+/** @param {string} col @param {string} id @param {boolean} [mask] */
 export function ikFark(col, id, e, y, mask) {
   if (!e && !y) return null;
   const yeni = y && mask && e ? { ...e, ...y } : y,
@@ -436,12 +439,13 @@ export async function ikYaz(asil, url, opts) {
   });
 }
 /* Veritabanı değişmeyen işlemler: giriş, yedek indirme, geri yükleme, Excel */
+/** @param {string} ad @param {any} [ek] */
 export async function ikOlay(ad, ek) {
   try {
     IK.dokunus = Date.now();
     const k = ikKayitlar([{ c: '_olay', id: ad, t: 'e', a: [], ...(ek ? { b: ek } : {}) }]).map(([id, x]) => [
       id,
-      { ...x, konu: 'giris' }
+      { .../** @type {any} */ (x), konu: 'giris' }
     ]);
     await ikGonder(fsFetch, [], k);
   } catch (e) {

@@ -222,7 +222,7 @@ export function paketYenilemeHtml(yaklasanlar) {
     } else {
       // Süre bazlı
       const gruplar = [
-        { id: 'yen_bitti', baslik: t('paket_bitti_baslik'), items: [], renk: 'var(--accent)' },
+        { id: 'yen_bitti', baslik: t('paket_bitti_baslik'), items: /** @type {any[]} */ ([]), renk: 'var(--accent)' },
         { id: 'yen_son', baslik: t('son_ders_baslik'), items: [], renk: 'var(--amber)' }
       ];
       yaklasanlar.forEach(item => {

@@ -6,6 +6,7 @@ import { sinifGunTarihte } from '../hesap/sinif-gunleri.js';
 import { sinifAcikMi } from '../sinif/sinif-acilisi.js';
 
 // O gün konmuş telafi dersi (yoksa null); normal ders de varsa (2. saat) `ek`
+/** @param {Sinif} si @param {string} tarih */
 export function gunTelafi(si, tarih) {
   const x = (si.telafiler || []).find(x => x && x.tarih === tarih);
   if (!x) return null;
@@ -17,11 +18,15 @@ export function gunTelafi(si, tarih) {
   return { ek: normal, saat: x.saat || '' };
 }
 // O günün yoklaması ayrı alınan dersleri (sunucudaki gunOturumlari ile aynı): ilk dersin yoklama numarası sınıfın kendisi, aynı gün ikinci ders (telafi) `sınıf~saat`
+/** @param {Sinif} si @param {string} tarih */
 export function gunOturumlari(si, tarih) {
   const T = (si.telafiler || [])
     .filter(x => x && x.tarih === tarih)
     .sort((a, b) => String(a.saat || '').localeCompare(String(b.saat || '')));
-  const L = !T.length || gunTelafi(si, tarih).ek ? [{ id: si.id, si, saat: String(si.saat || ''), telafi: false }] : [];
+  const L =
+    !T.length || /** @type {any} */ (gunTelafi(si, tarih)).ek
+      ? [{ id: si.id, si, saat: String(si.saat || ''), telafi: false }]
+      : [];
   T.forEach(x =>
     L.push({
       id: L.length ? si.id + '~' + (x.saat || 'telafi') : si.id,
@@ -48,7 +53,7 @@ export const yokOturum = (yokId, tarih) => {
     : null;
 };
 export const yokBaslik = (yokId, tarih) => {
-  const o = yokOturum(yokId, tarih);
+  const o = /** @type {any} */ (yokOturum(yokId, tarih));
   return (
     o.si.ad +
     ' — ' +
@@ -57,6 +62,7 @@ export const yokBaslik = (yokId, tarih) => {
   );
 };
 // QR okutulunca hangi ders: başlamasına 15 dk kalan ya da başlamış SON ders; henüz yoksa ilki
+/** @param {Sinif} si */
 export function suAnkiOturum(si) {
   const L = gunOturumlari(si, bugunTarih()),
     n = simdikiZaman(),
@@ -68,6 +74,7 @@ export function suAnkiOturum(si) {
     }).pop() || L[0]
   );
 }
+/** @param {Sinif} si @param {string} tarih */
 export function gunDersSaati(si, tarih) {
   const x = gunTelafi(si, tarih);
   return String((x && !x.ek && x.saat) || si.saat || '');

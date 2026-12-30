@@ -7,6 +7,7 @@ export let __eskiOgAcik;
 
 /* Kapalı sınıf: Eski Öğrenciler (99xze) */
 
+/** @param {string} s */
 function esc(s) {
   return String(s == null ? '' : s)
     .replace(/&/g, '&amp;')
@@ -26,6 +27,7 @@ function tarihUzun(t) {
   return parseInt(p[2], 10) + ' ' + ay + ' ' + p[0];
 }
 /* Kapalı sınıfın eski öğrencileri: {og, tarih, neden} */
+/** @param {Sinif} si */
 function sinifEskiOgrenciler(si) {
   var simdi = new Set(
     (si.kayitlar || []).map(function (k) {
@@ -108,6 +110,7 @@ let NEDEN = {
     return L3('Çıkış Kaydı Yok', 'No Exit Record', 'Нет записи');
   }
 };
+/** @param {Sinif} si */
 function kartHtml(si) {
   var l = sinifEskiOgrenciler(si);
   var satirlar = l.length

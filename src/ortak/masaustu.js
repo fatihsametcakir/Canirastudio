@@ -6,6 +6,7 @@ import { renderSinifDetay } from '../sinif/sinif-detayi.js';
 // ── Bilgisayarda (geniş ekran) kartlar yeni sayfa yerine kartın hemen altında açılır ──
 export const MASAUSTU = () => window.matchMedia && window.matchMedia('(min-width:900px)').matches;
 const INLINE_ORG = {};
+/** @param {string} pgId @param {boolean} grid */
 function inlineYerlestir(pgId, anchor, grid) {
   const pg = document.getElementById('pg-' + pgId);
   if (!pg || !anchor) return null;
@@ -63,6 +64,7 @@ export function sinifInlineToggle(id) {
   const sl = document.querySelector('.inline-slot');
   if (sl && sl.scrollIntoView) setTimeout(() => sl.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 60);
 }
+/** @type {string | null} */
 export let GG_INLINE = null;
 const GG_BTN = {
   'aylik-gelir': 'openAylikGelir',
@@ -75,6 +77,7 @@ const GG_BTN = {
   'pasif-ogr': 'openPasifOgrRapor',
   'tel-eksik': 'openTelEksikRapor'
 };
+/** @param {string} id */
 export function ggInline(id, renderFn) {
   const fn = GG_BTN[id];
   if (!fn) return false;

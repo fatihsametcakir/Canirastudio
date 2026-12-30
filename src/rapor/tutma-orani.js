@@ -17,6 +17,7 @@ export function retDetayToggle(id) {
   else _retAcik.add(id);
   renderRetention();
 }
+/** @param {Sinif} si */
 function retHaftaDetayi(si, ayrilanlar) {
   const gunMs = 86400000;
   const tarihMs = t => {
@@ -43,7 +44,8 @@ function retHaftaDetayi(si, ayrilanlar) {
     if (!pas) {
       let m = 0;
       (S.ogrenciGecmisi || []).forEach(e => {
-        if (e.ogrenciId === k.ogrenciId && e.olay === 'pasif' && (e.olusturma || 0) > m) m = e.olusturma;
+        if (e.ogrenciId === k.ogrenciId && e.olay === 'pasif' && (e.olusturma || 0) > m)
+          m = /** @type {number} */ (e.olusturma);
       });
       pas = m || null;
     }
@@ -146,7 +148,7 @@ export function renderRetention() {
         c.sinifId &&
         c.sinifId !== siId &&
         c.olusturma &&
-        gir.some(x => Math.abs(x.olusturma - c.olusturma) < 120000)
+        gir.some(x => Math.abs(/** @type {number} */ (x.olusturma) - /** @type {number} */ (c.olusturma)) < 120000)
     );
   };
   const sinifRetention = S.siniflar

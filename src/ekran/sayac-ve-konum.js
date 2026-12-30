@@ -11,7 +11,7 @@ function ayir(t) {
   var m = String(t).match(/^([^\d]*?)([\d](?:[\d.,\s ]*\d)?)(.*)$/);
   if (!m) return null;
   var on = m[1],
-    eksi = /[-−]/.test(on) ? on.match(/[-−]/)[0] : '';
+    eksi = /[-−]/.test(on) ? /** @type {RegExpMatchArray} */ (on.match(/[-−]/))[0] : '';
   return {
     eksi: eksi,
     on: on.replace(/[-−]/g, ''),
@@ -26,11 +26,13 @@ function bicim(p, v) {
   var s = p.ayrac ? a.toLocaleString((LC && LC()) || 'tr-TR') : String(a);
   return (v < 0 && a > 0 ? p.eksi || '-' : '') + p.on + s + p.son;
 }
+/** @param {string} txt */
 function yaz(el, txt) {
   el.__yaz = txt;
   el.textContent = txt;
   if (paraSusle) paraSusle(el);
 }
+/** @param {number} from */
 function say(el, p, from) {
   cancelAnimationFrame(el.__raf);
   var to = p.v;
@@ -86,6 +88,7 @@ function kur() {
   });
 }
 /* sayfa her açılışında (Ana Sayfa, Gelir/Gider) rakamlar yeniden sayar */
+/** @param {string} pgId */
 function tekrar(pgId) {
   var pg = document.getElementById('pg-' + pgId);
   if (!pg || azalt) return;

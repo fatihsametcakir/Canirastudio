@@ -32,6 +32,7 @@ export const IPT = () => L3('İptal Et', 'Cancel It', 'Отменить'),
   NEDEN = () => L3('Neden', 'Reason', 'Причина');
 export const adet = (n, a) => n + ' ' + a;
 /* ── Yapılan silme/iptalin izi: Onay Geçmişi ── */
+/** @param {string} baslik @param {any} [satirlar] */
 export function gunluk(baslik, satirlar) {
   const ben = onayKendiEposta(),
     z = Date.now();

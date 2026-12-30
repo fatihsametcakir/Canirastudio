@@ -93,6 +93,7 @@ export function drawerSayfaAc(p, btn) {
     if (f) f.style.display = 'none';
   }
 }
+/** @param {boolean} [manuel] */
 export function drawerKapat(manuel) {
   if (manuel !== true && document.getElementById('drawer').classList.contains('open')) _DRAWER_FLAG = Date.now();
   document.getElementById('drawer').classList.remove('open');
@@ -117,6 +118,7 @@ let ACC_SAYFA = {
   veri: ['acc-veri', 'acc_veri', null],
   tehlike: ['acc-tehlike', null, ['Tehlikeli İşlemler', 'Danger Zone', 'Опасные действия']]
 };
+/** @param {string} k */
 function accSayfaYerlestir(k) {
   var c = ACC_SAYFA[k],
     b = document.getElementById(c[0]),
@@ -130,6 +132,7 @@ function accSayfaYerlestir(k) {
   b.classList.add('open');
   if (k === 'yedek' && typeof yedekDurumYukle === 'function') yedekDurumYukle();
 }
+/** @param {string} k */
 function accSayfaAc(k) {
   var c = ACC_SAYFA[k];
   openRaporSayfa(k, c[1] || 'acc_veri', function () {
@@ -158,9 +161,11 @@ export function guvenlikSayfaAc() {
 }
 
 // Başka modüllerden değiştirilebilen değerler
+/** @param {number} v */
 export function ata__DRAWER_FLAG(v) {
   return (_DRAWER_FLAG = v);
 }
+/** @param {boolean} v */
 export function ata__SAYFA_DRAWER(v) {
   return (_SAYFA_DRAWER = v);
 }

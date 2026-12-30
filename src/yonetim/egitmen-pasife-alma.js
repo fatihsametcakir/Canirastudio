@@ -160,15 +160,16 @@ export function egitmenAlacak(egId) {
             siId: si.id,
             ad: si.ad,
             idx: i,
-            bas: d.donemAralik.bas,
-            bitis: d.donemAralik.bitis,
-            surer: ds(d.donemAralik.bitis) >= bg,
+            bas: /** @type {PayDagilimi} */ (d).donemAralik.bas,
+            bitis: /** @type {PayDagilimi} */ (d).donemAralik.bitis,
+            surer: ds(/** @type {PayDagilimi} */ (d).donemAralik.bitis) >= bg,
             tutar: Math.round(t)
           });
       }
     });
   return r;
 }
+/** @param {Sinif} si @param {number} idx @param {string} son */
 function sinifGelirGuneKadar(si, idx, son) {
   // sinifGelirDonemProrated ile aynı, yalnız 'son' gününe kadar verilen dersler
   let top = 0;

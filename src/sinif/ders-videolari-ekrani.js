@@ -8,11 +8,13 @@ import { RENK_BAR } from '../ortak/renkler.js';
 /* Ders Videoları: aktif/kapalı gruplar + sınıf filtresi */
 let VS_FILTRE = '',
   VS_KAPALI_ACIK = false;
+/** @param {string} x */
 function vsEsc(x) {
   return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) {
     return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
   });
 }
+/** @param {string} x */
 function vsNorm(x) {
   return (x || '').toString().trim().toLocaleLowerCase('tr');
 }
@@ -114,7 +116,7 @@ export function renderVideolar() {
   var el = document.getElementById('videolar-list');
   if (!el) return;
   /* Filtre listesi açıkken (arka plan yenilemesi) öğeyi yeniden çizme: aksi halde açılır liste ekranda asılı kalır. Seçim yapılınca zaten çizilir. */
-  var tum = [].concat(S.videoSiniflar).sort(function (a, b) {
+  var tum = /** @type {any[]} */ ([]).concat(S.videoSiniflar).sort(function (a, b) {
     return a.ad.localeCompare(b.ad, 'tr');
   });
   if (!tum.length) {
@@ -260,7 +262,7 @@ export function baslat() {
               return v.id === id;
             })
           : null;
-        var l = [].concat(S.siniflar).sort(function (a, b) {
+        var l = /** @type {Sinif[]} */ ([]).concat(S.siniflar).sort(function (a, b) {
           var ap = a.durum === 'pasif' ? 1 : 0,
             bp = b.durum === 'pasif' ? 1 : 0;
           return ap - bp || a.ad.localeCompare(b.ad, 'tr');

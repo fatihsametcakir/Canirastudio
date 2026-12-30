@@ -212,6 +212,7 @@ const YETKI_ISLEM_HARITA = {
     'geriYukle'
   ]
 };
+/** @type {[RegExp, string][]} */
 export const YETKI_ISLEM_RE = Object.entries(YETKI_ISLEM_HARITA).map(([k, l]) => [
   new RegExp('(^|[^A-Za-z0-9_])(' + l.join('|') + ')\\s*\\('),
   k

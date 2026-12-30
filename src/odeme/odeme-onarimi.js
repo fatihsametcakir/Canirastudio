@@ -27,6 +27,7 @@ export function odemeOnarimAdaylari() {
 }
 // Seçili ödemeler işaretlenirse sınıfın GÜNCEL dönem geliri ne olur? Geçici
 // olarak işaretleyip hesaplar, sonra eski haline getirir.
+/** @param {string} sinifId */
 function odemeOnarimEtki(sinifId, seciliIdSet) {
   const si = S.siniflar.find(x => x.id === sinifId);
   if (!si) return null;

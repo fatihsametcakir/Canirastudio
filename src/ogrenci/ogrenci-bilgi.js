@@ -7,10 +7,12 @@ import { S } from '../cekirdek/durum.js';
 export function ogAsistanMi(o) {
   return !!(o && o.asistan);
 }
+/** @param {Ogrenci} o */
 export function ogSayilanAktifMi(o) {
   return !!o && (o.durum || 'aktif') === 'aktif' && !o.asistan;
 }
 // Aktif öğrenci, açık bir sınıfta dondurulmuş kaydı varsa true (🥶 filtresi ve liste simgesi)
+/** @param {string} ogId */
 export function ogAcikKayitlar(ogId) {
   const r = [];
   S.siniflar.forEach(si => {
@@ -20,6 +22,7 @@ export function ogAcikKayitlar(ogId) {
   });
   return r;
 }
+/** @param {Ogrenci} og */
 export function ogDonukMu(og) {
   return (
     (og.durum || 'aktif') === 'aktif' &&

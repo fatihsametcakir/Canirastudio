@@ -10,18 +10,23 @@ import { _poll, db } from '../cekirdek/veritabani.js';
 import { ogrenciOlayEkle } from '../ogrenci/ogrenci-gecmisi.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
 
+/** @param {number} n */
 export function ddDers(n) {
   return n + ' ' + t('ders');
 }
 // Önce bellekte dener; hak tam n azalmıyorsa uygun:false
+/** @param {string} siId @param {string} ogId @param {number} n */
 export function dersDusPlan(siId, ogId, n) {
   var p = ddPlan(siId, ogId, n, true);
   return p && !p.uygun ? ddPlan(siId, ogId, n, false) : p;
 } // önce ücretli paket dersi, sonra hediye; o sırayla tam tutmazsa sondan
+/** @param {string} siId @param {string} ogId @param {boolean} paketOnce @param {number} n */
 function ddPlan(siId, ogId, n, paketOnce) {
-  var si = S.siniflar.find(function (x) {
-      return x.id === siId;
-    }),
+  var si = /** @type {Sinif} */ (
+      S.siniflar.find(function (x) {
+        return x.id === siId;
+      })
+    ),
     k =
       si &&
       (si.kayitlar || []).find(function (x) {
@@ -114,11 +119,12 @@ function ddPlan(siId, ogId, n, paketOnce) {
     ods: ods,
     hed: hed,
     ucret: Math.round(ucret),
-    uygun: kal === 0 && !!sonra && (sonra.hak || 0) === once.hak - n && !(sonra.borc > 0)
+    uygun: kal === 0 && !!sonra && (sonra.hak || 0) === once.hak - n && !(/** @type {number} */ (sonra.borc) > 0)
   };
 }
+/** @param {string} siId @param {string} ogId */
 export async function dersDusYaz(siId, ogId, n, neden) {
-  var p = dersDusPlan(siId, ogId, n);
+  var p = /** @type {any} */ (dersDusPlan(siId, ogId, n));
   if (!p || !p.uygun)
     throw new Error(
       L3(
@@ -132,9 +138,11 @@ export async function dersDusYaz(siId, ogId, n, neden) {
   try {
     for (var i = 0; i < p.ods.length; i++) {
       var q = p.ods[i],
-        o = S.odemeler.find(function (z) {
-          return z.id === q.id;
-        });
+        o = /** @type {Odeme} */ (
+          S.odemeler.find(function (z) {
+            return z.id === q.id;
+          })
+        );
       var ek = {
         dersSayisiOzel: q.yeni,
         dersDusum: (o.dersDusum || []).concat([
@@ -163,11 +171,11 @@ export async function dersDusYaz(siId, ogId, n, neden) {
     });
     return q ? Object.assign({}, o, q.ek) : o;
   });
-  if (p.man) p.si.kayitlar = p.kayitlar;
+  if (p.man) /** @type {Sinif} */ (p.si).kayitlar = p.kayitlar;
   var ok = await ogrenciOlayEkle(
     ogId,
     siId,
-    p.si.ad,
+    /** @type {Sinif} */ (p.si).ad,
     'ders_dusuldu',
     null,
     null,
@@ -176,7 +184,7 @@ export async function dersDusYaz(siId, ogId, n, neden) {
         dusum: {
           adet: n,
           once: p.once.hak,
-          sonra: p.sonra.hak || 0,
+          sonra: /** @type {HakSonucu} */ (p.sonra).hak || 0,
           neden: neden,
           paket: n - p.man - p.hed,
           hediye: p.hed

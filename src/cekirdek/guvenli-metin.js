@@ -5,6 +5,7 @@
 // Şifre alanları ve ayarlar belgeleri HARİÇ (şifre karşılaştırması bozulmasın).
 export const _GUVENLI_ATLA_KOLEKSIYON = ['ayarlar', 'ogrenci_hesaplar'];
 const _GUVENLI_ATLA_ALAN = ['sifre', 'deger'];
+/** @param {string} s */
 function guvenliMetin(s) {
   return s
     .replace(
@@ -13,8 +14,9 @@ function guvenliMetin(s) {
     )
     .replace(/&(?=#|[A-Za-z]+;)/g, '\uFF06');
 }
+/** @param {string} [k] */
 export function guvenliDeger(v, k) {
-  if (typeof v === 'string') return _GUVENLI_ATLA_ALAN.includes(k) ? v : guvenliMetin(v);
+  if (typeof v === 'string') return _GUVENLI_ATLA_ALAN.includes(/** @type {string} */ (k)) ? v : guvenliMetin(v);
   if (Array.isArray(v)) return v.map(x => guvenliDeger(x, k));
   if (v && typeof v === 'object') {
     const o = {};

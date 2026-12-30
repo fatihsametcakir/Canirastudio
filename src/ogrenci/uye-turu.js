@@ -9,6 +9,7 @@ export const uyeTuruAd = v =>
     : v === false
       ? L3('Standart Üye', 'Standard Member', 'Обычный участник')
       : '—';
+/** @param {Ogrenci | null | undefined} og */
 export function ogUyeCiz(og) {
   // og: düzenlenen kişi; yeni öğrencide alan gizli
   OG_UYE = null;
@@ -20,6 +21,7 @@ export function ogUyeCiz(og) {
   document.getElementById('og-uye-ogr').textContent = uyeTuruAd(true);
   ogUyeIsaret(og ? og.okulOgrencisi : null);
 }
+/** @param {boolean | null | undefined} v */
 function ogUyeIsaret(v) {
   [
     ['std', false],

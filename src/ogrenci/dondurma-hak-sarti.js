@@ -8,6 +8,7 @@ import { showToast } from '../ortak/bildirim-kutusu.js';
 
 /* TEST: dondurma hak şartı (99xz) */
 
+/** @param {string} ogId @param {string} siId */
 function kayitBul(ogId, siId) {
   var si = S.siniflar.find(function (x) {
     return x.id === siId;
@@ -20,6 +21,7 @@ function kayitBul(ogId, siId) {
   );
 }
 /* Kayıt bazında: Çöz her zaman serbest; tek ders serbest; paket kaydında kalan ders >= 1 şart */
+/** @param {string} ogId @param {string} siId */
 export function dondurulabilirMi(ogId, siId) {
   var k = kayitBul(ogId, siId);
   if (!k) return false;
@@ -30,6 +32,7 @@ export function dondurulabilirMi(ogId, siId) {
   return !!h && (h.hak || 0) >= 1;
 }
 /* Öğrenci bazında düğme durumu: 'yok' | 'coz' (hepsi donuk) | 'ok' | 'kapali' (hiçbiri dondurulamaz ve donuk kayıt yok) */
+/** @param {string} ogId */
 export function ogDondurDurum(ogId) {
   var acik = [];
   S.siniflar.forEach(function (si) {
@@ -54,6 +57,7 @@ export function ogDondurDurum(ogId) {
     return 'ok';
   return 'kapali';
 }
+/** @param {string} ogId @param {string} [siId] */
 function uyari(ogId, siId) {
   var l = siId
     ? [siId]
@@ -84,6 +88,7 @@ function uyari(ogId, siId) {
 }
 /* Korumalar (tüm yollar buradan geçer) */
 /* Görünüm: kapalı düğmeler soluk (ekran yeniden çizilince işaretlenir; yalnızca sınıf ekler, çizimi tetiklemez) */
+/** @param {boolean} kapali */
 function isle(b, kapali) {
   if (kapali !== b.classList.contains('dondur-kapali')) {
     b.classList.toggle('dondur-kapali', kapali);
@@ -109,7 +114,9 @@ function isaretleIc() {
     isle(b, ogDondurDurum(m[1]) === 'kapali');
   });
   document.querySelectorAll('button[onclick^="anaKayitDondur("]').forEach(function (b) {
-    var m = /anaKayitDondur\('([^']+)','([^']+)'\)/.exec(b.getAttribute('onclick') || '');
+    var m = /** @type {RegExpExecArray} */ (
+      /anaKayitDondur\('([^']+)','([^']+)'\)/.exec(b.getAttribute('onclick') || '')
+    );
     if (!m) return;
     var si = S.siniflar.find(function (x) {
       return x.id === m[1];
@@ -122,7 +129,9 @@ function isaretleIc() {
     isle(b, !!k && !k.donduruldu && !dondurulabilirMi(k.ogrenciId, m[1]));
   });
   document.querySelectorAll('#dondur-sec-liste button[onclick*="ogDetayDondurKayit"]').forEach(function (b) {
-    var m = /ogDetayDondurKayit\('([^']+)','([^']+)'\)/.exec(b.getAttribute('onclick') || '');
+    var m = /** @type {RegExpExecArray} */ (
+      /ogDetayDondurKayit\('([^']+)','([^']+)'\)/.exec(b.getAttribute('onclick') || '')
+    );
     if (!m) return;
     var si = S.siniflar.find(function (x) {
       return x.id === m[1];

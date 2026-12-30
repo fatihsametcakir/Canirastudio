@@ -17,7 +17,7 @@ import { renderPortalTakvim } from './portal-takvim.js';
 import { renderPortalYoklama } from './portal-yoklama.js';
 
 // sinifId -> seçili dönem index (yoksa güncel dönem kullanılır)
-export let PORTAL_OG_ID = null,
+export let /** @type {any} */ PORTAL_OG_ID = null,
   PORTAL_TAB = 'bilgiler';
 export function demoGiris() {
   document.getElementById('demo-search').value = '';
@@ -27,11 +27,12 @@ export function demoGiris() {
   dm.style.zIndex = '99999';
   document.body.style.overflow = 'hidden';
 }
+/** @param {string} ogId */
 export function demoOgrenciSec(ogId) {
   closeModal('m-demo-sec');
   let og;
   if (!ogId) {
-    og = { id: '__demo__', ad: 'Demo', soyad: 'Öğrenci', durum: 'aktif' };
+    og = /** @type {Ogrenci} */ ({ id: '__demo__', ad: 'Demo', soyad: 'Öğrenci', durum: 'aktif' });
     if (!S.ogrenciler.find(o => o.id === '__demo__')) S.ogrenciler.push(og);
   } else {
     og = S.ogrenciler.find(o => o.id === ogId);
@@ -99,6 +100,7 @@ export function portalAc() {
   if (!PORTAL_TOKEN) portalIlkGirisSifreDegistirKontrol(og); // yalnız yönetici demo modunda
 }
 // İlk girişte şifre değiştirme isteği
+/** @param {Ogrenci} og */
 async function portalIlkGirisSifreDegistirKontrol(og) {
   // Yönetici demo modunda şifre belirleme istenmez (şifre kayıtları yalnızca sunucu fonksiyonu ve sahip tarafından okunur)
 }
@@ -123,6 +125,7 @@ export function portalCikis() {
   location.reload();
 }
 // Portal sekme geçişi
+/** @param {string} t */
 export function portalTab(t) {
   PORTAL_TAB = t;
   ['bilgiler', 'takvim', 'odemeler', 'yoklama', 'not'].forEach(tab => {
@@ -161,6 +164,7 @@ export function renderPortalIcerik() {
       '</div></div>';
   }
 }
+/** @param {string} q */
 export function demoAra(q) {
   const liste = document.getElementById('demo-liste');
   const aktifler = S.ogrenciler.filter(ogSayilanAktifMi);
@@ -185,6 +189,7 @@ export function demoAra(q) {
 }
 
 // Başka modüllerden değiştirilebilen değerler
+/** @param {string | null} v */
 export function ata_PORTAL_OG_ID(v) {
   return (PORTAL_OG_ID = v);
 }

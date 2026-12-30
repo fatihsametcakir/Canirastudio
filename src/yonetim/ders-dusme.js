@@ -14,10 +14,18 @@ import { bitisKisa } from '../ortak/kalan-ders-metni.js';
 import { renderAll, setSyncing } from '../uygulama/veri-akisi.js';
 
 /* Ders düşme (99zc): fazla ders yalnızca buradan düşülür. Ödemenin ders sayısını azaltır. */
-export let DD = { liste: [], acik: new Set(), sec: null, n: 1, mesgul: false };
+export let DD = {
+  liste: /** @type {any[]} */ ([]),
+  acik: new Set(),
+  sec: /** @type {any} */ (null),
+  n: 1,
+  mesgul: false
+};
+/** @param {any} og */
 export function ddAd(og) {
   return ((og.ad || '') + ' ' + (og.soyad || '')).trim();
 }
+/** @param {number} n */
 function tlDd(n) {
   return Number(n).toLocaleString(LC()) + ' ₺';
 }
@@ -71,6 +79,7 @@ function renderDersDus() {
   }
   ddListe();
 }
+/** @param {string} x */
 function ddNorm(x) {
   return String(x || '')
     .toLocaleLowerCase('tr')
@@ -167,6 +176,7 @@ export function ddGrup(id) {
   if (!DD.acik.delete(id)) DD.acik.add(id);
   ddListe();
 }
+/** @param {string} siId @param {string} ogId */
 export function dersDusSec(siId, ogId) {
   if (!yazabilir('odeme')) {
     showToast(YAZMA_RED_MESAJ, 'error');
@@ -199,6 +209,7 @@ export function dersDusSec(siId, ogId) {
   ddAdet(0);
   openModal('m-ders-dus');
 }
+/** @param {number} d */
 export function ddAdet(d) {
   var s = DD.sec,
     h = hesaplaKayit(s[1], s[0]),
@@ -220,7 +231,7 @@ export function ddAdet(d) {
         '</b></div><div class="dd-fark"><span>' +
         L3('Yeni', 'After', 'Станет') +
         '</span><b style="color:var(--amber);">' +
-        b(p.sonra, p.sonra.hak || 0) +
+        b(p.sonra, /** @type {HakSonucu} */ (p.sonra).hak || 0) +
         '</b></div>' +
         '<div class="dd-fark"><span>' +
         L3('Düşecek ders', 'Removed from', 'Спишется') +
@@ -257,14 +268,20 @@ export function dersDusKaydet() {
     document.getElementById('dd-neden').focus();
     return;
   }
-  var p = dersDusPlan(s[0], s[1], DD.n);
+  var p = /** @type {any} */ (dersDusPlan(s[0], s[1], DD.n));
   if (!p || !p.uygun) return;
   var og = S.ogrenciler.find(function (o) {
     return o.id === s[1];
   });
   confirm_(
     L3('Ders Düşülsün mü?', 'Remove Lessons?', 'Списать уроки?'),
-    ddAd(og) + ' · ' + p.si.ad + '\n' + ddDers(p.once.hak) + ' → ' + ddDers(p.sonra.hak || 0),
+    ddAd(og) +
+      ' · ' +
+      /** @type {Sinif} */ (p.si).ad +
+      '\n' +
+      ddDers(p.once.hak) +
+      ' → ' +
+      ddDers(/** @type {HakSonucu} */ (p.sonra).hak || 0),
     async function () {
       if (DD.mesgul) return;
       DD.mesgul = true;

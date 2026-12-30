@@ -182,8 +182,13 @@ function excelIndirGercek() {
               Öğrenci: og ? og.ad + ' ' + (og.soyad || '') : '—',
               'Kayıt Türü': k.tip === 'paket' ? '4 Haftalık Paket' : 'Tek Ders',
               'Kalan Ders (toplam)': k.tip !== 'paket' ? '' : h ? h.hak : k.hak,
-              'Paket Dersi': k.tip !== 'paket' ? '' : h ? Math.max(0, h.hak - (h.manuel > 0 ? h.manuel : 0)) : k.hak,
-              'Manuel Hak': k.tip !== 'paket' ? '' : h && h.manuel > 0 ? h.manuel : 0,
+              'Paket Dersi':
+                k.tip !== 'paket'
+                  ? ''
+                  : h
+                    ? Math.max(0, h.hak - /** @type {number} */ (/** @type {any} */ (h.manuel) > 0 ? h.manuel : 0))
+                    : k.hak,
+              'Manuel Hak': k.tip !== 'paket' ? '' : h && /** @type {number} */ (h.manuel) > 0 ? h.manuel : 0,
               'Bitiş Tarihi': k.tip !== 'paket' ? '' : h ? h.bitisTarih : k.bitisTarih
             });
           });
@@ -266,7 +271,9 @@ function excelIndirGercek() {
     // ── 5. Özel Dersler ────────────────────────────────
     const ozelRows = [];
     ozelDersOgrencileri().forEach(og => {
-      const paketler = S.ozelPaketler.filter(p => p.ogrenciId === og.id).sort((a, b) => b.olusturma - a.olusturma);
+      const paketler = S.ozelPaketler
+        .filter(p => p.ogrenciId === og.id)
+        .sort((a, b) => (b.olusturma || 0) - (a.olusturma || 0));
       if (!paketler.length) {
         ozelRows.push({
           Öğrenci: og.ad + ' ' + (og.soyad || ''),

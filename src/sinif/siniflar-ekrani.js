@@ -42,6 +42,7 @@ export function setSinifEgitmenFiltre(g) {
   SINIF_EGITMEN_FILTRE = g;
   renderSiniflar();
 }
+/** @param {string | undefined} s */
 export function saatSiraDegeri(s) {
   const m = String(s || '').match(/(\d{1,2})[:.](\d{2})/);
   return m ? +m[1] * 60 + +m[2] : 9999;

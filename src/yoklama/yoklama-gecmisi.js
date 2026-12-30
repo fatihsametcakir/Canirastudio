@@ -5,14 +5,16 @@ import { otTarihStr } from '../cekirdek/tarih.js';
 import { telafiAd, yokAnaId } from '../takvim/ders-oturumlari.js';
 
 // ── Yoklama Geçmişi — haftalık görünüm ─────────────────
+/** @param {string} sinifId */
 export function yoklamaGecmis(sinifId) {
   const si = S.siniflar.find(s => s.id === sinifId);
   if (!si) return;
 
-  const aktifOgList = (si.kayitlar || [])
-    .map(k => S.ogrenciler.find(o => o.id === k.ogrenciId))
-    .filter(o => o && (o.durum || 'aktif') === 'aktif')
-    .sort((a, b) => (a.ad + (a.soyad || '')).localeCompare(b.ad + (b.soyad || ''), 'tr'));
+  const aktifOgList = /** @type {Ogrenci[]} */ (
+    (si.kayitlar || [])
+      .map(k => S.ogrenciler.find(o => o.id === k.ogrenciId))
+      .filter(o => o && (o.durum || 'aktif') === 'aktif')
+  ).sort((a, b) => (a.ad + (a.soyad || '')).localeCompare(b.ad + (b.soyad || ''), 'tr'));
 
   const kayitlar = S.yoklamalar.filter(y => yokAnaId(y.sinifId) === sinifId);
 

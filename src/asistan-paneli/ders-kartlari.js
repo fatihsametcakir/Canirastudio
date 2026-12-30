@@ -27,7 +27,7 @@ function asSimdiDk() {
 // Şimdi: dersin başlamasına 20 dk kala – başladıktan 90 dk sonrasına kadar; Sıradaki: henüz başlamamış ilk ders
 function asZamanEtiket() {
   const now = asSimdiDk(),
-    m = {};
+    /** @type {any} */ m = {};
   let sirada = false;
   AS.siniflar
     .filter(s => s.durum === 'acik')

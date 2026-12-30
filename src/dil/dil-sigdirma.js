@@ -17,10 +17,11 @@ function uygula(liste) {
       return x[0];
     });
     liste = t[1];
+    /** @type {any[]} */
     var L = t[0].map(function (x) {
       var el = x[0],
         cs = getComputedStyle(el),
-        d = { l: [], nw: cs.whiteSpace !== 'nowrap', mw: !parseFloat(cs.minWidth) };
+        d = { l: /** @type {any[]} */ ([]), nw: cs.whiteSpace !== 'nowrap', mw: !parseFloat(cs.minWidth) };
       if (d.nw && uzunMu(el)) d.nw = false; // uzun açıklamalar birden çok satırda kalır, yalnızca puntosu küçülür
       if (d.mw && !/flex/.test(getComputedStyle(el.parentElement || el).display)) d.mw = false;
       return { el: el, key: x[1], cs: cs, d: d, h0: 0, ok: false };
@@ -411,6 +412,7 @@ function hepsi() {
 }
 // Seçili düğmenin yazısı kalındır: punto, hangisi seçilirse seçilsin sığacak kadar olur (basınca yazılar büyüyüp küçülmesin)
 let TUVAL;
+/** @param {number} en */
 function seciliyeGore(k, en) {
   var s = k.filter(function (c) {
     return c.classList.contains('active');

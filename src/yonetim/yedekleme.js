@@ -31,6 +31,7 @@ const TUM_KOLEKSIYONLAR = [
   'onay_talepleri'
 ];
 // Bir koleksiyondaki TÜM belgeleri (300 belge sınırını sayfalayarak aşar) çeker
+/** @param {string} col */
 export async function fsTumBelgeler(col) {
   let acc = [];
   let url = `${FS_API}/${col}?pageSize=300&key=${FS_KEY}`;
@@ -158,6 +159,7 @@ export async function fsTopluCommit(writes) {
   }
   throw son || new Error('Toplu yazma başarısız');
 }
+/** @param {string} [baslik] */
 function geriYukleIlerleme(baslik) {
   const el = document.createElement('div');
   el.style.cssText =
@@ -198,7 +200,7 @@ export function geriYukle(input) {
   const reader = new FileReader();
   reader.onload = async e => {
     try {
-      const veri = JSON.parse(e.target.result);
+      const veri = JSON.parse(/** @type {any} */ (e.target).result);
       if (!veri || typeof veri !== 'object' || Array.isArray(veri)) {
         alert(t('gecersiz_yedek'));
         input.value = '';
@@ -235,6 +237,7 @@ export function geriYukle(input) {
         return;
       }
       const kayitSayisi = mevcutKoleksiyonlar.reduce((s, k) => s + veri[k].length, 0);
+      /** @type {{ t: string, uyari?: boolean }[]} */
       const ozet = [
         { t: 'Bu işlem GERİ ALINAMAZ. Şu anki tüm veriler silinip yerine yedekteki veriler yazılır.', uyari: true }
       ];

@@ -24,6 +24,7 @@ import { iosInstallBanneriGoster } from './kurulum.js';
 import { renderYoklama } from '../yoklama/yoklama-ekrani.js';
 import { yetkiYukle } from '../yonetim/yetkiler.js';
 
+/** @param {boolean} v */
 export function setSyncing(v) {
   const d = document.getElementById('syncDot'),
     tx = document.getElementById('syncText');

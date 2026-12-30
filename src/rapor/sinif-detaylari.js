@@ -10,6 +10,7 @@ import { egDonemIndex, egGuncelDonemIndex } from '../hesap/sinif-donemleri.js';
 import { egFarkMetin, egSatirSinif, egSatirTik } from './egitmen-odemeleri.js';
 
 // Eksi stüdyo kârının nedeni: gelir kira+pratiğe mi yetmedi, yoksa eğitmen ödemesi (4 haftalık dönem) mi eksiye düşürdü
+/** @param {PayDagilimi} d */
 export function zararNotu(d) {
   const gider = d.kira + d.pratikPay + (d.bolunenPay || 0),
     f = x => Math.round(x).toLocaleString(LC()) + ' ₺';
@@ -35,7 +36,7 @@ export function zararNotu(d) {
             "Fees for this month's lessons: " + h + '.',
             'Оплата уроков месяца: ' + h + '.'
           ) +
-          (ayDevamMi(d.donemIdx)
+          (ayDevamMi(/** @type {Ay} */ (d.donemIdx))
             ? ' ' +
               L3(
                 'Ay bitmedi, yeni ödemelerle değişir.',
@@ -53,6 +54,7 @@ export function zararNotu(d) {
   );
 }
 // Pratik payının hesabı: '(43.200 ÷ 9 sınıf)'; sınıflar farklı gün açık kaldıysa '(43.200 × 31 ÷ 251 gün)'. Tutarı tam vermeyen açıklama yazılmaz
+/** @param {Sinif} si @param {Date} bas @param {Date} bit @param {number} toplam @param {number} pay */
 export function pratikHesapNot(si, bas, bit, toplam, pay) {
   const f = n => n.toLocaleString(LC()),
     yaz = x => ' <small>(' + f(Math.round(toplam)) + ' ' + x + ')</small>',
@@ -101,11 +103,13 @@ export function pratikHesapNot(si, bas, bit, toplam, pay) {
   const a = S.siniflar.filter(s => (s.durum || 'aktif') !== 'pasif').length;
   return a && tut(toplam / a) ? yaz(bolum(a)) : '';
 }
+/** @param {string} ad @param {number} tutar @param {boolean} [toplam] */
 export function hesapSatir(ad, tutar, toplam) {
   // Sınıf Detayları hesap satırı: ad solda, tutar sağda
   const n = Math.round(tutar || 0);
   return `<div class="gider-satir hs-satir${toplam ? ' hs-top' : ''}"><span>${ad}</span><b${n < 0 ? ' style="color:var(--sr-neg);"' : ''}>${(n < 0 ? '−' : '') + Math.abs(n).toLocaleString(LC())} ₺</b></div>`;
 }
+/** @param {Sinif} si @param {string} ay */
 export function egDonemBlokHtml(si, ay) {
   const eg1 = S.egitmenler.find(e => e.id === si.egitmenId),
     eg2 = S.egitmenler.find(e => e.id === si.egitmen2Id);
@@ -132,10 +136,10 @@ export function egDonemBlokHtml(si, ay) {
     if (ds(odemeGunu).slice(0, 7) !== ay) continue; // yalnız ödeme günü bu ayda olan dönemler
     const _aylikKira = sinifKiraTarihte(si, ds(d.donemAralik.bas));
     let h = '';
-    [
+    /** @type {[Egitmen | undefined, number][]} */ ([
       [d.egitmen, d.asistanOdeme],
       [d.egitmen2, d.asistan2Odeme]
-    ].forEach(([eg, tutar]) => {
+    ]).forEach(([eg, tutar]) => {
       if (!eg || eg.basEgitmen || !(tutar > 0)) return;
       h += `<div class="gider-satir${egSatirSinif(si.id, idx, eg.id, d.donemAralik.bitis, tutar)}" style="font-size:12px;">
         <span style="color:var(--text2);min-width:0;flex:1 1 auto;">👤 ${eg.ad}<br><span style="font-size:10.5px;color:var(--text3);">${L3('Ödeme Günü', 'Payment Day', 'День выплаты')}: ${fmt(odemeGunu)}</span></span>

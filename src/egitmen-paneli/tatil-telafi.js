@@ -8,12 +8,15 @@ import { sinifGunTarihte } from '../hesap/sinif-gunleri.js';
 
 let ACIK = true,
   UFUK = 60;
+/** @param {string} x */
 function esc(x) {
   return typeof egEsc === 'function' ? egEsc(x) : String(x == null ? '' : x);
 }
+/** @param {Date} d */
 function yaz(d) {
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 }
+/** @param {string} t @param {number} n */
 function ekle(t, n) {
   var d = new Date(t + 'T00:00:00');
   d.setDate(d.getDate() + n);
@@ -69,10 +72,12 @@ function ogeler() {
   });
   return out;
 }
+/** @param {string} bug */
 function tarihYaz(t, bug) {
   var s = new Date(t + 'T00:00:00').toLocaleDateString(LC(), { day: 'numeric', month: 'long', weekday: 'long' });
   return t === bug ? s + ' · ' + L3('Bugün', 'Today', 'Сегодня') : s;
 }
+/** @param {string} bug */
 function satir(o, bug) {
   var renk = o.tip === 'telafi' ? 'var(--green)' : 'var(--amber)';
   var hap =

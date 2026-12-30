@@ -12,9 +12,9 @@ export function simdikiZaman() {
   return new Date(x.getTime() + (180 + x.getTimezoneOffset()) * 60000);
 }
 // Sunucu saatini alır (Firestore readTime). Ulaşılamazsa son bilinen fark kalır. SAAT_ESIT: null denenmedi, false sürüyor, true bitti
-export let SAAT_ESIT = null,
+export let /** @type {any} */ SAAT_ESIT = null,
   _SAAT_SON = 0,
-  _SAAT_IS = null;
+  /** @type {any} */ _SAAT_IS = null;
 export function saatEsitle() {
   if (_SAAT_IS) return _SAAT_IS;
   if (!SAAT_ESIT) SAAT_ESIT = false;
@@ -66,6 +66,7 @@ export function ata_simdikiZaman(v) {
 }
 
 // Bir hesabı, sanki o andaymışız gibi çalıştırır (rapor ve denetimler için)
+/** @param {string} an */
 export function belirliAnda(an, is) {
   const asil = simdikiZaman;
   simdikiZaman = () => new Date(an);

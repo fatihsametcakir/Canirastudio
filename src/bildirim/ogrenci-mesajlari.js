@@ -7,7 +7,8 @@ import { waHtmlEsc } from '../ortak/whatsapp.js';
 import { RAPOR_SAYFA_ID_LISTESI, openRaporSayfa } from '../rapor/rapor-gezinme.js';
 import { fsTumBelgeler } from '../yonetim/yedekleme.js';
 
-let OM = { filtre: 'yeni', ara: '', sec: new Set(), veri: [] };
+let OM = { filtre: 'yeni', ara: '', sec: new Set(), veri: /** @type {any[]} */ ([]) };
+/** @param {string} x */
 function esc(x) {
   return typeof waHtmlEsc === 'function'
     ? waHtmlEsc(x || '')
@@ -35,6 +36,7 @@ function liste() {
       return (b.olusturma || 0) - (a.olusturma || 0);
     });
 }
+/** @param {string} k */
 function sayi(k) {
   return OM.veri.filter(function (n) {
     var d = durum(n);
@@ -199,7 +201,7 @@ async function toplu(ids, alan) {
   }
 }
 export async function ogrMesajIslem(tip) {
-  var ids = [].concat(Array.from(OM.sec));
+  var ids = /** @type {any[]} */ ([]).concat(Array.from(OM.sec));
   if (!ids.length) return;
   try {
     if (tip === 'sil') {

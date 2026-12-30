@@ -46,9 +46,11 @@ let DANS_SOZ = {
 export function dansListe() {
   return DANS_LISTE && DANS_LISTE.length ? DANS_LISTE : DANS_VARSAYILAN;
 }
+/** @param {Sinif} si */
 export function dansTuruId(si) {
   return (si && si.dansTuru) || 'bachata';
 }
+/** @param {string} id */
 export function dansAd(id) {
   var x = dansListe().find(function (y) {
     return String(y.id) === String(id);
@@ -236,6 +238,7 @@ export function DANS_SATIR(wrap) {
 }
 /* Rapor: Dans Türüne Göre Gelir */
 let DG_AY = null;
+/** @param {number} n */
 function dgPara(n) {
   var v = Math.round(n || 0);
   return (v < 0 ? '−' : '') + Math.abs(v).toLocaleString(LC()) + ' ₺';
@@ -370,13 +373,14 @@ function renderDansGelir() {
 }
 
 // Başka modüllerden değiştirilebilen değerler
+/** @param {string} v */
 export function ata_SINIF_DANS_FILTRE(v) {
   return (SINIF_DANS_FILTRE = v);
 }
 
 export function baslat() {
   (function () {
-    var o = ozelStudyoYukle;
+    var o = /** @type {any} */ (ozelStudyoYukle);
     if (typeof o !== 'function' || o.__dans) return;
     var w = function () {
       try {
@@ -402,7 +406,7 @@ export function baslat() {
   };
   /* Sınıf formu: üstte zorunlu Dans Türü */
   (function () {
-    var o = openSinifModal;
+    var o = /** @type {any} */ (openSinifModal);
     if (typeof o !== 'function' || o.__dans) return;
     var w = function (id) {
       var r = o.apply(this, arguments);

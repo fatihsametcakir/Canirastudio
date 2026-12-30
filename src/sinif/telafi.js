@@ -13,16 +13,19 @@ import { gecmisOnay, gecmiseEkleOnay } from '../yonetim/gecmis-kayit-izni.js';
 
 /* TELAFİ DERSİ */
 let _TEL = null;
+/** @param {string} s */
 function telafiHm(s) {
   const p = String(s || '').split(':');
   return { h: parseInt(p[0], 10) || 0, m: parseInt(p[1] || '0', 10) || 0 };
 }
+/** @param {string} s @param {number} dk */
 function telafiSaatArti(s, dk) {
   const x = telafiHm(s);
   let t = x.h * 60 + x.m + dk;
   t = ((t % 1440) + 1440) % 1440;
   return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');
 }
+/** @param {string} ts */
 function telafiGunAd(ts) {
   try {
     const g = new Date(ts + 'T00:00:00').toLocaleDateString(LC(), { weekday: 'long' });
@@ -31,6 +34,7 @@ function telafiGunAd(ts) {
     return '';
   }
 }
+/** @param {string} siId */
 export function telafiAc(siId) {
   const si = S.siniflar.find(x => x.id === siId);
   if (!si || si.durum === 'pasif') return;
@@ -49,6 +53,7 @@ export function telafiAc(siId) {
   telafiCiz();
   openModal('m-telafi');
 }
+/** @param {Sinif} si */
 function telafiBlokTarihleri(si) {
   const bugun = bugunTarih();
   const tatil = new Set([...(S.tatiller || []).map(t => t.tarih), ...(si.iptalTarihleri || [])]);
@@ -167,6 +172,7 @@ export function telafiTur(k) {
   _TEL.tur = k;
   telafiCiz();
 }
+/** @param {Sinif} si */
 function telafiOgrenciSayisi(si) {
   return (si.kayitlar || []).filter(k => {
     const og = S.ogrenciler.find(o => o.id === k.ogrenciId);
@@ -201,6 +207,7 @@ export function telafiOnizle() {
       ' активных учеников с пакетом теряют 1 занятие, окончание пакета сдвигается на 1 занятие раньше. Заработок тренера не меняется.'
   );
 }
+/** @param {boolean} onayli */
 export async function telafiKaydet(onayli) {
   const c = _TEL;
   if (!c) return;
@@ -258,8 +265,9 @@ export async function telafiKaydet(onayli) {
   }
   setSyncing(false);
 }
+/** @param {string} siId */
 export function telafiSil(siId, id) {
-  const _si = S.siniflar.find(x => x.id === siId) || {},
+  const _si = S.siniflar.find(x => x.id === siId) || /** @type {Partial<Sinif>} */ ({}),
     _t = (_si.telafiler || []).find(x => x.id === id) || {};
   gecmisOnay(
     telafiKilitliMi(_t),

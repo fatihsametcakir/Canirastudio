@@ -14,6 +14,7 @@ import { ogBugunGeldiMi, yoklamaKaydet } from './yoklama-ekrani.js';
 export let _yoklamaRenderCb;
 
 let _qrInstance = null;
+/** @param {string} sinifId */
 export function qrGoster(sinifId) {
   const si = S.siniflar.find(s => s.id === sinifId);
   if (!si) return;
@@ -110,6 +111,7 @@ export function kameraKapat() {
   closeModal('m-qr-oku');
 }
 // ── Öğrenci Self-Check Modal ───────────────────────────
+/** @param {string} sinifId */
 function yoklamaOgrenciModal(sinifId) {
   const si = S.siniflar.find(s => s.id === sinifId);
   if (!si) return;
@@ -123,10 +125,9 @@ function yoklamaOgrenciModal(sinifId) {
     simdikiZaman().toLocaleDateString(LC(), { day: 'numeric', month: 'long' });
 
   const kayitlar = si.kayitlar || [];
-  const aktifOgList = kayitlar
-    .map(k => S.ogrenciler.find(o => o.id === k.ogrenciId))
-    .filter(o => o && (o.durum || 'aktif') === 'aktif')
-    .sort((a, b) => (a.ad + (a.soyad || '')).localeCompare(b.ad + (b.soyad || ''), 'tr'));
+  const aktifOgList = /** @type {Ogrenci[]} */ (
+    kayitlar.map(k => S.ogrenciler.find(o => o.id === k.ogrenciId)).filter(o => o && (o.durum || 'aktif') === 'aktif')
+  ).sort((a, b) => (a.ad + (a.soyad || '')).localeCompare(b.ad + (b.soyad || ''), 'tr'));
 
   if (!aktifOgList.length) {
     document.getElementById('m-yok-og-liste').innerHTML =
@@ -160,6 +161,7 @@ function yoklamaOgrenciModal(sinifId) {
   // Yoklamalar güncellenince listeyi yenile
   _yoklamaRenderCb = renderListe;
 }
+/** @param {string} sinifId @param {string} ogrenciId */
 export async function yoklamaOgrenciden(sinifId, ogrenciId) {
   await yoklamaKaydet(sinifId, ogrenciId);
   // Modalı tazele
@@ -188,6 +190,7 @@ export function urlYoklamaKontrol() {
   }
 }
 // Öğrenci QR ile yoklama — hoca okutunca direkt kayıt, modal açılmaz
+/** @param {string} ogrenciId */
 export async function ogrenciQRYoklama(ogrenciId) {
   const og = S.ogrenciler.find(o => o.id === ogrenciId);
   if (!og) {
@@ -261,7 +264,8 @@ export async function ogrenciQRYoklama(ogrenciId) {
   }
   dersSecAc(og, dersler, tarih);
 }
-export let DERS_SEC = null;
+/** @type {any} */ export let DERS_SEC = null;
+/** @param {Ogrenci} og @param {string} tarih */
 function dersSecAc(og, dersler, tarih) {
   const dk = s => {
     const m = /^(\d{1,2})[:.](\d{2})/.exec(s);
@@ -271,7 +275,7 @@ function dersSecAc(og, dersler, tarih) {
     simdi = n.getHours() * 60 + n.getMinutes();
   dersler.sort((a, b) => (dk(a.saat) ?? 9999) - (dk(b.saat) ?? 9999));
   // Saati en yakın ders hazır seçili (eşitse sonraki); onun yoklaması alınmışsa hiçbiri seçili gelmez
-  let yakin = null,
+  let /** @type {any} */ yakin = null,
     fark = Infinity;
   dersler.forEach(d => {
     const m = dk(d.saat);
@@ -347,6 +351,7 @@ export async function dersSecKaydet() {
   D.mesgul = false;
   if (ok) closeModal('m-ders-sec');
 }
+/** @param {Ogrenci} og @param {string} tarih */
 async function ogrenciQRYaz(og, siniflar, tarih) {
   // Pencere açıkken başka yoldan alınmış olabilir: yazmadan önce tekrar bak
   const yaz = siniflar.filter(

@@ -31,6 +31,7 @@ const SRV_MESAJLAR = {
   'Ders bulunamadı.': 'srv_ders_yok',
   'Paketten düşülmüş ders değiştirilemez.': 'srv_dusulmus'
 };
+/** @param {string} m */
 export function srvMsg(m) {
   if (!m) return '';
   if (m === 'Yeni şifre geçici şifreyle aynı olamaz.')
@@ -59,8 +60,16 @@ export function srvMsg(m) {
 // ════════════════════════════════════════════════════════════
 export let EG_GELIR_OFS = 0,
   EG_OG_ACIK = {};
-export let EG_TOKEN = null,
-  EG = { gelir: null, egitmen: null, siniflar: [], ogrenciler: [], paketler: [], seanslar: [], ozelOgrenciler: [] },
+export let /** @type {any} */ EG_TOKEN = null,
+  EG = {
+    gelir: /** @type {any} */ (null),
+    egitmen: /** @type {any} */ (null),
+    siniflar: /** @type {any[]} */ ([]),
+    ogrenciler: /** @type {any[]} */ ([]),
+    paketler: /** @type {any[]} */ ([]),
+    seanslar: /** @type {any[]} */ ([]),
+    ozelOgrenciler: /** @type {any[]} */ ([])
+  },
   EG_TAB = 'ogrenciler',
   EG_FILTRE = 'aktif',
   EG_ARA = '',
@@ -82,6 +91,7 @@ export function egitmenLoginKontrol() {
   } catch (e) {}
   return false;
 }
+/** @param {string} islem @param {any} [ekstra] */
 export async function egApi(islem, ekstra) {
   let r;
   try {
@@ -148,6 +158,7 @@ export async function egitmenLoginDene() {
     btn.textContent = t('giris_yap');
   }
 }
+/** @param {string} islem */
 export async function portalApiAnonim(islem, ekstra) {
   // oturumsuz çağrı (giriş)
   let r;
@@ -167,6 +178,7 @@ export async function portalApiAnonim(islem, ekstra) {
   if (!r.ok) throw new Error(srvMsg(d.hata) || t('srv_islem_basarisiz') + ' (' + r.status + ')');
   return d;
 }
+/** @param {boolean} ilkGiris @param {any} [ad] */
 export async function egitmenBaslat(ilkGiris, ad) {
   document.body.classList.add('portal-modu');
   document.getElementById('egitmen-screen').style.display = 'flex';
@@ -230,6 +242,7 @@ export function egitmenCikis() {
   EG_TOKEN = null;
   location.reload();
 }
+/** @param {boolean} ilk */
 export function egSifreModal(ilk) {
   document.getElementById('m-kayit-islem-title').textContent = ilk ? t('sifre_belirle') : t('sifre_degistir');
   document.getElementById('m-kayit-islem-content').innerHTML =
@@ -265,9 +278,11 @@ export async function egSifreKaydet(ilk) {
 export function ata_EG_DUZENLE(v) {
   return (EG_DUZENLE = v);
 }
+/** @param {number} v */
 export function ata_EG_GELIR_OFS(v) {
   return (EG_GELIR_OFS = v);
 }
+/** @param {string} v */
 export function ata_EG_TAB(v) {
   return (EG_TAB = v);
 }

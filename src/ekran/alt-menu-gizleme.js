@@ -11,6 +11,7 @@ function navlar() {
 }
 let P = 0,
   MES = 100;
+/** @param {number} p @param {boolean} anim */
 function uygulaP(p, anim) {
   P = Math.max(0, Math.min(1, p));
   navlar().forEach(function (n) {
@@ -23,6 +24,7 @@ function uygulaP(p, anim) {
     n.classList.toggle('nv-gizli', P > 0.8);
   });
 }
+/** @param {boolean} g */
 function ayarla(g) {
   if (g) uygulaP(1, true);
   else if (P !== 0) uygulaP(0, true);

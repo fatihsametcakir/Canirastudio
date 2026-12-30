@@ -63,13 +63,16 @@ let VB;
 function karanlikMi() {
   return document.documentElement.dataset.acik !== '1';
 }
+/** @param {string} i */
 function $(i) {
   return document.getElementById(i);
 }
+/** @param {number} q */
 function ease(q) {
   return 1 - Math.pow(1 - q, 3);
 }
-let S = { p: 0, busy: false, tgt: 0, id: 0, drag: null, lbl: '' };
+let S = { p: 0, busy: false, tgt: 0, id: 0, drag: /** @type {any} */ (null), lbl: '' };
+/** @param {number} p */
 function ciz(p) {
   var c = $('tsw-cv');
   if (!c) return;
@@ -110,6 +113,7 @@ function ciz(p) {
   }
   ctx.globalAlpha = 1;
 }
+/** @param {number} p */
 function setP(p) {
   S.p = p;
   var kn = $('tsw-knob');
@@ -126,6 +130,7 @@ function setP(p) {
     if (et) et.textContent = t(l);
   }
 }
+/** @param {number} tgt @param {any} [dur] */
 function animateTo(tgt, dur) {
   var from = S.p,
     id = ++S.id;
@@ -161,6 +166,7 @@ function gecis() {
     h.classList.remove('tsw-gecis');
   }, 800);
 }
+/** @param {number} tgt */
 function uygulaHedef(tgt) {
   var dark = tgt === 0;
   animateTo(tgt);

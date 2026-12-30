@@ -30,6 +30,7 @@ export function setOgSinif(v) {
   OG_SINIF = v;
   setOgGruplu(true);
 }
+/** @param {boolean} gruplu */
 export function setOgGruplu(gruplu) {
   ata_OG_GRUPLU(gruplu);
   const gb = document.getElementById('og-sinif-sel');
@@ -74,6 +75,7 @@ export function setOgSiralama(tip) {
   });
   renderOgrenciler();
 }
+/** @param {string} f */
 function setOgrenciFilter(f) {
   ata_OG_FILTER(f);
   ata_OG_CINSIYET('hepsi');
@@ -95,6 +97,7 @@ export function ogFiltreTemizle() {
   OG_DANS = 'hepsi';
   renderOgrenciler();
 }
+/** @param {number} adet */
 export function ogOzetYaz(adet) {
   const kutu = document.getElementById('og-ozet'),
     mt = document.getElementById('og-ozet-metin');
@@ -197,9 +200,11 @@ export function ogFiltreKutulari() {
   if (typeof ogDansKutu === 'function') ogDansKutu();
 }
 // Öğrenciler listesi: özel ders öğrencisi mi, bitmemiş paketi var mı ('aktif' / 'pasif'; değilse '')
+/** @param {Ogrenci} o */
 function ogSinifKaydiVar(o) {
   return S.siniflar.some(si => ogSinifUygun(si) && (si.kayitlar || []).some(k => k.ogrenciId === o.id));
 }
+/** @param {Ogrenci} o */
 export function ogOzelDurum(o) {
   if (o.asistan || OG_SINIF !== 'hepsi' || OG_DANS !== 'hepsi') return '';
   const tum = S.ozelPaketler.filter(p => p.ogrenciId === o.id),
@@ -210,6 +215,7 @@ export function ogOzelDurum(o) {
   return durum === 'aktif' && pk.some(ozelPaketAktifMi) ? 'aktif' : 'pasif';
 }
 // Durum düğmesi (Aktif / Pasif / Donuk / Tümü) bu öğrenciyi listeye alır mı
+/** @param {Ogrenci} o @param {string} f */
 export function ogListedeMi(o, f) {
   if (f === 'hepsi') return true;
   if (f === 'dondu') return ogDonukMu(o);
@@ -217,6 +223,7 @@ export function ogListedeMi(o, f) {
   if (oz === f) return true;
   return !(oz && !ogSinifKaydiVar(o)) && ((o.durum || 'aktif') === 'pasif' ? 'pasif' : 'aktif') === f;
 }
+/** @param {Sinif} si */
 export function ogSinifUygun(si) {
   return (
     (OG_DANS === 'hepsi' || (typeof dansTuruId === 'function' && dansTuruId(si) === OG_DANS)) &&
@@ -225,6 +232,7 @@ export function ogSinifUygun(si) {
   );
 }
 // Başka modüllerden değiştirilebilen değerler
+/** @param {string} v */
 export function ata_OG_DANS(v) {
   return (OG_DANS = v);
 }

@@ -15,6 +15,7 @@ export let OG_KAPSAM = '';
 export function ata_OG_KAPSAM(v) {
   OG_KAPSAM = v;
 }
+/** @param {Ogrenci} og */
 export function ogKapsamBul(og, istenen) {
   if (istenen != null) return istenen;
   if (ogAcikKayitlar(og.id).length || S.odemeler.some(o => o.ogrenciId === og.id)) return '';
@@ -25,17 +26,20 @@ export function ogDetayHepsi() {
   renderOgDetay();
 }
 // 'Sadece özel ders öğrencisi' işareti: açık sınıfı varsa kalkar, yoksa ve özel paketi varsa kendiliğinden işaretlenir
+/** @param {Ogrenci} og */
 export function ogSadeceOzelMi(og) {
   if (og.asistan || ogAcikKayitlar(og.id).length) return false;
   return !!og.sadeceOzelDers || S.ozelPaketler.some(p => p.ogrenciId === og.id);
 }
+/** @param {string | null} ogId */
 export async function ogSadeceOzelIsaretle(ogId) {
   const og = S.ogrenciler.find(o => o.id === ogId);
-  if (!og || og.asistan || og.sadeceOzelDers || ogAcikKayitlar(ogId).length) return;
+  if (!og || og.asistan || og.sadeceOzelDers || ogAcikKayitlar(/** @type {string} */ (ogId)).length) return;
   await db.collection('ogrenciler').doc(ogId).update({ sadeceOzelDers: true });
   og.sadeceOzelDers = true;
 }
 // Süren (bitmemiş) özel ders paketlerinde kalan toplam saat
+/** @param {string} ogId */
 export function ogOzelKalanSaat(ogId) {
   return (
     Math.round(
@@ -46,6 +50,7 @@ export function ogOzelKalanSaat(ogId) {
   );
 }
 // Pasife alma penceresindeki not (paketi sürmüyorsa boş)
+/** @param {string} ogId */
 export function ogOzelPasifNotu(ogId) {
   const n = ogOzelKalanSaat(ogId),
     x = fmtSaat(n);
@@ -58,6 +63,7 @@ export function ogOzelPasifNotu(ogId) {
     : '';
 }
 // Pasif öğrenciye yeni özel ders paketi girildi: açık sınıfı yoksa aktife alınır; varsa grup dersleri de saymaya başlayacağı için sorulur
+/** @param {string} ogId */
 export async function ogOzelPaketAktifeAl(ogId) {
   const og = S.ogrenciler.find(o => o.id === ogId);
   if (!og || og.yildizli || (og.durum || 'aktif') !== 'pasif') return;
@@ -89,6 +95,7 @@ export async function ogOzelPaketAktifeAl(ogId) {
     showToast(L3(ad + ' aktife alındı ✓', ad + ' is now active ✓', ad + ': снова активен ✓'), 'success');
 }
 // Öğrenci detayı → Ödemeler: özel ders ödemeleri (taksitler ayrı satır)
+/** @param {string} ogId */
 export function ogOzelOdemeSatirlari(ogId) {
   const yontem = { nakit: 'Nakit', kart: 'Kart', havale: 'Havale/EFT' };
   return S.ozelPaketler

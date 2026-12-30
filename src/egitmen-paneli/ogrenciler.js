@@ -27,6 +27,7 @@ export function egAraYenile() {
   const l = document.getElementById('eg-liste');
   if (l) l.innerHTML = egOgrenciListeHtml(EG_ARA.toLocaleLowerCase('tr'));
 }
+/** @param {string} ara */
 function egOgrenciListeHtml(ara) {
   let html = '',
     toplam = 0;

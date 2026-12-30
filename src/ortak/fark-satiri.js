@@ -3,6 +3,7 @@ import { waHtmlEsc } from './whatsapp.js';
 
 /* ESKİ → YENİ GÖSTERİMİ TEK STANDART (before → after): 'Alan: eski → yeni'. Eski değer yoksa yalnız yeni yazar, silinen değerde 'Kaldırıldı'.
    Yeni ekranda bu satır elle yazılmaz, bu işlev kullanılır */
+/** @param {string} ad @param {string} eski @param {string} yeni */
 export function farkSatiri(ad, eski, yeni) {
   const bos = v => v === null || v === undefined || v === '' || v === '—' || v === '— (silindi)',
     e = bos(eski) ? '' : String(eski),

@@ -1,3 +1,4 @@
+/** @param {string} btnId @param {string} val */
 export function toggleClear(btnId, val) {
   const b = document.getElementById(btnId);
   if (b) b.classList.toggle('visible', val.length > 0);

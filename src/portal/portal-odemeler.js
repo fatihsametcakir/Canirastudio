@@ -3,8 +3,11 @@ import { formatDate } from '../cekirdek/tarih.js';
 import { LC, t } from '../dil/ceviri.js';
 import { ogDonemNoG } from '../hesap/ogrenci-donemleri.js';
 
+/** @param {Ogrenci} og */
 export async function renderPortalOdemeler(el, og) {
-  const odemeler = S.odemeler.filter(o => o.ogrenciId === og.id).sort((a, b) => b.olusturma - a.olusturma);
+  const odemeler = S.odemeler
+    .filter(o => o.ogrenciId === og.id)
+    .sort((a, b) => (b.olusturma || 0) - (a.olusturma || 0));
   const toplam = odemeler.reduce((s, o) => s + (o.tutar || 0), 0);
   const obHtml = ''; // IBAN/QR ile ödeme alınmıyor: ödeme bilgileri kaldırıldı
   let html = `${obHtml}<div class="portal-card" style="background:linear-gradient(135deg,#a78bfa18,#a78bfa08);border-color:#a78bfa30;margin-bottom:14px;">

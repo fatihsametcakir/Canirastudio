@@ -14,9 +14,11 @@ function devamsizOgrencileriHesapla() {
     .forEach(si => {
       const sonTarihler = sinifSonDersTarihleri(si, 3); // en yeniden eskiye [t1,t2,t3]
       if (sonTarihler.length < 2) return; // yeterli ders geçmişi yok
-      const aktifOgList = (si.kayitlar || [])
-        .map(k => S.ogrenciler.find(o => o.id === k.ogrenciId))
-        .filter(o => o && (o.durum || 'aktif') === 'aktif');
+      const aktifOgList = /** @type {Ogrenci[]} */ (
+        (si.kayitlar || [])
+          .map(k => S.ogrenciler.find(o => o.id === k.ogrenciId))
+          .filter(o => o && (o.durum || 'aktif') === 'aktif')
+      );
       aktifOgList.forEach(og => {
         const geldiMi = tarih =>
           S.yoklamalar.some(y => y.sinifId === si.id && y.ogrenciId === og.id && y.tarih === tarih);
@@ -37,6 +39,7 @@ function devamsizOgrencileriHesapla() {
 }
 export let DEVAMSIZ_TAB = '2';
 export let DEVAMSIZ_ACIK = new Set();
+/** @param {string} tab */
 export function devamsizTabSec(tab) {
   DEVAMSIZ_TAB = tab;
   document.getElementById('devamsiz-tab-2').classList.toggle('active', tab === '2');

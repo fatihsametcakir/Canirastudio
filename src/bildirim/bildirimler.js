@@ -87,6 +87,7 @@ function closeDrawerIfOpen() {
   const d = document.getElementById('drawer');
   if (d && d.classList.contains('open') && typeof drawerKapat === 'function') drawerKapat(true);
 }
+/** @param {string} [tab] */
 export async function bildirimlerAc(tab) {
   if (typeof tab === 'string') BILDIRIM_TAB = tab;
   const tumNotlar = await fsTumBelgeler('ogrenci_notlar');

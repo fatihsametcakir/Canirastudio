@@ -39,6 +39,7 @@ export function oeAraInput() {
         .join('')
     : '<div style="font-size:12px;color:var(--text3);padding:6px 2px;">' + t('eslesme_yok_yeni_devam') + '</div>';
 }
+/** @param {string} ogId */
 export function oeOgrenciSec(ogId) {
   closeModal('m-ozel-ekle');
   setTimeout(() => openOzelPaketModal(ogId), 300);
@@ -51,6 +52,7 @@ export function oeYeniOgrenci() {
 }
 
 // Başka modüllerden değiştirilebilen değerler
+/** @param {boolean} v */
 export function ata_OZEL_PAKET_SONRASI_ACILSIN(v) {
   return (OZEL_PAKET_SONRASI_ACILSIN = v);
 }

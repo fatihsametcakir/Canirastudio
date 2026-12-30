@@ -12,6 +12,7 @@ import { PORTAL_OG_ID } from '../portal/portal.js';
 import { studyoAd, studyoKisa, studyoRenk, studyoSecenekleri, studyoTumListe } from '../sube/studyo.js';
 
 // ── ÖZEL DERS HAFTALIK TAKVİM ──────────────────────────
+/** @param {Date} d */
 function otGetMonday(d) {
   const x = new Date(d);
   const day = x.getDay();
@@ -38,6 +39,7 @@ export function otEgitmenSec(v) {
   OT_EGITMEN = v;
   renderOzelTakvim();
 }
+/** @param {string} k @param {boolean} haftaSifirla */
 export function ozelSekme(k, haftaSifirla) {
   OZEL_SEKME = k;
   const tk = k === 'takvim';
@@ -142,6 +144,7 @@ function OT_GUN_ADLARI_F() {
 const OT_BASLANGIC = 9,
   OT_BITIS = 22; // 09:00 - 22:00
 const OT_TOPLAM_SLOT = (OT_BITIS - OT_BASLANGIC) * 2; // yarım saatlik slot sayısı
+/** @param {string | undefined} saatStr */
 function otSlotIndex(saatStr) {
   const parts = (saatStr || '').split(':');
   const h = parseInt(parts[0]),
@@ -150,6 +153,7 @@ function otSlotIndex(saatStr) {
   return Math.round((h * 60 + m - OT_BASLANGIC * 60) / 30);
 }
 // Uzun isim dar blokta stüdyo rozetinin altına taşmasın: puntoyu küçült, rozetin altından başlat
+/** @param {string} ad @param {number} kolon */
 function otAdStil(ad, kolon) {
   const k = Math.max(1, kolon || 1),
     enUzunKelime = Math.max(0, ...(ad || '').split(/\s+/).map(x => x.length));
@@ -158,15 +162,18 @@ function otAdStil(ad, kolon) {
   const f = u > 30 ? 6.5 : u > 22 ? 7.5 : 8.5;
   return ` style="font-size:${f}px;padding-top:12px;line-height:1.1;"`;
 }
+/** @param {number | undefined} sure */
 function otSureSlot(sure) {
   return Math.max(1, Math.round((sure || 1) / 0.5));
 }
+/** @param {number} slotIdx */
 function saatFromSlot(slotIdx) {
   const dk = OT_BASLANGIC * 60 + slotIdx * 30;
   return String(Math.floor(dk / 60)).padStart(2, '0') + ':' + String(dk % 60).padStart(2, '0');
 }
-export let OT_LP_TIMER = null,
+export let /** @type {any} */ OT_LP_TIMER = null,
   OT_LP_TETIKLENDI = false;
+/** @param {string} tarih */
 export function otLpBaslat(tarih, saat) {
   OT_LP_TETIKLENDI = false;
   clearTimeout(OT_LP_TIMER);
@@ -286,7 +293,7 @@ export function renderOzelTakvim() {
           (OT_EGITMEN === 'hepsi' || s.egitmenId === OT_EGITMEN) &&
           (OT_STUDYO === 'hepsi' || String(s.studyo || 1) === String(OT_STUDYO))
       )
-      .map(s => ({ ...s, _start: otSlotIndex(s.saat), _span: otSureSlot(s.sure) }))
+      .map(s => ({ ...s, _start: /** @type {number} */ (otSlotIndex(s.saat)), _span: otSureSlot(s.sure) }))
       .filter(s => s._start >= 0 && s._start < OT_TOPLAM_SLOT)
       .sort((a, b) => a._start - b._start);
     // Çakışan dersleri kolonlara ayır (yan yana göstermek için)
@@ -295,14 +302,14 @@ export function renderOzelTakvim() {
       let atandi = false;
       for (let k = 0; k < kolonBitis.length; k++) {
         if (kolonBitis[k] <= s._start) {
-          s._kol = k;
+          /** @type {any} */ (s)._kol = k;
           kolonBitis[k] = s._start + s._span;
           atandi = true;
           break;
         }
       }
       if (!atandi) {
-        s._kol = kolonBitis.length;
+        /** @type {any} */ (s)._kol = kolonBitis.length;
         kolonBitis.push(s._start + s._span);
       }
     });
@@ -311,7 +318,7 @@ export function renderOzelTakvim() {
     seanslar.forEach(s => {
       const og = seansKisi(s.ogrenciId);
       const genislikYuzde = (100 - REZERV_YUZDE) / toplamKolon;
-      const solYuzde = genislikYuzde * s._kol;
+      const solYuzde = genislikYuzde * /** @type {any} */ (s)._kol;
       const span = Math.min(s._span, OT_TOPLAM_SLOT - s._start);
       const etiket =
         (og ? og.ad + ' ' + (og.soyad || '') : '') +

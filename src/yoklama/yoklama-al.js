@@ -8,6 +8,7 @@ import { yokAlan, yokAnaId, yokBaslik, yokOturum } from '../takvim/ders-oturumla
 import { setSyncing } from '../uygulama/veri-akisi.js';
 import { yoklamaOgrenciListesi } from './yoklama-listesi.js';
 
+/** @param {string} sinifId @param {string} tarih */
 export function yoklamaAlBaslat(sinifId, tarih, zorlaEdit) {
   const mevcutVarMi = S.yoklamalar.some(y => y.sinifId === sinifId && y.tarih === tarih);
   if (mevcutVarMi && !zorlaEdit) {
@@ -45,6 +46,7 @@ export function yoklamaAlBaslat(sinifId, tarih, zorlaEdit) {
   openModal('m-kayit-islem');
 }
 // ── Yoklama Göster — zaten alınmış yoklamayı yeşil/kırmızı liste olarak göster ─
+/** @param {string} sinifId @param {string} tarih */
 function yoklamaGoster(sinifId, tarih) {
   const si = S.siniflar.find(s => s.id === yokAnaId(sinifId));
   if (!si) return;
@@ -77,6 +79,7 @@ function yoklamaGoster(sinifId, tarih) {
   `;
   openModal('m-kayit-islem');
 }
+/** @param {string} sinifId @param {string} tarih */
 export async function yoklamaAlKaydet(sinifId, tarih) {
   const btn = document.getElementById('yal-kaydet-btn');
   if (btn) btn.disabled = true;

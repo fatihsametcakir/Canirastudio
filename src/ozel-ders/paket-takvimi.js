@@ -39,7 +39,7 @@ export function baslat() {
   function takvimHtml(pid) {
     var yap = {},
       pln = {},
-      ilk = null,
+      /** @type {any} */ ilk = null,
       son = null;
     seanslar(pid).forEach(function (s) {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(s.tarih || '')) return;
@@ -55,8 +55,8 @@ export function baslat() {
       );
     var y = +ilk.slice(0, 4),
       m = +ilk.slice(5, 7) - 1,
-      yS = +son.slice(0, 4),
-      mS = +son.slice(5, 7) - 1,
+      yS = +(/** @type {any} */ (son).slice(0, 4)),
+      mS = +(/** @type {any} */ (son).slice(5, 7)) - 1,
       aylar = [];
     while (y < yS || (y === yS && m <= mS)) {
       aylar.push([y, m]);

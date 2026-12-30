@@ -14,6 +14,7 @@ function egBuDonemPay() {
     return s + (d ? d.pay || 0 : 0);
   }, 0);
 }
+/** @param {string} k */
 export function egTab(k) {
   ata_EG_TAB(k);
   ['ogrenciler', 'siniflar', 'ozel', 'gelir'].forEach(x => {

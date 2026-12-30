@@ -12,6 +12,7 @@ import { closeModal, confirm_ } from '../ortak/pencere.js';
 // Eğitmen hakedişi etkilenmesin diye paket kayıtlı öğrencinin ödemeleri paketTipi ile
 // işaretlenir: kayıt silindikten sonra da ödemeler ders tarihlerine göre aynen sayılır.
 // Çıkarma iade YAPMAZ; kalan ders için iade gerekiyorsa önce "Öğrenciyi Pasife Al" kullanılır.
+/** @param {string} ogId @param {string} siId */
 export function sinifCikarUyariMetni(ogId, siId) {
   const og = S.ogrenciler.find(o => o.id === ogId),
     si = S.siniflar.find(s => s.id === siId);
@@ -21,6 +22,7 @@ export function sinifCikarUyariMetni(ogId, siId) {
     m += ` Bu sınıfta ödemesi alınmış ${c.kalanDers} ders kaldı (${Math.round(c.tutar).toLocaleString('tr-TR')} ₺); çıkarınca iade yapılmaz. İade gerekiyorsa önce "Öğrenciyi Pasife Al" ile iadeyi kaydet.`;
   return m;
 }
+/** @param {string} siId @param {string} kayitId */
 export async function ogrenciSinifCikarCekirdek(siId, kayitId, ek) {
   const si = S.siniflar.find(s => s.id === siId);
   const k = si && (si.kayitlar || []).find(x => x.id === kayitId);
@@ -31,7 +33,7 @@ export async function ogrenciSinifCikarCekirdek(siId, kayitId, ek) {
   const i = S.siniflar.findIndex(x => x.id === siId);
   if (i >= 0) S.siniflar[i] = { ...S.siniflar[i], kayitlar };
   await ogrenciOlayEkle(k.ogrenciId, siId, si.ad, 'cikis', null, null, ek);
-  if (k.manuelHak > 0)
+  if (/** @type {number} */ (k.manuelHak) > 0)
     await ogrenciOlayEkle(k.ogrenciId, siId, si.ad, 'hak_degisti', null, null, {
       ...(ek || {}),
       ozet: k.manuelHak + ' manuel ders kaydıyla sınıftan çıkarıldı',
@@ -50,6 +52,7 @@ export async function silKayit() {
     if (await sinifCikarOnayaGonder(sid, k)) closeModal('m-kayit-islem');
   });
 }
+/** @param {string} siId @param {Kayit} k */
 export async function sinifCikarOnayaGonder(siId, k) {
   const si = S.siniflar.find(s => s.id === siId),
     og = S.ogrenciler.find(o => o.id === k.ogrenciId);

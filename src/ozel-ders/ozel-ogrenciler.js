@@ -7,6 +7,7 @@ export function ozelDersOgrencileri() {
   const idSet = new Set(S.ozelPaketler.map(p => p.ogrenciId));
   return S.ogrenciler.filter(o => idSet.has(o.id) && !o.asistan); // asistanlar özel ders listelerinde görünmez
 }
+/** @param {string} ogrenciId */
 export function ozelDersPaketiVarMi(ogrenciId) {
   return S.ozelPaketler.some(p => p.ogrenciId === ogrenciId);
 }

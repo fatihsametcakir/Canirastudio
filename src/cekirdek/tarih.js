@@ -16,9 +16,11 @@ export const AYLAR = [
   'Aralık'
 ];
 // helpers
+/** @param {number} y @param {number} m */
 export function ayKey(y, m) {
   return y + '-' + (m < 10 ? '0' : '') + m;
 }
+/** @param {string} k */
 export function ayLabel(k) {
   if (!k) return '';
   const donemEs = /^d(\d+)$/.exec(k);
@@ -27,11 +29,13 @@ export function ayLabel(k) {
   const d = new Date(parseInt(y), parseInt(m) - 1, 1);
   return d.toLocaleDateString(LC(), { month: 'long' }) + ' ' + y;
 }
+/** @param {string} s @param {number} d */
 export function addDays(s, d) {
   const dt = new Date(s + 'T00:00:00');
   dt.setDate(dt.getDate() + d);
   return otTarihStr(dt);
 }
+/** @param {string | undefined} d */
 export function formatDate(d) {
   if (!d) return '—';
   try {
@@ -40,6 +44,7 @@ export function formatDate(d) {
     return d;
   }
 }
+/** @param {string | undefined} d */
 export function formatDateUzun(d) {
   if (!d) return '—';
   try {
@@ -48,6 +53,7 @@ export function formatDateUzun(d) {
     return d;
   }
 }
+/** @param {string} d */
 export function formatDateTamYil(d) {
   if (!d) return '—';
   try {
@@ -56,6 +62,7 @@ export function formatDateTamYil(d) {
     return d;
   }
 }
+/** @param {string | undefined} d @param {any} [gecmisAyir] */
 export function bitisCumle(d, gecmisAyir) {
   if (!d) return '—';
   try {
@@ -73,14 +80,17 @@ export function bitisCumle(d, gecmisAyir) {
     return d;
   }
 }
+/** @param {string | undefined} d */
 export function bitisEtiket(d) {
   const gecti = !!d && d < bugunTarih();
   return gecti ? L3('Bitti', 'Ended', 'Закончился') : t('bitis');
 }
+/** @param {string | undefined} d */
 export function daysLeft(d) {
   if (!d) return 999;
   return Math.ceil((new Date(d + 'T00:00:00') - simdikiZaman()) / 864e5);
 }
+/** @param {string} ay */
 export function ayDevamMi(ay) {
   const s = simdikiZaman();
   return ay === ayKey(s.getFullYear(), s.getMonth() + 1);
@@ -90,6 +100,7 @@ export function bugunTarih() {
   const d = simdikiZaman();
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 }
+/** @param {Date} d */
 export function otTarihStr(d) {
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 }

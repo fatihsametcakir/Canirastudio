@@ -15,7 +15,7 @@ import { odemeSatirSigdir } from '../ortak/sigdirma.js';
 import { SINIF_GUNLER, saatSiraDegeri } from '../sinif/siniflar-ekrani.js';
 
 export let GIDER_RAPOR_ACIK = new Set();
-export let GIDER_AY = null;
+/** @type {any} */ export let GIDER_AY = null;
 let GIDER_DONEM_IDX = {};
 export function toggleGiderKart(id) {
   if (GIDER_RAPOR_ACIK.has(id)) GIDER_RAPOR_ACIK.delete(id);
@@ -266,7 +266,7 @@ export async function renderGiderRapor() {
     html += `<div style="font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;">${t('siniftagore')}</div>
     <div style="font-size:11px;color:var(--text3);background:var(--surface2);border-radius:8px;padding:8px 10px;margin-bottom:10px;line-height:1.5;">${t('gg_not_sinif')}</div><div class="gg-baslik-seridi"><span class="gg-bs-sol">Sınıf · Eğitmen</span><span class="gg-bs-sag"><b>${t('gg_alinan_odeme')}</b><i>${ayLabel_}</i></span></div>`;
     sinifDetaylar.forEach(d => {
-      const renk = RENK_BAR[d.idx % RENK_BAR.length];
+      const renk = RENK_BAR[/** @type {number} */ (d.idx) % RENK_BAR.length];
       const karRenk = srRenk(d.basEgitmenKar);
       const isAsistan = d.egitmen && !d.egitmen.basEgitmen;
       const donemFmt = dt => dt.toLocaleDateString(LC(), { day: 'numeric', month: 'long' });
@@ -439,6 +439,7 @@ export async function renderGiderRapor() {
   }
 }
 // Gider Raporu ekrana sığacak şekilde ölçeklenir (scroll olmasın). Satır sayısı değişirse (özel ders, asistan vb.) otomatik küçülür.
+/** @param {number} v */
 export function srRenk(v) {
   return v > 0 ? 'var(--sr-pos)' : v < 0 ? 'var(--sr-neg)' : 'var(--sr-zero)';
 }
@@ -474,6 +475,7 @@ function giderRaporSigdir() {
   requestAnimationFrame(() => requestAnimationFrame(uygula));
   [200, 600, 1200, 2200].forEach(ms => setTimeout(uygula, ms)); // yazı tipleri/veri geç yüklenirse tekrar ölç
 }
+/** @param {string} ay */
 export function giderAyDegis(ay) {
   GIDER_AY = ay;
   GIDER_DONEM_IDX = {}; // ay değişince sınıf bazlı dönem seçimleri sıfırlanır, seçilen aya göre belirlenir

@@ -32,6 +32,7 @@ export const TEMALAR = {
 export let AKTİF_TEMA = localStorage.getItem('aktif_tema') || 'sistem'; // 'sistem' = telefonun koyu/açık ayarını izler
 // ── Tema kontrast ayarı (WCAG) ─────────────────────────
 // Her temada yazı ve renkli etiket/buton metinleri zeminlerine karşı yeterli kontrasta (≥4.5) getirilir.
+/** @param {string} h */
 function _hex2rgb(h) {
   h = String(h).replace('#', '');
   if (h.length === 3)
@@ -65,6 +66,7 @@ function _kontrast(a, b) {
     l2 = _lum(b);
   return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
 }
+/** @param {number} o */
 function _karis(a, b, o) {
   return a.map((v, i) => v * o + b[i] * (1 - o));
 }
@@ -83,6 +85,7 @@ function _rgb2hsl(c) {
   }
   return [h, s, l];
 }
+/** @param {number} h @param {number} s @param {number} l */
 function _hsl2rgb(h, s, l) {
   const f = (p, q, t) => {
     if (t < 0) t += 1;
@@ -98,6 +101,7 @@ function _hsl2rgb(h, s, l) {
   return [f(p, q, h + 1 / 3) * 255, f(p, q, h) * 255, f(p, q, h - 1 / 3) * 255];
 }
 // renk, tüm zeminlere karşı en az "hedef" kontrasta ulaşana dek açılır/koyulaşır (tonu korunur)
+/** @param {string} hex @param {number} hedef @param {boolean} acikZemin */
 function kontrastliRenk(hex, zeminler, hedef, acikZemin) {
   let c = _hex2rgb(hex);
   const en = () => Math.min(...zeminler.map(z => _kontrast(c, z)));
@@ -153,6 +157,7 @@ function sistemKoyuMu() {
     return true;
   }
 }
+/** @param {string} secim */
 export function temaUygula(secim) {
   if (secim !== 'sistem' && !TEMALAR[secim]) secim = 'varsayilan'; // kaldırılan eski temalar koyu temaya düşer
   AKTİF_TEMA = secim;

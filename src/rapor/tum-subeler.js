@@ -14,6 +14,7 @@ import { YETKI_SAHIP_MI } from '../yonetim/yetkiler.js';
 
 /* Tüm Şubeler raporu (99xd) */
 let TS_AY = null;
+/** @param {number} n */
 function tsPara(n) {
   const v = Math.round(n || 0);
   return (v < 0 ? '−' : '') + Math.abs(v).toLocaleString(LC()) + ' ₺';
@@ -76,6 +77,7 @@ function tsGiderAyari(subeId) {
     );
 }
 // Bir şubenin ayını hesaplar: S'yi geçici olarak o şubeye süzer, o şubenin gider ayarlarını kullanır, sonra eski durumu geri yükler
+/** @param {string} ay */
 function tsSubeAyi(subeId, ga, ay) {
   if (!subeAktifMi()) return ayHesapla(ay);
   const KOL = [...SUBE_KOLEKSIYON, 'ogrenciler'],
@@ -85,11 +87,11 @@ function tsSubeAyi(subeId, ga, ay) {
   KOL.forEach(k => (S0[k] = S[k]));
   const temizle = () => {
     try {
-      ata__SDB_MAP(null);
+      ata__SDB_MAP(/** @type {any} */ (null));
     } catch (e) {}
     try {
-      ata__ODX(null);
-      ata__ODX_ARR(null);
+      ata__ODX(/** @type {any} */ (null));
+      ata__ODX_ARR(/** @type {any} */ (null));
     } catch (e) {}
   };
   try {

@@ -9,6 +9,7 @@ import { openRaporSayfa } from './rapor-gezinme.js';
 // ── NUMARASI EKSİK ÖĞRENCİLER (Veri Yönetimi) ─────────────────
 let TEL_EKSIK_TAB = 'aktif',
   TEL_EKSIK_ACIK = new Set();
+/** @param {string} durum */
 function telEksikGrupla(durum) {
   const gruplar = {};
   S.ogrenciler
@@ -33,6 +34,7 @@ function telEksikGrupla(durum) {
       ogrenciler: gruplar[ad].sort((a, b) => (a.ad + (a.soyad || '')).localeCompare(b.ad + (b.soyad || ''), 'tr'))
     }));
 }
+/** @param {string} durum */
 function telEksikSayi(durum) {
   return new Set(telEksikGrupla(durum).flatMap(g => g.ogrenciler.map(o => o.id))).size;
 }

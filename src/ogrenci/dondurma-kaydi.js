@@ -35,6 +35,7 @@ import { openKayitIslem } from './kayit-islemleri.js';
 // veriliyor. Not: bu sadece görünüm/etiket düzeltmesi — hakediş ve "kaç ders
 // kaldı" zaten hesaplaKayit/hesaplaOdemeDersTarihleri üzerinden dondurmaya
 // duyarlı hesaplanıyor, burada sadece ödeme kaydındaki etiket eşitleniyor.
+/** @param {string} ogId @param {string} siId */
 export async function paketOdemeleriniYenidenEtiketle(ogId, siId) {
   const si = S.siniflar.find(s => s.id === siId);
   const k = (si?.kayitlar || []).find(x => x.ogrenciId === ogId);
@@ -56,11 +57,12 @@ export async function paketOdemeleriniYenidenEtiketle(ogId, siId) {
   }
 }
 export let _DONMA_COZ_ONAY = false;
+/** @param {string} ogId @param {string} siId */
 export function donmaCozMetni(ogId, siId) {
   // süreli dondurmada çözme onayına eklenir
   const g = donmaAktif(ogId, siId);
   if (!g) return '';
-  const si = S.siniflar.find(s => s.id === siId),
+  const si = /** @type {Sinif} */ (S.siniflar.find(s => s.id === siId)),
     n = donmaDersSay(si, g.tarih, dersSiniri(si)),
     u = donmaKullanim(ogId, siId, g.tarih),
     top = u.ders - donmaDersSay(si, g.tarih, donmaBitisi(g)) + n;
@@ -75,10 +77,11 @@ export function donmaCozMetni(ogId, siId) {
   );
 }
 // Kayıt + geçmiş olayı tek seferde yazılır (99zg'deki atomik yazım); yazılamazsa ekrandaki veri de değişmez
+/** @param {string} siId @param {string | null} kayitId @param {any} [ogAlan] */
 export async function donmaKaydet(siId, kayitId, degis, olay, ogAlan) {
   const taze = await db.collection('siniflar').doc(siId).get(),
     ham = taze && taze.exists && taze.data().kayitlar,
-    si = S.siniflar.find(s => s.id === siId);
+    si = /** @type {Sinif} */ (S.siniflar.find(s => s.id === siId));
   const eski = ham || si.kayitlar,
     k = eski.find(x => x.id === kayitId);
   if (!k)
@@ -86,6 +89,7 @@ export async function donmaKaydet(siId, kayitId, degis, olay, ogAlan) {
       L3('Öğrenci bu sınıfta kayıtlı değil.', 'The student is not in this class.', 'Ученика нет в этой группе.')
     );
   const kayitlar = eski.map(x => (x.id !== kayitId ? x : degis({ ...x })));
+  /** @type {any[]} */
   const ops = [{ col: 'siniflar', id: siId, update: { kayitlar } }];
   if (ogAlan) ops.push({ col: 'ogrenciler', id: k.ogrenciId, update: ogAlan });
   const { _id, ...veri } = olay;
@@ -102,10 +106,11 @@ export async function donmaKaydet(siId, kayitId, degis, olay, ogAlan) {
   if (!S.ogrenciGecmisi.some(g => g.id === yid)) S.ogrenciGecmisi.push({ ...veri, id: yid });
   return k;
 }
+/** @param {string} siId @param {string} kayitId */
 export async function donmaYaz(siId, kayitId, p) {
   // p:{bas,son,ders,acik,ogr,not,onceki}
-  const si = S.siniflar.find(s => s.id === siId),
-    k = si.kayitlar.find(x => x.id === kayitId),
+  const si = /** @type {Sinif} */ (S.siniflar.find(s => s.id === siId)),
+    k = /** @type {Kayit} */ (si.kayitlar.find(x => x.id === kayitId)),
     donuk = p.bas <= bugunTarih();
   await donmaKaydet(
     siId,
@@ -140,14 +145,14 @@ export function donmaEsitle() {
       const g = donmaAktif(k.ogrenciId, si.id);
       if (!g) return;
       let uzat = null;
-      if (g.donma.acik && g.donma.ders) {
-        const s = donmaSonu(si, g.tarih, g.donma.ders);
-        if (s !== g.donma.son) {
+      if (/** @type {Donma} */ (g.donma).acik && /** @type {Donma} */ (g.donma).ders) {
+        const s = donmaSonu(si, g.tarih, /** @type {Donma} */ (g.donma).ders);
+        if (s !== /** @type {Donma} */ (g.donma).son) {
           g.donma = { ...g.donma, son: s };
           uzat = s;
         }
       } // sonradan girilen/silinen tatil: bitiş seçilmemişse hak ders sayısıyla sürer
-      const doldu = bugun > g.donma.son,
+      const doldu = bugun > /** @type {Donma} */ (g.donma).son,
         donuk = !doldu && bugun >= g.tarih;
       if (!!k.donduruldu !== donuk || uzat || doldu) {
         k.donduruldu = donuk;
@@ -234,8 +239,8 @@ export async function donmaIsle(x) {
   } catch (e) {}
 }
 export async function toggleDondur() {
-  const si = S.siniflar.find(s => s.id === CUR_SINIF);
-  const k = si.kayitlar.find(x => x.id === CUR_KAYIT);
+  const si = /** @type {Sinif} */ (S.siniflar.find(s => s.id === CUR_SINIF));
+  const k = /** @type {Kayit} */ (si.kayitlar.find(x => x.id === CUR_KAYIT));
   if (!k.donduruldu) {
     dondurmaAc(CUR_SINIF, CUR_KAYIT);
     return;
@@ -285,6 +290,7 @@ export async function toggleDondur() {
   setSyncing(false);
   openKayitIslem(CUR_SINIF, CUR_KAYIT);
 }
+/** @param {string} siId @param {string} kayitId */
 export function anaKayitDondur(siId, kayitId) {
   const si = S.siniflar.find(x => x.id === siId);
   const k = si && si.kayitlar.find(x => x.id === kayitId);
@@ -313,6 +319,7 @@ export function anaKayitDondur(siId, kayitId) {
 }
 
 // Başka modüllerden değiştirilebilen değerler
+/** @param {boolean} v */
 export function ata__DONMA_COZ_ONAY(v) {
   return (_DONMA_COZ_ONAY = v);
 }

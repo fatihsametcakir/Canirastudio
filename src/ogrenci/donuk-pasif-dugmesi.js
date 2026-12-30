@@ -2,6 +2,7 @@ import { CUR_KAYIT, CUR_SINIF, S } from '../cekirdek/durum.js';
 
 /* Dondurulmuş öğrencide 'Pasife Al' düğmeleri soluk (99xzw); görünüm: .dondur-kapali; basınca neden alınamadığını söyleyen uyarı */
 
+/** @param {boolean} kapali */
 function isle(b, kapali) {
   if (kapali !== b.classList.contains('dondur-kapali')) {
     b.classList.toggle('dondur-kapali', kapali);

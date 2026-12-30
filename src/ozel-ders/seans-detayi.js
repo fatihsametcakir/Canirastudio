@@ -40,6 +40,7 @@ export function otSeansDetay(id) {
   `;
   openModal('m-seans-detay');
 }
+/** @param {OzelSeans | undefined} s */
 export function otSeansGecmisMi(s) {
   if (!s || !s.tarih) return false;
   const dt = new Date(s.tarih + 'T' + ozelSaatDuzelt(s.saat || '00:00') + ':00');

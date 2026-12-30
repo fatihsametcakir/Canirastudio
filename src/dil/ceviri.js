@@ -15,6 +15,7 @@ export function L3(tr, en, ru) {
   if (v && TRK_EK[v] === undefined) TRK_EK[v] = tr;
   return v;
 }
+/** @param {string} key */
 export function t(key) {
   return (TRANSLATIONS[LANG] && TRANSLATIONS[LANG][key]) || TRANSLATIONS.tr[key] || key;
 }
@@ -135,6 +136,7 @@ export function cycleLang() {
 }
 
 // Başka modüllerden değiştirilebilen değerler
+/** @param {string} v */
 export function ata_LANG(v) {
   return (LANG = v);
 }
