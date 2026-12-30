@@ -9,6 +9,7 @@ import {
 } from '../hesap/dondurma-kurallari.js';
 import { bugunTarih, donmaGun, formatDateTamYil, formatDateUzun } from '../cekirdek/tarih.js';
 import { S } from '../cekirdek/durum.js';
+import { listeDene } from '../cekirdek/havuz.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
 import { closeModal, confirm_, openModal } from '../ortak/pencere.js';
 import { ekraniCiz, renderAll, setSyncing } from '../cekirdek/cizim.js';
@@ -206,13 +207,7 @@ export function donmaPlanla(si, k, bas, son, ogr) {
         olusturma: Date.now() + 1e6,
         donma: { son: r.son }
       };
-    S.ogrenciGecmisi.push(g);
-    let h1;
-    try {
-      h1 = hesaplaKayit(k.ogrenciId, si.id);
-    } finally {
-      S.ogrenciGecmisi.pop();
-    }
+    const h1 = listeDene('ogrenciGecmisi', [...S.ogrenciGecmisi, g], () => hesaplaKayit(k.ogrenciId, si.id));
     r.once = h0 && h0.bitisTarih;
     r.sonra = h1 && h1.bitisTarih;
   }

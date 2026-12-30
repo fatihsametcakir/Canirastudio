@@ -1,6 +1,7 @@
 import { odEtkiMetin, odemeEtki } from './odeme-etkisi.js';
 import { hastaEngel, odHediyeNotEksik } from './hediye-odeme.js';
 import { EDIT_ODEME, S } from '../cekirdek/durum.js';
+import { kayitEkle } from '../cekirdek/havuz.js';
 import { bugunTarih } from '../cekirdek/tarih.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { L3, t } from '../dil/ceviri.js';
@@ -125,7 +126,7 @@ export async function saveOdemeDevam(siId, ogId, tutar) {
     } else {
       manuelKuralEkle(/** @type {Odeme} */ (data));
       result = await db.collection('odemeler').add(data);
-      S.odemeler.push({ .../** @type {Odeme} */ (data), id: result.id });
+      kayitEkle('odemeler', { .../** @type {Odeme} */ (data), id: result.id });
       const _si = S.siniflar.find(x => x.id === siId);
       ogrenciOlayEkle(ogId, siId, _si ? _si.ad : null, 'odeme_eklendi', null, null, {
         ozet: onayOdemeOzet(data),

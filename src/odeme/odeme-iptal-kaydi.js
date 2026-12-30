@@ -1,5 +1,6 @@
 // Ödeme iptalinin tek yazımda kaydedilmesi
 import { S } from '../cekirdek/durum.js';
+import { kayitCikar, kayitEkle } from '../cekirdek/havuz.js';
 import { hesaplaKayit } from '../hesap/ders-hakki.js';
 import { NEDEN, saf } from '../yonetim/silme-kilidi-metin.js';
 import { ogrenciOlayKaydi } from '../ogrenci/olay-kaydi.js';
@@ -36,6 +37,6 @@ export async function odemeIptalEt(od, sinifAd, ek) {
     { col: 'odemeler', id: od.id, sil: true },
     { col: 'ogrenciGecmisi', add: g }
   ]);
-  S.odemeler = S.odemeler.filter(o => o.id !== od.id);
-  S.ogrenciGecmisi.push({ ...g, id: ids[1] });
+  kayitCikar('odemeler', o => o.id === od.id);
+  kayitEkle('ogrenciGecmisi', { ...g, id: ids[1] });
 }

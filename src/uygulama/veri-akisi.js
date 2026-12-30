@@ -3,6 +3,7 @@ import { adminNotifBaslat } from '../bildirim/bildirimler.js';
 import { cizimKur, renderAll, renderAllSonra } from '../cekirdek/cizim.js';
 import { renderOgDetay } from '../ogrenci/ogrenci-detayi.js';
 import { CUR_SINIF, PAGE, S, S_IMZA, S_RAW } from '../cekirdek/durum.js';
+import { hamListeYaz, imzaYaz, listeYaz } from '../cekirdek/havuz.js';
 import { db } from '../cekirdek/veritabani.js';
 import { odemeOnarimAdaylari } from '../odeme/odeme-onarimi.js';
 import { renderOdemeler } from '../odeme/odemeler-ekrani.js';
@@ -79,10 +80,10 @@ export function startListeners() {
         if (done[doneKey] && S_IMZA[key] === _imza) {
           return;
         }
-        S_IMZA[key] = _imza; // yoklamada veri aynıysa ekranı yeniden çizme (titreme/kaydırma sıfırlanması olmasın)
+        imzaYaz(key, _imza); // yoklamada veri aynıysa ekranı yeniden çizme (titreme/kaydırma sıfırlanması olmasın)
         const ilkGelis = !done[doneKey];
-        S_RAW[key] = yeni;
-        S[key] = subeSuz(key, yeni);
+        hamListeYaz(key, yeni);
+        listeYaz(key, subeSuz(key, yeni));
         if (key === 'siniflar') subeYenidenUygula();
         done[doneKey] = true;
         check();

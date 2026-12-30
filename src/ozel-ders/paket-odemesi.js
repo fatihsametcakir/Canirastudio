@@ -1,4 +1,5 @@
 import { S } from '../cekirdek/durum.js';
+import { alanYaz } from '../cekirdek/havuz.js';
 import { bugunTarih, formatDate, formatDateTamYil } from '../cekirdek/tarih.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { LC, t } from '../dil/ceviri.js';
@@ -90,8 +91,7 @@ async function ooYazCekirdek(p, liste) {
   const sirali = [...liste].sort((a, b) => (a.tarih || '').localeCompare(b.tarih || ''));
   const temiz = liste.map(o => ({ ...o, id: o.id === 'legacy' ? ooYeniId() : o.id }));
   await db.collection('ozelPaketler').doc(p.id).update({ odemeler: temiz, tarih: sirali[0].tarih });
-  p.odemeler = temiz;
-  p.tarih = sirali[0].tarih;
+  alanYaz(p, { odemeler: temiz, tarih: sirali[0].tarih });
   _poll('ozelPaketler');
 }
 /** @param {OzelPaket} p */
@@ -210,10 +210,7 @@ export function baslat() {
     await ooYazCekirdek(p, liste);
     if (p.ogrenciId) await ogrenciOlayEkle(p.ogrenciId, null, null, olay, null, null, { ...ek, ...extra });
     const lp = S.ozelPaketler.find(x => x.id === p.id);
-    if (lp) {
-      lp.odemeler = p.odemeler;
-      lp.tarih = p.tarih;
-    }
+    if (lp) alanYaz(lp, { odemeler: p.odemeler, tarih: p.tarih });
   };
   ONAY_ISLEM.ozel_odeme_duzenle = ONAY_ISLEM.ozel_odeme;
   ONAY_ISLEM.ozel_odeme_sil = ONAY_ISLEM.ozel_odeme;

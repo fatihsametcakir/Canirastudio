@@ -1,5 +1,6 @@
 import { sarmala } from '../cekirdek/ekler.js';
 import { S } from '../cekirdek/durum.js';
+import { listeYaz } from '../cekirdek/havuz.js';
 import { simdikiZaman } from '../cekirdek/saat.js';
 import { ayKey } from '../cekirdek/tarih.js';
 import { db } from '../cekirdek/veritabani.js';
@@ -7,7 +8,14 @@ import { L3, LC } from '../dil/ceviri.js';
 import { ayHesapla } from '../hesap/ay-hesabi.js';
 import { ata__ODX, ata__ODX_ARR, ata__SDB_MAP } from '../hesap/sinif-donemleri.js';
 import { topbarBaslikSigdir } from '../ortak/gezinme.js';
-import { SUBE, SUBE_KOLEKSIYON, subeAktifMi, subeVarsayilanId, subeYenidenUygula } from '../sube/sube-verisi.js';
+import {
+  SUBE,
+  SUBE_KOLEKSIYON,
+  subeAktifMi,
+  subeVarsayilanId,
+  subeYenidenUygula,
+  subeAktifYaz
+} from '../sube/sube-verisi.js';
 import { YETKI_SAHIP_MI } from '../cekirdek/yetki.js';
 import { openRaporSayfa } from '../ortak/tam-sayfa.js';
 import { GIDER_AYARLARI, ata_GIDER_AYARLARI } from '../parametre/gider-verisi.js';
@@ -95,16 +103,16 @@ function tsSubeAyi(subeId, ga, ay) {
     } catch (e) {}
   };
   try {
-    SUBE.aktif = subeId;
+    subeAktifYaz(subeId);
     subeYenidenUygula();
     ata_GIDER_AYARLARI(ga);
     temizle();
     return ayHesapla(ay);
   } finally {
-    SUBE.aktif = a0;
+    subeAktifYaz(a0);
     ata_GIDER_AYARLARI(g0);
     KOL.forEach(k => {
-      S[k] = S0[k];
+      listeYaz(k, S0[k]);
     });
     temizle();
   }

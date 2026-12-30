@@ -1,6 +1,6 @@
-// State
+// Ortak veri: herkes okur, yalnız cekirdek/havuz.js değiştirir
 /** @type {Veri} */
-export let S = {
+export const S = {
   ogrenciler: [],
   siniflar: [],
   odemeler: [],

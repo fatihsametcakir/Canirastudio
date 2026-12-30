@@ -36,6 +36,7 @@ Kaynak bu klasördür; `test.html` ve `test-parca/` buradan üretilir, elle düz
    - Ortak parça (durum, metin, kayıt yazma) ayrı dosyaya alınır: ekran `x.js`, okunan durum `durum.js` / `x-verisi.js`, metin `x-metni.js`.
    - Kaydeden ya da süzen modül ekranı adıyla çizdirir: `ekraniCiz('siniflar')`, hepsi için `renderAll()` (`cekirdek/cizim.js`). Ekranın sahibi adını `cizimKur` ile bildirir.
    - Sayfa açılınca / pencere kapanınca yapılacak iş, sahibinin `baslat()` işlevinde `SAYFA_ACILINCA` / `PENCERE_KAPANINCA`ya yazılır.
-7. Stil sırası önemlidir: `1-temel` → `2-ekran` → `3-standart` (`stil/index.css`).
-8. Bir dosya 500 satırı geçmez (çeviri sözlükleri hariç); geçecekse konusuna göre bölünür.
-9. Yeni işlevin girişlerinin türü üstüne yazılır (`/** @param {Sinif} si @param {string} ogId */`); yeni veritabanı alanı `tipler.d.ts`e eklenir.
+7. Ortak veriyi (`S`, `S_RAW`) herkes okur, yalnız `cekirdek/havuz.js` değiştirir (single writer). Önce veritabanına yazılır, sonra ekrandaki kopya güncellenir: `kayitEkle('odemeler', od)`, `kayitCikar('odemeler', o => o.id === id)`, `kayitYenile('siniflar', id, { kayitlar })`, elde tutulan kayıtta `alanYaz(og, { durum: 'pasif' })`. "Şöyle olsaydı" hesabı: `listeDene('odemeler', geciciListe, () => hesaplaKayit(…))`; veri her koşulda geri döner. `hesap/` yalnız deneme yapabilir. `tools/havuz-denetimi.js` denetler.
+8. Stil sırası önemlidir: `1-temel` → `2-ekran` → `3-standart` (`stil/index.css`).
+9. Bir dosya 500 satırı geçmez (çeviri sözlükleri hariç); geçecekse konusuna göre bölünür.
+10. Yeni işlevin girişlerinin türü üstüne yazılır (`/** @param {Sinif} si @param {string} ogId */`); yeni veritabanı alanı `tipler.d.ts`e eklenir.

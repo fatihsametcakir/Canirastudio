@@ -1,6 +1,7 @@
 import { sinifAcikMi, telafiGectiMi, telafiKilitliMi } from './sinif-acilisi.js';
 import { sinifOlayEkle } from './sinif-gecmisi.js';
 import { S } from '../cekirdek/durum.js';
+import { kayitYenile } from '../cekirdek/havuz.js';
 import { AUTH } from '../cekirdek/oturum.js';
 import { bugunTarih, formatDate, otTarihStr } from '../cekirdek/tarih.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
@@ -254,8 +255,7 @@ export async function telafiKaydet(onayli) {
         L3('telafi dersi eklendi', 'make-up lesson added', 'добавлена отработка') +
         (c.tur === 'blok' ? ' (' + L3('2 saat blok', '2-hour block', '2 часа') + ')' : '')
     });
-    const i = S.siniflar.findIndex(x => x.id === c.siId);
-    if (i >= 0) S.siniflar[i] = { ...S.siniflar[i], telafiler: liste };
+    kayitYenile('siniflar', c.siId, { telafiler: liste });
     _poll('siniflar');
     renderAll();
     closeModal('m-telafi');
@@ -294,8 +294,7 @@ export function telafiSil(siId, id) {
               ' ' +
               L3('telafi dersi silindi', 'make-up lesson deleted', 'отработка удалена')
           });
-        const i = S.siniflar.findIndex(x => x.id === siId);
-        if (i >= 0) S.siniflar[i] = { ...S.siniflar[i], telafiler: liste };
+        kayitYenile('siniflar', siId, { telafiler: liste });
         _poll('siniflar');
         renderAll();
         if (_TEL) telafiCiz();

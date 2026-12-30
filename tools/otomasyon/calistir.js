@@ -75,6 +75,7 @@ const komut = (c, a, o = {}) => { const r = spawnSync(c, a, { cwd: KOK, encoding
   });
   // Dosyalar birbirine halka halinde bağlanmasın, hesap ekranlara bağlanmasın (teknik adı: architecture test)
   adim('bağlılık denetimi: halka yok, alt katman üst katmanı kullanmaz', () => { const b = require('../baglilik-denetimi'); try { return { hatalar: [], ozet: b.kos() }; } catch (e) { return { hatalar: ['  ✗ ' + e.message] }; } });
+  adim('ortak veri denetimi: yalnız kendi kapısından değişir', () => require('../havuz-denetimi').kos());
   // Uygulamayı açmaz, kaynağı okur (teknik adı: static type checking)
   adim('tür denetimi: kaynağın bütün klasörlerinde uyarı yok', () => require('../tur-denetimi').kos());
   adim('tür denetimi bozuk kaynağı yakalıyor mu', () => require('../tur-denetimi').kendiniDene());

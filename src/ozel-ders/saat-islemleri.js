@@ -1,5 +1,6 @@
 import { ekraniCiz } from '../cekirdek/cizim.js';
 import { PAGE, S } from '../cekirdek/durum.js';
+import { alanYaz } from '../cekirdek/havuz.js';
 import { simdikiZaman } from '../cekirdek/saat.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { ozelDusumPlani, ozelIadePlani, ozelPaketAktifMi } from '../hesap/ozel-ders.js';
@@ -29,8 +30,7 @@ export async function ozelIadeUygula(seans) {
       .collection('ozelPaketler')
       .doc(p.id)
       .update({ yapilanSaat: yeni, aktif: yeni < toplamS });
-    p.yapilanSaat = yeni;
-    p.aktif = yeni < toplamS;
+    alanYaz(p, { yapilanSaat: yeni, aktif: yeni < toplamS });
   }
   return plan;
 }
@@ -46,7 +46,7 @@ export async function ozelPaketAktifOnar() {
     const yeni = ozelPaketAktifMi(p);
     try {
       await db.collection('ozelPaketler').doc(p.id).update({ aktif: yeni });
-      p.aktif = yeni;
+      alanYaz(p, { aktif: yeni });
       const og = S.ogrenciler.find(o => o.id === p.ogrenciId);
       satirlar.push(
         (og ? ((og.ad || '') + ' ' + (og.soyad || '')).trim() : '?') +
@@ -86,7 +86,7 @@ export function otOtoDusKontrol() {
         .doc(s.id)
         .update({ dusuldu: true })
         .then(() => {
-          s.dusuldu = true;
+          alanYaz(s, { dusuldu: true });
           OT_ISLENEN.delete(s.id);
           if (PAGE === 'ozel') ekraniCiz('ozel-takvim');
         })
@@ -104,7 +104,7 @@ export function otOtoDusKontrol() {
         // Başka cihaz/sekme bu dersi zaten düşmüş mü? (çift düşmeyi önler)
         const taze = await db.collection('ozelSeanslar').doc(s.id).get();
         if (taze.exists && taze.data().dusuldu) {
-          Object.assign(s, taze.data());
+          alanYaz(s, taze.data());
           return;
         }
         let p = S.ozelPaketler.find(x => x.id === paketId);
@@ -135,7 +135,7 @@ export function otOtoDusKontrol() {
             await db.collection('ozelSeanslar').doc(s.id).update({ dusuldu: false });
             throw e;
           }
-          Object.assign(s, guncel); // ekran poll'unu beklemeden güncellensin
+          alanYaz(s, guncel); // ekran poll'unu beklemeden güncellensin
         }
         _poll('ozelPaketler');
         _poll('ozelSeanslar');
@@ -180,8 +180,7 @@ export async function ozelPaketTutarlilikOnar() {
         .collection('ozelPaketler')
         .doc(p.id)
         .update({ yapilanSaat: hedef, aktif: hedef < toplamS });
-      p.yapilanSaat = hedef;
-      p.aktif = hedef < toplamS;
+      alanYaz(p, { yapilanSaat: hedef, aktif: hedef < toplamS });
       const og = S.ogrenciler.find(o => o.id === p.ogrenciId);
       if (p.ogrenciId)
         await ogrenciOlayEkle(

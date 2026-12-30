@@ -1,4 +1,5 @@
 import { EDIT_OG, S, SEG_CINSIYET, ata_EDIT_OG, ata_SEG_CINSIYET } from '../cekirdek/durum.js';
+import { kayitEkle, kayitYenile } from '../cekirdek/havuz.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { t } from '../dil/ceviri.js';
 import { OG_UYE, ogUyeCiz } from './uye-turu.js';
@@ -142,14 +143,13 @@ export async function saveOgrenci() {
     if (EDIT_OG) {
       const eski = S.ogrenciler.find(o => o.id === EDIT_OG);
       await db.collection('ogrenciler').doc(EDIT_OG).update(data);
-      const idx = S.ogrenciler.findIndex(o => o.id === EDIT_OG);
-      if (idx >= 0) S.ogrenciler[idx] = { ...S.ogrenciler[idx], ...data };
+      kayitYenile('ogrenciler', EDIT_OG, { ...data });
       if (eski) ogrenciBilgiDegisiklikleriGunlukle(EDIT_OG, eski, data);
     } else {
       const result = await db
         .collection('ogrenciler')
         .add({ ...data, durum: 'aktif', kayitTarihi: new Date().toISOString() });
-      S.ogrenciler.push({ ...data, durum: 'aktif', id: result.id, _ct: Date.now() });
+      kayitEkle('ogrenciler', { ...data, durum: 'aktif', id: result.id, _ct: Date.now() });
       ogrenciOlayEkle(result.id, null, null, 'ogrenci_eklendi', null, null, {
         ozet: (data.ad + ' ' + (data.soyad || '')).trim()
       });

@@ -1,6 +1,7 @@
 /* Ders Düşme: hangi haktan düşüleceğini planlar ve kaydeder */
 import { L3, t } from '../dil/ceviri.js';
 import { S } from '../cekirdek/durum.js';
+import { alanDene, alanYaz, kayitYenile, listeDene } from '../cekirdek/havuz.js';
 import { hesaplaKayit } from '../hesap/ders-hakki.js';
 import { bugunTarih } from '../cekirdek/tarih.js';
 import { hesaplaOdemeDersTarihleri } from '../hesap/odeme-ders-tarihleri.js';
@@ -40,9 +41,7 @@ function ddPlan(siId, ogId, n, paketOnce) {
     kal = n - man,
     bugun = bugunTarih(),
     eskiK = si.kayitlar,
-    eskiO = S.odemeler,
     ods = [],
-    sonra = null,
     ucret = 0,
     hed = 0;
   var kayitlar = !man
@@ -65,8 +64,7 @@ function ddPlan(siId, ogId, n, paketOnce) {
               ])
             });
       });
-  try {
-    si.kayitlar = kayitlar;
+  var sonra = alanDene(si, { kayitlar }, () => {
     var sira = hesaplaOdemeDersTarihleri(ogId, siId).slice().reverse();
     if (paketOnce)
       sira = sira
@@ -92,22 +90,17 @@ function ddPlan(siId, ogId, n, paketOnce) {
       ods.push({ id: x.od.id, al: al, yeni: x.tarihler.length + ((x.od.iade && x.od.iade.ders) || 0) - al });
       kal -= al;
     });
-    S.odemeler = eskiO.map(function (o) {
-      var p = ods.find(function (q) {
-        return q.id === o.id;
-      });
-      return p
-        ? Object.assign({}, o, {
-            dersSayisiOzel: p.yeni,
-            dersDusum: (o.dersDusum || []).concat([{ adet: p.al, tarih: bugun }])
-          })
-        : o;
-    });
-    sonra = hesaplaKayit(ogId, siId);
-  } finally {
-    si.kayitlar = eskiK;
-    S.odemeler = eskiO;
-  }
+    return listeDene(
+      'odemeler',
+      S.odemeler.map(o => {
+        var p = ods.find(q => q.id === o.id);
+        return p
+          ? { ...o, dersSayisiOzel: p.yeni, dersDusum: (o.dersDusum || []).concat([{ adet: p.al, tarih: bugun }]) }
+          : o;
+      }),
+      () => hesaplaKayit(ogId, siId)
+    );
+  });
   return {
     si: si,
     k: k,
@@ -165,13 +158,8 @@ export async function dersDusYaz(siId, ogId, n, neden) {
     }
     throw e;
   }
-  S.odemeler = S.odemeler.map(function (o) {
-    var q = p.ods.find(function (z) {
-      return z.id === o.id;
-    });
-    return q ? Object.assign({}, o, q.ek) : o;
-  });
-  if (p.man) /** @type {Sinif} */ (p.si).kayitlar = p.kayitlar;
+  p.ods.forEach(q => kayitYenile('odemeler', q.id, q.ek));
+  if (p.man) alanYaz(p.si, { kayitlar: p.kayitlar });
   var ok = await ogrenciOlayEkle(
     ogId,
     siId,

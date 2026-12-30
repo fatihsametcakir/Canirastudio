@@ -4,6 +4,7 @@ import { _hodAsil } from './odeme-ders-tarihleri.js';
 import { DONEM_GUN, ogSiOd, sinifDonemIndex } from './sinif-donemleri.js';
 import { sinifSonrakiDers } from './sinif-gunleri.js';
 import { S } from '../cekirdek/durum.js';
+import { listeDene } from '../cekirdek/havuz.js';
 import { ayLabel, bugunTarih, otTarihStr } from '../cekirdek/tarih.js';
 import { L3, t } from '../dil/ceviri.js';
 
@@ -92,24 +93,30 @@ export function ogDonemZinciri(ogId, siId, ovr) {
  * @param {Tarih} [formTarih]
  */
 export function ogDonemGercek(ogId, siId, z, ovr, formTarih) {
-  const yedek = S.odemeler;
+  if (!ovr) return donemGercekHesapla(ogId, siId, z, ovr, formTarih);
+  const tarih = tarihMi(ovr.tarih) ? { tarih: /** @type {Tarih} */ (ovr.tarih) } : {},
+    aylar = ovr.aylar ? { aylar: ovr.aylar } : {};
+  return listeDene(
+    'odemeler',
+    S.odemeler.map(o => (o.id === ovr.id ? { ...o, ...tarih, ...aylar } : o)),
+    () => donemGercekHesapla(ogId, siId, z, ovr, formTarih)
+  );
+}
+const tarihMi = /** @param {string | undefined} x */ x => /^\d{4}-\d{2}-\d{2}$/.test(x || '');
+/**
+ * @param {string} ogId
+ * @param {string} siId
+ * @param {DonemZinciri} z
+ * @param {OdemeOnizleme} [ovr]
+ * @param {Tarih} [formTarih]
+ */
+function donemGercekHesapla(ogId, siId, z, ovr, formTarih) {
   try {
     const si = S.siniflar.find(x => x.id === siId),
       k = si && (si.kayitlar || []).find(x => x.ogrenciId === ogId);
     if (!si || (k && k.donduruldu && !donmaAktif(ogId, siId))) return null; // süresiz (eski) dondurmada dönüş belli değil; süreli dondurmada dönüş günü bilinir
     const tg = /** @param {Tarih} x */ x => new Date(x + 'T00:00:00'),
-      ar = /** @param {Tarih[]} l */ l => (l.length ? { bas: tg(l[0]), bitis: tg(l[l.length - 1]) } : null),
-      gecerli = /** @param {string | undefined} x */ x => /^\d{4}-\d{2}-\d{2}$/.test(x || '');
-    if (ovr)
-      S.odemeler = yedek.map(o =>
-        o.id === ovr.id
-          ? {
-              ...o,
-              ...(gecerli(ovr.tarih) ? { tarih: /** @type {Tarih} */ (ovr.tarih) } : {}),
-              ...(ovr.aylar ? { aylar: ovr.aylar } : {})
-            }
-          : o
-      );
+      ar = /** @param {Tarih[]} l */ l => (l.length ? { bas: tg(l[0]), bitis: tg(l[l.length - 1]) } : null);
     const od = _hodAsil(ogId, siId),
       harita = /** @type {Record<string, Partial<DonemAralik>>} */ ({}),
       hep = ogSiOd(ogId, siId).filter(o => o.tarih);
@@ -131,7 +138,7 @@ export function ogDonemGercek(ogId, siId, z, ovr, formTarih) {
       });
     });
     const t =
-      [...hep.map(o => o.tarih), ovr ? '' : gecerli(formTarih) ? /** @type {Tarih} */ (formTarih) : bugunTarih()]
+      [...hep.map(o => o.tarih), ovr ? '' : tarihMi(formTarih) ? /** @type {Tarih} */ (formTarih) : bugunTarih()]
         .sort()
         .pop() || bugunTarih();
     /** @type {Odeme} */
@@ -150,9 +157,11 @@ export function ogDonemGercek(ogId, siId, z, ovr, formTarih) {
     try {
       manuelKuralEkle(sim);
     } catch (e) {}
-    S.odemeler = [...S.odemeler, sim];
-    let l = (_hodAsil(ogId, siId).find(r => r.od.id === '__sim') || { tarihler: [] }).tarihler;
-    S.odemeler = S.odemeler.filter(o => o !== sim);
+    let l = listeDene(
+      'odemeler',
+      [...S.odemeler, sim],
+      () => (_hodAsil(ogId, siId).find(r => r.od.id === '__sim') || { tarihler: [] }).tarihler
+    );
     if (sonL && (si.telafiler || []).length) {
       // telafi dersi paketin sonunu geri çeker: kesilen günler sonraki döneme kayar
       const h = hesaplaKayit(ogId, siId, true),
@@ -170,8 +179,6 @@ export function ogDonemGercek(ogId, siId, z, ovr, formTarih) {
     return { harita, sonraki };
   } catch (e) {
     return null;
-  } finally {
-    S.odemeler = yedek;
   }
 }
 // Gösterim için: '3. Dönem' → EN 'Period 3', RU 'Период 3' (kayıtlı/onay metinleri Türkçe kalır)

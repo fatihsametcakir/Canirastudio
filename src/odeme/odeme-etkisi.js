@@ -1,5 +1,6 @@
 import { sarmala } from '../cekirdek/ekler.js';
 import { EDIT_ODEME, S } from '../cekirdek/durum.js';
+import { listeDene } from '../cekirdek/havuz.js';
 import { L3, t } from '../dil/ceviri.js';
 import { hesaplaKayit } from '../hesap/ders-hakki.js';
 import { manuelKuralEkle } from '../hesap/ogrenci-donemleri.js';
@@ -32,16 +33,11 @@ export function odemeEtki(orijinal, data) {
     return h ? { v: h.hak > 0 ? h.hak : -(h.borc || 0), bitis: h.hak > 0 ? h.bitisTarih : '' } : null;
   };
   var once = cift.map(oku),
-    yedek = S.odemeler,
-    sonra;
-  try {
-    S.odemeler = yedek.map(function (o) {
-      return o.id === orijinal.id ? Object.assign({}, o, d) : o;
-    });
-    sonra = cift.map(oku);
-  } finally {
-    S.odemeler = yedek;
-  }
+    sonra = listeDene(
+      'odemeler',
+      S.odemeler.map(o => (o.id === orijinal.id ? { ...o, ...d } : o)),
+      () => cift.map(oku)
+    );
   return cift
     .map(function (c, i) {
       return once[i] && sonra[i]
@@ -95,15 +91,8 @@ export function odemeEtkiYeni(data) {
     v = function (h) {
       return h.hak > 0 ? h.hak : -(h.borc || 0);
     },
-    yedek = S.odemeler,
     a = oku(),
-    b;
-  try {
-    S.odemeler = yedek.concat([Object.assign(manuelKuralEkle(Object.assign({}, data)), { id: '_dene' })]);
-    b = oku();
-  } finally {
-    S.odemeler = yedek;
-  }
+    b = listeDene('odemeler', [...S.odemeler, { ...manuelKuralEkle({ ...data }), id: '_dene' }], oku);
   return a && b ? { once: v(a), sonra: v(b), bitis: b.hak > 0 ? b.bitisTarih : '' } : null;
 }
 export function odEtkiYeniGoster() {

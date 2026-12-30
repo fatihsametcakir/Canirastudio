@@ -1,4 +1,5 @@
 import { EDIT_ODEME, S } from '../cekirdek/durum.js';
+import { listeDene } from '../cekirdek/havuz.js';
 import { L3, t } from '../dil/ceviri.js';
 import { onayGonderildiPopup, onayOdemeOzet } from '../onay/onay-talebi.js';
 import { closeModal } from '../ortak/pencere.js';
@@ -13,14 +14,11 @@ import { onayTalepGonder } from './odeme-onayi.js';
 function odemeIptalEtki(od) {
   // ödeme iptal edilirse kalan ders: önce → sonra (bellekte denenir)
   const a = hakSayi(od.ogrenciId, od.sinifId),
-    l = S.odemeler;
-  let b;
-  try {
-    S.odemeler = l.filter(x => x.id !== od.id);
-    b = hakSayi(od.ogrenciId, od.sinifId);
-  } finally {
-    S.odemeler = l;
-  }
+    b = listeDene(
+      'odemeler',
+      S.odemeler.filter(x => x.id !== od.id),
+      () => hakSayi(od.ogrenciId, od.sinifId)
+    );
   return a === null || b === null ? null : [a, b];
 }
 const eksi = n => (n < 0 ? '−' + -n : String(n));

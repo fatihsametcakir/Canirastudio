@@ -1,5 +1,6 @@
 import { veriKontrolHesapla } from './veri-denetimleri.js';
 import { S } from '../cekirdek/durum.js';
+import { alanYaz } from '../cekirdek/havuz.js';
 import { formatDateTamYil } from '../cekirdek/tarih.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { L3, t } from '../dil/ceviri.js';
@@ -124,7 +125,7 @@ export function tekrarKayitBirlestir(siId, ogId) {
         if (!b2.donduruldu) delete b2.donduruldu;
         yeni = guncel.filter(k => k.ogrenciId !== ogId || k.id === g[0].id).map(k => (k.id === g[0].id ? b2 : k));
         await db.collection('siniflar').doc(siId).update({ kayitlar: yeni });
-        si.kayitlar = /** @type {Kayit[]} */ (yeni);
+        alanYaz(si, { kayitlar: yeni });
         _poll('siniflar');
         ogrenciOlayEkle(ogId, siId, si.ad, 'hak_degisti', null, null, { ozet: 'Tekrarlı sınıf kaydı birleştirildi' });
         showToast('Kayıtlar birleştirildi ✓', 'success');

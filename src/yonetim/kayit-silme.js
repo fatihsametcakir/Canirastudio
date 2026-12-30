@@ -1,6 +1,7 @@
 import { kilitMetni, kullanimNedenleri } from './kullanim-nedenleri.js';
 import { adet, esc, gunluk, ham, kisiAd, sahipUyari } from './silme-kilidi-metin.js';
 import { S } from '../cekirdek/durum.js';
+import { kayitCikar } from '../cekirdek/havuz.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { L3 } from '../dil/ceviri.js';
 import { onayIste } from '../onay/onay-talebi.js';
@@ -265,7 +266,7 @@ export function skSec(i) {
         skCiz();
         toastGoster('✓ ' + L3('Silindi', 'Deleted', 'Удалено'));
         if (tur === 'egitmen') {
-          S.egitmenler = S.egitmenler.filter(e => e.id !== x.id);
+          kayitCikar('egitmenler', e => e.id === x.id);
           _poll('egitmenler');
         }
       } catch (e) {

@@ -2,6 +2,7 @@
 import { FS_API, FS_KEY, FS_PROJECT } from '../cekirdek/ortam.js';
 import { ikHam } from './islem-kaydi-alanlari.js';
 import { S } from '../cekirdek/durum.js';
+import { alanDene, listeDene } from '../cekirdek/havuz.js';
 import { authToken, onayKendiEposta } from '../cekirdek/oturum.js';
 import { fromFS, fsFetch, toFS } from '../cekirdek/firestore.js';
 import { IK } from './islem-kaydi-durumu.js';
@@ -223,16 +224,12 @@ function ikAktifOz(g) {
   const og = S.ogrenciler.find(x => x.id === g.ogrenciId);
   if (og && og.durum === 'pasif' && !gec.some(x => x.id && x.id === g.id)) {
     // Kayıt anı: öğrenci aktife alınmış gibi hesaplanır, veri aynı satırda geri konur (ekran çizilmez)
-    const liste = S.ogrenciGecmisi;
     try {
-      S.ogrenciGecmisi = liste.concat([g]);
-      og.durum = 'aktif';
-      o.hak = pasifHakListe(og.id).map(x => [x.sinifId, x.v]);
+      o.hak = listeDene('ogrenciGecmisi', [...S.ogrenciGecmisi, g], () =>
+        alanDene(og, { durum: 'aktif' }, () => pasifHakListe(og.id).map(x => [x.sinifId, x.v]))
+      );
     } catch (e) {
       delete o.hak;
-    } finally {
-      S.ogrenciGecmisi = liste;
-      og.durum = 'pasif';
     }
   } else {
     // Eski kayıt: aktife almanın hemen ardından yazılan 'N dersle aktif edildi' satırlarından; satır yoksa ders 0'dı

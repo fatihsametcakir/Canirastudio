@@ -1,6 +1,7 @@
 import { iptalGectiMi, iptalGirisEkle, iptalKilitliMi } from '../sinif/ders-iptali.js';
 import { renderTatilListe } from './tatiller.js';
 import { S } from '../cekirdek/durum.js';
+import { kayitYenile } from '../cekirdek/havuz.js';
 import { sarmala } from '../cekirdek/ekler.js';
 import { bugunTarih, formatDate } from '../cekirdek/tarih.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
@@ -192,10 +193,7 @@ export function baslat() {
                 ad +
                 ')'
             });
-            var j = S.siniflar.findIndex(function (x) {
-              return x.id === id;
-            });
-            if (j >= 0) S.siniflar[j] = Object.assign({}, S.siniflar[j], { iptalTarihleri: iptal, iptalGiris: giris });
+            kayitYenile('siniflar', id, { iptalTarihleri: iptal, iptalGiris: giris });
           }
           _poll('siniflar');
           closeModal('m-tatil');

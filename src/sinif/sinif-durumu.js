@@ -1,8 +1,9 @@
 import { S } from '../cekirdek/durum.js';
+import { kayitYenile } from '../cekirdek/havuz.js';
 import { bugunTarih, formatDate } from '../cekirdek/tarih.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { L3 } from '../dil/ceviri.js';
-import { ogrenciSinifDegistirOdemeleriBol } from '../hesap/sinif-degisikligi.js';
+import { ogrenciSinifDegistirOdemeleriBol } from '../odeme/sinif-degisikligi.js';
 import { ONAY_ISLEM, OnayGecersiz } from '../onay/onay-islemleri.js';
 import { onayIste, onayMesaji } from '../onay/onay-talebi.js';
 import { confirm_ } from '../ortak/pencere.js';
@@ -97,11 +98,8 @@ export function baslat() {
       .collection('siniflar')
       .doc(BIRLESTIR_KAYNAK)
       .update({ durum: 'pasif', kapanisTarihi: bugunTarih(), kayitlar: kalanKayitlar });
-    const kIdx = S.siniflar.findIndex(s => s.id === BIRLESTIR_KAYNAK);
-    if (kIdx >= 0)
-      S.siniflar[kIdx] = { ...S.siniflar[kIdx], kayitlar: kalanKayitlar, durum: 'pasif', kapanisTarihi: bugunTarih() };
-    const hIdx = S.siniflar.findIndex(s => s.id === hedefId);
-    if (hIdx >= 0) S.siniflar[hIdx] = { ...S.siniflar[hIdx], kayitlar: yeniKayitlar };
+    kayitYenile('siniflar', BIRLESTIR_KAYNAK, { kayitlar: kalanKayitlar, durum: 'pasif', kapanisTarihi: bugunTarih() });
+    kayitYenile('siniflar', hedefId, { kayitlar: yeniKayitlar });
     for (const k of kaynakKayitlar) {
       await ogrenciOlayEkle(k.ogrenciId, BIRLESTIR_KAYNAK, kaynak.ad, 'cikis', null, null, ek);
       await ogrenciOlayEkle(k.ogrenciId, hedefId, hedef.ad, 'giris', null, null, ek);

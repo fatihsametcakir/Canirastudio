@@ -4,6 +4,7 @@ import { AUTH } from '../cekirdek/oturum.js';
 import { db } from '../cekirdek/veritabani.js';
 import { L3 } from '../dil/ceviri.js';
 import { S } from '../cekirdek/durum.js';
+import { alanYaz, kayitEkle, kayitYenile } from '../cekirdek/havuz.js';
 
 // Kayıt geçmişi günlüğü — dondurma/çözme/çıkış olaylarını tarihiyle birlikte kaydeder.
 // Mevcut "kayitlar" yapısına dokunmaz, ayrı ve ek bir alan olarak tutulur.
@@ -48,21 +49,20 @@ export async function durumTekKayit(id, alan, olaylar, odemeler) {
   }
   const bas = ops.length - olaylar.length;
   olaylar.forEach((o, i) => {
-    if (!S.ogrenciGecmisi.some(g => g.id === ids[bas + i])) S.ogrenciGecmisi.push({ ...o, id: ids[bas + i] });
+    if (!S.ogrenciGecmisi.some(g => g.id === ids[bas + i])) kayitEkle('ogrenciGecmisi', { ...o, id: ids[bas + i] });
   });
   (odemeler || []).forEach(x => {
-    const i = S.odemeler.findIndex(z => z.id === x.id);
-    if (i >= 0) S.odemeler[i] = { ...S.odemeler[i], iade: x.iade };
+    kayitYenile('odemeler', x.id, { iade: x.iade });
   });
   const o = S.ogrenciler.find(z => z.id === id);
-  if (o) Object.assign(o, alan);
+  if (o) alanYaz(o, alan);
 }
 /** @param {string | null} ogrenciId @param {string | null} sinifId @param {string | null} sinifAdi @param {string} olay @param {string | null} [eskiDeger] @param {string | null} [yeniDeger] @param {any} [ek] */
 export async function ogrenciOlayEkle(ogrenciId, sinifId, sinifAdi, olay, eskiDeger, yeniDeger, ek) {
   try {
     const yeniKayit = ogrenciOlayKaydi(ogrenciId, sinifId, sinifAdi, olay, eskiDeger, yeniDeger, ek);
     const result = await db.collection('ogrenciGecmisi').add(yeniKayit);
-    S.ogrenciGecmisi.push({ ...yeniKayit, id: result.id });
+    kayitEkle('ogrenciGecmisi', { ...yeniKayit, id: result.id });
     return true;
   } catch (e) {
     /* günlük tutulamazsa ana işlemi engellemez */ return false;

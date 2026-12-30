@@ -1,4 +1,5 @@
 import { CUR_OZEL_PAKET, S, ata_CUR_OZEL_PAKET } from '../cekirdek/durum.js';
+import { alanYaz } from '../cekirdek/havuz.js';
 import { bugunTarih, formatDate } from '../cekirdek/tarih.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { LC, t } from '../dil/ceviri.js';
@@ -158,10 +159,11 @@ export async function osUygula() {
   } else {
     const yeniToplam = Math.round(((Number(p.toplamSaat) || 0) + miktar) * 10) / 10;
     setSyncing(true);
+    alanYaz(p, { saatGecmis: ozelSaatIz(p, 'toplam', miktar) });
     await db
       .collection('ozelPaketler')
       .doc(CUR_OZEL_PAKET)
-      .update({ toplamSaat: yeniToplam, aktif: true, saatGecmis: (p.saatGecmis = ozelSaatIz(p, 'toplam', miktar)) });
+      .update({ toplamSaat: yeniToplam, aktif: true, saatGecmis: p.saatGecmis });
     await ozelPaketDuzenIzi(p, ozelPaketFarklar({ toplamSaat: yeniToplam - miktar }, { toplamSaat: yeniToplam }));
     _poll('ozelPaketler');
     setSyncing(false);

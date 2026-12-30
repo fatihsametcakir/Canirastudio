@@ -1,11 +1,12 @@
 import { CUR_KAYIT, CUR_OG_DETAY, CUR_SINIF, S, S_RAW } from '../cekirdek/durum.js';
+import { alanYaz, kayitYenile } from '../cekirdek/havuz.js';
 import { addDays, bugunTarih } from '../cekirdek/tarih.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { txCevir } from '../dil/otomatik-ceviri.js';
 import { hesaplaKayit } from '../hesap/ders-hakki.js';
 import { dersSiniri } from '../hesap/ders-saati.js';
 import { donmaAktif, donmaDersSay, donmaKullanim, donmaSonu } from '../hesap/dondurma-kurallari.js';
-import { ogrenciSinifDegistirOdemeleriBol } from '../hesap/sinif-degisikligi.js';
+import { ogrenciSinifDegistirOdemeleriBol } from '../odeme/sinif-degisikligi.js';
 import { sinifCikarOnayaGonder, sinifCikarUyariMetni } from './siniftan-cikarma.js';
 import { ONAY_ISLEM, OnayGecersiz } from '../onay/onay-islemleri.js';
 import { onayIste, onayMesaji } from '../onay/onay-talebi.js';
@@ -284,18 +285,16 @@ export async function ogrenciSinifTasiOrtak(ogId, eskiSiId, yeniSiId, eskiKayitI
       if (og0 && Array.isArray(og0.subeIds) && !og0.subeIds.includes(hs)) {
         const ni = [...og0.subeIds, hs];
         await db.collection('ogrenciler').doc(ogId).update({ subeIds: ni });
-        og0.subeIds = ni;
+        alanYaz(og0, { subeIds: ni });
         const ro = ((S_RAW && S_RAW.ogrenciler) || []).find(o => o.id === ogId);
-        if (ro) ro.subeIds = ni;
+        if (ro) alanYaz(ro, { subeIds: ni });
       }
     } catch (e) {
       console.warn('subeIds güncellenemedi', e);
     }
   }
-  const iE = S.siniflar.findIndex(x => x.id === eskiSiId);
-  if (iE >= 0) S.siniflar[iE] = { ...S.siniflar[iE], kayitlar: eskiKalan };
-  const iH = S.siniflar.findIndex(x => x.id === yeniSiId);
-  if (iH >= 0) S.siniflar[iH] = { ...S.siniflar[iH], kayitlar: hedefYeni };
+  kayitYenile('siniflar', eskiSiId, { kayitlar: eskiKalan });
+  kayitYenile('siniflar', yeniSiId, { kayitlar: hedefYeni });
   _poll('siniflar');
   _poll('odemeler');
   const tasindiMi = bolSonuc.tasinanTam + bolSonuc.bolunen > 0;
@@ -400,8 +399,7 @@ export async function ogDetaySinifEkleYap(siId, tasinacakSiId) {
         ? mevcutKayitlar
         : [...mevcutKayitlar, yeniKayit];
       await db.collection('siniflar').doc(siId).update({ kayitlar });
-      const idx = S.siniflar.findIndex(s => s.id === siId);
-      if (idx >= 0) S.siniflar[idx] = { ...S.siniflar[idx], kayitlar };
+      kayitYenile('siniflar', siId, { kayitlar });
       _poll('siniflar');
       renderAll();
       ekraniCiz('ogrenci-detayi');

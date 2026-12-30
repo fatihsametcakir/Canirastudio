@@ -1,4 +1,5 @@
 import { S } from '../cekirdek/durum.js';
+import { kayitEkle } from '../cekirdek/havuz.js';
 import { t } from '../dil/ceviri.js';
 import { ogSayilanAktifMi } from '../ogrenci/ogrenci-bilgi.js';
 import { closeModal } from '../ortak/pencere.js';
@@ -24,7 +25,7 @@ export function demoOgrenciSec(ogId) {
   let og;
   if (!ogId) {
     og = /** @type {Ogrenci} */ ({ id: '__demo__', ad: 'Demo', soyad: 'Öğrenci', durum: 'aktif' });
-    if (!S.ogrenciler.find(o => o.id === '__demo__')) S.ogrenciler.push(og);
+    if (!S.ogrenciler.find(o => o.id === '__demo__')) kayitEkle('ogrenciler', og);
   } else {
     og = S.ogrenciler.find(o => o.id === ogId);
     if (!og) return;

@@ -1,6 +1,7 @@
 // Ödeme formundan kaydedilecek verinin çıkarılması
 import { OD_AYLAR, OD_ESKI_AYLAR, OD_TIP } from './form-durumu.js';
 import { EDIT_ODEME, S } from '../cekirdek/durum.js';
+import { listeDene } from '../cekirdek/havuz.js';
 import { hesaplaOdemeDersTarihleri } from '../hesap/odeme-ders-tarihleri.js';
 import { hesaplaKayit } from '../hesap/ders-hakki.js';
 
@@ -50,17 +51,14 @@ export function cakismaTelafiUygula(orijinal, data) {
     if (!(a && a.length && b && b.length && a[a.length - 1] === b[0])) return false;
     const h0 = hesaplaKayit(og, si);
     if (!h0) return false;
-    const yedek = S.odemeler;
-    const dene = ozel => {
-      S.odemeler = yedek.map(o =>
-        o.id === orijinal.id ? { ...o, ...data, ...(ozel != null ? { dersSayisiOzel: ozel } : {}) } : o
+    const dene = ozel =>
+      listeDene(
+        'odemeler',
+        S.odemeler.map(o =>
+          o.id === orijinal.id ? { ...o, ...data, ...(ozel != null ? { dersSayisiOzel: ozel } : {}) } : o
+        ),
+        () => hesaplaKayit(og, si)
       );
-      try {
-        return hesaplaKayit(og, si);
-      } finally {
-        S.odemeler = yedek;
-      }
-    };
     const h1 = dene(null);
     if (!h1 || h1.hak === h0.hak) return false;
     const h2 = dene(b.length - 1);

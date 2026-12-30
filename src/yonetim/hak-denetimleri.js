@@ -1,5 +1,6 @@
 /* Veri Kontrolü: ders hakkı denetimleri (hiçbir şeyi değiştirmez) */
 import { S } from '../cekirdek/durum.js';
+import { alanDene, listeDene } from '../cekirdek/havuz.js';
 import { ogAsistanMi } from '../ogrenci/ogrenci-bilgi.js';
 import { L3, t } from '../dil/ceviri.js';
 import { hesaplaKayit } from '../hesap/ders-hakki.js';
@@ -163,7 +164,6 @@ export function pasifHakDenetimi(r) {
         const pt = (ev && ev.tarih) || (o.pasifTarih ? bugunTarihDe(new Date(o.pasifTarih)) : '');
         // Geçici: öğrenci "yarın aktife alınmış" gibi hesaplanır (pasif aralığı donar, borç sayılır); hesap bitince geçici olaylar ve durum geri alınır
         let h = null;
-        const eski = o.durum;
         const _gec = [];
         try {
           const y = simdikiZaman();
@@ -176,14 +176,10 @@ export function pasifHakDenetimi(r) {
             if (_t) _gec.push({ id: '_gec1', ogrenciId: o.id, olay: 'pasif', tarih: _t });
           }
           _gec.push({ id: '_gec2', ogrenciId: o.id, olay: 'aktif', tarih: ys, olusturma: Date.now() });
-          S.ogrenciGecmisi = (S.ogrenciGecmisi || []).concat(_gec);
-          o.durum = 'aktif';
-          h = hesaplaKayit(k.ogrenciId, si.id);
-        } catch (e) {
-        } finally {
-          o.durum = eski;
-          S.ogrenciGecmisi = (S.ogrenciGecmisi || []).filter(g => !_gec.includes(g));
-        }
+          h = listeDene('ogrenciGecmisi', [...(S.ogrenciGecmisi || []), ..._gec], () =>
+            alanDene(o, { durum: 'aktif' }, () => hesaplaKayit(k.ogrenciId, si.id))
+          );
+        } catch (e) {}
         if (!h) return;
         const hak = h.hak || 0,
           borc = h.borc || 0;
@@ -250,14 +246,14 @@ export function eskiKuralDenetimi(r) {
             b = null;
           try {
             a = hesaplaKayit(k.ogrenciId, si.id);
-            S.odemeler = _orijOd.map(x =>
-              x.ogrenciId === k.ogrenciId && x.sinifId === si.id && !x.zincirDevam ? { ...x, zincirDevam: true } : x
+            b = listeDene(
+              'odemeler',
+              _orijOd.map(x =>
+                x.ogrenciId === k.ogrenciId && x.sinifId === si.id && !x.zincirDevam ? { ...x, zincirDevam: true } : x
+              ),
+              () => hesaplaKayit(k.ogrenciId, si.id)
             );
-            b = hesaplaKayit(k.ogrenciId, si.id);
-          } catch (_) {
-          } finally {
-            S.odemeler = _orijOd;
-          }
+          } catch (_) {}
           if (!a || !b) return;
           const gA = a.hak > 0 ? a.hak : -(a.borc || 0),
             gB = b.hak > 0 ? b.hak : -(b.borc || 0); // hak yoksa gecikme (−N) olarak kıyasla

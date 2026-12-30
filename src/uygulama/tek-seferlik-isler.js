@@ -1,5 +1,6 @@
 import { sarmala } from '../cekirdek/ekler.js';
 import { EDIT_ODEME, S } from '../cekirdek/durum.js';
+import { alanYaz } from '../cekirdek/havuz.js';
 import { AUTH } from '../cekirdek/oturum.js';
 import { db } from '../cekirdek/veritabani.js';
 import { buildAyGrid } from '../odeme/donem-secimi.js';
@@ -84,7 +85,7 @@ export function baslat() {
       for (var k = 0; k < eksik.length; k++) {
         await db.collection('ozelSeanslar').doc(eksik[k].id).update({ studyo: 1 });
         ok++;
-        eksik[k].studyo = 1;
+        alanYaz(eksik[k], { studyo: 1 });
       }
       localStorage.setItem('studyoMig1', '1');
       if (ok && typeof showToast === 'function') showToast(ok + ' eski özel ders Stüdyo 1 olarak güncellendi');

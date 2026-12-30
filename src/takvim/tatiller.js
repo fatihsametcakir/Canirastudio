@@ -1,4 +1,5 @@
 import { S } from '../cekirdek/durum.js';
+import { kayitCikar, kayitEkle } from '../cekirdek/havuz.js';
 import { simdikiZaman } from '../cekirdek/saat.js';
 import { bugunTarih, formatDate } from '../cekirdek/tarih.js';
 import { db } from '../cekirdek/veritabani.js';
@@ -25,7 +26,7 @@ export async function tatilSil(id) {
   try {
     const _y = yedekAl([['tatiller', id]]);
     await db.collection('tatiller').doc(id).delete();
-    S.tatiller = S.tatiller.filter(t => t.id !== id);
+    kayitCikar('tatiller', t => t.id === id);
     renderTatilListe();
     renderAll();
     if (_y.length) geriAlBildirimi('Tatil günü silindi', () => yedegiGeriYukle(_y, () => renderTatilListe()));
@@ -53,7 +54,7 @@ export async function tatilEkle() {
   setSyncing(true);
   try {
     const result = await db.collection('tatiller').add({ tarih, ad: ad || 'Tatil', olusturma: Date.now() });
-    S.tatiller.push({ tarih, ad: ad || 'Tatil', id: result.id });
+    kayitEkle('tatiller', { tarih, ad: ad || 'Tatil', id: result.id });
     document.getElementById('tatil-tarih').value = '';
     document.getElementById('tatil-ad').value = '';
     closeModal('m-tatil');
