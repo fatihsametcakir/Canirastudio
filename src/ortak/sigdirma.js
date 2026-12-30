@@ -1,17 +1,24 @@
 // Ders satırı (örn. '4 ders (0 paket + 4 manuel = toplam 4) · Bitiş: 23 Ara') sığmazsa puntosu küçülür; alt satıra geçmez
+// Gizliyken çizilen yazı ölçülemez; içerik aynı kalırsa ekran açılınca yeniden de çizilmez. Görünür olduğu an, boyanmadan sığdırılır
+let yaziTuru = 0; // yazı tipi inince artar: yedek yazı tipiyle alınan ölçü geçersiz sayılır
+/** @type {ResizeObserver | null} */
+const gorununce =
+  typeof ResizeObserver === 'function'
+    ? new ResizeObserver(l => {
+        l = l.filter(x => /** @type {HTMLElement} */ (x.target).offsetParent);
+        l.forEach(x => /** @type {ResizeObserver} */ (gorununce).unobserve(x.target));
+        if (l.length) odemeSatirSigdir();
+      })
+    : null;
 export function odemeSatirSigdir() {
   // Eşzamanlı çalışır: içerik yeniden çizildiğinde ilk boyamadan ÖNCE sığdırılır (büyüyüp küçülme titremesi olmasın)
   document.querySelectorAll('.tek-satir-sigdir').forEach(el => {
-    if (!el.offsetParent) return;
+    if (!el.offsetParent) {
+      if (gorununce) gorununce.observe(el);
+      return;
+    }
     // Metin, genişlik ve son punto aynıysa baştan denemez (pırpır yasağı)
-    const _tk = () =>
-      el.textContent +
-      '|' +
-      el.clientWidth +
-      '|' +
-      el.style.fontSize +
-      '|' +
-      (document.fonts ? document.fonts.status : '');
+    const _tk = () => el.textContent + '|' + el.clientWidth + '|' + el.style.fontSize + '|' + yaziTuru;
     if (el.__tk && el.__tk === _tk()) return;
     if (!el.dataset.f0) el.dataset.f0 = parseFloat(getComputedStyle(el).fontSize) || 11;
     let f = parseFloat(el.dataset.f0),
@@ -93,6 +100,7 @@ export function baslat() {
   // Yazı tipi geç inerse (ilk açılış) yedek yazı tipiyle alınan ölçü yanlış kalıp yazı kesiliyordu: inince bir kez daha
   if (document.fonts && document.fonts.addEventListener)
     document.fonts.addEventListener('loadingdone', () => {
+      yaziTuru++;
       try {
         odemeSatirSigdir();
       } catch (e) {}

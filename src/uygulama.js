@@ -142,6 +142,7 @@ import './ana-sayfa/ogrenci-dagilimi.js';
 import './giris/giris-ekrani.js';
 import './ogrenci/bilgi-yildizlama.js';
 import './yoklama/yoklama-al.js';
+import './odeme/manuel-ders.js';
 import './sinif/telafi.js';
 import './egitmen-paneli/yoklama.js';
 import './kayit-formu/belge.js';

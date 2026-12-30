@@ -1,3 +1,4 @@
+import { sinifCikarDugme } from './sinif-cikar-kurali.js';
 import { CUR_KAYIT, CUR_SINIF, S, ata_CUR_KAYIT, ata_CUR_SINIF } from '../cekirdek/durum.js';
 import { bitisEtiket, formatDateUzun } from '../cekirdek/tarih.js';
 import { L3 } from '../dil/ceviri.js';
@@ -83,6 +84,7 @@ export function openKayitIslem(siId, kayitId) {
       </div>
       <div class="kt-not">${turKilit ? L3('Paketinde ders hakkı var. Tür, dersler bitince değiştirilebilir.', 'The package still has lessons. The type can be changed once they are used.', 'В пакете ещё есть занятия. Тип можно изменить, когда они закончатся.') : L3('Kaydırın ya da dokunun; değişiklik onayınızla yapılır.', 'Swipe or tap; the change is made after you confirm.', 'Проведите или нажмите; изменение — после подтверждения.')}</div>
     </div>
+    ${sinifCikarDugme(k.ogrenciId, siId, 'silKayit()')}
 `;
   const og2 = S.ogrenciler.find(o => o.id === k.ogrenciId);
   const pasifeBtn = document.getElementById('btn-pasife-al');

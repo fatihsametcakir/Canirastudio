@@ -1,3 +1,4 @@
+import { sinifCikarDugme } from './sinif-cikar-kurali.js';
 import { OGE_SEC, ogeBtnMetin, ogeOzet } from './baska-sinifa-ekle.js';
 import { dersHareketHtml } from './ders-hareketleri-ekrani.js';
 import { kayitOzet } from './kayit-ozeti.js';
@@ -216,6 +217,7 @@ export function renderOgDetay() {
             );
           })()}
           ${tasiBlok}
+          ${sinifCikarDugme(og.id, si.id, `ogDetaySinifSil('${si.id}','${k ? k.id : ''}')`)}
         </div>`;
         })
         .join('');

@@ -1,5 +1,5 @@
 import { S } from '../cekirdek/durum.js';
-import { alanDene, alanYaz, kayitEkle, kayitYenile, listeDene } from '../cekirdek/havuz.js';
+import { alanDene, alanYaz, kayitEkle, listeDene } from '../cekirdek/havuz.js';
 import { bugunTarih } from '../cekirdek/tarih.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { L3, t } from '../dil/ceviri.js';
@@ -137,21 +137,4 @@ export function manuelHediyeyeCevir(siId, ogId) {
       veriKontrolAc();
     }
   );
-}
-// Bir öğrencinin bir sınıftaki TÜM paket ödemelerine paketTipi:true işler —
-// kayıt sınıftan kaldırılmadan ÖNCE çağrılmalı. Böylece kayıt silindikten
-// sonra bile hesaplaOdemeDersTarihleri/sinifGelirDonemProrated bu öğrencinin
-// (o ana kadar) GERÇEKTEN KAZANILMIŞ hakedişini eğitmenin raporunda saymaya
-// devam eder — "sınıftan çıkarınca eğitmenin hakedişi kaybolmasın" kuralı.
-/** @param {string} ogId @param {string} siId */
-export async function paketOdemeleriniIsaretle(ogId, siId) {
-  const dokunulacaklar = S.odemeler.filter(o => o.ogrenciId === ogId && o.sinifId === siId && !o.paketTipi);
-  for (const od of dokunulacaklar) {
-    try {
-      await db.collection('odemeler').doc(od.id).update({ paketTipi: true });
-      kayitYenile('odemeler', od.id, { paketTipi: true });
-    } catch (e) {
-      /* işaretleme başarısız olursa ana işlemi engellemez */
-    }
-  }
 }

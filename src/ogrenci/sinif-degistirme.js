@@ -7,7 +7,6 @@ import { hesaplaKayit } from '../hesap/ders-hakki.js';
 import { dersSiniri } from '../hesap/ders-saati.js';
 import { donmaAktif, donmaDersSay, donmaKullanim, donmaSonu } from '../hesap/dondurma-kurallari.js';
 import { ogrenciSinifDegistirOdemeleriBol } from '../odeme/sinif-degisikligi.js';
-import { sinifCikarOnayaGonder, sinifCikarUyariMetni } from './siniftan-cikarma.js';
 import { ONAY_ISLEM, OnayGecersiz } from '../onay/onay-islemleri.js';
 import { onayIste, onayMesaji } from '../onay/onay-talebi.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
@@ -429,16 +428,6 @@ export function ogDetaySinifTasi(siId) {
   if (!si) return;
   tasimaOnayAc({ kaynak: 'detay', ogId: og.id, hedefId: hId }, [si], false);
 }
-/** @param {string} siId @param {string} kayitId */
-export async function ogDetaySinifSil(siId, kayitId) {
-  const si = S.siniflar.find(s => s.id === siId);
-  const k = si && (si.kayitlar || []).find(x => x.id === kayitId);
-  if (!k) return;
-  confirm_('Sınıftan Çıkar', onayMesaji(sinifCikarUyariMetni(k.ogrenciId, siId), 'sinif_cikar'), () =>
-    sinifCikarOnayaGonder(siId, k)
-  );
-}
-
 // Başka modüllerden değiştirilebilen değerler
 export function ata_SO_MUSAIT(v) {
   return (SO_MUSAIT = v);
