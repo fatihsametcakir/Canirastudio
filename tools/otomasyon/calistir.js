@@ -113,8 +113,7 @@ const komut = (c, a, o = {}) => { const r = spawnSync(c, a, { cwd: KOK, encoding
   for (const d of ['test.html', 'index.html']) await adim(`tek satırlık yazılar kutusuna sığıyor (gizli ekran, geç yazı tipi) [${d}]`, async () => require('./gizli-sigdir').kos(d));
   for (const d of ['test.html', 'index.html']) await adim(`Sınıftan Çıkar: dersi olan çıkamaz, para değişmez [${d}]`, async () => require('./sinif-cikar').kos({ dosya: d }));
   for (const d of ['test.html', 'index.html']) await adim(`Özel Dersler sekmesinde aktif öğrenci sayısı [${d}]`, async () => require('./ozel-sayi').kos({ dosya: d }));
-  // Canlıya alınınca 'index.html' de eklenir
-  for (const d of ['test.html']) await adim(`Başlık ve dağılım düğmesi EN/RU'da Türkçedeki boyda [${d}]`, async () => require('./baslik-dil').kos({ dosya: d }));
+  for (const d of ['test.html', 'index.html']) await adim(`Başlık ve dağılım düğmesi EN/RU'da Türkçedeki boyda [${d}]`, async () => require('./baslik-dil').kos({ dosya: d }));
   for (const d of ['test.html', 'index.html']) await adim(`Ödemeler'de özel ders sırası: eksik, devam eden, biten [${d}]`, async () => require('./ozel-odeme-sira').kos({ dosya: d }));
   for (const d of ['test.html', 'index.html']) await adim(`çoklu sınıf seçimi: Vazgeç / Tamam [${d}]`, async () => require('./coklu-secim').kos({ dosya: d }));
   for (const d of ['test.html', 'index.html']) await adim(`Eski Öğrenciler: son ödeme en yeni ödemenin tarihi [${d}]`, async () => { const r = await require('./eski-ogrenci-tarih').kos({ dosya: d }); return { hatalar: r.hatalar, ozet: r.ozet }; });
