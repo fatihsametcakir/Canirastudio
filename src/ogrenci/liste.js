@@ -134,9 +134,10 @@ export function renderOgrenciler() {
   const sinifsizlar = [];
   const ozelOgr = [];
   const asistanlar = [];
-  // Özel ders kartına girer mi; sınıf gruplarına yalnız öğrencinin kendi durumu süzgece uyuyorsa girer
-  const ozelde = og =>
-    OG_FILTER !== 'dondu' && !!ogOzelDurum(og) && (OG_FILTER === 'hepsi' || ogOzelDurum(og) === OG_FILTER);
+  // Özel ders kartına girer mi (paketi biten aktif öğrenci de, 'Paketi Bitti' etiketiyle); sınıf gruplarına yalnız öğrencinin kendi durumu süzgece uyuyorsa girer
+  const ozelde = og => OG_FILTER !== 'dondu' && !!ogOzelDurum(og);
+  // Aktif'te karttaki sayı yalnız süren paketler: Özel Dersler → 'Öğrenciler N' ile aynı
+  const ozelSay = arr => (OG_FILTER === 'aktif' ? arr.filter(o => ogOzelDurum(o) === 'aktif') : arr).length;
   const grupta = og =>
     OG_FILTER === 'hepsi' ||
     OG_FILTER === 'dondu' ||
@@ -164,7 +165,8 @@ export function renderOgrenciler() {
     g.sort((a, b) => (a.ad + (a.soyad || '')).localeCompare(b.ad + (b.soyad || ''), 'tr'))
   );
   sinifsizlar.sort((a, b) => (a.ad + (a.soyad || '')).localeCompare(b.ad + (b.soyad || ''), 'tr'));
-  ozelOgr.sort((a, b) => (a.ad + (a.soyad || '')).localeCompare(b.ad + (b.soyad || ''), 'tr'));
+  const bitti = o => ((o.durum || 'aktif') === 'aktif' && ogOzelDurum(o) === 'pasif' ? 1 : 0); // paketi bitenler altta
+  ozelOgr.sort((a, b) => bitti(a) - bitti(b) || (a.ad + (a.soyad || '')).localeCompare(b.ad + (b.soyad || ''), 'tr'));
   asistanlar.sort((a, b) => (a.ad + (a.soyad || '')).localeCompare(b.ad + (b.soyad || ''), 'tr'));
   function row(og, sn, goster, num, renk, kapsam) {
     const ozelSatir = kapsam === 'ozel';
@@ -181,7 +183,7 @@ export function renderOgrenciler() {
       ? '<span class="badge badge-gray" style="font-size:9px;padding:1px 5px;">' + t('filter_pasif') + '</span>'
       : '';
     const _ak = p || ozelSatir ? [] : ogAcikKayitlar(og.id);
-    // Özel ders paketi bitmiş, hiçbir sınıfta da kaydı yok: 'Sınıfsız'da neden durduğu görünsün
+    // Özel ders paketi bitmiş aktif öğrenci: özel ders kartında etiketli
     const paketiBitti =
       !p &&
       ogOzelDurum(og) === 'pasif' &&
@@ -304,7 +306,7 @@ export function renderOgrenciler() {
           ';"><span>' +
           baslik +
           '</span><span style="font-size:12px;color:var(--text2);font-weight:400;">' +
-          ogrenciAdet(arr.length) +
+          ogrenciAdet(kapsam === 'ozel' ? ozelSay(arr) : arr.length) +
           '</span></div><div class="card" style="padding:8px 6px;">' +
           arr.map((og, i) => rowTum(og, i, kapsam)).join('') +
           '</div>'
@@ -379,7 +381,7 @@ export function renderOgrenciler() {
         L3('Özel Ders Öğrencileri', 'Private Lesson Students', 'Ученики частных уроков') +
         '</div>' +
         '<div style="display:flex;align-items:center;gap:8px;flex-shrink:0;"><span style="font-size:12px;color:var(--text2);font-weight:400;">' +
-        ogrenciAdet(ozelOgr.length) +
+        ogrenciAdet(ozelSay(ozelOgr)) +
         '</span><span class="chev-btn" style="--kart-renk:var(--purple);transform:' +
         (soAcik ? 'rotate(90deg)' : 'rotate(0deg)') +
         ';">›</span></div>' +

@@ -6148,6 +6148,17 @@ function otOtoDusKontrol(){
 // Kendini onaran tutarlılık: "düşüldü" işaretli derslerin (dusumler kaydı olan) paketlere işlediği saat,
 // paketteki yapilanSaat'ten fazlaysa eksik kalan saat otomatik tamamlanır (yalnızca artırır, asla azaltmaz).
 // Elle yapılan düzeltmeler p.bazSaat ile tutulur, böylece ders toplamıyla çakışmaz.
+// Ekrandaki ders listesi eski olabilir (başka telefonda iptal edilmiş ders hâlâ görünür); bu yüzden dersler veritabanından tek tek yeniden okunur.
+async function ozelTazeDusulen(paketId){
+  let n=0;
+  for(const s of S.ozelSeanslar.filter(x=>x.dusuldu&&Array.isArray(x.dusumler)&&x.dusumler.some(d=>d.paketId===paketId))){
+    const d=await db.collection('ozelSeanslar').doc(s.id).get();
+    if(!d.exists){S.ozelSeanslar=S.ozelSeanslar.filter(x=>x.id!==s.id);continue;}
+    const v=d.data();
+    if(v.dusuldu&&Array.isArray(v.dusumler))v.dusumler.forEach(x=>{if(x.paketId===paketId)n+=Number(x.saat)||0;});
+  }
+  return n;
+}
 let _ozelOnarimSuruyor=false;
 async function ozelPaketTutarlilikOnar(){
   if(_ozelOnarimSuruyor||Date.now()<_ozelKilitSon||!yazabilir('ozel')||!S.ozelPaketler.length)return;
@@ -6159,7 +6170,9 @@ async function ozelPaketTutarlilikOnar(){
   try{
     for(const p of adaylar){
       await ozelPaketTazele(p);
-      const hedef=Math.round(Math.min(Number(p.toplamSaat)||0,top[p.id]+(Number(p.bazSaat)||0))*10)/10;
+      const dusulen=await ozelTazeDusulen(p.id); // paketten SONRA okunur: arada iptal edilen ders sayılmaz
+      if(!dusulen)continue;
+      const hedef=Math.round(Math.min(Number(p.toplamSaat)||0,dusulen+(Number(p.bazSaat)||0))*10)/10;
       if(hedef-(Number(p.yapilanSaat)||0)<=0.01)continue;
       const toplamS=Number(p.toplamSaat)||0,eskiYapilan=Number(p.yapilanSaat)||0;
       await db.collection('ozelPaketler').doc(p.id).update({yapilanSaat:hedef,aktif:hedef<toplamS});
@@ -7198,7 +7211,6 @@ function ogListedeMi(o,f){
   if(f==='hepsi')return true;
   if(f==='dondu')return ogDonukMu(o);
   // Eğitmen seçiliyken onunla süren paketi de sınıfı da kalmamış aktif öğrenci listelenmez
-  if(f==='aktif'&&OG_EGITMEN!=='hepsi'&&ogOzelDurum(o)==='pasif'&&!ogSinifKaydiVar(o))return false;
   return ((o.durum||'aktif')==='pasif'?'pasif':'aktif')===f; // öğrencinin gerçek durumu; özel ders paketinin bitmesi pasif yapmaz
 }
 function ogSinifUygun(si){return (OG_DANS==='hepsi'||(typeof dansTuruId==='function'&&dansTuruId(si)===OG_DANS))&&(OG_SINIF==='hepsi'||si.ad===OG_SINIF)&&(OG_EGITMEN==='hepsi'||si.egitmenId===OG_EGITMEN||si.egitmen2Id===OG_EGITMEN);}
@@ -7241,7 +7253,8 @@ function renderOgrenciler(){
   function siniflari(id){return S.siniflar.filter(s=>ogSinifUygun(s)&&(s.kayitlar||[]).some(k=>k.ogrenciId===id)).map(s=>s.ad);}
   const gruplar={};const sinifsizlar=[];const ozelOgr=[];const asistanlar=[];
   // Özel ders kartına girer mi; sınıf gruplarına yalnız öğrencinin kendi durumu süzgece uyuyorsa girer
-  const ozelde=og=>OG_FILTER!=='dondu'&&!!ogOzelDurum(og)&&(OG_FILTER==='hepsi'||ogOzelDurum(og)===OG_FILTER);
+  const ozelde=og=>OG_FILTER!=='dondu'&&!!ogOzelDurum(og); // paketi biten aktif öğrenci de, 'Paketi Bitti' etiketiyle
+  const ozelSay=arr=>(OG_FILTER==='aktif'?arr.filter(o=>ogOzelDurum(o)==='aktif'):arr).length; // Aktif'te yalnız süren paketler: Özel Dersler → 'Öğrenciler N' ile aynı
   const grupta=og=>OG_FILTER==='hepsi'||OG_FILTER==='dondu'||((og.durum||'aktif')==='pasif'?'pasif':'aktif')===OG_FILTER;
   liste.forEach(og=>{
     if(og.asistan){if(arama)asistanlar.push(og);return;} // asistanlar listeyi kalabalıklaştırmaz; yalnız aramada görünür
@@ -7253,7 +7266,8 @@ function renderOgrenciler(){
   });
   Object.values(gruplar).forEach(g=>g.sort((a,b)=>(a.ad+(a.soyad||'')).localeCompare(b.ad+(b.soyad||''),'tr')));
   sinifsizlar.sort((a,b)=>(a.ad+(a.soyad||'')).localeCompare(b.ad+(b.soyad||''),'tr'));
-  ozelOgr.sort((a,b)=>(a.ad+(a.soyad||'')).localeCompare(b.ad+(b.soyad||''),'tr'));
+  const bitti=o=>(o.durum||'aktif')==='aktif'&&ogOzelDurum(o)==='pasif'?1:0; // paketi bitenler altta
+  ozelOgr.sort((a,b)=>bitti(a)-bitti(b)||(a.ad+(a.soyad||'')).localeCompare(b.ad+(b.soyad||''),'tr'));
   asistanlar.sort((a,b)=>(a.ad+(a.soyad||'')).localeCompare(b.ad+(b.soyad||''),'tr'));
   function row(og,sn,goster,num,renk,kapsam){
     const ozelSatir=kapsam==='ozel';
@@ -7327,7 +7341,7 @@ function renderOgrenciler(){
       if(siniflari(og.id).length){if(grupta(og))bGrup.push(og);}
       else if(!ozelde(og))bDiger.push(og);
     });
-    const bolum=(baslik,renk,arr,kapsam)=>arr.length?'<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;margin:10px 0 6px;font-size:13px;font-weight:600;border-radius:var(--radius-sm);background:color-mix(in srgb,'+renk+' 14%,var(--surface2));border-left:3px solid '+renk+';"><span>'+baslik+'</span><span style="font-size:12px;color:var(--text2);font-weight:400;">'+ogrenciAdet(arr.length)+'</span></div><div class="card" style="padding:8px 6px;">'+arr.map((og,i)=>rowTum(og,i,kapsam)).join('')+'</div>':'';
+    const bolum=(baslik,renk,arr,kapsam)=>arr.length?'<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;margin:10px 0 6px;font-size:13px;font-weight:600;border-radius:var(--radius-sm);background:color-mix(in srgb,'+renk+' 14%,var(--surface2));border-left:3px solid '+renk+';"><span>'+baslik+'</span><span style="font-size:12px;color:var(--text2);font-weight:400;">'+ogrenciAdet(kapsam==='ozel'?ozelSay(arr):arr.length)+'</span></div><div class="card" style="padding:8px 6px;">'+arr.map((og,i)=>rowTum(og,i,kapsam)).join('')+'</div>':'';
     html=bolum(t('x_grup_ogr'),'var(--cyan)',bGrup,'grup')+bolum(L3('Özel Ders Öğrencileri','Private Lesson Students','Ученики частных уроков'),'var(--purple)',bOzel,'ozel')+bolum(t('sinifsiz'),'var(--text3)',bDiger);
   } else {
     window._ogSiraArr=[...sira,...(ozelOgr.length?['__sadeceozel__']:[]),...(sinifsizlar.length?['__sinifsiz__']:[]),...(asistanlar.length?['__asistan__']:[]),...siraKapali];
@@ -7351,7 +7365,7 @@ function renderOgrenciler(){
       html+='<div style="margin-bottom:6px;">'
         +'<div class="og-grup-bas" onclick="toggleOgGrupByIdx('+soIdx+')" style="--sr:var(--purple);display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--purplebg);border-radius:var(--radius-sm);cursor:pointer;border:1px solid #a78bfa30;border-left:3px solid var(--purple);">'
         +'<div style="font-size:13px;font-weight:600;color:var(--purple);">✦ '+L3('Özel Ders Öğrencileri','Private Lesson Students','Ученики частных уроков')+'</div>'
-        +'<div style="display:flex;align-items:center;gap:8px;flex-shrink:0;"><span style="font-size:12px;color:var(--text2);font-weight:400;">'+ogrenciAdet(ozelOgr.length)+'</span><span class="chev-btn" style="--kart-renk:var(--purple);transform:'+(soAcik?'rotate(90deg)':'rotate(0deg)')+';">›</span></div>'
+        +'<div style="display:flex;align-items:center;gap:8px;flex-shrink:0;"><span style="font-size:12px;color:var(--text2);font-weight:400;">'+ogrenciAdet(ozelSay(ozelOgr))+'</span><span class="chev-btn" style="--kart-renk:var(--purple);transform:'+(soAcik?'rotate(90deg)':'rotate(0deg)')+';">›</span></div>'
         +'</div>'
         +(soAcik?'<div class="card" style="padding:0 16px;margin-top:4px;">'+ozelOgr.map((og,i)=>row(og,'',false,i+1,'var(--purple)','ozel')).join('')+'</div>':'')
         +'</div>';
