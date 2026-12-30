@@ -4,7 +4,7 @@ export let __sigdirHepsi;
    Kıpırdama olmasın diye: yalnız metin/genişlik gerçekten değişince yeniden hesaplar, aksi halde dokunmaz. */
 
 let bekle = false,
-  SEC = 'select.tema-sel,#btn-tumunu,#pg-ozel .tab-row .tab-btn',
+  SEC = 'select.tema-sel', // yalnız seçiciler: düğmelerin puntosu dil sığdırıcısının (iki betik aynı puntoyu yazınca simgeyi saymayan bu betik yazıyı büyütüyordu)
   cv;
 function sigdir(el) {
   try {
