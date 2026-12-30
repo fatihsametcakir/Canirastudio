@@ -13,7 +13,7 @@ function txKur(){
       if(k.includes('{}')){
         const re=new RegExp('^'+k.split('{}').map(esc).join('([\\s\\S]*?)')+'$');
         const parca=k.split('{}').map(x=>x.trim()).filter(x=>x.length>=3);
-        TX.pat[l].push([re,m=>{if(m.slice(1).some(g=>g&&(parca.some(x=>g.includes(x))||/ · | — /.test(g))))return undefined; // '3. Dönem, 4. Dönem' gibi listeyi tek kalıp sanıp yutmasın
+        TX.pat[l].push([re,m=>{if(m.slice(1).some(g=>g&&(parca.some(x=>g.includes(x))||/ · | — |[.!?] \p{Lu}\p{Ll}+ \p{Ll}/u.test(g))))return undefined; // '3. Dönem, 4. Dönem' gibi listeyi tek kalıp sanıp yutmasın
           let i=0;return v.replace(/\{(\d*)\}/g,(_,n)=>{const g=n?m[+n]:m[++i];return g===undefined?'':g;});}]);
       }else{if(!TX[l].has(k))TX[l].set(k,v);}
     });
@@ -35,12 +35,12 @@ function txCevir(s,lang){
   if(!core||!/[A-Za-zÇĞİÖŞÜçğıöşü]/.test(core))return s;
   let r=TX[lang].get(core);
   if(r===undefined){for(const p of TX.pat[lang]){const mm=p[0].exec(core);if(mm){r=p[1](mm);if(r!==undefined)break;}}}
-  if(r===undefined&&/ · | — |, /.test(core)){ // " · ", " — " ve ", " ile ayrılmış parçaları tek tek çevir
+  if(r===undefined&&(/ · | — /.test(core)||(core.includes(', ')&&!/[.!?] \S/.test(core)))){ // " · ", " — " ve ", " ile ayrılmış parçaları tek tek çevir
     const sep=core.includes(' · ')?' · ':core.includes(' — ')?' — ':', ';const ps=core.split(sep);const ts=ps.map(x=>txCevir(x,lang));
     if(ts.some((x,i)=>x!==ps[i]))r=ts.join(sep);
   }
   if(r===undefined&&/[.!?:;] \S/.test(core)){ // birden çok cümle: cümle cümle çevir (karışık TR/EN uyarılar dahil)
-    const ps=core.split(/(?<=[.!?:;]) +/);if(ps.length>1){const ts=ps.map(x=>txCevir(x,lang));if(ts.some((x,i)=>x!==ps[i]))r=ts.join(' ');}
+    const ps=core.split(/[.!?] \S/.test(core)?/(?<=[.!?]) +/:/(?<=[:;]) +/);if(ps.length>1){const ts=ps.map(x=>txCevir(x,lang));if(ts.some((x,i)=>x!==ps[i]))r=ts.join(' ');}
   }
   if(r===undefined){ // baştaki/sondaki simgeleri (＋ ✓ ⚠ …) ayırıp dene
     const mm=/^([^\p{L}\p{N}{]*)([\s\S]*?)([^\p{L}\p{N}}.!?:)]*)$/u.exec(core);
@@ -3368,7 +3368,7 @@ function egTutarFarklari(){
 }
 function egFarkMetin(f){
   const tl=n=>Math.abs(n).toLocaleString(LC())+' ₺';
-  return 'Ödendikten sonra tutar değişti: ödenen '+tl(f.odenen)+' → şimdi '+tl(f.simdi)+'. '+(f.fark<0?'Fazla ödenen '+tl(f.fark)+', bir sonraki dönem ödemesinden düşülür.':'Eksik ödenen '+tl(f.fark)+', bir sonraki dönem ödemesine eklenir.');
+  return t('eg_fark_baslik')+': '+t('eg_odenen')+' '+tl(f.odenen)+' → '+t('eg_simdi')+' '+tl(f.simdi)+'. '+t(f.fark<0?'eg_fark_fazla':'eg_fark_eksik').replace('{n}',tl(f.fark));
 }
 async function egTutarOnayla(k){
   const f=egTutarFarklari().find(x=>x.k===k);if(!f)return;
@@ -4854,7 +4854,7 @@ function odemeDetayBaslik(ad,alt){
 }
 function openOdemeDetay(ogId,siId){
   const og=S.ogrenciler.find(o=>o.id===ogId),si=S.siniflar.find(s=>s.id===siId);
-  const list=ogSiOd(ogId,siId).sort((a,b)=>b.olusturma-a.olusturma);
+  const list=ogSiOd(ogId,siId).sort((a,b)=>(b.olusturma||0)-(a.olusturma||0));
   odemeDetayBaslik(og?(og.ad+' '+(og.soyad||'')).trim():'',si?si.ad:'');
   const el=document.getElementById('m-odeme-detay-content');
   const tl=n=>(Number(n)||0).toLocaleString(LC())+' ₺',yontemAd={nakit:'💵 Nakit',kart:'💳 Kart',havale:'🏦 Havale/EFT'};

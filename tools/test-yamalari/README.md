@@ -6,4 +6,3 @@
 - 99xzv-test-portal-yoklama-yerel.py: YALNIZCA TEST, canlıya ASLA gitmez: test'te sunucu olmadığından portal önizlemesinde `o_yoklama` isteğinin yerel karşılığı (`PORTAL_YOKLAMA_YEREL`)
 - 99zq-test-giris-yerel.py: YALNIZCA TEST, canlıya ASLA gitmez: giriş ve şifre akışının yerel karşılığı, '🧪 Giriş ekranı' düğmesi
 - 99zz-yazi-tipi.py: yazı tipi standardı (Cormorant Garamond + Inter); Fatih onaylayınca kaynak.html'e işlenip silinir
-- 99zz-odeme-sirasi.py: giriş zamanı olmayan eski ödeme listenin sırasını bozmaz; Fatih onaylayınca kaynak.html'e işlenip silinir

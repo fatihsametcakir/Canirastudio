@@ -221,7 +221,7 @@ function renderGelirTrend(){
   for(let i=11;i>=0;i--){
     const d=new Date(simdi.getFullYear(),simdi.getMonth()-i-12*(window.GT_OFS||0),1);
     const key=ayKey(d.getFullYear(),d.getMonth()+1);
-    const label=d.toLocaleDateString(LC(),{month:'long',year:'2-digit'});
+    const label=d.toLocaleDateString(LC(),{month:'long'}),yil=d.getFullYear();
     const ayBasStr=key+'-01';
 
     const odemelerBuAy=S.odemeler.filter(o=>{
@@ -265,7 +265,7 @@ function renderGelirTrend(){
       iadeSatirMap[anahtar].ders+=o.iade.ders||0;
     });
     const iadeSatirlari=Object.values(iadeSatirMap).sort((a,b)=>b.tarih.localeCompare(a.tarih));
-    aylar.push({key,label,toplam:grup+ozel,grup,ozel,net:Math.max(0,net),kategoriler,iadeler:iadeSatirlari,iadeToplam:odemelerIadeToplami(iadelerBuAy)});
+    aylar.push({key,label,yil,toplam:grup+ozel,grup,ozel,net:Math.max(0,net),kategoriler,iadeler:iadeSatirlari,iadeToplam:odemelerIadeToplami(iadelerBuAy)});
   }
 
   // Tüm kategori key'lerini topla, sabit bir sıraya diz: eğitmenler (S.egitmenler sırasıyla), sonra ikili dersler, sonra atanmamış
@@ -301,7 +301,7 @@ function renderGelirTrend(){
   const minVal=0;
 
   // Yığın (stacked) bar + net gelir çizgisi
-  const W=Math.max(300,aylar.length*52);
+  const W=Math.max(300,aylar.length*60);
   const H=150;
   const PAD={top:14,right:16,bottom:36,left:46};
   const cW=W-PAD.left-PAD.right;
@@ -350,7 +350,7 @@ function renderGelirTrend(){
     const netR=isThis?5:3.5;
     netDots+=`<circle cx="${xCenter(i).toFixed(1)}" cy="${yPos(a.net).toFixed(1)}" r="${netR}" fill="var(--cyan)" stroke="var(--bg)" stroke-width="2"/>`;
     {
-      xlabels+=`<text x="${xCenter(i).toFixed(1)}" y="${H-PAD.bottom+14}" text-anchor="middle" font-size="9" fill="${isThis?'var(--cyan)':'var(--text2)'}" font-weight="${isThis?'600':'400'}">${a.label}</text>`;
+      xlabels+=`<text x="${xCenter(i).toFixed(1)}" y="${H-PAD.bottom+14}" text-anchor="middle" font-size="9" fill="${isThis?'var(--cyan)':'var(--text2)'}" font-weight="${isThis?'600':'400'}">${a.label}<tspan x="${xCenter(i).toFixed(1)}" dy="11">${a.yil}</tspan></text>`;
     }
   });
 
@@ -414,7 +414,7 @@ function renderGelirTrend(){
   if(iadeAylari.length){
     html+=`<div style="margin-top:16px;"><div style="font-size:13px;font-weight:600;margin-bottom:8px;">${t('x_iade_baslik')}</div>`
       +iadeAylari.map(a=>`<div style="border:1px solid var(--border2);border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:8px;">
-        <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;"><span>${a.label}</span><span style="color:var(--amber);">−${a.iadeToplam.toLocaleString(LC())} ₺</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;"><span>${a.label} ${a.yil}</span><span style="color:var(--amber);">−${a.iadeToplam.toLocaleString(LC())} ₺</span></div>
         ${a.iadeler.map(x=>`<div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--text2);padding:3px 0;"><span>${formatDate(x.tarih)} · ${x.ogrenci} · ${x.sinif} · ${x.ders} ${t('ders')}</span><span style="white-space:nowrap;">−${x.tutar.toLocaleString(LC())} ₺</span></div>`).join('')}
       </div>`).join('')
       +`<div style="font-size:11px;color:var(--text3);">${t('x_iade_not')}</div></div>`;
@@ -1052,7 +1052,7 @@ function renderPortalBilgiler(el,og){
 }
 
 async function renderPortalOdemeler(el,og){
-  const odemeler=S.odemeler.filter(o=>o.ogrenciId===og.id).sort((a,b)=>b.olusturma-a.olusturma);
+  const odemeler=S.odemeler.filter(o=>o.ogrenciId===og.id).sort((a,b)=>(b.olusturma||0)-(a.olusturma||0));
   const toplam=odemeler.reduce((s,o)=>s+(o.tutar||0),0);
   const obHtml=''; // IBAN/QR ile ödeme alınmıyor: ödeme bilgileri kaldırıldı
   let html=`${obHtml}<div class="portal-card" style="background:linear-gradient(135deg,#a78bfa18,#a78bfa08);border-color:#a78bfa30;margin-bottom:14px;">

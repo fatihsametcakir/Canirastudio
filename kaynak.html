@@ -12260,7 +12260,7 @@ function odemeDetayBaslik(ad,alt){
 }
 function openOdemeDetay(ogId,siId){
   const og=S.ogrenciler.find(o=>o.id===ogId),si=S.siniflar.find(s=>s.id===siId);
-  const list=ogSiOd(ogId,siId).sort((a,b)=>b.olusturma-a.olusturma);
+  const list=ogSiOd(ogId,siId).sort((a,b)=>(b.olusturma||0)-(a.olusturma||0));
   odemeDetayBaslik(og?(og.ad+' '+(og.soyad||'')).trim():'',si?si.ad:'');
   const el=document.getElementById('m-odeme-detay-content');
   const tl=n=>(Number(n)||0).toLocaleString(LC())+' ₺',yontemAd={nakit:'💵 Nakit',kart:'💳 Kart',havale:'🏦 Havale/EFT'};
@@ -15126,7 +15126,7 @@ function renderOdemeler(){try{setTimeout(odemeSatirSigdir,0);}catch(e){}
     const acik=aramaKucuk?true:ODEME_ACIK.has('_ozel_');
     html+=`<div class="odeme-sinif-grup" style="--grup-renk:var(--purple);"><div class="odeme-sinif-baslik" onclick="toggleOdemeSinif('_ozel_')" style="--grup-renk:var(--purple);"><div><div class="odeme-sinif-adi" style="color:var(--purple);">${t('ozel_dersler')}</div><div style="font-size:12px;color:var(--text2);margin-top:2px;">${ogrenciAdet(ozelListe.length)}</div></div><span class="odeme-sinif-chevron${acik?' open':''}" id="odeme-chev-_ozel_">›</span></div><div class="odeme-sinif-body${acik?' open':''}" id="odeme-body-_ozel_">`;
     ozelListe.forEach(og=>{
-      const paketler=S.ozelPaketler.filter(p=>p.ogrenciId===og.id).sort((a,b)=>b.olusturma-a.olusturma);
+      const paketler=S.ozelPaketler.filter(p=>p.ogrenciId===og.id).sort((a,b)=>(b.olusturma||0)-(a.olusturma||0));
       const topOzel=paketler.reduce((s,p)=>s+ozelPaketOdenen(p),0);
       const eksikO=paketler.reduce((s,p)=>s+ozelPaketEksikTutar(p),0);
       const aktif=paketler.find(ozelPaketAktifMi);
@@ -15437,7 +15437,7 @@ function renderOgDetay(){
     </div>`;
 
   if(OG_DETAY_TAB==='odemeler'){
-    const _oz=OG_KAPSAM==='grup'?[]:ogOzelOdemeSatirlari(og.id),_grup=S.odemeler.filter(o=>o.ogrenciId===og.id).sort((a,b)=>b.olusturma-a.olusturma);
+    const _oz=OG_KAPSAM==='grup'?[]:ogOzelOdemeSatirlari(og.id),_grup=S.odemeler.filter(o=>o.ogrenciId===og.id).sort((a,b)=>(b.olusturma||0)-(a.olusturma||0));
     let odemeler=_ozel?[]:_grup;
     if(_oz.length)odemeler=[...odemeler.map(o=>({z:o.tarih||'',s:o.olusturma||0,od:o})),..._oz].sort((a,b)=>b.z.localeCompare(a.z)||b.s-a.s).map(x=>x.od||x);
     if(!odemeler.length){html+='<div class="empty" style="padding:24px 0;"><div class="empty-text">'+t('henuz_odeme_kaydi_yok')+'</div></div>';}
@@ -16397,7 +16397,7 @@ function excelIndirGercek(){
     // ── 5. Özel Dersler ────────────────────────────────
     const ozelRows=[];
     ozelDersOgrencileri().forEach(og=>{
-      const paketler=S.ozelPaketler.filter(p=>p.ogrenciId===og.id).sort((a,b)=>b.olusturma-a.olusturma);
+      const paketler=S.ozelPaketler.filter(p=>p.ogrenciId===og.id).sort((a,b)=>(b.olusturma||0)-(a.olusturma||0));
       if(!paketler.length){
         ozelRows.push({'Öğrenci':og.ad+' '+(og.soyad||''),'Telefon':og.tel||'','Toplam Saat':'','Yapılan Saat':'','Kalan Saat':'','Tutar (₺)':'','Ödenen (₺)':'','Kalan Ödeme (₺)':'','Ödeme Tarihi':'','Durum':''});
       } else {
@@ -20819,7 +20819,7 @@ function renderPortalBilgiler(el,og){
 }
 
 async function renderPortalOdemeler(el,og){
-  const odemeler=S.odemeler.filter(o=>o.ogrenciId===og.id).sort((a,b)=>b.olusturma-a.olusturma);
+  const odemeler=S.odemeler.filter(o=>o.ogrenciId===og.id).sort((a,b)=>(b.olusturma||0)-(a.olusturma||0));
   const toplam=odemeler.reduce((s,o)=>s+(o.tutar||0),0);
   const obHtml=''; // IBAN/QR ile ödeme alınmıyor: ödeme bilgileri kaldırıldı
   let html=`${obHtml}<div class="portal-card" style="background:linear-gradient(135deg,#a78bfa18,#a78bfa08);border-color:#a78bfa30;margin-bottom:14px;">
