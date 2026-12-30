@@ -1,10 +1,10 @@
 // Tutar kutuları (Fatih 29 Aralık 01:17): 17.500 ve 17,500 yazılınca 17500 kaydedilir, 17,5 yine 17,5. Gerçek tuşlamayla, 11 kutuda
-const { chromium } = require('playwright'), path = require('path');
+const path = require('path');
 const KUTU = ['od-tutar', 'op-tutar', 'op-odenen', 'oo-tutar', 'si-paket', 'si-tekders', 'ekg-tutar', 'ekgl-tutar', 'gk-tutar', 'pk-saatlik-ucret', 'ok-tutar'];
 const DENE = [['17500', '17500'], ['17.500', '17500'], ['17,500', '17500'], ['1.250.000', '1250000'], ['17.500,50', '17500.50'], ['17,500.50', '17500.50'], ['17,5', '17.5'], ['17.5', '17.5'], ['17,50', '17.50'], ['1500', '1500'], ['1.500', '1500'], ['0', '0'], ['0,500', '0.500'], ['17.', '17'], ['abc', ''], ['17a500', '17500'], ['1.25.000', ''], ['', '']];
 async function kos({ dosya = 'test.html' } = {}) {
   dosya = dosya === 'test.html' && process.env.TEST_SAYFA || dosya;
-  const b = await chromium.launch(), H = []; let n = 0;
+  const b = await require('./ortak').tarayici(), H = []; let n = 0;
   const esit = (a, x, y) => { n++; if (JSON.stringify(x) !== JSON.stringify(y)) H.push(`  ✗ ${a}: beklenen ${JSON.stringify(y)}, gelen ${JSON.stringify(x)}`); };
   try {
     for (const locale of ['tr-TR', 'en-US']) {

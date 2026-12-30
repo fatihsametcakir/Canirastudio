@@ -424,8 +424,9 @@
 }
 #m-og-detay .detay-tab {
   flex: 1 1 auto;
-  padding: 8px 3px;
+  padding: 8px 2px;
   font-size: clamp(10px, 3vw, 12px);
+  letter-spacing: -0.03em;
 }
 #m-og-detay .detay-tab:last-child {
   min-width: 50px;

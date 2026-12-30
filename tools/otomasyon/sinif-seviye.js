@@ -1,7 +1,7 @@
 // Sınıf seviyesi (Fatih 22 Aralık): yeni sınıfta zorunlu, eski sınıfta boş kalabilir, kartta sağda, eğitmen seçicinin yanında süzgeç.
-const { chromium } = require('playwright'); const path = require('path');
+const path = require('path');
 async function kos({ dosya = 'test.html' } = {}) {
-  const b = await chromium.launch(), hatalar = [];
+  const b = await require('./ortak').tarayici(), hatalar = [];
   try {
     for (const dil of ['tr', 'en', 'ru']) {
       const ctx = await b.newContext({ viewport: { width: 360, height: 844 } }), p = await ctx.newPage();

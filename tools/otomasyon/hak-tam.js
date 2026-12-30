@@ -1,7 +1,7 @@
 // FULL DERS HAKKI TESTİ (Fatih 24 Aralık): paket + hediye paket + hediye ders + manuel + dondurma + pasif + iade + tatil bütün birleşimleri.
 // Uygulamanın hesabı, ondan TAMAMEN AYRI yazılmış basit bir defterle (gün gün yürüyen; `defter`) karşılaştırılır. İşlemler uygulamanın kendi işlevleriyle yapılır.
 // Kullanım: node tools/otomasyon/hak-tam.js [test.html|index.html] [rastgele adet]
-const { chromium } = require('playwright'); const path = require('path');
+const path = require('path');
 function sayfada([ADET, PI, PN]) {
   return (async () => {
     const H = {}, N = {}; const hata = (tur, m) => { (H[tur] = H[tur] || { n: 0, ornek: [] }).n++; if (H[tur].ornek.length < 3) H[tur].ornek.push(m); }; const say = t => { N[t] = (N[t] || 0) + 1; };
@@ -103,7 +103,7 @@ function sayfada([ADET, PI, PN]) {
   })();
 }
 async function kos({ dosya = 'test.html', adet = 200, zorla = false, parca = [0, 1] } = {}) {
-  const b = await chromium.launch(), hatalar = []; let r;
+  const b = await require('./ortak').tarayici(), hatalar = []; let r;
   try { const p = await (await b.newContext()).newPage(); p.on('pageerror', e => hatalar.push('  ✗ sayfa hatası: ' + e.message.slice(0, 150)));
     await p.route('**/*', q => (q.request().url().startsWith('file:') ? q.continue() : require('./ortak').yaziYolu(q))); await p.goto('file://' + path.resolve(__dirname, '../..', dosya)); await p.waitForFunction(() => typeof hesaplaKayit === 'function' && typeof manuelKuralEkle === 'function' && document.readyState === 'complete');
     if (!zorla && !await p.evaluate(() => typeof PASIF_SIFIR_TARIHI !== 'undefined')) return { hatalar, ozet: 'düzeltmeler bu dosyada henüz yok (onay bekliyor)' };

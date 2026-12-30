@@ -1,7 +1,7 @@
 // Özel ders haftalık takvimi 09:00'dan başlar (Fatih 26 Aralık 23:48); dersler kendi saatinin satırında durur, 9:00 dersi görünür. Yönetici + eğitmen paneli.
-const { chromium } = require('playwright'); const path = require('path');
+const path = require('path');
 async function kos({ dosya = 'test.html', resim = '' } = {}) {
-  const b = await chromium.launch(), hatalar = []; let n = 0;
+  const b = await require('./ortak').tarayici(), hatalar = []; let n = 0;
   const esit = (ad, v, bek) => { n++; if (JSON.stringify(v) !== JSON.stringify(bek)) hatalar.push(`  ✗ ${ad}: ${JSON.stringify(v)} (beklenen ${JSON.stringify(bek)})`); };
   try {
     const p = await (await b.newContext({ viewport: { width: 360, height: 780 }, hasTouch: true })).newPage();

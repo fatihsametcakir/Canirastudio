@@ -29,6 +29,10 @@ YER = [
     (".cins-tire{display:inline-block;margin:0 7px;", ".cins-tire{display:inline-block;margin:0 4px;"),
     (".cins-k{margin-left:12px", ".cins-k{margin-left:8px"),
     (".sinif-karti>.sv-hap{position:absolute;", ".sinif-karti>.sv-hap{gap:4px;padding:0 8px;position:absolute;"),
+    ('html[lang="en"] #lbl-sinif{font-size:9.5px', 'html[lang="en"] #lbl-sinif{font-size:9px'),
+    ("#m-og-detay .detay-tab{flex:1 1 auto;padding:8px 3px;font-size:clamp(10px,3vw,12px)}", "#m-og-detay .detay-tab{flex:1 1 auto;padding:8px 2px;font-size:clamp(10px,3vw,12px);letter-spacing:-.03em}"),
+    # Türkçe ve Kiril harflerin dosyası ilk kullanımda iniyor, başlık o an boy değiştiriyordu: açılışta hepsi istenir
+    ("  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(zamanla);\n", """  if(document.fonts&&document.fonts.ready){['600 20px "Cormorant Garamond"','400 14px Inter'].forEach(function(y){document.fonts.load(y,'Aığşİ₺Яж').catch(function(){});});document.fonts.ready.then(zamanla);document.fonts.addEventListener('loadingdone',zamanla);}\n"""),
 ]
 
 

@@ -1,7 +1,7 @@
 // Sınıf detayı açılırken sınıf adı (kartta ve üst çubukta) tek boyda gelir, büyüyüp küçülmez (Fatih 22 Aralık 13:08). Veri yenilenip ekran yeniden çizilince de değişmez.
-const { chromium } = require('playwright'); const path = require('path');
+const path = require('path');
 async function kos({ dosya = 'index.html' } = {}) {
-  const b = await chromium.launch(), hatalar = [];
+  const b = await require('./ortak').tarayici(), hatalar = [];
   try {
     for (const dil of ['tr', 'ru']) for (const en of [390, 360]) {
       const p = await (await b.newContext({ viewport: { width: en, height: 844 }, hasTouch: true })).newPage();

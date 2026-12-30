@@ -1,8 +1,8 @@
 // KURAL (Fatih 23 Aralık): günü geçen manuel ders yeni ödemeyle GERİ GELMEZ. Rakamlı senaryolar + rastgele denge denetimi:
 // ödemeden sonraki hak = önceki hak + ödenen ders − gecikmede yanan ders. Mevcut (alanı olmayan) ödemelerin hesabı değişmez.
-const { chromium } = require('playwright'); const path = require('path');
+const path = require('path');
 async function kos({ dosya = 'test.html' } = {}) {
-  const b = await chromium.launch(), hatalar = []; let sayi = 0;
+  const b = await require('./ortak').tarayici(), hatalar = []; let sayi = 0;
   try {
     const p = await (await b.newContext()).newPage(); p.on('pageerror', e => hatalar.push('  ✗ sayfa hatası: ' + e.message.slice(0, 150)));
     await p.route('**/*', r => (r.request().url().startsWith('file:') ? r.continue() : require('./ortak').yaziYolu(r)));

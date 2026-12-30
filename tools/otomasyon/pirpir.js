@@ -4,7 +4,6 @@
 //  C) Sayfa açılırken düğmelerde renk/zemin geçişi (transition) oynamaz (sınıf sonradan atansa da renk kayması görünmez).
 // Kullanım: node tools/otomasyon/pirpir.js [test.html]
 const fs = require('fs'), path = require('path');
-const { chromium } = require('playwright');
 const KOK = path.resolve(__dirname, '..', '..');
 const kaynak = fs.readFileSync(path.join(__dirname, 'duman.js'), 'utf8');
 const vi = kaynak.indexOf('function veriKur()');
@@ -35,7 +34,7 @@ async function ac(b, dosya, dil) {
 }
 
 async function kos({ dosya = 'test.html', hizli = false } = {}) {
-  const b = await chromium.launch(); const hatalar = []; let adim = 0;
+  const b = await require('./ortak').tarayici(); const hatalar = []; let adim = 0;
   try {
     // A) yoklama tekrarı
     {

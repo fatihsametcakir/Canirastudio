@@ -1,9 +1,9 @@
 // Çift giriş testi (Fatih 22 Aralık 12:43: 'sınıfı açınca listeyi görüyorum, sonra bir daha yükleniyor sanki').
 // Ekran açılırken bir kez görünen içerik bir daha kaybolmamalı (görünür → gizli → yeniden görünür = hata). Kart→detay dönüşümü ile sıralı giriş üst üste binince oluyordu.
-const { chromium } = require('playwright'); const path = require('path');
+const path = require('path');
 const KOK = path.resolve(__dirname, '..', '..');
 async function kos({ dosya = 'index.html', diller = ['tr', 'ru'] } = {}) {
-  const b = await chromium.launch(), hatalar = []; let sayi = 0;
+  const b = await require('./ortak').tarayici(), hatalar = []; let sayi = 0;
   try {
     for (const dil of diller) {
       const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true }), p = await ctx.newPage();

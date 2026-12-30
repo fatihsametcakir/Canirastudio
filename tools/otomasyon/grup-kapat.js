@@ -1,7 +1,7 @@
 // Öğrenciler: alttaki sınıf grubunu kapatınca ekran yerinde kalır (Fatih 22 Aralık 13:00: 'kapattığım zaman üstteki açık karta gidiyor'). Üstteki açık grup da yeniden canlanmaz.
-const { chromium } = require('playwright'); const path = require('path');
+const path = require('path');
 async function kos({ dosya = 'index.html', diller = ['tr', 'ru'] } = {}) {
-  const b = await chromium.launch(), hatalar = []; let denetlenen = 0;
+  const b = await require('./ortak').tarayici(), hatalar = []; let denetlenen = 0;
   try {
    for (const dil of diller) {
     const p = await (await b.newContext({ viewport: { width: 390, height: 560 }, hasTouch: true })).newPage();

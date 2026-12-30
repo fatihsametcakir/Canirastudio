@@ -1,7 +1,7 @@
 // Fatih 25 Aralık 15:23: (1) hediye ders/dönemde açıklama zorunlu, (2) özel ders de Türkiye (sunucu) saatine göre düşer, telefon saatine göre değil
-const { chromium } = require('playwright'); const path = require('path');
+const path = require('path');
 async function kos({ dosya = 'test.html', resim } = {}) {
-  const b = await chromium.launch(), H = []; let n = 0;
+  const b = await require('./ortak').tarayici(), H = []; let n = 0;
   try {
     for (const [dil, tema, W, tz] of [['tr', 'varsayilan', 360, 'Europe/Istanbul'], ['tr', 'white', 390, 'Europe/Berlin'], ['en', 'white', 360, 'America/New_York'], ['ru', 'varsayilan', 360, 'UTC']]) {
       const p = await (await b.newContext({ viewport: { width: W, height: 780 }, timezoneId: tz })).newPage(), et = `${dil}/${tema}/${tz}`;

@@ -1,7 +1,7 @@
 // Özel Dersler öğrenci kartı ve paket satırı yumuşak açılır/kapanır (Fatih 22 Aralık 12:56: 'kartlar pat diye açılıyor'). Tek karede tam boya sıçrarsa hata.
-const { chromium } = require('playwright'); const path = require('path');
+const path = require('path');
 async function kos({ dosya = 'test.html' } = {}) {
-  const dil = 'tr', b = await chromium.launch(), hatalar = [];
+  const dil = 'tr', b = await require('./ortak').tarayici(), hatalar = [];
   try {
     const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true })).newPage();
     p.on('pageerror', e => hatalar.push('  ✗ sayfa hatası: ' + e.message.slice(0, 150)));

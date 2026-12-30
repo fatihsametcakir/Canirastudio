@@ -7,12 +7,14 @@ const KOK = path.resolve(__dirname, '..', '..');
 const YAZI = 'https://yerel-yazi.test/', yaziYanit = b => ({ headers: { 'access-control-allow-origin': '*' }, ...b });
 function yaziYolu(r) {
   const u = r.request().url();
-  if (u.startsWith(YAZI)) return r.fulfill(yaziYanit({ contentType: 'font/woff2', path: path.join(__dirname, 'yazi-tipi', path.basename(u)) }));
+  // YAZI_GEC=ms: yazı tipi yavaş ağdaki gibi geç iner
+  if (u.startsWith(YAZI)) return new Promise(t => setTimeout(t, +process.env.YAZI_GEC || 0)).then(() => r.fulfill(yaziYanit({ contentType: 'font/woff2', path: path.join(__dirname, 'yazi-tipi', path.basename(u)) }))).catch(() => {});
   if (/^https:\/\/fonts\.googleapis\.com\/.*family=Inter/.test(u)) return r.fulfill(yaziYanit({ contentType: 'text/css', body: require('./telefon-yazisi').standart(YAZI) }));
   return r.abort();
 }
 
-async function tarayici() { return chromium.launch(); }
+// Telefon harfleri tam piksele yuvarlamaz; Linux'ta açık olan yuvarlama (font hinting) kapatılır, yoksa GitHub'daki ölçü telefondakinden geniş çıkar
+async function tarayici() { return chromium.launch({ args: ['--font-render-hinting=none'] }); }
 
 // Gerçek Firestore bir belgenin alanlarını her okumada başka sırayla verebilir (29 Aralık: kira değişince bütün giderler 'değişti' yazmıştı).
 // Sahte veritabanı da öyle davranır: Firestore biçimindeki her yanıtta alan sırası bir düz bir ters gelir (teknik adı: realistic mock / fault injection)

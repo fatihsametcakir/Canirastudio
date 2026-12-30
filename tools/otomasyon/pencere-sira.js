@@ -1,7 +1,7 @@
 // Pencere açılışında satırlar yukarıdan aşağı sırayla gelir; hiçbiri baştan görünmez (Fatih 23 Aralık).
-const { chromium } = require('playwright'); const path = require('path');
+const path = require('path');
 async function kos({ dosya = 'test.html' } = {}) {
-  const b = await chromium.launch(), hatalar = []; let n = 0;
+  const b = await require('./ortak').tarayici(), hatalar = []; let n = 0;
   try {
     for (const dil of ['tr', 'ru']) {
       const p = await (await b.newContext({ viewport: { width: 360, height: 780 } })).newPage();

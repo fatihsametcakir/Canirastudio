@@ -1,7 +1,7 @@
 // Öğrenci geçmişinde manuel dersler: ekleme/düşme, taşıma, sınıftan çıkış kaydı kalır; eski girişler de görünür (Fatih 23 Aralık).
-const { chromium } = require('playwright'); const path = require('path');
+const path = require('path');
 async function kos({ dosya = 'test.html', resim } = {}) {
-  const b = await chromium.launch(), hatalar = [];
+  const b = await require('./ortak').tarayici(), hatalar = [];
   try {
     for (const dil of ['tr', 'en', 'ru']) {
       const p = await (await b.newContext({ viewport: { width: 360, height: 780 } })).newPage();

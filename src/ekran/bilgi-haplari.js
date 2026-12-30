@@ -104,7 +104,14 @@ export function baslat() {
     attributeFilter: ['style', 'class']
   });
   window.addEventListener('resize', zamanla);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(zamanla);
+  if (document.fonts && document.fonts.ready) {
+    // Türkçe ve Kiril harflerin dosyası ilk kullanımda iniyor, başlık o an boy değiştiriyordu: açılışta hepsi istenir
+    ['600 20px "Cormorant Garamond"', '400 14px Inter'].forEach(function (y) {
+      document.fonts.load(y, 'Aığşİ₺Яж').catch(function () {});
+    });
+    document.fonts.ready.then(zamanla);
+    document.fonts.addEventListener('loadingdone', zamanla);
+  }
   window.addEventListener('load', function () {
     setTimeout(zamanla, 500);
   });

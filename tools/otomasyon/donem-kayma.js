@@ -1,7 +1,7 @@
 // KURAL (Fatih 24 Aralık): ders günü değişen sınıfta eğitmen ödeme dönemi yeni güne kayar; öğrenci hakları değişmez; alan yoksa hesap aynı.
-const { chromium } = require('playwright'); const path = require('path');
+const path = require('path');
 async function kos({ dosya = 'test.html' } = {}) {
-  const b = await chromium.launch(), hatalar = []; let sayi = 0;
+  const b = await require('./ortak').tarayici(), hatalar = []; let sayi = 0;
   try {
     for (const dil of ['tr', 'en', 'ru']) {
       const p = await (await b.newContext({ viewport: { width: 360, height: 844 } })).newPage(); p.on('pageerror', e => hatalar.push('  ✗ sayfa hatası: ' + e.message.slice(0, 150)));

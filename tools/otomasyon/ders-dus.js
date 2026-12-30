@@ -1,7 +1,7 @@
 // Yönetim → Ders Düşme + pasiften dönende 'ders 0 değil' uyarısı (Fatih 24 Aralık 16:02). Hak kuralının rakamları hak-tam.js'te ('dus' işlemi).
-const { chromium } = require('playwright'); const path = require('path');
+const path = require('path');
 async function kos({ dosya = 'test.html', resim } = {}) {
-  const b = await chromium.launch(), H = []; let n = 0;
+  const b = await require('./ortak').tarayici(), H = []; let n = 0;
   try {
     for (const [dil, tema, W] of [['tr', 'varsayilan', 360], ['tr', 'white', 390], ['en', 'white', 360], ['ru', 'varsayilan', 360], ['ru', 'white', 390]]) {
       const p = await (await b.newContext({ viewport: { width: W, height: 780 } })).newPage(), et = `${dil}/${tema}/${W}`;

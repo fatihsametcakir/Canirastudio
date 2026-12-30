@@ -1,8 +1,8 @@
 // Sınıf Detayları: üstteki 'Ödeme bekliyor' kartları alttakilerden SONRA gelmemeli (Fatih 25 Aralık 16:02). Animasyonlar açık, 360px
-const { chromium } = require('playwright'); const path = require('path');
+const path = require('path');
 const KOK = path.resolve(__dirname, '..', '..');
 async function kos({ dosya = 'index.html' } = {}) {
-  const b = await chromium.launch(), H = []; let n = 0;
+  const b = await require('./ortak').tarayici(), H = []; let n = 0;
   try {
     for (const dil of ['tr', 'ru']) for (const eg of ['hepsi', 'e2']) {
       const p = await b.newPage({ viewport: { width: 360, height: 780 } }); p.on('pageerror', e => H.push('  ✗ ' + e.message.slice(0, 150)));

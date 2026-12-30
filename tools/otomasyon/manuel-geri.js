@@ -1,7 +1,7 @@
 // Veri Kontrolü → 'Yeni ödemeyle geri gelen manuel dersler' raporu: doğru öğrencileri, doğru rakamla listeler; hiçbir kaydı değiştirmez (Fatih 23 Aralık).
-const { chromium } = require('playwright'); const path = require('path');
+const path = require('path');
 async function kos({ dosya = 'test.html' } = {}) {
-  const b = await chromium.launch(), hatalar = [];
+  const b = await require('./ortak').tarayici(), hatalar = [];
   try {
     const p = await (await b.newContext({ viewport: { width: 360, height: 780 } })).newPage();
     p.on('pageerror', e => hatalar.push('  ✗ sayfa hatası: ' + e.message.slice(0, 150)));

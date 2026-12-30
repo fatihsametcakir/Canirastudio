@@ -1,9 +1,9 @@
 // Hız testi (Fatih 22 Aralık: 'Rusça ve İngilizceye geçince kart açmak çok yavaş'). 210 öğrenci, 10 sınıf; RU/EN'de kart açınca ekranın donma süresi.
 // Eski kodda ikinci Ödemeler kartı ≈14.000 ms donuyordu (yazılar tek tek sığdırılıyordu: layout thrashing), yenisinde ≈250 ms. Sınır geniş tutuldu (yavaş GitHub makinesi).
-const { chromium } = require('playwright'); const path = require('path');
+const path = require('path');
 const KOK = path.resolve(__dirname, '..', '..'), SINIR = 2500;
 async function kos({ dosya = 'index.html', diller = ['ru', 'en'] } = {}) {
-  const b = await chromium.launch(), hatalar = []; let enCok = 0;
+  const b = await require('./ortak').tarayici(), hatalar = []; let enCok = 0;
   try {
     for (const dil of diller) {
       const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }), p = await ctx.newPage();

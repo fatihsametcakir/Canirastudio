@@ -1,6 +1,6 @@
 // iPhone benzetimi (Fatih 27 Aralık 14:22: 'iPhone'da ekrana sığmayan pencereler var'): iOS'a özel CSS açık, 59px çentik + 34px alt pay, 375px.
 // iOS kendi görünümünü koruyan tarih/saat kutusunda iç boşluğu genişliğe ekler; burada content-box ile taklit edilir. SINIR: gerçek Safari motoru değildir.
-const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path'); const { veriKur } = require('./duman');
+const fs = require('fs'); const path = require('path'); const { veriKur } = require('./duman');
 const W = 375, H = 720, UST = 59, ALT = 34;
 function tara([W, H, UST]) {
   document.querySelectorAll('input[type=date],input[type=time]').forEach(e => { if (getComputedStyle(e).appearance !== 'none') e.style.boxSizing = 'content-box'; });
@@ -11,7 +11,7 @@ function tara([W, H, UST]) {
   return out;
 }
 async function kos({ dosya = 'test.html' } = {}) {
-  const b = await chromium.launch(), hatalar = []; let n = 0;
+  const b = await require('./ortak').tarayici(), hatalar = []; let n = 0;
   try {
     const p = await (await b.newContext({ viewport: { width: W, height: H }, hasTouch: true, reducedMotion: 'reduce' })).newPage();
     p.on('pageerror', e => hatalar.push('  ✗ sayfa hatası: ' + e.message.slice(0, 150)));

@@ -1,7 +1,7 @@
 // Veri Kontrolü 'Pasiften dönen: dersi eksik sayılan' raporu: rakamlı örnekler + rastgele öğrencide raporun 'olması gereken'i AYRI hesapla aynı mı.
-const { chromium } = require('playwright'); const path = require('path');
+const path = require('path');
 async function kos({ dosya = 'index.html' } = {}) {
-  const b = await chromium.launch(), hatalar = []; let r;
+  const b = await require('./ortak').tarayici(), hatalar = []; let r;
   try { const p = await (await b.newContext()).newPage(); await p.route('**/*', q => (q.request().url().startsWith('file:') ? q.continue() : require('./ortak').yaziYolu(q))); await p.goto('file://' + path.resolve(__dirname, '../..', dosya)); await p.waitForFunction(() => typeof veriKontrolHesapla === 'function' && document.readyState === 'complete');
     r = await p.evaluate(() => {
       const H = []; let n = 0, bug = '2026-12-24', tohum = 5; const rnd = m => (tohum = (tohum * 48271) % 2147483647) % m;
