@@ -270,6 +270,8 @@ interface GecmisOlay {
   dusum?: any;
   aktifHak?: any;
   pasifHak?: any;
+  /** 'Sınıftan Çıkar' ile yazılan çıkış */
+  cikarma?: boolean;
   manuel?: any;
   iptal?: any;
   eskiDeger?: any;

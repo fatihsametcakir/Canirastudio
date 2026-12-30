@@ -15,9 +15,9 @@ export function sinifCikarEngel(ogId, siId) {
 /** @param {number} n */
 export function sinifCikarEngelMetni(n) {
   return L3(
-    `${n} dersi var: çıkarılamaz. Taşıyın ya da dersleri bitince çıkarın.`,
-    `${n} lesson${n > 1 ? 's' : ''} left: can’t be removed. Move instead, or remove once used.`,
-    `Осталось уроков: ${n}. Убрать нельзя: переведите или дождитесь окончания.`
+    `${n} dersi var: yalnız taşınabilir`,
+    `${n} lesson${n > 1 ? 's' : ''} left: move only`,
+    `Осталось уроков: ${n}, только перевод`
   );
 }
 /** @param {string} ogId @param {string} siId */

@@ -47,8 +47,8 @@ function zincirDonemBasi(od,zincirBitis,odemeIlkDers,ogId,siId,gecersizFn,dateSt
   if(od.sinir4){let _k=0,_t=new Date(sn);while(_t<odemeIlkDers&&_k<4){if(!gecersizFn(dateStrFn(_t)))_k++;_t=sinifSonrakiDers(_si,_t);}if(_k>=4)return odemeIlkDers;}
   else if(Math.round((odemeIlkDers-sn)/86400000)-_pg>28)return odemeIlkDers;
   const bas=dateStrFn(zincirBitis),son=od.tarih||'';
-  const ara=(S.ogrenciGecmisi||[]).some(e=>e.ogrenciId===ogId&&e.tarih&&e.tarih>bas&&e.tarih<=son&&((e.olay==='pasif'&&!(pasifAr&&pasifAr.some(a=>a[0]===e.tarih)))||((e.olay==='cikis'||e.olay==='giris')&&e.sinifId===siId)));
-  return ara?odemeIlkDers:sn;
+  const ara=(S.ogrenciGecmisi||[]).some(e=>e.ogrenciId===ogId&&e.tarih&&e.tarih>bas&&e.tarih<=son&&((e.olay==='pasif'&&!(pasifAr&&pasifAr.some(a=>a[0]===e.tarih)))||((e.olay==='cikis'||e.olay==='giris')&&e.sinifId===siId&&!(e.cikarma&&(od.olusturma||0)<(e.olusturma||0)))));
+  return ara?odemeIlkDers:sn; // cikarma: 'Sınıftan Çıkar' ödemeden SONRA yapıldıysa ödemenin ders günleri kaymaz
 }
 
 const PASIF_KURAL_TARIHI='2026-12-10';

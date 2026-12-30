@@ -9625,8 +9625,8 @@ function zincirDonemBasi(od,zincirBitis,odemeIlkDers,ogId,siId,gecersizFn,dateSt
   if(od.sinir4){let _k=0,_t=new Date(sn);while(_t<odemeIlkDers&&_k<4){if(!gecersizFn(dateStrFn(_t)))_k++;_t=sinifSonrakiDers(_si,_t);}if(_k>=4)return odemeIlkDers;}
   else if(Math.round((odemeIlkDers-sn)/86400000)-_pg>28)return odemeIlkDers;
   const bas=dateStrFn(zincirBitis),son=od.tarih||'';
-  const ara=(S.ogrenciGecmisi||[]).some(e=>e.ogrenciId===ogId&&e.tarih&&e.tarih>bas&&e.tarih<=son&&((e.olay==='pasif'&&!(pasifAr&&pasifAr.some(a=>a[0]===e.tarih)))||((e.olay==='cikis'||e.olay==='giris')&&e.sinifId===siId)));
-  return ara?odemeIlkDers:sn;
+  const ara=(S.ogrenciGecmisi||[]).some(e=>e.ogrenciId===ogId&&e.tarih&&e.tarih>bas&&e.tarih<=son&&((e.olay==='pasif'&&!(pasifAr&&pasifAr.some(a=>a[0]===e.tarih)))||((e.olay==='cikis'||e.olay==='giris')&&e.sinifId===siId&&!(e.cikarma&&(od.olusturma||0)<(e.olusturma||0)))));
+  return ara?odemeIlkDers:sn; // cikarma: 'Sınıftan Çıkar' ödemeden SONRA yapıldıysa ödemenin ders günleri kaymaz
 }
 // Bir öğrencinin bir sınıftaki ödemelerinden, GÜNCEL TARİHİ GERÇEKTEN KAPSAYAN
 // (süresi henüz dolmamış) ödemeyi bulur. Süresi geçmiş ödemeler döndürülmez.
@@ -11874,9 +11874,9 @@ function sinifCikarEngel(ogId, siId) {
 /** @param {number} n */
 function sinifCikarEngelMetni(n) {
   return L3(
-    `${n} dersi var: çıkarılamaz. Taşıyın ya da dersleri bitince çıkarın.`,
-    `${n} lesson${n > 1 ? 's' : ''} left: can’t be removed. Move instead, or remove once used.`,
-    `Осталось уроков: ${n}. Убрать нельзя: переведите или дождитесь окончания.`
+    `${n} dersi var: yalnız taşınabilir`,
+    `${n} lesson${n > 1 ? 's' : ''} left: move only`,
+    `Осталось уроков: ${n}, только перевод`
   );
 }
 /** @param {string} ogId @param {string} siId */
@@ -11920,7 +11920,7 @@ async function ogrenciSinifCikarCekirdek(siId, kayitId, ek) {
   const kayitlar = liste.filter(x => x.id !== kayitId);
   const isaret =
     k.tip === 'paket' ? S.odemeler.filter(o => o.ogrenciId === k.ogrenciId && o.sinifId === siId && !o.paketTipi) : [];
-  const olaylar = [ogrenciOlayKaydi(k.ogrenciId, siId, si.ad, 'cikis', null, null, ek)];
+  const olaylar = [ogrenciOlayKaydi(k.ogrenciId, siId, si.ad, 'cikis', null, null, { ...(ek || {}), cikarma: true })];
   if ((k.manuelHak) > 0)
     olaylar.push(
       ogrenciOlayKaydi(k.ogrenciId, siId, si.ad, 'hak_degisti', null, null, {

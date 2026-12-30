@@ -156,8 +156,10 @@ export function zincirDonemBasi(od, zincirBitis, odemeIlkDers, ogId, siId, gecer
       e.tarih > bas &&
       e.tarih <= son &&
       ((e.olay === 'pasif' && !(pasifAr && pasifAr.some(a => a[0] === e.tarih))) ||
-        ((e.olay === 'cikis' || e.olay === 'giris') && e.sinifId === siId))
-  );
+        ((e.olay === 'cikis' || e.olay === 'giris') &&
+          e.sinifId === siId &&
+          !(e.cikarma && (od.olusturma || 0) < (e.olusturma || 0))))
+  ); // cikarma: 'Sınıftan Çıkar' ödemeden SONRA yapıldıysa ödemenin ders günleri kaymaz
   return ara ? odemeIlkDers : sn;
 }
 // Bir ödemenin kapsadığı ders sayısı — AYNI dönem anahtarı (örn. d5) önceki bir ödemede zaten

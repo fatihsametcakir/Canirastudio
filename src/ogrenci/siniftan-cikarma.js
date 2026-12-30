@@ -32,7 +32,7 @@ export async function ogrenciSinifCikarCekirdek(siId, kayitId, ek) {
   const kayitlar = liste.filter(x => x.id !== kayitId);
   const isaret =
     k.tip === 'paket' ? S.odemeler.filter(o => o.ogrenciId === k.ogrenciId && o.sinifId === siId && !o.paketTipi) : [];
-  const olaylar = [ogrenciOlayKaydi(k.ogrenciId, siId, si.ad, 'cikis', null, null, ek)];
+  const olaylar = [ogrenciOlayKaydi(k.ogrenciId, siId, si.ad, 'cikis', null, null, { ...(ek || {}), cikarma: true })];
   if (/** @type {number} */ (k.manuelHak) > 0)
     olaylar.push(
       ogrenciOlayKaydi(k.ogrenciId, siId, si.ad, 'hak_degisti', null, null, {
