@@ -13,14 +13,6 @@ body:has(.overlay.open, .drawer-overlay.open) :is(#portal-screen, #egitmen-scree
 #egitmen-screen .bottom-nav {
   z-index: 9100;
 }
-.eg-chip.active {
-  background: var(--cyanbg, rgba(34, 211, 238, 0.14));
-  border-color: #22d3ee60;
-  color: var(--cyan);
-}
-.eg-ogsatir:last-child {
-  margin-bottom: 0;
-}
 .eg-ogsatir.eg-k {
   border-left-color: var(--pink);
   background: linear-gradient(90deg, #f472b61c, var(--surface2) 55%);
@@ -87,7 +79,6 @@ body:has(.overlay.open, .drawer-overlay.open) :is(#portal-screen, #egitmen-scree
 :root[data-acik='1'] .seg-btn.active,
 :root[data-acik='1'] .ay-btn.active,
 :root[data-acik='1'] .detay-tab.active,
-:root[data-acik='1'] .portal-tab.active,
 :root[data-acik='1'] .eg-chip.active {
   background: #34d39922;
   border-color: #15803dc0;
@@ -105,63 +96,15 @@ body:has(.overlay.open, .drawer-overlay.open) :is(#portal-screen, #egitmen-scree
   display: none;
 }
 .gg-card.eg-uyari .eg-rozet {
-  display: block;
-  position: absolute;
-  top: 10px;
-  right: 12px;
-  min-width: 22px;
-  height: 22px;
-  border-radius: 11px;
   background: var(--accent, #ff6b6b);
   color: #fff;
-  font-size: 14px;
   font-weight: 800;
-  line-height: 22px;
   text-align: center;
-  animation: egYan 1.1s ease-in-out infinite;
-}
-.egitmen-pay-kart.eg-kart-uyari {
-  animation: egHalka 1.4s ease-in-out infinite;
-  border-color: color-mix(in srgb, var(--amber, #fbbf24) 70%, transparent) !important;
-}
-.egitmen-pay-kart.eg-kart-uyari {
-  animation: egSinifKart 0.9s ease-in-out infinite !important;
-  border-color: var(--accent, #ff6b6b) !important;
-}
-button.eg-geri-yan {
-  animation: egGeri 0.7s ease-in-out infinite !important;
-}
-button.eg-geri-yan {
-  position: relative;
-  overflow: visible !important;
-}
-button.eg-geri-yan::after {
-  content: '!';
-  position: absolute;
-  top: -9px;
-  right: -9px;
-  min-width: 17px;
-  height: 17px;
-  border-radius: 9px;
-  background: #fff;
-  color: #e11d2e;
-  font-size: 12px;
-  font-weight: 900;
-  line-height: 17px;
-  text-align: center;
-  border: 2px solid #e11d2e;
-  box-sizing: content-box;
 }
 .gg-card.eg-uyari .eg-rozet {
   display: inline-block !important;
   position: static !important;
-  margin-left: 8px;
   vertical-align: middle;
-  min-width: 22px !important;
-  height: 22px !important;
-  line-height: 22px !important;
-  font-size: 14px !important;
-  border-radius: 11px !important;
 }
 :root[data-acik='1'] .eg-odenmemis {
   color: #b3141f;
@@ -171,8 +114,6 @@ button.eg-geri-yan::after {
 }
 .gg-card.eg-uyari .eg-alt {
   display: block;
-  margin-top: 3px;
-  font-size: 11.5px;
   font-weight: 600;
   line-height: 1.3;
   color: #e11d2e;
@@ -207,8 +148,8 @@ button.eg-geri-yan::after {
   accent-color: var(--b-ok);
 }
 #yal-liste .eg-check-row:has(input:checked) {
-  border-color: color-mix(in srgb, var(--b-ok-k) 55%, var(--border2)) !important;
-  border-left-color: var(--b-ok-k) !important;
+  border-color: color-mix(in srgb, var(--b-ok-k) 55%, var(--border2));
+  border-left-color: var(--b-ok-k);
   background: color-mix(in srgb, var(--b-ok) 16%, var(--surface));
 }
 /* Öğrenci portalı + eğitmen paneli: sade kart standardı (taslak) */
@@ -221,11 +162,6 @@ button.eg-geri-yan::after {
   border: 1px solid var(--border2);
   border-radius: 12px;
   padding: 14px;
-  margin-bottom: var(--bosluk, 4px);
-}
-:is(#portal-screen, #egitmen-screen) .odeme-sinif-grup {
-  border: 1px solid var(--border2);
-  border-radius: 12px;
   margin-bottom: var(--bosluk, 4px);
 }
 #egitmen-screen .eg-in {
@@ -243,7 +179,6 @@ button.eg-geri-yan::after {
   border-color: transparent;
 }
 #egitmen-screen .eg-ogsatir {
-  margin-bottom: var(--bosluk, 4px);
   min-height: 52px;
 }
 #egitmen-screen .odeme-sinif-baslik {
@@ -294,9 +229,6 @@ button.eg-geri-yan::after {
     line-height: 1.05;
     overflow: visible;
   }
-  :root:root #egitmen-screen .portal-header .portal-marka .topbar-title span {
-    font-size: 13px;
-  }
 }
 :root[data-acik='1'] .eg-dd-ok {
   color: #15803d;
@@ -325,7 +257,7 @@ button.eg-geri-yan::after {
   margin: 0 0 0 2px;
 }
 :root:root .gg-card.eg-uyari .eg-uyari-alan .eg-rozet {
-  margin: 0 !important;
+  margin: 0;
   flex-shrink: 0;
 }
 :root:root .gg-card.eg-uyari .eg-uyari-alan .eg-metin {
@@ -363,11 +295,6 @@ button.eg-geri-yan::after {
   :is(.btn, .sg-chip, .tab-btn, .og-bilgi-pil, .drawer-close, #og-cins-row button, #og-siralama-row button):active {
   box-shadow: inset 0 2px 4px rgba(var(--b3-rgb), 0.4) !important;
 }
-:root:root:root:root
-  :is(#app, #drawer, #veri-kontrol, #portal-screen, #egitmen-screen, .overlay, #og-kart-bilgi, .onay-pop)
-  .btn:disabled {
-  box-shadow: none !important;
-}
 :root:root:root .gg-card.eg-uyari .eg-uyari-alan .eg-alt {
   white-space: nowrap;
   font-size: 11px;
@@ -375,12 +302,12 @@ button.eg-geri-yan::after {
 :root:root:root:root .gg-card.eg-uyari .eg-uyari-alan .eg-rozet {
   min-width: 18px !important;
   height: 18px !important;
-  line-height: 18px !important;
-  font-size: 11px !important;
-  border-radius: 9px !important;
+  line-height: 18px;
+  font-size: 11px;
+  border-radius: 9px;
 }
 :root:root:root:root .gg-card.eg-uyari .eg-uyari-alan .eg-metin {
-  line-height: 1.2 !important;
+  line-height: 1.2;
 }
 :root:root:root:root .gg-card.eg-uyari .eg-uyari-alan .eg-gecikme {
   margin-top: 0 !important;
@@ -424,19 +351,6 @@ button.eg-geri-yan::after {
     var(--el-ic),
     var(--el-g1),
     0 8px 22px -8px var(--ic) !important;
-}
-:root:root:root :is(#app, #drawer, #veri-kontrol, #portal-screen, #egitmen-screen, .overlay) .btn {
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, var(--b3-p)),
-    inset 0 -2px 0 rgba(var(--b3-rgb), var(--b3-a)),
-    0 1px 2px rgba(var(--b3-rgb), var(--b3-1)),
-    0 6px 12px -6px rgba(var(--b3-rgb), var(--b3-2)) !important;
-}
-:root:root:root :is(#app, #drawer, #veri-kontrol, #portal-screen, #egitmen-screen, .overlay) .btn:active {
-  box-shadow: inset 0 2px 4px rgba(var(--b3-rgb), 0.4) !important;
-}
-:root:root:root :is(#app, #drawer, #veri-kontrol, #portal-screen, #egitmen-screen, .overlay) .btn:disabled {
-  box-shadow: none !important;
 }
 .egtt {
   --grup-renk: var(--amber);

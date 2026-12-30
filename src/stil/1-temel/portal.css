@@ -7,7 +7,6 @@ body.portal-modu .overlay {
   gap: 10px;
   align-items: center;
   padding: 10px 0;
-  border-bottom: 1px solid var(--border);
 }
 .portal-ders-item:last-child {
   border-bottom: none;
@@ -22,13 +21,6 @@ body.portal-modu .overlay {
   z-index: 9000;
   overflow-y: auto;
 }
-:root[data-acik='1'] .portal-header {
-  box-shadow:
-    0 0 0 5px color-mix(in srgb, var(--bg) 55%, transparent),
-    0 14px 30px -10px rgba(26, 26, 46, 0.35),
-    0 2px 8px -2px rgba(26, 26, 46, 0.2),
-    inset 0 1px 0 #fff;
-}
 .portal-header .btn {
   border-radius: 99px !important;
 }
@@ -36,16 +28,6 @@ body.portal-modu .overlay {
   display: flex;
   align-items: center;
   gap: 7px;
-  min-width: 0;
-}
-.portal-logo {
-  font-family: Inter, sans-serif;
-  font-size: 18px;
-  font-weight: 600;
-}
-.portal-logo span {
-  color: var(--purple);
-  font-style: italic;
 }
 .portal-body {
   padding: 16px;
@@ -58,16 +40,6 @@ body.portal-modu .overlay {
   display: flex;
   gap: 6px;
   margin-bottom: 16px;
-}
-.portal-tab:active {
-  transform: scale(0.95);
-}
-.portal-tab.active {
-  background: #a78bfa28;
-  border-color: #a78bfa60;
-  color: var(--purple);
-  font-weight: 600;
-  box-shadow: 0 3px 10px -3px #a78bfa60;
 }
 #bildirimler-sayfa-content .portal-not-item .btn {
   height: 44px;
@@ -94,12 +66,6 @@ body.portal-modu .overlay {
   background: var(--surface);
   border: 1px solid var(--border2);
   border-radius: 12px;
-}
-#portal-screen .portal-tab.active {
-  background: color-mix(in srgb, var(--green) 18%, var(--surface2));
-  color: var(--text);
-  font-weight: 700;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--green) 40%, transparent);
 }
 .portal-header .portal-marka {
   min-width: 0;

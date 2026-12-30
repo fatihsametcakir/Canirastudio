@@ -1,16 +1,16 @@
 /* Temaya uygun açılır kutular (eğitmen / gün / sınıf) */
 select.tema-sel {
-  -webkit-appearance: none !important;
-  appearance: none !important;
+  -webkit-appearance: none;
+  appearance: none;
   background-color: var(--surface2) !important;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23d9ac52' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
   background-repeat: no-repeat !important;
   background-position: right 8px center !important;
   background-size: 11px 7px !important;
-  border: 1.5px solid #d9ac52a6 !important;
-  border-radius: var(--radius-sm) !important;
-  color: var(--text) !important;
-  font-weight: 600 !important;
+  border: 1.5px solid #d9ac52a6;
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-weight: 600;
   padding: 10px 24px 10px 9px !important;
   font-size: clamp(11px, 3.3vw, 13px) !important;
   letter-spacing: -0.01em;
@@ -55,8 +55,6 @@ select.tema-sel {
 }
 .tsw-sistem.aktif {
   color: var(--green);
-  background: var(--greenbg);
-  border-color: #34d39990;
 }
 :root:root .tsw-sistem {
   position: relative;

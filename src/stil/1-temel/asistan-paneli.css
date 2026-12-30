@@ -6,9 +6,6 @@
     line-height: 1.05;
     overflow: visible;
   }
-  :root:root #asistan-screen .portal-header .portal-marka .topbar-title span {
-    font-size: 13px;
-  }
 }
 /* Asistan ekranı */
 #asistan-screen {
@@ -29,7 +26,6 @@
   --as-n: #6b6b78;
 }
 .as-selam {
-  font-family: Inter, sans-serif;
   font-size: 22px;
   font-weight: 600;
   line-height: 1.2;
@@ -62,8 +58,6 @@
 .as-ad {
   font-size: 15px;
   font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
   text-overflow: ellipsis;
 }
 .as-alt .as-simdi {
@@ -131,9 +125,6 @@
   display: flex;
   gap: 6px;
   margin-top: 10px;
-}
-.as-hs-btn .btn.as-dar {
-  flex: 0 0 40px;
 }
 .as-sifre-satir .eg-in {
   flex: 1 1 0;

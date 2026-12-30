@@ -28,11 +28,7 @@
   transform: scale(0.96);
 }
 .seg-btn.active {
-  background: #ff6b6b28;
-  border-color: #ff6b6b60;
-  color: var(--accent);
   font-weight: 600;
-  box-shadow: 0 3px 10px -3px #ff6b6b60;
 }
 .form-actions {
   display: flex;
@@ -107,15 +103,15 @@ input[type='checkbox']:disabled {
 }
 .tab-row,
 .form-actions {
-  row-gap: var(--bosluk) !important;
+  row-gap: var(--bosluk);
 }
 @supports (-webkit-touch-callout: none) {
   /* iPhone tarih/saat kutusu kendi görünümünde iç boşluğu genişliğe EKLER (30px taşar): görünüm sıfırlanır, kutu alana sığar */
   input[type='date'],
   input[type='time'] {
-    -webkit-appearance: none !important;
-    appearance: none !important;
-    box-sizing: border-box !important;
+    -webkit-appearance: none;
+    appearance: none;
+    box-sizing: border-box;
     max-width: 100%;
     min-width: 0;
     text-align: left;

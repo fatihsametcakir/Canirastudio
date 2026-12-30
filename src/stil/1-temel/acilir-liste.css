@@ -3,11 +3,9 @@
 .field textarea {
   width: 100%;
   background: var(--surface2);
-  border: 1px solid var(--border2);
   border-radius: var(--radius-sm);
   padding: 12px 14px;
   color: var(--text);
-  font-family: Inter, sans-serif;
   font-size: 15px;
   outline: none;
   transition: border-color 0.2s;
@@ -62,11 +60,8 @@ select:not([data-native]) {
   position: fixed;
   inset: 0;
   z-index: 2147483000;
-  background: rgba(0, 0, 0, 0.5);
-  display: flex;
   align-items: flex-start;
   justify-content: center;
-  padding: calc(env(safe-area-inset-top, 0px) + 16px) 12px 12px;
 }
 #cb-ov .cb-bas {
   display: flex;
@@ -111,7 +106,6 @@ select:not([data-native]) {
   justify-content: space-between;
   gap: 10px;
   width: 100%;
-  min-height: 48px;
   padding: 0 14px;
   margin: 0 0 var(--bosluk, 4px);
   text-align: left;

@@ -9,26 +9,16 @@
 .odeme-sinif-baslik:active {
   transform: scale(0.98);
 }
-.odeme-sinif-adi {
-  font-family: Inter, sans-serif;
-  font-size: 15px;
-  font-weight: 600;
-}
 .odeme-sinif-chevron.open {
   transform: rotate(90deg);
 }
 .odeme-sinif-body {
   display: none;
-  padding: 0 12px 12px;
 }
 .odeme-sinif-body.open {
   display: block;
 }
 /* Aylık Gelir accordion */
-.gelir-row.odeme-sinif-grup {
-  border-bottom: 1px solid color-mix(in srgb, var(--grup-renk) 45%, var(--border2)) !important;
-  border-left: 3px solid var(--grup-renk);
-}
 .gelir-row.odeme-sinif-grup {
   --kart-renk: var(--grup-renk);
 }
@@ -89,11 +79,7 @@
   transform: scale(0.94);
 }
 .ay-btn.active {
-  background: #ff6b6b28;
-  border-color: #ff6b6b60;
-  color: var(--accent);
   font-weight: 600;
-  box-shadow: 0 3px 8px -3px #ff6b6b50;
 }
 .ay-btn.sira-degil {
   opacity: 0.42;
@@ -226,10 +212,6 @@
      alanlarının her zaman scrollsuz görünür kalmasını sağlıyoruz. */
   #m-odeme .sheet {
     max-width: min(94vw, 1400px);
-    max-height: calc(var(--vh, 1vh) * 97);
-  }
-  #m-odeme .field {
-    margin-bottom: 9px;
   }
   #m-odeme .ay-grid {
     --sut: 6;
@@ -247,9 +229,6 @@
     column-gap: 16px;
   }
 }
-.yen-bolum .odeme-sinif-grup:last-child {
-  margin-bottom: 6px !important;
-}
 /* Öğrenciler / Sınıflar / Ödemeler: üst satırlar arası dikey boşluk 4px */
 #pg-ogrenciler > div:not(#ogrenci-list),
 #pg-ogrenciler .og-filtre-kutu > div,
@@ -258,8 +237,7 @@
 #odeme-content > div[style*='display:flex'] {
   margin-bottom: var(--bosluk) !important;
 }
-#son-odemeler-liste > *,
-#m-og-detay .sheet-body > div > .odeme-gecmis-item {
+#son-odemeler-liste > * {
   margin-bottom: var(--bosluk) !important;
 }
 #m-son-odemeler .sheet > div[style*='display:flex'] {
@@ -286,21 +264,10 @@
 :root[data-acik='1'] .gelir-row.odeme-sinif-grup {
   border-left-color: var(--grup-renk) !important;
 }
-#m-odeme-title {
-  color: #e8c36a !important;
-}
-:root[data-acik='1'] #m-odeme-title {
-  color: #7a5410 !important;
-}
 #m-ogrenci .field label,
 #m-sinif .field label,
 #m-odeme .field label {
   margin-bottom: 2px !important;
-}
-#m-ogrenci .form-actions,
-#m-sinif .form-actions,
-#m-odeme .form-actions {
-  margin-top: 8px !important;
 }
 /* Yeni Öğrenci / Yeni Sınıf / Ödeme Ekle: giriş kutuları 8px küçüldü */
 :is(#m-ogrenci, #m-sinif, #m-odeme) .field :is(input:not([type='checkbox']):not([type='radio']), select, textarea) {
@@ -331,17 +298,6 @@
 :root[data-acik='1'] #m-odeme-detay .sheet-title {
   border-bottom-color: #9a6f1ca0;
 }
-#m-odeme-detay .odg-ozet {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 12px 14px;
-  margin-bottom: 12px;
-  border-radius: var(--radius);
-  background: color-mix(in srgb, var(--green) 12%, var(--surface2));
-  border: 1.5px solid color-mix(in srgb, var(--green) 50%, transparent);
-}
 #m-odeme-detay .odg-et {
   font-size: 10.5px;
   letter-spacing: 0.06em;
@@ -349,99 +305,13 @@
   color: var(--text3);
 }
 #m-odeme-detay .odg-buyuk {
-  font-family: Inter, sans-serif;
-  font-size: 26px;
   font-weight: 600;
-  color: var(--green);
   line-height: 1.15;
 }
 #m-odeme-detay .odg-kucuk {
   font-size: 12.5px;
   color: var(--text2);
   margin-top: 2px;
-}
-#m-odeme-detay .odg-ust {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-#m-odeme-detay .odg-tutar {
-  font-family: Inter, sans-serif;
-  font-size: 21px;
-  font-weight: 600;
-  color: var(--green);
-}
-#m-odeme-detay .odg-yontem {
-  font-size: 12px;
-  font-weight: 600;
-  padding: 3px 10px;
-  border-radius: 999px;
-  color: var(--amber);
-  background: color-mix(in srgb, var(--amber) 14%, transparent);
-  border: 1px solid color-mix(in srgb, var(--amber) 45%, transparent);
-  white-space: nowrap;
-}
-#m-odeme-detay .odg-tarih {
-  font-size: 13px;
-  color: var(--text2);
-  margin-top: 5px;
-}
-#m-odeme-detay .odg-donemler {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-  margin-top: 8px;
-}
-#m-odeme-detay .odg-donem {
-  font-size: 11.5px;
-  font-weight: 600;
-  padding: 2px 9px;
-  border-radius: 999px;
-  color: var(--cyan);
-  border: 1px solid color-mix(in srgb, var(--cyan) 50%, transparent);
-  background: color-mix(in srgb, var(--cyan) 10%, transparent);
-}
-#m-odeme-detay .odg-iade {
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--amber);
-  margin-top: 8px;
-  padding: 6px 10px;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--amber) 12%, transparent);
-}
-#m-odeme-detay .odg-not {
-  font-size: 12.5px;
-  color: var(--text2);
-  margin-top: 8px;
-  padding: 6px 10px;
-  border-radius: 8px;
-  background: var(--surface);
-  border: 1px solid var(--border2);
-  line-height: 1.4;
-}
-#m-odeme-detay .odg-aksiyon {
-  display: flex;
-  gap: 8px;
-  margin-top: 10px;
-}
-#m-odeme-detay .odg-btn {
-  flex: 1;
-  justify-content: center;
-  padding: 8px 10px;
-  border: 1.5px solid #d9ac52a6;
-}
-#m-odeme-detay .odg-duzenle {
-  background: #22d3ee1c;
-  color: var(--cyan);
-  border-color: #22d3ee80;
-}
-#m-odeme-detay .odg-bos {
-  text-align: center;
-  padding: 28px 0;
-  color: var(--text3);
-  font-size: 14px;
 }
 #m-odeme.od-salt-okunur :is(#od-ay-grid, #od-tip-seg, #od-th-kutular, #od-hediye-satir) {
   pointer-events: none;
@@ -498,7 +368,7 @@
   --k: color-mix(in srgb, var(--grup-renk, #999) 56%, var(--sade-g));
 }
 .odeme-sinif-baslik {
-  border-left: 0 !important;
+  border-left: 0;
 }
 .odeme-sinif-chevron {
   --k: inherit;
@@ -515,28 +385,10 @@
   line-height: 1.1;
   padding-top: 1px;
 }
-#m-odeme-detay .gk-gun {
-  font-family: Inter, sans-serif;
-  font-size: 22px;
-  font-weight: 600;
-  color: var(--text);
-}
-#m-odeme-detay .gk-ay {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--text2);
-  margin-top: 2px;
-}
-#m-odeme-detay .gk-yil {
-  font-size: 10px;
-  color: var(--text3);
-}
 #m-odeme-detay .gk-orta {
   min-width: 0;
 }
 #m-odeme-detay .gk-tutar {
-  font-family: Inter, sans-serif;
-  font-size: 19px;
   font-weight: 600;
   color: var(--text);
   line-height: 1.2;
@@ -594,7 +446,6 @@
   -webkit-line-clamp: 2;
   overflow: hidden;
   overflow-wrap: anywhere;
-  font-family: Inter, sans-serif;
   font-size: 13px;
   font-weight: 500;
   color: var(--text2);
@@ -618,11 +469,10 @@
 :root:root:root .page .odeme-sinif-body .odeme-card[class*='oc-'] {
   padding: 10px 12px !important;
   margin-bottom: var(--bosluk) !important;
-  border-radius: var(--kart-r) !important;
+  border-radius: var(--kart-r);
   background: color-mix(in srgb, var(--k) 9%, var(--surface)) !important;
-  border: 1px solid color-mix(in srgb, var(--k) 26%, var(--border2)) !important;
-  border-left: 4px solid var(--k) !important;
-  box-shadow: none !important;
+  border: 1px solid color-mix(in srgb, var(--k) 26%, var(--border2));
+  border-left: 4px solid var(--k);
 }
 .odeme-card .oc-ad {
   font-size: 14.5px !important;
@@ -631,13 +481,12 @@
 }
 .odeme-card .oc-alt {
   font-size: 11.5px !important;
-  color: var(--text2) !important;
+  color: var(--text2);
   margin-top: 1px;
 }
 .odeme-card .oc-top {
-  font-family: Inter, sans-serif;
   font-size: 14px !important;
-  font-weight: 600 !important;
+  font-weight: 600;
   color: var(--text) !important;
   margin-top: 3px !important;
 }
@@ -648,7 +497,7 @@
 }
 .odeme-card .oc-aksiyon .btn:not(.wa-btn) {
   padding: 7px 10px !important;
-  font-size: 12.5px !important;
+  font-size: 12.5px;
 }
 :root:root:root .odeme-card.oc-odendi .oc-aksiyon .btn.b-ok,
 :root:root:root .odeme-card.oc-dondu .oc-aksiyon .btn.b-ok,
@@ -675,9 +524,7 @@ html:not([lang='ru']) :is(.badge, .bil-hap, .sd-hap, .oc-tip) {
   margin: 0 0 6px;
 }
 :root:root .gg-card-baslik,
-:root:root .odeme-sinif-adi,
-:root:root .takvim-ders-ad {
-  font-family: 'Cormorant Garamond', Georgia, serif;
+:root:root .odeme-sinif-adi {
   font-weight: 600;
   font-size: 18px;
   letter-spacing: 0.01em;

@@ -45,7 +45,6 @@
   background: var(--surface2);
 }
 .ot-ekle-ipucu:active {
-  opacity: 1;
   background: rgba(255, 255, 255, 0.08);
 }
 .ot-block:active {
@@ -71,7 +70,6 @@
 }
 .ozel-og-kart:active {
   transform: scale(0.98);
-  box-shadow: 0 6px 18px -6px var(--og-renk);
 }
 .ozel-og-header {
   display: flex;
@@ -88,7 +86,6 @@
 .ozel-paket.aktif-paket {
   background: linear-gradient(135deg, #22d3ee14, var(--surface2) 60%);
   border-color: var(--cyan);
-  box-shadow: 0 4px 14px -6px #22d3ee50;
 }
 .ozel-paket.bitti {
   border-color: var(--border);
@@ -116,9 +113,6 @@
   justify-content: space-between;
   margin-bottom: 12px;
 }
-.ozel-og-kart {
-  border-left: 4px solid var(--og-renk) !important;
-}
 :root[data-acik='1'] .ot-hucre {
   border-left-color: #3d3a4f33;
   border-top-color: #3d3a4f26;
@@ -133,24 +127,12 @@
   border-right-color: #3d3a4f33;
   border-bottom-color: #3d3a4f4d;
 }
-#pg-ozel .tab-btn.active {
-  border-color: #d9ac52;
-  box-shadow: inset 0 0 0 1px #d9ac5255;
-}
 :root[data-acik='1'] #pg-ozel .tab-btn,
 :root[data-acik='1'] #pg-ozel .btn {
   border-color: #9a6f1ca0;
-  box-shadow: inset 0 0 0 1px #9a6f1c20;
 }
 :root[data-acik='1'] #pg-ozel .tab-btn.active {
   border-color: #9a6f1c;
-  box-shadow: inset 0 0 0 1px #9a6f1c55;
-}
-#ot-legend .ot-legend-item {
-  font-size: 10.5px;
-  padding: 3px 7px;
-  gap: 4px;
-  border-width: 1.5px;
 }
 /* Hafta okları ve tarih kutusu: siyah değil, altın tonlu zemin */
 #pg-ozel .ot-hafta-ok,
@@ -178,7 +160,6 @@
 /* Özel Dersler haftalık takvim: ince çerçeve + temadan ayrışan gri zemin */
 #ozel-takvim-blok .yatay-kaydirma-alani {
   --ot-zemin: #2b2b36;
-  background: var(--ot-zemin);
   border: 1px solid #ffffff2e;
   border-radius: var(--radius-sm);
   overflow-y: hidden;
@@ -187,13 +168,7 @@
   --ot-zemin: #d4d4db;
   border-color: #3d3a4f40;
 }
-#ozel-takvim-blok .ot-kose,
-#ozel-takvim-blok .ot-saat-label {
-  background: var(--ot-zemin);
-}
 #ot-legend .ot-legend-item {
-  font-size: 10px;
-  padding: 2px 7px;
   gap: 4px;
 }
 #ot-legend .ot-legend-dot {
@@ -203,11 +178,8 @@
 #ozel-takvim-blok .ot-hafta-kutu {
   margin: 0;
 }
-#ozel-takvim-blok > div:nth-child(2) {
-  margin-bottom: 6px !important;
-}
 .ot-gun-header.ot-bugun .ot-gun-num {
-  color: var(--accent) !important;
+  color: var(--accent);
   font-size: 16px;
   font-weight: 800;
 }
@@ -237,41 +209,23 @@
 #ozel-takvim-blok select {
   touch-action: pan-y;
 }
-#m-ders-planla-title {
-  color: #e8c36a;
-}
-:root[data-acik='1'] #m-ders-planla-title {
-  color: #7a5410;
-}
 /* Ders Planla alan başlıkları altın */
-#m-ders-planla .field label,
-#m-ogrenci .field label,
-#m-sinif .field label,
-#m-odeme .field label {
-  color: #e8c36a !important;
-}
-:root[data-acik='1'] #m-ders-planla .field label,
-:root[data-acik='1'] #m-ogrenci .field label,
-:root[data-acik='1'] #m-sinif .field label,
-:root[data-acik='1'] #m-odeme .field label {
-  color: #7a5410 !important;
-}
 /* görünmez, büyütülmüş dokunma alanı */
 .ot-ekle-ipucu:active {
   background: #d9ac5255 !important;
   transform: scale(0.92);
 }
 :root[data-acik='1'] .ot-ekle-ipucu {
-  color: #7a5410 !important;
+  color: #7a5410;
   background: #9a6f1c22;
   border-color: #9a6f1ca0;
 }
 /* Yana kaydırılmış (ekran dışı) günlerin "+" butonları saat sütununun üstüne taşmasın */
 .ot-saat-label {
-  z-index: 6 !important;
+  z-index: 6;
 }
 .ot-kose {
-  z-index: 7 !important;
+  z-index: 7;
 }
 .ozel-og-kart {
   --k: color-mix(in srgb, var(--og-renk, #999) 56%, var(--sade-g));
@@ -290,7 +244,7 @@
   > .sheet
   .sheet-title {
   font-size: 20px;
-  color: var(--text) !important;
+  color: var(--text);
   margin-bottom: 14px !important;
   padding-bottom: 12px;
   border-bottom: 1px solid var(--border2) !important;
@@ -397,12 +351,7 @@
   :is(#m-odeme, #m-ogrenci, #m-sinif, #m-ozel-ekle, #m-ozel-paket, #m-ozel-odeme, #m-ders-planla)
   > .sheet
   .form-actions {
-  position: sticky;
   bottom: calc(-1 * max(26px, env(safe-area-inset-bottom)));
-  margin: 16px -20px calc(-1 * max(26px, env(safe-area-inset-bottom)));
-  padding: 12px 20px max(14px, env(safe-area-inset-bottom));
-  background: var(--surface);
-  border-top: 1px solid var(--border2);
   gap: var(--bosluk);
   z-index: 2;
 }
@@ -415,7 +364,6 @@
   border-radius: var(--radius-sm) !important;
   font-size: 15px;
   font-weight: 700;
-  box-shadow: none !important;
 }
 :root:root
   :is(#m-odeme, #m-ogrenci, #m-sinif, #m-ozel-ekle, #m-ozel-paket, #m-ozel-odeme, #m-ders-planla)
@@ -438,7 +386,7 @@
   .btn-accent {
   background: var(--b-ok) !important;
   border: 1px solid var(--b-ok-k) !important;
-  color: #fff !important;
+  color: #fff;
 }
 /* ===== TEST: form butonları formun sonunda (sabit değil) ===== */
 :root:root
@@ -477,7 +425,7 @@
   margin-bottom: 3px !important;
 }
 :root:root:root:root #ozel-eksik-ozet > div:nth-child(n + 3) {
-  min-height: 26px !important;
+  min-height: 26px;
 }
 .page.active.gec-ileri :is(.sinif-karti, .odeme-sinif-grup, .gg-card, .ozel-og-kart, .stat-card, .pay-alert),
 .page.active.gec-geri :is(.sinif-karti, .odeme-sinif-grup, .gg-card, .ozel-og-kart, .stat-card, .pay-alert) {
@@ -538,7 +486,6 @@
 #m-ozel-hareket-title {
   flex-shrink: 0;
   padding-bottom: 10px;
-  margin-bottom: 10px;
   border-bottom: 1.5px solid #d9ac52a6;
 }
 :root[data-acik='1'] #m-ozel-hareket-title {

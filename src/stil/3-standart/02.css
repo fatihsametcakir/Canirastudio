@@ -8,14 +8,6 @@
 /* === DÜĞME/SEKME TUTARLILIĞI: altın (geri almak için bu bloğu sil) === */
 .btn-accent {
   border: 1.5px solid #d9ac52a6;
-  border-radius: 99px;
-  box-shadow:
-    inset 0 0 0 1px #d9ac5240,
-    0 4px 15px #ff6b6b30;
-}
-.btn-cyan,
-.btn-danger {
-  border-radius: 99px;
 }
 .takvim-mod-row {
   border: 1.5px solid #d9ac52a6;
@@ -24,12 +16,8 @@
 }
 .takvim-mod-btn.active {
   border-radius: 99px;
-  box-shadow: inset 0 0 0 1.5px #d9ac52a6;
 }
 .hafta-gun-btn {
-  border: 1.5px solid #d9ac5280;
-}
-.ot-legend-item {
   border: 1.5px solid #d9ac5280;
 }
 .bol-kutu {
@@ -72,23 +60,13 @@
   border-radius: var(--radius-sm);
   overflow: hidden;
   background: var(--surface2);
-  margin-bottom: 10px;
 }
 /* Arayüz düzenlemeleri (Aralık 2026) */
 .btn-accent {
   box-shadow: 0 4px 14px -4px #8c1c2480;
 }
-.sheet .btn-accent,
-.confirm-sheet .btn-accent,
-.form-actions .btn-accent {
-  box-shadow:
-    inset 0 0 0 1px #d9ac5240,
-    0 4px 14px -4px #8c1c2480;
-}
 .nav-label {
-  font-size: 10px;
   opacity: 0.9;
-  margin-top: 1px;
 }
 /* Eğitmenler: kapalı satırlar (99xc) */
 .egs {
@@ -147,16 +125,6 @@
 }
 /* hamburger: altın çerçeveli, art-deco çizgili (logo ile uyumlu) */
 .hamburger {
-  width: 38px;
-  height: 38px;
-  border: 1.5px solid transparent;
-  background:
-    linear-gradient(var(--surface), var(--surface)) padding-box,
-    linear-gradient(135deg, #f8e7ae, #d9ac52 40%, #f4dc92 60%, #b0842f) border-box;
-  box-shadow:
-    inset 0 0 0 2.5px var(--surface),
-    inset 0 0 0 3.5px #d9ac5255,
-    0 2px 8px -2px #d9ac5255;
   gap: 3.5px;
 }
 .login-x {
@@ -181,24 +149,10 @@
 .topbar-sub {
   display: block;
   text-align: center;
-  font-size: 10.5px;
-  letter-spacing: 0.08em;
-  color: var(--text3);
-  margin-top: 2px;
   max-width: 100%;
-  overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   font-weight: 500;
-}
-.stat-card.s1,
-.stat-card.s2,
-.stat-card.s3,
-.stat-card.s4 {
-  border: 1.5px solid #d9ac52a6;
-  box-shadow:
-    inset 0 0 0 1px #d9ac5224,
-    0 0 0 0.5px #d9ac5226;
 }
 /* arama çubukları: belirgin altın kenar */
 #og-arama,
@@ -228,39 +182,16 @@
   display: none;
 }
 .back-btn {
-  width: auto !important;
-  min-width: 44px;
-  height: 36px !important;
-  border-radius: 18px !important;
-  padding: 0 10px;
   gap: 2px;
-  background: linear-gradient(135deg, #d9ac5226, #d9ac520a) !important;
-  border: 1px solid #d9ac52a6 !important;
-  color: #e8c36a !important;
-  box-shadow:
-    inset 0 0 0 1px #d9ac5220,
-    0 2px 8px -3px #d9ac5266;
 }
 /* === /AÇILIŞ LOGO 3D === */
 .yen-bolum {
-  border: 1.5px solid #d9ac52a6;
-  box-shadow: inset 0 0 0 1px #d9ac5224;
-  border-radius: var(--radius);
   padding: 12px 12px 6px;
   margin: 16px 0 12px;
-  background: linear-gradient(180deg, #d9ac520a, transparent 60%);
-}
-.grp-seg {
-  border: 1.5px solid #d9ac52a6 !important;
-  box-shadow: inset 0 0 0 1px #d9ac5224;
 }
 @media (max-width: 380px) {
   .yen-bolum {
     padding: 10px 8px 4px;
-  }
-  .yen-bolum .grp-seg-btn {
-    padding: 5px 8px;
-    font-size: 11px;
   }
   .yen-bolum .sec-title {
     font-size: 10.5px;
@@ -270,31 +201,6 @@
 .yen-bolum .grp-seg-btn {
   padding: 5px 8px;
   font-size: 12px;
-}
-.veri-sil-satir {
-  border: 1.5px solid #d9ac52a6;
-  box-shadow: inset 0 0 0 1px #d9ac5224;
-}
-.kt-metin {
-  max-height: 190px;
-  overflow-y: auto;
-  font-size: 12.5px;
-  line-height: 1.6;
-  color: var(--text2);
-  background: var(--surface2);
-  border: 1px solid var(--border2);
-  border-radius: var(--radius-sm);
-  padding: 10px 12px;
-  margin-bottom: 10px;
-}
-.kt-onay {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  font-size: 13px;
-  line-height: 1.45;
-  cursor: pointer;
-  margin-bottom: 14px;
 }
 /* === ALTIN KART ÇERÇEVE (tüm ekranlar; geri almak için bu bloğu sil) === */
 .card,
@@ -307,7 +213,6 @@
 .odeme-card,
 .odeme-sinif-grup,
 .ozel-og-kart,
-.takvim-ders-kart,
 .gider-ozet-kart,
 .egitmen-pay-kart,
 .login-box {
@@ -316,31 +221,7 @@
     inset 0 0 0 1px #d9ac5224,
     0 0 0 0.5px #d9ac5226;
 }
-.acc-item {
-  border-top-color: #d9ac52a6;
-  border-right-color: #d9ac52a6;
-  border-bottom-color: #d9ac52a6;
-  box-shadow: inset 0 0 0 1px #d9ac5220;
-}
 /* Öğrenciler satırları + hamburger menü çerçevesi (altın) */
-.student-item.og-satir {
-  border-top-color: #d9ac52a6;
-  border-right-color: #d9ac52a6;
-  border-bottom-color: #d9ac52a6;
-  border-top-width: 1.5px;
-  border-right-width: 1.5px;
-  border-bottom-width: 1.5px;
-  box-shadow: inset 0 0 0 1px #d9ac5220;
-}
-.drawer {
-  border-color: #d9ac52b8;
-  box-shadow:
-    0 18px 50px -10px rgba(0, 0, 0, 0.85),
-    0 2px 12px -2px rgba(0, 0, 0, 0.5),
-    inset 0 0 0 1px #d9ac5226,
-    inset 0 1px 0 #f4dc9233,
-    0 0 0 0.5px #d9ac5240;
-}
 [onclick^='toggleOgGrupByIdx('] {
   border-top-color: #d9ac52a6 !important;
   border-right-color: #d9ac52a6 !important;
@@ -350,26 +231,14 @@
   border-bottom-width: 1.5px !important;
   box-shadow: inset 0 0 0 1px #d9ac5220;
 }
-.topbar {
-  border-color: #d9ac52b8;
-  box-shadow:
-    0 0 0 5px color-mix(in srgb, var(--bg) 55%, transparent),
-    0 14px 34px -8px rgba(0, 0, 0, 0.85),
-    0 2px 10px -2px rgba(0, 0, 0, 0.5),
-    inset 0 0 0 1px #d9ac5226,
-    inset 0 1px 0 #f4dc9233;
-}
 .cs-item {
-  padding: 9px 10px;
-  margin-bottom: 8px;
-  border: 1.5px solid #d9ac52a6 !important;
+  border: 1.5px solid #d9ac52a6;
   border-radius: var(--radius-sm);
   background: linear-gradient(
     90deg,
     color-mix(in srgb, var(--text) 5%, var(--surface)),
     color-mix(in srgb, var(--text) 2%, var(--surface))
   );
-  box-shadow: inset 0 0 0 1px #d9ac5220;
 }
 /* sınıf detayı satırları: daha sıkı, ad tek satır, rozet küçük */
 .cs-item {
@@ -377,52 +246,9 @@
   margin-bottom: 4px;
   gap: 8px;
 }
-.reten-kart {
-  border-top: 1.5px solid #d9ac52a6;
-  border-right: 1.5px solid #d9ac52a6;
-  border-bottom: 1.5px solid #d9ac52a6;
-  box-shadow: inset 0 0 0 1px #d9ac5220;
-}
 .notif-btn,
 #langBtn {
-  background: linear-gradient(135deg, #d9ac5226, #d9ac520a) !important;
-  border: 1px solid #d9ac52a6 !important;
   color: #e8c36a !important;
-  box-shadow:
-    inset 0 0 0 1px #d9ac5220,
-    0 2px 8px -3px #d9ac5266;
-}
-.gelir-row {
-  border-bottom: 1px solid #d9ac52a6 !important;
-}
-.gider-ay-nav {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin: 4px 0 14px;
-  padding: 8px;
-  border-radius: 22px;
-  background: linear-gradient(135deg, #d9ac5233, #d9ac5214);
-  border: 1.5px solid #d9ac52cc;
-  box-shadow:
-    0 4px 16px -6px #d9ac5299,
-    inset 0 0 0 1px #d9ac5226;
-}
-.gider-ay-nav .btn {
-  width: 64px;
-  height: 38px;
-  padding: 0;
-  font-size: 22px;
-  font-weight: 700;
-  line-height: 1;
-  border-radius: 19px;
-  background: linear-gradient(135deg, #d9ac5226, #d9ac520a) !important;
-  border: 1px solid #d9ac52a6 !important;
-  color: #e8c36a !important;
-  box-shadow:
-    inset 0 0 0 1px #d9ac5220,
-    0 2px 8px -3px #d9ac5266;
 }
 .gg-baslik-seridi {
   display: flex;
@@ -430,15 +256,13 @@
   align-items: center;
   gap: 8px;
   padding: 9px 52px 9px 14px;
-  margin: 0 0 10px;
   border-radius: 12px;
   background: linear-gradient(135deg, #d9ac5226, #d9ac520d);
   border: 1px solid #d9ac5299;
-  box-shadow: inset 0 0 0 1px #d9ac5218;
 }
 @media (min-width: 900px) {
   .ogb {
-    max-width: 820px !important;
+    max-width: 820px;
     padding: 28px 32px !important;
   }
   .ogb-grid {
@@ -482,8 +306,6 @@
   font-size: clamp(10.5px, 3.9vw, 17px);
   white-space: nowrap;
   overflow: hidden;
-  color: var(--text);
-  background: var(--surface);
   border: 1.5px solid #d9ac52a6;
   border-radius: var(--radius-sm);
   box-shadow: inset 0 0 0 1px #d9ac5220;
@@ -494,7 +316,6 @@
 .seg-btn.active,
 .ay-btn.active,
 .detay-tab.active,
-.portal-tab.active,
 .eg-chip.active {
   background: var(--greenbg);
   border-color: #34d39980;
@@ -507,12 +328,6 @@
   box-shadow: inset 0 0 0 1.5px #34d39980;
 }
 /* Son Ödemeler butonu: diğer ekranlardaki altın tonlu, çerçeveli butonlarla aynı */
-.btn-son-odeme {
-  border: 1.5px solid #d9ac52a6;
-  box-shadow: inset 0 0 0 1px #d9ac5220;
-  font-weight: 600;
-  color: var(--text);
-}
 .tema-dd {
   position: fixed;
   z-index: 200000;

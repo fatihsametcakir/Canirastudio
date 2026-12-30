@@ -10,13 +10,11 @@
   font-size: 12px;
   font-weight: 500;
   color: #25d366;
-  font-family: Inter, sans-serif;
   box-shadow: 0 2px 8px -3px #25d36640;
   transition: transform 0.15s;
 }
 .wa-btn-devre-disi {
   background: var(--surface2);
-  border-color: var(--border2);
   color: var(--text3);
 }
 #pg-egitmenler .kart-acc-hazir,

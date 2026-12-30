@@ -9,8 +9,6 @@
 }
 #pg-hata-log .btn {
   border: 1.5px solid #d9ac52a6;
-  border-radius: 99px;
-  box-shadow: inset 0 0 0 1px #d9ac5220;
 }
 .yetki-pasif {
   opacity: 0.38 !important;
@@ -71,11 +69,6 @@ input.sube-girdi::placeholder {
   color: var(--text3);
   font-weight: 500;
 }
-@media (max-width: 345px) {
-  html.sube-var #sube-sel {
-    max-width: 19vw;
-  }
-}
 /* Stüdyo (şube) seçici: hamburger menüdeki düğmeler gibi hap şeklinde */
 select#sube-sel,
 select#std-sube-sel {
@@ -85,12 +78,12 @@ select#std-sube-sel {
 }
 :root[data-acik='1'] .wa-btn:not(.wa-btn-devre-disi) {
   border-color: #15803d !important;
-  background: #25d36630 !important;
+  background: #25d36630;
   box-shadow: inset 0 0 0 1px #15803d22;
 }
 :root:root #pg-egitmenler .kart-acc-baslik,
 :root:root #pg-egitmen-panel .kart-acc-baslik {
-  --kart-renk: var(--sade-g) !important;
+  --kart-renk: var(--sade-g);
   color: var(--text) !important;
   font-weight: 600;
   letter-spacing: 0.07em;
@@ -100,12 +93,7 @@ select#std-sube-sel {
 }
 :root:root #pg-egitmenler .kart-acc-baslik::after,
 :root:root #pg-egitmen-panel .kart-acc-baslik::after {
-  width: 24px;
-  height: 24px;
-  border: none !important;
-  background: transparent !important;
-  color: var(--text3) !important;
-  margin-left: 8px !important;
+  margin-left: 8px;
 }
 /* Parametreler: tüm kart başlıkları aynı hizada (simge · ad solda; varsa değer ve ok sağda; ad tek satır) */
 :root:root:root #pg-egitmen-panel .kart-acc-baslik {
@@ -119,7 +107,7 @@ select#std-sube-sel {
   text-align: left;
 }
 :root:root:root #pg-egitmen-panel .kart-acc-baslik::after {
-  margin-left: auto !important;
+  margin-left: auto;
 }
 :root:root:root #pg-egitmen-panel .kart-acc-baslik:has(.mn-onz)::after {
   margin-left: 8px !important;
@@ -136,21 +124,20 @@ select#std-sube-sel {
   justify-content: center;
   flex: none;
   box-sizing: border-box;
-  width: var(--ok-boy) !important;
+  width: var(--ok-boy);
   height: var(--ok-boy) !important;
-  border-radius: 50% !important;
-  border: 1.5px solid var(--oc) !important;
-  background: color-mix(in srgb, var(--oc) 14%, transparent) !important;
+  border-radius: 50%;
+  border: 1.5px solid var(--oc);
+  background: color-mix(in srgb, var(--oc) 14%, transparent);
   color: var(--text2) !important;
-  box-shadow: none !important;
-  font-size: 20px !important;
+  box-shadow: none;
+  font-size: 20px;
   font-weight: 700;
   line-height: 1;
   padding: 0 0 2px !important;
 }
 /* (4) kenarda solma */
 .kf.kf-r:not(.kf-l) {
-  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 30px), transparent);
   mask-image: linear-gradient(90deg, #000 calc(100% - 30px), transparent);
 }
 .kf.kf-l:not(.kf-r) {

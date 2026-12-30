@@ -1,5 +1,4 @@
 .onay-pop-baslik {
-  font-family: Inter, sans-serif;
   font-size: 19px;
   font-weight: 600;
   margin-bottom: 8px;
@@ -33,7 +32,6 @@
   font-size: 12px;
   line-height: 1.2;
   padding: 2px;
-  font-family: inherit;
 }
 .om-filtre button.on {
   background: color-mix(in srgb, var(--green) 18%, var(--surface2));
@@ -60,9 +58,8 @@
 }
 #bildirimler-sayfa-content .bld-sekmeler .btn {
   height: 32px !important;
-  min-height: 32px !important;
+  min-height: 32px;
   padding: 0 8px !important;
   font-size: 12px !important;
-  gap: 5px;
   line-height: 1.1;
 }

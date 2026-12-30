@@ -13,23 +13,10 @@
 }
 .card {
   background: var(--surface);
-  border: 1px solid var(--border2);
   border-radius: var(--radius);
   padding: 16px;
-  margin-bottom: 12px;
-}
-.empty-icon {
-  font-size: 40px;
-  margin-bottom: 12px;
-  opacity: 0.5;
-}
-.empty-text {
-  font-size: 14px;
-  line-height: 1.6;
 }
 .grp-seg-btn.active {
-  background: var(--surface);
-  color: var(--accent);
   box-shadow: 0 1px 4px #00000030;
 }
 .kart-acc-baslik.acik {
@@ -44,28 +31,20 @@
 .grp-seg-btn {
   border: 1px solid transparent !important;
 }
-.grp-seg-btn.active {
-  border: 1px solid #d9ac52a6 !important;
-  color: #e8c36a !important;
-  background: linear-gradient(135deg, #d9ac5226, #d9ac520a) !important;
-}
 :root[data-acik='1'] .grp-seg-btn.active {
   border-color: #9a6f1ca0 !important;
-  color: #7a5410 !important;
+  color: #7a5410;
   background: linear-gradient(135deg, #9a6f1c22, #9a6f1c0a) !important;
 }
 .grp-seg-btn.active {
   border: 1px solid #34d39980 !important;
-  color: var(--green) !important;
+  color: var(--green);
   background: linear-gradient(135deg, #34d39926, #34d3990a) !important;
 }
 :root[data-acik='1'] .grp-seg-btn.active {
   border-color: #15803dc0 !important;
-  color: #15803d !important;
+  color: #15803d;
   background: linear-gradient(135deg, #34d3992a, #34d3990c) !important;
-}
-.card {
-  margin-bottom: var(--bosluk);
 }
 :root:root .empty {
   display: flex;

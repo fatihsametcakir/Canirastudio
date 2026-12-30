@@ -16,25 +16,9 @@
 }
 .student-item.og-satir {
   padding: 8px 10px;
-  margin-bottom: 6px;
-  border: 1px solid color-mix(in srgb, var(--sr) 42%, var(--border2));
-  border-left: 3px solid var(--sr);
-  border-radius: var(--radius-sm);
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--sr) 13%, var(--surface)),
-    color-mix(in srgb, var(--sr) 4%, var(--surface)) 85%
-  );
-}
-.student-item.og-satir:last-child {
-  border-bottom: 1px solid color-mix(in srgb, var(--sr) 42%, var(--border2));
-  margin-bottom: 0;
 }
 .og-grup-liste .student-item {
   border-bottom: 1px solid color-mix(in srgb, var(--sr) 30%, transparent);
-}
-.og-grup-liste .student-item:last-child {
-  border-bottom: none;
 }
 .student-info {
   flex: 1;
@@ -61,7 +45,6 @@
   font-size: 18px;
 }
 #og-arama:focus {
-  border-color: #ff6b6b70;
   box-shadow: 0 0 0 3px #ff6b6b1a;
 }
 .og-bilgi-pil:active {
@@ -74,7 +57,6 @@
   border-right: 1px solid var(--border2);
   background: transparent;
   color: var(--text2);
-  font-family: inherit;
   font-size: clamp(11px, 3.2vw, 13px);
   font-weight: 600;
   padding: 10px 2px;
@@ -93,7 +75,6 @@
   font-weight: 500;
   opacity: 0.8;
   font-size: 0.92em;
-  margin-left: 2px;
 }
 .og-seg button {
   padding-left: 4px;
@@ -110,7 +91,6 @@
 .og-cins {
   display: flex;
   gap: 6px;
-  margin-bottom: 10px;
 }
 .og-cins button {
   flex: 1 1 0;
@@ -118,9 +98,7 @@
   border: 1px solid var(--border2);
   background: var(--surface2);
   color: var(--text2);
-  border-radius: 99px;
   padding: 8px 4px;
-  font-family: inherit;
   font-size: clamp(11px, 3.2vw, 13px);
   font-weight: 600;
   cursor: pointer;
@@ -145,8 +123,6 @@
 }
 #m-og-detay .detay-tab {
   white-space: nowrap;
-  padding: 8px 2px;
-  font-size: clamp(10.5px, 3.1vw, 12px);
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -154,7 +130,6 @@
 #m-og-detay .detay-tab.active {
   background: var(--green);
   color: var(--bg);
-  border-color: var(--green) !important;
   font-weight: 700;
   box-shadow: none;
 }
@@ -166,60 +141,23 @@
   padding: 4px 8px 4px 5px;
   font-size: 11px;
 }
-.kt-metin.kt-kisa {
-  max-height: none;
-}
-.kt-onay input {
-  width: 20px;
-  height: 20px;
-  flex-shrink: 0;
-  margin-top: 1px;
-  accent-color: var(--accent);
-}
-.student-item.og-satir:last-child {
-  border-bottom-color: #d9ac52a6;
-}
-:root[data-acik='1'] .student-item.og-satir {
-  border-top-color: #9a6f1ca0;
-  border-right-color: #9a6f1ca0;
-  border-bottom-color: #9a6f1ca0;
-  box-shadow: inset 0 0 0 1px #9a6f1c22;
-}
-:root[data-acik='1'] .student-item.og-satir:last-child {
-  border-bottom-color: #9a6f1ca0;
-}
 :root[data-acik='1'] #filter-aktif,
 :root[data-acik='1'] #btn-gruplu,
 :root[data-acik='1'] #btn-tumunu,
 :root[data-acik='1'] #og-siralama-row button {
   --green: #15803d;
 }
-.og-filtre-kutu > div:last-child {
-  margin-bottom: 10px !important;
-}
 :root[data-acik='1'] .og-gruplar-kutu {
   border-color: #9a6f1ca0;
-  box-shadow: inset 0 0 0 1px #9a6f1c22;
 }
 :root[data-acik='1'] .og-bilgi-pil {
-  border: 2px solid #c1121f;
   background: #fff;
-  color: #c1121f;
   font-weight: 700;
-  animation: ogPilAcik 2.4s ease-in-out infinite;
-}
-:root[data-acik='1'] .og-bilgi-pil .og-bilgi-i {
-  background: #c1121f;
-  color: #fff;
 }
 @media (prefers-reduced-motion: reduce) {
   :root[data-acik='1'] .og-bilgi-pil {
-    animation: none;
     background: #ffe3e5;
   }
-}
-#pg-ogrenciler .og-filtre-kutu {
-  margin-bottom: var(--bosluk) !important;
 }
 /* Öğrenci listesi satırları: dar */
 .og-grup-liste .student-item {
@@ -245,21 +183,10 @@
 #m-kayit-islem-content .field {
   margin-bottom: var(--bosluk) !important;
 }
-#m-kayit-islem-content .field label {
-  margin-bottom: 2px;
-}
 /* Yeni Öğrenci / Yeni Sınıf başlıkları: altın renk + altın ayırıcı çizgi */
 #m-ogrenci-title,
 #m-sinif-title {
   padding-bottom: 10px !important;
-  margin-bottom: 10px !important;
-  border-bottom: 1.5px solid #d9ac52a6;
-  color: #e8c36a;
-}
-:root[data-acik='1'] #m-ogrenci-title,
-:root[data-acik='1'] #m-sinif-title {
-  border-bottom-color: #9a6f1ca0;
-  color: #7a5410;
 }
 #m-ogrenci label:has(> input[type='checkbox']) {
   padding-top: 10px !important;
@@ -267,28 +194,28 @@
 }
 /* Öğrenci girişi: Kadın seçilince pembe, Erkek seçilince mavi (yeşil yerine) */
 #m-ogrenci #seg-k.seg-btn.active {
-  background: #f472b626 !important;
-  border-color: #f472b6 !important;
+  background: #f472b626;
+  border-color: #f472b6;
   color: #f472b6 !important;
-  box-shadow: 0 3px 10px -3px #f472b680 !important;
+  box-shadow: 0 3px 10px -3px #f472b680;
 }
 #m-ogrenci #seg-e.seg-btn.active {
-  background: #60a5fa26 !important;
-  border-color: #60a5fa !important;
+  background: #60a5fa26;
+  border-color: #60a5fa;
   color: #60a5fa !important;
-  box-shadow: 0 3px 10px -3px #60a5fa80 !important;
+  box-shadow: 0 3px 10px -3px #60a5fa80;
 }
 :root[data-acik='1'] #m-ogrenci #seg-k.seg-btn.active {
-  background: #db277720 !important;
-  border-color: #db2777 !important;
+  background: #db277720;
+  border-color: #db2777;
   color: #be185d !important;
-  box-shadow: 0 3px 10px -3px #db277760 !important;
+  box-shadow: 0 3px 10px -3px #db277760;
 }
 :root[data-acik='1'] #m-ogrenci #seg-e.seg-btn.active {
-  background: #2563eb20 !important;
-  border-color: #2563eb !important;
+  background: #2563eb20;
+  border-color: #2563eb;
   color: #1d4ed8 !important;
-  box-shadow: 0 3px 10px -3px #2563eb60 !important;
+  box-shadow: 0 3px 10px -3px #2563eb60;
 }
 :root[data-acik='1'] #m-og-detay .detay-tab.active {
   border-color: #c0181890 !important;
@@ -316,14 +243,6 @@
 :root[data-acik='1'] #m-kayit-islem .field label,
 :root[data-acik='1'] #m-og-detay .og-sinif-kart .field label {
   color: #8a5f10;
-}
-.og-bilgi-pil .og-bilgi-i {
-  background: #d9ac52 !important;
-  color: #1a1a24 !important;
-}
-:root[data-acik='1'] .og-bilgi-pil .og-bilgi-i {
-  background: #a8740a !important;
-  color: #fff !important;
 }
 .student-item.og-satir {
   --k: color-mix(in srgb, var(--sr) 56%, var(--sade-g));
@@ -396,7 +315,6 @@
 }
 .dhk-ozet .dhk-son {
   flex: none;
-  font-family: Inter, sans-serif;
   font-size: 22px;
   font-weight: 600;
   line-height: 1.1;
@@ -523,9 +441,6 @@
 #m-pasif-uyari {
   z-index: 10000;
 }
-#m-pasif-uyari .pu-sheet {
-  border: 1.5px solid color-mix(in srgb, var(--amber) 70%, transparent);
-}
 #m-pasif-uyari .pu-hero {
   display: flex;
   align-items: center;
@@ -545,7 +460,6 @@
   border: 1.5px solid color-mix(in srgb, var(--amber) 55%, transparent);
 }
 #m-pasif-uyari .pu-baslik {
-  font-family: Inter, sans-serif;
   font-size: 19px;
   font-weight: 600;
   line-height: 1.2;
@@ -605,10 +519,10 @@
 }
 /* Öğrenciler: açılan sınıf listesinde ilk satırın üstüne ve son satırın altına da satır ayırıcı çizgisi */
 :root:root .og-grup-liste .student-item:first-child {
-  border-top: 1px solid color-mix(in srgb, var(--sr) 30%, transparent) !important;
+  border-top: 1px solid color-mix(in srgb, var(--sr) 30%, transparent);
 }
 :root:root .og-grup-liste .student-item:last-child {
-  border-bottom: 1px solid color-mix(in srgb, var(--sr) 30%, transparent) !important;
+  border-bottom: 1px solid color-mix(in srgb, var(--sr) 30%, transparent);
 }
 :root:root .og-grup-liste {
   padding-top: 6px !important;

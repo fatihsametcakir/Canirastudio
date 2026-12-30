@@ -4,18 +4,14 @@
   background: #00000095;
   z-index: 400;
   display: none;
-  align-items: flex-end;
   justify-content: center;
   backdrop-filter: blur(4px);
 }
 .sheet {
   background: var(--surface);
-  border-radius: 26px 26px 0 0;
-  border-top: 1px solid var(--border2);
   padding: 22px 20px max(26px, env(safe-area-inset-bottom));
   width: 100%;
   max-width: 480px;
-  max-height: calc(var(--vh, 1vh) * 90);
   overflow-y: auto;
   position: relative;
 }
@@ -33,10 +29,6 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: var(--surface2);
-  border: 1px solid var(--border2);
-  color: var(--text2);
-  font-size: 18px;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -44,11 +36,8 @@
 }
 .confirm-sheet {
   background: var(--surface);
-  border-radius: 26px 26px 0 0;
-  border-top: 1px solid var(--border2);
   padding: 26px 20px 34px;
   width: 100%;
-  max-width: 480px;
   position: relative;
 }
 @media (min-width: 900px) {
@@ -57,14 +46,9 @@
      sayı/select) oluşan .field'ları iki sütuna diziyoruz; içinde
      textarea, onay-kutusu listesi (eg-check-row) veya ay seçici
      (ay-grid) olan alanlar bilerek tam genişlikte kalır. */
-  .overlay {
-    align-items: center;
-  }
   .sheet,
   .confirm-sheet {
-    border-radius: 22px;
     max-width: 640px;
-    max-height: calc(var(--vh, 1vh) * 85);
     padding-left: 28px;
     padding-right: 28px;
   }
@@ -80,39 +64,10 @@
     grid-column: 1 / -1;
   }
 }
-.confirm-sheet .btn-accent,
-.sheet .btn-accent,
-.form-actions .btn-accent {
-  border: 1.5px solid #d9ac52a6;
-  border-radius: 99px;
-  box-shadow:
-    inset 0 0 0 1px #d9ac5240,
-    0 4px 15px #ff6b6b30;
-}
 /* === FORM PENCERELERİ ALTIN ÇERÇEVE (geri almak için bu bloğu sil) === */
-.sheet,
-.confirm-sheet {
-  border: 1.5px solid #d9ac52a6;
-  border-bottom: none;
-  box-shadow:
-    inset 0 0 0 1px #d9ac5224,
-    0 -6px 24px -10px #d9ac5240;
-}
-@media (min-width: 700px) {
-  .sheet,
-  .confirm-sheet {
-    border-bottom: 1.5px solid #d9ac52a6;
-  }
-}
 /* Pencere içerikleri (öğrenci işlemleri vb.): öğeler arası dikey boşluk 4px */
 .sheet [id$='-content'] > * {
   margin-bottom: var(--bosluk) !important;
-}
-.sheet .divider {
-  margin: var(--bosluk) 0 !important;
-}
-:root[data-acik='1'] #m-bld-detay :is(.bd-kart, .bd-bos) {
-  border-color: #9a6f1c80;
 }
 .confirm-sheet.tip .tip-ikon {
   flex: 0 0 auto;

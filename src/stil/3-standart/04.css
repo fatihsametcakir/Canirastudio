@@ -21,8 +21,8 @@
   display: none;
 }
 .overlay > .confirm-sheet {
-  border-radius: 24px !important;
-  border: 1.5px solid #d9ac52a6 !important;
+  border-radius: 24px;
+  border: 1.5px solid #d9ac52a6;
   max-width: 420px;
   box-shadow: 0 18px 50px #00000070;
   max-height: calc(
@@ -34,9 +34,7 @@
 .pk-btn {
   width: 100%;
   height: 38px;
-  min-height: 38px;
   padding: 0 6px !important;
-  border-radius: 10px !important;
   font-size: 13px !important;
   display: flex;
   align-items: center;
@@ -45,20 +43,6 @@
   box-sizing: border-box;
 }
 /* Menü altındaki Çıkış Yap: dolu kırmızı */
-.cikis-btn.cikis-kirmizi {
-  background: linear-gradient(135deg, #ff3b3b, #d90f1e) !important;
-  color: #fff !important;
-  border: 1.5px solid #d9ac52a6 !important;
-  box-shadow:
-    inset 0 0 0 1px #ffffff22,
-    0 4px 14px -4px #ff3b3b90 !important;
-}
-.eksik-alan,
-:root[data-acik='1'] .eksik-alan {
-  border-color: #ff4d4d !important;
-  background-color: #ff4d4d1f !important;
-  animation: eksikParla 1s ease-in-out infinite;
-}
 .eksik-mesaj {
   font-size: 13px;
   font-weight: 600;
@@ -77,17 +61,6 @@
 #m-og-detay :is(.btn, .detay-tab, .chev-btn) {
   border: 1.5px solid #d9ac52a6 !important;
 }
-#m-odeme-detay .odg-kart {
-  border: 1.5px solid #d9ac5266 !important;
-  padding: 12px 14px;
-  margin-bottom: 10px;
-}
-:root[data-acik='1'] #m-odeme-detay .odg-kart {
-  border-color: #9a6f1c80 !important;
-}
-:root[data-acik='1'] #m-odeme-detay .odg-btn {
-  border-color: #9a6f1ca0;
-}
 :root[data-acik='1'] #m-kayit-islem .ki-uyari,
 :root[data-acik='1'] #m-og-detay .ki-uyari,
 :root[data-acik='1'] #m-odeme .ki-uyari {
@@ -98,13 +71,13 @@
 /* Takvimdeki "+" (aynı saate ders ekle) butonu: belirgin ve kolay basılır */
 .ot-ekle-ipucu {
   opacity: 1 !important;
-  color: #e8c36a !important;
-  font-size: 22px !important;
-  font-weight: 800 !important;
+  color: #e8c36a;
+  font-size: 22px;
+  font-weight: 800;
   line-height: 1;
   background: #d9ac5226;
   border: 1.5px solid #d9ac52b0;
-  border-radius: 8px !important;
+  border-radius: 8px;
   margin-top: 2px;
   margin-bottom: 2px;
   height: calc(100% - 2px) !important;
@@ -121,8 +94,8 @@
 :root[data-acik='1'] .btn-amber,
 :root[data-acik='1'] .student-actions .btn-amber {
   border: 2px solid #b45309 !important;
-  color: #92400e !important;
-  background: #fbbf2433 !important;
+  color: #92400e;
+  background: #fbbf2433;
   box-shadow: inset 0 0 0 1px #b4530922;
 }
 /* Koyu tema: Pasife Al (amber) butonlarının çerçevesi belirgin (ana sayfa kartları dahil) */
@@ -145,18 +118,10 @@
 .og-bilgi-pil {
   border: 1.5px solid #d9ac52 !important;
   color: #e8c46e !important;
-  animation: ogPilAltin 1.4s ease-in-out infinite !important;
 }
 :root[data-acik='1'] .og-bilgi-pil {
   border: 2px solid #a8740a !important;
   color: #7a5200 !important;
-  animation: ogPilAltinAcik 1.4s ease-in-out infinite !important;
-}
-@media (prefers-reduced-motion: reduce) {
-  .og-bilgi-pil,
-  :root[data-acik='1'] .og-bilgi-pil {
-    animation: none !important;
-  }
 }
 .gelir-tarih-satir {
   border-bottom: 1px solid #d9ac52a6;
@@ -186,39 +151,6 @@
 }
 .page :is(.student-item.og-satir, .og-grup-liste):last-child {
   border-bottom: 1px solid color-mix(in srgb, var(--k) 26%, var(--border2)) !important;
-}
-.gg-card-ikon {
-  background: color-mix(in srgb, var(--k) 18%, transparent) !important;
-  box-shadow: none !important;
-}
-.odeme-sinif-chevron,
-.eg-chev,
-.gg-card::after,
-.chev-btn:not(.chev-kucuk) {
-  width: 30px !important;
-  height: 30px !important;
-  border: 1px solid color-mix(in srgb, var(--k, var(--sade-g)) 70%, transparent) !important;
-  background: transparent !important;
-  color: var(--k, var(--sade-g)) !important;
-}
-.stat-card {
-  background: var(--surface) !important;
-  border: 1px solid var(--border2) !important;
-  box-shadow: none !important;
-}
-.ozel-og-kart .ozel-og-header .btn-cyan {
-  background: transparent !important;
-  color: var(--text) !important;
-  border: 1px solid color-mix(in srgb, var(--k) 60%, var(--border2)) !important;
-  box-shadow: none !important;
-}
-:root .stat-card.s1,
-:root .stat-card.s2,
-:root .stat-card.s3,
-:root .stat-card.s4 {
-  background: var(--surface) !important;
-  border: 1px solid var(--border2) !important;
-  box-shadow: none !important;
 }
 :root .gg-card-ikon,
 :root[data-acik='1'] .gg-card-ikon {
@@ -260,7 +192,6 @@
   border-radius: var(--radius-sm);
   background: var(--surface2);
   color: var(--text2);
-  font-family: inherit;
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
@@ -276,17 +207,15 @@
 .sg-r3 .btn {
   padding: 3px 12px;
   font-size: 11.5px;
-  border-radius: 99px;
   flex: 0 0 auto;
 }
 .ot-bugun-btn {
   flex: 0 0 auto;
   padding: 0 14px !important;
-  border-radius: var(--radius-sm) !important;
 }
 #ot-legend.ot-leg-alt {
   display: flex !important;
-  justify-content: center !important;
+  justify-content: center;
   flex-wrap: wrap !important;
   gap: 4px 10px !important;
   margin: 8px 0 0 !important;
@@ -302,7 +231,6 @@
 :root:root .btn.b-nt,
 :root:root .btn.b-vz {
   box-shadow: none !important;
-  background-image: none !important;
   font-weight: 600;
 }
 :root:root .btn.b-ok {
@@ -316,9 +244,9 @@
   color: #fff !important;
 }
 :root:root .btn.b-dk {
-  background: var(--b-dk) !important;
+  background: var(--b-dk);
   border: 1px solid var(--b-dk-k) !important;
-  color: #fff !important;
+  color: #fff;
 }
 :root:root .btn.b-in {
   background: var(--b-in) !important;
@@ -326,9 +254,9 @@
   color: #fff !important;
 }
 :root:root .btn.b-vz {
-  background: color-mix(in srgb, var(--b-no) 14%, transparent) !important;
+  background: color-mix(in srgb, var(--b-no) 14%, transparent);
   border: 1px solid var(--b-no-k) !important;
-  color: var(--b-no-k) !important;
+  color: var(--b-no-k);
 }
 :root:root .btn.b-nt {
   background: var(--b-nt) !important;
@@ -336,25 +264,25 @@
   color: var(--text) !important;
 }
 :root:root .sheet-close {
-  color: var(--b-no-k) !important;
+  color: var(--b-no-k);
   border-color: color-mix(in srgb, var(--b-no-k) 55%, transparent) !important;
-  background: color-mix(in srgb, var(--b-no) 12%, transparent) !important;
+  background: color-mix(in srgb, var(--b-no) 12%, transparent);
 }
 .confirm-sheet.tip {
-  border-radius: 16px !important;
-  border: 1px solid var(--border2) !important;
-  border-left: 4px solid var(--tc) !important;
+  border-radius: 16px;
+  border: 1px solid var(--border2);
+  border-left: 4px solid var(--tc);
   box-shadow: 0 18px 40px -12px #000a !important;
   padding: 22px 20px 20px 22px !important;
   background: var(--surface) !important;
 }
 :root:root .toast {
   background: var(--surface2) !important;
-  color: var(--text) !important;
-  border: 1px solid var(--border2) !important;
-  border-left: 4px solid var(--b-ok-k) !important;
+  color: var(--text);
+  border: 1px solid var(--border2);
+  border-left: 4px solid var(--b-ok-k);
   box-shadow: 0 8px 20px -8px #000a !important;
-  border-radius: 12px !important;
+  border-radius: 12px;
 }
 /* Ödeme geçmişi yeni görünüm (Aralık 2026) */
 #m-odeme-detay .odg-ozet {
@@ -363,13 +291,11 @@
   justify-content: space-between;
   gap: 10px;
   padding: 10px 14px;
-  margin-bottom: var(--bosluk);
   border-radius: var(--kart-r);
   --k: color-mix(in srgb, var(--green) 56%, var(--sade-g));
-  background: color-mix(in srgb, var(--k) 9%, var(--surface)) !important;
-  border: 1px solid color-mix(in srgb, var(--k) 26%, var(--border2)) !important;
-  border-left: 4px solid var(--k) !important;
-  box-shadow: none !important;
+  background: color-mix(in srgb, var(--k) 9%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--k) 26%, var(--border2));
+  border-left: 4px solid var(--k);
 }
 #m-odeme-detay .gk {
   display: grid;
@@ -399,27 +325,12 @@
   font-size: 15px;
 }
 .odeme-sinif-body .odeme-card .badge {
-  font-size: 10.5px !important;
+  font-size: 10.5px;
   font-weight: 600;
   padding: 2px 9px;
   border-radius: 99px;
-  background: transparent !important;
+  background: transparent;
   border: 1px solid color-mix(in srgb, var(--k) 75%, transparent) !important;
-  color: color-mix(in srgb, var(--k) 100%, var(--text) 35%) !important;
-}
-.odeme-card .oc-aksiyon .btn {
-  min-height: 34px;
-  border-radius: var(--radius-sm) !important;
+  color: color-mix(in srgb, var(--k) 100%, var(--text) 35%);
 }
 /* Bekleyen / diğer grup etiketleri */
-.oy-etiket {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 8px 2px 4px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text3);
-}

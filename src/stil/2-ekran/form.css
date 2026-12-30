@@ -17,8 +17,6 @@
 input[type='checkbox'] {
   -webkit-appearance: none;
   appearance: none;
-  width: 18px;
-  height: 18px;
   flex-shrink: 0;
   border: 1.5px solid #d9ac52a6;
   border-radius: 6px;

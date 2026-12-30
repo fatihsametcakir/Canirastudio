@@ -1,57 +1,12 @@
 /* Tema seçici */
-.tema-kart {
-  border-radius: 12px;
-  padding: 10px 12px;
-  cursor: pointer;
-  border: 2px solid transparent;
-  transition: all 0.15s;
-  position: relative;
-}
-.tema-kart:active {
-  transform: scale(0.95);
-}
-.tema-kart.aktif {
-  border-color: var(--accent);
-}
-.tema-kart.aktif::after {
-  content: '✓';
-  position: absolute;
-  top: 6px;
-  right: 8px;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--accent);
-}
-.tema-kart-adi {
-  font-size: 12px;
-  font-weight: 600;
-  margin-top: 6px;
-}
-.tema-renkler {
-  display: flex;
-  gap: 3px;
-  margin-top: 4px;
-}
-.tema-renk-dot {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-}
-select.tema-sel.og-durum-sel {
-  padding: 10px 17px 10px 7px !important;
-  font-size: clamp(10.5px, 3vw, 12.5px) !important;
-  background-position: right 4px center !important;
-  background-size: 9px 6px !important;
-  letter-spacing: -0.02em;
-}
 select.tema-sel.og-durum-act {
   background-color: var(--greenbg) !important;
-  color: var(--green) !important;
-  border-color: #34d399aa !important;
+  color: var(--green);
+  border-color: #34d399aa;
   box-shadow: 0 3px 10px -3px #34d39970 !important;
 }
 select.tema-sel:focus {
-  border-color: #e8c06a !important;
+  border-color: #e8c06a;
   box-shadow: 0 0 0 3px #d9ac5233;
 }
 select.tema-sel option {
@@ -60,7 +15,7 @@ select.tema-sel option {
   font-weight: 500;
 }
 :root[data-acik='1'] select.tema-sel {
-  border-color: #9a6f1ca0 !important;
+  border-color: #9a6f1ca0;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%239a6f1c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
   box-shadow: 0 3px 10px -4px #9a6f1c55;
 }
@@ -237,12 +192,6 @@ body:has(.tema-dd)::before {
   max-width: 100%;
   overflow: hidden;
   text-overflow: clip;
-}
-:root[data-acik='1'] .tsw-sistem {
-  border-color: #9a6f1ca0;
-}
-:root[data-acik='1'] .tsw-sistem.aktif {
-  border-color: #34d39990;
 }
 html.tsw-gecis *:not(.tsw):not(.tsw *),
 html.tsw-gecis *:not(.tsw):not(.tsw *)::before,

@@ -8,21 +8,16 @@
   display: flex;
   gap: 4px;
   background: var(--surface2);
-  border: 1px solid var(--border2);
   border-radius: 10px;
   padding: 3px;
 }
 .grp-seg-btn {
   flex: 1;
-  padding: 5px 12px;
   border-radius: 7px;
-  border: none;
   background: transparent;
   color: var(--text3);
-  font-size: 12px;
   font-weight: 500;
   cursor: pointer;
-  font-family: Inter, sans-serif;
   transition:
     opacity 0.15s,
     transform 0.15s;
@@ -30,9 +25,7 @@
 }
 .kart-acc-baslik::after {
   content: '›';
-  font-size: 15px;
   transition: transform 0.2s;
-  opacity: 0.8;
 }
 :root:root .empty-icon {
   width: 64px;
@@ -41,9 +34,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: 0 !important;
+  margin: 0;
   opacity: 1 !important;
-  font-size: 26px !important;
+  font-size: 26px;
   line-height: 1;
   color: #d9ac52;
   background: radial-gradient(circle at 50% 30%, rgba(217, 172, 82, 0.16), rgba(217, 172, 82, 0.04) 70%);

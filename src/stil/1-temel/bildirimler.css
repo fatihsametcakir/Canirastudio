@@ -31,9 +31,7 @@
   flex: none !important;
 }
 #bildirimler-sayfa-content > div:first-child .btn {
-  height: 46px;
   border-radius: var(--kart-r) !important;
-  font-size: 14px;
   font-weight: 600;
   display: flex;
   align-items: center;
@@ -42,8 +40,6 @@
   background: color-mix(in srgb, var(--sade-g) 9%, var(--surface)) !important;
   border: 1px solid color-mix(in srgb, var(--sade-g) 26%, var(--border2)) !important;
   color: var(--text2) !important;
-  box-shadow: none !important;
-  padding: 0 10px;
 }
 #bildirimler-sayfa-content > div:first-child .btn[style*='background:var(--accent)'] {
   background: color-mix(in srgb, var(--b-dk) 30%, var(--surface)) !important;
@@ -51,13 +47,9 @@
   color: var(--text) !important;
 }
 #bildirimler-sayfa-content .bld-n {
-  min-width: 22px;
-  height: 22px;
-  padding: 0 6px;
   border-radius: 99px;
   background: var(--b-no);
   color: #fff;
-  font-size: 12px;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
@@ -170,7 +162,6 @@ html[lang='ru'] #bildirimler-sayfa-content .bld-hp {
 }
 /* ── Bildirimler: bekleyen iş özeti, boş ekran, geri al çubuğu; bildirim ayrıntı pencereleri sade kart standardında ── */
 #bildirimler-sayfa-content .bld-ozet {
-  display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--bosluk);
   margin-bottom: 10px;
@@ -220,20 +211,6 @@ html[lang='ru'] #bildirimler-sayfa-content .bld-hp {
   background: color-mix(in srgb, var(--sade-g) 12%, var(--surface));
   color: var(--text3);
   font-size: 24px;
-}
-.bld-geri span {
-  flex: 1;
-}
-.bld-geri button {
-  height: 40px;
-  padding: 0 16px;
-  border-radius: var(--radius-sm);
-  background: var(--b-nt);
-  border: 1px solid var(--b-nt-k);
-  color: var(--text);
-  font-weight: 700;
-  font-size: 14.5px;
-  cursor: pointer;
 }
 .om-filtre button b {
   display: block;

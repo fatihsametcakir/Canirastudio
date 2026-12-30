@@ -10,10 +10,6 @@
   overscroll-behavior: contain;
 }
 .sheet-title {
-  font-family: Inter, sans-serif;
-  font-size: 21px;
-  font-weight: 600;
-  margin-bottom: 18px;
   padding-right: 46px;
 }
 .confirm-sheet .btn-ghost,
@@ -51,7 +47,6 @@
 }
 :root[data-acik='1'] .sheet,
 :root[data-acik='1'] .confirm-sheet {
-  border-color: #9a6f1ca0;
   box-shadow:
     inset 0 0 0 1px #9a6f1c22,
     0 -6px 24px -10px #9a6f1c40;
@@ -59,20 +54,15 @@
 /* pencere içi tüm düğmeler aynı biçim: hap + altın çerçeve (renk tonları korunur; geri almak için bu bloğu sil) */
 .sheet .btn,
 .confirm-sheet .btn {
-  border-radius: 99px !important;
   border: 1.5px solid #d9ac52a6 !important;
 }
 :root[data-acik='1'] .sheet .btn,
 :root[data-acik='1'] .confirm-sheet .btn {
   border-color: #9a6f1ca0 !important;
 }
-html.ios-notch .sheet,
-html.ios-notch .confirm-sheet {
-  border-radius: 34px 34px 0 0;
-}
 /* TÜM pop-up'lar (alt sayfa/sheet ve onay penceresi) ekranın ÜSTÜNDE açılır */
 .overlay {
-  align-items: flex-start !important;
+  align-items: flex-start;
   box-sizing: border-box;
   padding: max(22px, calc(env(safe-area-inset-top, 0px) + 14px)) 10px max(14px, env(safe-area-inset-bottom, 0px));
 }
@@ -85,7 +75,7 @@ html.ios-notch .confirm-sheet {
 /* Onay pencereleri ("Emin misiniz?") ekranın ORTASINDA */
 #m-confirm.overlay,
 .overlay:has(> .confirm-sheet) {
-  align-items: center !important;
+  align-items: center;
   padding: max(16px, calc(env(safe-area-inset-top, 0px) + 8px)) 16px max(16px, env(safe-area-inset-bottom, 0px));
 }
 #m-bld-detay .bd-hero {
@@ -93,31 +83,21 @@ html.ios-notch .confirm-sheet {
   align-items: center;
   gap: 12px;
   padding: 12px 14px;
-  margin-bottom: 12px;
-  border-radius: var(--radius);
-  background: color-mix(in srgb, var(--bd-c) 14%, var(--surface2));
-  border: 1.5px solid color-mix(in srgb, var(--bd-c) 55%, transparent);
 }
 #m-bld-detay .bd-emoji {
   flex: 0 0 auto;
   width: 54px;
   height: 54px;
-  border-radius: 16px;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 30px;
-  background: color-mix(in srgb, var(--bd-c) 22%, transparent);
 }
 #m-bld-detay .bd-hero-baslik {
-  font-family: Inter, sans-serif;
-  font-size: 19px;
   font-weight: 600;
-  color: var(--bd-c);
   line-height: 1.2;
 }
 #m-bld-detay .bd-hero-alt {
-  font-size: 12px;
   color: var(--text3);
   margin-top: 3px;
 }
@@ -141,13 +121,6 @@ html.ios-notch .confirm-sheet {
   letter-spacing: 0.2px;
   margin: 14px 2px 6px;
 }
-#m-bld-detay .bd-kart {
-  border: 1.5px solid #d9ac5266;
-  border-radius: var(--radius-sm);
-  background: var(--surface2);
-  padding: 4px 12px;
-  margin-bottom: 8px;
-}
 #m-bld-detay .bd-sinif {
   padding: 10px 12px;
 }
@@ -167,13 +140,11 @@ html.ios-notch .confirm-sheet {
   line-height: 1.3;
 }
 #m-bld-detay .bd-bilgi-et {
-  font-size: 11px;
   color: var(--text3);
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
 #m-bld-detay .bd-bilgi-deg {
-  font-size: 14px;
   font-weight: 600;
   word-break: break-word;
   margin-top: 1px;
@@ -208,26 +179,11 @@ html.ios-notch .confirm-sheet {
   font-size: 13px;
   color: var(--text3);
 }
-#m-bld-detay .bd-not-salt {
-  text-align: center;
-  font-size: 11px;
-  color: var(--text3);
-  margin: 10px 0 2px;
-}
-#m-bld-detay .form-actions .btn {
-  border: 1.5px solid #d9ac52a6;
-}
 :root[data-acik='1'] #m-bld-detay :is(.bd-baslik) {
   color: #8a5f10;
 }
-:root[data-acik='1'] #m-bld-detay .form-actions .btn {
-  border-color: #9a6f1ca0;
-}
 #m-tasima-uyari {
   z-index: 9998;
-}
-#m-tasima-uyari #tu-sheet {
-  border: 1.5px solid color-mix(in srgb, var(--tu-c, #d9ac52) 70%, transparent);
 }
 #m-tasima-uyari .tu-hero {
   display: flex;
@@ -248,7 +204,6 @@ html.ios-notch .confirm-sheet {
   border: 1.5px solid color-mix(in srgb, var(--tu-c) 55%, transparent);
 }
 #m-tasima-uyari .tu-baslik {
-  font-family: Inter, sans-serif;
   font-size: 19px;
   font-weight: 600;
   line-height: 1.2;
@@ -285,7 +240,6 @@ html.ios-notch .confirm-sheet {
   color: var(--text3);
 }
 #m-tasima-uyari .tu-sayi {
-  font-family: Inter, sans-serif;
   font-size: 36px;
   font-weight: 600;
   line-height: 1.1;
@@ -414,7 +368,6 @@ html.ios-notch .confirm-sheet {
 }
 /* (2) başlıklar */
 :root:root .sheet-title {
-  font-family: 'Cormorant Garamond', Georgia, serif;
   font-weight: 600;
   font-size: 25px;
   line-height: 1.1;

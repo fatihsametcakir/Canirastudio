@@ -19,15 +19,6 @@ body:has(.overlay.open, .drawer-overlay.open) {
 .drawer-overlay.open {
   display: block;
 }
-.drawer .drawer-hizli .drawer-btn {
-  border-radius: 20px !important;
-}
-.drawer .acc-item {
-  border-radius: 22px;
-}
-.drawer-header {
-  padding-top: 18px;
-}
 .drawer.open {
   transform: translateX(0);
 }
@@ -45,36 +36,26 @@ body:has(.overlay.open, .drawer-overlay.open) {
   bottom: 0;
   left: 20px;
   right: 20px;
-  height: 1.5px;
-  background: linear-gradient(90deg, var(--accent), var(--purple, #a78bfa), transparent);
-  opacity: 0.5;
 }
 .drawer-logo {
-  font-family: 'Cormorant Garamond', Georgia, serif;
   font-size: 17.5px;
-  font-weight: 600;
   line-height: 1.1;
-  letter-spacing: 0.01em;
   white-space: nowrap;
   min-width: 0;
 }
 .drawer-logo .tb-gold {
   display: inline;
   background: linear-gradient(100deg, #f8e7ae, #d9ac52 40%, #f4dc92 65%, #b0842f);
-  -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
   color: transparent;
-  font-weight: 700;
 }
 .drawer-logo span {
   display: inline;
   background: linear-gradient(100deg, #fbeab4, #e0b457 38%, #f6e19a 62%, #c8963a);
-  -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
   color: transparent;
-  font-style: italic;
   font-size: 17.5px;
 }
 .drawer-close:active {
@@ -100,20 +81,10 @@ body:has(.overlay.open, .drawer-overlay.open) {
   background: transparent;
   margin: 6px 0;
 }
-.acc-item:has(.acc-body.open) {
-  border-color: color-mix(in srgb, var(--ic) 70%, var(--border2));
-  background: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--ic) 22%, var(--surface)),
-    color-mix(in srgb, var(--ic) 6%, var(--surface)) 85%
-  );
-  box-shadow: 0 8px 22px -8px var(--ic);
-}
 .acc-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 8px 12px;
   cursor: pointer;
   user-select: none;
   transition: transform 0.15s;
@@ -121,18 +92,11 @@ body:has(.overlay.open, .drawer-overlay.open) {
 .acc-head:active {
   transform: scale(0.98);
 }
-.acc-item:has(.acc-body.open) .acc-icon {
-  transform: scale(1.12);
-  box-shadow: 0 3px 10px -2px var(--item-color, var(--accent));
-}
 .acc-arrow.open {
   transform: rotate(90deg);
-  color: var(--item-color, var(--accent));
 }
 .acc-body {
   display: none;
-  padding: 4px 14px 16px;
-  border-top: 1px solid color-mix(in srgb, var(--ic) 22%, transparent);
 }
 .acc-body.open {
   display: block;
@@ -148,15 +112,14 @@ body:has(.overlay.open, .drawer-overlay.open) {
 .drawer-hizli {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 6px;
 }
 /* üst hızlı düğmeler: hepsi aynı yükseklikte (geri almak için bu satırları sil) */
 .drawer-hizli {
   grid-auto-rows: 44px;
 }
 .drawer .drawer-hizli .drawer-btn {
-  justify-content: flex-start !important;
-  text-align: left !important;
+  justify-content: flex-start;
+  text-align: left;
   gap: 8px;
 }
 .drawer-hizli .dh-ik {
@@ -172,8 +135,6 @@ body:has(.overlay.open, .drawer-overlay.open) {
   overflow: hidden;
 }
 .drawer .drawer-hizli .drawer-btn {
-  height: 44px;
-  min-height: 44px !important;
   padding: 4px 8px !important;
   font-size: 12px;
   line-height: 1.15;
@@ -182,23 +143,12 @@ body:has(.overlay.open, .drawer-overlay.open) {
 }
 .drawer-hizli .drawer-btn {
   width: auto !important;
-  margin: 0 !important;
-  padding: 9px 8px;
-  gap: 6px;
-  justify-content: center;
-  text-align: center;
-  font-size: 12.5px;
-  line-height: 1.2;
-  min-height: 42px;
 }
 .drawer-hizli .drawer-btn:last-child:nth-child(odd) {
   grid-column: 1/-1;
 }
 :root[data-acik='1'] .drawer-close,
 :root[data-acik='1'] .sheet-close {
-  background: linear-gradient(135deg, #9a6f1c22, #9a6f1c0a);
-  border-color: #9a6f1ca0;
-  color: #7a5410;
   box-shadow: inset 0 0 0 1px #9a6f1c20;
 }
 /* 'Dance Studio' ile 'Can & Irina' aynı yazı karakteri (başlık + menü) */
@@ -213,11 +163,6 @@ body:has(.overlay.open, .drawer-overlay.open) {
   font-weight: 700;
   letter-spacing: 0.03em;
 }
-:root[data-acik='1'] .acc-item {
-  border-top-color: #9a6f1ca0;
-  border-right-color: #9a6f1ca0;
-  border-bottom-color: #9a6f1ca0;
-}
 #filter-aktif,
 #filter-pasif,
 #filter-hepsi,
@@ -227,7 +172,6 @@ body:has(.overlay.open, .drawer-overlay.open) {
 }
 /* iPhone (çentikli/Dynamic Island): köşeler cihazın ekran köşe yarıçapına uyumlu */
 html.ios-notch .drawer {
-  border-radius: 46px;
   top: max(10px, calc(env(safe-area-inset-top, 0px) + 2px));
   left: 8px;
 }
@@ -249,15 +193,6 @@ html.ios-notch .drawer-header {
 }
 :root[data-acik='1'] #acc-yonetim > .btn {
   border-color: color-mix(in srgb, currentColor 85%, #000) !important;
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, currentColor 12%, transparent),
-    0 1px 2px #00000020 !important;
-}
-:root[data-acik='1'] .acc-arrow {
-  background: color-mix(in srgb, var(--ic, var(--item-color, var(--accent))) 26%, #fff) !important;
-}
-.drawer-hizli {
-  row-gap: var(--bosluk) !important;
 }
 :is(div, a, li, article)[style*='border-radius'][style*='margin-bottom:6px']:not(.field):not(.acc-item):not(.empty),
 :is(div, a, li, article)[style*='border-radius'][style*='margin-bottom:8px']:not(.field):not(.acc-item):not(.empty),
@@ -267,7 +202,7 @@ html.ios-notch .drawer-header {
   margin-bottom: var(--bosluk) !important;
 }
 :root:root .drawer .drawer-header::after {
-  background: var(--border2) !important;
+  background: var(--border2);
   opacity: 1;
   height: 1px;
 }
@@ -282,7 +217,6 @@ html.ios-notch .drawer-header {
   border: 1px solid color-mix(in srgb, var(--k) 26%, var(--border2)) !important;
   border-left: 4px solid var(--k) !important;
   border-radius: var(--kart-r) !important;
-  box-shadow: none !important;
   margin: 0 !important;
   font-weight: 600;
   min-height: 46px !important;
@@ -309,7 +243,6 @@ html.ios-notch .drawer-header {
 }
 :root:root .acc-item:has(.acc-body.open) {
   background: color-mix(in srgb, var(--k) 9%, var(--surface)) !important;
-  box-shadow: none !important;
 }
 :root:root .acc-head {
   padding: 8px 12px;
@@ -323,9 +256,6 @@ html.ios-notch .drawer-header {
   gap: 10px;
   min-width: 0;
   flex: 1;
-}
-:root:root .acc-arrow.open {
-  color: var(--text) !important;
 }
 :root:root .acc-body {
   border-top: 1px solid color-mix(in srgb, var(--k, var(--sade-g)) 22%, var(--border2));
@@ -347,14 +277,11 @@ html.ios-notch .drawer-header {
 }
 :root:root:root #acc-yonetim > .btn.mn-satir {
   border: 1px solid var(--border2) !important;
-  box-shadow: none !important;
 }
 :root:root .drawer .cikis-btn.cikis-kirmizi {
-  background: var(--b-no) !important;
+  background: var(--b-no);
   border: 1px solid var(--b-no-k) !important;
-  color: #fff !important;
-  box-shadow: none !important;
-  border-radius: var(--radius-sm);
+  color: #fff;
   min-height: 46px;
 }
 :root:root .drawer > div:last-child {
@@ -371,9 +298,6 @@ html.ios-notch .drawer-header {
 .confirm-sheet,
 .drawer-body {
   --vh: calc(var(--vh0, 1vh)/var(--yz));
-}
-:root:root .acc-arrow.open {
-  color: var(--oc) !important;
 }
 :root:root:root .acc-sayfa .acc-body {
   border-top: 0;

@@ -1,9 +1,3 @@
-.oy-etiket::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: var(--border2);
-}
 /* Hamburger menü: sade standart (Aralık 2026) */
 :root:root .drawer {
   border: 1px solid var(--border2) !important;
@@ -12,10 +6,9 @@
   background: color-mix(in srgb, var(--surface) 94%, transparent);
 }
 :root:root .drawer .drawer-close {
-  background: color-mix(in srgb, var(--b-no) 12%, transparent) !important;
+  background: color-mix(in srgb, var(--b-no) 12%, transparent);
   border: 1px solid color-mix(in srgb, var(--b-no-k) 55%, transparent) !important;
-  color: var(--b-no-k) !important;
-  box-shadow: none !important;
+  color: var(--b-no-k);
 }
 .mn-grup {
   font-size: 10.5px;
@@ -39,31 +32,20 @@
   height: 28px;
   flex: none;
   font-size: 14px;
-  border: 1px solid color-mix(in srgb, var(--k, var(--sade-g)) 35%, transparent) !important;
-  background: color-mix(in srgb, var(--k, var(--sade-g)) 14%, transparent) !important;
-  box-shadow: none !important;
-  color: var(--text2) !important;
+  border: 1px solid color-mix(in srgb, var(--k, var(--sade-g)) 35%, transparent);
+  background: color-mix(in srgb, var(--k, var(--sade-g)) 14%, transparent);
+  box-shadow: none;
+  color: var(--text2);
   transform: none !important;
 }
 :root:root .acc-arrow {
-  width: 24px;
-  height: 24px;
   flex: none;
-  border: none !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  color: var(--text3) !important;
-  font-size: 20px;
-  padding: 0 0 2px;
 }
 .mn-bt {
   display: flex;
   flex-direction: column;
   min-width: 0;
   gap: 1px;
-}
-.acc-title:has(.mn-bt) {
-  min-width: 0;
 }
 .mn-alt {
   font-size: 11px;
@@ -135,7 +117,6 @@
   border: 1px solid color-mix(in srgb, var(--k) 26%, var(--border2)) !important;
   border-left: 4px solid var(--k) !important;
   border-radius: var(--kart-r) !important;
-  box-shadow: none !important;
   margin-bottom: var(--bosluk) !important;
 }
 .mn-onz {
@@ -156,59 +137,38 @@
 /* Ekran sadeleştirme (Aralık 2026) */
 :root:root .stat-card {
   background: color-mix(in srgb, var(--sade-g) 9%, var(--surface)) !important;
-  border: 1px solid color-mix(in srgb, var(--sade-g) 26%, var(--border2)) !important;
-  border-left: 4px solid var(--sade-g) !important;
-  border-radius: var(--kart-r) !important;
-  box-shadow: none !important;
+  border: 1px solid color-mix(in srgb, var(--sade-g) 26%, var(--border2));
+  border-left: 4px solid var(--sade-g);
+  border-radius: var(--kart-r);
 }
 :root:root .gg-card {
   --k: color-mix(in srgb, var(--gg-c) 56%, var(--sade-g));
   background: color-mix(in srgb, var(--k) 9%, var(--surface)) !important;
   border: 1px solid color-mix(in srgb, var(--k) 26%, var(--border2)) !important;
   border-left: 4px solid var(--k) !important;
-  border-radius: var(--kart-r) !important;
-  box-shadow: none !important;
-  padding: 12px 14px;
-  margin-bottom: var(--bosluk);
+  border-radius: var(--kart-r);
 }
 :root:root .odeme-sinif-grup {
   --k: color-mix(in srgb, var(--grup-renk, var(--sade-g)) 56%, var(--sade-g));
   background: color-mix(in srgb, var(--k) 9%, var(--surface)) !important;
   border: 1px solid color-mix(in srgb, var(--k) 26%, var(--border2)) !important;
   border-left: 4px solid var(--k) !important;
-  border-radius: var(--kart-r) !important;
-  box-shadow: none !important;
+  border-radius: var(--kart-r);
   margin-bottom: var(--bosluk) !important;
 }
-:root:root .odeme-sinif-chevron {
-  width: 24px !important;
-  height: 24px !important;
-  border: none !important;
-  background: transparent !important;
-  color: var(--text3) !important;
-  box-shadow: none !important;
-}
 :root:root .yen-bolum {
-  border: 1px solid color-mix(in srgb, var(--sade-g) 26%, var(--border2)) !important;
-  border-radius: var(--kart-r) !important;
+  border: 1px solid color-mix(in srgb, var(--sade-g) 26%, var(--border2));
+  border-radius: var(--kart-r);
   box-shadow: none !important;
   background: transparent !important;
 }
 :root:root .grp-seg {
-  border: 1px solid var(--border2) !important;
+  border: 1px solid var(--border2);
   box-shadow: none !important;
 }
 :root:root .pay-alert {
   border-radius: var(--radius-sm) !important;
   box-shadow: none !important;
-}
-:root:root .gider-ozet-kart {
-  background: color-mix(in srgb, var(--sade-g) 9%, var(--surface)) !important;
-  border: 1px solid color-mix(in srgb, var(--sade-g) 26%, var(--border2)) !important;
-  border-left: 4px solid var(--sade-g) !important;
-  border-radius: var(--kart-r) !important;
-  box-shadow: none !important;
-  margin-bottom: var(--bosluk) !important;
 }
 :root:root .reten-kart {
   --k: color-mix(in srgb, var(--kart-renk, var(--sade-g)) 56%, var(--sade-g));
@@ -216,16 +176,14 @@
   border: 1px solid color-mix(in srgb, var(--k) 26%, var(--border2)) !important;
   border-left: 4px solid var(--k) !important;
   border-radius: var(--kart-r) !important;
-  box-shadow: none !important;
-  margin-bottom: var(--bosluk) !important;
 }
 :root:root .gelir-row .chev-btn {
-  width: 24px !important;
+  width: 24px;
   height: 24px !important;
-  border: none !important;
-  background: transparent !important;
+  border: none;
+  background: transparent;
   color: var(--text3) !important;
-  box-shadow: none !important;
+  box-shadow: none;
 }
 :root:root #pg-gider-rapor .gider-ozet-kart,
 :root:root #pg-gider-rapor .egitmen-pay-kart {
@@ -235,17 +193,8 @@
   border-radius: var(--kart-r) !important;
   box-shadow: none !important;
 }
-:root:root #pg-gider-rapor .gider-satir {
-  border-bottom: 1px solid var(--border2) !important;
-}
 :root:root :is(#pg-gider-rapor, #pg-sinif-detaylari, #pg-gelir-trend) .gider-ay-nav {
   zoom: 1 !important;
-  background: none !important;
-  border: 1px solid var(--border2) !important;
-  box-shadow: none !important;
-  border-radius: var(--kart-r) !important;
-  padding: 6px;
-  margin: 4px 0 8px;
 }
 :root:root #pg-gider-rapor .gr-net {
   --k: var(--b-ok-k);
@@ -310,7 +259,6 @@
   padding: 10px 14px !important;
 }
 :root:root #pg-gelir-trend .gelir-chart-wrap {
-  background: #2b2b36 !important;
   border: 1px solid #ffffff2e !important;
   border-radius: var(--radius-sm) !important;
   box-shadow: none !important;
@@ -326,10 +274,6 @@
 }
 .gider-ay-ad {
   flex: 1;
-  text-align: center;
-}
-#pg-gelir-trend .gider-ay-ad {
-  font-size: 16px !important;
 }
 #gider-rapor-content [style*='font-size:22px'] {
   font-size: 24px !important;
@@ -355,7 +299,6 @@
   background: none;
   border: none;
   color: var(--text);
-  font-family: inherit;
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.04em;
@@ -370,36 +313,17 @@
 #bildirimler-sayfa-content .portal-not-item {
   --km: color-mix(in srgb, var(--k, var(--sade-g)) 56%, var(--sade-g));
   background: color-mix(in srgb, var(--km) 9%, var(--surface)) !important;
-  border: 1px solid color-mix(in srgb, var(--km) 26%, var(--border2)) !important;
-  border-left: 4px solid var(--km) !important;
-  border-radius: var(--kart-r) !important;
+  border: 1px solid color-mix(in srgb, var(--km) 26%, var(--border2));
+  border-left: 4px solid var(--km);
+  border-radius: var(--kart-r);
   padding: 12px 14px !important;
   margin-bottom: var(--bosluk) !important;
-  box-shadow: none !important;
-}
-.bld-geri {
-  position: fixed;
-  left: 12px;
-  right: 12px;
-  bottom: calc(92px + env(safe-area-inset-bottom, 0px));
-  z-index: 2147482000;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px 10px 16px;
-  border-radius: var(--kart-r);
-  background: var(--surface);
-  border: 1px solid var(--border2);
-  border-left: 4px solid var(--b-no-k);
-  box-shadow: 0 6px 18px #0006;
-  color: var(--text);
-  font-size: 14.5px;
 }
 #m-bld-detay .bd-hero {
   --bdm: color-mix(in srgb, var(--bd-c) 56%, var(--sade-g));
-  border-radius: var(--kart-r) !important;
+  border-radius: var(--kart-r);
   background: color-mix(in srgb, var(--bdm) 9%, var(--surface)) !important;
-  border: 1px solid color-mix(in srgb, var(--bdm) 26%, var(--border2)) !important;
-  border-left: 4px solid var(--bdm) !important;
+  border: 1px solid color-mix(in srgb, var(--bdm) 26%, var(--border2));
+  border-left: 4px solid var(--bdm);
   margin-bottom: var(--bosluk) !important;
 }

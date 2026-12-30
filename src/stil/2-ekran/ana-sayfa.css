@@ -69,11 +69,6 @@
 #bugun-akis .ba-ad-eg {
   color: #b4a3e6;
 }
-#bugun-akis .ba-simdi {
-  color: var(--bg);
-  background: var(--green);
-  border: 1px solid var(--green);
-}
 #bugun-akis .ba-bitti {
   opacity: 0.45;
 }

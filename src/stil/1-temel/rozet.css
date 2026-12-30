@@ -36,7 +36,7 @@
 :root[data-acik='1'] .badge-orange {
   background: #ea580c1c;
   color: #c2410c;
-  border-color: #c2410cb0 !important;
+  border-color: #c2410cb0;
 }
 :root .bil-hap.bil-yen-bitti {
   color: var(--accent);
@@ -47,11 +47,6 @@
   color: var(--amber);
   background: color-mix(in srgb, var(--amber) 14%, transparent);
   border-color: color-mix(in srgb, var(--amber) 50%, transparent);
-}
-:root .bil-hap.bil-yen-manuel {
-  color: var(--green);
-  background: color-mix(in srgb, var(--green) 12%, transparent);
-  border-color: color-mix(in srgb, var(--green) 45%, transparent);
 }
 .bil-satir.bil-sar > .bil-hap {
   flex: 0 0 auto !important;

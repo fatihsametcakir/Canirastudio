@@ -16,7 +16,6 @@
   width: 100%;
   text-align: left;
   color: var(--text);
-  font-family: inherit;
   background: color-mix(in srgb, var(--km) 9%, var(--surface));
   border: 1px solid color-mix(in srgb, var(--km) 26%, var(--border2));
   border-left: 4px solid var(--km);
@@ -184,7 +183,6 @@
   font-size: 13px;
   font-weight: 600;
   line-height: 1;
-  font-family: inherit;
   white-space: nowrap;
   color: var(--text2);
   background: var(--surface2);

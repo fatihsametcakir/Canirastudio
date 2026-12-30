@@ -1,6 +1,5 @@
 .sinif-karti:active {
   transform: scale(0.97);
-  box-shadow: 0 8px 22px -6px var(--card-color, #00000060);
 }
 .sinif-karti:active {
   opacity: 0.85;
@@ -12,16 +11,8 @@
 .sinif-karti-ust {
   padding: 16px;
 }
-.sinif-karti-badges {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-  margin-top: 10px;
-}
 .video-grid {
-  display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px;
 }
 .video-kart:active {
   opacity: 0.9;
@@ -33,66 +24,31 @@
   cursor: default;
   padding-bottom: 16px;
 }
-.video-kart .vk-renk-bar {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 4px;
-}
-.video-kart .vk-ikon {
-  font-size: 24px;
-  margin-bottom: auto;
-  margin-top: 2px;
-  opacity: 0.9;
-}
 .video-kart.expanded .vk-ikon {
   margin-bottom: 10px;
 }
 .video-kart .vk-ad {
-  font-family: Inter, sans-serif;
-  font-size: 15px;
   font-weight: 600;
-  line-height: 1.25;
-  margin-bottom: 6px;
 }
 .video-kart .vk-badge {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  background: var(--surface2);
-  border: 1px solid var(--border2);
   border-radius: 99px;
-  padding: 3px 9px;
-  font-size: 11px;
-  color: var(--text2);
   width: fit-content;
 }
 .video-kart .vk-chevron {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  font-size: 14px;
-  color: var(--text3);
   transition: transform 0.15s;
 }
 .video-kart.expanded .vk-chevron {
   transform: rotate(180deg);
 }
 .video-kart .vk-dots {
-  position: absolute;
   top: 8px;
   left: 8px;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--surface2);
-  border: 1px solid var(--border2);
-  color: var(--text2);
-  font-size: 16px;
   line-height: 1;
   cursor: pointer;
   z-index: 3;
@@ -120,24 +76,10 @@
 }
 .sinif-detay-header {
   border-radius: var(--radius);
-  padding: 16px;
-  margin-bottom: 14px;
-}
-.sinif-detay-adi {
-  font-family: Inter, sans-serif;
-  font-size: 22px;
-  font-weight: 600;
-  margin-bottom: 4px;
 }
 .cs-item {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--border);
-}
-.cs-item:last-child {
-  border-bottom: none;
 }
 #sinif-gun-chips .tab-btn {
   border: 1.5px solid #d9ac52a6 !important;
@@ -169,10 +111,6 @@
   font-size: 10px !important;
   padding: 2px 7px;
   white-space: nowrap;
-}
-.cs-item .avatar {
-  width: 30px !important;
-  height: 30px !important;
 }
 #sinif-gun-chips {
   overflow: hidden !important;
@@ -207,9 +145,6 @@
 }
 /* kart açılınca ok aşağı kaymasın: kapalı kartın ortasında sabit kalır */
 /* Sınıflar kartı: ok kartın sağında dikey ortalı */
-.sinif-karti {
-  position: relative;
-}
 .sinif-karti > .sinif-karti-ust {
   padding-right: 54px !important;
 }
@@ -268,8 +203,6 @@
 /* Ders Videoları: ok sağ üstte sabit, sınıfın kendi renginde */
 .video-kart .vk-chevron {
   --ok-c: var(--vk-c, var(--accent)) !important;
-  top: 12px !important;
-  transform: none !important;
 }
 .video-kart.expanded .vk-chevron {
   transform: rotate(180deg) !important;
@@ -305,9 +238,6 @@
   color: var(--green);
 }
 /* ===== TEST: Sınıf Detayları eğitmen seçici ===== */
-.sd-egfiltre {
-  margin: 0 0 10px;
-}
 /* ===== Ders Videoları: dikdörtgen satır kartları ===== */
 :root:root:root #videolar-list.video-grid {
   display: flex !important;
@@ -324,7 +254,7 @@
 }
 :root:root:root .video-kart .vk-ikon {
   flex: none;
-  margin: 0 !important;
+  margin: 0;
   font-size: 20px;
   width: 36px;
   height: 36px;
@@ -344,7 +274,7 @@
   align-items: flex-start;
 }
 :root:root:root .video-kart .vk-ad {
-  margin: 0 !important;
+  margin: 0;
   font-size: 15px;
   line-height: 1.25;
   white-space: nowrap;
@@ -372,9 +302,9 @@
 }
 :root:root:root .video-kart .vk-chevron {
   position: static !important;
-  top: auto !important;
-  right: auto !important;
-  margin: 0 !important;
+  top: auto;
+  right: auto;
+  margin: 0;
   transform: none !important;
   flex: none;
   --oc: var(--k);
@@ -399,21 +329,12 @@
   border: 1px solid var(--border2) !important;
   border-radius: var(--radius-sm, 10px) !important;
 }
-.vs-filtre {
-  display: flex;
-  gap: var(--bosluk);
-  margin: 0 0 var(--bosluk);
-}
 .vs-baslik.tik {
   cursor: pointer;
   user-select: none;
 }
 .vs-filtre-kap {
   margin: 0 0 var(--bosluk);
-}
-.vs-sec-op.sec {
-  background: color-mix(in srgb, var(--b-ok, #2c7a5b) 18%, transparent);
-  font-weight: 700;
 }
 :is(
     button,
@@ -539,7 +460,6 @@ html.sg-ilk .page.active > * {
   will-change: transform, opacity;
 }
 :root:root .sinif-detay-adi {
-  font-family: 'Cormorant Garamond', Georgia, serif;
   font-weight: 600;
   font-size: 27px;
   line-height: 1.3;
