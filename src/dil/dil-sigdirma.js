@@ -1,16 +1,26 @@
-import { boy, enBuyuk, geri, icTasar, oz, satirSay, sifirla, sorunlu, sp, turAyir, uzunMu } from './sigdirma-olcumu.js';
+import {
+  FG,
+  YOK,
+  ata_FG,
+  ata_bekle,
+  bekle,
+  boy,
+  enBuyuk,
+  geri,
+  icTasar,
+  kayit,
+  oz,
+  satirSay,
+  sifirla,
+  sorunlu,
+  sp,
+  turAyir,
+  uzunMu
+} from './sigdirma-olcumu.js';
 import { LANG } from './ceviri.js';
 import { trkMetin, trkRev } from './turkce-karsiligi.js';
 
 export let __trkHata;
-/* Dil değişince kutuya sığdırma: Türkçe tasarım referanstır (her satır, etiket, düğme, hap Türkçe'de tek satıra ve kutusuna sığar; kart yükseklikleri buna göre).
-   EN/RU'da çevrilmiş metin ikinci satıra düşüyor ya da kutudan taşıyorsa, yazının puntosu (içindeki alt yazılarla orantılı) tek satıra sığana kadar küçülür (en çok %62'ye kadar).
-   Bu hâlde bile sığmazsa normal (çok satırlı) görünüme döner. Türkçe'de hiçbir şeye dokunmaz; Türkçe'ye dönünce eski punto geri gelir.
-   Hedef: içinde blok öğe olmayan, en çok 100 karakterlik metin öğeleri (satır, etiket, düğme, hap, sekme, başlık). Uzun paragraflara dokunulmaz. */
-export let FG = 0,
-  kayit = new Set(),
-  bekle = false,
-  YOK = /^(SCRIPT|STYLE|SVG|PATH|OPTION|SELECT|TEXTAREA|INPUT|CANVAS|HEAD|META|LINK|BR)$/i;
 function uygula(liste) {
   while (liste.length) {
     var t = turAyir(liste, function (x) {
@@ -314,7 +324,7 @@ function trKilit() {
   TRK_IMZA = LANG + '|' + innerWidth + '|' + trkGorunen();
 }
 function hepsi() {
-  bekle = false;
+  ata_bekle(false);
   if (LANG === 'tr') {
     kayit.forEach(sifirla);
     TRK_IMZA = '';
@@ -432,7 +442,7 @@ function seciliyeGore(k, en) {
 let KIRLI = 2;
 function planla() {
   if (!bekle) {
-    bekle = true;
+    ata_bekle(true);
     requestAnimationFrame(hepsi);
   }
 }
@@ -450,12 +460,12 @@ export function baslat() {
   if (document.fonts) {
     if (document.fonts.ready)
       document.fonts.ready.then(function () {
-        FG++;
+        ata_FG(FG + 1);
         degisti();
       });
     if (document.fonts.addEventListener)
       document.fonts.addEventListener('loadingdone', function () {
-        FG++;
+        ata_FG(FG + 1);
         __trkSifirla && __trkSifirla();
         degisti();
       });

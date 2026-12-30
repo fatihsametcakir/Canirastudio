@@ -2,23 +2,14 @@ import { S } from '../cekirdek/durum.js';
 import { t } from '../dil/ceviri.js';
 import { ogSayilanAktifMi } from '../ogrenci/ogrenci-bilgi.js';
 import { closeModal } from '../ortak/pencere.js';
-import {
-  PORTAL_API,
-  PORTAL_TOKEN,
-  ata_PORTAL_TOKEN,
-  portalApi,
-  portalIlkGirisAc,
-  portalVeriYukle
-} from './portal-baglanti.js';
 import { renderPortalBilgiler } from './portal-bilgiler.js';
 import { renderPortalNot } from './portal-not.js';
 import { renderPortalOdemeler } from './portal-odemeler.js';
 import { renderPortalTakvim } from './portal-takvim.js';
 import { renderPortalYoklama } from './portal-yoklama.js';
+import { PORTAL_OG_ID, PORTAL_TAB, PORTAL_TOKEN, ata_PORTAL_OG_ID, ata_PORTAL_TAB, ata_PORTAL_TOKEN } from './durum.js';
+import { PORTAL_API } from '../ortak/sunucu.js';
 
-// sinifId -> seçili dönem index (yoksa güncel dönem kullanılır)
-export let /** @type {any} */ PORTAL_OG_ID = null,
-  PORTAL_TAB = 'bilgiler';
 export function demoGiris() {
   document.getElementById('demo-search').value = '';
   demoAra('');
@@ -39,7 +30,7 @@ export function demoOgrenciSec(ogId) {
     if (!og) return;
   }
   document.body.classList.add('portal-modu');
-  PORTAL_OG_ID = og.id;
+  ata_PORTAL_OG_ID(og.id);
   const siniflar = S.siniflar.filter(s => (s.kayitlar || []).some(k => k.ogrenciId === og.id));
   document.getElementById('login-screen').style.display = 'none';
   const ps = document.getElementById('portal-screen');
@@ -47,46 +38,6 @@ export function demoOgrenciSec(ogId) {
   document.getElementById('portal-ad').textContent = t('merhaba') + ', ' + og.ad + ' ' + (og.soyad || '') + ' 👋';
   document.getElementById('portal-siniflar').textContent = ogId ? og.tel || '' : t('portal_demo');
   portalTab('bilgiler');
-}
-export async function portalLoginDene() {
-  const girilenTel = document.getElementById('login-tel').value;
-  const sifre = document.getElementById('login-og-sifre').value.trim();
-  const errEl = document.getElementById('login-error');
-  if (!girilenTel.trim() || !sifre) {
-    errEl.style.display = 'block';
-    errEl.textContent = t('tel_sifre_zorunlu');
-    return;
-  }
-  const btn = document.querySelector('#login-ogrenci-fields .btn');
-  btn.disabled = true;
-  btn.textContent = t('kontrol_ediliyor');
-  try {
-    const hatirla = !!document.getElementById('og-beni-hatirla')?.checked;
-    const d = await portalApi('giris', { tel: girilenTel, sifre, hatirla });
-    ata_PORTAL_TOKEN(d.token);
-    // "Beni hatırla": şifre değil, sunucuda süreli oturum anahtarı saklanır (60 gün); telefon numarası forma otomatik yazılır
-    try {
-      sessionStorage.removeItem('portal_token');
-      localStorage.removeItem('portal_token');
-      (hatirla ? localStorage : sessionStorage).setItem('portal_token', d.token);
-      if (hatirla) localStorage.setItem('portal_tel', girilenTel);
-      else localStorage.removeItem('portal_tel');
-    } catch (e) {}
-    document.getElementById('login-screen').style.display = 'none';
-    if (d.ilkGiris) {
-      portalIlkGirisAc(d.ad);
-      return;
-    }
-    const r = await portalVeriYukle();
-    PORTAL_OG_ID = S.ogrenciler[0].id;
-    portalAc();
-  } catch (e) {
-    errEl.style.display = 'block';
-    errEl.textContent = e.message || t('eg_giris_basarisiz');
-    setTimeout(() => (errEl.style.display = 'none'), 5000);
-    btn.disabled = false;
-    btn.textContent = t('giris_yap');
-  }
 }
 export function portalAc() {
   document.body.classList.add('portal-modu');
@@ -120,14 +71,14 @@ export function portalCikis() {
     localStorage.removeItem('portal_token');
   } catch (e) {}
   ata_PORTAL_TOKEN(null);
-  PORTAL_OG_ID = null;
+  ata_PORTAL_OG_ID(null);
   document.getElementById('portal-screen').style.display = 'none';
   location.reload();
 }
 // Portal sekme geçişi
 /** @param {string} t */
 export function portalTab(t) {
-  PORTAL_TAB = t;
+  ata_PORTAL_TAB(t);
   ['bilgiler', 'takvim', 'odemeler', 'yoklama', 'not'].forEach(tab => {
     document.getElementById('ptab-' + tab).classList.toggle('active', tab === t);
   });
@@ -186,12 +137,6 @@ export function demoAra(q) {
     })
     .join('');
   liste.innerHTML = html;
-}
-
-// Başka modüllerden değiştirilebilen değerler
-/** @param {string | null} v */
-export function ata_PORTAL_OG_ID(v) {
-  return (PORTAL_OG_ID = v);
 }
 export function ata_portalAc(v) {
   return (portalAc = v);

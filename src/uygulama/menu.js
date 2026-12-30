@@ -1,17 +1,14 @@
 import { ORTAM } from '../cekirdek/ortam.js';
 import { S, S_RAW } from '../cekirdek/durum.js';
 import { L3 } from '../dil/ceviri.js';
-import { __sigdirHepsi } from '../ekran/kutuya-sigdirma.js';
-import { renderTemaGrid } from '../ekran/tema-anahtari.js';
 import { renderKayitAdmin } from '../kayit-formu/yonetim.js';
 import { ogSayilanAktifMi } from '../ogrenci/ogrenci-bilgi.js';
-import { onayAyarYetkili } from '../onay/onay-ayarlari.js';
 import { goTo, setTopbar } from '../ortak/gezinme.js';
-import { waSablonYukle } from '../ortak/whatsapp.js';
-import { openRaporSayfa } from '../rapor/rapor-gezinme.js';
-import { SUBE, subeAktifMi, subeVarsayilanId } from '../sube/sube.js';
 import { yedekDurumYukle } from '../yonetim/github-yedek.js';
 import { benimAdimiDoldur, kullaniciListele } from '../yonetim/kullanicilar.js';
+import { SUBE, subeAktifMi, subeVarsayilanId } from '../sube/sube-verisi.js';
+import { ata__DRAWER_FLAG, ata__SAYFA_DRAWER } from '../ortak/yan-menu.js';
+import { openRaporSayfa } from '../ortak/tam-sayfa.js';
 
 // ── DRAWER ────────────────────────────────────────────
 // Yarışma uygulamasına aktif öğrenci listesini "köprü" olarak aktarır (aynı adreste çalıştıkları için localStorage paylaşılabiliyor)
@@ -63,42 +60,17 @@ export function yarismayaAc() {
   // Menü açık kalır: Jack & Jill yeni sekmede açılır, geri dönünce hamburger menü yerinde durur (Fatih 21 Aralık 00:08)
   window.open(ORTAM.yarisma, '_blank');
 }
-export function drawerAc() {
-  try {
-    const b = document.getElementById('drawerBtnOnayAyar');
-    if (b) b.style.display = onayAyarYetkili() ? 'block' : 'none';
-  } catch (e) {}
-  document.getElementById('drawer').classList.add('open');
-  try {
-    if (__sigdirHepsi) __sigdirHepsi();
-  } catch (e) {}
-  document.getElementById('drawerOverlay').classList.add('open');
-  document.body.style.overflow = 'hidden';
-  waSablonYukle();
-  renderTemaGrid();
-}
-// Menüden bir ekran/pencere açılınca, o kapanınca hamburger menüye geri dönülür
-export let _DRAWER_FLAG = 0,
-  _SAYFA_DRAWER = false;
-export const _MODAL_DRAWER = new Set();
 export function drawerSayfaAc(p, btn) {
   goTo(p, null);
   if (p === 'kayit-taslak') renderKayitAdmin();
   let b = ((btn && btn.textContent) || p).trim();
   setTopbar(true, b);
-  _SAYFA_DRAWER = true;
-  _DRAWER_FLAG = 0;
+  ata__SAYFA_DRAWER(true);
+  ata__DRAWER_FLAG(0);
   {
     const f = document.getElementById('mainFab');
     if (f) f.style.display = 'none';
   }
-}
-/** @param {boolean} [manuel] */
-export function drawerKapat(manuel) {
-  if (manuel !== true && document.getElementById('drawer').classList.contains('open')) _DRAWER_FLAG = Date.now();
-  document.getElementById('drawer').classList.remove('open');
-  document.getElementById('drawerOverlay').classList.remove('open');
-  document.body.style.overflow = '';
 }
 export function accToggle(id) {
   const body = document.getElementById(id);
@@ -158,16 +130,6 @@ export function guvenlikSayfaAc() {
       kullaniciListele();
     } catch (e) {}
   });
-}
-
-// Başka modüllerden değiştirilebilen değerler
-/** @param {number} v */
-export function ata__DRAWER_FLAG(v) {
-  return (_DRAWER_FLAG = v);
-}
-/** @param {boolean} v */
-export function ata__SAYFA_DRAWER(v) {
-  return (_SAYFA_DRAWER = v);
 }
 
 export function baslat() {

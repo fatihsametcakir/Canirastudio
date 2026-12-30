@@ -3,7 +3,7 @@ import { hesaplaOdemeDersTarihleri } from '../hesap/odeme-ders-tarihleri.js';
 import { EDIT_ODEME, S } from '../cekirdek/durum.js';
 import { L3, t } from '../dil/ceviri.js';
 import { bugunTarih, formatDateUzun } from '../cekirdek/tarih.js';
-import { OD_TIP } from './odeme-formu.js';
+import { OD_TIP } from './form-durumu.js';
 
 /** @param {number} [n] */
 export function odThAdetSec(n) {

@@ -1,14 +1,6 @@
 import { S } from '../cekirdek/durum.js';
-import { bugunTarih, otTarihStr } from '../cekirdek/tarih.js';
-import { GUN_MAP } from '../takvim/gunler.js';
+import { GUN_MAP, _gunStr, bugunTarih, otTarihStr } from '../cekirdek/tarih.js';
 
-// bu aydan kaç ay ileri/geri
-// Sınıfın ders günü JS dayOfWeek değeri
-// ── SINIF GÜNÜ GEÇMİŞİ ─────────────────────────────────────────────────────
-/** @param {Date} d */
-export function _gunStr(d) {
-  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-}
 /** @param {Sinif} si @returns {GunDilimi[] | null} */
 export function sinifGunSegmentleri(si) {
   const gec = (si.gunGecmisi || [])

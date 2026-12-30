@@ -2,16 +2,6 @@ import { LANG } from '../dil/ceviri.js';
 
 // ── TAKVİM ────────────────────────────────────────────
 
-// Günler: Pzt=1, Sal=2, ..., Paz=7 (JS: 0=Paz, 1=Pzt, ...)
-export const GUN_MAP = {
-  pazartesi: 1,
-  salı: 2,
-  çarşamba: 3,
-  perşembe: 4,
-  cuma: 5,
-  cumartesi: 6,
-  pazar: 0
-};
 const GUN_KISA = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
 const GUN_KISA_MAP = {
   tr: ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'],

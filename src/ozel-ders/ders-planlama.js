@@ -5,11 +5,11 @@ import { ozelPaketAktifMi } from '../hesap/ozel-ders.js';
 import { ogAsistanMi } from '../ogrenci/ogrenci-bilgi.js';
 import { dpEksikGoster, dpEksikTemizle } from '../ortak/form-denetimi.js';
 import { closeModal, openModal } from '../ortak/pencere.js';
-import { baslikSigdir } from './ozel-dersler-ekrani.js';
 import { seansKisi } from './seans-kisi.js';
-import { dpStudyoDeger, studyoAd, studyoSecenekleri } from '../sube/studyo.js';
-import { setSyncing } from '../uygulama/veri-akisi.js';
-import { egSecilir } from '../yonetim/egitmenler.js';
+import { egSecilir } from '../yonetim/egitmen-bilgi.js';
+import { dpStudyoDeger, studyoAd, studyoSecenekleri } from '../sube/studyo-verisi.js';
+import { baslikSigdir } from '../ortak/sigdirma.js';
+import { setSyncing } from '../cekirdek/cizim.js';
 
 /** @param {string | undefined} secili */
 function dpEgitmenCombo(secili) {

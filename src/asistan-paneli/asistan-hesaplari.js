@@ -1,12 +1,12 @@
 import { asEsc } from './ders-kartlari.js';
-import { k } from './panel.js';
 import { db } from '../cekirdek/veritabani.js';
 import { L3, LC, t } from '../dil/ceviri.js';
 import { showToast, toastGoster } from '../ortak/bildirim-kutusu.js';
 import { closeModal, openModal } from '../ortak/pencere.js';
-import { openRaporSayfa } from '../rapor/rapor-gezinme.js';
-import { fsTumBelgeler } from '../yonetim/yedekleme.js';
-import { YETKI_SAHIP_MI } from '../yonetim/yetkiler.js';
+import { YETKI_SAHIP_MI } from '../cekirdek/yetki.js';
+import { openRaporSayfa } from '../ortak/tam-sayfa.js';
+import { fsTumBelgeler } from '../cekirdek/firestore.js';
+import { k } from './durum.js';
 
 /* ═══════ YÖNETİM → ASİSTANLAR (yalnızca sahip) ═══════ */
 let ASH = [],

@@ -1,78 +1,30 @@
-import { L3, LANG, LC } from '../dil/ceviri.js';
+import { L3 } from '../dil/ceviri.js';
 import {
-  donmaAktif,
   donmaDersSay,
   donmaDersYuru,
   donmaEnAz,
-  donmaGun,
   donmaKullanim,
   donmaPlan,
   donmaSonu
 } from '../hesap/dondurma-kurallari.js';
-import { bugunTarih, formatDateTamYil, formatDateUzun } from '../cekirdek/tarih.js';
+import { bugunTarih, donmaGun, formatDateTamYil, formatDateUzun } from '../cekirdek/tarih.js';
 import { S } from '../cekirdek/durum.js';
-import { YAZMA_RED_MESAJ, yazabilir } from '../yonetim/yetkiler.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
 import { closeModal, confirm_, openModal } from '../ortak/pencere.js';
-import { renderAll, setSyncing } from '../uygulama/veri-akisi.js';
+import { ekraniCiz, renderAll, setSyncing } from '../cekirdek/cizim.js';
 import { donmaKaydet, donmaYaz } from './dondurma-kaydi.js';
-import { ogrenciOlayKaydi } from './ogrenci-gecmisi.js';
-import { ogDetayHak } from './detay-islemleri.js';
 import { dersSiniri } from '../hesap/ders-saati.js';
 import { hesaplaKayit } from '../hesap/ders-hakki.js';
 import { _poll } from '../cekirdek/veritabani.js';
 import { kayitIslemAcikysaYenile } from './kayit-islemleri.js';
-import { renderOgDetay } from './ogrenci-detayi.js';
-import { uyeTuruAd } from './uye-turu.js';
+import { YAZMA_RED_MESAJ, yazabilir } from '../cekirdek/yetki.js';
+import { donmaDersYaz, donmaKisa, donmaTarihUzun } from './dondurma-metni.js';
+import { ogrenciOlayKaydi } from './olay-kaydi.js';
+import { ogDetayHak } from '../ortak/hak-metni.js';
 
 // ── Dondurma penceresi ──
-/** @type {any} */ export let DNM = null;
-function donmaTarihUzun(d) {
-  return new Date(d + 'T00:00:00').toLocaleDateString(LC(), { day: 'numeric', month: 'long', weekday: 'long' });
-}
-/** @param {number} n */
-function donmaDersYaz(n) {
-  return LANG === 'en' ? n + ' Lesson' + (n === 1 ? '' : 's') : LANG === 'ru' ? n + ' ур.' : n + ' Ders';
-}
-/** @param {string} ogId @param {string} siId */
-export function donmaKisa(ogId, siId) {
-  // hap metni: donuksa/planlıysa tarihleri
-  const g = donmaAktif(ogId, siId);
-  if (!g) return '';
-  return (
-    (g.tarih > bugunTarih()
-      ? L3('Planlı Dondurma', 'Planned Freeze', 'План заморозки')
-      : L3('Dondurma', 'Freeze', 'Заморозка')) +
-    ': ' +
-    formatDateUzun(g.tarih) +
-    ' – ' +
-    formatDateUzun(donmaGun(/** @type {Donma} */ (g.donma).son, 1))
-  );
-}
-/** @param {string} ogId @param {string} siId */
-export function donmaHakMetni(ogId, siId) {
-  const u = donmaKullanim(ogId, siId);
-  return (
-    L3('Dondurma Hakkı', 'Freeze Allowance', 'Право на заморозку') +
-    ': ' +
-    (u.kalan > 0 ? donmaDersYaz(u.kalan) + (u.ders ? ' / ' + u.hak : '') : L3('Kullanıldı', 'Used', 'Использовано'))
-  );
-}
-// Dondurma hakkı bitmişse (planlı dondurma iptal edilebilir kalır) düğme kapanır
-/** @param {string} ogId @param {string} siId */
-export function donmaHakBittiMi(ogId, siId) {
-  return donmaKullanim(ogId, siId).kalan < 1 && !donmaPlan(ogId, siId);
-}
-/** @param {string} ogId @param {string} siId */
-export function donmaHakBittiMetni(ogId, siId) {
-  return (
-    L3(
-      'Dondurma hakkı bitti. Yeni hak: ',
-      'No freeze allowance left. Renews on: ',
-      'Права на заморозку больше нет. Обновится: '
-    ) + formatDateTamYil(donmaKullanim(ogId, siId).donem.bit)
-  );
-}
+/** @type {any} */
+export let DNM = null;
 /** @param {string} siId @param {string | null} kayitId */
 export function dondurmaAc(siId, kayitId) {
   const si = S.siniflar.find(s => s.id === siId),
@@ -420,33 +372,6 @@ function donmaSonrasi() {
   } catch (e) {}
   try {
     const m = document.getElementById('m-og-detay');
-    if (m && m.classList.contains('open')) renderOgDetay();
+    if (m && m.classList.contains('open')) ekraniCiz('ogrenci-detayi');
   } catch (e) {}
-}
-export const donmaCozAd = g =>
-  g.otomatik
-    ? L3('Dondurması Otomatik Çözüldü', 'Unfrozen Automatically', 'Разморожен автоматически')
-    : L3('Dondurması Manuel Çözüldü', 'Unfrozen Manually', 'Разморожен вручную'); // zil
-/** @param {GecmisOlay} g */
-export function donmaOlayAlt(g) {
-  // öğrenci geçmişi satırı
-  if (g.olay === 'uye_turu_degisti' && g.uyeTuru) return uyeTuruAd(g.uyeTuru.eski) + ' → ' + uyeTuruAd(g.uyeTuru.yeni);
-  if (g.olay === 'dondur' && g.donma)
-    return (
-      formatDateTamYil(g.tarih) +
-      ' – ' +
-      formatDateTamYil(donmaGun(g.donma.son, 1)) +
-      ' · ' +
-      donmaDersYaz(/** @type {number} */ (g.donma.ders)) +
-      (g.donma.ogr ? ' · ' + L3('Öğrenci', 'Student Status', 'Учащийся') : '')
-    );
-  if (g.olay === 'coz' && g.otomatik)
-    return L3(
-      'Süresi doldu, kendiliğinden çözüldü',
-      'Time was up, unfrozen automatically',
-      'Срок истёк, разморожено автоматически'
-    );
-  if (g.olay === 'coz' && g.iptal)
-    return L3('Planlı dondurma iptal edildi', 'Planned freeze cancelled', 'План заморозки отменён');
-  return '';
 }

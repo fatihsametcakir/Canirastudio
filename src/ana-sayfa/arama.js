@@ -1,11 +1,11 @@
 import { sarmala } from '../cekirdek/ekler.js';
 import { S } from '../cekirdek/durum.js';
 import { L3, LC, t } from '../dil/ceviri.js';
-import { ogDetayHak } from '../ogrenci/detay-islemleri.js';
 import { kayitOzet } from '../ogrenci/kayit-ozeti.js';
 import { ogDonukMu } from '../ogrenci/ogrenci-bilgi.js';
 import { toggleClear } from '../ortak/arama-kutusu.js';
 import { ozelDersPaketiVarMi } from '../ozel-ders/ozel-ogrenciler.js';
+import { ogDetayHak } from '../ortak/hak-metni.js';
 
 /* Ana Sayfa arama */
 

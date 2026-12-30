@@ -1,59 +1,34 @@
 import { renderAnasayfa } from '../ana-sayfa/ana-sayfa.js';
 import { adminNotifBaslat } from '../bildirim/bildirimler.js';
+import { cizimKur, renderAll, renderAllSonra } from '../cekirdek/cizim.js';
+import { renderOgDetay } from '../ogrenci/ogrenci-detayi.js';
 import { CUR_SINIF, PAGE, S, S_IMZA, S_RAW } from '../cekirdek/durum.js';
-import { saatEsitle } from '../cekirdek/saat.js';
 import { db } from '../cekirdek/veritabani.js';
-import { applyLang, t } from '../dil/ceviri.js';
 import { odemeOnarimAdaylari } from '../odeme/odeme-onarimi.js';
 import { renderOdemeler } from '../odeme/odemeler-ekrani.js';
 import { donmaEsitle } from '../ogrenci/dondurma-kaydi.js';
 import { renderOgrenciler } from '../ogrenci/liste.js';
-import { OZEL_SEKME, renderOzelTakvim } from '../ozel-ders/haftalik-takvim.js';
+import { renderOzelTakvim } from '../ozel-ders/haftalik-takvim.js';
 import { renderOzel } from '../ozel-ders/ozel-dersler-ekrani.js';
 import { otOtoDusKontrol } from '../ozel-ders/saat-islemleri.js';
-import { giderAyarlariTazele } from '../parametre/gider-ayarlari.js';
-import { PORTAL_OG_ID, renderPortalIcerik } from '../portal/portal.js';
+import { renderPortalIcerik } from '../portal/portal.js';
 import { egBildirimGuncelle } from '../rapor/egitmen-odemeleri.js';
 import { renderTelEksik } from '../rapor/numarasi-eksik.js';
 import { renderVideolar } from '../sinif/ders-videolari-ekrani.js';
 import { renderSinifDetay } from '../sinif/sinif-detayi.js';
 import { renderSiniflar } from '../sinif/siniflar-ekrani.js';
-import { subeSuz, subeYenidenUygula, subeYukle } from '../sube/sube.js';
+import { subeYukle } from '../sube/sube.js';
 import { renderTakvim } from '../takvim/takvim-ekrani.js';
 import { iosInstallBanneriGoster } from './kurulum.js';
 import { renderYoklama } from '../yoklama/yoklama-ekrani.js';
 import { yetkiYukle } from '../yonetim/yetkiler.js';
+import { saatEsitle } from './saat-esitleme.js';
+import { applyLang } from '../dil/dil-degisimi.js';
+import { giderAyarlariTazele } from '../parametre/gider-verisi.js';
+import { subeSuz, subeYenidenUygula } from '../sube/sube-verisi.js';
+import { PORTAL_OG_ID } from '../portal/durum.js';
+import { OZEL_SEKME } from '../ozel-ders/durum.js';
 
-/** @param {boolean} v */
-export function setSyncing(v) {
-  const d = document.getElementById('syncDot'),
-    tx = document.getElementById('syncText');
-  if (v) {
-    d.classList.add('syncing');
-    tx.textContent = t('sync_saving');
-  } else {
-    d.classList.remove('syncing');
-    tx.textContent = t('sync_live');
-  }
-}
-// Veri yenilemelerinden (polling) gelen yeniden çizimler: art arda gelenleri tek çizimde birleştirir ve
-// sayfa geçiş animasyonu sürerken çizmez (kartlar baştan animasyon oynatıp "pırpır" ediyordu).
-let _RA_T = null,
-  _RA_N = 0;
-export function renderAllSonra() {
-  clearTimeout(_RA_T);
-  _RA_N = 0;
-  const dene = () => {
-    const pg = document.querySelector('.page.active');
-    if (pg && (pg.classList.contains('gec-ileri') || pg.classList.contains('gec-geri')) && _RA_N++ < 10) {
-      _RA_T = setTimeout(dene, 120);
-      return;
-    }
-    _RA_T = null;
-    renderAll();
-  };
-  _RA_T = setTimeout(dene, 150);
-}
 export function startListeners() {
   saatEsitle();
   document.getElementById('loading').style.display = 'flex';
@@ -136,7 +111,7 @@ export function startListeners() {
   // Admin bildirimlerini sadece admin oturumunda başlat
   if (!PORTAL_OG_ID) adminNotifBaslat();
 }
-export function renderAll() {
+function hepsiniCiz() {
   // Ödeme onarımı tek seferlik: onarılacak ödeme kalmadıysa menüde gösterme
   {
     const ob = document.getElementById('odeme-onarim-btn');
@@ -175,4 +150,17 @@ export function renderAll() {
   if (PORTAL_OG_ID && document.getElementById('portal-screen').style.display !== 'none') {
     renderPortalIcerik();
   }
+}
+
+export function baslat() {
+  cizimKur('hepsi', hepsiniCiz);
+  cizimKur('ana-sayfa', () => renderAnasayfa());
+  cizimKur('ogrenciler', () => renderOgrenciler());
+  cizimKur('ogrenci-detayi', () => renderOgDetay());
+  cizimKur('siniflar', () => renderSiniflar());
+  cizimKur('ozel-dersler', () => renderOzel());
+  cizimKur('ozel-takvim', () => {
+    if (OZEL_SEKME === 'takvim') renderOzelTakvim();
+  });
+  cizimKur('videolar', () => renderVideolar());
 }

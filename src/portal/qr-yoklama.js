@@ -1,12 +1,13 @@
 import { sarmala } from '../cekirdek/ekler.js';
 import { S } from '../cekirdek/durum.js';
 import { L3, t } from '../dil/ceviri.js';
-import { srvMsg } from '../egitmen-paneli/baglanti.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
 import { closeModal, openModal } from '../ortak/pencere.js';
-import { PORTAL_OG_ID, renderPortalIcerik } from './portal.js';
-import { PORTAL_TOKEN, portalApi, portalVeriYukle } from './portal-baglanti.js';
+import { renderPortalIcerik } from './portal.js';
 import { PORTAL_YOKLAMA_YEREL } from '../test/portal-yoklama.js';
+import { srvMsg } from '../ortak/sunucu.js';
+import { PORTAL_OG_ID, PORTAL_TOKEN } from './durum.js';
+import { portalApi, portalVeriYukle } from './portal-sunucu.js';
 
 /* Öğrencinin kendi yoklaması: portal oturumu kimliği belirler; kamera sınıf QR'ını okur, sunucu bugünü/saati/kaydı denetler */
 let PQ = { akim: /** @type {any} */ (null), tim: /** @type {any} */ (null), mesgul: false, yaz: '' };
@@ -181,6 +182,7 @@ function ogrenciQrGorsel(ogId) {
     return '';
   }
 }
+
 // Bilgilerim: Kayıtlı Sınıflar'ın altında tek kart, kamera düğmesi + öğrencinin QR'ı; tek innerHTML yazımı (aynı içerikse yeniden çizilmez)
 
 export function baslat() {

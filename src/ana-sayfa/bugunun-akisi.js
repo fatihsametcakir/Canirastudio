@@ -5,7 +5,7 @@ import { L3, LC, t } from '../dil/ceviri.js';
 import { sinifGunTarihte } from '../hesap/sinif-gunleri.js';
 import { seansKisi } from '../ozel-ders/seans-kisi.js';
 import { sinifAcikMi } from '../sinif/sinif-acilisi.js';
-import { studyoAd } from '../sube/studyo.js';
+import { studyoAd } from '../sube/studyo-verisi.js';
 
 /** @param {string | undefined} s */
 function dk(s) {

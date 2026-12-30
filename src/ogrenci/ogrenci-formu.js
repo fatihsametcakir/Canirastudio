@@ -2,16 +2,15 @@ import { EDIT_OG, S, SEG_CINSIYET, ata_EDIT_OG, ata_SEG_CINSIYET } from '../ceki
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { t } from '../dil/ceviri.js';
 import { OG_UYE, ogUyeCiz } from './uye-turu.js';
-import { ogrenciOlayEkle } from './ogrenci-gecmisi.js';
 import { ogSadeceOzelMi } from './ozel-ders-kapsami.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
 import { eksikGoster, eksikTemizle } from '../ortak/form-denetimi.js';
 import { closeModal, openModal } from '../ortak/pencere.js';
 import { telFormuBirlestir, telFormuDoldur, telNormalizeEt } from '../ortak/telefon.js';
-import { telGecerliMi } from '../ortak/whatsapp.js';
-import { OZEL_PAKET_SONRASI_ACILSIN, ata_OZEL_PAKET_SONRASI_ACILSIN } from '../ozel-ders/ogrenci-ekle.js';
 import { openOzelPaketModal } from '../ozel-ders/paket-formu.js';
-import { renderAll, setSyncing } from '../uygulama/veri-akisi.js';
+import { renderAll, setSyncing } from '../cekirdek/cizim.js';
+import { ogrenciOlayEkle } from './olay-kaydi.js';
+import { telGecerliMi } from '../ortak/whatsapp-dugmesi.js';
 
 // ── GRUP ÖĞRENCİ ──────────────────────────────────────
 /** @param {string} v */
@@ -173,4 +172,12 @@ export async function saveOgrenci() {
   }
   btn.disabled = false;
   setSyncing(false);
+}
+
+export let OZEL_PAKET_SONRASI_ACILSIN = false;
+
+// Başka modüllerden değiştirilebilen değerler
+/** @param {boolean} v */
+export function ata_OZEL_PAKET_SONRASI_ACILSIN(v) {
+  return (OZEL_PAKET_SONRASI_ACILSIN = v);
 }

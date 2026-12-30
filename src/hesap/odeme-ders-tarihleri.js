@@ -1,5 +1,4 @@
 import { S } from '../cekirdek/durum.js';
-import { dusBosBitis, manuelTuket, odSirala, odemeDersSayisiTekil, zincirDonemBasi } from './ders-hakki.js';
 import { odBasGun } from './ders-saati.js';
 import { ogrenciDonukAraliklariniHesapla, tarihDondurulmusMu } from './dondurma-kurallari.js';
 import {
@@ -10,8 +9,8 @@ import {
   pasifKesGun
 } from './pasif-kurallari.js';
 import { odemelerOgSinif, sinifDonemAraligi } from './sinif-donemleri.js';
-import { _hodCache } from './sinif-geliri.js';
 import { sinifGunNo, sinifIlkDers, sinifSonrakiDers } from './sinif-gunleri.js';
+import { dusBosBitis, manuelTuket, odSirala, odemeDersSayisiTekil, zincirDonemBasi } from './ders-zinciri.js';
 
 // iadeUygula=false: iade kayıtları yok sayılır (ödeme kaydına yazan işlemler için ham dağılım)
 /** @param {string} ogId @param {string} siId @param {boolean} [iadeUygula] @returns {OdemeDersleri[]} */
@@ -173,4 +172,17 @@ export function odemeGercekAylar(od) {
 /** @param {Odeme} od @param {Ay} ayKeyHedef */
 export function odemeAyiKapsiyorMu(od, ayKeyHedef) {
   return odemeGercekAylar(od).has(ayKeyHedef);
+}
+
+// ══ AYLIK GELİR/GİDER HESABI (takvim ayı) ══════════════════════════
+// GELİR = o ay KASAYA GİREN para (ödeme tarihine göre; iade, iade edildiği ayın gelirinden düşer).
+// Bilgi olarak "hak ediş" (o ay verilen derslere düşen kısım) ayrıca gösterilir.
+// Kira takvim ayı başınadır. Asistan payı, 4 haftalık dönemi bittiği (ödeme günü geldiği) ay gider yazılır.
+// Kâr eksiye düşebilir (zarar gizlenmez).
+/** @type {Record<string, OdemeDersleri[]> | null} */
+export let _hodCache = null;
+
+/** @param {Record<string, any> | null} v */
+export function ata__hodCache(v) {
+  return (_hodCache = v);
 }

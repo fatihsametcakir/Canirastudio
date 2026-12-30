@@ -5,7 +5,7 @@ import { db } from '../cekirdek/veritabani.js';
 import { L3, LC, t } from '../dil/ceviri.js';
 import { geriAlBildirimi } from '../ortak/bildirim-kutusu.js';
 import { closeModal, openModal } from '../ortak/pencere.js';
-import { renderAll, setSyncing } from '../uygulama/veri-akisi.js';
+import { renderAll, setSyncing } from '../cekirdek/cizim.js';
 import { yedegiGeriYukle, yedekAl } from '../yonetim/geri-alma.js';
 import { gecmisIzin } from '../yonetim/gecmis-kayit-izni.js';
 

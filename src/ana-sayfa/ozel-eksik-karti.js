@@ -2,8 +2,8 @@ import { S } from '../cekirdek/durum.js';
 import { L3, LC, t } from '../dil/ceviri.js';
 import { ozelPaketEksikTutar } from '../hesap/ozel-ders.js';
 import { odemeSatirSigdir } from '../ortak/sigdirma.js';
-import { waBtnPopup, waHtmlEsc } from '../ortak/whatsapp.js';
-import { fmtSaat } from '../ozel-ders/paket-formu.js';
+import { fmtSaat, waHtmlEsc } from '../ortak/metin.js';
+import { waBtnPopup } from '../ortak/whatsapp-dugmesi.js';
 
 export let OZEL_EKSIK_ACIK;
 export function toggleOzelEksik() {

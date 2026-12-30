@@ -5,10 +5,10 @@ import { L3, LC, t } from '../dil/ceviri.js';
 import { bolKayitDeger } from '../hesap/gider-bolusumu.js';
 import { geriAlBildirimi } from '../ortak/bildirim-kutusu.js';
 import { closeModal, confirm_, openModal } from '../ortak/pencere.js';
-import { GIDER_AYARLARI, giderAyarlariniKaydet, giderAyarlariniOnbellekleYukle } from './gider-ayarlari.js';
-import { renderAll, setSyncing } from '../uygulama/veri-akisi.js';
-import { renderEgitmenPanel } from '../yonetim/egitmenler.js';
+import { giderAyarlariniKaydet } from './gider-ayarlari.js';
+import { ekraniCiz, renderAll, setSyncing } from '../cekirdek/cizim.js';
 import { gecmisIzin } from '../yonetim/gecmis-kayit-izni.js';
+import { GIDER_AYARLARI, giderAyarlariniOnbellekleYukle } from './gider-verisi.js';
 
 export async function tumLegacyKiralariTemizle() {
   const legacySiniflar = S.siniflar.filter(si => si.kira);
@@ -24,7 +24,7 @@ export async function tumLegacyKiralariTemizle() {
           si.kira = null;
         }
         _poll('siniflar');
-        renderEgitmenPanel();
+        ekraniCiz('parametreler');
       } catch (e) {
         alert('Hata: ' + e.message);
       }

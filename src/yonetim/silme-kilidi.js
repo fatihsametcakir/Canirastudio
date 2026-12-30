@@ -1,6 +1,5 @@
 import { iptalListeHtml } from './iptal-listesi.js';
 import { kilitMetni, kullanimNedenleri } from './kullanim-nedenleri.js';
-import { _VERI_SIL } from './ogrenci-sinif-sil.js';
 import { NEDEN, saf, sahipUyari, tl } from './silme-kilidi-metin.js';
 import { S } from '../cekirdek/durum.js';
 import { sarmala } from '../cekirdek/ekler.js';
@@ -9,16 +8,18 @@ import { formatDate } from '../cekirdek/tarih.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { L3, t } from '../dil/ceviri.js';
 import { TRANSLATIONS } from '../dil/sozluk.js';
-import { ozelIadePlani, ozelPaketOdemeleri } from '../hesap/ozel-ders.js';
-import { ogrenciOlayKaydi } from '../ogrenci/ogrenci-gecmisi.js';
+import { ozelIadePlani, ozelPaketOdemeleri, ozelPaketSilinebilir } from '../hesap/ozel-ders.js';
 import { ONAY_BASLIK_RENK } from '../onay/onay-ayarlari.js';
 import { ONAY_ISLEM, OnayGecersiz } from '../onay/onay-islemleri.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
-import { dersOzet, ozelDersIptalAc, ozelDersKilitliMi } from '../ozel-ders/ozel-ders-iptali.js';
-import { fmtSaat, ozelPaketSilinebilir } from '../ozel-ders/paket-formu.js';
+import { ozelDersIptalAc } from '../ozel-ders/ozel-ders-iptali.js';
 import { OO_PAKET, ooYeniId } from '../ozel-ders/paket-odemesi.js';
 import { ata__ozelKilitSon } from '../ozel-ders/saat-islemleri.js';
 import { DANS_TASLAK, dansListe } from '../sinif/dans-turleri.js';
+import { ogrenciOlayKaydi } from '../ogrenci/olay-kaydi.js';
+import { fmtSaat } from '../ortak/metin.js';
+import { dersOzet, ozelDersKilitliMi } from '../ozel-ders/ders-durumu.js';
+import { _VERI_SIL } from './silme-secimi.js';
 
 export let TESTTE; // test veritabanının izin kuralları depodan güncellenmez; yıldızlamanın yarım kalmaması için
 const ekle = (f, kutu, suz) => {

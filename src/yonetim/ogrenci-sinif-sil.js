@@ -1,21 +1,16 @@
 import { CUR_SINIF, PAGE, S, S_RAW } from '../cekirdek/durum.js';
-import { AUTH, authGiris } from '../cekirdek/oturum.js';
+import { AUTH, authGiris, onayKendiEposta } from '../cekirdek/oturum.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
-import { girisHataKaydet, girisHataSifirla, girisKilitMesaj, girisKilitSaniye } from '../giris/yonetici-girisi.js';
-import { onayKendiEposta } from '../onay/onay-talebi.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
 import { goBack } from '../ortak/gezinme.js';
 import { closeModal, confirm_, openModal } from '../ortak/pencere.js';
-import { SUBE, subeAktifMi, subeVarsayilanId } from '../sube/sube.js';
-import { drawerAc, drawerKapat } from '../uygulama/menu.js';
-import { renderAll, setSyncing } from '../uygulama/veri-akisi.js';
+import { renderAll, setSyncing } from '../cekirdek/cizim.js';
 import { veriSilListele } from './kayit-silme.js';
+import { drawerAc, drawerKapat } from '../ortak/yan-menu.js';
+import { _VERI_SIL, ata__VERI_SIL, veriSilSiniflar } from './silme-secimi.js';
+import { SUBE, subeAktifMi } from '../sube/sube-verisi.js';
+import { girisHataKaydet, girisHataSifirla, girisKilitMesaj, girisKilitSaniye } from '../giris/giris-kilidi.js';
 
-// ── VERİ YÖNETİMİ: ÖĞRENCİ / SINIF SİL (şifre onaylı) ───────────────────
-// Silme butonları sadece hamburger menü > Veri Yönetimi içinde. Silmeden önce
-// giriş şifresi istenir. Ödemesi olan öğrenci veya sınıf SİLİNEMEZ (gelir-gider
-// ve hakediş raporları bozulmasın); bunlar pasife alınır.
-export let _VERI_SIL = { tur: null, id: null };
 export function veriSilAc(tur) {
   confirm_(
     '🔒 Şifre gerekecek',
@@ -26,12 +21,12 @@ export function veriSilAc(tur) {
 }
 export function veriSilAcGercek(tur) {
   if (typeof drawerKapat === 'function') drawerKapat();
-  _VERI_SIL = {
+  ata__VERI_SIL({
     tur,
     id: null,
     sube: typeof subeAktifMi === 'function' && subeAktifMi() ? SUBE.aktif : 'hepsi',
     sinif: 'hepsi'
-  };
+  });
   document.getElementById('veri-sil-baslik').textContent = tur === 'ogrenci' ? '👤 Öğrenci Sil' : '🏫 Sınıf Sil';
   document.getElementById('veri-sil-ara').value = '';
   {
@@ -53,13 +48,6 @@ export function veriSilGeri() {
   document.getElementById('veri-sil-sifre').value = '';
   document.getElementById('veri-sil-hata').style.display = 'none';
   veriSilListele();
-}
-export function veriSilSiniflar() {
-  const hepsi = typeof S_RAW !== 'undefined' && S_RAW.siniflar ? S_RAW.siniflar : S.siniflar;
-  const sb = _VERI_SIL.sube;
-  if (typeof subeAktifMi === 'function' && subeAktifMi() && sb && sb !== 'hepsi')
-    return hepsi.filter(si => (si.subeId || subeVarsayilanId()) === sb);
-  return hepsi;
 }
 function veriSilFiltreCiz() {
   const kutu = document.getElementById('veri-sil-filtre');

@@ -4,19 +4,19 @@ import { ayKey } from '../cekirdek/tarih.js';
 import { db } from '../cekirdek/veritabani.js';
 import { L3, LANG, LC, t } from '../dil/ceviri.js';
 import { ayHesapla } from '../hesap/ay-hesabi.js';
-import { onayAciklama, onayBaslik } from '../onay/onay-ayarlari.js';
 import { ONAY_ISLEM } from '../onay/onay-islemleri.js';
 import { onayIste } from '../onay/onay-talebi.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
 import { topbarBaslikSigdir } from '../ortak/gezinme.js';
 import { confirm_ } from '../ortak/pencere.js';
-import { openRaporSayfa } from '../rapor/rapor-gezinme.js';
 import { ata_openSinifModal, openSinifModal } from './sinif-formu.js';
 import { seviyeAd, seviyeListe } from './sinif-seviyesi.js';
-import { renderSiniflar } from './siniflar-ekrani.js';
-import { adSatirHtml, adSatirSonuDuzenle, ata_ozelStudyoYukle, ozelStudyoYukle } from '../sube/studyo.js';
-import { listeFarklari } from '../sube/sube.js';
-import { renderAll } from '../uygulama/veri-akisi.js';
+import { ekraniCiz, renderAll } from '../cekirdek/cizim.js';
+import { adSatirHtml, adSatirSonuDuzenle } from '../ortak/ad-satiri.js';
+import { listeFarklari } from '../ortak/liste-farklari.js';
+import { onayAciklama, onayBaslik } from '../onay/onay-durumu.js';
+import { openRaporSayfa } from '../ortak/tam-sayfa.js';
+import { ata_ozelStudyoYukle, ozelStudyoYukle } from '../sube/studyo-verisi.js';
 
 /* Dans türleri (99xzd) */
 let DANS_LISTE = null;
@@ -187,7 +187,7 @@ export async function dansKaydet() {
 export let SINIF_DANS_FILTRE = 'hepsi';
 function setSinifDansFiltre(g) {
   SINIF_DANS_FILTRE = g;
-  renderSiniflar();
+  ekraniCiz('siniflar');
 }
 export function dansFiltreGoster() {
   var set = {};

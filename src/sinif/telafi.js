@@ -8,7 +8,7 @@ import { L3, LC } from '../dil/ceviri.js';
 import { sinifGunNo, sinifGunTarihte } from '../hesap/sinif-gunleri.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
 import { closeModal, openModal } from '../ortak/pencere.js';
-import { renderAll, setSyncing } from '../uygulama/veri-akisi.js';
+import { renderAll, setSyncing } from '../cekirdek/cizim.js';
 import { gecmisOnay, gecmiseEkleOnay } from '../yonetim/gecmis-kayit-izni.js';
 
 /* TELAFİ DERSİ */

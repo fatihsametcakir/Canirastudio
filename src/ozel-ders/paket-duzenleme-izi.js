@@ -1,8 +1,8 @@
 import { S } from '../cekirdek/durum.js';
 import { formatDate } from '../cekirdek/tarih.js';
 import { L3, t } from '../dil/ceviri.js';
-import { ogrenciOlayEkle } from '../ogrenci/ogrenci-gecmisi.js';
 import { onayTL } from '../onay/onay-talebi.js';
+import { ogrenciOlayEkle } from '../ogrenci/olay-kaydi.js';
 
 /* Özel ders paketinde değişen alanlar (eski → yeni); yalnız `yeni`de bulunan alanlara bakar */
 export function ozelPaketFarklar(eski, yeni) {

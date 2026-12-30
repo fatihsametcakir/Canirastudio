@@ -1,6 +1,6 @@
 import { S } from '../cekirdek/durum.js';
 import { LC, t } from '../dil/ceviri.js';
-import { openOgrenciModal } from '../ogrenci/ogrenci-formu.js';
+import { ata_OZEL_PAKET_SONRASI_ACILSIN, openOgrenciModal } from '../ogrenci/ogrenci-formu.js';
 import { closeModal, openModal } from '../ortak/pencere.js';
 import { ozelDersPaketiVarMi } from './ozel-ogrenciler.js';
 import { openOzelPaketModal } from './paket-formu.js';
@@ -44,15 +44,8 @@ export function oeOgrenciSec(ogId) {
   closeModal('m-ozel-ekle');
   setTimeout(() => openOzelPaketModal(ogId), 300);
 }
-export let OZEL_PAKET_SONRASI_ACILSIN = false;
 export function oeYeniOgrenci() {
   closeModal('m-ozel-ekle');
-  OZEL_PAKET_SONRASI_ACILSIN = true;
+  ata_OZEL_PAKET_SONRASI_ACILSIN(true);
   setTimeout(() => openOgrenciModal(), 300);
-}
-
-// Başka modüllerden değiştirilebilen değerler
-/** @param {boolean} v */
-export function ata_OZEL_PAKET_SONRASI_ACILSIN(v) {
-  return (OZEL_PAKET_SONRASI_ACILSIN = v);
 }

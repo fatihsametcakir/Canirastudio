@@ -1,6 +1,6 @@
 import { ORTAM } from '../cekirdek/ortam.js';
 import { t } from '../dil/ceviri.js';
-import { PORTAL_OG_ID } from '../portal/portal.js';
+import { PORTAL_OG_ID } from '../portal/durum.js';
 
 // ── LISTENERS ──────────────────────────────────────────
 // iOS'ta otomatik "Yükle" önerisi (beforeinstallprompt) desteklenmediği için,
@@ -15,7 +15,7 @@ export function iosInstallBanneriGoster() {
   const banner = document.createElement('div');
   banner.id = 'ios-install-banner';
   banner.style.cssText =
-    "position:fixed;left:12px;right:12px;bottom:96px;z-index:500;background:linear-gradient(135deg,#a78bfa,#22d3ee);color:#0d0d14;border-radius:16px;padding:12px 14px;box-shadow:0 10px 30px -8px rgba(0,0,0,.5);display:flex;align-items:center;gap:10px;font-family:Inter,sans-serif;max-width:456px;margin:0 auto;";
+    'position:fixed;left:12px;right:12px;bottom:96px;z-index:500;background:linear-gradient(135deg,#a78bfa,#22d3ee);color:#0d0d14;border-radius:16px;padding:12px 14px;box-shadow:0 10px 30px -8px rgba(0,0,0,.5);display:flex;align-items:center;gap:10px;font-family:Inter,sans-serif;max-width:456px;margin:0 auto;';
   banner.innerHTML = `
     <div style="font-size:22px;flex-shrink:0;">📲</div>
     <div style="flex:1;font-size:12.5px;line-height:1.4;font-weight:600;">${t('ios_install_banner_metin')}</div>

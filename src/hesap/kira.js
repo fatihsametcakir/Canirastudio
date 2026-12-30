@@ -1,4 +1,4 @@
-import { GIDER_AYARLARI } from '../parametre/gider-ayarlari.js';
+import { GIDER_AYARLARI } from '../parametre/gider-verisi.js';
 
 // Sınıfın verilen bir tarihte GEÇERLİ OLAN kira tutarını döndürür.
 // Öncelik sırası:

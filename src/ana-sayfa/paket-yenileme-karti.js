@@ -1,5 +1,5 @@
-import { ogrenciAdet } from '../ortak/metin.js';
-import { renderAnasayfa } from './ana-sayfa.js';
+import { ekraniCiz } from '../cekirdek/cizim.js';
+import { ogrenciAdet, waHtmlEsc } from '../ortak/metin.js';
 import { YEN_OZET_ACIK } from './paket-yenileme-ozeti.js';
 import { yenHak, yenSay } from './paket-yenileme.js';
 import { S } from '../cekirdek/durum.js';
@@ -8,7 +8,7 @@ import { L3, t } from '../dil/ceviri.js';
 import { manuelHakEtiketi } from '../ortak/hak-metni.js';
 import { bitisKisa, kalanDersMetni } from '../ortak/kalan-ders-metni.js';
 import { RENK_BAR } from '../ortak/renkler.js';
-import { waBtnPopup, waHtmlEsc } from '../ortak/whatsapp.js';
+import { waBtnPopup } from '../ortak/whatsapp-dugmesi.js';
 
 let YEN_GRUPLAMA = 'sinif',
   YEN_ACIK = new Set();
@@ -27,7 +27,7 @@ export function toggleYenGrup(id) {
 export function setYenGruplama(tip) {
   YEN_GRUPLAMA = tip;
   YEN_ACIK.clear();
-  renderAnasayfa();
+  ekraniCiz('ana-sayfa');
 }
 // Paket Yenileme kartı: paketi biten ve son dersi kalan öğrenciler
 export function paketYenilemeHtml(yaklasanlar) {

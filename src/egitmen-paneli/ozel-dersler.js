@@ -1,8 +1,11 @@
+import { ekraniCiz } from '../cekirdek/cizim.js';
 import { LANG, LC, t } from '../dil/ceviri.js';
-import { EG, EG_TOKEN, egApi, egEsc, egVeriTazele } from './baglanti.js';
-import { egAd, egRender } from './panel.js';
 import { toastGoster } from '../ortak/bildirim-kutusu.js';
 import { confirm_ } from '../ortak/pencere.js';
+import { EG, EG_TOKEN } from './durum.js';
+import { egAd } from './ogrenci-satiri.js';
+import { egEsc } from '../ortak/metin.js';
+import { egApi, egVeriTazele } from './sunucu.js';
 
 // ── Özel ders: yalnızca planlama ──
 export const egKalan = p => (Number(p.toplamSaat) || 0) - (Number(p.yapilanSaat) || 0);
@@ -61,7 +64,7 @@ export function egDersSil(id) {
     try {
       await egApi('e_plan_sil', { id });
       await egVeriTazele();
-      egRender();
+      ekraniCiz('egitmen-paneli');
       toastGoster('✓ ' + t('eg_ders_silindi'));
     } catch (e) {
       alert(e.message);
@@ -78,7 +81,7 @@ export function baslat() {
       !document.querySelector('.overlay.open')
     ) {
       egVeriTazele()
-        .then(() => egRender())
+        .then(() => ekraniCiz('egitmen-paneli'))
         .catch(() => {});
     }
   }, 60000);

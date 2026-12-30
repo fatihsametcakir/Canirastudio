@@ -1,14 +1,15 @@
-import { IK, ikOlay } from './islem-kaydi-yazma.js';
+import { ikOlay } from './islem-kaydi-yazma.js';
 import { sifreliOnayAc } from './sifreli-onay.js';
 import { S, S_RAW } from '../cekirdek/durum.js';
 import { FS_API, FS_KEY, FS_PROJECT } from '../cekirdek/ortam.js';
 import { simdikiZaman } from '../cekirdek/saat.js';
 import { bugunTarih } from '../cekirdek/tarih.js';
-import { docToObj, fsFetch, objToFields } from '../cekirdek/veritabani.js';
 import { LC, t } from '../dil/ceviri.js';
 import { toastGoster } from '../ortak/bildirim-kutusu.js';
-import { SUBE } from '../sube/sube.js';
-import { setSyncing } from '../uygulama/veri-akisi.js';
+import { setSyncing } from '../cekirdek/cizim.js';
+import { docToObj, fsFetch, fsTopluCommit, fsTumBelgeler, objToFields } from '../cekirdek/firestore.js';
+import { SUBE } from '../sube/sube-verisi.js';
+import { IK } from './islem-kaydi-durumu.js';
 
 // Uygulamadaki TÜM Firestore koleksiyonları — yedekleme/geri yükleme bunları kapsar
 const TUM_KOLEKSIYONLAR = [
@@ -30,21 +31,6 @@ const TUM_KOLEKSIYONLAR = [
   'sinifGecmisi',
   'onay_talepleri'
 ];
-// Bir koleksiyondaki TÜM belgeleri (300 belge sınırını sayfalayarak aşar) çeker
-/** @param {string} col */
-export async function fsTumBelgeler(col) {
-  let acc = [];
-  let url = `${FS_API}/${col}?pageSize=300&key=${FS_KEY}`;
-  while (true) {
-    const r = await fsFetch(url);
-    const data = await r.json();
-    if (data.error) throw new Error(data.error.message || 'Firestore hatası');
-    acc = acc.concat((data.documents || []).map(docToObj));
-    if (!data.nextPageToken) break;
-    url = `${FS_API}/${col}?pageSize=300&pageToken=${encodeURIComponent(data.nextPageToken)}&key=${FS_KEY}`;
-  }
-  return acc;
-}
 export function yedekal() {
   sifreliOnayAc('Yedek indirme', 'Devam etmek için şifrenizi girmeniz gerekmektedir.', () => yedekalGercek(), {
     ikon: '💾',
@@ -134,30 +120,6 @@ async function yedekalGercek() {
     btn.textContent = t('json_yedek_indir');
   }
   setSyncing(false);
-}
-// ── Yedekten geri yükleme yardımcıları: toplu commit + ilerleme göstergesi ──
-export async function fsTopluCommit(writes) {
-  const url = `https://firestore.googleapis.com/v1/projects/${FS_PROJECT}/databases/(default)/documents:commit?key=${FS_KEY}`;
-  let son = null;
-  for (let d = 0; d < 4; d++) {
-    let kalici = false;
-    try {
-      const r = await fsFetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ writes })
-      });
-      if (r.ok) return;
-      const j = await r.json().catch(() => ({}));
-      son = new Error((j.error && j.error.message) || 'HTTP ' + r.status);
-      kalici = r.status >= 400 && r.status < 500 && r.status !== 429; // yetki/format hatası: tekrar denemenin anlamı yok
-    } catch (e) {
-      son = e;
-    }
-    if (kalici) throw son;
-    await new Promise(z => setTimeout(z, 900 * (d + 1))); // kısa ağ kopmalarında yeniden dene
-  }
-  throw son || new Error('Toplu yazma başarısız');
 }
 /** @param {string} [baslik] */
 function geriYukleIlerleme(baslik) {
@@ -331,8 +293,4 @@ export function geriYukle(input) {
     input.value = '';
   };
   reader.readAsText(file);
-}
-// Başka modüllerden değiştirilebilen değerler
-export function ata_fsTumBelgeler(v) {
-  return (fsTumBelgeler = v);
 }

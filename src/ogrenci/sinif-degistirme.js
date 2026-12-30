@@ -6,19 +6,18 @@ import { hesaplaKayit } from '../hesap/ders-hakki.js';
 import { dersSiniri } from '../hesap/ders-saati.js';
 import { donmaAktif, donmaDersSay, donmaKullanim, donmaSonu } from '../hesap/dondurma-kurallari.js';
 import { ogrenciSinifDegistirOdemeleriBol } from '../hesap/sinif-degisikligi.js';
-import { renderOgDetay } from './ogrenci-detayi.js';
-import { ogrenciOlayEkle } from './ogrenci-gecmisi.js';
 import { sinifCikarOnayaGonder, sinifCikarUyariMetni } from './siniftan-cikarma.js';
-import { onayAciklama } from '../onay/onay-ayarlari.js';
 import { ONAY_ISLEM, OnayGecersiz } from '../onay/onay-islemleri.js';
 import { onayIste, onayMesaji } from '../onay/onay-talebi.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
 import { hakGoster } from '../ortak/hak-metni.js';
 import { closeModal, confirm_, openModal } from '../ortak/pencere.js';
-import { waHtmlEsc } from '../ortak/whatsapp.js';
-import { SUBE } from '../sube/sube.js';
 import { sinifBulTum, sinifSubeIdsi, subeAdiSinif } from '../sube/sube-siniflari.js';
-import { renderAll, setSyncing } from '../uygulama/veri-akisi.js';
+import { ekraniCiz, renderAll, setSyncing } from '../cekirdek/cizim.js';
+import { waHtmlEsc } from '../ortak/metin.js';
+import { SUBE } from '../sube/sube-verisi.js';
+import { ogrenciOlayEkle } from './olay-kaydi.js';
+import { onayAciklama } from '../onay/onay-durumu.js';
 
 // Sınıf içi "Taşı": hedef sınıf seçilir, öğrenci detayındaki taşıma ile aynı
 // uyarı metni ve aynı mantık çalışır. Tek fark: "Ek sınıf olarak ekle"
@@ -405,7 +404,7 @@ export async function ogDetaySinifEkleYap(siId, tasinacakSiId) {
       if (idx >= 0) S.siniflar[idx] = { ...S.siniflar[idx], kayitlar };
       _poll('siniflar');
       renderAll();
-      renderOgDetay();
+      ekraniCiz('ogrenci-detayi');
       showToast(si.ad + ' sınıfına eklendi ✓', 'success');
     } else {
       await ogrenciTasiOnayaGonder(og.id, tasinacakSiId, siId, null);

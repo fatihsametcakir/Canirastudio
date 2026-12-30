@@ -3,7 +3,7 @@ import { S } from '../cekirdek/durum.js';
 import { t } from '../dil/ceviri.js';
 import { sinifSonDersTarihleri } from '../hesap/sinif-gunleri.js';
 import { RENK_BAR } from '../ortak/renkler.js';
-import { waBtnPopup } from '../ortak/whatsapp.js';
+import { waBtnPopup } from '../ortak/whatsapp-dugmesi.js';
 
 // ── DEVAMSIZ ÖĞRENCİLER ──────────────────────────────────
 function devamsizOgrencileriHesapla() {

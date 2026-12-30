@@ -4,10 +4,12 @@ import { L3, t } from '../dil/ceviri.js';
 import { onayIste } from '../onay/onay-talebi.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
 import { closeModal, confirm_, openModal } from '../ortak/pencere.js';
-import { OZ_STD_TASLAK, STD_SUBE, STD_TASLAK, studyoListe, studyoSayfaCiz, studyoSube } from '../sube/studyo.js';
-import { SUBE, listeFarklari, subeVarsayilanId } from '../sube/sube.js';
-import { drawerKapat } from '../uygulama/menu.js';
-import { YETKI_SAHIP_MI } from './yetkiler.js';
+import { OZ_STD_TASLAK, STD_SUBE, STD_TASLAK, studyoSayfaCiz } from '../sube/studyo.js';
+import { YETKI_SAHIP_MI } from '../cekirdek/yetki.js';
+import { drawerKapat } from '../ortak/yan-menu.js';
+import { SUBE, subeVarsayilanId } from '../sube/sube-verisi.js';
+import { studyoListe, studyoSube } from '../sube/studyo-verisi.js';
+import { listeFarklari } from '../ortak/liste-farklari.js';
 
 function esc(x) {
   return String(x == null ? '' : x)

@@ -1,17 +1,28 @@
 import { bildirimHareketHtml } from './bildirim-kartlari.js';
-import { bildirimGoruldu_isaretle, bildirimYeniSayi } from './bildirim-olaylari.js';
+import { BLD_LIM, ata_BLD_ESKI, ata_BLD_LIM, bildirimGoruldu_isaretle, bildirimYeniSayi } from './bildirim-olaylari.js';
 import { PAGE, ata_PAGE, ata_PREV_PAGE } from '../cekirdek/durum.js';
 import { formatDate } from '../cekirdek/tarih.js';
 import { db } from '../cekirdek/veritabani.js';
 import { L3, t } from '../dil/ceviri.js';
 import { sifreTalepBasla, sifreTalepGecmisHtml, sifreTalepHtml, stBekleyen } from '../giris/sifre-talebi.js';
 import { onayBekleyenlerimHtml, onayGecmisiHtml, onayPanelHtml } from '../onay/onay-listesi.js';
-import { ONAY_LISTE, ata_ONAY_LISTE, onayKendiEposta } from '../onay/onay-talebi.js';
+import { ONAY_LISTE, ata_ONAY_LISTE } from '../onay/onay-talebi.js';
 import { toastGoster } from '../ortak/bildirim-kutusu.js';
 import { setTopbar, showPage } from '../ortak/gezinme.js';
-import { waHtmlEsc } from '../ortak/whatsapp.js';
-import { drawerKapat } from '../uygulama/menu.js';
-import { fsTumBelgeler } from '../yonetim/yedekleme.js';
+import {
+  BILDIRIM_TAB,
+  _NOTIF_B,
+  _NOTIF_N,
+  _NOTIF_O,
+  ata_BILDIRIM_TAB,
+  ata__NOTIF_B,
+  ata__NOTIF_N,
+  ata__NOTIF_O
+} from './durum.js';
+import { onayKendiEposta } from '../cekirdek/oturum.js';
+import { drawerKapat } from '../ortak/yan-menu.js';
+import { fsTumBelgeler } from '../cekirdek/firestore.js';
+import { waHtmlEsc } from '../ortak/metin.js';
 
 let _adminNotifUnsub = null;
 export function adminNotifBaslat() {
@@ -26,7 +37,7 @@ export function adminNotifBaslat() {
 
   _adminNotifUnsub = db.collection('ogrenci_notlar').onSnapshot(
     snap => {
-      _NOTIF_N = snap.docs.filter(d => !d.data().okundu).length;
+      ata__NOTIF_N(snap.docs.filter(d => !d.data().okundu).length);
       notifBadgeGuncelle();
     },
     err => console.warn('notif', err)
@@ -37,7 +48,7 @@ export function adminNotifBaslat() {
       snap => {
         const ben = onayKendiEposta();
         ata_ONAY_LISTE(snap.docs.map(d => ({ ...d.data(), id: d.id })));
-        _NOTIF_O = ONAY_LISTE.filter(x => x.durum === 'bekliyor' && x.talepEden !== ben).length;
+        ata__NOTIF_O(ONAY_LISTE.filter(x => x.durum === 'bekliyor' && x.talepEden !== ben).length);
         notifBadgeGuncelle();
       },
       err => console.warn('notif-onay', err)
@@ -46,21 +57,15 @@ export function adminNotifBaslat() {
   try {
     db.collection('kayit_basvurulari').onSnapshot(
       snap => {
-        _NOTIF_B = snap.docs.filter(d => (d.data().durum || 'beklemede') === 'beklemede').length;
+        ata__NOTIF_B(snap.docs.filter(d => (d.data().durum || 'beklemede') === 'beklemede').length);
         notifBadgeGuncelle();
       },
       err => console.warn('notif-kayit', err)
     );
   } catch (e) {}
 }
-export let _NOTIF_N = 0,
-  _NOTIF_B = 0,
-  _NOTIF_O = 0,
-  BILDIRIM_TAB = 'notlar';
-// ── Hareket bildirimleri (Ödemeler / Öğrenciler): herkese düşer, işlemi yapan hariç; okundu durumu her kullanıcıda ayrı ──
-export const BILDIRIM_BASLANGIC = Date.UTC(2026, 10, 28, 13, 40);
 export function notifBadgeGuncelle() {
-  sifreTalepBasla();
+  sifreTalepBasla(notifBadgeGuncelle);
   const sayi =
       stBekleyen().length + _NOTIF_N + _NOTIF_B + _NOTIF_O + bildirimYeniSayi('odeme') + bildirimYeniSayi('ogrenci'),
     badge = document.getElementById('notif-badge');
@@ -89,7 +94,7 @@ function closeDrawerIfOpen() {
 }
 /** @param {string} [tab] */
 export async function bildirimlerAc(tab) {
-  if (typeof tab === 'string') BILDIRIM_TAB = tab;
+  if (typeof tab === 'string') ata_BILDIRIM_TAB(tab);
   const tumNotlar = await fsTumBelgeler('ogrenci_notlar');
   const notlar = tumNotlar
     .filter(n => !n.okundu && !n.arsiv)
@@ -182,7 +187,7 @@ export async function bildirimlerOkunduYap() {
       okunmayan.forEach(n => batch.update(db.collection('ogrenci_notlar').doc(n.id), { okundu: true }));
       await batch.commit();
     }
-    _NOTIF_N = 0;
+    ata__NOTIF_N(0);
     notifBadgeGuncelle();
     bildirimlerAc();
     toastGoster('✓ ' + t('okundu_yapildi'));
@@ -190,4 +195,12 @@ export async function bildirimlerOkunduYap() {
     alert(t('hata') + ': ' + e.message);
     if (btn) btn.disabled = false;
   }
+}
+
+export function bildirimDahaEski() {
+  ata_BLD_ESKI(true);
+  ata_BLD_LIM(BLD_LIM + 60);
+  try {
+    bildirimlerAc(BILDIRIM_TAB);
+  } catch (e) {}
 }

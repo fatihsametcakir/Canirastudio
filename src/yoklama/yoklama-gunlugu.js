@@ -2,9 +2,9 @@ import { S_RAW } from '../cekirdek/durum.js';
 import { db } from '../cekirdek/veritabani.js';
 import { L3, LC, t } from '../dil/ceviri.js';
 import { ata_DEVAMSIZ_SECIM } from '../rapor/pasif-ogrenciler.js';
-import { SUBE, subeAktifMi, subeVarsayilanId } from '../sube/sube.js';
 import { telafiAd } from '../takvim/ders-oturumlari.js';
 import { ata_DEVAMSIZ_ACIK, devamsizTabSec } from './devamsizlar.js';
+import { SUBE, subeAktifMi, subeVarsayilanId } from '../sube/sube-verisi.js';
 
 // ── Yoklama Günlüğü: kim, ne zaman, hangi sınıf/tarih için yoklama kaydetti (yönetici / eğitmen) ──
 let YLOG = [],

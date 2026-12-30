@@ -1,13 +1,16 @@
-import { _rdAc, _rdKapat } from '../hesap/sinif-donemleri.js';
+import { _rdAc, _rdKapat } from './sinif-donemleri.js';
 
 export function baslat() {
   /* Çizim sırasında dönem/ödeme dizinleri önbelleğe alınır (99xb): tüm render* işlevleri sarılır, derinlik sayacı bitince önbellek silinir */
 
+  /** @type {any} */
+  var pencere = window;
   Object.getOwnPropertyNames(window).forEach(function (n) {
     if (!/^render[A-Z]/.test(n)) return;
-    var f = window[n];
+    var f = pencere[n];
     if (typeof f !== 'function' || f.__rd) return;
-    var w = function () {
+    /** @type {any} */
+    var w = /** @this {any} */ function () {
       _rdAc();
       try {
         return f.apply(this, arguments);
@@ -19,6 +22,6 @@ export function baslat() {
     try {
       Object.defineProperty(w, 'name', { value: n });
     } catch (e) {}
-    window[n] = w;
+    pencere[n] = w;
   });
 }

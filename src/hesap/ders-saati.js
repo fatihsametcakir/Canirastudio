@@ -1,7 +1,6 @@
 import { S, S_RAW } from '../cekirdek/durum.js';
 import { simdikiZaman } from '../cekirdek/saat.js';
-import { bugunTarih } from '../cekirdek/tarih.js';
-import { donmaGun } from './dondurma-kurallari.js';
+import { bugunTarih, donmaGun } from '../cekirdek/tarih.js';
 import { sinifGunTarihte } from './sinif-gunleri.js';
 
 /** @param {Date} t */

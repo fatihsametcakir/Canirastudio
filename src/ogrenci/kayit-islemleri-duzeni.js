@@ -1,4 +1,5 @@
-import { __ktOk, ata___ktOk, kayitTipDegistir, kayitTurKilitUyari } from './kayit-turu.js';
+import { __ktOk, ata___ktOk, kayitTipDegistir } from './kayit-turu.js';
+import { kayitTurKilitUyari } from './kayit-turu-kilidi.js';
 
 export let kiKartAc;
 

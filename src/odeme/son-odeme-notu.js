@@ -1,7 +1,7 @@
 import { sarmala } from '../cekirdek/ekler.js';
 import { EDIT_ODEME, S } from '../cekirdek/durum.js';
 import { L3, LC } from '../dil/ceviri.js';
-import { OD_TIP } from './odeme-formu.js';
+import { OD_TIP } from './form-durumu.js';
 
 export let odSonNotGuncelle;
 

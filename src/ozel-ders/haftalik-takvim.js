@@ -1,6 +1,6 @@
+import { SAYFA_ACILINCA } from '../ortak/gezinme.js';
 import { otHucreTikla } from './ders-planlama.js';
 import { renderOzel } from './ozel-dersler-ekrani.js';
-import { fmtSaat } from './paket-formu.js';
 import { otOtoDusKontrol } from './saat-islemleri.js';
 import { seansKisi } from './seans-kisi.js';
 import { S } from '../cekirdek/durum.js';
@@ -8,8 +8,10 @@ import { simdikiZaman } from '../cekirdek/saat.js';
 import { otTarihStr } from '../cekirdek/tarih.js';
 import { L3, LANG, LC, t } from '../dil/ceviri.js';
 import { egitmenRenk } from '../ortak/renkler.js';
-import { PORTAL_OG_ID } from '../portal/portal.js';
-import { studyoAd, studyoKisa, studyoRenk, studyoSecenekleri, studyoTumListe } from '../sube/studyo.js';
+import { OZEL_SEKME, ata_OZEL_SEKME } from './durum.js';
+import { PORTAL_OG_ID } from '../portal/durum.js';
+import { studyoAd, studyoKisa, studyoRenk, studyoSecenekleri, studyoTumListe } from '../sube/studyo-verisi.js';
+import { fmtSaat } from '../ortak/metin.js';
 
 // ── ÖZEL DERS HAFTALIK TAKVİM ──────────────────────────
 /** @param {Date} d */
@@ -26,9 +28,6 @@ export function otHaftaDegistir(dir) {
   OT_WEEK_START = new Date(OT_WEEK_START.getTime() + dir * 7 * 86400000);
   renderOzelTakvim();
 }
-// Özel Dersler sayfası iki sekmeli: Haftalık Takvim (varsayılan, her açılışta) ve Öğrenciler listesi.
-// Arama çubuğu ve "Yeni Özel Ders" butonu iki sekmede de yerinde kalır.
-export let OZEL_SEKME = 'takvim';
 let OT_EGITMEN = 'hepsi',
   OT_STUDYO = 'hepsi';
 export function otStudyoSec(v) {
@@ -41,7 +40,7 @@ export function otEgitmenSec(v) {
 }
 /** @param {string} k @param {boolean} haftaSifirla */
 export function ozelSekme(k, haftaSifirla) {
-  OZEL_SEKME = k;
+  ata_OZEL_SEKME(k);
   const tk = k === 'takvim';
   {
     const es = document.getElementById('ot-egitmen-sel');
@@ -359,5 +358,6 @@ export function renderOzelTakvim() {
 }
 
 export function baslat() {
+  SAYFA_ACILINCA.ozel = () => ozelSekme('takvim', true);
   OT_WEEK_START = otGetMonday(simdikiZaman());
 }

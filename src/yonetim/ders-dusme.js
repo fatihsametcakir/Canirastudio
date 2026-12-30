@@ -1,17 +1,16 @@
 import { L3, LANG, LC, t } from '../dil/ceviri.js';
-import { openRaporSayfa } from '../rapor/rapor-gezinme.js';
 import { S } from '../cekirdek/durum.js';
 import { hesaplaKayit } from '../hesap/ders-hakki.js';
 import { SINIF_GUNLER, saatSiraDegeri } from '../sinif/siniflar-ekrani.js';
 import { RENK_BAR } from '../ortak/renkler.js';
-import { waHtmlEsc } from '../ortak/whatsapp.js';
-import { ogrenciAdet } from '../ortak/metin.js';
+import { ogrenciAdet, waHtmlEsc } from '../ortak/metin.js';
 import { ddDers, dersDusPlan, dersDusYaz } from './ders-dusme-kaydi.js';
-import { YAZMA_RED_MESAJ, yazabilir } from './yetkiler.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
 import { closeModal, confirm_, openModal } from '../ortak/pencere.js';
 import { bitisKisa } from '../ortak/kalan-ders-metni.js';
-import { renderAll, setSyncing } from '../uygulama/veri-akisi.js';
+import { renderAll, setSyncing } from '../cekirdek/cizim.js';
+import { openRaporSayfa } from '../ortak/tam-sayfa.js';
+import { YAZMA_RED_MESAJ, yazabilir } from '../cekirdek/yetki.js';
 
 /* Ders düşme (99zc): fazla ders yalnızca buradan düşülür. Ödemenin ders sayısını azaltır. */
 export let DD = {

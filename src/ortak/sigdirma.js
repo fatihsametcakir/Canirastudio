@@ -33,6 +33,39 @@ export function odemeSatirSigdir() {
   });
 }
 
+// Ödemeler > Özel Dersler > Paketler: öğrencinin paketlerini pop-up'ta gösterir (ekran değiştirmez)
+// Başlık tek satırda kalsın: sığmıyorsa puntoyu küçült (alt satıra atma)
+export function baslikSigdir(el) {
+  if (!el) return;
+  el.style.whiteSpace = 'nowrap';
+  el.style.overflow = 'hidden';
+  el.style.fontSize = '';
+  const uygula = () => {
+    el.style.fontSize = '';
+    let fs = parseFloat(getComputedStyle(el).fontSize) || 21;
+    let g = 0;
+    // Yazı genişliği, ✕ düğmesine ayrılan sağ boşluk (padding-right) düşülerek ölçülür — başlık ✕'in altına girmesin
+    const olc = () => {
+      const cs = getComputedStyle(el);
+      const r = document.createRange();
+      r.selectNodeContents(el);
+      return {
+        yazi: r.getBoundingClientRect().width,
+        alan: el.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0)
+      };
+    };
+    while (g++ < 40 && fs > 10) {
+      const m = olc();
+      if (m.alan <= 0 || m.yazi <= m.alan + 0.5) break;
+      fs -= 0.5;
+      el.style.fontSize = fs + 'px';
+    }
+  };
+  requestAnimationFrame(() => requestAnimationFrame(uygula));
+  setTimeout(uygula, 150);
+  setTimeout(uygula, 450); // pencere açılırken genişlik 0 olabilir, birkaç kez dene
+}
+
 export function baslat() {
   document.addEventListener('DOMContentLoaded', () => {
     [

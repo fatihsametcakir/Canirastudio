@@ -1,6 +1,6 @@
 import { KAYIT_DATA, kayitMetinAlanlariOku, kayitTrAnahtar } from './metinler.js';
-import { _kEsc } from './yonetim.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
+import { _kEsc } from '../ortak/metin.js';
 
 // ── Form metinleri: belge olarak önizle / PDF / Word ──
 const KAYIT_BELGE_ET = {

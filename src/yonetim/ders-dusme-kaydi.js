@@ -3,12 +3,12 @@ import { L3, t } from '../dil/ceviri.js';
 import { S } from '../cekirdek/durum.js';
 import { hesaplaKayit } from '../hesap/ders-hakki.js';
 import { bugunTarih } from '../cekirdek/tarih.js';
-import { onayKendiEposta } from '../onay/onay-talebi.js';
 import { hesaplaOdemeDersTarihleri } from '../hesap/odeme-ders-tarihleri.js';
 import { dersSiniri } from '../hesap/ders-saati.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
-import { ogrenciOlayEkle } from '../ogrenci/ogrenci-gecmisi.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
+import { onayKendiEposta } from '../cekirdek/oturum.js';
+import { ogrenciOlayEkle } from '../ogrenci/olay-kaydi.js';
 
 /** @param {number} n */
 export function ddDers(n) {

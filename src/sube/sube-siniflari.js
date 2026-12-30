@@ -1,5 +1,5 @@
 import { S, S_RAW } from '../cekirdek/durum.js';
-import { SUBE, subeVarsayilanId } from './sube.js';
+import { SUBE, subeVarsayilanId } from './sube-verisi.js';
 
 // Dönup: {tasinanTam, bolunen, dokunulmayan} — sadece bilgilendirme/toast için.
 // Taşıma listesi için: diğer şubelerin aktif sınıfları (2+ şube varsa)

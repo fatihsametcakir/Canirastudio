@@ -1,5 +1,5 @@
 import { L3 } from '../dil/ceviri.js';
-import { waHtmlEsc } from './whatsapp.js';
+import { waHtmlEsc } from './metin.js';
 
 /* ESKİ → YENİ GÖSTERİMİ TEK STANDART (before → after): 'Alan: eski → yeni'. Eski değer yoksa yalnız yeni yazar, silinen değerde 'Kaldırıldı'.
    Yeni ekranda bu satır elle yazılmaz, bu işlev kullanılır */

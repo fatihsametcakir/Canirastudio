@@ -1,22 +1,23 @@
 import { sarmala } from '../cekirdek/ekler.js';
 import { EDIT_EGITMEN, EDIT_ODEME, EDIT_OG, S, S_RAW } from '../cekirdek/durum.js';
 import { FS_API, FS_KEY } from '../cekirdek/ortam.js';
-import { _poll, db, docToObj, fsFetch, objToFields, toFS } from '../cekirdek/veritabani.js';
+import { _poll, db } from '../cekirdek/veritabani.js';
 import { LC, t } from '../dil/ceviri.js';
 import { ogDonemNo } from '../hesap/ogrenci-donemleri.js';
 import { ogBaskaSubeNot } from '../kayit-formu/yonetim.js';
-import { OD_TIP } from '../odeme/odeme-formu.js';
-import { odemeFormVeri } from '../odeme/odeme-kaydet.js';
 import { ONAY_ISLEM } from '../onay/onay-islemleri.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
 import { telFormuBirlestir, telNormalizeEt } from '../ortak/telefon.js';
 import { DP_TARIH, EDIT_DERS_PLAN, dpKisiId } from '../ozel-ders/ders-planlama.js';
 import { OO_EDIT, OO_PAKET } from '../ozel-ders/paket-odemesi.js';
-import { GIDER_AYARLARI, giderDocId } from '../parametre/gider-ayarlari.js';
 import { EDIT_SINIF } from '../sinif/sinif-formu.js';
-import { dpStudyoDeger, studyoAd } from '../sube/studyo.js';
-import { SUBE, subeEtiketle, subeVarsayilanId } from '../sube/sube.js';
-import { yazmaReddi } from '../yonetim/yetkiler.js';
+import { docToObj, fsFetch, objToFields, toFS } from '../cekirdek/firestore.js';
+import { SUBE, subeEtiketle, subeVarsayilanId } from '../sube/sube-verisi.js';
+import { yazmaReddi } from '../cekirdek/yetki.js';
+import { odemeFormVeri } from '../odeme/form-verisi.js';
+import { OD_TIP } from '../odeme/form-durumu.js';
+import { dpStudyoDeger, studyoAd } from '../sube/studyo-verisi.js';
+import { GIDER_AYARLARI, giderDocId } from '../parametre/gider-verisi.js';
 
 export let fsSorgu, kayitKilidiSar, _islemNoDurum;
 

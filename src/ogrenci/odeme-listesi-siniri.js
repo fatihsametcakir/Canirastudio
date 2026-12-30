@@ -1,11 +1,11 @@
+import { ekraniCiz } from '../cekirdek/cizim.js';
 import { sarmala } from '../cekirdek/ekler.js';
-import { renderOgDetay } from './ogrenci-detayi.js';
 
 /* Ödemeler: 'Daha Eski Ödemeler' */
 export let OG_ODE_LIM = 3;
 export function ogOdeDahaFazla() {
   OG_ODE_LIM += 10;
-  renderOgDetay();
+  ekraniCiz('ogrenci-detayi');
 }
 
 export function baslat() {

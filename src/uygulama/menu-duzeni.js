@@ -3,11 +3,11 @@ import { bugunTarih } from '../cekirdek/tarih.js';
 import { L3, LANG, LC, t } from '../dil/ceviri.js';
 import { TX, txKur, txNorm } from '../dil/otomatik-ceviri.js';
 import { onayAyarAc } from '../onay/onay-ayarlari.js';
-import { GIDER_AYARLARI } from '../parametre/gider-ayarlari.js';
-import { drawerAc } from './menu.js';
 import { _YD, yedekDurumYukle } from '../yonetim/github-yedek.js';
 import { veriKontrolAc } from '../yonetim/veri-kontrolu.js';
 import { veriKontrolHesapla } from '../yonetim/veri-denetimleri.js';
+import { GIDER_AYARLARI } from '../parametre/gider-verisi.js';
+import { drawerAc } from '../ortak/yan-menu.js';
 
 /* Hamburger menü düzeni (test): bölümler, alt yazılar, rozetler, tek açık bölüm */
 

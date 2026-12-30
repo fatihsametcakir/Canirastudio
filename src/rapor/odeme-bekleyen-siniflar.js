@@ -3,7 +3,7 @@ import { S } from '../cekirdek/durum.js';
 import { EG_BEKLEYEN } from '../hesap/egitmen-odemesi.js';
 import { t } from '../dil/ceviri.js';
 import { egBekleyenAyKey } from './egitmen-odemeleri.js';
-import { GIDER_AY } from './gider-raporu.js';
+import { GIDER_AY } from './gider-ayi.js';
 
 export function baslat() {
   /* TEST: Sınıf Detayları — ödemesi eksik sınıflar üstte, ayrı grupta */

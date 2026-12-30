@@ -104,3 +104,29 @@ export function bugunTarih() {
 export function otTarihStr(d) {
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 }
+
+// Günler: Pzt=1, Sal=2, ..., Paz=7 (JS: 0=Paz, 1=Pzt, ...)
+export const GUN_MAP = {
+  pazartesi: 1,
+  salı: 2,
+  çarşamba: 3,
+  perşembe: 4,
+  cuma: 5,
+  cumartesi: 6,
+  pazar: 0
+};
+
+/** @param {Tarih} t @param {number} n */
+export function donmaGun(t, n) {
+  const d = new Date(t + 'T00:00:00');
+  d.setDate(d.getDate() + n);
+  return _gunStr(d);
+}
+
+// bu aydan kaç ay ileri/geri
+// Sınıfın ders günü JS dayOfWeek değeri
+// ── SINIF GÜNÜ GEÇMİŞİ ─────────────────────────────────────────────────────
+/** @param {Date} d */
+export function _gunStr(d) {
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}

@@ -1,5 +1,5 @@
 /* Öğrenciler listesinin süzgeçleri: durum, cinsiyet, eğitmen, sınıf, dans türü, sıralama */
-import { renderOgrenciler } from './liste.js';
+import { ekraniCiz } from '../cekirdek/cizim.js';
 import {
   OG_AD_TERS,
   OG_CINSIYET,
@@ -15,16 +15,15 @@ import {
 import { L3, LANG, t } from '../dil/ceviri.js';
 import { S } from '../cekirdek/durum.js';
 import { dansAd, dansAdCevir, dansTuruId } from '../sinif/dans-turleri.js';
-import { ogDansKutu } from './dans-suzgeci.js';
+import { OG_DANS, ata_OG_DANS, ogDansKutu } from './dans-suzgeci.js';
 import { ozelPaketAktifMi } from '../hesap/ozel-ders.js';
 import { ogDonukMu } from './ogrenci-bilgi.js';
 
 export let OG_EGITMEN = 'hepsi',
   OG_SINIF = 'hepsi';
-export let OG_DANS = 'hepsi';
 export function setOgEgitmen(v) {
   OG_EGITMEN = v;
-  renderOgrenciler();
+  ekraniCiz('ogrenciler');
 }
 export function setOgSinif(v) {
   OG_SINIF = v;
@@ -47,7 +46,7 @@ export function setOgGruplu(gruplu) {
     tb.style.boxShadow = gruplu ? 'none' : '0 3px 10px -3px #34d39970';
   }
   if (sr) sr.style.display = gruplu ? 'none' : 'flex';
-  renderOgrenciler();
+  ekraniCiz('ogrenciler');
 }
 export function setOgSiralama(tip) {
   if (tip === 'ad') ata_OG_AD_TERS(OG_SIRALAMA === 'ad' ? !OG_AD_TERS : false); // A-Z butonuna tekrar basınca Z-A
@@ -73,29 +72,29 @@ export function setOgSiralama(tip) {
       b.style.boxShadow = 'none';
     }
   });
-  renderOgrenciler();
+  ekraniCiz('ogrenciler');
 }
 /** @param {string} f */
 function setOgrenciFilter(f) {
   ata_OG_FILTER(f);
   ata_OG_CINSIYET('hepsi');
-  renderOgrenciler();
+  ekraniCiz('ogrenciler');
 }
 export function setOgDurum(d) {
   ata_OG_FILTER(d);
-  renderOgrenciler();
+  ekraniCiz('ogrenciler');
 }
 export function setOgCinsiyet(c) {
   ata_OG_CINSIYET(c);
-  renderOgrenciler();
+  ekraniCiz('ogrenciler');
 }
 export function ogFiltreTemizle() {
   ata_OG_FILTER('aktif');
   ata_OG_CINSIYET('hepsi');
   OG_EGITMEN = 'hepsi';
   OG_SINIF = 'hepsi';
-  OG_DANS = 'hepsi';
-  renderOgrenciler();
+  ata_OG_DANS('hepsi');
+  ekraniCiz('ogrenciler');
 }
 /** @param {number} adet */
 export function ogOzetYaz(adet) {
@@ -230,9 +229,4 @@ export function ogSinifUygun(si) {
     (OG_SINIF === 'hepsi' || si.ad === OG_SINIF) &&
     (OG_EGITMEN === 'hepsi' || si.egitmenId === OG_EGITMEN || si.egitmen2Id === OG_EGITMEN)
   );
-}
-// Başka modüllerden değiştirilebilen değerler
-/** @param {string} v */
-export function ata_OG_DANS(v) {
-  return (OG_DANS = v);
 }

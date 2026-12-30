@@ -3,9 +3,10 @@ import { L3, LC, t } from '../dil/ceviri.js';
 import { bolKayitDeger } from '../hesap/gider-bolusumu.js';
 import { geriAlBildirimi } from '../ortak/bildirim-kutusu.js';
 import { closeModal, openModal } from '../ortak/pencere.js';
-import { GIDER_AYARLARI, giderAyarlariniKaydet, giderAyarlariniOnbellekleYukle } from './gider-ayarlari.js';
-import { renderAll, setSyncing } from '../uygulama/veri-akisi.js';
+import { giderAyarlariniKaydet } from './gider-ayarlari.js';
+import { renderAll, setSyncing } from '../cekirdek/cizim.js';
 import { gecmisIzin } from '../yonetim/gecmis-kayit-izni.js';
+import { GIDER_AYARLARI, giderAyarlariniOnbellekleYukle } from './gider-verisi.js';
 
 export function renderGaPratikKiraListe() {
   const el = document.getElementById('ga-pratik-kira-liste');

@@ -1,10 +1,10 @@
-import { ogrenciAdet } from '../ortak/metin.js';
+import { ogrenciAdet, waHtmlEsc } from '../ortak/metin.js';
 import { S } from '../cekirdek/durum.js';
 import { L3, t } from '../dil/ceviri.js';
 import { RENK_BAR } from '../ortak/renkler.js';
-import { telGecerliMi, waHtmlEsc } from '../ortak/whatsapp.js';
-import { pasifOgrenciSinifAdlari } from './pasif-ogrenciler.js';
-import { openRaporSayfa } from './rapor-gezinme.js';
+import { telGecerliMi } from '../ortak/whatsapp-dugmesi.js';
+import { pasifOgrenciSinifAdlari } from '../ogrenci/eski-sinif-adlari.js';
+import { openRaporSayfa } from '../ortak/tam-sayfa.js';
 
 // ── NUMARASI EKSİK ÖĞRENCİLER (Veri Yönetimi) ─────────────────
 let TEL_EKSIK_TAB = 'aktif',

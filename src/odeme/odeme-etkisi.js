@@ -2,11 +2,11 @@ import { sarmala } from '../cekirdek/ekler.js';
 import { EDIT_ODEME, S } from '../cekirdek/durum.js';
 import { L3, t } from '../dil/ceviri.js';
 import { hesaplaKayit } from '../hesap/ders-hakki.js';
-import { cakismaTelafiUygula, odemeFormVeri } from './odeme-kaydet.js';
 import { manuelKuralEkle } from '../hesap/ogrenci-donemleri.js';
 import { onayFarklar } from '../onay/onay-talebi.js';
 import { bitisKisa } from '../ortak/kalan-ders-metni.js';
-import { waHtmlEsc } from '../ortak/whatsapp.js';
+import { cakismaTelafiUygula, odemeFormVeri } from './form-verisi.js';
+import { waHtmlEsc } from '../ortak/metin.js';
 
 /* Düzenlenen ödeme kaydedilseydi ders sayısı ne olurdu? (99zd) Yalnızca bellekte dener, veri yazmaz. */
 /** @param {Odeme} orijinal */

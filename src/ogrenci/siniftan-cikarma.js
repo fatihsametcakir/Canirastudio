@@ -3,10 +3,10 @@ import { _poll, db } from '../cekirdek/veritabani.js';
 import { ogrenciIadeHesapla } from '../hesap/iade.js';
 import { paketOdemeleriniIsaretle } from '../odeme/manuel-ders.js';
 import { toggleOgrenciDurum } from './ogrenci-durumu.js';
-import { ogrenciOlayEkle } from './ogrenci-gecmisi.js';
 import { ONAY_ISLEM, OnayGecersiz } from '../onay/onay-islemleri.js';
 import { onayIste, onayMesaji } from '../onay/onay-talebi.js';
 import { closeModal, confirm_ } from '../ortak/pencere.js';
+import { ogrenciOlayEkle } from './olay-kaydi.js';
 
 // ── SINIFTAN ÇIKAR (sınıf içi ve öğrenci detayı ortak) ─────────────────
 // Eğitmen hakedişi etkilenmesin diye paket kayıtlı öğrencinin ödemeleri paketTipi ile

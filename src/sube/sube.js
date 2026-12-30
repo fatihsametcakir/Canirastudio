@@ -1,58 +1,14 @@
-import { PAGE, S, S_RAW } from '../cekirdek/durum.js';
+import { PAGE } from '../cekirdek/durum.js';
 import { db } from '../cekirdek/veritabani.js';
-import { L3 } from '../dil/ceviri.js';
 import { ONAY_ISLEM, OnayGecersiz } from '../onay/onay-islemleri.js';
-import { giderDocId, giderSubeYenile } from '../parametre/gider-ayarlari.js';
 import { ata_DEVAMSIZ_SECIM } from '../rapor/pasif-ogrenciler.js';
-import { ata_OZEL_STUDYO, ozelStudyoYukle } from './studyo.js';
-import { renderAll } from '../uygulama/veri-akisi.js';
+import { renderAll } from '../cekirdek/cizim.js';
 import { DEVAMSIZ_TAB, ata_DEVAMSIZ_ACIK, devamsizTabSec } from '../yoklama/devamsizlar.js';
 import { yoklamaLogAc } from '../yoklama/yoklama-gunlugu.js';
+import { SUBE, subeEtiketle, subeYenidenUygula } from './sube-verisi.js';
+import { giderDocId, giderSubeYenile } from '../parametre/gider-verisi.js';
+import { ata_OZEL_STUDYO, ozelStudyoYukle } from './studyo-verisi.js';
 
-/* ── ŞUBE KATMANI ── ayarlar/subeler belgesinde 2+ şube varsa devreye girer; yoksa uygulama eskisi gibi çalışır.
-   subeId'si olmayan eski kayıtlar listedeki İLK şubeye (Kadıköy) aittir. Öğrenci ve eğitmen kartları ortak havuzdadır. */
-export const SUBE_KOLEKSIYON = ['siniflar', 'odemeler', 'ozelPaketler', 'ozelSeanslar', 'yoklamalar', 'videoSiniflar']; // onaylanınca çalışacak işlemler (ayrıntı: ÖDEME ONAY SİSTEMİ bölümü)
-export let SUBE = {
-  liste: /** @type {any[]} */ ([]),
-  aktif: /** @type {any} */ (null)
-}; /* son gelen verinin imzası: bellekteki nesneler yerinde değişse de aynı veri ekranı yeniden çizmez (pırpır) */
-export function subeAktifMi() {
-  return SUBE.liste.length >= 2 && !!SUBE.aktif;
-}
-export function subeVarsayilanId() {
-  return SUBE.liste[0] ? SUBE.liste[0].id : null;
-}
-function subeKayitUygun(r) {
-  return (r.subeId || subeVarsayilanId()) === SUBE.aktif;
-}
-/** @param {string} key */
-export function subeSuz(key, arr) {
-  if (!subeAktifMi() || !Array.isArray(arr)) return arr;
-  if (SUBE_KOLEKSIYON.includes(key)) return arr.filter(subeKayitUygun);
-  if (key === 'ogrenciler') {
-    const kayitli = new Set();
-    (S_RAW.siniflar || [])
-      .filter(subeKayitUygun)
-      .forEach(si => (si.kayitlar || []).forEach(k => kayitli.add(k.ogrenciId)));
-    const ilk = SUBE.aktif === subeVarsayilanId();
-    return arr.filter(o =>
-      Array.isArray(o.subeIds) ? o.subeIds.includes(SUBE.aktif) || kayitli.has(o.id) : kayitli.has(o.id) || ilk
-    );
-  }
-  return arr;
-}
-export function subeYenidenUygula() {
-  [...SUBE_KOLEKSIYON, 'ogrenciler'].forEach(k => {
-    if (S_RAW[k]) S[k] = subeSuz(k, S_RAW[k]);
-  });
-}
-/** @param {boolean} yeni */
-export function subeEtiketle(col, data, yeni) {
-  if (!subeAktifMi() || !data || typeof data !== 'object') return data;
-  if (SUBE_KOLEKSIYON.includes(col) && data.subeId === undefined) return { ...data, subeId: SUBE.aktif };
-  if (yeni && col === 'ogrenciler' && data.subeIds === undefined) return { ...data, subeIds: [SUBE.aktif] };
-  return data;
-}
 export function subeSecimCiz() {
   const sel = document.getElementById('sube-sel');
   if (!sel) return;
@@ -101,22 +57,6 @@ export function subeDegistir(id) {
       } else if (document.getElementById('yk-gunluk').style.display !== 'none') yoklamaLogAc();
     }
   } catch (e) {}
-}
-export const durumAdi = x => (x.pasif ? L3('Pasif', 'Inactive', 'Неактивно') : L3('Aktif', 'Active', 'Активно'));
-// Şube/stüdyo listelerinde ekleme-silme-yeniden adlandırma farkı (id'ye göre)
-/** @param {string} etiket */
-export function listeFarklari(eski, yeni, etiket) {
-  const r = [],
-    e = new Map((eski || []).map(x => [String(x.id), x.ad])),
-    y = new Map((yeni || []).map(x => [String(x.id), x.ad]));
-  for (const [id, ad] of y) {
-    if (!e.has(id)) r.push({ ad: etiket, eski: '—', yeni: ad + ' (yeni)' });
-    else if (e.get(id) !== ad) r.push({ ad: etiket, eski: e.get(id), yeni: ad });
-  }
-  for (const [id, ad] of e) {
-    if (!y.has(id)) r.push({ ad: etiket, eski: ad, yeni: '— (silindi)' });
-  }
-  return r;
 }
 export async function subeYukle() {
   try {

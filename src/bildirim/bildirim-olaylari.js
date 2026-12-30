@@ -1,7 +1,7 @@
-import { BILDIRIM_BASLANGIC, BILDIRIM_TAB, bildirimlerAc } from './bildirimler.js';
 import { S, S_RAW } from '../cekirdek/durum.js';
-import { onayKendiEposta } from '../onay/onay-talebi.js';
-import { subeAktifMi } from '../sube/sube.js';
+import { onayKendiEposta } from '../cekirdek/oturum.js';
+import { subeAktifMi } from '../sube/sube-verisi.js';
+import { BILDIRIM_BASLANGIC } from './durum.js';
 
 // 28 Kas 2026 16:40 (TR): bundan önceki hareketler bildirimde gösterilmez
 const BILDIRIM_OLAYLAR = {
@@ -78,13 +78,6 @@ export function bildirimOlaylari(tab, sinirsiz) {
     .sort((a, b) => (b.olusturma || 0) - (a.olusturma || 0));
   return sinirsiz ? l : l.slice(0, BLD_LIM);
 }
-export function bildirimDahaEski() {
-  BLD_ESKI = true;
-  BLD_LIM += 60;
-  try {
-    bildirimlerAc(BILDIRIM_TAB);
-  } catch (e) {}
-}
 /** @param {string} tab */
 export function bildirimDahaEskiVarMi(tab) {
   try {
@@ -115,4 +108,12 @@ export function bildirimYeniSayi(tab) {
   } catch (e) {
     return 0;
   }
+}
+
+export function ata_BLD_ESKI(v) {
+  return (BLD_ESKI = v);
+}
+
+export function ata_BLD_LIM(v) {
+  return (BLD_LIM = v);
 }

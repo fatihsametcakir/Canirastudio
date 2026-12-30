@@ -3,11 +3,11 @@ import { bugunTarih, formatDate } from '../cekirdek/tarih.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { L3 } from '../dil/ceviri.js';
 import { ogrenciSinifDegistirOdemeleriBol } from '../hesap/sinif-degisikligi.js';
-import { ogrenciOlayEkle } from '../ogrenci/ogrenci-gecmisi.js';
 import { ONAY_ISLEM, OnayGecersiz } from '../onay/onay-islemleri.js';
 import { onayIste, onayMesaji } from '../onay/onay-talebi.js';
 import { confirm_ } from '../ortak/pencere.js';
 import { sinifOlayEkle } from './sinif-gecmisi.js';
+import { ogrenciOlayEkle } from '../ogrenci/olay-kaydi.js';
 
 export function sinifDigerToggle() {
   const d = document.getElementById('sd-diger'),

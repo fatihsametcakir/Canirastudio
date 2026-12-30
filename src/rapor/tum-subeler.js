@@ -7,10 +7,10 @@ import { L3, LC } from '../dil/ceviri.js';
 import { ayHesapla } from '../hesap/ay-hesabi.js';
 import { ata__ODX, ata__ODX_ARR, ata__SDB_MAP } from '../hesap/sinif-donemleri.js';
 import { topbarBaslikSigdir } from '../ortak/gezinme.js';
-import { GIDER_AYARLARI, ata_GIDER_AYARLARI } from '../parametre/gider-ayarlari.js';
-import { openRaporSayfa } from './rapor-gezinme.js';
-import { SUBE, SUBE_KOLEKSIYON, subeAktifMi, subeVarsayilanId, subeYenidenUygula } from '../sube/sube.js';
-import { YETKI_SAHIP_MI } from '../yonetim/yetkiler.js';
+import { SUBE, SUBE_KOLEKSIYON, subeAktifMi, subeVarsayilanId, subeYenidenUygula } from '../sube/sube-verisi.js';
+import { YETKI_SAHIP_MI } from '../cekirdek/yetki.js';
+import { openRaporSayfa } from '../ortak/tam-sayfa.js';
+import { GIDER_AYARLARI, ata_GIDER_AYARLARI } from '../parametre/gider-verisi.js';
 
 /* Tüm Şubeler raporu (99xd) */
 let TS_AY = null;

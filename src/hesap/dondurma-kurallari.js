@@ -1,8 +1,8 @@
 import { S } from '../cekirdek/durum.js';
 import { simdikiZaman } from '../cekirdek/saat.js';
-import { bugunTarih } from '../cekirdek/tarih.js';
+import { _gunStr, bugunTarih, donmaGun } from '../cekirdek/tarih.js';
 import { bugunTarihDe, cozGun } from './ders-saati.js';
-import { _gunStr, sinifGunNo, sinifIlkDers, sinifSonrakiDers } from './sinif-gunleri.js';
+import { sinifGunNo, sinifIlkDers, sinifSonrakiDers } from './sinif-gunleri.js';
 import { sinifBulTum } from '../sube/sube-siniflari.js';
 
 // ── SÜRELİ DONDURMA ── kural: 12 ayda sınıf başına standart 4 ders (tek seferde), okul öğrencisi 8 ders (bölünebilir). Tatil/iptal günü haktan düşmez.
@@ -11,12 +11,6 @@ const DONMA_HAK = 4,
   DONMA_HAK_OGR = 8,
   DONMA_EN_AZ = 2;
 export const donmaEnAz = /** @param {number} kalan */ kalan => Math.max(1, Math.min(DONMA_EN_AZ, kalan)); // en az 2 ders; hakkı 1 ders kalan o 1 dersi dondurabilir
-/** @param {Tarih} t @param {number} n */
-export function donmaGun(t, n) {
-  const d = new Date(t + 'T00:00:00');
-  d.setDate(d.getDate() + n);
-  return _gunStr(d);
-}
 /** @param {Sinif} si @param {Tarih} bas @param {(gun: Tarih) => boolean | void} fn */
 export function donmaDersYuru(si, bas, fn) {
   // başlangıçtan itibaren geçerli (tatil/iptal olmayan) ders günleri; fn true dönünce durur

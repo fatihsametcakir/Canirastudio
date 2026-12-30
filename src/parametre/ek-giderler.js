@@ -1,34 +1,15 @@
 import { simdikiZaman } from '../cekirdek/saat.js';
 import { ayKey, bugunTarih, formatDateTamYil } from '../cekirdek/tarih.js';
 import { L3, LC } from '../dil/ceviri.js';
-import { egEsc } from '../egitmen-paneli/baglanti.js';
 import { bolKayitDeger } from '../hesap/gider-bolusumu.js';
 import { geriAlBildirimi } from '../ortak/bildirim-kutusu.js';
 import { closeModal, confirm_, openModal } from '../ortak/pencere.js';
-import { GIDER_AYARLARI, giderAyarlariniKaydet, giderAyarlariniOnbellekleYukle } from './gider-ayarlari.js';
-import { renderAll, setSyncing } from '../uygulama/veri-akisi.js';
+import { giderAyarlariniKaydet } from './gider-ayarlari.js';
+import { renderAll, setSyncing } from '../cekirdek/cizim.js';
+import { ekGiderTutarAyda, ekGiderlerListe } from '../hesap/ek-kalemler.js';
+import { egEsc } from '../ortak/metin.js';
+import { GIDER_AYARLARI, giderAyarlariniOnbellekleYukle } from './gider-verisi.js';
 
-// ── EK GİDERLER ───────────────────────────────────────────────────────────────
-export function ekGiderlerListe() {
-  return (GIDER_AYARLARI && GIDER_AYARLARI.ekGiderler) || [];
-}
-// Bir ek giderin verilen ayda ('YYYY-MM') geçerli aylık tutarı: tarihi o aya (ya da öncesine) denk gelen son kayıt
-/** @param {string} ay */
-export function ekGiderTutarAyda(g, ay) {
-  let tutar = 0;
-  (g.gecmis || [])
-    .slice()
-    .sort((a, b) => (a.tarih || '').localeCompare(b.tarih || ''))
-    .forEach(x => {
-      if ((x.tarih || '').slice(0, 7) <= ay) tutar = Number(x.tutar) || 0;
-    });
-  return tutar;
-}
-/** @param {string} ay */
-export function ekGiderAyToplami(ay) {
-  const liste = ekGiderlerListe().map(g => ({ id: g.id, ad: g.ad, tutar: ekGiderTutarAyda(g, ay) }));
-  return { liste, toplam: liste.reduce((s, x) => s + x.tutar, 0) };
-}
 function ekGiderBuAy() {
   const s = simdikiZaman();
   return ayKey(s.getFullYear(), s.getMonth() + 1);

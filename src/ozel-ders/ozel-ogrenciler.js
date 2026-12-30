@@ -1,7 +1,7 @@
 import { S } from '../cekirdek/durum.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { t } from '../dil/ceviri.js';
-import { renderAll, setSyncing } from '../uygulama/veri-akisi.js';
+import { renderAll, setSyncing } from '../cekirdek/cizim.js';
 
 export function ozelDersOgrencileri() {
   const idSet = new Set(S.ozelPaketler.map(p => p.ogrenciId));

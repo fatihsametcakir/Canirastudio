@@ -2,12 +2,14 @@ import { CUR_OZEL_PAKET, S, ata_CUR_OZEL_PAKET } from '../cekirdek/durum.js';
 import { bugunTarih, formatDate } from '../cekirdek/tarih.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { LC, t } from '../dil/ceviri.js';
-import { ozelPaketAktifMi, ozelDusumPlani, ozelDusumUygula } from '../hesap/ozel-ders.js';
+import { ozelDusumPlani, ozelPaketAktifMi } from '../hesap/ozel-ders.js';
 import { closeModal, openModal } from '../ortak/pencere.js';
-import { fmtSaat, ozelPaketBittiEngel } from './paket-formu.js';
+import { ozelPaketBittiEngel } from './paket-formu.js';
 import { ozelPaketDuzenIzi, ozelPaketFarklar } from './paket-duzenleme-izi.js';
 import { ozelSaatIz } from './saat-hareketleri.js';
-import { setSyncing } from '../uygulama/veri-akisi.js';
+import { fmtSaat } from '../ortak/metin.js';
+import { setSyncing } from '../cekirdek/cizim.js';
+import { ozelDusumUygula } from './dusum-kaydi.js';
 
 let CUR_PAKET_EGITMENLER = [];
 /** @param {string | null} paketId */

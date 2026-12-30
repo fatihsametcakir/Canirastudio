@@ -5,31 +5,12 @@ import { db } from '../cekirdek/veritabani.js';
 import { t } from '../dil/ceviri.js';
 import { toastGoster } from '../ortak/bildirim-kutusu.js';
 import { confirm_ } from '../ortak/pencere.js';
-import { waHtmlEsc } from '../ortak/whatsapp.js';
-import { setSyncing } from '../uygulama/veri-akisi.js';
-import { fsTumBelgeler } from './yedekleme.js';
-import { YETKI_EPOSTA, YETKI_SAHIP_MI } from './yetkiler.js';
+import { YETKI_SAHIP_MI } from '../cekirdek/yetki.js';
+import { setSyncing } from '../cekirdek/cizim.js';
+import { _kullaniciListesi, ata__kullaniciListesi, topbarKullaniciAdi } from './kullanici-adi.js';
+import { waHtmlEsc } from '../ortak/metin.js';
+import { fsTumBelgeler } from '../cekirdek/firestore.js';
 
-export let _kullaniciListesi;
-
-// ── Üst çubukta giriş yapan kullanıcının adı ──
-export function topbarKullaniciAdi() {
-  const e = document.getElementById('topbarSub');
-  if (!e) return;
-  let ad = '';
-  try {
-    ad = localStorage.getItem('kullanici_ad') || '';
-  } catch (x) {}
-  if (!ad) {
-    let em = YETKI_EPOSTA || (AUTH && AUTH.email) || '';
-    try {
-      if (!em) em = localStorage.getItem('giris_email') || '';
-    } catch (x) {}
-    ad = (em || '').toLowerCase() === 'fatihsametcakir@gmail.com' ? 'Fatih Samet Çakır' : (em || '').split('@')[0];
-  }
-  e.textContent = ad;
-  e.style.display = ad ? 'block' : 'none';
-}
 export function benimAdimiDoldur() {
   const i = document.getElementById('ben-ad'),
     b = document.getElementById('ben-ad-btn'),
@@ -119,7 +100,7 @@ export async function kullaniciListele() {
   kutu.innerHTML = '<div style="font-size:12px;color:var(--text3);">Yükleniyor…</div>';
   try {
     const liste = await fsTumBelgeler('yoneticiler');
-    _kullaniciListesi = liste;
+    ata__kullaniciListesi(liste);
     liste.forEach(k => kisiAdYaz(k.email, k.ad));
     kutu.innerHTML = liste.length
       ? liste

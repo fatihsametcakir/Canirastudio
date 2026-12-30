@@ -1,3 +1,4 @@
+import { cizimKur } from '../cekirdek/cizim.js';
 import { L3, t } from '../dil/ceviri.js';
 import { AKTİF_TEMA, temaUygula } from './tema.js';
 
@@ -336,6 +337,7 @@ export function renderTemaGrid() {
 }
 
 export function baslat() {
+  cizimKur('tema', () => renderTemaGrid());
   if ($('tema-grid'))
     try {
       renderTemaGrid();

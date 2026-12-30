@@ -1,23 +1,18 @@
-import { AS_TOKEN, asApi, ata_asApi } from '../asistan-paneli/panel.js';
+import { asApi, ata_asApi } from '../asistan-paneli/panel.js';
 import { asSifreOzetle } from '../asistan-paneli/asistan-hesaplari.js';
 import { S } from '../cekirdek/durum.js';
 import { ata__poll, db } from '../cekirdek/veritabani.js';
-import {
-  EG_TOKEN,
-  ata_egApi,
-  ata_portalApiAnonim,
-  egApi,
-  portalApiAnonim,
-  srvMsg
-} from '../egitmen-paneli/baglanti.js';
 import { loginModeSet } from '../giris/giris-ekrani.js';
 import { ata_portalAc, portalAc } from '../portal/portal.js';
-import { PORTAL_TOKEN, ata_portalApi, portalApi } from '../portal/portal-baglanti.js';
-import { testEgApiKur } from './onizleme.js';
-import { drawerKapat } from '../uygulama/menu.js';
-import { ata_fsTumBelgeler, fsTumBelgeler } from '../yonetim/yedekleme.js';
-
-export let TEST_EG_ID;
+import { ata_TEST_EG_ID, testEgApiKur } from './onizleme.js';
+import { ata_portalApiAnonim, portalApiAnonim, srvMsg } from '../ortak/sunucu.js';
+import { drawerKapat } from '../ortak/yan-menu.js';
+import { ata_fsTumBelgeler, fsTumBelgeler } from '../cekirdek/firestore.js';
+import { AS_TOKEN } from '../asistan-paneli/durum.js';
+import { ata_egApi, egApi } from '../egitmen-paneli/sunucu.js';
+import { EG_TOKEN } from '../egitmen-paneli/durum.js';
+import { ata_portalApi, portalApi } from '../portal/portal-sunucu.js';
+import { PORTAL_TOKEN } from '../portal/durum.js';
 
 const COL = [
   'asistan_hesaplar',
@@ -243,7 +238,7 @@ export function baslat() {
   ata_egApi(async (i, ek) => {
     const k = kim(EG_TOKEN);
     if (!k) return e0(i, ek);
-    TEST_EG_ID = k.id;
+    ata_TEST_EG_ID(k.id);
     if (i === 'e_sifre') return sifre('egitmen', k.id, ek);
     if (!ic) {
       const g = egApi;

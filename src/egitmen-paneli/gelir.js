@@ -1,7 +1,8 @@
+import { ekraniCiz } from '../cekirdek/cizim.js';
 import { LC, t } from '../dil/ceviri.js';
-import { EG, EG_GELIR_OFS, ata_EG_GELIR_OFS, egEsc } from './baglanti.js';
 import { egBugun } from './ozel-dersler.js';
-import { egRender } from './panel.js';
+import { EG, EG_GELIR_OFS, ata_EG_GELIR_OFS } from './durum.js';
+import { egEsc } from '../ortak/metin.js';
 
 // ── Gelir: yalnızca kendi payı, dönem dönem (geçmiş ve gelecek) ──
 // Eğitmenin özel ders payı: ay bazlı, paket tutarı + kendi yüzdesi + payı (yalnız kendi paketleri)
@@ -12,7 +13,7 @@ export function egOzelAyDegis(d) {
   const dt = new Date((EG_OZEL_AY || egBugun().slice(0, 7)) + '-01T00:00:00');
   dt.setMonth(dt.getMonth() + d);
   EG_OZEL_AY = dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0');
-  egRender();
+  ekraniCiz('egitmen-paneli');
 }
 // Eğitmen Gelir: dönem ödeme durumu (sunucu functions/eg-odeme.js ile aynı alanlar)
 function egDonemDurumHtml(d) {

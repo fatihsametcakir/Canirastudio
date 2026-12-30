@@ -20,8 +20,8 @@ import { bildirimIptalHaritasi, iptalAdi, iptalTurAdi, iptalTutari } from './bil
 import { S } from '../cekirdek/durum.js';
 import { bugunTarih, formatDate } from '../cekirdek/tarih.js';
 import { L3, LC, t } from '../dil/ceviri.js';
-import { donmaCozAd } from '../ogrenci/dondurma.js';
-import { waHtmlEsc } from '../ortak/whatsapp.js';
+import { donmaCozAd } from '../ogrenci/dondurma-metni.js';
+import { waHtmlEsc } from '../ortak/metin.js';
 
 /** @param {string} tab */
 export function bildirimHareketHtml(tab) {

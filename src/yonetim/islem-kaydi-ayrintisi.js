@@ -2,7 +2,7 @@
 import { ikHam, ikSi, ikTar, ikTl } from './islem-kaydi-alanlari.js';
 import { ikOlayOz } from './islem-kaydi-yazma.js';
 import { L3, LANG } from '../dil/ceviri.js';
-import { ikGunEkle } from './islem-kayitlari.js';
+import { ikGunEkle } from './islem-kaydi-durumu.js';
 
 export const ikVar = (o, k) => o.a.find(x => x[0] === k);
 /* Kayda eklenmiş ayrıntı; yoksa (eski kayıt ya da ayrı yazılan geçmiş) aynı andaki öğrenci geçmişi satırından okunur */

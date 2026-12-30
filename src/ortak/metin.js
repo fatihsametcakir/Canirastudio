@@ -1,4 +1,5 @@
 import { LANG, t } from '../dil/ceviri.js';
+
 export const bosCta = (etiket, fn) =>
   '<button class="btn btn-accent" style="margin-top:14px;padding:12px 22px;" onclick="' +
   fn +
@@ -19,3 +20,29 @@ export function ogrenciAdet(n) {
         : 'lbl_ogrenci_kucuk';
   return n + ' ' + t(LANG === 'ru' ? ru : n === 1 ? 'lbl_ogrenci_bir' : 'lbl_ogrenci_kucuk');
 }
+
+/** @param {string} s */
+export function waHtmlEsc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+export const egEsc = v =>
+  String(v == null ? '' : v).replace(
+    /[&<>"']/g,
+    c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]
+  );
+
+export function fmtSaat(s) {
+  return s % 1 === 0 ? s.toString() : Math.floor(s) + '.5';
+}
+
+export const _kEsc = x =>
+  String(x == null ? '' : x).replace(
+    /[&<>"']/g,
+    c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]
+  );

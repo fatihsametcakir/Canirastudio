@@ -1,7 +1,7 @@
 /* Asistan paneli: bugünün ders kartlarının çizimi */
-import { AS, AS_ACIK, AS_HATA, AS_ILKG, AS_KAYDEDILIYOR, AS_ORIJ, AS_SEC, asIlkKart, k } from './panel.js';
 import { L3, LC } from '../dil/ceviri.js';
 import { odemeSatirSigdir } from '../ortak/sigdirma.js';
+import { AS, AS_ACIK, AS_HATA, AS_ILKG, AS_KAYDEDILIYOR, AS_ORIJ, AS_SEC, asIlkKart, k } from './durum.js';
 
 export const asEsc = v =>
   String(v == null ? '' : v).replace(

@@ -1,14 +1,15 @@
 import { PAGE } from '../cekirdek/durum.js';
 import { L3, t } from '../dil/ceviri.js';
-import { onayAciklama, onayBaslik } from '../onay/onay-ayarlari.js';
 import { onayIste } from '../onay/onay-talebi.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
 import { goBack } from '../ortak/gezinme.js';
 import { confirm_ } from '../ortak/pencere.js';
-import { openRaporSayfa } from '../rapor/rapor-gezinme.js';
-import { adSatirSonuDuzenle } from './studyo.js';
-import { SUBE, durumAdi, listeFarklari } from './sube.js';
-import { YETKI_SAHIP_MI } from '../yonetim/yetkiler.js';
+import { YETKI_SAHIP_MI } from '../cekirdek/yetki.js';
+import { SUBE } from './sube-verisi.js';
+import { openRaporSayfa } from '../ortak/tam-sayfa.js';
+import { adSatirSonuDuzenle } from '../ortak/ad-satiri.js';
+import { durumAdi, listeFarklari } from '../ortak/liste-farklari.js';
+import { onayAciklama, onayBaslik } from '../onay/onay-durumu.js';
 
 export let SUBE_TASLAK = [];
 export function subeSayfaAc() {

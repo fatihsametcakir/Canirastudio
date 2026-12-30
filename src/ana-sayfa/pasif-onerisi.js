@@ -2,7 +2,8 @@ import { S } from '../cekirdek/durum.js';
 import { L3, t } from '../dil/ceviri.js';
 import { hesaplaKayit } from '../hesap/ders-hakki.js';
 import { ogAsistanMi } from '../ogrenci/ogrenci-bilgi.js';
-import { waBtnPopup, waHtmlEsc } from '../ortak/whatsapp.js';
+import { waHtmlEsc } from '../ortak/metin.js';
+import { waBtnPopup } from '../ortak/whatsapp-dugmesi.js';
 
 export let PASIF_ONERI_ACIK;
 /* Ana Sayfa pasife alma önerisi akordeonu (22-pasif-onerisi-karti) */

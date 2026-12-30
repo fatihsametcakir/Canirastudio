@@ -2,20 +2,16 @@ import { S, S_RAW } from '../cekirdek/durum.js';
 import { db } from '../cekirdek/veritabani.js';
 import { L3 } from '../dil/ceviri.js';
 import { KAYIT_DATA, kayitMetinHtml } from './metinler.js';
-import { ogrenciOlayEkle } from '../ogrenci/ogrenci-gecmisi.js';
 import { kartAkordeon } from '../ortak/akordeon.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
 import { closeModal, girdiAsync, openModal } from '../ortak/pencere.js';
 import { telNormalizeEt } from '../ortak/telefon.js';
-import { SUBE, subeAktifMi, subeVarsayilanId } from '../sube/sube.js';
-import { renderAll } from '../uygulama/veri-akisi.js';
+import { cizimKur, renderAll } from '../cekirdek/cizim.js';
 import { yetkiPasifTara } from '../yonetim/yetkiler.js';
+import { _kEsc } from '../ortak/metin.js';
+import { SUBE, subeAktifMi, subeVarsayilanId } from '../sube/sube-verisi.js';
+import { ogrenciOlayEkle } from '../ogrenci/olay-kaydi.js';
 
-export const _kEsc = x =>
-  String(x == null ? '' : x).replace(
-    /[&<>"']/g,
-    c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]
-  );
 function kayitZamanStr(ms) {
   if (!ms) return '';
   const d = new Date(ms);
@@ -298,4 +294,8 @@ export async function kayitBasvuruEkle(id) {
   } catch (e) {
     showToast('Eklenemedi: ' + (e.message || e), 'error');
   }
+}
+
+export function baslat() {
+  cizimKur('kayit-formu', () => kayitAdminCiz());
 }

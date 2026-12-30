@@ -1,4 +1,4 @@
-import { ogrenciAdet } from '../ortak/metin.js';
+import { bosCta, fmtSaat, ogrenciAdet } from '../ortak/metin.js';
 import { getYaklasanlar, yenHak, yenSay } from '../ana-sayfa/paket-yenileme.js';
 import { S } from '../cekirdek/durum.js';
 import { simdikiZaman } from '../cekirdek/saat.js';
@@ -9,17 +9,14 @@ import { odemelerIadeToplami } from '../hesap/iade.js';
 import { ozelPaketAktifMi, ozelPaketEksikTutar, ozelPaketOdenen } from '../hesap/ozel-ders.js';
 import { ogSiOd } from '../hesap/sinif-donemleri.js';
 import { bitisKisa, kalanDersMetni } from '../ortak/kalan-ders-metni.js';
-import { bosCta } from '../ortak/metin.js';
 import { RENK_BAR } from '../ortak/renkler.js';
 import { odemeSatirSigdir } from '../ortak/sigdirma.js';
-import { waBtnPopup } from '../ortak/whatsapp.js';
 import { ozelDersOgrencileri } from '../ozel-ders/ozel-ogrenciler.js';
-import { fmtSaat } from '../ozel-ders/paket-formu.js';
-import { ozelKalanSaatMetni } from '../ozel-ders/saat-islemleri.js';
 import { sinifKalanSira } from '../sinif/sinif-detayi.js';
 import { SINIF_GUNLER, saatSiraDegeri } from '../sinif/siniflar-ekrani.js';
+import { ozelKalanSaatMetni } from '../ozel-ders/saat-metni.js';
+import { waBtnPopup } from '../ortak/whatsapp-dugmesi.js';
 
-export let OD_SIRA = []; // yeni ödemede sırayla seçilebilen dönemler: [{key,no}]
 export let ODEME_ACIK = new Set(),
   GELIR_ACIK = new Set();
 const OZEL_ODEME_OG_ACIK = new Set(); // Ödemeler > Özel Dersler: paket dökümü açık öğrenciler
@@ -269,9 +266,4 @@ export function renderOdemeler() {
     html += `<div class="empty"><div class="empty-icon">🔍</div><div class="empty-text">"${ODEME_ARAMA}" ile eşleşen öğrenci bulunamadı.</div></div>`;
   }
   el.innerHTML = html;
-}
-
-// Başka modüllerden değiştirilebilen değerler
-export function ata_OD_SIRA(v) {
-  return (OD_SIRA = v);
 }

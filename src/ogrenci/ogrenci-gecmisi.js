@@ -1,80 +1,14 @@
 import { kisiAdi } from '../yonetim/kisi-adi.js';
-import { donmaOlayAlt } from './dondurma.js';
-import { pasifOlayMetin } from './ogrenci-durumu.js';
 import { S } from '../cekirdek/durum.js';
-import { AUTH } from '../cekirdek/oturum.js';
-import { bugunTarih } from '../cekirdek/tarih.js';
-import { db } from '../cekirdek/veritabani.js';
 import { L3, LC, t } from '../dil/ceviri.js';
-import { manuelGecmisTopla, manuelOlayMetin } from '../odeme/manuel-ders.js';
 import { openModal } from '../ortak/pencere.js';
 import { odemeSatirSigdir } from '../ortak/sigdirma.js';
 import { farkSatiri } from '../ortak/fark-satiri.js';
-import { waHtmlEsc } from '../ortak/whatsapp.js';
+import { manuelGecmisTopla, manuelOlayMetin } from '../odeme/manuel-metni.js';
+import { waHtmlEsc } from '../ortak/metin.js';
+import { pasifOlayMetin } from './pasif-metni.js';
+import { donmaOlayAlt } from './dondurma-metni.js';
 
-// Kayıt geçmişi günlüğü — dondurma/çözme/çıkış olaylarını tarihiyle birlikte kaydeder.
-// Mevcut "kayitlar" yapısına dokunmaz, ayrı ve ek bir alan olarak tutulur.
-// Öğrenci geçmişi günlüğü — dondurma/çözme/çıkış/giriş/pasif/aktif gibi tüm olayları tek merkezi koleksiyonda tutar
-/** @param {string | null} ogrenciId @param {string | null} sinifId @param {string | null} sinifAdi @param {string} olay @param {string | null | undefined} eskiDeger @param {string | null | undefined} yeniDeger */
-export function ogrenciOlayKaydi(ogrenciId, sinifId, sinifAdi, olay, eskiDeger, yeniDeger, ek) {
-  return {
-    ogrenciId,
-    sinifId: sinifId || null,
-    sinifAdi: sinifAdi || null,
-    olay,
-    eskiDeger: eskiDeger ?? null,
-    yeniDeger: yeniDeger ?? null,
-    tarih: bugunTarih(),
-    olusturma: Date.now(),
-    kullanici: (typeof AUTH !== 'undefined' && AUTH && AUTH.email) || null,
-    ...(ek || {})
-  };
-}
-// Öğrenci durumu + geçmiş olayları (+ iade) tek seferde; yazılamazsa ekrandaki veri de değişmez
-/** @param {string} id @param {any} [odemeler] */
-export async function durumTekKayit(id, alan, olaylar, odemeler) {
-  const ops = [
-    { col: 'ogrenciler', id, update: alan },
-    ...(odemeler || []).map(x => ({ col: 'odemeler', id: x.id, update: { iade: x.iade } })),
-    ...olaylar.map(o => ({ col: 'ogrenciGecmisi', add: o }))
-  ];
-  let ids;
-  try {
-    ids = await db.atomik(ops);
-  } catch (e) {
-    throw new Error(
-      L3(
-        'Kaydedilemedi, hiçbir şey değişmedi. İnternetinizi kontrol edip tekrar deneyin.',
-        'Could not be saved, nothing was changed. Check your connection and try again.',
-        'Не удалось сохранить, ничего не изменено. Проверьте интернет и попробуйте снова.'
-      ) +
-        ' (' +
-        (e.message || e) +
-        ')'
-    );
-  }
-  const bas = ops.length - olaylar.length;
-  olaylar.forEach((o, i) => {
-    if (!S.ogrenciGecmisi.some(g => g.id === ids[bas + i])) S.ogrenciGecmisi.push({ ...o, id: ids[bas + i] });
-  });
-  (odemeler || []).forEach(x => {
-    const i = S.odemeler.findIndex(z => z.id === x.id);
-    if (i >= 0) S.odemeler[i] = { ...S.odemeler[i], iade: x.iade };
-  });
-  const o = S.ogrenciler.find(z => z.id === id);
-  if (o) Object.assign(o, alan);
-}
-/** @param {string | null} ogrenciId @param {string | null} sinifId @param {string | null} sinifAdi @param {string} olay @param {string | null} [eskiDeger] @param {string | null} [yeniDeger] @param {any} [ek] */
-export async function ogrenciOlayEkle(ogrenciId, sinifId, sinifAdi, olay, eskiDeger, yeniDeger, ek) {
-  try {
-    const yeniKayit = ogrenciOlayKaydi(ogrenciId, sinifId, sinifAdi, olay, eskiDeger, yeniDeger, ek);
-    const result = await db.collection('ogrenciGecmisi').add(yeniKayit);
-    S.ogrenciGecmisi.push({ ...yeniKayit, id: result.id });
-    return true;
-  } catch (e) {
-    /* günlük tutulamazsa ana işlemi engellemez */ return false;
-  }
-}
 /** @param {string} ogId */
 export function openOgrenciGecmisi(ogId) {
   const og = S.ogrenciler.find(o => o.id === ogId);

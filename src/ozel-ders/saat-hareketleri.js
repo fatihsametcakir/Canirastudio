@@ -3,12 +3,12 @@ import { S } from '../cekirdek/durum.js';
 import { bugunTarih, formatDate } from '../cekirdek/tarih.js';
 import { L3, LC, t } from '../dil/ceviri.js';
 import { ozelPaketKalan, ozelPaketOdemeleri } from '../hesap/ozel-ders.js';
-import { onayKendiEposta } from '../onay/onay-talebi.js';
 import { openModal } from '../ortak/pencere.js';
-import { waHtmlEsc } from '../ortak/whatsapp.js';
-import { otSeansGecmisMi } from './seans-detayi.js';
-import { PORTAL_TOKEN } from '../portal/portal-baglanti.js';
-import { studyoAd } from '../sube/studyo.js';
+import { waHtmlEsc } from '../ortak/metin.js';
+import { PORTAL_TOKEN } from '../portal/durum.js';
+import { onayKendiEposta } from '../cekirdek/oturum.js';
+import { otSeansGecmisMi } from './ders-durumu.js';
+import { studyoAd } from '../sube/studyo-verisi.js';
 
 let esc = function (x) {
     return waHtmlEsc(String(x == null ? '' : x));

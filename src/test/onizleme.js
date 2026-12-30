@@ -1,17 +1,16 @@
 import { S } from '../cekirdek/durum.js';
 import { bugunTarih } from '../cekirdek/tarih.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
-import { ata_egApi, egApi, egVeriYerlestir } from '../egitmen-paneli/baglanti.js';
 import { egTab } from '../egitmen-paneli/panel.js';
 import { sinifDonemPayHesapla } from '../hesap/hak-edis.js';
 import { egOzelPayPct, ozelGelirKalemleri, ozelPaketAktifMi } from '../hesap/ozel-ders.js';
 import { sinifDonemAraligi, sinifGuncelDonemIndex } from '../hesap/sinif-donemleri.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
-import { GIDER_AYARLARI } from '../parametre/gider-ayarlari.js';
 import { demoGiris } from '../portal/portal.js';
-import { studyoListe, studyoSube, subeStudyolariAktif } from '../sube/studyo.js';
-import { TEST_EG_ID } from './giris-ekrani.js';
-import { drawerKapat } from '../uygulama/menu.js';
+import { studyoListe, studyoSube, subeStudyolariAktif } from '../sube/studyo-verisi.js';
+import { ata_egApi, egApi, egVeriYerlestir } from '../egitmen-paneli/sunucu.js';
+import { drawerKapat } from '../ortak/yan-menu.js';
+import { GIDER_AYARLARI } from '../parametre/gider-verisi.js';
 
 /* TEST: portal / eğitmen paneli önizleme düğmeleri */
 function testEgVeri() {
@@ -404,6 +403,12 @@ function ekle() {
     '<button class="drawer-btn" style="flex:1;margin:0;" onclick="testPortalOnizle()"><span class="dh-ik">🧪</span><span class="dh-tx">Öğrenci portalı</span></button>' +
     '<button class="drawer-btn" style="flex:1;margin:0;" onclick="testEgOnizle()"><span class="dh-ik">🧪</span><span class="dh-tx">Eğitmen paneli</span></button>';
   y.parentNode.parentNode.insertBefore(d, y.parentNode.nextSibling);
+}
+
+export let TEST_EG_ID;
+
+export function ata_TEST_EG_ID(v) {
+  return (TEST_EG_ID = v);
 }
 
 export function baslat() {

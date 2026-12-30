@@ -1,17 +1,16 @@
 /* Aktife alınan öğrencinin dersi 0 değilse çıkan uyarı ve 'Dersleri Sıfırla' */
 import { S } from '../cekirdek/durum.js';
 import { hesaplaKayit } from '../hesap/ders-hakki.js';
-import { ogrenciOlayEkle } from '../ogrenci/ogrenci-gecmisi.js';
 import { L3 } from '../dil/ceviri.js';
-import { waHtmlEsc } from '../ortak/whatsapp.js';
 import { DD, ddAd } from './ders-dusme.js';
 import { ddDers, dersDusYaz } from './ders-dusme-kaydi.js';
 import { closeModal, openModal } from '../ortak/pencere.js';
-import { YAZMA_RED_MESAJ, yazabilir } from './yetkiler.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
-import { renderAll, setSyncing } from '../uygulama/veri-akisi.js';
+import { ekraniCiz, renderAll, setSyncing } from '../cekirdek/cizim.js';
 import { kayitIslemAcikysaYenile } from '../ogrenci/kayit-islemleri.js';
-import { renderOgDetay } from '../ogrenci/ogrenci-detayi.js';
+import { ogrenciOlayEkle } from '../ogrenci/olay-kaydi.js';
+import { waHtmlEsc } from '../ortak/metin.js';
+import { YAZMA_RED_MESAJ, yazabilir } from '../cekirdek/yetki.js';
 
 /* Pasiften dönen: açık sınıflardaki paket kayıtlarında ders 0 değilse uyarı */
 /** @param {string} ogId */
@@ -135,6 +134,6 @@ export async function aktifHakSifirla(ogId) {
   renderAll();
   try {
     kayitIslemAcikysaYenile();
-    renderOgDetay();
+    ekraniCiz('ogrenci-detayi');
   } catch (e) {}
 }

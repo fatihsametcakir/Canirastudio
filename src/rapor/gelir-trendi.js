@@ -2,7 +2,6 @@ import { S } from '../cekirdek/durum.js';
 import { simdikiZaman } from '../cekirdek/saat.js';
 import { ayKey, formatDate } from '../cekirdek/tarih.js';
 import { LC, t } from '../dil/ceviri.js';
-import { GT_OFS } from '../ekran/form-sadelestirme.js';
 import { ayHesapla } from '../hesap/ay-hesabi.js';
 import { odemelerIadeToplami } from '../hesap/iade.js';
 import { ozelGelirKalemleri } from '../hesap/ozel-ders.js';
@@ -320,4 +319,10 @@ export function renderGelirTrend() {
     requestAnimationFrame(_git);
     setTimeout(_git, 120);
   }
+}
+
+export let GT_OFS;
+
+export function ata_GT_OFS(v) {
+  return (GT_OFS = v);
 }

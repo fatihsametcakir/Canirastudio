@@ -5,11 +5,11 @@ import { _poll, db } from '../cekirdek/veritabani.js';
 import { L3 } from '../dil/ceviri.js';
 import { saatGeldiMi } from '../hesap/ders-saati.js';
 import { sinifGunNo } from '../hesap/sinif-gunleri.js';
-import { ogrenciOlayEkle } from '../ogrenci/ogrenci-gecmisi.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
 import { closeModal, openModal } from '../ortak/pencere.js';
-import { renderAll, setSyncing } from '../uygulama/veri-akisi.js';
+import { renderAll, setSyncing } from '../cekirdek/cizim.js';
 import { gecmisOnay, gecmiseEkleOnay } from '../yonetim/gecmis-kayit-izni.js';
+import { ogrenciOlayEkle } from '../ogrenci/olay-kaydi.js';
 
 // ── SINIFA ÖZEL DERS İPTALİ ───────────────────────────────────────────
 // Bir sınıfın belirli bir haftadaki dersi iptal olursa tarih sınıf kaydında

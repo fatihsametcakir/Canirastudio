@@ -1,33 +1,14 @@
 import { bugunTarih, formatDate, formatDateTamYil } from '../cekirdek/tarih.js';
 import { L3, LC } from '../dil/ceviri.js';
-import { egEsc } from '../egitmen-paneli/baglanti.js';
 import { geriAlBildirimi } from '../ortak/bildirim-kutusu.js';
 import { closeModal, openModal } from '../ortak/pencere.js';
-import { GIDER_AYARLARI, giderAyarlariniKaydet, giderAyarlariniOnbellekleYukle } from './gider-ayarlari.js';
-import { renderAll, setSyncing } from '../uygulama/veri-akisi.js';
+import { giderAyarlariniKaydet } from './gider-ayarlari.js';
+import { renderAll, setSyncing } from '../cekirdek/cizim.js';
 import { gecmisIzin } from '../yonetim/gecmis-kayit-izni.js';
+import { ekGelirAdGoster, ekGelirlerListe } from '../hesap/ek-kalemler.js';
+import { egEsc } from '../ortak/metin.js';
+import { GIDER_AYARLARI, giderAyarlariniOnbellekleYukle } from './gider-verisi.js';
 
-// ── Ek Gelirler (tek seferlik, girildiği ayın gelirine eklenir) ──
-export function ekGelirlerListe() {
-  return (GIDER_AYARLARI && GIDER_AYARLARI.ekGelirler) || [];
-}
-export function ekGelirAdGoster(g) {
-  return g && g.ad ? g.ad : L3('Ek gelir', 'Extra income', 'Доп. доход');
-}
-/** @param {string} ay */
-export function ekGelirAyToplami(ay) {
-  const liste = ekGelirlerListe()
-    .filter(g => (g.tarih || '').slice(0, 7) === ay && (Number(g.tutar) || 0) > 0)
-    .map(g => ({
-      id: g.id,
-      ad: ekGelirAdGoster(g),
-      tutar: Number(g.tutar) || 0,
-      tarih: g.tarih,
-      aciklama: g.aciklama || ''
-    }))
-    .sort((a, b) => a.tarih.localeCompare(b.tarih));
-  return { liste, toplam: liste.reduce((s, x) => s + x.tutar, 0) };
-}
 export function renderEkGelirListe() {
   const el = document.getElementById('ga-ek-gelir-liste');
   if (!el) return;

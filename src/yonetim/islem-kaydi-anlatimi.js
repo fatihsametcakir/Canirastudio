@@ -3,7 +3,7 @@ import { IK_ALAN, ikEg, ikOg, ikOnayAd, ikSaat, ikSi, ikTar, ikTl, ikYetkiAd, ik
 import { ikAktifBas, ikAktifSat, ikAyr, ikDonmaSat, ikPasifSat, ikVar } from './islem-kaydi-ayrintisi.js';
 import { L3 } from '../dil/ceviri.js';
 import { ikIc, ikSatirlar } from './islem-kaydi-farki.js';
-import { ikFark } from './islem-kaydi-yazma.js';
+import { ikFark } from './islem-kaydi-karsilastirma.js';
 
 export function ikAnlat(l) {
   const r = [],

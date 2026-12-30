@@ -1,12 +1,12 @@
-import { odSaltOkunur } from '../bildirim/bildirim-ayrintisi.js';
 import { EDIT_ODEME, S, ata_EDIT_ODEME } from '../cekirdek/durum.js';
 import { eksikTemizle } from '../ortak/form-denetimi.js';
 import { ata_OD_HEDIYE_ONCEKI_TUTAR, odHastaCiz, odHediyeDegisti, odNotCiz } from './hediye-odeme.js';
 import { L3, LC, t } from '../dil/ceviri.js';
-import { OD_AYLAR, ata_OD_AYLAR, buildAyGrid } from './donem-secimi.js';
+import { buildAyGrid } from './donem-secimi.js';
 import { bugunTarih } from '../cekirdek/tarih.js';
 import { openModal } from '../ortak/pencere.js';
 import { ogSiOd } from '../hesap/sinif-donemleri.js';
+import { OD_AYLAR, OD_TIP, ata_OD_AYLAR, ata_OD_TIP } from './form-durumu.js';
 
 export let OG_CINSIYET = 'hepsi',
   OG_FILTER = 'aktif',
@@ -163,10 +163,9 @@ export function odOgrenciChange() {
   if (ogId && siId) buildAyGrid(ogId, siId, EDIT_ODEME);
   else document.getElementById('od-ay-grid').innerHTML = '';
 }
-export let OD_TIP = 'aylik';
 /** @param {string} tip */
 export function setOdTip(tip) {
-  OD_TIP = tip;
+  ata_OD_TIP(tip);
   odIlkUyariGuncelle();
   // Seg butonları
   document.getElementById('od-tip-aylik').className = 'seg-btn' + (tip === 'aylik' ? ' active' : '');
@@ -218,4 +217,27 @@ export function ata_OG_GRUPLU(v) {
 }
 export function ata_OG_SIRALAMA(v) {
   return (OG_SIRALAMA = v);
+}
+
+/** @param {boolean} on */
+export function odSaltOkunur(on) {
+  const m = document.getElementById('m-odeme');
+  if (!m) return;
+  m.classList.toggle('od-salt-okunur', !!on);
+  const kayit = document.getElementById('btn-save-od'),
+    sil = document.getElementById('od-edit-sil-row'),
+    iptal = m.querySelector('.form-actions .btn-ghost');
+  if (on) {
+    m.querySelectorAll('input,select,textarea').forEach(e => {
+      e.disabled = true;
+    });
+    if (kayit) kayit.style.display = 'none';
+    if (sil) sil.style.display = 'none';
+    if (iptal) iptal.textContent = 'Kapat';
+    const bs = document.getElementById('m-odeme-title');
+    if (bs) bs.textContent = 'Ödeme Detayı';
+  } else {
+    if (kayit) kayit.style.display = '';
+    if (iptal) iptal.textContent = t('btn_iptal');
+  }
 }

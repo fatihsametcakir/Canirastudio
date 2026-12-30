@@ -1,11 +1,12 @@
 import { kisiAdi } from '../yonetim/kisi-adi.js';
 import { L3, LC, t } from '../dil/ceviri.js';
 import { ONAY_BASLIK_RENK } from './onay-ayarlari.js';
-import { ONAY_ALANLAR, ONAY_LISTE, ONAY_TUM, ata_ONAY_LISTE, onayKendiEposta, onayTL } from './onay-talebi.js';
+import { ONAY_ALANLAR, ONAY_LISTE, ONAY_TUM, ata_ONAY_LISTE, onayTL } from './onay-talebi.js';
 import { farkSatiri } from '../ortak/fark-satiri.js';
 import { giderFarkSatirlari } from '../yonetim/islem-kaydi-farki.js';
-import { waHtmlEsc } from '../ortak/whatsapp.js';
-import { fsTumBelgeler } from '../yonetim/yedekleme.js';
+import { onayKendiEposta } from '../cekirdek/oturum.js';
+import { waHtmlEsc } from '../ortak/metin.js';
+import { fsTumBelgeler } from '../cekirdek/firestore.js';
 
 export function onayDurumEtiket(d) {
   return t('onay_d_' + d);

@@ -1,11 +1,13 @@
 import { LC, t } from '../dil/ceviri.js';
-import { EG, egApi, egEsc } from './baglanti.js';
 import { egSinifRenk } from './ogrenciler.js';
 import { egBugun } from './ozel-dersler.js';
-import { egAd, egAvatar } from './panel.js';
 import { toastGoster } from '../ortak/bildirim-kutusu.js';
 import { openModal } from '../ortak/pencere.js';
 import { telafiAd } from '../takvim/ders-oturumlari.js';
+import { EG } from './durum.js';
+import { egApi } from './sunucu.js';
+import { egEsc } from '../ortak/metin.js';
+import { egAd, egAvatar } from './ogrenci-satiri.js';
 
 // ── Eğitmen yoklaması: yönetim panelindeki yoklama ekranının aynısı; sunucu üzerinden, yalnızca bugün ve geçmiş ──
 let EG_YOK = { sinifId: /** @type {string | null} */ (null), tarihler: /** @type {any[]} */ ([]) };
