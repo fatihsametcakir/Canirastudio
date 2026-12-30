@@ -83,7 +83,7 @@ select#std-sube-sel {
 }
 :root:root #pg-egitmenler .kart-acc-baslik,
 :root:root #pg-egitmen-panel .kart-acc-baslik {
-  --kart-renk: var(--sade-g);
+  --kart-renk: var(--sade-g) !important;
   color: var(--text) !important;
   font-weight: 600;
   letter-spacing: 0.07em;

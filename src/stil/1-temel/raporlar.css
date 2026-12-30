@@ -239,16 +239,16 @@
 }
 /* Açık tema: kartların renk değişkenleri çok koyuydu (hepsi aynı kara tonda görünüyordu); her karta ayrı canlı renk */
 :root[data-acik='1'] #pg-gelirgider .gg-grid > .gg-card:nth-child(1) {
-  --gg-c: #16a34a;
+  --gg-c: #16a34a !important;
 }
 :root[data-acik='1'] #pg-gelirgider .gg-grid > .gg-card:nth-child(2) {
-  --gg-c: #dc2626;
+  --gg-c: #dc2626 !important;
 }
 :root[data-acik='1'] #pg-gelirgider .gg-grid > .gg-card:nth-child(3) {
-  --gg-c: #0891b2;
+  --gg-c: #0891b2 !important;
 }
 :root[data-acik='1'] #pg-gelirgider .gg-grid > .gg-card:nth-child(4) {
-  --gg-c: #2563eb;
+  --gg-c: #2563eb !important;
 }
 :root[data-acik='1'] .gg-card-ikon {
   background: color-mix(in srgb, var(--gg-c) 38%, transparent) !important;
@@ -306,7 +306,7 @@
 }
 /* Gelir/Gider (açık tema): 5. kart 4. kartla aynı maviydi → turuncu */
 :root[data-acik='1'] #pg-gelirgider .gg-grid > .gg-card:nth-child(5) {
-  --gg-c: #ea7a0c;
+  --gg-c: #ea7a0c !important;
 }
 /* Gelir/Gider > Sınıf Detayları: kart zemini ve çerçevesi soldaki sınıf rengiyle (diğer ekranlardaki gruplu kartlar gibi) */
 #pg-sinif-detaylari .egitmen-pay-kart[style*='--grup-renk'] {
@@ -598,7 +598,7 @@
   top: 78px !important;
 }
 :root[data-acik='1'] #pg-gelirgider .gg-grid > .gg-card:nth-child(6) {
-  --gg-c: #a8690c;
+  --gg-c: #a8690c !important;
 }
 /* Gider Raporu: sıkı + belirgin satır aralıkları */
 :root:root:root #pg-gider-rapor #gider-rapor-content .gider-satir {
