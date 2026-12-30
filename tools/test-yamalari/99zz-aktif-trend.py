@@ -6,7 +6,7 @@ def uygula(s):
     m = re.sub(r"^import .*\n", '', m, flags=re.M).replace('export function baslat()', 'function baslat()')
     adlar = re.findall(r'^export function (\w+)', m, flags=re.M)
     m = m.replace('export function', 'function')
-    js = ("<script id=\"aktif-trend\">\n(function(){\nconst sarmala=(ad,yap)=>{window[ad]=yap(window[ad]);};\n" + m
+    js = ("<script id=\"aktif-trend\">\n(function(){\n" + m
           + ''.join(f'window.{a}={a};\n' for a in adlar) + "baslat();\n})();\n</script>\n")
     i = s.rindex('</body>')
     return s[:i] + js + s[i:]

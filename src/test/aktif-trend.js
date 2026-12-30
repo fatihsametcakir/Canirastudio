@@ -1,7 +1,8 @@
 import { S } from '../cekirdek/durum.js';
-import { sarmala } from '../cekirdek/ekler.js';
 import { simdikiZaman } from '../cekirdek/saat.js';
+import { ogKartBilgiAc } from '../ana-sayfa/ogrenci-dagilimi.js';
 import { L3, LC } from '../dil/ceviri.js';
+import { TRANSLATIONS } from '../dil/sozluk.js';
 import { ogSayilanAktifMi } from '../ogrenci/ogrenci-bilgi.js';
 
 // AKTİF ÖĞRENCİ TRENDİ (Fatih 31 Aralık 00:54; onay bekliyor, canlıya alınınca src/ana-sayfa/ altına taşınır).
@@ -191,7 +192,12 @@ function trendCizimi(L) {
 /** @param {string} ad @param {string} deger @param {string} [renk] */
 const kutu = (ad, deger, renk) =>
   `<div style="min-width:0;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:7px 8px;text-align:center;"><div style="font-size:10.5px;color:var(--text3);white-space:nowrap;">${ad}</div><div style="font-size:18px;font-weight:700;line-height:1.3;white-space:nowrap;color:${renk || 'var(--text)'};">${deger}</div></div>`;
-export function aktifTrendAc() {
+/** @param {Event} [ev] */
+export function aktifTrendAc(ev) {
+  if (ev) ev.stopPropagation();
+  const eski = document.getElementById('og-kart-bilgi');
+  if (eski) eski.remove();
+  ogKartBilgiAc(); // aynı pencere (zemin, geri tuşu, dışına dokununca kapanma); içi ekrana gelmeden değişir
   const ov = document.getElementById('og-kart-bilgi'),
     p = /** @type {HTMLElement | null} */ (ov && ov.querySelector('.ogb'));
   if (!p) return;
@@ -228,36 +234,30 @@ export function aktifTrendAc() {
         (yak
           ? `<div style="font-size:11.5px;color:var(--text3);line-height:1.5;margin-top:8px;">${L3('≈ ve kesik çizgi: yaklaşık. O aylarda pasife alma günleri henüz kaydedilmiyordu, sayı ödeme ve ders tarihlerinden hesaplandı. Silinen öğrenciler sayılmaz.', '≈ and dotted line: estimate. Deactivation dates were not recorded yet, so the number comes from payment and lesson dates. Deleted students are not counted.', '≈ и пунктир: приблизительно. Даты ухода тогда ещё не записывались, число рассчитано по оплатам и занятиям. Удалённые ученики не учтены.')}</div>`
           : '')) +
-    `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;"><button class="btn btn-ghost" onclick="aktifTrendGeri()">‹ ${L3('Dağılım', 'Breakdown', 'Состав')}</button><button class="btn btn-accent" onclick="document.getElementById('og-kart-bilgi').remove()">${L3('Tamam', 'OK', 'ОК')}</button></div>`;
+    `<button class="btn btn-accent" style="width:100%;margin-top:12px;" onclick="document.getElementById('og-kart-bilgi').remove()">${L3('Tamam', 'OK', 'ОК')}</button>`;
   p.scrollTop = 0;
   const g = p.querySelector('.at-graf');
   if (g) g.scrollLeft = g.scrollWidth;
 }
-export function aktifTrendGeri() {
-  const ov = document.getElementById('og-kart-bilgi');
-  if (ov) ov.remove();
-  window.ogKartBilgiAc();
-}
-// 'Dağılımı gör' penceresinde kişi sayısının sağına 'Grafik' düğmesi
+// Aktif Öğrenci kartı: 'Dağılımı gör ›' yerine 'Detay' + yanında küçük kare grafik düğmesi (Fatih 31 Aralık 01:08).
+// 'Detay' kutusu üç dilde de aynı ve en uzun yazıya (Details / Детали) yetecek genişliktedir, yazı küçülmez
 export function baslat() {
-  sarmala(
-    'ogKartBilgiAc',
-    asil =>
-      function (ev) {
-        const r = asil.apply(this, arguments),
-          sol = document.querySelector('#og-kart-bilgi .ogb-sol');
-        const sayi = /** @type {HTMLElement | null} */ (sol && sol.children[1]);
-        if (sayi) {
-          const d = document.createElement('div');
-          d.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:10px;';
-          sayi.replaceWith(d);
-          d.appendChild(sayi);
-          d.insertAdjacentHTML(
-            'beforeend',
-            `<button class="btn btn-ghost" id="at-dugme" style="width:auto;flex:none;padding:9px 14px;white-space:nowrap;" onclick="event.stopPropagation();aktifTrendAc()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px;"><path d="M3 17l6-6 4 4 8-9M15 6h6v6"/></svg>${L3('Grafik', 'Chart', 'График')}</button>`
-          );
-        }
-        return r;
-      }
+  TRANSLATIONS.tr.og_dagilim_gor = 'Detay';
+  const pil = /** @type {HTMLElement | null} */ (document.querySelector('.stat-card.s1 > .og-bilgi-pil'));
+  if (!pil) return;
+  const yazi = /** @type {HTMLElement} */ (pil.firstElementChild);
+  yazi.textContent = 'Detay';
+  if (pil.lastElementChild !== yazi) /** @type {Element} */ (pil.lastElementChild).remove();
+  const ORTAK =
+    'box-sizing:border-box;height:26px;margin:0;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;';
+  pil.style.cssText = ORTAK + 'width:52px;padding:0;font-size:11px;';
+  const d = document.createElement('div');
+  d.id = 'at-dugmeler';
+  d.style.cssText = 'grid-column:2;justify-self:end;display:flex;align-items:center;gap:4px;margin-right:-7px;';
+  pil.replaceWith(d);
+  d.appendChild(pil);
+  d.insertAdjacentHTML(
+    'beforeend',
+    `<button type="button" class="og-bilgi-pil" id="at-dugme" aria-label="Aktif Öğrenci Trendi" style="${ORTAK}width:26px;padding:0;" onclick="aktifTrendAc(event)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-9M15 6h6v6"/></svg></button>`
   );
 }
