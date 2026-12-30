@@ -186,6 +186,7 @@ function renderOzel(){
   const el=document.getElementById('ozel-list');
   const liste=ozelDersOgrencileri();
   ozelOgEgitmenSelKur();
+  {const say=document.getElementById('ozsek-sayi'),n=String(ozelAktifOgrenciSayisi(OZEL_OG_EG));if(say&&say.textContent!==n)say.textContent=n;} // sekmede aktif öğrenci sayısı, seçili eğitmene göre
   if(!liste.length){el.innerHTML='<div class="empty"><div class="empty-icon">✦</div><div class="empty-text">'+t('ozel_bos')+'<br>'+t('ozel_bos_alt')+'</div>'+bosCta('İlk özel ders öğrencisini ekle','ozelEkleBaslat()')+'</div>';return;}
   // Kayıt sırası: her öğrencinin ilk özel paketinin oluşturulma tarihine göre (en eski önce)
   // reduce kullanılıyor (Math.min(...array) yerine) — çok sayıda paket kaydı olsa bile çökme riski olmasın
@@ -712,6 +713,7 @@ function renderOgDetay(){
           ${(()=>{let _oz=null;try{_oz=kayitOzet(og.id,si.id,true);}catch(e){}if(!_oz)return `<div style="min-width:0;"><div style="font-size:14px;font-weight:600;">${si.ad}</div><div style="font-size:12px;color:var(--text3);">${si.gun} · ${si.saat}</div></div>`;
             return `<div class="cs-ust"><div style="min-width:0;flex:1;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${si.ad}</div>${_oz.sag}</div>`+_oz.alt.replace('<div class="bil-satir bil-sar" style="font-size:11px;margin-top:4px;">','<div class="bil-satir bil-sar" style="font-size:11px;margin-top:4px;"><span class="bil-hap">'+(si.gun||'')+(si.saat?' · '+si.saat:'')+'</span>');})()}
           ${tasiBlok}
+          ${sinifCikarDugme(og.id,si.id,`ogDetaySinifSil('${si.id}','${k?k.id:''}')`)}
         </div>`;
       }).join('');
     } else {

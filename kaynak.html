@@ -3679,7 +3679,7 @@ try{
     <button class="btn btn-accent btn-sm ust-ekle-btn" onclick="ozelEkleBaslat()" data-i18n="btn_yeni_ozel">＋ Yeni Özel Ders</button>
     </div>
     <div class="tab-row">
-      <button class="tab-btn" id="ozsek-liste" onclick="ozelSekme('liste')" data-i18n="nav_ogrenciler">Öğrenciler</button>
+      <button class="tab-btn" id="ozsek-liste" onclick="ozelSekme('liste')"><span data-i18n="nav_ogrenciler">Öğrenciler</span> <span class="n" id="ozsek-sayi" style="margin-left:5px;font-size:.88em;opacity:.8;font-variant-numeric:tabular-nums;"></span></button>
       <button class="tab-btn active" id="ozsek-takvim" onclick="ozelSekme('takvim')" data-i18n="btn_haftalik_takvim">📅 Haftalık Takvim</button>
     </div>
     <div id="ozel-og-eg-kutu" style="display:none;margin:0 0 4px;"><select id="ozel-og-egitmen-sel" class="tema-sel" aria-label="Eğitmen" onchange="ozelOgEgitmenSec(this.value)" style="width:100%;min-width:0;"></select></div>
@@ -14541,6 +14541,15 @@ function ogSadeceOzelMi(og){
   if(og.asistan||ogAcikKayitlar(og.id).length)return false;
   return !!og.sadeceOzelDers||S.ozelPaketler.some(p=>p.ogrenciId===og.id);
 }
+// Aktif özel ders öğrencisi sayısı: Öğrenciler'deki 'Özel Ders Öğrencileri' kartıyla aynı kural (pasif öğrenci ve asistan sayılmaz)
+function ozelAktifOgrenciSayisi(egitmenId='hepsi'){
+  return S.ogrenciler.filter(o=>{
+    if(o.asistan||(o.durum||'aktif')!=='aktif')return false;
+    const pk=S.ozelPaketler.filter(p=>p.ogrenciId===o.id);
+    if(!pk.length)return !!o.sadeceOzelDers&&egitmenId==='hepsi'&&!S.siniflar.some(si=>(si.kayitlar||[]).some(k=>k.ogrenciId===o.id)); // işaretli, paketi henüz girilmemiş
+    return pk.some(p=>ozelPaketAktifMi(p)&&(egitmenId==='hepsi'||(p.egitmenIds||[]).includes(egitmenId)));
+  }).length;
+}
 async function ogSadeceOzelIsaretle(ogId){
   const og=S.ogrenciler.find(o=>o.id===ogId);
   if(!og||og.asistan||og.sadeceOzelDers||ogAcikKayitlar(ogId).length)return;
@@ -15081,6 +15090,7 @@ function renderOzel(){
   const el=document.getElementById('ozel-list');
   const liste=ozelDersOgrencileri();
   ozelOgEgitmenSelKur();
+  {const say=document.getElementById('ozsek-sayi'),n=String(ozelAktifOgrenciSayisi(OZEL_OG_EG));if(say&&say.textContent!==n)say.textContent=n;} // sekmede aktif öğrenci sayısı, seçili eğitmene göre
   if(!liste.length){el.innerHTML='<div class="empty"><div class="empty-icon">✦</div><div class="empty-text">'+t('ozel_bos')+'<br>'+t('ozel_bos_alt')+'</div>'+bosCta('İlk özel ders öğrencisini ekle','ozelEkleBaslat()')+'</div>';return;}
   // Kayıt sırası: her öğrencinin ilk özel paketinin oluşturulma tarihine göre (en eski önce)
   // reduce kullanılıyor (Math.min(...array) yerine) — çok sayıda paket kaydı olsa bile çökme riski olmasın

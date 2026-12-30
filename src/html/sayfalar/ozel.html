@@ -8,7 +8,7 @@
     <button class="btn btn-accent btn-sm ust-ekle-btn" onclick="ozelEkleBaslat()" data-i18n="btn_yeni_ozel">＋ Yeni Özel Ders</button>
     </div>
     <div class="tab-row">
-      <button class="tab-btn" id="ozsek-liste" onclick="ozelSekme('liste')" data-i18n="nav_ogrenciler">Öğrenciler</button>
+      <button class="tab-btn" id="ozsek-liste" onclick="ozelSekme('liste')"><span data-i18n="nav_ogrenciler">Öğrenciler</span> <span class="n" id="ozsek-sayi" style="margin-left:5px;font-size:.88em;opacity:.8;font-variant-numeric:tabular-nums;"></span></button>
       <button class="tab-btn active" id="ozsek-takvim" onclick="ozelSekme('takvim')" data-i18n="btn_haftalik_takvim">📅 Haftalık Takvim</button>
     </div>
     <div id="ozel-og-eg-kutu" style="display:none;margin:0 0 4px;"><select id="ozel-og-egitmen-sel" class="tema-sel" aria-label="Eğitmen" onchange="ozelOgEgitmenSec(this.value)" style="width:100%;min-width:0;"></select></div>

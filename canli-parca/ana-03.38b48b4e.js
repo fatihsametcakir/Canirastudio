@@ -2216,8 +2216,8 @@ function zincirDonemBasi(od,zincirBitis,odemeIlkDers,ogId,siId,gecersizFn,dateSt
   if(od.sinir4){let _k=0,_t=new Date(sn);while(_t<odemeIlkDers&&_k<4){if(!gecersizFn(dateStrFn(_t)))_k++;_t=sinifSonrakiDers(_si,_t);}if(_k>=4)return odemeIlkDers;}
   else if(Math.round((odemeIlkDers-sn)/86400000)-_pg>28)return odemeIlkDers;
   const bas=dateStrFn(zincirBitis),son=od.tarih||'';
-  const ara=(S.ogrenciGecmisi||[]).some(e=>e.ogrenciId===ogId&&e.tarih&&e.tarih>bas&&e.tarih<=son&&((e.olay==='pasif'&&!(pasifAr&&pasifAr.some(a=>a[0]===e.tarih)))||((e.olay==='cikis'||e.olay==='giris')&&e.sinifId===siId)));
-  return ara?odemeIlkDers:sn;
+  const ara=(S.ogrenciGecmisi||[]).some(e=>e.ogrenciId===ogId&&e.tarih&&e.tarih>bas&&e.tarih<=son&&((e.olay==='pasif'&&!(pasifAr&&pasifAr.some(a=>a[0]===e.tarih)))||((e.olay==='cikis'||e.olay==='giris')&&e.sinifId===siId&&!(e.cikarma&&(od.olusturma||0)<(e.olusturma||0)))));
+  return ara?odemeIlkDers:sn; // cikarma: 'Sınıftan Çıkar' ödemeden SONRA yapıldıysa ödemenin ders günleri kaymaz
 }
 // Bir öğrencinin bir sınıftaki ödemelerinden, GÜNCEL TARİHİ GERÇEKTEN KAPSAYAN
 // (süresi henüz dolmamış) ödemeyi bulur. Süresi geçmiş ödemeler döndürülmez.
@@ -3586,6 +3586,7 @@ function openKayitIslem(siId,kayitId){
       </div>
       <div class="kt-not">${turKilit?L3('Paketinde ders hakkı var. Tür, dersler bitince değiştirilebilir.','The package still has lessons. The type can be changed once they are used.','В пакете ещё есть занятия. Тип можно изменить, когда они закончатся.'):L3('Kaydırın ya da dokunun; değişiklik onayınızla yapılır.','Swipe or tap; the change is made after you confirm.','Проведите или нажмите; изменение — после подтверждения.')}</div>
     </div>
+    ${sinifCikarDugme(k.ogrenciId,siId,'silKayit()')}
 `;
   const og2=S.ogrenciler.find(o=>o.id===k.ogrenciId);
   const pasifeBtn=document.getElementById('btn-pasife-al');
@@ -4451,45 +4452,141 @@ async function odemeOnarimUygula(){
 // ── SINIFTAN ÇIKAR (sınıf içi ve öğrenci detayı ortak) ─────────────────
 // Eğitmen hakedişi etkilenmesin diye paket kayıtlı öğrencinin ödemeleri paketTipi ile
 // işaretlenir: kayıt silindikten sonra da ödemeler ders tarihlerine göre aynen sayılır.
-// Çıkarma iade YAPMAZ; kalan ders için iade gerekiyorsa önce "Öğrenciyi Pasife Al" kullanılır.
-function sinifCikarUyariMetni(ogId,siId){
-  const og=S.ogrenciler.find(o=>o.id===ogId),si=S.siniflar.find(s=>s.id===siId);
-  let m=`${og?((og.ad||'')+' '+(og.soyad||'')).trim():'Öğrenci'}, ${si?si.ad:'sınıf'} sınıfından çıkarılacak. Ödemeleri ve eğitmen hakedişi aynen kalır (ödemeler ders tarihlerine göre sayılmaya devam eder).`;
-  const c=ogrenciIadeHesapla(ogId).siniflar.find(x=>x.si.id===siId);
-  if(c&&c.tutar>0)m+=` Bu sınıfta ödemesi alınmış ${c.kalanDers} ders kaldı (${Math.round(c.tutar).toLocaleString('tr-TR')} ₺); çıkarınca iade yapılmaz. İade gerekiyorsa önce "Öğrenciyi Pasife Al" ile iadeyi kaydet.`;
-  return m;
+// KURAL (Fatih 30 Aralık): ders hakkı 0 ve altındaysa çıkarılır; dersi olan yalnız taşınır ya da dersi bitince çıkarılır.
+/** Ders hakkı olan öğrenci çıkarılamaz (yalnız taşınır): kalan ders sayısı, çıkarılabiliyorsa 0 (teknik adı: guard clause)
+ * @param {string} ogId @param {string} siId */
+function sinifCikarEngel(ogId, siId) {
+  const si = S.siniflar.find(s => s.id === siId),
+    k = si && (si.kayitlar || []).find(x => x.ogrenciId === ogId);
+  if (!k || k.tip !== 'paket') return 0;
+  const h = hesaplaKayit(ogId, siId);
+  return Math.max(0, (h && h.hak) || 0);
 }
-async function ogrenciSinifCikarCekirdek(siId,kayitId,ek){
-  const si=S.siniflar.find(s=>s.id===siId);
-  const k=si&&(si.kayitlar||[]).find(x=>x.id===kayitId);
-  if(!k)return false;
-  if(k.tip==='paket')await paketOdemeleriniIsaretle(k.ogrenciId,siId);
-  const kayitlar=si.kayitlar.filter(x=>x.id!==kayitId);
-  await db.collection('siniflar').doc(siId).update({kayitlar});
-  const i=S.siniflar.findIndex(x=>x.id===siId);
-  if(i>=0)S.siniflar[i]={...S.siniflar[i],kayitlar};
-  await ogrenciOlayEkle(k.ogrenciId,siId,si.ad,'cikis',null,null,ek);
-  if(k.manuelHak>0)await ogrenciOlayEkle(k.ogrenciId,siId,si.ad,'hak_degisti',null,null,{...(ek||{}),ozet:k.manuelHak+' manuel ders kaydıyla sınıftan çıkarıldı',manuel:{tur:'sil',adet:k.manuelHak}});
-  _poll('siniflar');_poll('odemeler');
+/** @param {number} n */
+function sinifCikarEngelMetni(n) {
+  return L3(
+    `${n} dersi var: yalnız taşınabilir`,
+    `${n} lesson${n > 1 ? 's' : ''} left: move only`,
+    `Осталось уроков: ${n}, только перевод`
+  );
+}
+/** @param {string} ogId @param {string} siId */
+function sinifCikarDugme(ogId, siId, eylem) {
+  const kapali = sinifCikarEngel(ogId, siId) > 0;
+  return `<button type="button" class="btn btn-danger btn-sm tek-satir-sigdir sinif-cikar-btn${kapali ? ' dondur-kapali' : ''}" data-fix="1" aria-disabled="${kapali}" style="width:100%;margin-top:4px;white-space:nowrap;" onclick="${eylem}">${L3('Sınıftan Çıkar', 'Remove From Class', 'Убрать из группы')}</button>`;
+}
+/** @param {string} ogId @param {string} siId */
+function sinifCikarUyariMetni(ogId, siId) {
+  const og = S.ogrenciler.find(o => o.id === ogId),
+    si = S.siniflar.find(s => s.id === siId);
+  const ad = og ? ((og.ad || '') + ' ' + (og.soyad || '')).trim() : '?',
+    sn = si ? si.ad : '?',
+    h = hesaplaKayit(ogId, siId),
+    borc = h && (h.borc) > 0 ? h.borc : 0;
+  return (
+    L3(
+      `${ad}, "${sn}" sınıfından çıkarılacak. Eski ödemeleri ve eğitmen payı aynen kalır.`,
+      `${ad} will be removed from "${sn}". Past payments and the instructor share stay as they are.`,
+      `${ad}: удаление из группы «${sn}». Прошлые оплаты и доля преподавателя не изменятся.`
+    ) +
+    (borc
+      ? ' ' +
+        L3(
+          `Ödemesi bekleyen ${borc} dersi var (−${borc}); çıkarınca bu sayı silinir ve bekleyenler listesinden düşer.`,
+          `${borc} unpaid lesson${borc > 1 ? 's' : ''} (−${borc}) will be cleared and the student leaves the pending list.`,
+          `Неоплаченных уроков: ${borc} (−${borc}); после удаления они исчезнут из списка ожидания оплаты.`
+        )
+      : '')
+  );
+}
+/** Ödeme işaretleri + sınıf kaydı + geçmiş TEK seferde yazılır; yazılamazsa hiçbir şey değişmez (teknik adı: atomic write)
+ * @param {string} siId @param {string} kayitId */
+async function ogrenciSinifCikarCekirdek(siId, kayitId, ek) {
+  const si = S.siniflar.find(s => s.id === siId);
+  if (!si) return false;
+  const taze = await db.collection('siniflar').doc(siId).get(); // başka cihazda eklenen öğrenci silinmesin
+  const liste = (taze.exists ? taze.data().kayitlar : si.kayitlar) || [];
+  const k = liste.find(x => x.id === kayitId);
+  if (!k) return false;
+  const kayitlar = liste.filter(x => x.id !== kayitId);
+  const isaret =
+    k.tip === 'paket' ? S.odemeler.filter(o => o.ogrenciId === k.ogrenciId && o.sinifId === siId && !o.paketTipi) : [];
+  const olaylar = [ogrenciOlayKaydi(k.ogrenciId, siId, si.ad, 'cikis', null, null, { ...(ek || {}), cikarma: true })];
+  if ((k.manuelHak) > 0)
+    olaylar.push(
+      ogrenciOlayKaydi(k.ogrenciId, siId, si.ad, 'hak_degisti', null, null, {
+        ...(ek || {}),
+        ozet: k.manuelHak + ' manuel ders kaydıyla sınıftan çıkarıldı',
+        manuel: { tur: 'sil', adet: k.manuelHak }
+      })
+    );
+  const ops = [
+    { col: 'siniflar', id: siId, update: { kayitlar } },
+    ...isaret.map(o => ({ col: 'odemeler', id: o.id, update: { paketTipi: true } })),
+    ...olaylar.map(o => ({ col: 'ogrenciGecmisi', add: o }))
+  ];
+  const ids = await db.atomik(ops),
+    bas = ops.length - olaylar.length;
+  { const i = S.siniflar.findIndex(x => x.id === siId); if (i >= 0) S.siniflar[i] = { ...S.siniflar[i], kayitlar }; }
+  isaret.forEach(o => { const i = S.odemeler.findIndex(x => x.id === o.id); if (i >= 0) S.odemeler[i] = { ...S.odemeler[i], paketTipi: true }; });
+  olaylar.forEach((o, i) => {
+    if (!S.ogrenciGecmisi.some(g => g.id === ids[bas + i])) S.ogrenciGecmisi.push({ ...o, id: ids[bas + i] });
+  });
+  _poll('siniflar');
+  _poll('odemeler');
   return true;
 }
-async function silKayit(){
-  const si=S.siniflar.find(s=>s.id===CUR_SINIF);
-  const k=si&&(si.kayitlar||[]).find(x=>x.id===CUR_KAYIT);
-  if(!k)return;
-  const sid=CUR_SINIF;
-  confirm_('Sınıftan Çıkar',onayMesaji(sinifCikarUyariMetni(k.ogrenciId,sid),'sinif_cikar'),async()=>{
-    if(await sinifCikarOnayaGonder(sid,k))closeModal('m-kayit-islem');
-  });
+/** @param {string} siId @param {string} kayitId */
+function sinifCikarBasla(siId, kayitId, sonra) {
+  const si = S.siniflar.find(s => s.id === siId);
+  const k = si && (si.kayitlar || []).find(x => x.id === kayitId);
+  if (!k) return;
+  const n = sinifCikarEngel(k.ogrenciId, siId);
+  if (n > 0) {
+    showToast(sinifCikarEngelMetni(n), 'error');
+    return;
+  }
+  confirm_(
+    L3('Sınıftan Çıkar', 'Remove From Class', 'Убрать из группы'),
+    onayMesaji(sinifCikarUyariMetni(k.ogrenciId, siId), 'sinif_cikar'),
+    async () => {
+      try {
+        if (await sinifCikarOnayaGonder(siId, k)) {
+          renderAll();
+          sonra();
+        }
+      } catch (e) {
+        showToast(
+          L3(
+            'Çıkarılamadı, hiçbir şey değişmedi: ',
+            'Not removed, nothing changed: ',
+            'Не удалось, ничего не изменено: '
+          ) + (e.message || e),
+          'error'
+        );
+      }
+    }
+  );
+}
+// Kayıt İşlemleri penceresinden
+function silKayit() {
+  sinifCikarBasla((CUR_SINIF), (CUR_KAYIT), () => closeModal('m-kayit-islem'));
+}
+// Öğrenci Detayı → Sınıflar'dan
+/** @param {string} siId @param {string} kayitId */
+function ogDetaySinifSil(siId, kayitId) {
+  sinifCikarBasla(siId, kayitId, () => renderOgDetay());
 }
 async function sinifCikarOnayaGonder(siId,k){
   const si=S.siniflar.find(s=>s.id===siId),og=S.ogrenciler.find(o=>o.id===k.ogrenciId);
   return onayIste('sinif_cikar',siId+':'+k.id,og?(og.ad+' '+(og.soyad||'')).trim():'?',[(si?si.ad:'?')+' sınıfından çıkarılacak'],[],{siId,kayitId:k.id});
 }
 ONAY_ISLEM.sinif_cikar=async(a,ek)=>{
-  const si=S.siniflar.find(s=>s.id===a.siId);
-  if(!si||!(si.kayitlar||[]).some(x=>x.id===a.kayitId))throw new OnayGecersiz();
-  await ogrenciSinifCikarCekirdek(a.siId,a.kayitId,ek);
+  const si=S.siniflar.find(s=>s.id===a.siId),k=si&&(si.kayitlar||[]).find(x=>x.id===a.kayitId);
+  if(!k)throw new OnayGecersiz();
+  // Onay beklerken ödeme girildiyse dersi vardır: artık çıkarılamaz
+  const n=sinifCikarEngel(k.ogrenciId,a.siId);if(n>0)throw new Error(sinifCikarEngelMetni(n));
+  if(!(await ogrenciSinifCikarCekirdek(a.siId,a.kayitId,ek)))throw new OnayGecersiz();
 };
 // "İşlemler" panelindeki "Öğrenciyi Pasife Al/Aktife Al" butonu — öğrencinin
 // GENEL (tüm sınıflardaki) durumunu değiştirir. Kayıt hiçbir sınıftan
@@ -7034,6 +7131,15 @@ function ogDetayHepsi(){OG_KAPSAM='';renderOgDetay();}
 function ogSadeceOzelMi(og){
   if(og.asistan||ogAcikKayitlar(og.id).length)return false;
   return !!og.sadeceOzelDers||S.ozelPaketler.some(p=>p.ogrenciId===og.id);
+}
+// Aktif özel ders öğrencisi sayısı: Öğrenciler'deki 'Özel Ders Öğrencileri' kartıyla aynı kural (pasif öğrenci ve asistan sayılmaz)
+function ozelAktifOgrenciSayisi(egitmenId='hepsi'){
+  return S.ogrenciler.filter(o=>{
+    if(o.asistan||(o.durum||'aktif')!=='aktif')return false;
+    const pk=S.ozelPaketler.filter(p=>p.ogrenciId===o.id);
+    if(!pk.length)return !!o.sadeceOzelDers&&egitmenId==='hepsi'&&!S.siniflar.some(si=>(si.kayitlar||[]).some(k=>k.ogrenciId===o.id)); // işaretli, paketi henüz girilmemiş
+    return pk.some(p=>ozelPaketAktifMi(p)&&(egitmenId==='hepsi'||(p.egitmenIds||[]).includes(egitmenId)));
+  }).length;
 }
 async function ogSadeceOzelIsaretle(ogId){
   const og=S.ogrenciler.find(o=>o.id===ogId);
