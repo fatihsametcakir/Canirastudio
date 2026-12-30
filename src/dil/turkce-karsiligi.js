@@ -51,10 +51,14 @@ export function trkRev() {
 }
 export function trkMetin(n) {
   var v = n.nodeValue,
-    o = TX_ORJ.get(n);
-  if (o && o.out === v) return o.tr;
-  var tv = v.trim();
+    o = TX_ORJ.get(n),
+    tv = v.trim();
   if (!tv) return null;
+  // Aynı çeviri iki Türkçe metne denk gelebilir ('Details' = 'Detay' ve 'Dağılımı gör'): öğenin kendi çeviri anahtarı varsa onun Türkçesi esastır
+  var ank = n.parentElement && n.parentElement.getAttribute('data-i18n'),
+    ta = ank && TRANSLATIONS.tr[ank];
+  if (typeof ta === 'string' && String(TRANSLATIONS[LANG][ank]).trim() === tv) return v.replace(tv, () => ta.trim());
+  if (o && o.out === v) return o.tr;
   if (TRK_REV[tv] !== undefined && !TRK_BEL[tv]) return v.replace(tv, TRK_REV[tv]);
   var m = /^([^\p{L}\p{N}]*)([\s\S]*?)([^\p{L}\p{N}]*)$/u.exec(tv);
   if (m && m[2] && TRK_REV[m[2]] !== undefined && !TRK_BEL[m[2]]) return v.replace(tv, m[1] + TRK_REV[m[2]] + m[3]);

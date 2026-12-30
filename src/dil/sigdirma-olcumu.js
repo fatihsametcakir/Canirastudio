@@ -111,7 +111,8 @@ export function icTasar(el) {
     [].forEach.call(el.children, function (c) {
       tw += c.getBoundingClientRect().width;
     });
-    return tw / olcek(el) > cw - 1;
+    // İç boşluğu yoksa kutu yazısı kadar geniştir: tam oturması taşma değildir (aşağıdaki kuralla aynı)
+    return tw / olcek(el) > cw + (ic ? -1 : 1);
   }
   var r = document.createRange();
   r.selectNodeContents(el);

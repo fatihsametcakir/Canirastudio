@@ -177,7 +177,7 @@ function trKilit() {
     if (
       YOK.test(el.tagName) ||
       el.closest(
-        'svg,#toast-container,.toast,.drawer-hizli,.stat-val,#portal-hos-geldin,.bil-satir,.oc-ust-sag,.bld-haplar,#od-ay-grid,.sg-sayac,#ben-ad-btn'
+        'svg,#toast-container,.toast,.topbar-title,.drawer-hizli,.stat-val,#portal-hos-geldin,.bil-satir,.oc-ust-sag,.bld-haplar,#od-ay-grid,.sg-sayac,#ben-ad-btn'
       )
     )
       continue;
@@ -343,7 +343,9 @@ function hepsi() {
     var el = tum[i];
     if (
       YOK.test(el.tagName) ||
-      el.closest('svg,.drawer-hizli,.stat-val,#portal-hos-geldin,.bil-satir,.oc-ust-sag,.bld-haplar,#od-ay-grid')
+      el.closest(
+        'svg,.topbar-title,.drawer-hizli,.stat-val,#portal-hos-geldin,.bil-satir,.oc-ust-sag,.bld-haplar,#od-ay-grid'
+      )
     )
       continue;
     if (el.__trk || el.closest('[data-trk]')) continue;
