@@ -85,12 +85,15 @@ export function renderOdemeler() {
     !aramaKucuk || (ad + ' ' + (soyad || '')).toLocaleLowerCase('tr').includes(aramaKucuk);
   // Özel dersler grubu
   const ozelListe = ozelDersOgrencileri().filter(og => aramaEslesir(og.ad, og.soyad));
-  // Ödemesi eksik olan özel ders öğrencileri listenin en üstünde (kalan sıra aynı; yalnızca gösterim sırası)
+  // Sıra, Özel Dersler sayfasıyla aynı: ödemesi eksik → devam eden → paketi biten; her grupta ada göre (yalnızca gösterim)
   {
-    const _ek = og =>
-      S.ozelPaketler.filter(p => p.ogrenciId === og.id).reduce((t0, p) => t0 + ozelPaketEksikTutar(p), 0) > 0 ? 0 : 1;
-    const _s = ozelListe.map((og, i) => ({ og, i, k: _ek(og) }));
-    _s.sort((x, y) => x.k - y.k || x.i - y.i);
+    const _sira = og => {
+      const pk = S.ozelPaketler.filter(p => p.ogrenciId === og.id);
+      return pk.some(p => ozelPaketEksikTutar(p) > 0) ? 0 : pk.some(ozelPaketAktifMi) ? 1 : 2;
+    };
+    const _ad = og => (og.ad || '') + ' ' + (og.soyad || '');
+    const _s = ozelListe.map(og => ({ og, k: _sira(og) }));
+    _s.sort((x, y) => x.k - y.k || _ad(x.og).localeCompare(_ad(y.og), 'tr'));
     ozelListe.splice(0, ozelListe.length, ..._s.map(x => x.og));
   }
   if (ozelListe.length) {

@@ -181,18 +181,22 @@ export function renderOgrenciler() {
       ? '<span class="badge badge-gray" style="font-size:9px;padding:1px 5px;">' + t('filter_pasif') + '</span>'
       : '';
     const _ak = p || ozelSatir ? [] : ogAcikKayitlar(og.id);
-    const ozelRozet = !ozelSatir
-      ? ''
-      : (ogAcikKayitlar(og.id).length
-          ? '<span class="badge badge-green og-grup-roz" style="font-size:9px;padding:1px 5px;flex:none;white-space:nowrap;">' +
-            L3('Grup Dersi', 'Group Class', 'В группе') +
-            '</span>'
-          : '') +
-        (!p && ogOzelDurum(og) === 'pasif'
-          ? '<span class="badge badge-gray" style="font-size:9px;padding:1px 5px;flex:none;white-space:nowrap;">' +
-            L3('Paketi Bitti', 'No Package', 'Нет пакета') +
-            '</span>'
-          : '');
+    // Özel ders paketi bitmiş, hiçbir sınıfta da kaydı yok: 'Sınıfsız'da neden durduğu görünsün
+    const paketiBitti =
+      !p &&
+      ogOzelDurum(og) === 'pasif' &&
+      (ozelSatir || !S.siniflar.some(si => (si.kayitlar || []).some(k => k.ogrenciId === og.id)));
+    const ozelRozet =
+      (ozelSatir && ogAcikKayitlar(og.id).length
+        ? '<span class="badge badge-green og-grup-roz" style="font-size:9px;padding:1px 5px;flex:none;white-space:nowrap;">' +
+          L3('Grup Dersi', 'Group Class', 'В группе') +
+          '</span>'
+        : '') +
+      (paketiBitti
+        ? '<span class="badge badge-gray" style="font-size:9px;padding:1px 5px;flex:none;white-space:nowrap;">' +
+          L3('Paketi Bitti', 'No Package', 'Нет пакета') +
+          '</span>'
+        : '');
     const _buSinif = !goster && sn; // sınıf grubunun içindeki satır: yalnızca O sınıftaki kayda bakılır
     const donuk = _ak.some(x => x.k.donduruldu && (!_buSinif || x.si.ad === sn));
     const karma = donuk && !_buSinif && _ak.some(x => !x.k.donduruldu); // düz liste: bir sınıfı donuk, bir sınıfı açık

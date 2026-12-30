@@ -186,6 +186,7 @@ function renderOzel(){
   const el=document.getElementById('ozel-list');
   const liste=ozelDersOgrencileri();
   ozelOgEgitmenSelKur();
+  {const say=document.getElementById('ozsek-sayi'),n=String(ozelAktifOgrenciSayisi(OZEL_OG_EG));if(say&&say.textContent!==n)say.textContent=n;} // sekmede aktif öğrenci sayısı, seçili eğitmene göre
   if(!liste.length){el.innerHTML='<div class="empty"><div class="empty-icon">✦</div><div class="empty-text">'+t('ozel_bos')+'<br>'+t('ozel_bos_alt')+'</div>'+bosCta('İlk özel ders öğrencisini ekle','ozelEkleBaslat()')+'</div>';return;}
   // Kayıt sırası: her öğrencinin ilk özel paketinin oluşturulma tarihine göre (en eski önce)
   // reduce kullanılıyor (Math.min(...array) yerine) — çok sayıda paket kaydı olsa bile çökme riski olmasın
@@ -346,8 +347,9 @@ function renderOdemeler(){try{setTimeout(odemeSatirSigdir,0);}catch(e){}
   const aramaEslesir=(ad,soyad)=>!aramaKucuk||(ad+' '+(soyad||'')).toLocaleLowerCase('tr').includes(aramaKucuk);
   // Özel dersler grubu
   const ozelListe=ozelDersOgrencileri().filter(og=>aramaEslesir(og.ad,og.soyad));
-  // Ödemesi eksik olan özel ders öğrencileri listenin en üstünde (kalan sıra aynı; yalnızca gösterim sırası)
-  {const _ek=og=>S.ozelPaketler.filter(p=>p.ogrenciId===og.id).reduce((t0,p)=>t0+ozelPaketEksikTutar(p),0)>0?0:1;const _s=ozelListe.map((og,i)=>({og,i,k:_ek(og)}));_s.sort((x,y)=>x.k-y.k||x.i-y.i);ozelListe.splice(0,ozelListe.length,..._s.map(x=>x.og));}
+  // Sıra, Özel Dersler sayfasıyla aynı: ödemesi eksik → devam eden → paketi biten; her grupta ada göre (yalnızca gösterim)
+  {const _sira=og=>{const pk=S.ozelPaketler.filter(p=>p.ogrenciId===og.id);return pk.some(p=>ozelPaketEksikTutar(p)>0)?0:pk.some(ozelPaketAktifMi)?1:2;},_ad=og=>(og.ad||'')+' '+(og.soyad||'');
+   const _s=ozelListe.map(og=>({og,k:_sira(og)}));_s.sort((x,y)=>x.k-y.k||_ad(x.og).localeCompare(_ad(y.og),'tr'));ozelListe.splice(0,ozelListe.length,..._s.map(x=>x.og));}
   if(ozelListe.length){
     const acik=aramaKucuk?true:ODEME_ACIK.has('_ozel_');
     html+=`<div class="odeme-sinif-grup" style="--grup-renk:var(--purple);"><div class="odeme-sinif-baslik" onclick="toggleOdemeSinif('_ozel_')" style="--grup-renk:var(--purple);"><div><div class="odeme-sinif-adi" style="color:var(--purple);">${t('ozel_dersler')}</div><div style="font-size:12px;color:var(--text2);margin-top:2px;">${ogrenciAdet(ozelListe.length)}</div></div><span class="odeme-sinif-chevron${acik?' open':''}" id="odeme-chev-_ozel_">›</span></div><div class="odeme-sinif-body${acik?' open':''}" id="odeme-body-_ozel_">`;
@@ -712,6 +714,7 @@ function renderOgDetay(){
           ${(()=>{let _oz=null;try{_oz=kayitOzet(og.id,si.id,true);}catch(e){}if(!_oz)return `<div style="min-width:0;"><div style="font-size:14px;font-weight:600;">${si.ad}</div><div style="font-size:12px;color:var(--text3);">${si.gun} · ${si.saat}</div></div>`;
             return `<div class="cs-ust"><div style="min-width:0;flex:1;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${si.ad}</div>${_oz.sag}</div>`+_oz.alt.replace('<div class="bil-satir bil-sar" style="font-size:11px;margin-top:4px;">','<div class="bil-satir bil-sar" style="font-size:11px;margin-top:4px;"><span class="bil-hap">'+(si.gun||'')+(si.saat?' · '+si.saat:'')+'</span>');})()}
           ${tasiBlok}
+          ${sinifCikarDugme(og.id,si.id,`ogDetaySinifSil('${si.id}','${k?k.id:''}')`)}
         </div>`;
       }).join('');
     } else {

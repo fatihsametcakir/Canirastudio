@@ -3,6 +3,7 @@ import { formatDate } from '../cekirdek/tarih.js';
 import { L3, LC, t } from '../dil/ceviri.js';
 import { ozelPaketAktifMi, ozelPaketEksikTutar, ozelPaketKalan, ozelPaketSilinebilir } from '../hesap/ozel-ders.js';
 import { bosCta, fmtSaat } from '../ortak/metin.js';
+import { ozelAktifOgrenciSayisi } from '../ogrenci/ozel-ders-kapsami.js';
 import { ozelDersOgrencileri } from './ozel-ogrenciler.js';
 import { OZEL_SEKME } from './durum.js';
 import { ozelKalanSaatMetni } from './saat-metni.js';
@@ -89,6 +90,9 @@ export function renderOzel() {
   const el = document.getElementById('ozel-list');
   const liste = ozelDersOgrencileri();
   ozelOgEgitmenSelKur();
+  const say = document.getElementById('ozsek-sayi'),
+    n = String(ozelAktifOgrenciSayisi(OZEL_OG_EG));
+  if (say && say.textContent !== n) say.textContent = n; // sekmede aktif öğrenci sayısı, seçili eğitmene göre
   if (!liste.length) {
     el.innerHTML =
       '<div class="empty"><div class="empty-icon">✦</div><div class="empty-text">' +

@@ -75,6 +75,7 @@ const komut = (c, a, o = {}) => { const r = spawnSync(c, a, { cwd: KOK, encoding
   });
   // Dosyalar birbirine halka halinde bağlanmasın, hesap ekranlara bağlanmasın (teknik adı: architecture test)
   adim('bağlılık denetimi: halka yok, alt katman üst katmanı kullanmaz', () => { const b = require('../baglilik-denetimi'); try { return { hatalar: [], ozet: b.kos() }; } catch (e) { return { hatalar: ['  ✗ ' + e.message] }; } });
+  adim('stil denetimi: zorlama (!important) artmaz', () => require('../stil-denetimi').kos());
   adim('ortak veri denetimi: yalnız kendi kapısından değişir', () => require('../havuz-denetimi').kos());
   // Uygulamayı açmaz, kaynağı okur (teknik adı: static type checking)
   adim('tür denetimi: kaynağın bütün klasörlerinde uyarı yok', () => require('../tur-denetimi').kos());
@@ -111,6 +112,8 @@ const komut = (c, a, o = {}) => { const r = spawnSync(c, a, { cwd: KOK, encoding
   for (const d of ['test.html', 'index.html']) await adim(`Ay okları: işaretli ok da bir ay gider [${d}]`, async () => { const r = await require('./ay-oku').kos({ dosya: d }); return { hatalar: r.hatalar, ozet: r.ozet }; });
   for (const d of ['test.html', 'index.html']) await adim(`tek satırlık yazılar kutusuna sığıyor (gizli ekran, geç yazı tipi) [${d}]`, async () => require('./gizli-sigdir').kos(d));
   for (const d of ['test.html', 'index.html']) await adim(`Sınıftan Çıkar: dersi olan çıkamaz, para değişmez [${d}]`, async () => require('./sinif-cikar').kos({ dosya: d }));
+  for (const d of ['test.html', 'index.html']) await adim(`Özel Dersler sekmesinde aktif öğrenci sayısı [${d}]`, async () => require('./ozel-sayi').kos({ dosya: d }));
+  for (const d of ['test.html', 'index.html']) await adim(`Ödemeler'de özel ders sırası: eksik, devam eden, biten [${d}]`, async () => require('./ozel-odeme-sira').kos({ dosya: d }));
   for (const d of ['test.html', 'index.html']) await adim(`çoklu sınıf seçimi: Vazgeç / Tamam [${d}]`, async () => require('./coklu-secim').kos({ dosya: d }));
   for (const d of ['test.html', 'index.html']) await adim(`Eski Öğrenciler: son ödeme en yeni ödemenin tarihi [${d}]`, async () => { const r = await require('./eski-ogrenci-tarih').kos({ dosya: d }); return { hatalar: r.hatalar, ozet: r.ozet }; });
   for (const d of ['test.html', 'index.html']) await adim(`Ödeme listesi: giriş zamanı olmayan eski kayıt sırayı bozmaz [${d}]`, async () => require('./odeme-sirasi').kos({ dosya: d }));

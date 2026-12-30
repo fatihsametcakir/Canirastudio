@@ -28,8 +28,8 @@ async function kos({ dosya = 'test.html', resim } = {}) {
       }, [f, gruplu]);
       const SF = { tr: 'Sınıfsız', en: 'No Class', ru: 'Без класса' }; let r = await liste('aktif'); const sinifsiz = Object.keys(r.R).find(x => x !== AD && x !== 'Can & Ira 21.00');
       // Aktif: süren paketi olanlar (işaretli olup paketi girilmemiş olan dahil); + = grup dersine de geliyor
-      es(r.R[AD], ['Ada', 'Ceren+', 'Irmak', 'Jale'], dil + ' aktif kart'); es(r.R['Can & Ira 21.00'], ['Ceren', 'Deniz', 'Gül'], dil + ' aktif sınıf'); es(r.R[sinifsiz], ['Yeliz'], dil + ' sınıfsız'); es(r.say, { aktif: 7, pasif: 3, dondu: 0, hepsi: 9 }, dil + ' sayılar');
-      r = await liste('pasif'); es(r.R, { [AD]: ['Burcu-', 'Deniz+-', 'Hale-'] }, dil + ' pasif'); // aktif paketi olmayanlar
+      es(r.R[AD], ['Ada', 'Ceren+', 'Irmak', 'Jale'], dil + ' aktif kart'); es(r.R['Can & Ira 21.00'], ['Ceren', 'Deniz', 'Gül'], dil + ' aktif sınıf'); es(r.R[sinifsiz], ['Burcu-', 'Yeliz'], dil + ' sınıfsız'); es(r.say, { aktif: 8, pasif: 1, dondu: 0, hepsi: 9 }, dil + ' sayılar');
+      r = await liste('pasif'); es(r.R, { [AD]: ['Hale-'] }, dil + ' pasif'); // yalnız gerçekten pasif öğrenci (Fatih 30 Aralık 14:43); paketi bitmiş ama aktif olan Aktif'te
       r = await liste('hepsi'); es(r.R[AD], ['Ada', 'Burcu-', 'Ceren+', 'Deniz+-', 'Hale-', 'Irmak', 'Jale'], dil + ' tümü'); es(r.R['Can & Ira 21.00'], ['Ceren', 'Deniz', 'Gül'], dil + ' tümü sınıf');
       r = await liste('aktif', false); es(r.R[AD], ['Ada', 'Ceren+', 'Irmak', 'Jale'], dil + ' düz liste'); if (resim) await p.screenshot({ path: `${resim}_${dil}_${tema}_duz.png` });
       const eg = async (x, f) => { await p.evaluate(x => setOgEgitmen(x), x); const z = await liste(f); await p.evaluate(() => setOgEgitmen('hepsi')); return z.R; };

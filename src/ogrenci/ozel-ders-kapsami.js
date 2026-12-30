@@ -36,6 +36,20 @@ export async function ogSadeceOzelIsaretle(ogId) {
   await db.collection('ogrenciler').doc(ogId).update({ sadeceOzelDers: true });
   alanYaz(og, { sadeceOzelDers: true });
 }
+// Aktif özel ders öğrencisi sayısı: Öğrenciler'deki 'Özel Ders Öğrencileri' kartıyla aynı kural (pasif öğrenci ve asistan sayılmaz)
+export function ozelAktifOgrenciSayisi(egitmenId = 'hepsi') {
+  return S.ogrenciler.filter(o => {
+    if (o.asistan || (o.durum || 'aktif') !== 'aktif') return false;
+    const pk = S.ozelPaketler.filter(p => p.ogrenciId === o.id);
+    if (!pk.length)
+      return (
+        !!o.sadeceOzelDers &&
+        egitmenId === 'hepsi' &&
+        !S.siniflar.some(si => (si.kayitlar || []).some(k => k.ogrenciId === o.id))
+      ); // işaretli, paketi henüz girilmemiş
+    return pk.some(p => ozelPaketAktifMi(p) && (egitmenId === 'hepsi' || (p.egitmenIds || []).includes(egitmenId)));
+  }).length;
+}
 // Süren (bitmemiş) özel ders paketlerinde kalan toplam saat
 /** @param {string} ogId */
 export function ogOzelKalanSaat(ogId) {

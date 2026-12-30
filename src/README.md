@@ -8,6 +8,7 @@ Kaynak bu klasördür; `test.html` ve `test-parca/` buradan üretilir, elle düz
     node tools/otomasyon/ayni-gorunum.js --hizli     # ekranlar canlının kaynağıyla birebir aynı mı
     node tools/tur-denetimi.js [klasör]              # tür denetimi (çalıştırmadan okur)
     node tools/baglilik-denetimi.js [dosya]          # halka var mı; dosya verilirse kim kimi kullanıyor
+    node tools/stil-denetimi.js                       # stil zorlaması (!important) arttı mı
     npx prettier --write "src/**/*.{js,css}"         # biçimlendirme (.prettierrc.json)
 
 ## Klasörler
@@ -37,6 +38,7 @@ Kaynak bu klasördür; `test.html` ve `test-parca/` buradan üretilir, elle düz
    - Kaydeden ya da süzen modül ekranı adıyla çizdirir: `ekraniCiz('siniflar')`, hepsi için `renderAll()` (`cekirdek/cizim.js`). Ekranın sahibi adını `cizimKur` ile bildirir.
    - Sayfa açılınca / pencere kapanınca yapılacak iş, sahibinin `baslat()` işlevinde `SAYFA_ACILINCA` / `PENCERE_KAPANINCA`ya yazılır.
 7. Ortak veriyi (`S`, `S_RAW`) herkes okur, yalnız `cekirdek/havuz.js` değiştirir (single writer). Önce veritabanına yazılır, sonra ekrandaki kopya güncellenir: `kayitEkle('odemeler', od)`, `kayitCikar('odemeler', o => o.id === id)`, `kayitYenile('siniflar', id, { kayitlar })`, elde tutulan kayıtta `alanYaz(og, { durum: 'pasif' })`. "Şöyle olsaydı" hesabı: `listeDene('odemeler', geciciListe, () => hesaplaKayit(…))`; veri her koşulda geri döner. `hesap/` yalnız deneme yapabilir. `tools/havuz-denetimi.js` denetler.
+8. Stilde `!important` ile zorlama eklenmez (CSS override). Aynı öğeyi yazan kural bulunur ve o düzeltilir. Sayı artarsa `node tools/stil-denetimi.js` kırılır; azalınca `TAVAN` düşürülür. Zorlamanın gerçekten gerektiği yerler: öğenin kendi `style=` değerini ezmek, hareketi (animation) durdurmak.
 8. Stil sırası önemlidir: `1-temel` → `2-ekran` → `3-standart` (`stil/index.css`).
 9. Bir dosya 500 satırı geçmez (çeviri sözlükleri hariç); geçecekse konusuna göre bölünür.
 10. Yeni işlevin girişlerinin türü üstüne yazılır (`/** @param {Sinif} si @param {string} ogId */`); yeni veritabanı alanı `tipler.d.ts`e eklenir.

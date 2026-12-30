@@ -3679,7 +3679,7 @@ try{
     <button class="btn btn-accent btn-sm ust-ekle-btn" onclick="ozelEkleBaslat()" data-i18n="btn_yeni_ozel">＋ Yeni Özel Ders</button>
     </div>
     <div class="tab-row">
-      <button class="tab-btn" id="ozsek-liste" onclick="ozelSekme('liste')" data-i18n="nav_ogrenciler">Öğrenciler</button>
+      <button class="tab-btn" id="ozsek-liste" onclick="ozelSekme('liste')"><span data-i18n="nav_ogrenciler">Öğrenciler</span> <span class="n" id="ozsek-sayi" style="margin-left:5px;font-size:.88em;opacity:.8;font-variant-numeric:tabular-nums;"></span></button>
       <button class="tab-btn active" id="ozsek-takvim" onclick="ozelSekme('takvim')" data-i18n="btn_haftalik_takvim">📅 Haftalık Takvim</button>
     </div>
     <div id="ozel-og-eg-kutu" style="display:none;margin:0 0 4px;"><select id="ozel-og-egitmen-sel" class="tema-sel" aria-label="Eğitmen" onchange="ozelOgEgitmenSec(this.value)" style="width:100%;min-width:0;"></select></div>
@@ -14541,6 +14541,15 @@ function ogSadeceOzelMi(og){
   if(og.asistan||ogAcikKayitlar(og.id).length)return false;
   return !!og.sadeceOzelDers||S.ozelPaketler.some(p=>p.ogrenciId===og.id);
 }
+// Aktif özel ders öğrencisi sayısı: Öğrenciler'deki 'Özel Ders Öğrencileri' kartıyla aynı kural (pasif öğrenci ve asistan sayılmaz)
+function ozelAktifOgrenciSayisi(egitmenId='hepsi'){
+  return S.ogrenciler.filter(o=>{
+    if(o.asistan||(o.durum||'aktif')!=='aktif')return false;
+    const pk=S.ozelPaketler.filter(p=>p.ogrenciId===o.id);
+    if(!pk.length)return !!o.sadeceOzelDers&&egitmenId==='hepsi'&&!S.siniflar.some(si=>(si.kayitlar||[]).some(k=>k.ogrenciId===o.id)); // işaretli, paketi henüz girilmemiş
+    return pk.some(p=>ozelPaketAktifMi(p)&&(egitmenId==='hepsi'||(p.egitmenIds||[]).includes(egitmenId)));
+  }).length;
+}
 async function ogSadeceOzelIsaretle(ogId){
   const og=S.ogrenciler.find(o=>o.id===ogId);
   if(!og||og.asistan||og.sadeceOzelDers||ogAcikKayitlar(ogId).length)return;
@@ -14597,9 +14606,9 @@ function ogOzelDurum(o){
 function ogListedeMi(o,f){
   if(f==='hepsi')return true;
   if(f==='dondu')return ogDonukMu(o);
-  const oz=ogOzelDurum(o);
-  if(oz===f)return true;
-  return !(oz&&!ogSinifKaydiVar(o))&&((o.durum||'aktif')==='pasif'?'pasif':'aktif')===f;
+  // Eğitmen seçiliyken onunla süren paketi de sınıfı da kalmamış aktif öğrenci listelenmez
+  if(f==='aktif'&&OG_EGITMEN!=='hepsi'&&ogOzelDurum(o)==='pasif'&&!ogSinifKaydiVar(o))return false;
+  return ((o.durum||'aktif')==='pasif'?'pasif':'aktif')===f; // öğrencinin gerçek durumu; özel ders paketinin bitmesi pasif yapmaz
 }
 function ogSinifUygun(si){return (OG_DANS==='hepsi'||(typeof dansTuruId==='function'&&dansTuruId(si)===OG_DANS))&&(OG_SINIF==='hepsi'||si.ad===OG_SINIF)&&(OG_EGITMEN==='hepsi'||si.egitmenId===OG_EGITMEN||si.egitmen2Id===OG_EGITMEN);}
 // '1 ученик, 2 ученика, 5 учеников' / '1 student, 2 students' (teknik adı: pluralization)
@@ -14662,7 +14671,9 @@ function renderOgrenciler(){
     const snSpan=goster&&snKisa?'<div style="font-size:10px;color:var(--text3);font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px;">'+snKisa+(sinifKapaliMi(snKisa)?' 🔒 '+t('kapali_sinif_etiket'):'')+'</div>':'';
     const pasifBadge=p?'<span class="badge badge-gray" style="font-size:9px;padding:1px 5px;">'+t('filter_pasif')+'</span>':'';
     const _ak=p||ozelSatir?[]:ogAcikKayitlar(og.id);
-    const ozelRozet=!ozelSatir?'':(ogAcikKayitlar(og.id).length?'<span class="badge badge-green og-grup-roz" style="font-size:9px;padding:1px 5px;flex:none;white-space:nowrap;">'+L3('Grup Dersi','Group Class','В группе')+'</span>':'')+(!p&&ogOzelDurum(og)==='pasif'?'<span class="badge badge-gray" style="font-size:9px;padding:1px 5px;flex:none;white-space:nowrap;">'+L3('Paketi Bitti','No Package','Нет пакета')+'</span>':'');
+    // Özel ders paketi bitmiş, hiçbir sınıfta da kaydı yok: 'Sınıfsız'da neden durduğu görünsün
+    const paketiBitti=!p&&ogOzelDurum(og)==='pasif'&&(ozelSatir||!S.siniflar.some(si=>(si.kayitlar||[]).some(k=>k.ogrenciId===og.id)));
+    const ozelRozet=(ozelSatir&&ogAcikKayitlar(og.id).length?'<span class="badge badge-green og-grup-roz" style="font-size:9px;padding:1px 5px;flex:none;white-space:nowrap;">'+L3('Grup Dersi','Group Class','В группе')+'</span>':'')+(paketiBitti?'<span class="badge badge-gray" style="font-size:9px;padding:1px 5px;flex:none;white-space:nowrap;">'+L3('Paketi Bitti','No Package','Нет пакета')+'</span>':'');
     const _buSinif=!goster&&sn; // sınıf grubunun içindeki satır: yalnızca O sınıftaki kayda bakılır
     const donuk=_ak.some(x=>x.k.donduruldu&&(!_buSinif||x.si.ad===sn));
     const karma=donuk&&!_buSinif&&_ak.some(x=>!x.k.donduruldu); // düz liste: bir sınıfı donuk, bir sınıfı açık
@@ -15081,6 +15092,7 @@ function renderOzel(){
   const el=document.getElementById('ozel-list');
   const liste=ozelDersOgrencileri();
   ozelOgEgitmenSelKur();
+  {const say=document.getElementById('ozsek-sayi'),n=String(ozelAktifOgrenciSayisi(OZEL_OG_EG));if(say&&say.textContent!==n)say.textContent=n;} // sekmede aktif öğrenci sayısı, seçili eğitmene göre
   if(!liste.length){el.innerHTML='<div class="empty"><div class="empty-icon">✦</div><div class="empty-text">'+t('ozel_bos')+'<br>'+t('ozel_bos_alt')+'</div>'+bosCta('İlk özel ders öğrencisini ekle','ozelEkleBaslat()')+'</div>';return;}
   // Kayıt sırası: her öğrencinin ilk özel paketinin oluşturulma tarihine göre (en eski önce)
   // reduce kullanılıyor (Math.min(...array) yerine) — çok sayıda paket kaydı olsa bile çökme riski olmasın
@@ -15241,8 +15253,9 @@ function renderOdemeler(){try{setTimeout(odemeSatirSigdir,0);}catch(e){}
   const aramaEslesir=(ad,soyad)=>!aramaKucuk||(ad+' '+(soyad||'')).toLocaleLowerCase('tr').includes(aramaKucuk);
   // Özel dersler grubu
   const ozelListe=ozelDersOgrencileri().filter(og=>aramaEslesir(og.ad,og.soyad));
-  // Ödemesi eksik olan özel ders öğrencileri listenin en üstünde (kalan sıra aynı; yalnızca gösterim sırası)
-  {const _ek=og=>S.ozelPaketler.filter(p=>p.ogrenciId===og.id).reduce((t0,p)=>t0+ozelPaketEksikTutar(p),0)>0?0:1;const _s=ozelListe.map((og,i)=>({og,i,k:_ek(og)}));_s.sort((x,y)=>x.k-y.k||x.i-y.i);ozelListe.splice(0,ozelListe.length,..._s.map(x=>x.og));}
+  // Sıra, Özel Dersler sayfasıyla aynı: ödemesi eksik → devam eden → paketi biten; her grupta ada göre (yalnızca gösterim)
+  {const _sira=og=>{const pk=S.ozelPaketler.filter(p=>p.ogrenciId===og.id);return pk.some(p=>ozelPaketEksikTutar(p)>0)?0:pk.some(ozelPaketAktifMi)?1:2;},_ad=og=>(og.ad||'')+' '+(og.soyad||'');
+   const _s=ozelListe.map(og=>({og,k:_sira(og)}));_s.sort((x,y)=>x.k-y.k||_ad(x.og).localeCompare(_ad(y.og),'tr'));ozelListe.splice(0,ozelListe.length,..._s.map(x=>x.og));}
   if(ozelListe.length){
     const acik=aramaKucuk?true:ODEME_ACIK.has('_ozel_');
     html+=`<div class="odeme-sinif-grup" style="--grup-renk:var(--purple);"><div class="odeme-sinif-baslik" onclick="toggleOdemeSinif('_ozel_')" style="--grup-renk:var(--purple);"><div><div class="odeme-sinif-adi" style="color:var(--purple);">${t('ozel_dersler')}</div><div style="font-size:12px;color:var(--text2);margin-top:2px;">${ogrenciAdet(ozelListe.length)}</div></div><span class="odeme-sinif-chevron${acik?' open':''}" id="odeme-chev-_ozel_">›</span></div><div class="odeme-sinif-body${acik?' open':''}" id="odeme-body-_ozel_">`;
