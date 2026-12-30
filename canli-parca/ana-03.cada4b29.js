@@ -7253,7 +7253,7 @@ function renderOgrenciler(){
   function siniflari(id){return S.siniflar.filter(s=>ogSinifUygun(s)&&(s.kayitlar||[]).some(k=>k.ogrenciId===id)).map(s=>s.ad);}
   const gruplar={};const sinifsizlar=[];const ozelOgr=[];const asistanlar=[];
   // Özel ders kartına girer mi; sınıf gruplarına yalnız öğrencinin kendi durumu süzgece uyuyorsa girer
-  const ozelde=og=>OG_FILTER!=='dondu'&&!!ogOzelDurum(og); // paketi biten aktif öğrenci de, 'Paketi Bitti' etiketiyle
+  const ozelde=og=>OG_FILTER!=='dondu'&&!!ogOzelDurum(og); // paketi biten aktif öğrenci de
   const ozelSay=arr=>(OG_FILTER==='aktif'?arr.filter(o=>ogOzelDurum(o)==='aktif'):arr).length; // Aktif'te yalnız süren paketler: Özel Dersler → 'Öğrenciler N' ile aynı
   const grupta=og=>OG_FILTER==='hepsi'||OG_FILTER==='dondu'||((og.durum||'aktif')==='pasif'?'pasif':'aktif')===OG_FILTER;
   liste.forEach(og=>{
@@ -7276,9 +7276,7 @@ function renderOgrenciler(){
     const snSpan=goster&&snKisa?'<div style="font-size:10px;color:var(--text3);font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px;">'+snKisa+(sinifKapaliMi(snKisa)?' 🔒 '+t('kapali_sinif_etiket'):'')+'</div>':'';
     const pasifBadge=p?'<span class="badge badge-gray" style="font-size:9px;padding:1px 5px;">'+t('filter_pasif')+'</span>':'';
     const _ak=p||ozelSatir?[]:ogAcikKayitlar(og.id);
-    // Özel ders paketi bitmiş, hiçbir sınıfta da kaydı yok: 'Sınıfsız'da neden durduğu görünsün
-    const paketiBitti=!p&&ogOzelDurum(og)==='pasif'&&(ozelSatir||!S.siniflar.some(si=>(si.kayitlar||[]).some(k=>k.ogrenciId===og.id)));
-    const ozelRozet=(ozelSatir&&ogAcikKayitlar(og.id).length?'<span class="badge badge-green og-grup-roz" style="font-size:9px;padding:1px 5px;flex:none;white-space:nowrap;">'+L3('Grup Dersi','Group Class','В группе')+'</span>':'')+(paketiBitti?'<span class="badge badge-gray" style="font-size:9px;padding:1px 5px;flex:none;white-space:nowrap;">'+L3('Paketi Bitti','No Package','Нет пакета')+'</span>':'');
+    const ozelRozet=ozelSatir&&ogAcikKayitlar(og.id).length?'<span class="badge badge-green og-grup-roz" style="font-size:9px;padding:1px 5px;flex:none;white-space:nowrap;">'+L3('Grup Dersi','Group Class','В группе')+'</span>':'';
     const _buSinif=!goster&&sn; // sınıf grubunun içindeki satır: yalnızca O sınıftaki kayda bakılır
     const donuk=_ak.some(x=>x.k.donduruldu&&(!_buSinif||x.si.ad===sn));
     const karma=donuk&&!_buSinif&&_ak.some(x=>!x.k.donduruldu); // düz liste: bir sınıfı donuk, bir sınıfı açık
