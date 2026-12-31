@@ -11,7 +11,7 @@ async function kos() {
   ok(mod === 'moduler', 'beklenmeyen düzen: ' + mod);
   // (1) canlıda test aracı yok, dosyalar yerinde
   const parca = [...sayfa.matchAll(/(?:src|href)="(canli-parca\/[^"]+)"/g)].map(m => m[1]), hepsi = sayfa + parca.map(oku).join('');
-  ok(parca.length === 2 && parca.some(x => /uygulama\./.test(x)) && parca.some(x => /stil\./.test(x)), 'beklenen iki dosya yok: ' + parca);
+  ok(parca.length === 3 && parca.some(x => /tac\./.test(x)) && parca.some(x => /uygulama\./.test(x)) && parca.some(x => /stil\./.test(x)), 'beklenen üç dosya (betik, stil, taç filmi) yok: ' + parca);
   ok(!/🧪|TEST ORTAMI|\[TEST\]|test-ortami-sunucu|AIzaSyBRiPIk|test-parca\//.test(hepsi), 'canlı sayfada test parçası var'); ok(/proje:"canirinastudio"/.test(hepsi), 'canlı veritabanı adı yok');
   ok(/canli\|test/.test(oku('sw.js')), 'sw.js bölünmüş dosyaları bilmiyor');
   // bir önceki düzen (kaynağın mekanik bölünmüş hali): telefonlardaki sayfa budur
