@@ -1,4 +1,4 @@
-// Özel Dersler öğrenci kartı ve paket satırı yumuşak açılır/kapanır (Fatih 22 Aralık 12:56: 'kartlar pat diye açılıyor'). Tek karede tam boya sıçrarsa hata.
+// Özel Dersler öğrenci kartı ve paket satırı yumuşak açılır/kapanır (Fatih 22 Aralık 12:56: 'kartlar pat diye açılıyor'). Tek karede tam boya sıçrarsa hata. Ölçü: ekranda alttaki kartın yeri (hareket grafik işlemcisinde).
 const path = require('path');
 async function kos({ dosya = 'test.html' } = {}) {
   const dil = 'tr', b = await require('./ortak').tarayici(), hatalar = [];
@@ -21,7 +21,7 @@ async function kos({ dosya = 'test.html' } = {}) {
     await p.evaluate(() => { goTo('ozel'); ozelSekme('ogrenciler'); }); await p.waitForTimeout(2500);
     for (const [sel, i, ad] of [['.ozel-og-header', 4, 'kart açılışı'], ['.ozel-paket', 0, 'paket açılışı'], ['.ozel-paket', 0, 'paket kapanışı'], ['.ozel-og-header', 4, 'kart kapanışı']]) {
       const e = (await p.$$('#ozel-list ' + sel))[i]; await e.scrollIntoViewIfNeeded(); await p.waitForTimeout(200); const k = await e.boundingBox(), kart = sel === '.ozel-og-header';
-      await p.evaluate(([sel, i, kart]) => { window.__L = []; document.addEventListener('click', () => { const T = performance.now(); (function f() { let x = document.querySelectorAll('#ozel-list ' + sel)[i]; if (x && kart) x = x.closest('.ozel-og-kart'); if (x) __L.push(Math.round(x.getBoundingClientRect().height)); if (performance.now() - T < 900) requestAnimationFrame(f); })(); }, { once: true, capture: true }); }, [sel, i, kart]);
+      await p.evaluate(([sel, i, kart]) => { window.__L = []; document.addEventListener('click', () => { const T = performance.now(); (function f() { let x = document.querySelectorAll('#ozel-list ' + sel)[i]; if (x && kart) x = x.closest('.ozel-og-kart'); const kk = x && x.closest('.ozel-og-kart'), alt = kk && kk.nextElementSibling; if (alt) __L.push(Math.round(alt.getBoundingClientRect().top - kk.getBoundingClientRect().top)); if (performance.now() - T < 900) requestAnimationFrame(() => setTimeout(f)); })(); }, { once: true, capture: true }); }, [sel, i, kart]);
       await p.mouse.click(k.x + 40, k.y + 15); await p.waitForTimeout(1200);
       const L = await p.evaluate(() => __L), a = L[0], z = L[L.length - 1], yon = Math.sign(z - a), ara = new Set(L.filter(h => (h - a) * yon > 4 && (z - h) * yon > 4)).size;
       if (Math.abs(z - a) < 16) hatalar.push(`  ✗ ${ad}: boy değişmedi (${a} → ${z})`); else if (ara < 2) hatalar.push(`  ✗ ${ad}: tek karede sıçradı (${a} → ${z})`);

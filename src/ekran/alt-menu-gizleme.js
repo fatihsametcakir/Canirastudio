@@ -1,3 +1,4 @@
+// Kaydırınca inen alt menü. (Fatih 31 Aralık 12:45)
 import { sarmala } from '../cekirdek/ekler.js';
 
 let son = new WeakMap(),
@@ -11,16 +12,40 @@ function navlar() {
 }
 let P = 0,
   MES = 100;
-/** @param {number} p @param {boolean} anim */
+/** Menünün tam inme miktarı bir kez ölçülür (eskiden her kaydırma olayında yeniden ölçülüyordu)
+ * @type {WeakMap<any, [number, number]>} */
+let boylar = new WeakMap();
+function tamInis(n) {
+  const k = boylar.get(n);
+  if (k && k[0] === innerHeight) return k[1];
+  const t = parseFloat((getComputedStyle(n).translate || '').split(' ')[1]) || 0,
+    v = Math.max(0, Math.round(innerHeight - PEEK - (n.getBoundingClientRect().top - t)));
+  boylar.set(n, [innerHeight, v]);
+  return v;
+}
+let kare = 0,
+  liste = [];
+/** Kare arasını grafik işlemcisi doldurur (compositor transition): sayfa meşgulken de menü sıçramaz
+ * @param {number} p @param {boolean} anim */
 function uygulaP(p, anim) {
   P = Math.max(0, Math.min(1, p));
-  navlar().forEach(function (n) {
-    var r = n.getBoundingClientRect(),
-      bos = parseFloat(getComputedStyle(n).getPropertyValue('--nv-ty')) || 0;
-    var tam = Math.max(0, Math.round(innerHeight - PEEK - (r.top - bos)));
-    n.classList.toggle('nv-anim', !!anim);
-    n.style.setProperty('--nv-ty', (P <= 0.001 ? 0 : Math.round(tam * P)) + 'px');
-    n.style.opacity = P <= 0.001 ? '' : String(Math.max(0, 1 - P * 1.15).toFixed(3));
+  if (anim) return ciz(true);
+  if (!kare) kare = requestAnimationFrame(() => ciz(false));
+}
+/** @param {boolean} anim */
+function ciz(anim) {
+  cancelAnimationFrame(kare);
+  kare = 0;
+  if (anim || !liste.length || !liste.every(n => n.isConnected && n.getClientRects().length)) liste = navlar();
+  liste.forEach(n => {
+    const y = P <= 0.001 ? 0 : Math.round(tamInis(n) * P),
+      o = P <= 0.001 ? '' : Math.max(0, 1 - P * 1.15).toFixed(3),
+      s = anim ? '350ms cubic-bezier(.2,.7,.2,1)' : '90ms linear';
+    n.style.transition = matchMedia('(prefers-reduced-motion: reduce)').matches
+      ? 'none'
+      : `translate ${s},opacity ${s}`;
+    n.style.translate = y ? `0 ${y}px` : '';
+    n.style.opacity = o;
     n.classList.toggle('nv-gizli', P > 0.8);
   });
 }

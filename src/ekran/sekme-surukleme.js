@@ -1,5 +1,6 @@
 import { PAGE } from '../cekirdek/durum.js';
 
+// Parmakla sayfa kaydırma. (Fatih 31 Aralık 12:45)
 export let __swGecis;
 
 export function baslat() {
@@ -55,6 +56,7 @@ export function baslat() {
         i = n.findIndex(function (b) {
           return b.classList.contains('active');
         });
+      komYon = yon;
       if (i < 0) return;
       var j = yon < 0 ? (i + 1) % n.length : (i - 1 + n.length) % n.length,
         ad = sayfaAdi(n[j]);
@@ -62,7 +64,6 @@ export function baslat() {
       var pg = document.getElementById('pg-' + ad);
       if (!pg || pg === cur) return;
       komBtn = n[j];
-      komYon = yon;
       kom = pg;
       kom.__swCss = kom.getAttribute('style') || '';
       var r = cur.getBoundingClientRect();
@@ -71,28 +72,56 @@ export function baslat() {
       kom.style.width = r.width + 'px';
       kom.style.top = top0 + 'px';
       kom.style.height = Math.max(0, innerHeight - top0) + 'px';
-      kom.style.transform = 'translateX(' + (yon < 0 ? W : -W) + 'px)';
     }
     /* Odak geçişi (depth / focus pull): giden sayfa küçülüp bulanıklaşır ve solar, gelen sayfa bulanıktan nete, küçükten tam boya gelir */
+    /* Sayfanın stiline yazılmaz: hareket durdurulmuş animasyondur, parmak yalnız ilerlemesini değiştirir (scrubbed animation). Eskiden her
+       parmak hareketinde sayfadaki bütün öğelerin stili yeniden hesaplanıyordu. Bırakınca kalan yolu grafik işlemcisi kendi oynar */
+    var anm = [];
+    function hal(k, x) {
+      var e = AZ ? 0 : Math.min(1, Math.abs(x) / W);
+      return k
+        ? {
+            transform: 'translateX(' + (x + (komYon < 0 ? W : -W)) + 'px) scale(' + (AZ ? 1 : 0.93 + 0.07 * e) + ')',
+            opacity: AZ ? 1 : 0.35 + 0.65 * e
+          }
+        : { transform: 'translateX(' + x + 'px) scale(' + (1 - 0.07 * e) + ')', opacity: 1 - 0.45 * e };
+    }
+    /* Bulanıklık ayrı animasyondur: tarayıcı onu grafik işlemcisine tek başına vermez, aynı animasyonda dursa kayma da ana işlemcide kalırdı */
+    function bulanik(k, x) {
+      var e = Math.min(1, Math.abs(x) / W);
+      return { filter: 'blur(' + (k ? 5 * (1 - e) : 4 * e) + 'px)' };
+    }
+    /** @param {number} a @param {number} b @param {any} z */
+    function oynat(a, b, z) {
+      [cur, kom].forEach(function (p, k) {
+        if (!p) return;
+        anm.push(p.animate([hal(k, a), hal(k, b)], z));
+        if (!AZ) anm.push(p.animate([bulanik(k, a), bulanik(k, b)], z));
+      });
+    }
+    function anmBitir() {
+      anm.forEach(function (a) {
+        a.cancel();
+      });
+      anm = [];
+    }
+    function anmKur() {
+      anmBitir();
+      oynat(0, komYon * W, { duration: 1000, fill: 'both' });
+      anm.forEach(function (a) {
+        a.pause();
+      });
+    }
     function yerles() {
-      var q = Math.min(1, Math.abs(dx) / W),
-        e = AZ ? 0 : q;
-      cur.style.transform = 'translateX(' + dx + 'px) scale(' + (1 - 0.07 * e) + ')';
-      cur.style.filter = e > 0.01 ? 'blur(' + (4 * e).toFixed(2) + 'px)' : '';
-      cur.style.opacity = String(1 - 0.45 * e);
-      if (kom) {
-        kom.style.transform = 'translateX(' + (dx + (komYon < 0 ? W : -W)) + 'px) scale(' + (0.93 + 0.07 * e) + ')';
-        kom.style.filter = 1 - e > 0.01 ? 'blur(' + (5 * (1 - e)).toFixed(2) + 'px)' : '';
-        kom.style.opacity = String(0.35 + 0.65 * e);
-      }
+      var t = Math.min(1, (dx * komYon) / W) * 1000;
+      anm.forEach(function (a) {
+        a.currentTime = Math.max(0, t);
+      });
     }
     function temizle() {
+      anmBitir();
       if (cur) {
         cur.classList.remove('sw-surukleniyor');
-        cur.style.transform = '';
-        cur.style.transition = '';
-        cur.style.filter = '';
-        cur.style.opacity = '';
       }
       if (kom) {
         kom.classList.remove('sw-komsu');
@@ -162,7 +191,6 @@ export function baslat() {
             top0 = Math.max(0, r.top + (window.scrollY || 0));
             document.documentElement.classList.add('sw-aktif');
             cur.classList.add('sw-surukleniyor');
-            cur.style.transition = 'none';
             durum = 2;
             var x0 = x;
             bx = t.clientX;
@@ -176,7 +204,10 @@ export function baslat() {
           izler.push([Date.now(), t.clientX]);
           if (izler.length > 6) izler.shift();
           var yon = dx < 0 ? -1 : 1;
-          if (dx !== 0 && yon !== komYon) komsuKur(yon);
+          if ((dx !== 0 && yon !== komYon) || !anm.length) {
+            if (yon !== komYon || !kom) komsuKur(yon);
+            anmKur();
+          }
           yerles();
         }
       },
@@ -191,13 +222,13 @@ export function baslat() {
       return (b[1] - a[1]) / dt;
     }
     function anim(hedef, sure, bitti) {
-      var c = sure + 'ms cubic-bezier(.22,.8,.3,1)',
-        tr = 'transform ' + c + ',filter ' + c + ',opacity ' + c;
-      cur.style.transition = tr;
-      if (kom) kom.style.transition = tr;
-      void cur.offsetWidth;
+      var eski = anm;
+      anm = [];
+      oynat(dx, hedef, { duration: sure, easing: 'cubic-bezier(.22,.8,.3,1)', fill: 'both' });
+      eski.forEach(function (a) {
+        a.cancel();
+      });
       dx = hedef;
-      yerles();
       var tamam = false,
         f = function () {
           if (tamam) return;
@@ -233,12 +264,9 @@ export function baslat() {
           h.classList.add('sw-anim-yok');
           __swGecis = true;
           var k = kom;
+          anmBitir();
           if (cur) {
             cur.classList.remove('sw-surukleniyor');
-            cur.style.transform = '';
-            cur.style.transition = '';
-            cur.style.filter = '';
-            cur.style.opacity = '';
           }
           try {
             btn.click();

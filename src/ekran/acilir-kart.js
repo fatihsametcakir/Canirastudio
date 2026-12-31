@@ -3,6 +3,7 @@ import { PAGE } from '../cekirdek/durum.js';
 import { __vtGecis } from './ortak-oge-gecisi.js';
 import { __sgSirali } from './sirali-giris.js';
 import { MASAUSTU } from '../ortak/masaustu.js';
+import { kartOynat } from './kart-gpu.js';
 
 export let __kartUste;
 
@@ -10,34 +11,9 @@ export function baslat() {
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   if (!Element.prototype.animate) return;
   var CHEV = '[class*="chev"],[id*="chev"]',
-    ACN = 0,
-    BM0 = '',
-    BMK = false,
-    BMT = 0,
     TIK = -1e9,
     TIKOC = '',
-    SURE = 340,
-    ADIM = 38,
-    PENCERE = 700,
-    YT = 0,
-    YDUR = false;
-  function bmBirak() {
-    clearTimeout(BMT);
-    ACN = 0;
-    if (BMK) {
-      BMK = false;
-      document.body.style.minHeight = BM0;
-    }
-  }
-  ['touchstart', 'wheel', 'mousedown', 'keydown'].forEach(function (n) {
-    window.addEventListener(
-      n,
-      function () {
-        YDUR = true;
-      },
-      { passive: true, capture: true }
-    );
-  }); /* kullanıcı dokununca/kaydırınca otomatik kaydırma durur */
+    PENCERE = 700;
   function sicak() {
     return performance.now() - TIK < PENCERE;
   }
@@ -60,9 +36,6 @@ export function baslat() {
       .replace(/transform:\s*rotate\([^)]*\);?/g, '')
       .replace(/\s+"/g, '"');
   }
-  function pxd(v) {
-    return parseFloat(v) || 0;
-  }
   /* Açılan kartın başlığı ekranın en üstüne (üst çubuğun hemen altına) gelir: sayfa yumuşakça kayar (scroll into view / scroll-to-top-of-card) */
   var YUK = -1;
   function baslik(el) {
@@ -72,105 +45,30 @@ export function baslat() {
     return el.parentElement;
   }
   function yukari(el) {
-    if (YUK === TIK || el.closest('#drawer') || !el.closest('.page')) return;
+    if (YUK === TIK || el.closest('#drawer') || !el.closest('.page')) return undefined;
     var h = baslik(el);
-    if (!h) return;
+    if (!h) return undefined;
     YUK = TIK;
-    ustAl(h);
-  }
-  /* h öğesini üst çubuğun hemen altına getirir; hedef kutu büyürken her karede yeniden hesaplanır (scroll tracking) */
-  function ustAl(h) {
-    var tb = document.querySelector('.topbar'),
-      off = (tb ? tb.getBoundingClientRect().bottom : 60) + 8;
-    var sc = document.scrollingElement || document.documentElement;
-    var y0 = sc.scrollTop,
-      ist = y0 + h.getBoundingClientRect().top - off;
-    if (Math.abs(ist - y0) < 4) return;
-    /* hedef kutu büyüdükçe değişir (sayfanın altındaki grup önce kısa sayfada kıstırılıyordu): her karede yeniden hesaplanır (scroll tracking) */
-    var my = ++YT,
-      t0 = performance.now(),
-      DUR = 420,
-      SON = 1000;
-    YDUR = false;
-    function adim(t) {
-      if (YDUR || my !== YT || !h.isConnected) return;
-      var dt = t - t0,
-        q = Math.min(1, dt / DUR),
-        e = 1 - Math.pow(1 - q, 3);
-      var mx = Math.max(0, Math.max(sc.scrollHeight, pxd(document.body.style.minHeight)) - innerHeight);
-      var hd = Math.max(0, Math.min(sc.scrollTop + h.getBoundingClientRect().top - off, mx));
-      if (q < 1) hd = y0 + (hd - y0) * e;
-      try {
-        window.scrollTo({ top: hd, left: 0, behavior: 'instant' });
-      } catch (x) {
-        window.scrollTo(0, hd);
-      }
-      if (dt < SON) requestAnimationFrame(adim);
-    }
-    requestAnimationFrame(adim);
+    return h;
   }
   __kartUste = function (h) {
     if (!h) return;
     YUK = TIK;
-    ustAl(h);
+    kartOynat({ ust: h });
   }; /* dışarıdan çağrı (örn. Öğrenciler sınıf grupları): aynı tıklamada otomatik yukari() bir daha çalışmaz */
-  function ac(el) {
-    if (!el || el.__acAnim || !el.isConnected) return;
-    if (el.matches && el.matches(CHEV)) return;
-    var r = el.getBoundingClientRect(),
-      h = r.height;
-    if (h < 24 || r.width < 40) return;
-    for (var p = el.parentElement; p; p = p.parentElement) {
-      if (p.__acAnim) return;
-    }
-    var cs = getComputedStyle(el),
-      pt = pxd(cs.paddingTop),
-      pb = pxd(cs.paddingBottom);
-    var hedef = cs.boxSizing === 'border-box' ? h : h - pt - pb;
-    var eski = el.style.overflow;
-    el.style.overflow = 'hidden';
-    el.__acAnim = true;
-    /* sayfa en alttayken kutu 0'dan başlayınca sayfa kısalıp kaydırma yukarı kaçmasın: açılış boyunca sayfa yüksekliği sabit tutulur */
-    var sc = document.scrollingElement || document.documentElement,
-      sh = sc.scrollHeight;
-    if (!BMK) {
-      BM0 = document.body.style.minHeight;
-      BMK = true;
-    }
-    document.body.style.minHeight = sh + 'px';
-    ACN++;
-    clearTimeout(BMT);
-    BMT = setTimeout(
-      bmBirak,
-      1400
-    ); /* özgün değer yalnızca ilk kilitte alınır; animasyon bitmese/iptal olsa bile en geç 1,4 sn'de kilit kalkar (sayfa altında fazladan boşluk kalıyordu) */
-    var kf0 = { height: '0px', paddingTop: '0px', paddingBottom: '0px', opacity: 0 },
-      kf1 = { height: hedef + 'px', paddingTop: pt + 'px', paddingBottom: pb + 'px', opacity: 1 };
-    yukari(el);
-    var a = el.animate([kf0, kf1], { duration: SURE, easing: 'cubic-bezier(.22,.8,.2,1)' });
-    var bitti = function () {
-      el.style.overflow = eski;
-      el.__acAnim = false;
-      if (--ACN <= 0) bmBirak();
-    };
-    a.onfinish = bitti;
-    a.oncancel = bitti;
-    var kids = [].slice.call(el.children);
-    for (var d = 0; d < 3 && kids.length === 1 && kids[0].children.length; d++) kids = [].slice.call(kids[0].children);
-    kids.slice(0, 14).forEach(function (k, i) {
-      try {
-        k.animate(
-          [
-            { opacity: 0, transform: 'translateY(-8px)' },
-            { opacity: 1, transform: 'none' }
-          ],
-          { duration: 260, delay: 50 + i * ADIM, easing: 'cubic-bezier(.22,.8,.2,1)', fill: 'backwards' }
-        );
-      } catch (e) {}
+  /* Açılan parçalar: hareketin tamamı ekran/kart-gpu.js'te */
+  function ac(l) {
+    l = l.filter(function (el) {
+      if (!el || !el.isConnected || (el.matches && el.matches(CHEV))) return false;
+      var r = el.getBoundingClientRect();
+      if (r.height < 24 || r.width < 40) return false;
+      return true;
     });
+    if (l.length) kartOynat({ genel: { l: l, ust: yukari(l[0]) } });
   }
   /* (1) display / class ile açılanlar */
   new MutationObserver(function (list) {
+    var acilan = [];
     list.forEach(function (r) {
       var t = r.target;
       if (!t || t.nodeType !== 1 || !t.closest) return;
@@ -180,8 +78,9 @@ export function baslat() {
         acildi = false;
       if (r.attributeName === 'style') acildi = /display\s*:\s*none/.test(eski) && t.style.display !== 'none';
       else if (r.attributeName === 'class') acildi = !/(^|\s)open(\s|$)/.test(eski) && t.classList.contains('open');
-      if (acildi) ac(t);
+      if (acildi) acilan.push(t);
     });
+    if (acilan.length) ac(acilan);
   }).observe(document.body, {
     attributes: true,
     attributeFilter: ['style', 'class'],
@@ -309,12 +208,15 @@ export function baslat() {
             var oz = out.filter(function (o) {
               return bs.parentElement.contains(o) || o.contains(bs);
             });
+            /* EN/RU'da başlığın çevirisi sonradan yazıldığı için kartın tamamı 'yeni' sayılıyordu: dokunulan başlık yerinde kalır, altındakiler açılır */
+            oz = oz.flatMap(function (o) {
+              return o !== bs && o.contains(bs)
+                ? [].slice.call(bs.parentElement.children, [].indexOf.call(bs.parentElement.children, bs) + 1)
+                : [o];
+            });
             if (oz.length) out = oz;
           }
-          if (out.length && out.length <= 8)
-            requestAnimationFrame(function () {
-              out.forEach(ac);
-            });
+          if (out.length && out.length <= 8) ac(out);
         } catch (e) {}
       }
     }

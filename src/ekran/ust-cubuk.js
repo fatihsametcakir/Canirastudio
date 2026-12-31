@@ -1,3 +1,6 @@
+import { kaymaBitis } from './kart-gpu.js';
+
+// Kaydırınca solan üst çubuk. (Fatih 31 Aralık 12:45)
 export function baslat() {
   var E0 = 24,
     E1 = 140,
@@ -6,18 +9,9 @@ export function baslat() {
   function oran(y) {
     return Math.max(0, Math.min(1, 1 - (y - E0) / (E1 - E0)));
   }
-  function uygula(el, y) {
-    if (!el) return;
-    var v = oran(y);
-    if (v >= 0.999) {
-      el.style.opacity = '';
-      el.style.translate = '';
-      el.style.pointerEvents = '';
-      return;
-    }
-    el.style.opacity = v.toFixed(3);
-    el.style.translate = '0 ' + (-10 * (1 - v)).toFixed(1) + 'px';
-    el.style.pointerEvents = v < 0.2 ? 'none' : '';
+  function sure() {
+    var k = kaymaBitis - performance.now();
+    return k > 90 ? Math.round(k) + 'ms cubic-bezier(.215,.61,.355,1)' : '90ms linear';
   }
   function yenile() {
     raf = 0;
@@ -46,6 +40,10 @@ export function baslat() {
   }
   function uygula2(el, v) {
     if (!el) return;
+    if (el.__v === v) return;
+    el.__v = v;
+    /* Kare arasını grafik işlemcisi doldurur (compositor transition): sayfa meşgulken de sıçramaz; kart açılışında sayfayla aynı sürede solar */
+    el.style.transition = 'opacity ' + sure() + ',translate ' + sure();
     if (v >= 0.999) {
       el.style.opacity = '';
       el.style.translate = '';

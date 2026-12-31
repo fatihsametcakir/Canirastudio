@@ -1,3 +1,4 @@
+// Kayan seçim kapsülü. (Fatih 31 Aralık 12:45)
 export function baslat() {
   var rm = false;
   try {
@@ -7,9 +8,6 @@ export function baslat() {
   function AKT(b) {
     var l = b.classList;
     return l.contains('active') || l.contains('act') || l.contains('secili');
-  }
-  function ease(q) {
-    return 0.5 - 0.5 * Math.cos(Math.PI * q);
   }
   /* Segment sekmeleri: kayan kapsül */
   var MEM = {};
@@ -76,46 +74,65 @@ export function baslat() {
     c.insertBefore(g, c.firstChild);
     return g;
   }
+  /* Kapsül grafik işlemcisinde kayar (compositor animation): boyu bir kez son haline getirilir, aradaki yol yalnız transform
+     (kaydırma + yatay ölçek) ile oynar; liste yeniden çizilirken de durmaz. Bulunduğu yer sorulunca animasyonun ilerlemesinden okunur */
+  function yuru(g, st, tx, tw, D, bitti) {
+    var fx = st.x,
+      fw = st.w,
+      W = tw || 1;
+    g.style.width = W + 'px';
+    g.style.transformOrigin = '0 50%';
+    g.style.transform = 'translateX(' + tx + 'px)';
+    var a = g.animate(
+      [
+        { transform: 'translateX(' + fx + 'px) scaleX(' + fw / W + ')' },
+        { transform: 'translateX(' + tx + 'px) scaleX(1)' }
+      ],
+      { duration: D, easing: 'cubic-bezier(.37,0,.63,1)' }
+    );
+    st.oku = function () {
+      var p = a.playState === 'running' ? a.effect.getComputedTiming().progress : 1;
+      if (p === null || p === undefined) p = 1;
+      st.x = fx + (tx - fx) * p;
+      st.w = fw + (tw - fw) * p;
+      return st;
+    };
+    st.dur = function () {
+      st.oku();
+      a.onfinish = null;
+      a.cancel();
+      st.oku = null;
+      g.style.transform = 'translateX(' + st.x + 'px)';
+      g.style.width = st.w + 'px';
+    };
+    a.onfinish = function () {
+      st.x = tx;
+      st.w = tw;
+      st.oku = null;
+      if (bitti) bitti();
+    };
+  }
   function kos(c, g, nb, from, fw, cb, dur) {
-    var to = nb.offsetLeft,
-      tw = nb.offsetWidth,
-      D = dur || 720,
-      id = 0,
-      st = { x: from, w: fw },
-      el = 0,
-      son = 0;
+    var st = { x: from, w: fw };
     if (!g.__ring) nb.classList.add('sg-bekle');
     st.iptal = function () {
-      id = -1;
+      if (st.oku) st.oku();
       if (g.parentNode) g.parentNode.removeChild(g);
       nb.classList.remove('sg-bekle');
       if (c.__sgd === st) c.__sgd = null;
     };
     c.__sgd = st;
-    (function kare(now) {
-      if (id < 0) return;
-      /* ağır yeniden çizim (takılma) animasyonu yutmasın: kare başına en çok 34 ms ilerler */
-      if (son) el += Math.min(34, now - son);
-      son = now;
-      var q = Math.min(1, el / D),
-        e = ease(q);
-      st.x = from + (to - from) * e;
-      st.w = fw + (tw - fw) * e;
-      g.style.width = st.w + 'px';
-      g.style.transform = 'translateX(' + st.x + 'px)';
-      ic(g, st.x, st.w);
-      if (q < 1) requestAnimationFrame(kare);
-      else {
-        st.iptal();
-        if (cb) cb();
-      }
-    })(performance.now());
+    yuru(g, st, nb.offsetLeft, nb.offsetWidth, dur || 720, function () {
+      st.iptal();
+      if (cb) cb();
+    });
   }
   function git(c, ob, nb) {
     var from = ob.offsetLeft,
       fw = ob.offsetWidth;
     if (c.__sgd) {
       var s0 = c.__sgd;
+      if (s0.oku) s0.oku();
       from = s0.x;
       fw = s0.w;
       s0.iptal();
@@ -162,25 +179,7 @@ export function baslat() {
         d.st = st;
         d.pre = true;
         d.tb = tb;
-        var fx = st.x,
-          fw = st.w,
-          tx = tb.offsetLeft,
-          tw = tb.offsetWidth,
-          el = 0,
-          son = 0;
-        (function kare(now) {
-          if (st.dead || st.stop) return;
-          if (son) el += Math.min(34, now - son);
-          son = now;
-          var q = Math.min(1, el / 170),
-            e2 = ease(q);
-          st.x = fx + (tx - fx) * e2;
-          st.w = fw + (tw - fw) * e2;
-          g.style.width = st.w + 'px';
-          g.style.transform = 'translateX(' + st.x + 'px)';
-          ic(g, st.x, st.w);
-          if (q < 1) requestAnimationFrame(kare);
-        })(performance.now());
+        yuru(g, st, tb.offsetLeft, tb.offsetWidth, 170);
       }
     });
     c.addEventListener('pointermove', function (e) {
@@ -190,7 +189,7 @@ export function baslat() {
         if (Math.abs(dx) < 8) return;
         d.moved = true;
         if (d.pre) {
-          d.st.stop = true;
+          if (d.st.oku) d.st.dur();
           d.x = d.st.x - dx;
           d.w = d.st.w;
           try {
@@ -238,7 +237,7 @@ export function baslat() {
         /* kaydırmadan bırakıldı: tıklama seçimi değiştirir (kapsül oradan devam eder); değiştirmediyse eski yerine döner */
         setTimeout(function () {
           if (c.__sgd === dd.st && !dd.st.dead) {
-            dd.st.stop = true;
+            if (dd.st.oku) dd.st.dur();
             kos(c, dd.g, dd.ab, dd.st.x, dd.st.w);
           }
         }, 450);

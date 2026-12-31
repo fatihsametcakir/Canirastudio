@@ -1,3 +1,5 @@
+import { kartOynat } from './kart-gpu.js';
+
 export function baslat() {
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   if (!Element.prototype.animate) return;
@@ -17,9 +19,6 @@ export function baslat() {
     },
     true
   );
-  function pxd(v) {
-    return parseFloat(v) || 0;
-  }
   function temizle(g) {
     g.removeAttribute('id');
     [].forEach.call(g.querySelectorAll('[id]'), function (e) {
@@ -56,7 +55,6 @@ export function baslat() {
       g.classList.add('open');
     }
     temizle(g);
-    g.style.overflow = 'hidden';
     if (!t.parentNode) return;
     t.parentNode.insertBefore(g, t.nextSibling);
     var r = g.getBoundingClientRect(),
@@ -66,27 +64,7 @@ export function baslat() {
       return;
     }
     t.__kg = performance.now();
-    var cs = getComputedStyle(g),
-      pt = pxd(cs.paddingTop),
-      pb = pxd(cs.paddingBottom);
-    var hedef = cs.boxSizing === 'border-box' ? h : h - pt - pb;
-    try {
-      var a = g.animate(
-        [
-          { height: hedef + 'px', paddingTop: pt + 'px', paddingBottom: pb + 'px', opacity: 1 },
-          { height: '0px', paddingTop: '0px', paddingBottom: '0px', opacity: 0 }
-        ],
-        { duration: 260, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }
-      );
-      a.onfinish = a.oncancel = function () {
-        g.remove();
-      };
-      setTimeout(function () {
-        if (g.parentNode) g.remove();
-      }, 600); /* güvence: hayalet asla kalmaz */
-    } catch (e) {
-      g.remove();
-    }
+    kartOynat({ kapa: [g] });
   }
   new MutationObserver(function (list) {
     list.forEach(function (r) {
@@ -120,6 +98,7 @@ export function baslat() {
       set: function (v) {
         var c = this,
           h0 = 0,
+          y0 = 0,
           izle = false;
         try {
           izle =
@@ -130,8 +109,10 @@ export function baslat() {
             !c.closest('.modal,.sheet,.sheet-overlay') &&
             !c.__kg2;
           if (izle) {
-            if (D.get.call(c).length > 200) h0 = c.getBoundingClientRect().height;
-            else izle = false;
+            if (D.get.call(c).length > 200) {
+              h0 = c.getBoundingClientRect().height;
+              y0 = window.scrollY;
+            } else izle = false;
           }
         } catch (e) {
           izle = false;
@@ -139,24 +120,7 @@ export function baslat() {
         onceki.call(c, v);
         if (izle && h0 > 40) {
           try {
-            var h1 = c.getBoundingClientRect().height;
-            if (h0 - h1 >= 24) {
-              c.__kg2 = true;
-              var ov = c.style.overflow;
-              c.style.overflow = 'hidden';
-              var a = c.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], {
-                duration: 300,
-                easing: 'cubic-bezier(.4,0,.2,1)'
-              });
-              var bit = function () {
-                c.style.overflow = ov;
-                c.__kg2 = false;
-              };
-              a.onfinish = a.oncancel = bit;
-              setTimeout(function () {
-                if (c.__kg2) bit();
-              }, 700); /* güvence */
-            }
+            if (h0 - c.getBoundingClientRect().height >= 24) kartOynat({ uzat: [[c, h0]], y0 });
           } catch (e) {}
         }
       }

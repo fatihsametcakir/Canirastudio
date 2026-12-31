@@ -1,7 +1,7 @@
 // Açılıştaki taçların önceden çizilen dönüş karelerini üreten sahne (acilis/taclar.js ile aynı kamera, ışık, model). Çalıştırma: tools/tac-film/uret.py
 import * as THREE from 'three';
-import { tacMalzemeleri, yansimaOrtami } from '../../src/acilis/tac-malzemeleri.js';
-import { tacModeli } from '../../src/acilis/tac-modeli.js';
+import { tacMalzemeleri, yansimaOrtami } from './tac-malzemeleri.js';
+import { tacModeli } from './tac-modeli.js';
 let sd=7;Math.random=()=>{sd=(sd*16807)%2147483647;return(sd-1)/2147483646};
 const W=390,H=150,cv=document.createElement('canvas');document.body.appendChild(cv);
 const r=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true,preserveDrawingBuffer:true});

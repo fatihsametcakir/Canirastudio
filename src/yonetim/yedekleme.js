@@ -129,7 +129,7 @@ function geriYukleIlerleme(baslik) {
   el.innerHTML =
     '<div style="font-weight:800;font-size:15px;color:var(--gold,#c9a24b);">' +
     (baslik || 'Yedek geri yükleniyor') +
-    '</div><div id="gy-metin" style="font-size:13px;color:var(--text2,#bbb);margin:4px 0 10px;">Hazırlanıyor…</div><div style="height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;"><div id="gy-bar" style="height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,var(--gold,#c9a24b),#e8c872);transition:width .25s;"></div></div><div style="font-size:11px;color:var(--text3,#888);margin-top:8px;">Ekranı kapatmayın, sekmeyi değiştirmeyin.</div>';
+    '</div><div id="gy-metin" style="font-size:13px;color:var(--text2,#bbb);margin:4px 0 10px;">Hazırlanıyor…</div><div style="height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;"><div id="gy-bar" style="height:100%;width:100%;transform:translateX(-100%);border-radius:99px;background:linear-gradient(90deg,var(--gold,#c9a24b),#e8c872);transition:transform .25s;"></div></div><div style="font-size:11px;color:var(--text3,#888);margin-top:8px;">Ekranı kapatmayın, sekmeyi değiştirmeyin.</div>';
   document.body.appendChild(el);
   let kilit = null;
   try {
@@ -145,7 +145,9 @@ function geriYukleIlerleme(baslik) {
     guncelle(yapilan, toplam, metin) {
       const b = el.querySelector('#gy-bar'),
         m = el.querySelector('#gy-metin');
-      if (b) b.style.width = (toplam ? Math.min(100, Math.round((yapilan * 100) / toplam)) : 100) + '%';
+      if (b)
+        b.style.transform =
+          'translateX(' + ((toplam ? Math.min(100, Math.round((yapilan * 100) / toplam)) : 100) - 100) + '%)';
       if (m) m.textContent = metin + ' · ' + yapilan + ' / ' + toplam;
     },
     kapat() {

@@ -1,4 +1,5 @@
 import { sarmala } from '../cekirdek/ekler.js';
+import { kartOynat } from '../ekran/kart-gpu.js';
 import { OZEL_OG_ACIK, toggleOzelOgAcik } from './ozel-dersler-ekrani.js';
 
 export function baslat() {
@@ -15,33 +16,18 @@ export function baslat() {
     if (!k) return;
     var h1 = k.getBoundingClientRect().height;
     if (h1 - h0 < 16) return;
-    var ov = k.style.overflow,
-      EG = 'cubic-bezier(.22,.8,.2,1)';
-    k.style.overflow = 'hidden';
-    k.__acAnim = true; /* __acAnim: genel açılış betiği aynı kartı ikinci kez canlandırmaz */
-    var a = k.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: 340, easing: EG, fill: 'backwards' }),
-      bitti = false;
-    var bit = function () {
-      if (bitti) return;
-      bitti = true;
-      k.style.overflow = ov;
+    k.__acAnim = true; /* genel açılış betiği aynı kartı ikinci kez canlandırmaz */
+    setTimeout(function () {
       k.__acAnim = false;
-    };
-    a.onfinish = a.oncancel = bit;
-    setTimeout(bit, 700);
+    }, 700);
     var bas = k.querySelector('.ozel-og-header'),
-      ust = k.getBoundingClientRect().top,
-      n = 0;
-    [].slice.call(k.children).forEach(function (c) {
-      if (c === bas || c.getBoundingClientRect().bottom - ust <= h0 - 4)
-        return; /* kapalıyken de görünen başlık ve ödeme çizgisi yerinde kalır */
-      c.animate(
-        [
-          { opacity: 0, transform: 'translateY(-8px)' },
-          { opacity: 1, transform: 'none' }
-        ],
-        { duration: 260, delay: 50 + n++ * 38, easing: EG, fill: 'backwards' }
-      );
+      ust = k.getBoundingClientRect().top;
+    kartOynat({
+      sirali: true,
+      ac: [].slice.call(k.children).filter(function (c) {
+        /* kapalıyken de görünen başlık ve ödeme çizgisi yerinde kalır */
+        return c !== bas && c.getBoundingClientRect().bottom - ust > h0 - 4;
+      })
     });
   }
   sarmala(
@@ -51,7 +37,8 @@ export function baslat() {
         var kapaniyor = false,
           liste = document.getElementById('ozel-list'),
           k0 = null,
-          h0 = 0;
+          h0 = 0,
+          y0 = window.scrollY;
         try {
           kapaniyor = typeof OZEL_OG_ACIK !== 'undefined' && OZEL_OG_ACIK.has(id);
           k0 = kartBul(id);
@@ -64,20 +51,7 @@ export function baslat() {
             var k1 = kartBul(id);
             if (k1 && h0 > 0) {
               var h1 = k1.getBoundingClientRect().height;
-              if (h0 - h1 >= 16) {
-                var ov = k1.style.overflow;
-                k1.style.overflow = 'hidden';
-                var a = k1.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], {
-                  duration: 280,
-                  easing: 'cubic-bezier(.4,0,.2,1)',
-                  fill: 'backwards'
-                });
-                var bit = function () {
-                  k1.style.overflow = ov;
-                };
-                a.onfinish = a.oncancel = bit;
-                setTimeout(bit, 600);
-              }
+              if (h0 - h1 >= 16) kartOynat({ uzat: [[k1, h0]], y0 });
             }
           } catch (e) {}
           setTimeout(function () {
@@ -102,6 +76,7 @@ export function baslat() {
         };
         var p0 = bul(),
           h0 = p0 ? p0.getBoundingClientRect().height : 0,
+          y0 = window.scrollY,
           liste = document.getElementById('ozel-list');
         if (p0 && liste) liste.__kg2 = true;
         var r = pAsil.apply(this, arguments);
@@ -110,20 +85,7 @@ export function baslat() {
             var p1 = bul(),
               h1 = p1 ? p1.getBoundingClientRect().height : 0;
             if (p1 && h1 > h0) acilis(p1, h0);
-            else if (p1 && h0 - h1 >= 16) {
-              var ov = p1.style.overflow;
-              p1.style.overflow = 'hidden';
-              var a = p1.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], {
-                duration: 280,
-                easing: 'cubic-bezier(.4,0,.2,1)',
-                fill: 'backwards'
-              });
-              var bit = function () {
-                p1.style.overflow = ov;
-              };
-              a.onfinish = a.oncancel = bit;
-              setTimeout(bit, 600);
-            }
+            else if (p1 && h0 - h1 >= 16) kartOynat({ uzat: [[p1, h0]], y0 });
           } catch (e) {}
           setTimeout(function () {
             liste.__kg2 = false;
