@@ -25918,9 +25918,9 @@ function oynat(ac, kapa, uzat, is, ilk, son) {
       yol = tek && u !== kok ? Math.max(l.h, Math.abs(S.get(u).h - E.get(u).h)) : l.h;
     const yazi = [...e.childNodes].some(n => n.nodeType === 3 && n.nodeValue.trim()),
       satir = /table|inline|contents/.test(cs.display);
-    // sırayla belirecek parçanın solması aşağıda (girsin); aynı özelliğe iki animasyon grafik işlemcisine verilmez
-    if (!is.sirali || !acilir)
-      oyna(e, acilir ? [{ opacity: 0 }, { opacity: cs.opacity }] : [{ opacity: cs.opacity }, { opacity: 0 }], zaman);
+    // Kendi çerçevesiyle sırayla belirecek parçalar yerinde durur; belirmeleri aşağıda (girsin)
+    if (is.sirali && acilir) return;
+    oyna(e, acilir ? [{ opacity: 0 }, { opacity: cs.opacity }] : [{ opacity: cs.opacity }, { opacity: 0 }], zaman);
     if (yazi || satir) kayd(e, a, b);
     else {
       ekle(e, 'overflow:hidden!important');
@@ -25940,7 +25940,7 @@ function oynat(ac, kapa, uzat, is, ilk, son) {
   kutu.setAttribute('aria-hidden', 'true');
   const cerceve = [];
   for (const e of [...kap, ...parca]) {
-    if (e === kok) continue;
+    if (e === kok || (is.sirali && ac.includes(e))) continue;
     const l = L.get(e),
       cs = getComputedStyle(e);
     if (!cerceveliMi(cs)) continue;
