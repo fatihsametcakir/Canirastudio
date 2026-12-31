@@ -115,7 +115,7 @@ const komut = (c, a, o = {}) => { const r = spawnSync(c, a, { cwd: KOK, encoding
   for (const d of ['test.html', 'index.html']) await adim(`Sınıftan Çıkar: dersi olan çıkamaz, para değişmez [${d}]`, async () => require('./sinif-cikar').kos({ dosya: d }));
   for (const d of ['test.html', 'index.html']) await adim(`Özel Dersler sekmesinde aktif öğrenci sayısı [${d}]`, async () => require('./ozel-sayi').kos({ dosya: d }));
   for (const d of ['test.html', 'index.html']) adim(`Aktif Öğrenci Trendi: ay ay sayılar kuraldan türetilenle aynı, TR/EN/RU sığar [${d}]`, () => require('./aktif-trend').kos({ dosya: d }));
-  adim('Alt menü geçişi grafik işlemcisinde, animasyon açık: hızlı dokunma ve sürükleme bozmaz [test.html]', () => require('./alt-menu-gpu').kos({ dosya: 'test.html' }));
+  for (const d of ['test.html', 'index.html']) adim(`Alt menü geçişi grafik işlemcisinde, animasyon açık: hızlı dokunma ve sürükleme bozmaz [${d}]`, () => require('./alt-menu-gpu').kos({ dosya: d }));
   for (const d of ['test.html', 'index.html']) adim(`Ana Sayfa 'Bugün N Sınıf' tatil olan sınıfı saymaz [${d}]`, () => require('./bugun-sinif').kos({ dosya: d }));
   for (const d of ['test.html', 'index.html']) await adim(`Kapalı menünün gölgesi ekrana sızmaz [${d}]`, async () => require('./menu-golge').kos({ dosya: d }));
   for (const d of ['test.html', 'index.html']) await adim(`Başlık ve dağılım düğmesi EN/RU'da Türkçedeki boyda [${d}]`, async () => require('./baslik-dil').kos({ dosya: d }));
