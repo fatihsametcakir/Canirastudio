@@ -43,7 +43,7 @@ async function betikDerle(ortam) {
   });
   // Hiçbir modül dışarıda kalmamalı: yalnız düğmeden çağrılan bir modül unutulursa o düğme çalışmaz
   const giren = new Set(Object.keys(r.metafile.inputs).map(x => path.resolve(KOK, x)));
-  const disarida = dosyalar(SRC).filter(f => f.endsWith('.js') && !giren.has(f) && !/^(ortam|acilis)[\\/]|^test[\\/]depo-ayrimi|^giris[\w-]*\.js$/.test(path.relative(SRC, f)) && !(ortam === 'canli' && /^test[\\/]/.test(path.relative(SRC, f))));
+  const disarida = dosyalar(SRC).filter(f => f.endsWith('.js') && !giren.has(f) && !/^(ortam|acilis)[\\/]|^test[\\/](depo-ayrimi|taclar-film)|^giris[\w-]*\.js$/.test(path.relative(SRC, f)) && !(ortam === 'canli' && /^test[\\/]/.test(path.relative(SRC, f))));
   if (disarida.length) throw new Error('Hiçbir yerden içe alınmayan modül: ' + disarida.map(f => path.relative(SRC, f)).join(', '));
   // sarmala('X') ile genişletilen her işlev gerçekten dışa verilmiş olmalı: ad değişirse ek sessizce kaybolmasın
   const saran = [], cikti = r.outputFiles[0].text;
@@ -62,10 +62,12 @@ async function stilDerle() {
   return { metin, kritik: kritik.join('') };
 }
 
-async function sayfaDerle(ortam, { betik, stil, kritik }) {
+async function sayfaDerle(ortam, { betik, stil, kritik, tac }) {
   // Parçalara bölünmüş açılış betiği (içinde import olan) tek betikte birleştirilir; ötekiler olduğu gibi küçültülür
   const kucukBetik = f => { const m = oku(f); return (/^import /m.test(m) ? esbuild.buildSync({ ...KUCULT, entryPoints: [path.join(SRC, f)], bundle: true, write: false, format: 'iife', absWorkingDir: KOK }).outputFiles[0].text : esbuild.transformSync(m, KUCULT).code).trim(); };
   let h = oku('html/sayfa.html');
+  // ONAY BEKLEYEN (Fatih 31 Aralık): dönen taçlar yalnız testte. Onaylanınca sayfa.html doğrudan yeni betiği kullanır, bu satır silinir
+  if (tac) h = h.replace(/<link rel="modulepreload"[^>]*three@[^>]*>\n?/, '').replace('<!-- @betik acilis/taclar.js -->', () => `<i id="tac-film" data-src="${tac}" hidden></i>\n<!-- @betik test/taclar-film.js -->`);
   h = h.replace(/[ \t]*<!-- @ekle ([\w./-]+) -->/g, (m, f) => oku('html/' + f).trimEnd());
   h = h.replace('<head>', () => '<head>\n' + require('./parca-koruma')(stil.split('/')[0], ortam !== 'test'));
   if (ortam === 'test') h = h.replace('<head>', () => `<head>\n<script>${kucukBetik('test/depo-ayrimi.js')}</script>`).replace('<title>', '<title>[TEST] ').replace('<body>', () => '<body>\n' + oku('test/rozet.html').trim());
@@ -88,7 +90,9 @@ async function derle({ ortam = 'test', ad = 'test', parca = ad + '-parca' } = {}
   // Yayındaki sayfa origin/main'dedir (dalda birkaç commit birikebilir): ikisinin de dosyaları korunur
   const git = {}; for (const d of ['HEAD', 'origin/main']) try { git[d] = require('child_process').execFileSync('git', ['show', `${d}:${ad}.html`], { cwd: KOK, maxBuffer: 1e8, stdio: ['ignore', 'pipe', 'ignore'] }).toString(); } catch (e) { }
   const yeni = new Set(), yaz = (f, t, uz) => { const y = `${f}.${ozet(t)}.${uz}`; fs.writeFileSync(path.join(klasor, y), t); yeni.add(y); return `${parca}/${y}`; };
-  const h = await sayfaDerle(ortam, { betik: yaz('uygulama', js.metin, 'js'), stil: yaz('stil', css.metin, 'css'), kritik: css.kritik });
+  // Taç filmi: iki resim tek dosyada; adı .js ki servis çalışanı önce önbellekten versin (bir kez iner), içeriği yalnız okunur
+  const tac = ortam === 'test' && yaz('tac', JSON.stringify(['kral', 'kralice'].map(a => 'data:image/webp;base64,' + fs.readFileSync(path.join(SRC, 'test/tac-film', a + '.webp')).toString('base64'))), 'js');
+  const h = await sayfaDerle(ortam, { tac, betik: yaz('uygulama', js.metin, 'js'), stil: yaz('stil', css.metin, 'css'), kritik: css.kritik });
   fs.writeFileSync(path.join(KOK, ad + '.html'), h);
   // Sayfa git'tekiyle aynıysa eski dosyalara dokunulmaz (yeniden derleme fark çıkarmasın)
   if (git.HEAD !== h) fs.readdirSync(klasor).forEach(f => { if (!yeni.has(f) && !Object.values(git).some(t => t.includes(f))) fs.rmSync(path.join(klasor, f)); });
