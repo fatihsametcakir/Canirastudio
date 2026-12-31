@@ -14137,7 +14137,10 @@ function renderAnasayfa(){
   {
     const sAktif=S.siniflar.filter(s=>s.durum!=='pasif'),sKapali=S.siniflar.length-sAktif.length;
     const gunAd=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'][simdikiZaman().getDay()];
-    const bugunDers=sAktif.filter(s=>s.gun===gunAd).length;
+    // Bugün yapılacak grup dersleri: tatil olan sınıf düşer, bugüne konan her telafi 1 ders ekler (Fatih 31 Aralık)
+    const gun=bugunTarih(),genelTatil=(S.tatiller||[]).some(x=>x.tarih===gun);
+    const telafi=sAktif.reduce((n,s)=>n+(s.telafiler||[]).filter(x=>x.tarih===gun).length,0);
+    const bugunDers=telafi+(genelTatil?0:sAktif.filter(s=>s.gun===gunAd&&!(s.iptalTarihleri||[]).includes(gun)).length);
     const sd=document.getElementById('st-sinif-detay');
     const bugunOzel=(S.ozelSeanslar||[]).filter(x=>x.tarih===bugunTarih()&&x.saat!=null).length;
     const _bh=(cls,metin)=>'<div style="display:flex;justify-content:flex-end;margin-bottom:4px;"><span class="bil-hap '+cls+'" style="white-space:nowrap;max-width:100%;">'+metin+'</span></div>';
