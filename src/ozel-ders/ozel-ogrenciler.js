@@ -11,6 +11,7 @@ export function ozelDersOgrencileri() {
 export function ozelDersPaketiVarMi(ogrenciId) {
   return S.ozelPaketler.some(p => p.ogrenciId === ogrenciId);
 }
+/** @param {Ogrenci[]} adayListesi */
 function ogrenciEslesirMi(ozel, adayListesi) {
   const normTel = t => (t || '').replace(/\D/g, '');
   const ozelTel = normTel(ozel.tel);

@@ -25,6 +25,7 @@ let sy = function (n) {
 let saat = function (n) {
   return sy(n) + ' ' + L3('Saat', Math.abs(y1(n)) === 1 ? 'Hour' : 'Hours', 'ч');
 };
+/** @param {string} id */
 let egAd = function (id) {
   var e = S.egitmenler.find(function (x) {
     return x.id === id;
@@ -46,6 +47,7 @@ export function ozelSaatIz(p, tur, n) {
   if (n) L.push({ tur: tur, n: n, tarih: bugunTarih(), olusturma: Date.now(), kullanici: onayKendiEposta() || null });
   return L;
 }
+/** @param {string} pid */
 function paketDus(s, pid) {
   // düşülmüş dersin bu paketten yediği saat; eski kayıtta (dusumler yok) dersin süresi
   if (Array.isArray(s.dusumler))
@@ -371,6 +373,7 @@ function ciz() {
       'ozelHareketDaha()'
     );
 }
+/** @param {string} pid */
 export function openOzelHareket(pid) {
   var p = /** @type {OzelPaket} */ (
     S.ozelPaketler.find(function (x) {

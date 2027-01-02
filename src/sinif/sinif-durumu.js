@@ -19,6 +19,7 @@ export function sinifDigerToggle() {
   b.setAttribute('aria-expanded', ac ? 'true' : 'false');
   b.textContent = b.textContent.replace(/[▾▴]/, ac ? '▴' : '▾');
 }
+/** @param {string} id */
 export async function sinifDurumToggle(id) {
   const si = S.siniflar.find(s => s.id === id);
   if (!si) return;

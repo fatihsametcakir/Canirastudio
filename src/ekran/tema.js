@@ -42,6 +42,7 @@ function _hex2rgb(h) {
       .join('');
   return [0, 2, 4].map(i => parseInt(h.substr(i, 2), 16) || 0);
 }
+/** @param {number[]} c */
 function _rgb2hex(c) {
   return (
     '#' +
@@ -54,6 +55,7 @@ function _rgb2hex(c) {
       .join('')
   );
 }
+/** @param {number[]} c */
 function _lum(c) {
   const f = v => {
     v /= 255;
@@ -61,15 +63,17 @@ function _lum(c) {
   };
   return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]);
 }
+/** @param {number[]} a @param {number[]} b */
 function _kontrast(a, b) {
   const l1 = _lum(a),
     l2 = _lum(b);
   return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
 }
-/** @param {number} o */
+/** @param {number} o @param {number[]} a @param {number[]} b */
 function _karis(a, b, o) {
   return a.map((v, i) => v * o + b[i] * (1 - o));
 }
+/** @param {number[]} c */
 function _rgb2hsl(c) {
   let [r, g, b] = c.map(v => v / 255);
   const mx = Math.max(r, g, b),
@@ -101,7 +105,7 @@ function _hsl2rgb(h, s, l) {
   return [f(p, q, h + 1 / 3) * 255, f(p, q, h) * 255, f(p, q, h - 1 / 3) * 255];
 }
 // renk, tüm zeminlere karşı en az "hedef" kontrasta ulaşana dek açılır/koyulaşır (tonu korunur)
-/** @param {string} hex @param {number} hedef @param {boolean} acikZemin */
+/** @param {string} hex @param {number} hedef @param {boolean} acikZemin @param {number[][]} zeminler */
 function kontrastliRenk(hex, zeminler, hedef, acikZemin) {
   let c = _hex2rgb(hex);
   const en = () => Math.min(...zeminler.map(z => _kontrast(c, z)));

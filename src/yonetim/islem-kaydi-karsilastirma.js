@@ -60,6 +60,7 @@ export function ikSade(o) {
 }
 /* Alan farkı: [ad, eski, yeni] ya da listelerde/haritalarda yalnız değişen parçalar [ad, null, null, [[eski, yeni, anahtar?]…]] */
 /* Kira geçmişinde verilen tarihten önce geçerli olan satır */
+/** @param {Tarih} tarih */
 export const ikKiraOnceki = (l, tarih) =>
   (l || [])
     .filter(g => g && g.tarih < tarih)

@@ -13,6 +13,7 @@ import { PORTAL_OG_ID, PORTAL_TAB, PORTAL_TOKEN } from '../portal/durum.js';
 export let PORTAL_ODE_TAB;
 
 export let DHK = { og: '', si: '', lim: 15 };
+/** @param {string} x */
 let esc = function (x) {
   return waHtmlEsc(String(x == null ? '' : x));
 };

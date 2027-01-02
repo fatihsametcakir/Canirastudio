@@ -52,7 +52,7 @@ let GUNTAM = [
   ['Cumartesi', 'Saturday', 'Суббота'],
   ['Pazar', 'Sunday', 'Воскресенье']
 ];
-/** @param {number} i */
+/** @param {number} i @param {string[][]} a */
 function gk(a, i) {
   return L3(a[i][0], a[i][1], a[i][2]);
 }

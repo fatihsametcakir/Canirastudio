@@ -10,6 +10,7 @@ import { donmaCozMetni } from './dondurma-metni.js';
 import { ata__DONMA_COZ_ONAY, toggleDondur } from './dondur-coz.js';
 
 /* Öğrenci Detayı işlem düğmeleri (20-og-detay-islem-dugmeleri) */
+/** @param {string} id */
 export function ogDetayDurumDegistir(id) {
   toggleOgrenciDurum(id);
 }

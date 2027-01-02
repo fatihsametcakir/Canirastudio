@@ -43,6 +43,7 @@ export async function yedegiGeriYukle(yedek, sonra) {
       sonra();
     } catch (e) {}
 }
+/** @param {OzelSeans} s */
 export const seansYedegi = s =>
   yedekAl([
     ['ozelSeanslar', s.id],

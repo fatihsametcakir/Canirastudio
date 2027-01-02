@@ -38,6 +38,7 @@ export function renderEgitmenlerSayfa() {
       yetkiPasifTara();
     } catch (e) {}
 }
+/** @param {string} id */
 export function egSatirAc(id) {
   EGL_ACIK.has(id) ? EGL_ACIK.delete(id) : EGL_ACIK.add(id);
   const el = document.querySelector('#eg-satirlar .egs[data-id="' + id + '"]');
@@ -151,6 +152,7 @@ export async function egitmenAyarKaydet() {
   }
   setSyncing(false);
 }
+/** @param {string} id */
 export function egitmenEkleModal(id) {
   ata_EDIT_EGITMEN(id || null);
   const e = id ? S.egitmenler.find(x => x.id === id) : null;
@@ -194,9 +196,11 @@ export function egOzelPctGuncelle() {
     if (i.value === '100') i.value = '';
   }
 }
+/** @param {string} id */
 export function egitmenDuzenle(id) {
   egitmenEkleModal(id);
 }
+/** @param {string} id */
 export function egitmenSifreSifirla(id) {
   const e = S.egitmenler.find(x => x.id === id);
   if (!e) return;

@@ -23,6 +23,7 @@ import { dersOzet, ozelDersKilitliMi } from '../ozel-ders/ders-durumu.js';
 import { _VERI_SIL } from './silme-secimi.js';
 
 export let TESTTE; // test veritabanının izin kuralları depodan güncellenmez; yıldızlamanın yarım kalmaması için
+/** @param {string} f @param {string} kutu */
 const ekle = (f, kutu, suz) => {
   sarmala(
     f,

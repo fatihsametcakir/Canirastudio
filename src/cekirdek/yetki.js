@@ -66,10 +66,12 @@ export const YAZMA_HARITA = {
   hata_log: 'serbest'
 };
 
+/** @param {string} v */
 export function ata_YETKI_EPOSTA(v) {
   return (YETKI_EPOSTA = v);
 }
 
+/** @param {boolean} v */
 export function ata_YETKI_SAHIP_MI(v) {
   return (YETKI_SAHIP_MI = v);
 }
@@ -82,6 +84,7 @@ export function ata_YETKI_YAZMA(v) {
   return (YETKI_YAZMA = v);
 }
 
+/** @param {boolean} v */
 export function ata_YETKI_HAZIR(v) {
   return (YETKI_HAZIR = v);
 }

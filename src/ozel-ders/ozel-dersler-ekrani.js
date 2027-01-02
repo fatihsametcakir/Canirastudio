@@ -9,12 +9,14 @@ import { OZEL_SEKME } from './durum.js';
 import { ozelKalanSaatMetni } from './saat-metni.js';
 
 export let OG_PAKET_ACIK = new Set();
+/** @param {string} id */
 export function togglePaketAcik(id) {
   if (OG_PAKET_ACIK.has(id)) OG_PAKET_ACIK.delete(id);
   else OG_PAKET_ACIK.add(id);
   renderOzel();
 }
 export let OZEL_OG_ACIK = new Set();
+/** @param {string} id */
 export function toggleOzelOgAcik(id) {
   if (OZEL_OG_ACIK.has(id)) OZEL_OG_ACIK.delete(id);
   else OZEL_OG_ACIK.add(id);

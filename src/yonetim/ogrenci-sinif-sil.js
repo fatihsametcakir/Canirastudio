@@ -86,6 +86,7 @@ export function veriSilSinifSec(v) {
   _VERI_SIL.sinif = v;
   veriSilListele();
 }
+/** @param {string} id */
 function veriSilOdemeleri(tur, id) {
   const od = typeof S_RAW !== 'undefined' && S_RAW.odemeler ? S_RAW.odemeler : S.odemeler;
   return od.filter(o => (tur === 'ogrenci' ? o.ogrenciId === id : o.sinifId === id));
@@ -190,6 +191,7 @@ export async function veriSilOnayla() {
   btn.disabled = false;
   setSyncing(false);
 }
+/** @param {string} id */
 async function ogrenciSilCekirdek(id) {
   // Sınıf kayıtlarından çıkar (ödemesi olan öğrenci buraya hiç gelmez)
   for (const si of S.siniflar) {
@@ -203,6 +205,7 @@ async function ogrenciSilCekirdek(id) {
   _poll('siniflar');
   if (typeof renderAll === 'function') renderAll();
 }
+/** @param {string} id */
 async function sinifSilCekirdek(id) {
   await db.collection('siniflar').doc(id).delete();
   _poll('siniflar');

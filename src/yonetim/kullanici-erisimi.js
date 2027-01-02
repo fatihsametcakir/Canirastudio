@@ -7,6 +7,7 @@ import { confirm_ } from '../ortak/pencere.js';
 import { _kullaniciListesi } from './kullanici-adi.js';
 
 /* ═══ YÖNETİCİ: Kaldır yerine Erişimi Kapat ═══ */
+/** @param {string} id */
 export function kullaniciErisim(id) {
   const k = (_kullaniciListesi || []).find(x => x.id === id);
   if (!k) return;

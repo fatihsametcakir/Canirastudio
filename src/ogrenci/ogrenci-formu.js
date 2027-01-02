@@ -20,6 +20,7 @@ export function setSeg(v) {
   document.getElementById('seg-k').classList.toggle('active', v === 'k');
   document.getElementById('seg-e').classList.toggle('active', v === 'e');
 }
+/** @param {string} [id] */
 export function openOgrenciModal(id) {
   ata_EDIT_OG(id || null);
   ogUyeCiz(id ? S.ogrenciler.find(o => o.id === id) : null);
@@ -48,7 +49,7 @@ export function openOgrenciModal(id) {
   openModal('m-ogrenci');
 }
 // Öğrenci bilgisi düzenlemesinde hangi alanların değiştiğini tespit edip ogrenciGecmisi'ne kaydeder
-/** @param {Ogrenci} eski */
+/** @param {Ogrenci} eski @param {string} ogId */
 function ogrenciBilgiDegisiklikleriGunlukle(ogId, eski, yeni) {
   if ('okulOgrencisi' in yeni && yeni.okulOgrencisi !== eski.okulOgrencisi)
     ogrenciOlayEkle(ogId, null, null, 'uye_turu_degisti', null, null, {

@@ -56,13 +56,6 @@ const loglar = async () => (await adm.collection('islem_kayitlari').get()).docs.
   const mid = await dene(m, async t => (await db.collection('odemeler').add({ ogrenciId: 'o1', sinifId: 's1', tutar: 900, tarih: t })).id, br);
   esit('yönetici ekler (e-postası büyük harfli)', await sonLog(x => x.deg.includes(mid)), [{ kisi: 'sidar@x.com', konu: 'odeme', t: 'odemeler:e', saat: 'odeme:true' }]);
   esit('yönetici 60 belgeyi toplu yazar', [await dene(m, async () => { await db.atomik([...Array(60)].map((_, i) => ({ col: 'ogrenciGecmisi', add: { ogrenciId: 'o1', olay: 'deneme', n: i } })).concat([{ col: 'ogrenciler', id: 'o1', update: { ad: 'Ada' } }, { col: 'odemeler', id: mid0(), update: { tutar: 901 } }])); function mid0() { return 'p1'; } }), (await adm.collection('odemeler').doc('p1').get()).data().tutar], ['oldu', 901]);
-  // Sürüm kontrolü (özel ders saati iki kez düşmesin): okunduğundan beri değişen belge varsa toplu yazmanın hiçbiri olmaz
-  esit('sürümü eskiyen toplu yazma reddedilir', [await dene(m, async () => {
-    const ad = 'projects/' + FS_PROJECT + '/databases/(default)/documents/ozelPaketler/op', oku = async () => (await (await fsFetch(FS_API + '/ozelPaketler/op?key=' + FS_KEY)).json()).updateTime;
-    const yaz = async (z, saat) => { const r = await fsFetch('https://firestore.googleapis.com/v1/projects/' + FS_PROJECT + '/databases/(default)/documents:commit?key=' + FS_KEY, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ writes: [{ update: { name: ad, fields: objToFields({ yapilanSaat: saat }) }, updateMask: { fieldPaths: ['yapilanSaat'] }, currentDocument: { updateTime: z } }, { update: { name: ad.replace('ozelPaketler/op', 'ozelSeanslar/surum' + saat), fields: objToFields({ ogrenciId: 'o1' }) }, currentDocument: { exists: false } }] }) }); return r.ok ? 'oldu' : (await r.json()).error.status; };
-    const z = await oku(); return [await yaz(z, 1), await yaz(z, 2), await yaz(await oku(), 3)];
-  }), (await adm.collection('ozelPaketler').doc('op').get()).data().yapilanSaat, (await adm.collection('ozelSeanslar').doc('surum1').get()).exists, (await adm.collection('ozelSeanslar').doc('surum2').get()).exists], [['oldu', 'FAILED_PRECONDITION', 'oldu'], 3, true, false]);
-  for (const x of ['surum1', 'surum3']) await adm.collection('ozelSeanslar').doc(x).delete(); await adm.collection('ozelPaketler').doc('op').update({ yapilanSaat: 0 });
   esit('yönetici şifre sıfırlar (eski halini okuyamaz)', [await dene(m, async () => { await db.collection('ogrenci_hesaplar').doc('o1').delete(); }), (await adm.collection('ogrenci_hesaplar').doc('o1').get()).exists, (await sonLog(x => x.konu === 'yetki')).length], ['oldu', false, 1]);
   esit('izinsiz yönetici kayıtları okuyamaz', String(await dene(m, async t => (await ikDepo.getir('odeme', null, t, t)).length, br)).slice(0, 4), 'HATA');
   const i = await sayfa('uI', 'izinli@x.com'); esit('izinli yönetici okur', await dene(i, async t => (await ikDepo.getir('odeme', null, t, t)).length > 3, br), true);
@@ -91,6 +84,12 @@ const loglar = async () => (await adm.collection('islem_kayitlari').get()).docs.
   esit('ekran: özel ders', await ekran('ozel'), ['Özel Ders Silindi | Can (Eğitmen)', 'Özel Ders Değişti | Can (Eğitmen)', 'Özel Ders Planlandı | Can (Eğitmen)']);
   const y = await ekran('yoklama'); esit('ekran: yoklama', [y.length, / \| Deniz \(Asistan\)$/.test(y[0])], [1, true]);
   const og = await ekran('ogrenci'); esit('ekran: öğrenci', [og.some(x => x.startsWith('Mevcut Dersiyle Aktife Alındı | Siz') || x.startsWith('0 Dersle Aktife Alındı | Siz') || x.startsWith('Aktife Alındı | Siz')), og.some(x => /Pasife Alındı \| Siz/.test(x))], [true, true]);
+  // Sürüm kontrolü (özel ders saati iki kez düşmesin): okunduğundan beri değişen belge varsa toplu yazmanın hiçbiri olmaz
+  esit('sürümü eskiyen toplu yazma reddedilir', [await dene(m, async () => {
+    const ad = 'projects/' + FS_PROJECT + '/databases/(default)/documents/ozelPaketler/op', oku = async () => (await (await fsFetch(FS_API + '/ozelPaketler/op?key=' + FS_KEY)).json()).updateTime;
+    const yaz = async (z, saat) => { const r = await fsFetch('https://firestore.googleapis.com/v1/projects/' + FS_PROJECT + '/databases/(default)/documents:commit?key=' + FS_KEY, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ writes: [{ update: { name: ad, fields: objToFields({ yapilanSaat: saat }) }, updateMask: { fieldPaths: ['yapilanSaat'] }, currentDocument: { updateTime: z } }, { update: { name: ad.replace('ozelPaketler/op', 'ozelSeanslar/surum' + saat), fields: objToFields({ ogrenciId: 'o1' }) }, currentDocument: { exists: false } }] }) }); return r.ok ? 'oldu' : (await r.json()).error.status; };
+    const z = await oku(); return [await yaz(z, 1), await yaz(z, 2), await yaz(await oku(), 3)];
+  }), (await adm.collection('ozelPaketler').doc('op').get()).data().yapilanSaat, (await adm.collection('ozelSeanslar').doc('surum1').get()).exists, (await adm.collection('ozelSeanslar').doc('surum2').get()).exists], [['oldu', 'FAILED_PRECONDITION', 'oldu'], 3, true, false]);
   esit('sayfa hatası yok', hatalar, []);
   await b.close(); console.log(`\n${n} denetim, ${H.length} hata`); process.exit(H.length ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

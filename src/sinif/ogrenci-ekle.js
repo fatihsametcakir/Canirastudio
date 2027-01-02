@@ -8,6 +8,7 @@ import { closeModal, openModal } from '../ortak/pencere.js';
 import { renderAll, setSyncing } from '../cekirdek/cizim.js';
 import { ogrenciOlayEkle } from '../ogrenci/olay-kaydi.js';
 
+/** @param {string} id */
 export function openSinifOgrenci(id) {
   ata_CUR_SINIF(id);
   ata_SEG_TIP('paket');
@@ -88,6 +89,7 @@ export function soAra(q) {
     )
     .join('');
 }
+/** @param {string} id */
 export function soSec(id, ad) {
   if (SO_SECILEN.find(o => o.id === id)) return;
   SO_SECILEN.push({ id, ad });
@@ -95,6 +97,7 @@ export function soSec(id, ad) {
   soChipsRender();
   soAra('');
 }
+/** @param {string} id */
 export function soChipSil(id) {
   ata_SO_SECILEN(SO_SECILEN.filter(o => o.id !== id));
   soChipsRender();

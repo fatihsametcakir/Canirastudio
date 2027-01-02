@@ -73,6 +73,7 @@ export function openPaketDersler(paketId) {
   }
   openModal('m-paket-dersler');
 }
+/** @param {string} id */
 export async function dersKaydiSil(id) {
   const s = S.ozelSeanslar.find(x => x.id === id);
   if (!s) return;

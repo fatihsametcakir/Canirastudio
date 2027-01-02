@@ -135,6 +135,7 @@ function ikCift(k, ad, e, y, once) {
   return [[[ad, L3('Eklendi', 'Added', 'Добавлено')].filter(Boolean).join(' · '), '', ikDeger(y)]];
 }
 /* Kira / gider onay isteğinde de aynı satırlar: fark isteğin içinde durur, bakan kişinin dilinde yazılır */
+/** @param {GiderAyarlari} eski @param {GiderAyarlari} yeni @param {string[]} alanlar */
 export function giderFarki(eski, yeni, alanlar) {
   return alanlar.map(k => ikAlan('ayarlar', k, eski[k], yeni[k])).filter(Boolean);
 }
@@ -144,6 +145,7 @@ export function giderFarkSatirlari(x) {
   const o = ikSade({ t: 'd', a: typeof f === 'string' ? JSON.parse(f) : f });
   return o ? ikSatirlar(o).map(([ad, eski, yeni]) => ({ ad, eski, yeni })) : null;
 }
+/** @param {string[]} [atla] */
 export function ikSatirlar(o, atla) {
   const r = [];
   o.a.forEach(([k, e, y, l, onceki]) => {

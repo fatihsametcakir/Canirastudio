@@ -174,6 +174,7 @@ export function ogrMesajAra(v) {
   OM.ara = v;
   ciz();
 }
+/** @param {string} id */
 export function ogrMesajSec(id) {
   if (OM.sec.has(id)) OM.sec.delete(id);
   else OM.sec.add(id);
@@ -229,6 +230,7 @@ export async function ogrMesajIslem(tip) {
     showToast('İşlem yapılamadı: ' + e.message, 'error');
   }
 }
+/** @param {string} id */
 export async function ogrMesajOkundu(id) {
   try {
     await db.collection('ogrenci_notlar').doc(id).update({ okundu: true });

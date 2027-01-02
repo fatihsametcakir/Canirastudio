@@ -14,6 +14,7 @@ import { setSyncing } from '../cekirdek/cizim.js';
 import { ozelEskiIadeUyarisi } from './saat-metni.js';
 import { ogrenciOlayEkle } from '../ogrenci/olay-kaydi.js';
 
+/** @param {string} id */
 export function otSeansDetay(id) {
   const s = S.ozelSeanslar.find(x => x.id === id);
   if (!s) return;
@@ -40,6 +41,7 @@ export function otSeansDetay(id) {
   `;
   openModal('m-seans-detay');
 }
+/** @param {string} id */
 export function otSeansSil(id) {
   const s = S.ozelSeanslar.find(x => x.id === id);
   if (otSeansGecmisMi(s)) {

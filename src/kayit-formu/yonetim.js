@@ -193,6 +193,7 @@ export function kayitLinkKopyala(kod) {
     navigator.clipboard.writeText(u).then(ok, () => girdiAsync('Bağlantıyı kopyalayın:', u, 'Bağlantı').then(() => {}));
   else girdiAsync('Bağlantıyı kopyalayın:', u, 'Bağlantı');
 }
+/** @param {string} id */
 export async function kayitLinkSil(id) {
   try {
     await db.collection('kayit_linkleri').doc(id).delete();
@@ -202,6 +203,7 @@ export async function kayitLinkSil(id) {
     showToast('Silinemedi: ' + (e.message || e), 'error');
   }
 }
+/** @param {string} id */
 export function kayitBasvuruSil(id) {
   const b = KAYIT_DATA.basvurular.find(x => x.id === id) || {},
     o = b.ogrenci || {};
@@ -217,6 +219,7 @@ export function kayitBasvuruSil(id) {
   };
   openModal('m-kayit-sil');
 }
+/** @param {string} id */
 async function kayitBasvuruSilUygula(id) {
   try {
     await db.collection('kayit_basvurulari').doc(id).delete();
@@ -226,6 +229,7 @@ async function kayitBasvuruSilUygula(id) {
     showToast('Silinemedi: ' + (e.message || e), 'error');
   }
 }
+/** @param {string} id */
 export async function kayitBasvuruReddet(id) {
   try {
     await db.collection('kayit_basvurulari').doc(id).update({ durum: 'reddedildi' });
@@ -236,6 +240,7 @@ export async function kayitBasvuruReddet(id) {
     showToast('Hata: ' + (e.message || e), 'error');
   }
 }
+/** @param {string} id */
 export async function kayitBasvuruEkle(id) {
   const b = KAYIT_DATA.basvurular.find(x => x.id === id);
   if (!b || b.durum !== 'beklemede') return;

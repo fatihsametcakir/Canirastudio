@@ -21,6 +21,7 @@ import { fmtSaat } from '../ortak/metin.js';
 import { dersOzet, ozelDersBekliyorMu } from './ders-durumu.js';
 
 /* ═══ ÖZEL DERS: taksit, başlamamış paket, saati geçmiş ders ═══ */
+/** @param {string} id */
 export async function ooSil(id) {
   const p = S.ozelPaketler.find(x => x.id === OO_PAKET);
   if (!p) return;
@@ -70,6 +71,7 @@ export async function ooSil(id) {
       ooCiz();
     } catch (e) {}
 }
+/** @param {string} id */
 export async function silOzelPaket(id) {
   const p = S.ozelPaketler.find(x => x.id === id);
   if (!p) return;
@@ -117,6 +119,7 @@ export async function silOzelPaket(id) {
   )
     closeModal('m-ozel-saat');
 }
+/** @param {string} id */
 export async function ozelDersIptalAc(id) {
   const s = S.ozelSeanslar.find(x => x.id === id);
   if (!s) return;

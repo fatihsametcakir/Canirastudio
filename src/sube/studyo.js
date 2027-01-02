@@ -74,6 +74,7 @@ export function studyoSayfaAc() {
   ozStdYukleTaslak();
   openRaporSayfa('studyolar', 'studyo_yonetimi', studyoSayfaCiz);
 }
+/** @param {string} id */
 export function studyoSubeSec(id) {
   STD_SUBE = id;
   studyoTaslakYukle();

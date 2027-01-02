@@ -12,7 +12,7 @@ import { odemeSatirSigdir } from '../ortak/sigdirma.js';
 import { sinifAcilisMetni } from './sinif-acilisi.js';
 
 // Sınıf detayı + Ödemeler sınıf listesi sırası: kalan ders azdan çoğa (−2, −1, 0, 1…), eşitse ada göre; hiç ödemesi olmayan 0'ların başında; ders sayısı olmayan Tek Ders en altta (Ödemeler aramasındaki eski kayıtlar onun da altında)
-/** @param {string} siId */
+/** @param {string} siId @param {Kayit[]} kayitlar */
 export function sinifKalanSira(kayitlar, siId) {
   return kayitlar
     .map(k => {

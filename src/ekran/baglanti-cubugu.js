@@ -2,6 +2,7 @@ import { LANG } from '../dil/ceviri.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
 import { renderAll } from '../cekirdek/cizim.js';
 
+/** @param {string} tr @param {string} en @param {string} ru */
 let L = function (tr, en, ru) {
   return typeof LANG !== 'undefined' && LANG === 'en' ? en : LANG === 'ru' ? ru : tr;
 };

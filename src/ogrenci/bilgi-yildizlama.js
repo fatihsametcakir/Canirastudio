@@ -70,6 +70,7 @@ function yildizFn(og) {
           : v;
   return yaz;
 }
+/** @param {string} id */
 export function ogrenciYildizla(id) {
   if (!sahipUyari()) return;
   const og = ham('ogrenciler').find(o => o.id === id);

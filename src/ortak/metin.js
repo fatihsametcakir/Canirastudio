@@ -1,5 +1,6 @@
 import { LANG, t } from '../dil/ceviri.js';
 
+/** @param {string} etiket @param {string} fn */
 export const bosCta = (etiket, fn) =>
   '<button class="btn btn-accent" style="margin-top:14px;padding:12px 22px;" onclick="' +
   fn +
@@ -41,6 +42,7 @@ export function fmtSaat(s) {
   return s % 1 === 0 ? s.toString() : Math.floor(s) + '.5';
 }
 
+/** @param {string} x */
 export const _kEsc = x =>
   String(x == null ? '' : x).replace(
     /[&<>"']/g,

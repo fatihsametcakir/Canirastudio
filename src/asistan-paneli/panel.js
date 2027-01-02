@@ -250,6 +250,7 @@ export async function asYukle() {
   }
   asRender();
 }
+/** @param {string} id */
 function asKartAc(id) {
   const s = AS.siniflar.find(x => x.id === id);
   if (!s || s.durum !== 'acik') return;
@@ -260,6 +261,7 @@ function asKartAc(id) {
     if (k && k.scrollIntoView) k.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 }
+/** @param {string} id */
 async function asKaydet(id) {
   const s = AS.siniflar.find(x => x.id === id);
   if (!s || AS_KAYDEDILIYOR || !asKaydetAcik(s)) return;

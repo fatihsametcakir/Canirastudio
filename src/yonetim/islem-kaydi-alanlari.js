@@ -5,7 +5,9 @@ import { formatDate } from '../cekirdek/tarih.js';
 import { studyoAd } from '../sube/studyo-verisi.js';
 
 /* ── 3) Kaydı insan diline çevir ── */
+/** @param {string} k */
 export const ikHam = k => S_RAW[k] || S[k] || [];
+/** @param {string} id */
 export const ikOg = id => {
   const o = id && ikHam('ogrenciler').find(x => x.id === id);
   return o
@@ -14,9 +16,11 @@ export const ikOg = id => {
       ? L3('Silinmiş öğrenci', 'Deleted student', 'Удалённый ученик')
       : '';
 };
+/** @param {string} id */
 export const ikSi = id =>
   (ikHam('siniflar').find(x => x.id === String(id).split('~')[0]) || {}).ad ||
   L3('Silinmiş sınıf', 'Deleted class', 'Удалённая группа');
+/** @param {string} id */
 export const ikEg = id => (ikHam('egitmenler').find(x => x.id === id) || {}).ad || '—';
 export const ikTl = v => (Number(v) || 0).toLocaleString(LC()) + ' ₺',
   ikTar = v =>

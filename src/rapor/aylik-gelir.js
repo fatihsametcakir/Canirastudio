@@ -27,6 +27,7 @@ function gelirSinifSirala(gruplar) {
     .sort((a, b) => a[1][0] - b[1][0] || a[1][1] - b[1][1] || a[0][0].localeCompare(b[0][0], 'tr'))
     .map(x => x[0]);
 }
+/** @param {string} id */
 export function toggleGelirSinif(id) {
   if (GELIR_ACIK.has(id)) GELIR_ACIK.delete(id);
   else GELIR_ACIK.add(id);

@@ -27,6 +27,7 @@ export function tutarOku(yazi) {
   if (tam.slice(1).some(x => x.length !== 3) || (kurus && bas.length > 1 && ayir[p.length - 2] === ayir[0])) return '';
   return tam.join('') + (kurus ? '.' + son : '');
 }
+/** @param {string} id */
 function tutarKutusuKur(id) {
   const e = document.getElementById(id),
     asil = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');

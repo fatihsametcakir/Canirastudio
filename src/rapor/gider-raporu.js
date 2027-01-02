@@ -18,6 +18,7 @@ import { egEsc } from '../ortak/metin.js';
 
 export let GIDER_RAPOR_ACIK = new Set();
 let GIDER_DONEM_IDX = {};
+/** @param {string} id */
 export function toggleGiderKart(id) {
   if (GIDER_RAPOR_ACIK.has(id)) GIDER_RAPOR_ACIK.delete(id);
   else GIDER_RAPOR_ACIK.add(id);

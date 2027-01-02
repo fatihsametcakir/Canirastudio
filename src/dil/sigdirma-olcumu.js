@@ -215,10 +215,12 @@ export let FG = 0,
   bekle = false,
   YOK = /^(SCRIPT|STYLE|SVG|PATH|OPTION|SELECT|TEXTAREA|INPUT|CANVAS|HEAD|META|LINK|BR)$/i;
 
+/** @param {boolean} v */
 export function ata_bekle(v) {
   return (bekle = v);
 }
 
+/** @param {number} v */
 export function ata_FG(v) {
   return (FG = v);
 }

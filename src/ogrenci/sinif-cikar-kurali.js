@@ -20,7 +20,7 @@ export function sinifCikarEngelMetni(n) {
     `Осталось уроков: ${n}, только перевод`
   );
 }
-/** @param {string} ogId @param {string} siId */
+/** @param {string} ogId @param {string} siId @param {string} eylem */
 export function sinifCikarDugme(ogId, siId, eylem) {
   const kapali = sinifCikarEngel(ogId, siId) > 0;
   return `<button type="button" class="btn btn-danger btn-sm tek-satir-sigdir sinif-cikar-btn${kapali ? ' dondur-kapali' : ''}" data-fix="1" aria-disabled="${kapali}" style="width:100%;margin-top:4px;white-space:nowrap;" onclick="${eylem}">${L3('Sınıftan Çıkar', 'Remove From Class', 'Убрать из группы')}</button>`;

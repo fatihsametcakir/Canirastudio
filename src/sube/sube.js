@@ -35,6 +35,7 @@ export function subeSecimCiz() {
     .join('');
   sel.value = SUBE.aktif;
 }
+/** @param {string} id */
 export function subeDegistir(id) {
   if (!SUBE.liste.some(b => b.id === id && !b.pasif)) return;
   SUBE.aktif = id;

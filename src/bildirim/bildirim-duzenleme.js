@@ -5,7 +5,9 @@ import { farkSatiri } from '../ortak/fark-satiri.js';
 
 /* Düzenleme kayıtları (Fatih 28 Aralık 17:17, Hannah: 17,5 ₺ → 17.500 ₺): grup/özel ders ödemesi, özel ders paketi, ders düşme */
 const DUZENLE_OLAY = ['odeme_duzenlendi', 'ozel_odeme_duzenlendi', 'ozel_paket_duzenlendi', 'ders_dusuldu'];
+/** @param {GecmisOlay} g */
 export const duzenlemeMi = g => DUZENLE_OLAY.includes(g.olay);
+/** @param {GecmisOlay} g */
 export const duzenleAdi = g =>
   g.olay === 'ders_dusuldu'
     ? L3('Ders Düşüldü', 'Lessons Removed', 'Уроки списаны')
@@ -55,11 +57,13 @@ export function duzenleDetay(g) {
     yeni: dzCevir(d.yeni)
   }));
 }
+/** @param {GecmisOlay} g */
 export const duzenleTutari = g => {
   const d = duzenleDetay(g).find(d => /₺/.test(d.eski) && /₺/.test(d.yeni));
   return d ? d.yeni : '';
 };
 export const duzenleSatir = d => farkSatiri(d.ad, d.eski, d.yeni);
+/** @param {GecmisOlay} g */
 export const duzenleNedeni = g => (g.dusum && g.dusum.neden) || '';
 /* Eski 'ödeme eklendi' kartı da ödemenin sonradan düzenlendiğini göstersin: ödeme numarası → en son düzenleme */
 export function bildirimDuzenHaritasi() {

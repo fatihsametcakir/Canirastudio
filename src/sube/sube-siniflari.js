@@ -10,6 +10,7 @@ export function digerSubeSinifleri() {
   );
 }
 // Aktif şubenin sınıfları: 2+ şube varsa şube adıyla gruplanır
+/** @param {Sinif[]} liste */
 export function buSubeSecenekHtml(liste) {
   const o = liste.map(x => '<option value="' + x.id + '">' + x.ad + '</option>').join('');
   if (!(SUBE.liste.length >= 2 && SUBE.aktif)) return o;

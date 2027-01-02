@@ -45,6 +45,7 @@ function ac(tur, baslik, not) {
   openModal('m-th-sec');
 }
 /* ---------- ŞUBE ---------- */
+/** @param {string} id */
 function subeVeriSay(id) {
   var n = 0,
     v = subeVarsayilanId(),
@@ -224,6 +225,7 @@ function ciz() {
         .join('')
     : '<div class="th-yok">—</div>';
 }
+/** @param {string} id */
 export function thSec(id) {
   if (TH_TUR === 'sube') {
     var b = SUBE.liste.find(function (x) {

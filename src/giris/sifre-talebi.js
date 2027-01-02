@@ -35,6 +35,7 @@ export function sifreUnuttumAc(tip) {
   document.getElementById('su-kimlik').value = ((kaynak && kaynak.value) || '').trim();
   openModal('m-sifre-talep');
 }
+/** @param {string} m */
 export const suHata = m => {
   const h = document.getElementById('su-hata');
   if (h && h.textContent !== m) h.textContent = m;

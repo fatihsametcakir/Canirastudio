@@ -9,6 +9,7 @@ import { egApi, egVeriTazele } from './sunucu.js';
 
 // ── Özel ders: yalnızca planlama ──
 export const egKalan = p => (Number(p.toplamSaat) || 0) - (Number(p.yapilanSaat) || 0);
+/** @param {string} id */
 export function egOgAdi(id) {
   const o = EG.ozelOgrenciler.find(x => x.id === id);
   return o ? egAd(o) : '—';
@@ -59,6 +60,7 @@ export function egRenderOzel(el) {
     <div class="portal-card"><div style="font-weight:600;margin-bottom:6px;">${t('eg_planlanan')}</div>${gelecek.length ? gelecek.map(x => satir(x, true)).join('') : '<div style="font-size:12px;color:var(--text3);">' + t('eg_planlanmis_yok') + '</div>'}</div>
     ${gecmis.length ? `<div class="portal-card"><div style="font-weight:600;margin-bottom:6px;">${t('eg_gecmis')}</div>${gecmis.map(x => satir(x, false)).join('')}</div>` : ''}`;
 }
+/** @param {string} id */
 export function egDersSil(id) {
   confirm_(t('dersi_sil'), t('eg_ders_sil_aciklama'), async () => {
     try {

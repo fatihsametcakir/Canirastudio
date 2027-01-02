@@ -323,6 +323,7 @@ export function renderGelirTrend() {
 
 export let GT_OFS;
 
+/** @param {number} v */
 export function ata_GT_OFS(v) {
   return (GT_OFS = v);
 }

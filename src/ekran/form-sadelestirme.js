@@ -12,7 +12,7 @@ import { GT_OFS, ata_GT_OFS, renderGelirTrend } from '../rapor/gelir-trendi.js';
 function mt(a, b, c) {
   return LANG === 'en' ? b : LANG === 'ru' ? c : a;
 }
-/** @param {string} modalId */
+/** @param {string} modalId @param {string[]} oge */
 function grup(modalId, oge, sonraki, ozet) {
   var m = document.getElementById(modalId);
   if (!m) return null;

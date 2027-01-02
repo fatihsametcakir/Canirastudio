@@ -14,6 +14,7 @@ import { IK } from '../yonetim/islem-kaydi-durumu.js';
 import { ogrenciOlayEkle } from '../ogrenci/olay-kaydi.js';
 import { odemeIptalEt } from '../odeme/odeme-iptal-kaydi.js';
 
+/** @param {string} id */
 export async function onayKarar(id, karar) {
   try {
     const x = (await fsTumBelgeler('onay_talepleri')).find(z => z.id === id);

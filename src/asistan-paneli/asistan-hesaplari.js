@@ -100,6 +100,7 @@ export function asSifreOner() {
     i.value = s;
   }
 }
+/** @param {string} id */
 export function asHesapForm(id, sadeceSifre) {
   const h = id ? ASH.find(x => x.id === id) : null;
   ASH_DUZ = id || null;
@@ -200,6 +201,7 @@ export async function asHesapKaydet(sadeceSifre) {
     if (btn) btn.disabled = false;
   }
 }
+/** @param {string} id */
 export async function asHesapDurum(id) {
   const h = ASH.find(x => x.id === id);
   if (!h) return;

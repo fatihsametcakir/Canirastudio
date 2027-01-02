@@ -120,6 +120,7 @@ export function egSatirlarHtml() {
   ).join('');
 }
 // Eğitmenin ödenmemiş hak edişi: biten dönemler + bitmemiş dönemde sınıfın kapandığı güne kadar verilen dersler
+/** @param {string} egId */
 export function egitmenAlacak(egId) {
   const r = [],
     bg = bugunTarih(),
@@ -193,6 +194,7 @@ function sinifGelirGuneKadar(si, idx, son) {
   return Math.round(top);
 }
 let EP = null;
+/** @param {string} id */
 export async function egitmenPasifAc(id) {
   if (!sahipUyari()) return;
   const e = S.egitmenler.find(x => x.id === id);
@@ -385,6 +387,7 @@ export async function egitmenPasifUygula() {
   }
   setSyncing(false);
 }
+/** @param {string} id */
 export function egitmenAktifEt(id) {
   const e = S.egitmenler.find(x => x.id === id);
   if (!e || !sahipUyari()) return;
@@ -406,6 +409,7 @@ export function egitmenAktifEt(id) {
     L3('Aktife Al', 'Make Active', 'В активные')
   );
 }
+/** @param {string} id */
 export function egitmenSil(id) {
   return egitmenPasifAc(id);
 }

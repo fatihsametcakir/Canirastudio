@@ -20,12 +20,14 @@ import { waBtnPopup } from '../ortak/whatsapp-dugmesi.js';
 export let ODEME_ACIK = new Set(),
   GELIR_ACIK = new Set();
 const OZEL_ODEME_OG_ACIK = new Set(); // Ödemeler > Özel Dersler: paket dökümü açık öğrenciler
+/** @param {string} id */
 export function toggleOzelOdemeOg(id) {
   if (OZEL_ODEME_OG_ACIK.has(id)) OZEL_ODEME_OG_ACIK.delete(id);
   else OZEL_ODEME_OG_ACIK.add(id);
   renderOdemeler();
 }
 let ODEME_ARAMA = '';
+/** @param {string} id */
 export function toggleOdemeSinif(id) {
   try {
     setTimeout(odemeSatirSigdir, 30);

@@ -25,12 +25,14 @@ import {
   ata_OD_SIRA
 } from './form-durumu.js';
 
+/** @param {string} x */
 const donemKartAd = x => {
   const m = /^(\d+)\. Dönem$/.exec(x);
   return m ? L3(x, 'Period ' + m[1], 'Период ' + m[1]) : x;
 };
 let olcCizim = null;
 /* en uzun tarihin eni, punto başına (em); seçili kutu kalın yazdığından kalın ölçülür */
+/** @param {string[]} liste */
 function donemTarihEni(el, liste) {
   try {
     olcCizim = olcCizim || document.createElement('canvas').getContext('2d');

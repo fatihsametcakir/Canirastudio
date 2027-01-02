@@ -5,6 +5,7 @@ import { ata_INLINE_SINIF, sinifInlineToggle } from './masaustu-detayi.js';
 import { setTopbar, showPage } from '../ortak/gezinme.js';
 import { renderSinifDetay } from './sinif-detayi.js';
 
+/** @param {string} id */
 export function openSinifDetay(id) {
   if (MASAUSTU() && PAGE === 'siniflar') {
     sinifInlineToggle(id);

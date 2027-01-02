@@ -11,6 +11,7 @@ export function retKapaliToggle() {
   _retKapaliAcik = !_retKapaliAcik;
   renderRetention();
 }
+/** @param {string} id */
 export function retDetayToggle(id) {
   if (!_retAcik) _retAcik = new Set();
   if (_retAcik.has(id)) _retAcik.delete(id);

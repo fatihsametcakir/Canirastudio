@@ -182,6 +182,7 @@ async function pasifOnayaGonder(id, plan, aciklama) {
   );
   return ok;
 }
+/** @param {string} id */
 export async function ogrenciPasifeAlYap(id, plan, ek, aciklama) {
   setSyncing(true);
   try {

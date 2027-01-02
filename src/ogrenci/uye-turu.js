@@ -3,6 +3,7 @@ import { L3 } from '../dil/ceviri.js';
 
 // Öğrenci Düzenle → Üye Türü (yanlış seçim buradan düzeltilir; süren dondurma ve geçmiş dondurmalar değişmez)
 export let OG_UYE = null; // null: dokunulmadı
+/** @param {boolean | null} v */
 export const uyeTuruAd = v =>
   v === true
     ? L3('Öğrenci', 'Student', 'Учащийся')

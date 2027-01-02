@@ -5,6 +5,7 @@ import { ata_onayKarar, onayKarar } from '../onay/onay-karari.js';
 import { geriAlBildirimi } from '../ortak/bildirim-kutusu.js';
 import { _NOTIF_B, _NOTIF_N, _NOTIF_O } from './durum.js';
 
+/** @param {string} tr @param {string} en @param {string} ru */
 let L = function (tr, en, ru) {
   return typeof LANG !== 'undefined' && LANG === 'en' ? en : LANG === 'ru' ? ru : tr;
 };

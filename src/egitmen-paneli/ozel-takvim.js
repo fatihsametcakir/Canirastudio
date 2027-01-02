@@ -49,12 +49,14 @@ function std() {
         { id: '3', ad: 'Stüdyo 3', grup: '' }
       ];
 }
+/** @param {string} id */
 function stdAd(id) {
   var x = std().find(function (y) {
     return String(y.id) === String(id);
   });
   return x ? x.ad : 'Stüdyo ' + id;
 }
+/** @param {string} id */
 function stdKisa(id) {
   var ad = stdAd(id),
     m = /^Stüdyo\s*(\d+)$/i.exec(ad),
@@ -98,6 +100,7 @@ function stdSecenek(sec) {
       .join('')
   );
 }
+/** @param {string} id */
 function ilkAd(id) {
   var o = (EG.ozelOgrenciler || []).find(function (x) {
     return x.id === id;
@@ -285,6 +288,7 @@ function uyariHesapla() {
     );
   }
 }
+/** @param {string} id */
 export function egDersForm(id, tarih0, saat0) {
   ata_EG_DUZENLE(id || null);
   var x = id

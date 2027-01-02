@@ -12,6 +12,7 @@ import { waBtnPopup } from '../ortak/whatsapp-dugmesi.js';
 
 let YEN_GRUPLAMA = 'sinif',
   YEN_ACIK = new Set();
+/** @param {string} id */
 export function toggleYenGrup(id) {
   if (YEN_ACIK.has(id)) YEN_ACIK.delete(id);
   else YEN_ACIK.add(id);

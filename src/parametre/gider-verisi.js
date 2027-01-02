@@ -121,6 +121,7 @@ export async function giderAyarlariTazele(force) {
 export function giderAlanYaz(alanlar) {
   Object.assign(GIDER_AYARLARI, alanlar);
 }
+/** @param {GiderAyarlari} v */
 export function ata_GIDER_AYARLARI(v) {
   return (GIDER_AYARLARI = v);
 }

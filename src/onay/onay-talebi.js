@@ -96,7 +96,7 @@ export function onayOdemeOzet(od) {
     .join(' · ');
 }
 // Genel onay talebi: kritik bir işlem doğrudan yapılmaz; ONAY_ISLEM[islem] başka bir yönetici onaylayınca çalıştırılır.
-/** @param {string} islem @param {string} hedefAd */
+/** @param {string} islem @param {string} hedefAd @param {string} hedefId */
 export async function onayIste(islem, hedefId, hedefAd, satirlar, farklar, args) {
   try {
     if (!(await onayGerekliMi(islem))) {
@@ -181,6 +181,7 @@ export function onayGonderildiPopup() {
     showToast(t('onay_gonderildi'), 'success');
   }
 }
+/** @param {string} m @param {string} tur */
 export const onayMesaji = (m, tur) => (tur && onayKapaliMi(tur) ? m : m + '\n\n' + t('onay_gonderilecek'));
 
 // Başka modüllerden değiştirilebilen değerler

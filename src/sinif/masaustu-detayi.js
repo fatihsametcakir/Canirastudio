@@ -19,6 +19,7 @@ function sinifInlineGoster() {
   document.querySelectorAll('#sinif-list .sinif-karti').forEach(k => k.classList.toggle('inline-acik', k === kart));
   renderSinifDetay(id);
 }
+/** @param {string} id */
 export function sinifInlineToggle(id) {
   if (INLINE_SINIF === id) {
     INLINE_SINIF = null;

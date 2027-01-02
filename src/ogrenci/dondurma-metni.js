@@ -52,6 +52,7 @@ export function donmaHakBittiMetni(ogId, siId) {
     ) + formatDateTamYil(donmaKullanim(ogId, siId).donem.bit)
   );
 }
+/** @param {GecmisOlay} g */
 export const donmaCozAd = g =>
   g.otomatik
     ? L3('Dondurması Otomatik Çözüldü', 'Unfrozen Automatically', 'Разморожен автоматически')

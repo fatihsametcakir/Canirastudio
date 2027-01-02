@@ -3,11 +3,13 @@ import { L3, LC } from '../dil/ceviri.js';
 import { odemeSatirSigdir } from '../ortak/sigdirma.js';
 import { AS, AS_ACIK, AS_HATA, AS_ILKG, AS_KAYDEDILIYOR, AS_ORIJ, AS_SEC, asIlkKart, k } from './durum.js';
 
+/** @param {string} v */
 export const asEsc = v =>
   String(v == null ? '' : v).replace(
     /[&<>"']/g,
     c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]
   );
+/** @param {string} id */
 export const asKirli = id => {
   const a = AS_SEC[id],
     b = AS_ORIJ[id];
@@ -53,6 +55,7 @@ export function asIlkAcik() {
   if (sirada) return sirada.id;
   return null;
 }
+/** @param {string} ts */
 const asTarihYaz = ts => {
   try {
     return new Date(ts + 'T00:00:00').toLocaleDateString(LC(), { weekday: 'long', day: 'numeric', month: 'long' });
@@ -170,6 +173,7 @@ export const asKaydetAcik = s => {
   return s.alindi ? asKirli(s.id) : sec.size > 0;
 };
 // Satıra dokununca yalnızca ilgili öğeler güncellenir (tüm liste yeniden çizilmez: titreme/kayma olmaz)
+/** @param {string} id */
 export function asKartGuncelle(id) {
   const s = AS.siniflar.find(x => x.id === id),
     kart = document.getElementById('as-k-' + id);

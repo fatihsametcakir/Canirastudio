@@ -30,6 +30,7 @@ export const sahipUyari = () => {
 export const IPT = () => L3('İptal Et', 'Cancel It', 'Отменить'),
   VAZ = () => L3('Vazgeç', 'Back', 'Назад'),
   NEDEN = () => L3('Neden', 'Reason', 'Причина');
+/** @param {number} n */
 export const adet = (n, a) => n + ' ' + a;
 /* ── Yapılan silme/iptalin izi: Onay Geçmişi ── */
 /** @param {string} baslik @param {any} [satirlar] */

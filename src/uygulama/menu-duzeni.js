@@ -74,11 +74,13 @@ let ACCALT = {
   'acc-tehlike': 's_tehlike'
 };
 let DIN = { veriN: /** @type {any} */ (null), yedekYas: /** @type {any} */ (null) };
+/** @param {string | null} k */
 function mt(k) {
   var a = MK[k];
   if (!a) return '';
   return LANG === 'en' ? a[1] : LANG === 'ru' ? a[2] : a[0];
 }
+/** @param {string | null} k */
 function dinMetin(k) {
   if (k === 's_veri' && DIN.veriN > 0)
     return LANG === 'en'

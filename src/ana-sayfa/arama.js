@@ -38,7 +38,7 @@ function tarih(s) {
     month: 'long'
   });
 }
-/** @param {string} hay */
+/** @param {string} hay @param {string[]} tokens */
 function eslesir(hay, tokens) {
   for (var i = 0; i < tokens.length; i++) {
     if (hay.indexOf(tokens[i]) < 0) return false;

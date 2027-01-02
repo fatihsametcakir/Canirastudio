@@ -14,6 +14,7 @@ import { setSyncing } from '../cekirdek/cizim.js';
 import { fsTumBelgeler } from '../cekirdek/firestore.js';
 
 // ── LOGIN SİSTEMİ ──────────────────────────────────────
+/** @param {string} id */
 export function sifreGozToggle(id, btn) {
   const i = document.getElementById(id);
   if (!i) return;

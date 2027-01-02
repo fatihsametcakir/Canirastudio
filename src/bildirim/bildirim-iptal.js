@@ -52,12 +52,15 @@ export function bildirimIptalHaritasi() {
     });
   return m;
 }
+/** @param {GecmisOlay} g */
 export const iptalTutari = g =>
   iptalOdemeleri(g)
     .reduce((t, o) => t + o.tutar, 0)
     .toLocaleString(LC()) + ' ₺';
+/** @param {GecmisOlay} g */
 export const iptalTurAdi = g =>
   String(g.olay).startsWith('ozel') ? L3('Özel Ders', 'Private', 'Частный') : L3('Grup Dersi', 'Group', 'Группа');
+/** @param {GecmisOlay} g */
 export const iptalAdi = g =>
   g.olay === 'ozel_paket_iptal'
     ? L3('Paket İptal Edildi', 'Package Cancelled', 'Пакет отменён')

@@ -57,6 +57,7 @@ export function renderGaGrupKiraListe() {
     )
     .join('');
 }
+/** @param {TarihliTutar[]} liste */
 export async function gaGrupKiraKaydetListe(liste) {
   setSyncing(true);
   try {
@@ -145,6 +146,7 @@ export function renderGaOzelKiraListe() {
     )
     .join('');
 }
+/** @param {TarihliTutar[]} liste */
 export async function gaOzelKiraKaydetListe(liste) {
   setSyncing(true);
   try {

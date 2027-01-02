@@ -171,6 +171,7 @@ export function ddListe() {
     })
     .join('');
 }
+/** @param {string} id */
 export function ddGrup(id) {
   if (!DD.acik.delete(id)) DD.acik.add(id);
   ddListe();

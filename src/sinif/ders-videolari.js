@@ -14,6 +14,7 @@ export const VIDEO_CACHE = {};
 // ── DERS VİDEOLARI ──────────────────────────────────────
 let EDIT_VIDEO_SINIF = null;
 export let VS_ACIK = new Set();
+/** @param {string} id */
 export function openVideoSinifModal(id) {
   EDIT_VIDEO_SINIF = id || null;
   if (id) {
@@ -51,6 +52,7 @@ export async function saveVideoSinif() {
   btn.disabled = false;
   setSyncing(false);
 }
+/** @param {string} id */
 export async function silVideoSinif(id) {
   confirm_('Sınıfı Sil', "Bu sınıf kaydı silinecek (YouTube'daki videolar etkilenmez).", async () => {
     setSyncing(true);
@@ -61,6 +63,7 @@ export async function silVideoSinif(id) {
     if (_y.length) geriAlBildirimi('Sınıf silindi', () => yedegiGeriYukle(_y));
   });
 }
+/** @param {string} id */
 export function toggleVideoSinif(id) {
   if (VS_ACIK.has(id)) VS_ACIK.delete(id);
   else VS_ACIK.add(id);
@@ -72,6 +75,7 @@ export function toggleVideoMenu(id) {
   ekraniCiz('videolar');
 }
 let VS_SORT = {}; // id -> 'desc' (yeni->eski, varsayılan) | 'asc' (eski->yeni)
+/** @param {string} id */
 export function setVideoSort(id, playlistId, order) {
   VS_SORT[id] = order;
   renderCardVideos(id, playlistId);
@@ -89,6 +93,7 @@ function parseTitleDate(title) {
   if (ayIdx < 0 || isNaN(gun) || isNaN(yil)) return null;
   return new Date(yil, ayIdx, gun).getTime();
 }
+/** @param {string} id */
 export async function loadPlaylistInto(playlistId, id) {
   const elId = 'vs-videos-' + id;
   const el = document.getElementById(elId);
@@ -113,6 +118,7 @@ export async function loadPlaylistInto(playlistId, id) {
       '</span></div>';
   }
 }
+/** @param {string} id */
 function renderCardVideos(id, playlistId) {
   const el = document.getElementById('vs-videos-' + id);
   if (!el) return;
@@ -149,6 +155,7 @@ async function fetchPlaylistVideos(playlistId) {
       };
     });
 }
+/** @param {string} id */
 function updateCardBadge(id) {
   const vs = S.videoSiniflar.find(v => v.id === id);
   if (!vs) return;
@@ -157,6 +164,7 @@ function updateCardBadge(id) {
   if (badgeEl && cached)
     badgeEl.textContent = cached.items.length ? cached.items.length + ' ' + t('video') : t('henuz_video_yok');
 }
+/** @param {string} id */
 export async function ensureVideoCount(id, playlistId) {
   const cached = VIDEO_CACHE[playlistId];
   if (cached && Date.now() - cached.ts < YT_CACHE_MS) {

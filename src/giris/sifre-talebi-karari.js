@@ -19,6 +19,7 @@ async function sifreTalepKarar(x, durum) {
   Object.assign(ST_LISTE.find(z => z.id === x.id) || {}, { durum, karar });
   notifBadgeGuncelle();
 }
+/** @param {string} id */
 export function sifreTalepReddet(id) {
   const x = ST_LISTE.find(z => z.id === id);
   if (!x) return;
@@ -40,6 +41,7 @@ export function sifreTalepReddet(id) {
     }
   );
 }
+/** @param {string} id */
 export function sifreTalepOnayla(id) {
   const x = ST_LISTE.find(z => z.id === id);
   if (!x) return;

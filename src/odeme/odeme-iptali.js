@@ -21,6 +21,7 @@ function odemeIptalEtki(od) {
     );
   return a === null || b === null ? null : [a, b];
 }
+/** @param {number} n */
 const eksi = n => (n < 0 ? '−' + -n : String(n));
 export async function silOdeme() {
   if (!EDIT_ODEME) return;

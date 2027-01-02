@@ -45,6 +45,7 @@ export async function benimAdimiKaydet() {
   }
   setSyncing(false);
 }
+/** @param {string} id */
 export function kullaniciAdDuzenle(id) {
   const kutu = document.getElementById('ad-duzen-' + id);
   if (!kutu) return;
@@ -60,6 +61,7 @@ export function kullaniciAdDuzenle(id) {
   const i = document.getElementById('ad-in-' + id);
   if (i) i.focus();
 }
+/** @param {string} id */
 export async function kullaniciAdKaydet(id) {
   const i = document.getElementById('ad-in-' + id);
   if (!i) return;
@@ -186,6 +188,7 @@ export async function kullaniciEkle() {
   }
   setSyncing(false);
 }
+/** @param {string} id */
 export function kullaniciKaldir(id) {
   confirm_('Kullanıcıyı kaldır', 'Bu kullanıcının uygulamaya erişimi kapatılacak. Emin misin?', async () => {
     try {
@@ -219,6 +222,7 @@ export async function kendiSifremiSifirla() {
     alert('Hata: ' + e.message);
   }
 }
+/** @param {string} id */
 export async function kullaniciSifreSifirla(id) {
   try {
     const snap = await db.collection('yoneticiler').doc(id).get();

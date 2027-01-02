@@ -74,8 +74,10 @@ function _uyariSiradaki() {
   ov.classList.add('open');
   if (o.girdi) setTimeout(() => g.focus(), 80);
 }
+/** @param {string} mesaj @param {string} baslik */
 export const onayAsync = (mesaj, baslik) =>
   uyariPencere({ baslik: baslik || 'Emin misiniz?', mesaj, iptal: true, tamam: 'Evet' });
+/** @param {string} mesaj @param {string} yerTutucu @param {string} baslik */
 export const girdiAsync = (mesaj, yerTutucu, baslik) =>
   uyariPencere({ baslik: baslik || 'Bilgi gir', mesaj, girdi: true, yerTutucu });
 /** @param {string} title @param {string} desc @param {boolean} [aciklamaAlani] @param {string} [okMetin] @param {any} [tarihEtiketi] */

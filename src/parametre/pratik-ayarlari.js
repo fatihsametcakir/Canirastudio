@@ -32,6 +32,7 @@ export function renderGaPratikKiraListe() {
     )
     .join('');
 }
+/** @param {PratikKira[]} liste */
 export async function gaPratikKiraKaydetListe(liste) {
   setSyncing(true);
   try {

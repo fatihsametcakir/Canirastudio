@@ -73,6 +73,7 @@ export function ooFormHazirla() {
   document.getElementById('oo-kaydet').textContent = '＋ Ödeme ekle';
   document.getElementById('oo-iptal').style.display = 'none';
 }
+/** @param {string} id */
 export function ooDuzenle(id) {
   const p = S.ozelPaketler.find(x => x.id === OO_PAKET);
   if (!p) return;

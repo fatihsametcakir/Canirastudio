@@ -18,6 +18,7 @@ export function ata_PORTAL_TOKEN(v) {
   return (PORTAL_TOKEN = v);
 }
 
+/** @param {string} v */
 export function ata_PORTAL_TAB(v) {
   return (PORTAL_TAB = v);
 }

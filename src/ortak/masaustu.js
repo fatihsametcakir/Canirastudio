@@ -20,6 +20,7 @@ export function inlineYerlestir(pgId, anchor, grid) {
   anchor.after(slot);
   return slot;
 }
+/** @param {string} pgId */
 export function inlineKaldir(pgId) {
   const o = INLINE_ORG[pgId];
   if (!o) return;

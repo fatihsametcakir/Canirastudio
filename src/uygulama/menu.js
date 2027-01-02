@@ -72,6 +72,7 @@ export function drawerSayfaAc(p, btn) {
     if (f) f.style.display = 'none';
   }
 }
+/** @param {string} id */
 export function accToggle(id) {
   const body = document.getElementById(id);
   const arr = document.getElementById('arr-' + id);

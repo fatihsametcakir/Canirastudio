@@ -233,6 +233,7 @@ export async function ikYukle() {
   ikListe();
   ikTamamla();
 }
+/** @param {string} x */
 const ikNorm = x =>
   String(x || '')
     .toLocaleLowerCase('tr')

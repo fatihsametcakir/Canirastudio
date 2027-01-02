@@ -265,7 +265,7 @@ export async function telafiKaydet(onayli) {
   }
   setSyncing(false);
 }
-/** @param {string} siId */
+/** @param {string} siId @param {string} id */
 export function telafiSil(siId, id) {
   const _si = S.siniflar.find(x => x.id === siId) || /** @type {Partial<Sinif>} */ ({}),
     _t = (_si.telafiler || []).find(x => x.id === id) || {};

@@ -200,6 +200,7 @@ export function setTopbar(d, t = '') {
 }
 
 // Başka modüllerden değiştirilebilen değerler
+/** @param {string[]} v */
 export function ata__ogSiraArr(v) {
   return (_ogSiraArr = v);
 }

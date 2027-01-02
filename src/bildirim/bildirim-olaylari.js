@@ -18,6 +18,7 @@ const BILDIRIM_OLAYLAR = {
   ],
   ogrenci: ['ogrenci_eklendi', 'pasif', 'aktif', 'dondur', 'coz']
 };
+/** @param {GecmisOlay} g */
 export const bildirimOdemeMi = g => BILDIRIM_OLAYLAR.odeme.includes(g.olay);
 /** @param {string} tab */
 function bildirimAnahtar(tab) {
@@ -110,10 +111,12 @@ export function bildirimYeniSayi(tab) {
   }
 }
 
+/** @param {boolean} v */
 export function ata_BLD_ESKI(v) {
   return (BLD_ESKI = v);
 }
 
+/** @param {number} v */
 export function ata_BLD_LIM(v) {
   return (BLD_LIM = v);
 }

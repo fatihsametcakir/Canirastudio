@@ -3,6 +3,7 @@
 /** @type {any} */
 export let GIDER_AY = null;
 
+/** @param {string} v */
 export function ata_GIDER_AY(v) {
   return (GIDER_AY = v);
 }

@@ -10,6 +10,7 @@ import { renderAll, setSyncing } from '../cekirdek/cizim.js';
 import { yedegiGeriYukle, yedekAl } from '../yonetim/geri-alma.js';
 import { gecmisIzin } from '../yonetim/gecmis-kayit-izni.js';
 
+/** @param {string} id */
 export async function tatilSil(id) {
   {
     const _t = S.tatiller.find(x => x.id === id);

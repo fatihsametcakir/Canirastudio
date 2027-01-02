@@ -53,6 +53,7 @@ export function ata_CUR_OZEL_PAKET(v) {
 export function ata_CUR_SINIF(v) {
   return (CUR_SINIF = v);
 }
+/** @param {string | null} v */
 export function ata_EDIT_EGITMEN(v) {
   return (EDIT_EGITMEN = v);
 }
@@ -60,6 +61,7 @@ export function ata_EDIT_EGITMEN(v) {
 export function ata_EDIT_ODEME(v) {
   return (EDIT_ODEME = v);
 }
+/** @param {string | null} v */
 export function ata_EDIT_OG(v) {
   return (EDIT_OG = v);
 }

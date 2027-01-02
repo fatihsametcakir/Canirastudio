@@ -15,6 +15,7 @@ function ekGiderBuAy() {
   return ayKey(s.getFullYear(), s.getMonth() + 1);
 }
 // Düşmeye başlamış gider (bugüne kadarki herhangi bir ayda tutarı > 0 olmuş) silinemez; tutar kaydı da, başladıysa silinemez
+/** @param {EkGider} g */
 function ekGiderBaslamisMi(g) {
   const buAy = ekGiderBuAy();
   return (g.gecmis || []).some(x => (Number(x.tutar) || 0) > 0 && (x.tarih || '').slice(0, 7) <= buAy);
@@ -101,6 +102,7 @@ export function ekGiderYeni() {
   document.getElementById('ekg-bol').checked = false;
   ekGiderForm('yeni', 'Yeni Ek Gider', { ad: true, tutar: true });
 }
+/** @param {string} id */
 export function ekGiderTutarEkle(id) {
   EKG_ID = id;
   EKG_IDX = null;
@@ -113,6 +115,7 @@ export function ekGiderTutarEkle(id) {
   }
   ekGiderForm('tutar', 'Tutar Değişikliği Ekle', { ad: false, tutar: true });
 }
+/** @param {string} id */
 export function ekGiderTutarDuzenle(id, i) {
   const g = ekGiderlerListe().find(x => x.id === id);
   const k = g && (g.gecmis || [])[i];
@@ -124,6 +127,7 @@ export function ekGiderTutarDuzenle(id, i) {
   document.getElementById('ekg-bol').checked = bolKayitDeger('ek', k);
   ekGiderForm('tutar', 'Tutarı Düzenle', { ad: false, tutar: true });
 }
+/** @param {string} id */
 export function ekGiderAdDuzenle(id) {
   const g = ekGiderlerListe().find(x => x.id === id);
   if (!g) return;
@@ -173,6 +177,7 @@ export async function ekGiderKaydet() {
   closeModal('m-ek-gider');
   await ekGiderKaydetListe(kopya);
 }
+/** @param {string} id */
 export async function ekGiderTutarSil(id, i) {
   const eski = JSON.parse(JSON.stringify(ekGiderlerListe())),
     yeni = JSON.parse(JSON.stringify(eski));
@@ -186,6 +191,7 @@ export async function ekGiderTutarSil(id, i) {
   await ekGiderKaydetListe(yeni);
   geriAlBildirimi('Tutar kaydı silindi', () => ekGiderKaydetListe(eski));
 }
+/** @param {string} id */
 export async function ekGiderSil(id) {
   const eski = JSON.parse(JSON.stringify(ekGiderlerListe()));
   const g = eski.find(x => x.id === id);

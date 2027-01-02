@@ -37,10 +37,13 @@ export function gunOturumlari(si, tarih) {
   );
   return L;
 }
+/** @param {string} id */
 export const yokAnaId = id => String(id).split('~')[0];
+/** @param {string} id */
 export const yokAlan = id =>
   id === yokAnaId(id) ? { sinifId: id } : { sinifId: id, anaSinifId: yokAnaId(id), telafi: true };
 export const telafiAd = () => L3('Telafi Dersi', 'Make-up Lesson', 'Отработка');
+/** @param {string} yokId @param {Tarih} tarih */
 export const yokOturum = (yokId, tarih) => {
   const si = S.siniflar.find(s => s.id === yokAnaId(yokId));
   return si
@@ -52,6 +55,7 @@ export const yokOturum = (yokId, tarih) => {
       }
     : null;
 };
+/** @param {string} yokId @param {Tarih} tarih */
 export const yokBaslik = (yokId, tarih) => {
   const o = /** @type {any} */ (yokOturum(yokId, tarih));
   return (

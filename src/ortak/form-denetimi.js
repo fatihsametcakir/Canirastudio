@@ -7,7 +7,7 @@ export function eksikTemizle(modalId) {
   const h = m.querySelector('.eksik-mesaj');
   if (h) h.style.display = 'none';
 }
-/** @param {string} modalId @param {any} [mesaj] */
+/** @param {string} modalId @param {any} [mesaj] @param {string[]} idler */
 export function eksikGoster(modalId, idler, mesaj) {
   const m = document.getElementById(modalId);
   if (!m) return;
@@ -32,7 +32,7 @@ export function eksikGoster(modalId, idler, mesaj) {
 export function dpEksikTemizle() {
   eksikTemizle('m-ders-planla');
 }
-/** @param {string} [mesaj] */
+/** @param {string} [mesaj] @param {string[]} idler */
 export function dpEksikGoster(idler, mesaj) {
   eksikGoster('m-ders-planla', idler, mesaj || 'Zorunlu alanları seçiniz');
 }

@@ -29,6 +29,7 @@ export function ata_OD_BASKA(v) {
   return (OD_BASKA = v);
 }
 
+/** @param {string} v */
 export function ata_OD_TIP(v) {
   return (OD_TIP = v);
 }

@@ -14,6 +14,7 @@ export function egRenderOgrenciler(el) {
   html += egOgrenciListeHtml(ara) + '</div>';
   el.innerHTML = html;
 }
+/** @param {string | null} id */
 export const egSinifRenk = id =>
   RENK_BAR[
     Math.max(
@@ -21,6 +22,7 @@ export const egSinifRenk = id =>
       EG.siniflar.findIndex(x => x.id === id)
     ) % RENK_BAR.length
   ];
+/** @param {string} id */
 export function egOgKartToggle(id, suAnAcik) {
   EG_OG_ACIK[id] = !suAnAcik;
   ekraniCiz('egitmen-paneli');

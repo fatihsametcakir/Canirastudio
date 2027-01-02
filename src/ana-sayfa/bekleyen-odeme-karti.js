@@ -13,6 +13,7 @@ import { waBtnPopup } from '../ortak/whatsapp-dugmesi.js';
 
 let BEK_GRUPLAMA = 'sure',
   BEK_ACIK = new Set();
+/** @param {string} id */
 export function toggleBekGrup(id) {
   if (BEK_ACIK.has(id)) BEK_ACIK.delete(id);
   else BEK_ACIK.add(id);

@@ -16,7 +16,7 @@ export function kayitIslemAcikysaYenile() {
     if (m && m.classList.contains('open') && CUR_SINIF && CUR_KAYIT) openKayitIslem(CUR_SINIF, CUR_KAYIT);
   } catch (e) {}
 }
-/** @param {string} siId */
+/** @param {string} siId @param {string | null} kayitId */
 export function openKayitIslem(siId, kayitId) {
   ata_CUR_SINIF(siId);
   ata_CUR_KAYIT(kayitId);

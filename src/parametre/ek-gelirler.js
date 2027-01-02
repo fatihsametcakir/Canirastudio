@@ -57,6 +57,7 @@ export async function ekGelirKaydetListe(liste) {
   setSyncing(false);
 }
 let EKGL_ID = null;
+/** @param {string} baslik */
 function ekGelirForm(baslik) {
   document.getElementById('ekgl-baslik').textContent = baslik;
   openModal('m-ek-gelir');
@@ -69,6 +70,7 @@ export function ekGelirYeni() {
   document.getElementById('ekgl-acik').value = '';
   ekGelirForm(L3('Yeni Ek Gelir', 'New Extra Income', 'Новый доп. доход'));
 }
+/** @param {string} id */
 export function ekGelirDuzenle(id) {
   const g = ekGelirlerListe().find(x => x.id === id);
   if (!g) return;
@@ -106,6 +108,7 @@ export async function ekGelirKaydet() {
   closeModal('m-ek-gelir');
   await ekGelirKaydetListe(kopya);
 }
+/** @param {string} id */
 export async function ekGelirSil(id) {
   const eski = JSON.parse(JSON.stringify(ekGelirlerListe()));
   const g = eski.find(x => x.id === id);

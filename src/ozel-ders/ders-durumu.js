@@ -7,8 +7,10 @@ import { simdikiZaman } from '../cekirdek/saat.js';
 
 // Saati geçmiş ders: silinmez, HER ZAMAN başka yöneticinin onayıyla iptal edilir (Onay Ayarları'ndan bağımsız)
 export const ozelDersKilitliMi = s => !!s && (!!s.dusuldu || otSeansGecmisMi(s));
+/** @param {string} id */
 export const ozelDersBekliyorMu = id =>
   ONAY_LISTE.some(x => x.durum === 'bekliyor' && x.anahtar === 'ozel_ders_iptal:' + id);
+/** @param {OzelSeans} s */
 export const dersOzet = s =>
   (s.tarih ? formatDate(s.tarih) : '—') + (s.saat ? ' ' + s.saat : '') + ' · ' + fmtSaat(s.sure || 1) + ' ' + t('saat');
 

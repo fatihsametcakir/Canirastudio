@@ -15,6 +15,7 @@ import { pasifBaslangicTahmin } from '../hesap/pasif-kurallari.js';
 import { formatDate } from '../cekirdek/tarih.js';
 
 // ── VERİ KONTROLÜ: şüpheli/tekrarlı kayıtları listeler (hiçbir şeyi değiştirmez) ──
+/** @param {string} id */
 export const ogAd = id => {
   const o = S.ogrenciler.find(x => x.id === id);
   return o ? ((o.ad || '') + ' ' + (o.soyad || '')).trim() : '(silinmiş öğrenci)';

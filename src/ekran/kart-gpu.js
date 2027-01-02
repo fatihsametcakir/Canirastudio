@@ -47,6 +47,7 @@ const kaydiricisi = el => {
     if (/auto|scroll/.test(getComputedStyle(p).overflowY)) return p;
   return d;
 };
+/** @param {string} v */
 const px = v => parseFloat(v) || 0;
 const saydam = c => c === 'transparent' || /(,\s*0|\/\s*0)\)$/.test(c);
 function cerceveliMi(cs) {

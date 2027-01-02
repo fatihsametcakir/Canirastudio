@@ -5,7 +5,7 @@ import { S } from '../cekirdek/durum.js';
 import { t } from '../dil/ceviri.js';
 
 // Eski kayıtlarda iade miktarı tahmindir; kullanıcıya haber ver
-/** @param {OzelSeans} seans */
+/** @param {OzelSeans} seans @param {OzelDusum[]} plan */
 export function ozelEskiIadeUyarisi(seans, plan) {
   if (Array.isArray(seans.dusumler) || !plan.length) return;
   const toplam = plan.reduce((a, d) => a + d.saat, 0);
@@ -19,6 +19,7 @@ export function ozelEskiIadeUyarisi(seans, plan) {
 // Öğrencinin AKTİF paketlerinin kalan saatini eğitmen bazında toplayıp liste metni üretir.
 // Aynı eğitmenin (veya aynı eğitmen grubunun) birden fazla aktif paketi varsa saatler toplanır;
 // farklı eğitmenlerin paketleri ayrı ayrı yazılır. Aktif paket yoksa null döner.
+/** @param {OzelPaket[]} paketler */
 export function ozelKalanSaatMetni(paketler) {
   const gruplar = new Map();
   paketler.filter(ozelPaketAktifMi).forEach(p => {

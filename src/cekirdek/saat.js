@@ -22,6 +22,7 @@ export function belirliAnda(an, is) {
   }
 }
 
+/** @param {number} v */
 export function ata_SAAT_FARK(v) {
   return (SAAT_FARK = v);
 }

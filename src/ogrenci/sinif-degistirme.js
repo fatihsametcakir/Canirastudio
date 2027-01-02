@@ -84,7 +84,7 @@ export function ogTasinmisMi(ogId, siId) {
 function tuAdimlar() {
   return '<div class="tu-adim"><div><b>1.</b> Yeni sınıftaki kalan ders sayısını kontrol edin.</div><div><b>2.</b> Yanlışsa ödemeyi düzenleyip ödeme tarihini güncelleyin.</div></div>';
 }
-/** @param {string} solEt @param {string} solSinif @param {string} sagEt @param {string} sagSinif */
+/** @param {string} solEt @param {string} solSinif @param {string} sagEt @param {string} sagSinif @param {number | string} solSayi @param {number | string} sagSayi */
 function tuKiyas(solEt, solSayi, solSinif, sagEt, sagSayi, sagSinif) {
   return (
     '<div class="tu-kiyas"><div class="tu-kart"><div class="tu-et">' +
@@ -311,7 +311,7 @@ export async function ogrenciSinifTasiOrtak(ogId, eskiSiId, yeniSiId, eskiKayitI
 }
 // Taşıma onay penceresi. ekSecenegi=true ise (öğrenci detayı) "Ek sınıf olarak
 // ekle" seçeneği de gösterilir; sınıf içi taşımada gösterilmez.
-/** @param {boolean} ekSecenegi */
+/** @param {boolean} ekSecenegi @param {Sinif[]} mevcutlar */
 function tasimaOnayAc(ctx, mevcutlar, ekSecenegi) {
   _TASI_CTX = ctx;
   const og = S.ogrenciler.find(o => o.id === ctx.ogId);
@@ -429,6 +429,7 @@ export function ogDetaySinifTasi(siId) {
   tasimaOnayAc({ kaynak: 'detay', ogId: og.id, hedefId: hId }, [si], false);
 }
 // Başka modüllerden değiştirilebilen değerler
+/** @param {Ogrenci[]} v */
 export function ata_SO_MUSAIT(v) {
   return (SO_MUSAIT = v);
 }

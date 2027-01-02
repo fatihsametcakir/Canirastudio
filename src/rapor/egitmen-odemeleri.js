@@ -228,7 +228,7 @@ export function egBildirimGuncelle() {
     g.textContent = enEski > 0 ? t('eg_en_eski').replace('{n}', enEski) : t('eg_odeme_bugun');
   });
 }
-/** @param {string} siId */
+/** @param {string} siId @param {string} egId */
 export async function egOdemeIsaretle(siId, idx, egId, yapildi) {
   const eski = GIDER_AYARLARI.egOdemeler || {};
   const yeni = Object.assign({}, eski);
@@ -260,6 +260,7 @@ export async function egOdemeIsaretle(siId, idx, egId, yapildi) {
   }
 }
 // Dönem satırındaki (eğitmen payı) yanıp sönme + tik: yalnızca ödemesi bekleyen dönem için
+/** @param {EgitmenBekleyen} b */
 export function egBekleyenAyKey(b) {
   const d = new Date(b.bitis);
   d.setHours(0, 0, 0, 0);

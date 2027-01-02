@@ -26,10 +26,12 @@ export function ata_AS_TOKEN(v) {
   return (AS_TOKEN = v);
 }
 
+/** @param {boolean} v */
 export function ata_AS_ILKG(v) {
   return (AS_ILKG = v);
 }
 
+/** @param {string} v */
 export function ata_AS_HATA(v) {
   return (AS_HATA = v);
 }
@@ -38,10 +40,12 @@ export function ata_AS_ACIK(v) {
   return (AS_ACIK = v);
 }
 
+/** @param {boolean} v */
 export function ata_AS_KAYDEDILIYOR(v) {
   return (AS_KAYDEDILIYOR = v);
 }
 
+/** @param {string | null} v */
 export function ata_k(v) {
   return (k = v);
 }

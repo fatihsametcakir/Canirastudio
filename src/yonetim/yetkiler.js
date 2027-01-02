@@ -231,6 +231,7 @@ export async function yetkiYukle() {
     console.warn('Yetki yüklenemedi:', e);
   }
 }
+/** @param {string} id */
 export function yetkiPanelAc(id) {
   const kutu = document.getElementById('yetki-panel-' + id);
   if (!kutu) return;
@@ -261,6 +262,7 @@ export function yetkiPanelAc(id) {
     `<div style="display:flex;gap:6px;margin-top:8px;"><button class="btn btn-ghost btn-sm" style="flex:1;" onclick="document.querySelectorAll('#yetki-panel-${id} input[data-yz]').forEach(c=>c.checked=false)">Salt okunur yap</button>
      <button class="btn btn-purple btn-sm" style="flex:1;" onclick="yetkiKaydet('${id}')">Yetkileri kaydet</button></div>`;
 }
+/** @param {string} id */
 export async function yetkiKaydet(id) {
   const kutu = document.getElementById('yetki-panel-' + id);
   if (!kutu) return;
