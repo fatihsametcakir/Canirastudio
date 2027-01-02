@@ -333,15 +333,12 @@ export function portalOdeSec(x) {
   renderPortalIcerik();
 }
 
+/** Öğrenci detayı açılınca sınıf seçici yeni öğrenciye göre kurulur */
+export function hareketSecimiSifirla() {
+  DHK.og = '';
+}
+
 export function baslat() {
-  sarmala(
-    'openOgDetay',
-    (/** @type {Function} */ _o) =>
-      function () {
-        DHK.og = '';
-        return _o.apply(this, arguments);
-      }
-  );
   // Portal: Ödemeler sekmesinde iki bölüm (Ödemeler | Ders Hareketleri)
   PORTAL_ODE_TAB = 'odemeler';
   sarmala(

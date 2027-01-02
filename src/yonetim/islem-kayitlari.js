@@ -1,5 +1,5 @@
 import { ikDepo, ikYaz } from './islem-kaydi-yazma.js';
-import { L3, LC, t } from '../dil/ceviri.js';
+import { L3, LC, t, DIL_DEGISINCE } from '../dil/ceviri.js';
 import { setTopbar } from '../ortak/gezinme.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
 import { kisiAdi } from './kisi-adi.js';
@@ -375,6 +375,12 @@ export function ikMenu() {
 }
 
 export function baslat() {
+  DIL_DEGISINCE.push(() => {
+    if (PAGE === 'islem') {
+      setTopbar(true, IK.konu ? L3(.../** @type {any} */ (IK_KONU.find(x => x[0] === IK.konu))[3]) : t('ik_baslik'));
+      ikCiz();
+    }
+  });
   [
     ['tr', 'İşlem Kayıtları'],
     ['en', 'Activity Log'],
@@ -428,21 +434,6 @@ export function baslat() {
           return;
         }
         return asil.apply(this, arguments);
-      }
-  );
-  sarmala(
-    'applyLang',
-    (/** @type {Function} */ asil) =>
-      function () {
-        const r = asil.apply(this, arguments);
-        if (PAGE === 'islem') {
-          setTopbar(
-            true,
-            IK.konu ? L3(.../** @type {any} */ (IK_KONU.find(x => x[0] === IK.konu))[3]) : t('ik_baslik')
-          );
-          ikCiz();
-        }
-        return r;
       }
   );
   sarmala(

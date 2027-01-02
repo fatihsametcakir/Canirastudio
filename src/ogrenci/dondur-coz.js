@@ -13,11 +13,14 @@ import { bugunTarih } from '../cekirdek/tarih.js';
 import { _poll } from '../cekirdek/veritabani.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
 import { openKayitIslem } from './kayit-islemleri.js';
+import { dondurmaEngeli } from './dondurma-hak-sarti.js';
+import { pasifDondurEngel } from './dondur-pasif-engeli.js';
 
 export let _DONMA_COZ_ONAY = false;
 export async function toggleDondur() {
   const si = /** @type {Sinif} */ (S.siniflar.find(s => s.id === CUR_SINIF));
   const k = /** @type {Kayit} */ (si.kayitlar.find(x => x.id === CUR_KAYIT));
+  if (dondurmaEngeli(k, CUR_SINIF) || pasifDondurEngel(k.ogrenciId, k)) return;
   if (!k.donduruldu) {
     dondurmaAc(CUR_SINIF, CUR_KAYIT);
     return;
@@ -71,7 +74,7 @@ export async function toggleDondur() {
 export function anaKayitDondur(siId, kayitId) {
   const si = S.siniflar.find(x => x.id === siId);
   const k = si && si.kayitlar.find(x => x.id === kayitId);
-  if (!k) return;
+  if (!k || dondurmaEngeli(k, siId)) return;
   const og = S.ogrenciler.find(o => o.id === k.ogrenciId);
   if (!k.donduruldu) {
     dondurmaAc(siId, kayitId);

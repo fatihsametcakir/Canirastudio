@@ -1,9 +1,8 @@
-import { sarmala } from '../cekirdek/ekler.js';
 import { S } from '../cekirdek/durum.js';
 import { AYLAR } from '../cekirdek/tarih.js';
 import { L3, LANG, LC } from '../dil/ceviri.js';
 
-export let __eskiOgAcik;
+export let __eskiOgAcik = {};
 
 /* Kapalı sınıf: Eski Öğrenciler (99xze) */
 
@@ -181,26 +180,8 @@ export function eskiOgAcKapat(bas) {
   __eskiOgAcik[k.getAttribute('data-si')] = ac;
 }
 
-export function baslat() {
-  __eskiOgAcik = __eskiOgAcik || {};
-  sarmala(
-    'renderSinifDetay',
-    (/** @type {Function} */ o) =>
-      function (/** @type {string | null} */ siId) {
-        var r = o.apply(this, arguments);
-        try {
-          var el = document.getElementById('sinif-detay-content');
-          if (!el) return r;
-          var eskiK = el.querySelector('.eski-og-kart');
-          if (eskiK) eskiK.remove();
-          var si = S.siniflar.find(function (x) {
-            return x.id === siId;
-          });
-          /* Kapalı sınıfta her zaman; aktif sınıfta yalnızca eski öğrenci varsa (Fatih 20 Aralık 21:20). Sınıfa geri dönen öğrenci 'simdi' kümesinde olduğundan listeden düşer */
-          if (si && (si.durum === 'pasif' || sinifEskiOgrenciler(si).length))
-            el.insertAdjacentHTML('beforeend', kartHtml(si));
-        } catch (e) {}
-        return r;
-      }
-  );
+/** Kapalı sınıfta her zaman; aktif sınıfta yalnızca eski öğrenci varsa (Fatih 20 Aralık 21:20). Sınıfa geri dönen listeden düşer @param {Sinif} si */
+export function eskiOgrencilerEkle(si) {
+  if (si.durum === 'pasif' || sinifEskiOgrenciler(si).length)
+    document.getElementById('sinif-detay-content').insertAdjacentHTML('beforeend', kartHtml(si));
 }

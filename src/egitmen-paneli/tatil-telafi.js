@@ -1,5 +1,4 @@
 import { sarmala } from '../cekirdek/ekler.js';
-import { guvenliDeger } from '../cekirdek/guvenli-metin.js';
 import { L3, LC } from '../dil/ceviri.js';
 import { egBugun } from './ozel-dersler.js';
 import { egRender } from './panel.js';
@@ -150,19 +149,6 @@ function egTatilTelafiHtml() {
 // Sınıflar sekmesinin tepesine kart
 
 export function baslat() {
-  sarmala(
-    'egVeriYerlestir',
-    (/** @type {Function} */ yer) =>
-      function (d) {
-        var r = yer.apply(this, arguments);
-        try {
-          EG.tatiller = ((d && d.tatiller) || []).map(function (/** @type {Tatil} */ x) {
-            return guvenliDeger(x);
-          });
-        } catch (e) {}
-        return r;
-      }
-  );
   sarmala(
     'egRenderSiniflar',
     (/** @type {Function} */ rs) =>

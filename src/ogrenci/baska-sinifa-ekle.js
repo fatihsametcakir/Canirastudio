@@ -228,6 +228,11 @@ export function ogDetaySinifEkleSec() {
   );
 }
 
+/** Öğrenci detayı açılınca önceki öğrencinin seçimi kalmaz */
+export function ekSinifSecimiSifirla() {
+  OGE_SEC = [];
+}
+
 export function baslat() {
   sarmala(
     'cbKapat',
@@ -235,14 +240,6 @@ export function baslat() {
       function () {
         ogeKapat();
         return k.apply(this, arguments);
-      }
-  );
-  sarmala(
-    'openOgDetay',
-    (/** @type {Function} */ f) =>
-      function () {
-        OGE_SEC = [];
-        return f.apply(this, arguments);
       }
   );
 }

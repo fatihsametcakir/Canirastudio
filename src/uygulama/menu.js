@@ -77,6 +77,14 @@ export function accToggle(id) {
   const body = document.getElementById(id);
   const arr = document.getElementById('arr-' + id);
   if (!body) return;
+  const menude = !body.classList.contains('open') && body.closest('#drawer');
+  if (menude)
+    document.querySelectorAll('#drawer .acc-body.open').forEach(x => {
+      // menüde aynı anda tek bölüm açık kalır
+      x.classList.remove('open');
+      const a = document.getElementById('arr-' + x.id);
+      if (a) a.classList.remove('open');
+    });
   const acik = body.classList.toggle('open');
   if (arr) arr.classList.toggle('open', acik);
   if (acik && id === 'acc-yedek' && typeof yedekDurumYukle === 'function') yedekDurumYukle();
@@ -84,6 +92,7 @@ export function accToggle(id) {
     if (typeof benimAdimiDoldur === 'function') benimAdimiDoldur();
     if (typeof kullaniciListele === 'function') kullaniciListele();
   }
+  if (menude) setTimeout(() => body.parentElement.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 30);
 }
 /* Hamburger bölümleri tam ekran sayfa (Yedekleme / Veri Yönetimi / Tehlikeli İşlemler) */
 let ACC_SAYFA = {

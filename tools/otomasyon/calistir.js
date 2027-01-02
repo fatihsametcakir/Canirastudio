@@ -79,6 +79,10 @@ const komut = (c, a, o = {}) => { const r = spawnSync(c, a, { cwd: KOK, encoding
   adim('ortak veri denetimi: yalnız kendi kapısından değişir', () => require('../havuz-denetimi').kos());
   // Uygulamayı açmaz, kaynağı okur (teknik adı: static type checking)
   adim('tür denetimi: kaynağın bütün klasörlerinde uyarı yok', () => require('../tur-denetimi').kos());
+  // sarmala(...) sayısı yalnız azalır: yeni davranış işlevin kendi içine yazılır (src/README.md kural 3)
+  adim('ekler (sarmala) artmaz', () => { const TAVAN = 71, KL = path.join(KOK, 'src'); let n = 0;
+    (function gez(d) { for (const x of fs.readdirSync(d, { withFileTypes: true })) { const y = path.join(d, x.name); if (x.isDirectory()) { if (y !== path.join(KL, 'test')) gez(y); } else if (x.name.endsWith('.js') && x.name !== 'ekler.js') n += (fs.readFileSync(y, 'utf8').match(/\bsarmala\(/g) || []).length; } })(KL);
+    return { hatalar: n > TAVAN ? [`  ✗ ek sayısı ${TAVAN} → ${n}: davranışı işlevin kendi içine yaz`] : [], ozet: `${n} ek (tavan ${TAVAN})` }; });
   // onclick="…" yazılarının içi: işlev var mı, doğru giriş veriliyor mu (teknik adı: static analysis of inline handlers)
   adim('düğme denetimi: her düğmenin çağırdığı işlev var ve girişleri doğru', () => require('../dugme-denetimi').kos());
   adim('düğme denetimi bozuk düğmeyi yakalıyor mu', () => require('../dugme-denetimi').kendiniDene());

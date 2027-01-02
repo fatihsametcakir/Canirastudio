@@ -1,9 +1,8 @@
 import { kisiAdi } from '../yonetim/kisi-adi.js';
-import { sarmala } from '../cekirdek/ekler.js';
 import { asEsc } from '../asistan-paneli/ders-kartlari.js';
 import { asZamanYaz } from '../asistan-paneli/asistan-hesaplari.js';
 import { db } from '../cekirdek/veritabani.js';
-import { L3, t } from '../dil/ceviri.js';
+import { L3, t, DIL_DEGISINCE } from '../dil/ceviri.js';
 import { onayDurumEtiket } from '../onay/onay-listesi.js';
 import { showToast, toastGoster } from '../ortak/bildirim-kutusu.js';
 import { openModal } from '../ortak/pencere.js';
@@ -128,14 +127,6 @@ export function ata_ST_AKTIF(v) {
 }
 
 export function baslat() {
-  sarmala(
-    'applyLang',
-    (/** @type {Function} */ o) =>
-      function () {
-        const r = o.apply(this, arguments);
-        ciz();
-        return r;
-      }
-  );
+  DIL_DEGISINCE.push(ciz);
   ciz();
 }

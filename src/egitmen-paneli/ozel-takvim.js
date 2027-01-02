@@ -1,7 +1,6 @@
 import { egBugun, egKalan, egOgAdi, egSaatYaz } from './ozel-dersler.js';
 import { egRender } from './panel.js';
 import { sarmala } from '../cekirdek/ekler.js';
-import { guvenliDeger } from '../cekirdek/guvenli-metin.js';
 import { L3, LC, t } from '../dil/ceviri.js';
 import { toastGoster } from '../ortak/bildirim-kutusu.js';
 import { closeModal, openModal } from '../ortak/pencere.js';
@@ -456,22 +455,4 @@ export function baslat() {
       }
   );
   egDersUyari = uyariHesapla;
-  sarmala(
-    'egVeriYerlestir',
-    (/** @type {Function} */ yer) =>
-      function (d) {
-        var r = yer.apply(this, arguments);
-        try {
-          EG.studyolar = ((d && d.studyolar) || []).map(
-            function (/** @type {{ ad: string, grup: string, id: string }} */ x) {
-              return guvenliDeger(x);
-            }
-          );
-          EG.doluSeanslar = ((d && d.doluSeanslar) || []).map(function (/** @type {DoluSaat} */ x) {
-            return guvenliDeger(x);
-          });
-        } catch (e) {}
-        return r;
-      }
-  );
 }

@@ -10,6 +10,9 @@ import { bitisKisa } from '../ortak/kalan-ders-metni.js';
 import { RENK_GC } from '../ortak/renkler.js';
 import { odemeSatirSigdir } from '../ortak/sigdirma.js';
 import { sinifAcilisMetni } from './sinif-acilisi.js';
+import { detayHaplari } from './detay-haplari.js';
+import { eskiOgrencilerEkle } from './eski-ogrenciler.js';
+import { kapaliSinifDuzeni } from './kapali-sinif.js';
 
 // Sınıf detayı + Ödemeler sınıf listesi sırası: kalan ders azdan çoğa (−2, −1, 0, 1…), eşitse ada göre; hiç ödemesi olmayan 0'ların başında; ders sayısı olmayan Tek Ders en altta (Ödemeler aramasındaki eski kayıtlar onun da altında)
 /** @param {string} siId @param {Kayit[]} kayitlar */
@@ -180,4 +183,7 @@ ${String(kHTML).replace(/\s+/g, '') ? `<div class="card" style="padding:8px;">${
   try {
     odemeSatirSigdir();
   } catch (e) {}
+  detayHaplari(si);
+  eskiOgrencilerEkle(si);
+  if (si.durum === 'pasif') kapaliSinifDuzeni(si);
 }

@@ -17,7 +17,6 @@ import { baslat as kSubeSube } from './sube/sube.js';
 import { baslat as kDilOtomatikCeviri } from './dil/otomatik-ceviri.js';
 import { baslat as kOrtakPencere } from './ortak/pencere.js';
 import { baslat as kOrtakGezinme } from './ortak/gezinme.js';
-import { baslat as kSinifMasaustuDetayi } from './sinif/masaustu-detayi.js';
 import { baslat as kOrtakSigdirma } from './ortak/sigdirma.js';
 import { baslat as kSinifSinifKaydet } from './sinif/sinif-kaydet.js';
 import { baslat as kSinifDersVideolari } from './sinif/ders-videolari.js';
@@ -53,11 +52,9 @@ import { baslat as kEkranFormSadelestirme } from './ekran/form-sadelestirme.js';
 import { baslat as kBildirimBekleyenIsler } from './bildirim/bekleyen-isler.js';
 import { baslat as kOrtakTekBildirim } from './ortak/tek-bildirim.js';
 import { baslat as kEkranYaziBoyutu } from './ekran/yazi-boyutu.js';
-import { baslat as kYoklamaYoklamaAlEki } from './yoklama/yoklama-al-eki.js';
 import { baslat as kEkranBaglantiCubugu } from './ekran/baglanti-cubugu.js';
 import { baslat as kEkranDokunmaAlani } from './ekran/dokunma-alani.js';
 import { baslat as kBildirimOgrenciMesajlari } from './bildirim/ogrenci-mesajlari.js';
-import { baslat as kRaporOdemeBekleyenSiniflar } from './rapor/odeme-bekleyen-siniflar.js';
 import { baslat as kRaporEgitmenSecici } from './rapor/egitmen-secici.js';
 import { baslat as kEkranAcilirListeDuzeltme } from './ekran/acilir-liste-duzeltme.js';
 import { baslat as kEkranAcilirListe } from './ekran/acilir-liste.js';
@@ -73,7 +70,6 @@ import { baslat as kOdemeBosTutar } from './odeme/bos-tutar.js';
 import { baslat as kAnaSayfaOzelEksikKarti } from './ana-sayfa/ozel-eksik-karti.js';
 import { baslat as kOrtakOnaySigdirma } from './ortak/onay-sigdirma.js';
 import { baslat as kAnaSayfaPaketYenilemeOzeti } from './ana-sayfa/paket-yenileme-ozeti.js';
-import { baslat as kOgrenciDondurPasifEngeli } from './ogrenci/dondur-pasif-engeli.js';
 import { baslat as kAsistanPaneliKancalar } from './asistan-paneli/kancalar.js';
 import { baslat as kYoklamaBaslikSigdirma } from './yoklama/baslik-sigdirma.js';
 import { baslat as kEkranTemaAnahtari } from './ekran/tema-anahtari.js';
@@ -90,7 +86,6 @@ import { baslat as kOzelDersKartAnimasyonu } from './ozel-ders/kart-animasyonu.j
 import { baslat as kEkranKaydetDurumu } from './ekran/kaydet-durumu.js';
 import { baslat as kEkranSayacVeKonum } from './ekran/sayac-ve-konum.js';
 import { baslat as kEkranSekmeGecisi } from './ekran/sekme-gecisi.js';
-import { baslat as kSinifDetayHaplari } from './sinif/detay-haplari.js';
 import { baslat as kEkranBuyukBaslik } from './ekran/buyuk-baslik.js';
 import { baslat as kEkranPencereSurukleme } from './ekran/pencere-surukleme.js';
 import { baslat as kEkranKullaniciAdiSatiri } from './ekran/kullanici-adi-satiri.js';
@@ -103,8 +98,6 @@ import { baslat as kEkranBilgiHaplari } from './ekran/bilgi-haplari.js';
 import { baslat as kEkranAltMenuGizleme } from './ekran/alt-menu-gizleme.js';
 import { baslat as kEkranSekmeSurukleme } from './ekran/sekme-surukleme.js';
 import { baslat as kAnaSayfaBugununAkisi } from './ana-sayfa/bugunun-akisi.js';
-import { baslat as kRaporMiniGrafik } from './rapor/mini-grafik.js';
-import { baslat as kRaporGiderRaporuPdf } from './rapor/gider-raporu-pdf.js';
 import { baslat as kEkranIkonlar } from './ekran/ikonlar.js';
 import { baslat as kOdemeOdemeTuruKilidi } from './odeme/odeme-turu-kilidi.js';
 import { baslat as kOdemeSonOdemeNotu } from './odeme/son-odeme-notu.js';
@@ -114,18 +107,14 @@ import { baslat as kHesapCizimOnbellegi } from './hesap/cizim-onbellegi.js';
 import { baslat as kRaporTumSubeler } from './rapor/tum-subeler.js';
 import { baslat as kRaporHaftalikDoluluk } from './rapor/haftalik-doluluk.js';
 import { baslat as kYonetimTehlikeliIslemler } from './yonetim/tehlikeli-islemler.js';
-import { baslat as kSinifTelafiAciklamasi } from './sinif/telafi-aciklamasi.js';
 import { baslat as kOgrenciKayitIslemleriDuzeni } from './ogrenci/kayit-islemleri-duzeni.js';
 import { baslat as kOgrenciBaskaSinifaEkle } from './ogrenci/baska-sinifa-ekle.js';
-import { baslat as kOgrenciOdemeListesiSiniri } from './ogrenci/odeme-listesi-siniri.js';
 import { baslat as kEgitmenPaneliTatilTelafi } from './egitmen-paneli/tatil-telafi.js';
 import { baslat as kEkranUstCubuk } from './ekran/ust-cubuk.js';
 import { baslat as kEgitmenPaneliOzelTakvim } from './egitmen-paneli/ozel-takvim.js';
 import { baslat as kOgrenciDondurmaHakSarti } from './ogrenci/dondurma-hak-sarti.js';
 import { baslat as kOdemeHapYerlesimi } from './odeme/hap-yerlesimi.js';
 import { baslat as kSinifDansTurleri } from './sinif/dans-turleri.js';
-import { baslat as kSinifEskiOgrenciler } from './sinif/eski-ogrenciler.js';
-import { baslat as kSinifKapaliSinif } from './sinif/kapali-sinif.js';
 import { baslat as kPortalQrYoklama } from './portal/qr-yoklama.js';
 import { baslat as kOgrenciDonukPasifDugmesi } from './ogrenci/donuk-pasif-dugmesi.js';
 import { baslat as kPortalSelamlama } from './portal/selamlama.js';
@@ -185,7 +174,6 @@ const ADIMLAR = [
   ['dil/otomatik-ceviri', kDilOtomatikCeviri],
   ['ortak/pencere', kOrtakPencere],
   ['ortak/gezinme', kOrtakGezinme],
-  ['sinif/masaustu-detayi', kSinifMasaustuDetayi],
   ['ortak/sigdirma', kOrtakSigdirma],
   ['sinif/sinif-kaydet', kSinifSinifKaydet],
   ['sinif/ders-videolari', kSinifDersVideolari],
@@ -221,11 +209,9 @@ const ADIMLAR = [
   ['bildirim/bekleyen-isler', kBildirimBekleyenIsler],
   ['ortak/tek-bildirim', kOrtakTekBildirim],
   ['ekran/yazi-boyutu', kEkranYaziBoyutu],
-  ['yoklama/yoklama-al-eki', kYoklamaYoklamaAlEki],
   ['ekran/baglanti-cubugu', kEkranBaglantiCubugu],
   ['ekran/dokunma-alani', kEkranDokunmaAlani],
   ['bildirim/ogrenci-mesajlari', kBildirimOgrenciMesajlari],
-  ['rapor/odeme-bekleyen-siniflar', kRaporOdemeBekleyenSiniflar],
   ['rapor/egitmen-secici', kRaporEgitmenSecici],
   ['ekran/acilir-liste-duzeltme', kEkranAcilirListeDuzeltme],
   ['ekran/acilir-liste', kEkranAcilirListe],
@@ -241,7 +227,6 @@ const ADIMLAR = [
   ['ana-sayfa/ozel-eksik-karti', kAnaSayfaOzelEksikKarti],
   ['ortak/onay-sigdirma', kOrtakOnaySigdirma],
   ['ana-sayfa/paket-yenileme-ozeti', kAnaSayfaPaketYenilemeOzeti],
-  ['ogrenci/dondur-pasif-engeli', kOgrenciDondurPasifEngeli],
   ['asistan-paneli/kancalar', kAsistanPaneliKancalar],
   ['yoklama/baslik-sigdirma', kYoklamaBaslikSigdirma],
   ['ekran/tema-anahtari', kEkranTemaAnahtari],
@@ -258,7 +243,6 @@ const ADIMLAR = [
   ['ekran/kaydet-durumu', kEkranKaydetDurumu],
   ['ekran/sayac-ve-konum', kEkranSayacVeKonum],
   ['ekran/sekme-gecisi', kEkranSekmeGecisi],
-  ['sinif/detay-haplari', kSinifDetayHaplari],
   ['ekran/buyuk-baslik', kEkranBuyukBaslik],
   ['ekran/pencere-surukleme', kEkranPencereSurukleme],
   ['ekran/kullanici-adi-satiri', kEkranKullaniciAdiSatiri],
@@ -271,8 +255,6 @@ const ADIMLAR = [
   ['ekran/alt-menu-gizleme', kEkranAltMenuGizleme],
   ['ekran/sekme-surukleme', kEkranSekmeSurukleme],
   ['ana-sayfa/bugunun-akisi', kAnaSayfaBugununAkisi],
-  ['rapor/mini-grafik', kRaporMiniGrafik],
-  ['rapor/gider-raporu-pdf', kRaporGiderRaporuPdf],
   ['ekran/ikonlar', kEkranIkonlar],
   ['odeme/odeme-turu-kilidi', kOdemeOdemeTuruKilidi],
   ['odeme/son-odeme-notu', kOdemeSonOdemeNotu],
@@ -282,18 +264,14 @@ const ADIMLAR = [
   ['rapor/tum-subeler', kRaporTumSubeler],
   ['rapor/haftalik-doluluk', kRaporHaftalikDoluluk],
   ['yonetim/tehlikeli-islemler', kYonetimTehlikeliIslemler],
-  ['sinif/telafi-aciklamasi', kSinifTelafiAciklamasi],
   ['ogrenci/kayit-islemleri-duzeni', kOgrenciKayitIslemleriDuzeni],
   ['ogrenci/baska-sinifa-ekle', kOgrenciBaskaSinifaEkle],
-  ['ogrenci/odeme-listesi-siniri', kOgrenciOdemeListesiSiniri],
   ['egitmen-paneli/tatil-telafi', kEgitmenPaneliTatilTelafi],
   ['ekran/ust-cubuk', kEkranUstCubuk],
   ['egitmen-paneli/ozel-takvim', kEgitmenPaneliOzelTakvim],
   ['ogrenci/dondurma-hak-sarti', kOgrenciDondurmaHakSarti],
   ['odeme/hap-yerlesimi', kOdemeHapYerlesimi],
   ['sinif/dans-turleri', kSinifDansTurleri],
-  ['sinif/eski-ogrenciler', kSinifEskiOgrenciler],
-  ['sinif/kapali-sinif', kSinifKapaliSinif],
   ['portal/qr-yoklama', kPortalQrYoklama],
   ['ogrenci/donuk-pasif-dugmesi', kOgrenciDonukPasifDugmesi],
   ['portal/selamlama', kPortalSelamlama],

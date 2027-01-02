@@ -1,12 +1,11 @@
 import { sarmala } from '../cekirdek/ekler.js';
 import { bugunTarih } from '../cekirdek/tarih.js';
-import { L3, LANG, LC, t } from '../dil/ceviri.js';
+import { L3, LANG, t } from '../dil/ceviri.js';
 import { TX, txKur, txNorm } from '../dil/otomatik-ceviri.js';
 import { onayAyarAc } from '../onay/onay-ayarlari.js';
 import { _YD, yedekDurumYukle } from '../yonetim/github-yedek.js';
 import { veriKontrolAc } from '../yonetim/veri-kontrolu.js';
 import { veriKontrolHesapla } from '../yonetim/veri-denetimleri.js';
-import { GIDER_AYARLARI } from '../parametre/gider-verisi.js';
 import { drawerAc } from '../ortak/yan-menu.js';
 
 /* Hamburger menü düzeni (test): bölümler, alt yazılar, rozetler, tek açık bölüm */
@@ -321,93 +320,8 @@ function menuRozetle() {
   } catch (e) {}
   menuAltYazi();
 }
-// Yalnız menüde tek bölüm açık kalır; açılan bölüm görünür alana kayar
-// Onay Ayarları ve Veri Kontrolü ekranları kapanınca hamburger menüye dönülür (şimdiye dek ana ekrana dönüyordu)
-// Parametreler: kart başlığında güncel değer önizlemesi
-function onizle() {
-  var pg = document.getElementById('pg-egitmen-panel');
-  if (!pg) return;
-  var bugun = bugunTarih(),
-    L = LC(),
-    sa = L3('sa', 'h', 'ч');
-  var para = function (n) {
-    return (n || 0).toLocaleString(L) + ' ₺';
-  };
-  /** @type {[string, () => string][]} */
-  var eslem = [
-    [
-      'x_pratik_yok_baslik',
-      function () {
-        var n = ((GIDER_AYARLARI && GIDER_AYARLARI.pratikIptalTarihleri) || []).length;
-        return n ? String(n) : '';
-      }
-    ]
-  ];
-  pg.querySelectorAll('.kart-acc-baslik').forEach(function (h) {
-    if (h.querySelector('.mn-onz')) return;
-    var tx = (h.textContent || '').trim();
-    eslem.forEach(function (e) {
-      var ad = t(e[0]);
-      if (ad && ad !== e[0] && tx.indexOf(ad) > -1) {
-        var v = '';
-        try {
-          v = e[1]();
-        } catch (x) {}
-        if (v) {
-          var s = document.createElement('span');
-          s.className = 'mn-onz';
-          s.textContent = v;
-          h.appendChild(s);
-        }
-      }
-    });
-  });
-  pg.querySelectorAll('.kart-acc-baslik').forEach(function (h) {
-    if (h.querySelector('.ka-ad')) return; /* ad metnini tek parça kutuya al: sığmazsa punto küçülür, soldan başlar */
-    var _nodes = [].filter.call(h.childNodes, function (n) {
-      return n.nodeType === 3 && n.textContent.trim();
-    });
-    if (!_nodes.length) return;
-    var sp = document.createElement('span');
-    sp.className = 'ka-ad tek-satir-sigdir';
-    sp.textContent = _nodes
-      .map(function (n) {
-        return n.textContent;
-      })
-      .join('')
-      .trim();
-    _nodes[0].parentNode.insertBefore(sp, _nodes[0]);
-    _nodes.forEach(function (n) {
-      n.parentNode.removeChild(n);
-    });
-  });
-}
 
 export function baslat() {
-  sarmala(
-    'accToggle',
-    (/** @type {Function} */ _acc) =>
-      function (/** @type {string} */ id) {
-        var b = document.getElementById(id),
-          ac = b && !b.classList.contains('open') && b.closest('#drawer');
-        if (ac) {
-          document.querySelectorAll('#drawer .acc-body.open').forEach(function (x) {
-            if (x.id !== id) {
-              x.classList.remove('open');
-              var a = document.getElementById('arr-' + x.id);
-              if (a) a.classList.remove('open');
-            }
-          });
-        }
-        _acc(id);
-        if (ac)
-          setTimeout(function () {
-            try {
-              b.parentElement.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-            } catch (e) {}
-          }, 30);
-      }
-  );
   sarmala(
     'drawerAc',
     (/** @type {Function} */ _da) =>
@@ -418,36 +332,6 @@ export function baslat() {
           menuAltYazi();
           setTimeout(menuRozetle, 80);
         } catch (e) {}
-      }
-  );
-  sarmala(
-    'yonetimSayfaAc',
-    (/** @type {Function} */ _ys) =>
-      function (/** @type {Function} */ fn) {
-        _ys.apply(this, arguments);
-        try {
-          var ov = document.getElementById('veri-kontrol');
-          if (ov && (fn === onayAyarAc || fn === veriKontrolAc)) {
-            var mo = new MutationObserver(function () {
-              if (!document.body.contains(ov)) {
-                mo.disconnect();
-                if (!document.querySelector('.overlay.open')) drawerAc();
-              }
-            });
-            mo.observe(document.body, { childList: true });
-          }
-        } catch (e) {}
-      }
-  );
-  sarmala(
-    'renderEgitmenPanel',
-    (/** @type {Function} */ _rep) =>
-      async function () {
-        var r = await _rep.apply(this, arguments);
-        try {
-          onizle();
-        } catch (e) {}
-        return r;
       }
   );
 }

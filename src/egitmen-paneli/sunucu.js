@@ -47,7 +47,10 @@ export function egVeriYerlestir(d) {
     paketler: d.paketler || [],
     seanslar: (d.seanslar || []).map(x => guvenliDeger(x)),
     ozelOgrenciler: (d.ozelOgrenciler || []).map(x => guvenliDeger(x)),
-    ozelGelir: d.ozelGelir ? guvenliDeger(d.ozelGelir) : null
+    ozelGelir: d.ozelGelir ? guvenliDeger(d.ozelGelir) : null,
+    tatiller: (d.tatiller || []).map(x => guvenliDeger(x)),
+    studyolar: (d.studyolar || []).map(x => guvenliDeger(x)),
+    doluSeanslar: (d.doluSeanslar || []).map(x => guvenliDeger(x))
   });
 }
 export async function egVeriTazele() {

@@ -86,7 +86,19 @@ function uyari(ogId, siId) {
     'error'
   );
 }
-/* Korumalar (tüm yollar buradan geçer) */
+/** Dondurma engeli: hakkı olmayan kayıt dondurulamaz, nedenini söyler. Çözme her zaman serbest. Bütün dondurma yolları buradan geçer
+ * @param {Kayit | null | undefined} k @param {string} siId */
+export function dondurmaEngeli(k, siId) {
+  if (!k || k.donduruldu || dondurulabilirMi(k.ogrenciId, siId)) return false;
+  uyari(k.ogrenciId, siId);
+  return true;
+}
+/** @param {string} ogId */
+export function ogDondurmaEngeli(ogId) {
+  if (ogDondurDurum(ogId) !== 'kapali') return false;
+  uyari(ogId);
+  return true;
+}
 /* Görünüm: kapalı düğmeler soluk (ekran yeniden çizilince işaretlenir; yalnızca sınıf ekler, çizimi tetiklemez) */
 /** @param {boolean} kapali @param {HTMLElement} b */
 function isle(b, kapali) {
@@ -158,74 +170,6 @@ function isaretleIc() {
 }
 
 export function baslat() {
-  sarmala(
-    'toggleDondur',
-    (/** @type {Function} */ _t) =>
-      async function () {
-        var si = S.siniflar.find(function (s) {
-          return s.id === CUR_SINIF;
-        });
-        var k =
-          si &&
-          (si.kayitlar || []).find(function (x) {
-            return x.id === CUR_KAYIT;
-          });
-        if (k && !k.donduruldu && !dondurulabilirMi(k.ogrenciId, CUR_SINIF)) {
-          uyari(k.ogrenciId, CUR_SINIF);
-          return;
-        }
-        return _t.apply(this, arguments);
-      }
-  );
-  sarmala(
-    'ogDetayDondurKayit',
-    (/** @type {Function} */ _k) =>
-      function (/** @type {string} */ siId, /** @type {string} */ kayitId) {
-        var si = S.siniflar.find(function (x) {
-          return x.id === siId;
-        });
-        var k =
-          si &&
-          (si.kayitlar || []).find(function (x) {
-            return x.id === kayitId;
-          });
-        if (k && !k.donduruldu && !dondurulabilirMi(k.ogrenciId, siId)) {
-          uyari(k.ogrenciId, siId);
-          return;
-        }
-        return _k.apply(this, arguments);
-      }
-  );
-  sarmala(
-    'anaKayitDondur',
-    (/** @type {Function} */ _a) =>
-      function (/** @type {string} */ siId, /** @type {string} */ kayitId) {
-        var si = S.siniflar.find(function (x) {
-          return x.id === siId;
-        });
-        var k =
-          si &&
-          (si.kayitlar || []).find(function (x) {
-            return x.id === kayitId;
-          });
-        if (k && !k.donduruldu && !dondurulabilirMi(k.ogrenciId, siId)) {
-          uyari(k.ogrenciId, siId);
-          return;
-        }
-        return _a.apply(this, arguments);
-      }
-  );
-  sarmala(
-    'ogDetayDondur',
-    (/** @type {Function} */ _o) =>
-      function (/** @type {string} */ ogId) {
-        if (ogDondurDurum(ogId) === 'kapali') {
-          uyari(ogId);
-          return;
-        }
-        return _o.apply(this, arguments);
-      }
-  );
   new MutationObserver(function () {
     if (!bekle) {
       bekle = true;

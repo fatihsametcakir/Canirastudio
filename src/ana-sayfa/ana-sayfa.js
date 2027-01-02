@@ -6,6 +6,8 @@ import { getYaklasanlar } from './paket-yenileme.js';
 import { pasifOneriHtml } from './pasif-onerisi.js';
 import { t } from '../dil/ceviri.js';
 import { odemeSatirSigdir } from '../ortak/sigdirma.js';
+import { bugununAkisiCiz } from './bugunun-akisi.js';
+import { miniGrafikCiz } from '../rapor/mini-grafik.js';
 
 export function renderAnasayfa() {
   const yaklasanlar = getYaklasanlar();
@@ -20,4 +22,6 @@ export function renderAnasayfa() {
   try {
     odemeSatirSigdir();
   } catch (e) {} // Özel ders eksik ödeme alt satırı tek satıra sığar
+  bugununAkisiCiz();
+  miniGrafikCiz();
 }

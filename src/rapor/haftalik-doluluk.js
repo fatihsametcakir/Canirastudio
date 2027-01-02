@@ -1,8 +1,7 @@
-import { sarmala } from '../cekirdek/ekler.js';
 import { S } from '../cekirdek/durum.js';
 import { L3 } from '../dil/ceviri.js';
 import { sinifGunNo } from '../hesap/sinif-gunleri.js';
-import { topbarBaslikSigdir } from '../ortak/gezinme.js';
+import { topbarBaslikSigdir, sayfaAcilinca } from '../ortak/gezinme.js';
 import { subeStudyolari, subeStudyolariAktif } from '../sube/studyo-verisi.js';
 import { SUBE, subeAktifMi } from '../sube/sube-verisi.js';
 import { openRaporSayfa } from '../ortak/tam-sayfa.js';
@@ -238,17 +237,6 @@ function kartEtiket() {
 }
 
 export function baslat() {
-  sarmala(
-    'showPage',
-    (/** @type {Function} */ sp) =>
-      function (/** @type {string} */ p) {
-        var r = sp.apply(this, arguments);
-        if (p === 'gelirgider')
-          try {
-            kartEtiket();
-          } catch (e) {}
-        return r;
-      }
-  );
+  sayfaAcilinca('gelirgider', kartEtiket);
   renderDoluluk = ciz;
 }

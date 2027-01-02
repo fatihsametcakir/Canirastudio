@@ -1,4 +1,3 @@
-import { sarmala } from '../cekirdek/ekler.js';
 import { S } from '../cekirdek/durum.js';
 import { listeYaz } from '../cekirdek/havuz.js';
 import { simdikiZaman } from '../cekirdek/saat.js';
@@ -7,15 +6,8 @@ import { db } from '../cekirdek/veritabani.js';
 import { L3, LC } from '../dil/ceviri.js';
 import { ayHesapla } from '../hesap/ay-hesabi.js';
 import { ata__ODX, ata__ODX_ARR, ata__SDB_MAP } from '../hesap/sinif-donemleri.js';
-import { topbarBaslikSigdir } from '../ortak/gezinme.js';
-import {
-  SUBE,
-  SUBE_KOLEKSIYON,
-  subeAktifMi,
-  subeVarsayilanId,
-  subeYenidenUygula,
-  subeAktifYaz
-} from '../sube/sube-verisi.js';
+import { topbarBaslikSigdir, sayfaAcilinca } from '../ortak/gezinme.js';
+import { SUBE, subeAktifMi, subeVarsayilanId, subeYenidenUygula, subeAktifYaz, SUBE_KOLEKSIYON } from '../sube/sube-verisi.js';
 import { YETKI_SAHIP_MI } from '../cekirdek/yetki.js';
 import { openRaporSayfa } from '../ortak/tam-sayfa.js';
 import { GIDER_AYARLARI, ata_GIDER_AYARLARI } from '../parametre/gider-verisi.js';
@@ -168,18 +160,7 @@ async function renderTumSubeler() {
 }
 
 export function baslat() {
-  sarmala(
-    'showPage',
-    (/** @type {Function} */ sp) =>
-      function (/** @type {string} */ p) {
-        const r = sp.apply(this, arguments);
-        if (p === 'gelirgider')
-          try {
-            tsKartGoster();
-          } catch (e) {}
-        return r;
-      }
-  );
+  sayfaAcilinca('gelirgider', tsKartGoster);
   /* Kart durumu şube listesi/yetki geç yüklenince de güncellenir (önceden yalnızca sayfa açılırken hesaplanıyordu: bazen görünür bazen gizli kalıyordu) */
 
   ['subeSecimCiz', 'yetkiUygula', 'subeYukle', 'yetkiYukle'].forEach(function (n) {

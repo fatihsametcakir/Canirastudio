@@ -16,6 +16,7 @@ import { aktifHakKaydet, aktifHakUyari } from '../yonetim/aktif-hak-uyarisi.js';
 import { durumTekKayit, ogrenciOlayKaydi } from './olay-kaydi.js';
 import { pasifHakListe, pasifSifirMetni } from './pasif-metni.js';
 import { waHtmlEsc } from '../ortak/metin.js';
+import { donukPasifEngel } from './dondur-pasif-engeli.js';
 
 /** @param {string} [ozet] @param {string} id */
 export async function ogrenciAktifeAlYap(id, ozet) {
@@ -67,7 +68,7 @@ export let _PASIF_CTX = null;
 /** @param {string} id */
 export function ogrenciPasifeAlAkis(id) {
   const og = S.ogrenciler.find(o => o.id === id);
-  if (!og) return;
+  if (!og || donukPasifEngel(og)) return;
   const plan = ogrenciIadeHesapla(id);
   if (!plan.toplam) {
     const _l = pasifHakListe(id),

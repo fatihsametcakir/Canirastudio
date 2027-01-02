@@ -20,6 +20,8 @@ import {
   seviyeUygun,
   sinifHaftaMetni
 } from './sinif-seviyesi.js';
+import { inlineKaldir } from '../ortak/masaustu.js';
+import { sinifInlineGoster } from './masaustu-detayi.js';
 
 // Sınıflar sekmesi gün filtresi (varsayılan: Hepsi — en sonda)
 export let SINIF_GUN_FILTRE = 'hepsi';
@@ -54,6 +56,11 @@ export function toggleSinifKapali() {
   renderSiniflar();
 }
 export function renderSiniflar() {
+  inlineKaldir('sinif-detay'); // masaüstünde açık detay listenin içindedir; çizimden önce çıkar, sonra yerine konur
+  sinifListesiCiz();
+  sinifInlineGoster();
+}
+function sinifListesiCiz() {
   const el = document.getElementById('sinif-list');
   const aramaEl = document.getElementById('si-arama');
   const arama = (aramaEl ? aramaEl.value : '').toLowerCase().trim();

@@ -2,10 +2,10 @@
 import { S, ata_CUR_SINIF } from '../cekirdek/durum.js';
 import { inlineKaldir, inlineYerlestir } from '../ortak/masaustu.js';
 import { renderSinifDetay } from './sinif-detayi.js';
-import { sarmala } from '../cekirdek/ekler.js';
 
 let INLINE_SINIF = null;
-function sinifInlineGoster() {
+/** Liste yeniden çizilince açık detay yerine konur */
+export function sinifInlineGoster() {
   const id = INLINE_SINIF;
   if (!id) return;
   const kart = document.querySelector('#sinif-list .sinif-karti[onclick*="\'' + id + '\'"]');
@@ -35,16 +35,4 @@ export function sinifInlineToggle(id) {
 }
 export function ata_INLINE_SINIF(v) {
   return (INLINE_SINIF = v);
-}
-
-export function baslat() {
-  sarmala(
-    'renderSiniflar',
-    (/** @type {Function} */ _renderSiniflarOrj) =>
-      function () {
-        inlineKaldir('sinif-detay');
-        _renderSiniflarOrj.apply(this, arguments);
-        if (INLINE_SINIF) sinifInlineGoster();
-      }
-  );
 }

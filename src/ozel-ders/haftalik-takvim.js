@@ -1,4 +1,4 @@
-import { SAYFA_ACILINCA } from '../ortak/gezinme.js';
+import { sayfaAcilinca } from '../ortak/gezinme.js';
 import { otHucreTikla } from './ders-planlama.js';
 import { renderOzel } from './ozel-dersler-ekrani.js';
 import { otOtoDusKontrol } from './saat-islemleri.js';
@@ -361,6 +361,6 @@ export function renderOzelTakvim() {
 }
 
 export function baslat() {
-  SAYFA_ACILINCA.ozel = () => ozelSekme('takvim', true);
+  sayfaAcilinca('ozel', () => ozelSekme('takvim', true));
   OT_WEEK_START = otGetMonday(simdikiZaman());
 }

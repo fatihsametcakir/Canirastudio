@@ -7,6 +7,7 @@ import { closeModal, openModal } from '../ortak/pencere.js';
 import { yokAlan, yokAnaId, yokBaslik, yokOturum } from '../takvim/ders-oturumlari.js';
 import { yoklamaOgrenciListesi } from './yoklama-listesi.js';
 import { setSyncing } from '../cekirdek/cizim.js';
+import { yoklamaSayaci } from './yoklama-al-eki.js';
 
 /** @param {string} sinifId @param {string} tarih @param {boolean} [zorlaEdit] */
 export function yoklamaAlBaslat(sinifId, tarih, zorlaEdit) {
@@ -44,6 +45,7 @@ export function yoklamaAlBaslat(sinifId, tarih, zorlaEdit) {
     ${aktifOgList.length ? `<button class="btn btn-accent" style="width:100%;margin-top:14px;" id="yal-kaydet-btn" onclick="yoklamaAlKaydet('${sinifId}','${tarih}')">✓ ${t('yoklama_al_buton')}</button>` : ''}
   `;
   openModal('m-kayit-islem');
+  yoklamaSayaci();
 }
 // ── Yoklama Göster — zaten alınmış yoklamayı yeşil/kırmızı liste olarak göster ─
 /** @param {string} sinifId @param {string} tarih */

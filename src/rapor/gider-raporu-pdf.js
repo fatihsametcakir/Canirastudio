@@ -1,4 +1,3 @@
-import { sarmala } from '../cekirdek/ekler.js';
 import { L3, LC } from '../dil/ceviri.js';
 
 /** @param {string} x */
@@ -145,7 +144,8 @@ export function giderRaporuPdf() {
     }, 1500);
   }, 250);
 }
-function dugme() {
+/** Gider Raporu'nun altındaki PDF düğmesi */
+export function pdfDugmesi() {
   var pg = document.getElementById('pg-gider-rapor');
   if (!pg || document.getElementById('gr-pdf-btn')) return;
   pg.insertAdjacentHTML(
@@ -154,19 +154,4 @@ function dugme() {
       L3('PDF olarak kaydet', 'Save as PDF', 'Сохранить в PDF') +
       '</button>'
   );
-}
-
-export function baslat() {
-  sarmala(
-    'renderGiderRapor',
-    (/** @type {Function} */ r) =>
-      function () {
-        var x = r.apply(this, arguments);
-        try {
-          dugme();
-        } catch (e) {}
-        return x;
-      }
-  );
-  dugme();
 }

@@ -34,13 +34,17 @@ export function menuSayfaAc(ms) {
 }
 // Nav
 /** Sayfa açılınca çalışacak iş (sahibi kendi baslat() işlevinde yazar)
- * @type {Record<string, () => void>} */
+ * @type {Record<string, (() => void)[]>} */
 export const SAYFA_ACILINCA = {};
+/** @param {string} p @param {() => void} is */
+export function sayfaAcilinca(p, is) {
+  (SAYFA_ACILINCA[p] = SAYFA_ACILINCA[p] || []).push(is);
+}
 /** @param {string} p */
 export function showPage(p) {
   document.querySelectorAll('.page').forEach(x => x.classList.remove('active'));
   document.getElementById('pg-' + p).classList.add('active');
-  if (SAYFA_ACILINCA[p]) SAYFA_ACILINCA[p]();
+  (SAYFA_ACILINCA[p] || []).forEach(is => is());
 }
 /** @param {string} p @param {HTMLElement | null} [btn] */
 export function goTo(p, btn) {

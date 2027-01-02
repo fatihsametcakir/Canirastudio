@@ -1,4 +1,3 @@
-import { sarmala } from '../cekirdek/ekler.js';
 import { simdikiZaman } from '../cekirdek/saat.js';
 import { ayKey } from '../cekirdek/tarih.js';
 import { ayHesapla } from '../hesap/ay-hesabi.js';
@@ -72,7 +71,7 @@ function svg(vals, renk) {
     '"/></svg>'
   );
 }
-function ciz() {
+export function miniGrafikCiz() {
   var g = document.getElementById('gg-st-gelir'),
     n = document.getElementById('gg-st-net');
   if (!g || !n) return;
@@ -98,18 +97,4 @@ function ciz() {
     kart.insertAdjacentHTML('beforeend', svg(x[1], x[2]));
   });
   onb = k;
-}
-
-export function baslat() {
-  sarmala(
-    'renderAnasayfa',
-    (/** @type {Function} */ r) =>
-      function () {
-        var x = r.apply(this, arguments);
-        try {
-          ciz();
-        } catch (e) {}
-        return x;
-      }
-  );
 }

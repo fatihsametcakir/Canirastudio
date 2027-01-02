@@ -21,6 +21,7 @@ import { EGL_ACIK } from './egitmen-bilgi.js';
 import { GIDER_AYARLARI, giderAyarlariTazele, giderAyarlariniOnbellekleYukle } from '../parametre/gider-verisi.js';
 import { fsTumBelgeler } from '../cekirdek/firestore.js';
 import { onayAciklama, onayBaslik } from '../onay/onay-durumu.js';
+import { parametreBasliklari } from '../parametre/kart-basliklari.js';
 
 export let _egitmenKartIlk;
 export function renderEgitmenlerSayfa() {
@@ -138,6 +139,7 @@ export async function renderEgitmenPanel() {
   dansTaslakYukle();
   dansCiz();
   kartAkordeon('egitmen-panel');
+  parametreBasliklari();
 }
 export async function egitmenAyarKaydet() {
   const kira = document.getElementById('ga-kira')?.value;

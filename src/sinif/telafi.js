@@ -11,6 +11,7 @@ import { showToast } from '../ortak/bildirim-kutusu.js';
 import { closeModal, openModal } from '../ortak/pencere.js';
 import { renderAll, setSyncing } from '../cekirdek/cizim.js';
 import { gecmisOnay, gecmiseEkleOnay } from '../yonetim/gecmis-kayit-izni.js';
+import { telafiYazilari } from './telafi-aciklamasi.js';
 
 /* TELAFİ DERSİ */
 let _TEL = null;
@@ -53,6 +54,7 @@ export function telafiAc(siId) {
   _TEL = { siId, tur: 'ayri' };
   telafiCiz();
   openModal('m-telafi');
+  telafiYazilari();
 }
 /** @param {Sinif} si */
 function telafiBlokTarihleri(si) {

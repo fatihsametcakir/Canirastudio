@@ -1,5 +1,4 @@
-import { sarmala } from '../cekirdek/ekler.js';
-import { t } from '../dil/ceviri.js';
+import { t, DIL_DEGISINCE } from '../dil/ceviri.js';
 
 export function baslat() {
   /* Selamlama tek satırda kalsın: punto denemeden hesaplanır, yalnız sonuç değişirse yazılır (pırpır yasağı) */
@@ -29,13 +28,5 @@ export function baslat() {
   new MutationObserver(sig).observe(ad, { childList: true, characterData: true, subtree: true });
   window.addEventListener('resize', sig);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(sig);
-  sarmala(
-    'applyLang',
-    (/** @type {Function} */ o) =>
-      function () {
-        var r = o.apply(this, arguments);
-        sig();
-        return r;
-      }
-  );
+  DIL_DEGISINCE.push(sig);
 }

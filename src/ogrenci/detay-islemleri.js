@@ -8,6 +8,8 @@ import { ekraniCiz, renderAll } from '../cekirdek/cizim.js';
 import { ogDetayHak } from '../ortak/hak-metni.js';
 import { donmaCozMetni } from './dondurma-metni.js';
 import { ata__DONMA_COZ_ONAY, toggleDondur } from './dondur-coz.js';
+import { dondurmaEngeli, ogDondurmaEngeli } from './dondurma-hak-sarti.js';
+import { pasifDondurEngel } from './dondur-pasif-engeli.js';
 
 /* Öğrenci Detayı işlem düğmeleri (20-og-detay-islem-dugmeleri) */
 /** @param {string} id */
@@ -27,7 +29,7 @@ export function ogDetayDondurKayit(siId, kayitId) {
         return x.id === kayitId;
       })
   );
-  if (!k) return;
+  if (!k || dondurmaEngeli(k, siId) || pasifDondurEngel(k.ogrenciId, k)) return;
   var og = S.ogrenciler.find(function (o) {
     return o.id === k.ogrenciId;
   });
@@ -60,6 +62,7 @@ export function ogDetayDondurKayit(siId, kayitId) {
 }
 /** @param {string} ogId */
 export function ogDetayDondur(ogId) {
+  if (ogDondurmaEngeli(ogId)) return;
   var liste = [];
   S.siniflar.forEach(function (si) {
     if ((si.durum || 'aktif') === 'pasif') return;

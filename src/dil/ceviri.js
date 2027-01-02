@@ -13,6 +13,9 @@ export function L3(tr, en, ru) {
 export function t(key) {
   return (TRANSLATIONS[LANG] && TRANSLATIONS[LANG][key]) || TRANSLATIONS.tr[key] || key;
 }
+/** Dil değişince yazısını kendi yenileyen ekranlar; baslat() işlevinde eklenir (teknik adı: event listener / observer)
+ * @type {(() => void)[]} */
+export const DIL_DEGISINCE = [];
 export function LC() {
   return LANG === 'en' ? 'en-US' : LANG === 'ru' ? 'ru-RU' : 'tr-TR';
 }

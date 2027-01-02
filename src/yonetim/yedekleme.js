@@ -10,6 +10,7 @@ import { setSyncing } from '../cekirdek/cizim.js';
 import { docToObj, fsFetch, fsTopluCommit, fsTumBelgeler, objToFields } from '../cekirdek/firestore.js';
 import { SUBE } from '../sube/sube-verisi.js';
 import { IK } from './islem-kaydi-durumu.js';
+import { sahipUyari } from './silme-kilidi-metin.js';
 
 // Uygulamadaki TÜM Firestore koleksiyonları — yedekleme/geri yükleme bunları kapsar
 const TUM_KOLEKSIYONLAR = [
@@ -159,6 +160,10 @@ function geriYukleIlerleme(baslik) {
   };
 }
 export function geriYukle(input) {
+  if (!sahipUyari()) {
+    input.value = '';
+    return;
+  }
   const file = input.files[0];
   if (!file) return;
   const reader = new FileReader();

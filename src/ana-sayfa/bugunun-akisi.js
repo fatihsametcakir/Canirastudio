@@ -1,4 +1,3 @@
-import { sarmala } from '../cekirdek/ekler.js';
 import { PAGE, S } from '../cekirdek/durum.js';
 import { simdikiZaman } from '../cekirdek/saat.js';
 import { L3, LC, t } from '../dil/ceviri.js';
@@ -62,9 +61,9 @@ function ds(d) {
 export function baGun(n) {
   var s = gunSon();
   OFF = Math.max(0, Math.min(s, OFF + n));
-  ciz();
+  bugununAkisiCiz();
 }
-function ciz() {
+export function bugununAkisiCiz() {
   var pg = document.getElementById('pg-anasayfa'),
     st = document.getElementById('anasayfa-stats-row');
   if (!pg || !st) return;
@@ -243,20 +242,9 @@ function ciz() {
 }
 
 export function baslat() {
-  sarmala(
-    'renderAnasayfa',
-    (/** @type {Function} */ r) =>
-      function () {
-        var x = r.apply(this, arguments);
-        try {
-          ciz();
-        } catch (e) {}
-        return x;
-      }
-  );
   setInterval(function () {
     try {
-      if (typeof PAGE !== 'undefined' && PAGE === 'anasayfa') ciz();
+      if (typeof PAGE !== 'undefined' && PAGE === 'anasayfa') bugununAkisiCiz();
     } catch (e) {}
   }, 60000);
 }

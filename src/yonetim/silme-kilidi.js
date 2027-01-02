@@ -1,5 +1,4 @@
 import { iptalListeHtml } from './iptal-listesi.js';
-import { kilitMetni, kullanimNedenleri } from './kullanim-nedenleri.js';
 import { NEDEN, saf, sahipUyari, tl } from './silme-kilidi-metin.js';
 import { S } from '../cekirdek/durum.js';
 import { alanYaz, kayitCikar, kayitEkle } from '../cekirdek/havuz.js';
@@ -21,7 +20,6 @@ import { DANS_TASLAK, dansListe } from '../sinif/dans-turleri.js';
 import { ogrenciOlayKaydi } from '../ogrenci/olay-kaydi.js';
 import { fmtSaat } from '../ortak/metin.js';
 import { dersOzet, ozelDersKilitliMi } from '../ozel-ders/ders-durumu.js';
-import { _VERI_SIL } from './silme-secimi.js';
 
 export let TESTTE; // test veritabanının izin kuralları depodan güncellenmez; yıldızlamanın yarım kalmaması için
 /** @param {string} f @param {string} kutu @param {Function} suz */
@@ -189,26 +187,6 @@ export function baslat() {
       i.tur === 'ozel_ders' && (i.paketId === a[0] || (i.paketler || []).includes(a[0]))
   );
   sarmala(
-    'veriSilAc',
-    (/** @type {Function} */ _ac) =>
-      function () {
-        if (sahipUyari()) _ac.apply(this, arguments);
-      }
-  );
-  sarmala(
-    'veriSilOnayla',
-    (/** @type {Function} */ _on) =>
-      function () {
-        const k = _VERI_SIL.id ? kullanimNedenleri(_VERI_SIL.tur, _VERI_SIL.id) : [];
-        if (!sahipUyari()) return;
-        if (k.length) {
-          showToast(kilitMetni(k), 'error');
-          return;
-        }
-        return _on.apply(this, arguments);
-      }
-  );
-  sarmala(
     'dansCiz',
     (/** @type {Function} */ _dc) =>
       function () {
@@ -221,17 +199,6 @@ export function baslat() {
             const b = r.querySelectorAll('button');
             if (DANS_TASLAK[i] && kay.has(String(DANS_TASLAK[i].id)) && b.length > 1) b[b.length - 1].remove();
           });
-      }
-  );
-  sarmala(
-    'geriYukle',
-    (/** @type {Function} */ _gy) =>
-      function (/** @type {{ files: any, value: string }} */ i) {
-        if (!sahipUyari()) {
-          i.value = '';
-          return;
-        }
-        return _gy.apply(this, arguments);
       }
   );
   ['openOgrenciModal', 'toggleOgrenciDurum'].forEach(f => {

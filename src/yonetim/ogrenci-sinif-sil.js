@@ -10,8 +10,11 @@ import { drawerAc, drawerKapat } from '../ortak/yan-menu.js';
 import { _VERI_SIL, ata__VERI_SIL, veriSilSiniflar } from './silme-secimi.js';
 import { SUBE, subeAktifMi } from '../sube/sube-verisi.js';
 import { girisHataKaydet, girisHataSifirla, girisKilitMesaj, girisKilitSaniye } from '../giris/giris-kilidi.js';
+import { sahipUyari } from './silme-kilidi-metin.js';
+import { kullanimNedenleri, kilitMetni } from './kullanim-nedenleri.js';
 
 export function veriSilAc(tur) {
+  if (!sahipUyari()) return;
   confirm_(
     '🔒 Şifre gerekecek',
     (tur === 'ogrenci' ? 'Öğrenci' : 'Sınıf') +
@@ -94,7 +97,12 @@ function veriSilOdemeleri(tur, id) {
 }
 export async function veriSilOnayla() {
   const { tur, id } = _VERI_SIL;
-  if (!id) return;
+  if (!sahipUyari() || !id) return;
+  const kullanim = kullanimNedenleri(tur, id); // kullanılmış kayıt silinemez
+  if (kullanim.length) {
+    showToast(kilitMetni(kullanim), 'error');
+    return;
+  }
   const hata = document.getElementById('veri-sil-hata');
   // Savunma: ödemesi olan kayıt hiçbir şekilde silinmez
   if (veriSilOdemeleri(tur, id).length) {

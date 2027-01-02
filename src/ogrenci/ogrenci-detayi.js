@@ -1,8 +1,8 @@
 import { sinifCikarDugme } from './sinif-cikar-kurali.js';
-import { OGE_SEC, ogeBtnMetin, ogeOzet } from './baska-sinifa-ekle.js';
-import { dersHareketHtml } from './ders-hareketleri-ekrani.js';
+import { OGE_SEC, ogeBtnMetin, ogeOzet, ekSinifSecimiSifirla } from './baska-sinifa-ekle.js';
+import { dersHareketHtml, hareketSecimiSifirla } from './ders-hareketleri-ekrani.js';
 import { kayitOzet } from './kayit-ozeti.js';
-import { OG_ODE_LIM } from './odeme-listesi-siniri.js';
+import { OG_ODE_LIM, odemeSiniriSifirla } from './odeme-listesi-siniri.js';
 import { ogDonukMu } from './ogrenci-bilgi.js';
 import { OG_KAPSAM, ata_OG_KAPSAM, ogKapsamBul, ogOzelOdemeSatirlari } from './ozel-ders-kapsami.js';
 import { CUR_OG_DETAY, OG_DETAY_TAB, S, ata_CUR_OG_DETAY, ata_OG_DETAY_TAB } from '../cekirdek/durum.js';
@@ -22,6 +22,9 @@ import { iptalListeHtml } from '../yonetim/iptal-listesi.js';
 // ── ÖĞRENCİ DETAY ─────────────────────────────────────
 /** @param {string} ogId @param {string | null} [tab] @param {string} [kapsam] */
 export function openOgDetay(ogId, tab, kapsam) {
+  odemeSiniriSifirla();
+  ekSinifSecimiSifirla();
+  hareketSecimiSifirla();
   ata_CUR_OG_DETAY(ogId);
   ata_OG_DETAY_TAB(tab || 'odemeler');
   const og = S.ogrenciler.find(o => o.id === ogId);
@@ -32,6 +35,7 @@ export function openOgDetay(ogId, tab, kapsam) {
 }
 /** @param {string} t */
 export function ogDetayTab(t) {
+  odemeSiniriSifirla();
   ata_OG_DETAY_TAB(t);
   renderOgDetay();
 }

@@ -1,5 +1,5 @@
 // Dil değişince ekrandaki yazılar yenilenir
-import { LANG, ata_LANG, t } from './ceviri.js';
+import { LANG, ata_LANG, t, DIL_DEGISINCE } from './ceviri.js';
 import { egBildirimGuncelle } from '../rapor/egitmen-odemeleri.js';
 import { EG_TAB, EG_TOKEN } from '../egitmen-paneli/durum.js';
 import { egTab } from '../egitmen-paneli/panel.js';
@@ -114,6 +114,7 @@ export function applyLang() {
   } catch (e) {
     console.warn('çeviri katmanı', e);
   }
+  DIL_DEGISINCE.forEach(is => is());
 }
 export function cycleLang() {
   ata_LANG(LANG === 'tr' ? 'en' : LANG === 'en' ? 'ru' : 'tr');
