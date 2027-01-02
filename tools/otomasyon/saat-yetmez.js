@@ -1,4 +1,4 @@
-// Ders Planla: kalan paket saati bu derse (ve diğer planlı derslere) yetmiyorsa uyarı çıkar, kaydı engellemez (Fatih 2 Ocak 14:29)
+// Ders Planla: kalan paket saati bu derse (ve diğer planlı derslere) yetmiyorsa ders kaydedilmez (Fatih 2 Ocak 14:29, 14:31); planlı ders ertelenirken yalnız uyarır
 const path = require('path');
 async function kos({ dosya = 'test.html', resim = '' } = {}) {
   const b = await require('./ortak').tarayici(), hatalar = []; let n = 0;
@@ -25,18 +25,22 @@ async function kos({ dosya = 'test.html', resim = '' } = {}) {
       sec('dp-sure', String(sure));
       await new Promise(r => setTimeout(r, 30));
       const e = document.getElementById('dp-saat-uyari');
-      return { m: e && getComputedStyle(e).display !== 'none' ? e.textContent : '', kapali: document.getElementById('btn-save-dp').disabled, tasma: e ? e.scrollWidth - e.clientWidth : 0 };
+      const db0 = db.collection; let yazildi = 0; db.collection = c => ({ ...db0.call(db, c), add: async () => { yazildi++; return { id: 'x' }; }, doc: i => ({ ...db0.call(db, c).doc(i), update: async () => { yazildi++; } }) });
+      document.getElementById('dp-studyo').selectedIndex = 1; document.getElementById('btn-save-dp').click(); await new Promise(r => setTimeout(r, 250)); db.collection = db0;
+      return { yazildi, m: e && getComputedStyle(e).display !== 'none' ? e.textContent : '', tasma: e ? e.scrollWidth - e.clientWidth : 0 };
     }, [paket, ders, sure, dil, og, duzenle]);
     const son = e => ` Ders saatinden önce yeni paket girin, yoksa ${e} saat paketten düşmez.`;
-    let r = await dene([1], [], 2); esit('1 saat kaldı, ders 2 saat', r.m, 'Pakette 1 saat kaldı, bu ders 2 saat.' + son(1)); esit('kaydı engellemez', r.kapali, false);
+    const once = ' Önce yeni paket girin.';
+    let r = await dene([1], [], 2); esit('1 saat kaldı, ders 2 saat', r.m, 'Pakette 1 saat kaldı, bu ders 2 saat.' + once); esit('kaydedilmez', r.yazildi, 0);
     if (resim) for (const t of ['varsayilan', 'white']) { await p.evaluate(x => temaUygula(x), t); await p.waitForTimeout(900); await p.screenshot({ path: resim + '-' + t + '.png' }); }
-    esit('tam yeter', (await dene([1], [], 1)).m, ''); esit('2 saat kaldı, ders 2', (await dene([2], [], 2)).m, '');
-    esit('yeni paket girilince kalkar', (await dene([1, 10], [], 2)).m, '');
-    esit('buçuklu', (await dene([0.5], [], 2)).m, 'Pakette 0.5 saat kaldı, bu ders 2 saat.' + son('1.5'));
-    esit('başka planlı ders', (await dene([3], [[2]], 2)).m, 'Pakette 3 saat kaldı, bu dersle birlikte planlı dersler 4 saat.' + son(1));
+    r = await dene([1], [], 1); esit('tam yeter', r.m, ''); esit('tam yetince kaydedilir', r.yazildi, 1); esit('2 saat kaldı, ders 2', (await dene([2], [], 2)).m, '');
+    r = await dene([1, 10], [], 2); esit('yeni paket girilince kalkar', r.m, ''); esit('yeni paketle kaydedilir', r.yazildi, 1);
+    esit('buçuklu', (await dene([0.5], [], 2)).m, 'Pakette 0.5 saat kaldı, bu ders 2 saat.' + once);
+    esit('başka planlı ders', (await dene([3], [[2]], 2)).m, 'Pakette 3 saat kaldı, bu dersle birlikte planlı dersler 4 saat.' + once);
     esit('düşmüş ders sayılmaz', (await dene([2], [[2, 1]], 2)).m, '');
     esit('düzenlenen ders iki kez sayılmaz', (await dene([2], [[1]], 2, { duzenle: 's0' })).m, '');
-    esit('düzenlerken de uyarır', (await dene([1], [[1]], 2, { duzenle: 's0' })).m, 'Pakette 1 saat kaldı, bu ders 2 saat.' + son(1));
+    r = await dene([1], [[1]], 2, { duzenle: 's0' }); esit('düzenlerken uzatılamaz', r.m, 'Pakette 1 saat kaldı, bu ders 2 saat.' + once); esit('uzatma kaydedilmez', r.yazildi, 0);
+    r = await dene([1], [[2]], 2, { duzenle: 's0' }); esit('ertelerken yalnız uyarır', r.m, 'Pakette 1 saat kaldı, bu ders 2 saat.' + son(1)); esit('erteleme kaydedilir', r.yazildi, 1);
     esit('asistanda yok', (await dene([1], [], 2, { og: 'o2' })).m, ''); esit('paketi bitende kendi uyarısı', (await dene([0], [], 2)).m, '');
     for (const dil of ['en', 'ru']) { r = await dene([3], [[2]], 2, { dil }); n++; if (!r.m || /[ğşıİ]|Pakette|saat/.test(r.m) || r.tasma > 0) hatalar.push(`  ✗ ${dil}: ${r.m} taşma ${r.tasma}`); }
   } finally { await b.close(); }
