@@ -177,6 +177,7 @@ const komut = (c, a, o = {}) => { const r = spawnSync(c, a, { cwd: KOK, encoding
   for (const d of ['test.html', 'index.html']) await adim(`Pasif/donuk öğrenci yoklama listesinde çıkmaz [${d}]`, () => require('./yoklama-pasif').kos({ dosya: d }));
   for (const d of ['test.html', 'index.html']) await adim(`Silme kilidi: iptal, pasif eğitmen, yıldızlama [${d}]`, () => require('./silme-kilidi').kos({ dosya: d }));
   for (const d of ['test.html', 'index.html']) await adim(`Pratik kirası Cumartesi Cumartesi bölünür [${d}]`, () => require('./pratik-cumartesi').kos({ dosya: d }));
+  for (const d of ['test.html', 'index.html']) await adim(`giriş ekranı: şifrede çarpı ile göz üst üste binmez [${d}]`, () => require('./giris-goz').kos({ dosya: d }));
   for (const d of ['test.html', 'index.html']) await adim(`saati yetmeyen özel ders planlanamaz [${d}]`, () => require('./saat-yetmez').kos({ dosya: d }));
   await adim('Şifremi Unuttum → talep → geçici şifre → değiştirme [test.html]', () => require('./sifre-talep').kos({ dosya: 'test.html' }));
   for (const d of ['test.html', 'index.html']) await adim(`tutar kutuları: 17.500 ve 17,500 = 17500 [${d}]`, () => require('./tutar-kutusu').kos({ dosya: d }));

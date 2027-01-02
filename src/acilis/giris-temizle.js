@@ -26,8 +26,8 @@
     b.className = 'login-x';
     b.setAttribute('aria-label', 'Temizle');
     b.textContent = '×';
-    if (sifre) b.style.right = '40px';
-    inp.style.paddingRight = sifre ? '72px' : '40px';
+    if (sifre) b.style.right = '44px';
+    inp.style.paddingRight = sifre ? '76px' : '40px';
     kap.appendChild(b);
     const g = () => b.classList.toggle('gor', !!inp.value);
     b.addEventListener('mousedown', e => e.preventDefault());

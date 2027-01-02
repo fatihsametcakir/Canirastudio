@@ -56,7 +56,7 @@ addEventListener('load',function(){if(!bitti&&n)window.name='';});})();</script>
       <div class="field"><label data-i18n="lbl_sifre">Şifre</label>
         <div style="position:relative;">
           <input id="login-sifre" type="password" placeholder="Şifreyi girin" data-i18n-ph="sifreyi_girin" onkeydown="if(event.key==='Enter')loginDene()" style="padding-right:44px;"/>
-          <button onclick="sifreGozToggle('login-sifre',this)" type="button" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--text3);font-size:18px;padding:4px;line-height:1;">👁</button>
+          <button onclick="sifreGozToggle('login-sifre',this)" type="button" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);width:32px;height:32px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:none;border:none;cursor:pointer;color:var(--text3);font-size:18px;padding:0;line-height:1;">👁</button>
         </div>
       </div>
       <label style="display:flex;align-items:center;gap:8px;margin-bottom:16px;cursor:pointer;font-size:13px;color:var(--text2);">
@@ -73,7 +73,7 @@ addEventListener('load',function(){if(!bitti&&n)window.name='';});})();</script>
       <div class="field"><label data-i18n="lbl_sifre">Şifre</label>
         <div style="position:relative;">
           <input id="login-og-sifre" type="password" placeholder="Şifreniz (ilk girişte son 4 hane)" data-i18n-ph="sifreniz_ph" onkeydown="if(event.key==='Enter')portalLoginDene();" style="padding-right:44px;"/>
-          <button onclick="sifreGozToggle('login-og-sifre',this)" type="button" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--text3);font-size:18px;padding:4px;line-height:1;">👁</button>
+          <button onclick="sifreGozToggle('login-og-sifre',this)" type="button" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);width:32px;height:32px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:none;border:none;cursor:pointer;color:var(--text3);font-size:18px;padding:0;line-height:1;">👁</button>
         </div>
       </div>
       <label style="display:flex;align-items:center;gap:8px;margin-bottom:16px;cursor:pointer;font-size:13px;color:var(--text2);">
@@ -90,7 +90,7 @@ addEventListener('load',function(){if(!bitti&&n)window.name='';});})();</script>
       <div class="field"><label data-i18n="lbl_sifre">Şifre</label>
         <div style="position:relative;">
           <input id="login-eg-sifre" type="password" autocomplete="current-password" data-i18n-ph="sifreniz_ph" placeholder="Şifreniz (ilk girişte son 4 hane)" onkeydown="if(event.key==='Enter')egitmenLoginDene();" style="padding-right:44px;"/>
-          <button onclick="sifreGozToggle('login-eg-sifre',this)" type="button" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--text3);font-size:18px;padding:4px;line-height:1;">👁</button>
+          <button onclick="sifreGozToggle('login-eg-sifre',this)" type="button" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);width:32px;height:32px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:none;border:none;cursor:pointer;color:var(--text3);font-size:18px;padding:0;line-height:1;">👁</button>
         </div>
       </div>
       <label style="display:flex;align-items:center;gap:8px;margin-bottom:16px;cursor:pointer;font-size:13px;color:var(--text2);">
@@ -107,7 +107,7 @@ addEventListener('load',function(){if(!bitti&&n)window.name='';});})();</script>
       <div class="field"><label data-i18n="lbl_sifre">Şifre</label>
         <div style="position:relative;">
           <input id="login-as-sifre" type="password" autocomplete="current-password" data-i18n-ph="sifreyi_girin" placeholder="Şifreyi girin" onkeydown="if(event.key==='Enter')asistanLoginDene();" style="padding-right:44px;"/>
-          <button onclick="sifreGozToggle('login-as-sifre',this)" type="button" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--text3);font-size:18px;padding:4px;line-height:1;">👁</button>
+          <button onclick="sifreGozToggle('login-as-sifre',this)" type="button" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);width:32px;height:32px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:none;border:none;cursor:pointer;color:var(--text3);font-size:18px;padding:0;line-height:1;">👁</button>
         </div>
       </div>
       <label style="display:flex;align-items:center;gap:8px;margin-bottom:16px;cursor:pointer;font-size:13px;color:var(--text2);">
@@ -121,7 +121,7 @@ addEventListener('load',function(){if(!bitti&&n)window.name='';});})();</script>
   </div>
 </div>
 
-<script>(function(){const alanlar=[["login-email",0],["login-sifre",1],["login-tel",0],["login-og-sifre",1],["login-eg-tel",0],["login-eg-sifre",1],["login-as-kullanici",0],["login-as-sifre",1]],yenile=[];alanlar.forEach(([id,sifre])=>{const inp=document.getElementById(id);if(!inp)return;let kap=inp.parentElement;sifre||(kap=document.createElement("div"),kap.style.position="relative",inp.parentElement.insertBefore(kap,inp),kap.appendChild(inp));const b=document.createElement("button");b.type="button",b.className="login-x",b.setAttribute("aria-label","Temizle"),b.textContent="×",sifre&&(b.style.right="40px"),inp.style.paddingRight=sifre?"72px":"40px",kap.appendChild(b);const g=()=>b.classList.toggle("gor",!!inp.value);b.addEventListener("mousedown",e=>e.preventDefault()),b.addEventListener("click",()=>{inp.value="",inp.dispatchEvent(new Event("input",{bubbles:!0})),g(),inp.focus()}),["input","change","focus","keyup"].forEach(ev=>inp.addEventListener(ev,g)),yenile.push(g)}),[300,1200,2500].forEach(t=>setTimeout(()=>yenile.forEach(f=>f()),t))})();</script>
+<script>(function(){const alanlar=[["login-email",0],["login-sifre",1],["login-tel",0],["login-og-sifre",1],["login-eg-tel",0],["login-eg-sifre",1],["login-as-kullanici",0],["login-as-sifre",1]],yenile=[];alanlar.forEach(([id,sifre])=>{const inp=document.getElementById(id);if(!inp)return;let kap=inp.parentElement;sifre||(kap=document.createElement("div"),kap.style.position="relative",inp.parentElement.insertBefore(kap,inp),kap.appendChild(inp));const b=document.createElement("button");b.type="button",b.className="login-x",b.setAttribute("aria-label","Temizle"),b.textContent="×",sifre&&(b.style.right="44px"),inp.style.paddingRight=sifre?"76px":"40px",kap.appendChild(b);const g=()=>b.classList.toggle("gor",!!inp.value);b.addEventListener("mousedown",e=>e.preventDefault()),b.addEventListener("click",()=>{inp.value="",inp.dispatchEvent(new Event("input",{bubbles:!0})),g(),inp.focus()}),["input","change","focus","keyup"].forEach(ev=>inp.addEventListener(ev,g)),yenile.push(g)}),[300,1200,2500].forEach(t=>setTimeout(()=>yenile.forEach(f=>f()),t))})();</script>
 <div id="m-demo-sec" class="modal-overlay" style="display:none;z-index:99999;" onclick="if(event.target===this)closeModal('m-demo-sec')">
   <div class="modal" style="max-width:400px;width:92%;">
     <div class="modal-header">
