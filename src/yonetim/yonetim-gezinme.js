@@ -5,6 +5,7 @@ import { RAPOR_SAYFA_ID_LISTESI } from '../ortak/gezinme.js';
 import { openRaporSayfa } from '../ortak/tam-sayfa.js';
 
 // Hamburger menüdeki Yönetim ekranları: geri dönünce hamburger menü açılır
+/** @param {Function} fn */
 export function yonetimSayfaAc(fn) {
   drawerKapat();
   const onceki = PAGE;

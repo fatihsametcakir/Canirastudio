@@ -6,6 +6,7 @@ import { t } from '../dil/ceviri.js';
 import { simdikiZaman } from '../cekirdek/saat.js';
 
 // Saati geçmiş ders: silinmez, HER ZAMAN başka yöneticinin onayıyla iptal edilir (Onay Ayarları'ndan bağımsız)
+/** @param {OzelSeans | undefined} s */
 export const ozelDersKilitliMi = s => !!s && (!!s.dusuldu || otSeansGecmisMi(s));
 /** @param {string} id */
 export const ozelDersBekliyorMu = id =>

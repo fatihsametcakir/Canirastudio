@@ -194,7 +194,7 @@ export function ogrMesajTumunuSec() {
 async function toplu(ids, alan) {
   for (var i = 0; i < ids.length; i += 400) {
     var b = db.batch();
-    ids.slice(i, i + 400).forEach(function (id) {
+    ids.slice(i, i + 400).forEach(function (/** @type {string} */ id) {
       var r = db.collection('ogrenci_notlar').doc(id);
       if (alan === 'sil') b.delete(r);
       else b.update(r, alan);

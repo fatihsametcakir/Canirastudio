@@ -30,6 +30,7 @@ export function baslat() {
     },
     true
   );
+  /** @param {string} h */
   function norm(h) {
     return h
       .replace(/(class="[^"]*?)\s*\b(open|acik|aktif)\b/g, '$1')
@@ -38,12 +39,14 @@ export function baslat() {
   }
   /* Açılan kartın başlığı ekranın en üstüne (üst çubuğun hemen altına) gelir: sayfa yumuşakça kayar (scroll into view / scroll-to-top-of-card) */
   var YUK = -1;
+  /** @param {HTMLElement} el */
   function baslik(el) {
     for (var p = el.previousElementSibling; p; p = p.previousElementSibling) {
       if (p.getBoundingClientRect().height > 8) return p;
     }
     return el.parentElement;
   }
+  /** @param {HTMLElement} el */
   function yukari(el) {
     if (YUK === TIK || el.closest('#drawer') || !el.closest('.page')) return undefined;
     var h = baslik(el);
@@ -51,12 +54,13 @@ export function baslat() {
     YUK = TIK;
     return h;
   }
-  __kartUste = function (h) {
+  __kartUste = function (/** @type {HTMLElement} */ h) {
     if (!h) return;
     YUK = TIK;
     kartOynat({ ust: h });
   }; /* dışarıdan çağrı (örn. Öğrenciler sınıf grupları): aynı tıklamada otomatik yukari() bir daha çalışmaz */
   /* Açılan parçalar: hareketin tamamı ekran/kart-gpu.js'te */
+  /** @param {HTMLElement[]} l */
   function ac(l) {
     l = l.filter(function (el) {
       if (!el || !el.isConnected || (el.matches && el.matches(CHEV))) return false;
@@ -88,6 +92,7 @@ export function baslat() {
     subtree: true
   });
   /* (2) tıklamayla baştan çizilen listeler: yalnızca yeni eklenen bloklar */
+  /** @param {HTMLElement} c */
   function sayac(c) {
     var m = new Map();
     var l = c.querySelectorAll('*');
@@ -97,6 +102,7 @@ export function baslat() {
     }
     return m;
   }
+  /** @param {HTMLElement} el @param {Map<any, any>} m @param {HTMLElement[]} out */
   function yeniler(el, m, out) {
     var n = norm(el.outerHTML);
     if (m.get(n) > 0) return;
@@ -129,12 +135,13 @@ export function baslat() {
     },
     true
   );
+  /** @param {string} ad @param {Function} bul @param {Function} kosul */
   function sar2(ad, bul, kosul) {
     var o = window[ad];
     if (typeof o !== 'function') return;
     sarmala(
       ad,
-      o =>
+      (/** @type {Function} */ o) =>
         function () {
           var r = o.apply(this, arguments);
           try {

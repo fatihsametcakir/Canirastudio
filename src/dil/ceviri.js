@@ -9,7 +9,7 @@ export function L3(tr, en, ru) {
   if (v && TRK_EK[v] === undefined) TRK_EK[v] = tr;
   return v;
 }
-/** @param {string} key */
+/** @param {string} key @returns {string} */
 export function t(key) {
   return (TRANSLATIONS[LANG] && TRANSLATIONS[LANG][key]) || TRANSLATIONS.tr[key] || key;
 }

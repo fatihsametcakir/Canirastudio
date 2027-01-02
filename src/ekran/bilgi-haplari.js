@@ -2,6 +2,7 @@
 
 let obs,
   zt = 0;
+/** @param {HTMLElement} row */
 function kesik(row) {
   var h = row.querySelectorAll('.bil-hap');
   for (var i = 0; i < h.length; i++) {
@@ -10,9 +11,11 @@ function kesik(row) {
   return false;
 }
 /* Hız: satırlar birlikte küçültülür (önce hepsine yaz, sonra hepsini oku); içeriği ve eni değişmeyen satır atlanır */
+/** @param {HTMLElement} row */
 function damga(row) {
   return row.clientWidth + '|' + row.style.fontSize + '|' + row.innerHTML;
 }
+/** @param {HTMLElement[] | NodeList} liste */
 function sigdir(liste) {
   var L = [].filter
       .call(liste, function (row) {
@@ -22,7 +25,7 @@ function sigdir(liste) {
         if (row.__fs === undefined) row.__fs = parseFloat(getComputedStyle(row).fontSize) || 11;
         return { r: row, fs: row.__fs, alt: Math.max(8, row.__fs * 0.72) };
       }),
-    yaz = function (x) {
+    yaz = function (/** @type {{ alt: number, fs: number, r: HTMLElement }} */ x) {
       x.r.style.setProperty('font-size', x.fs + 'px', 'important');
     };
   L.forEach(yaz);
@@ -41,6 +44,7 @@ function sigdir(liste) {
   });
 }
 /* Sınıf adı: punto deneme yapılmadan hesaplanır (metnin doğal eni ölçülür), yalnızca sonuç değişirse yazılır: ekranda büyüyüp küçülme yok */
+/** @param {Oge} el */
 function adSigdir(el) {
   if (!el.offsetParent || !el.clientWidth) return;
   var su = parseFloat(getComputedStyle(el).fontSize) || 27;
@@ -81,7 +85,7 @@ export function baslat() {
         var n = a[j];
         if (!n || n.nodeType !== 1) continue;
         if (n.matches('.bil-satir,.bil-sutun')) yeni.add(n);
-        n.querySelectorAll('.bil-satir,.bil-sutun').forEach(function (q) {
+        n.querySelectorAll('.bil-satir,.bil-sutun').forEach(function (/** @type {HTMLElement} */ q) {
           yeni.add(q);
         });
         try {

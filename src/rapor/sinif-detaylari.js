@@ -13,7 +13,7 @@ import { egEsc } from '../ortak/metin.js';
 /** @param {PayDagilimi} d */
 export function zararNotu(d) {
   const gider = d.kira + d.pratikPay + (d.bolunenPay || 0),
-    f = x => Math.round(x).toLocaleString(LC()) + ' ₺';
+    f = (/** @type {number} */ x) => Math.round(x).toLocaleString(LC()) + ' ₺';
   if (d.sinifGelir < gider) {
     // giren para kira+pratiğe yetmedi: ders ücretleri (hak ediş) karşılıyorsa zarar değil, ödeme zamanı farkı
     const a = f(gider - d.sinifGelir),
@@ -56,9 +56,9 @@ export function zararNotu(d) {
 // Pratik payının hesabı: '(43.200 ÷ 9 sınıf)'; sınıflar farklı gün açık kaldıysa '(43.200 × 31 ÷ 251 gün)'. Tutarı tam vermeyen açıklama yazılmaz
 /** @param {Sinif} si @param {Date} bas @param {Date} bit @param {number} toplam @param {number} pay */
 export function pratikHesapNot(si, bas, bit, toplam, pay) {
-  const f = n => n.toLocaleString(LC()),
-    yaz = x => ' <small>(' + f(Math.round(toplam)) + ' ' + x + ')</small>',
-    tut = n => Math.abs(n - pay) <= 1.01;
+  const f = (/** @type {number} */ n) => n.toLocaleString(LC()),
+    yaz = (/** @type {string} */ x) => ' <small>(' + f(Math.round(toplam)) + ' ' + x + ')</small>',
+    tut = (/** @type {number} */ n) => Math.abs(n - pay) <= 1.01;
   if (!(toplam > 0) || !(pay > 0)) return '';
   {
     // '(3 Cumartesi × 8.400 ÷ 6 sınıf + 1 Cumartesi × 8.400 ÷ 7 sınıf)'
@@ -112,10 +112,11 @@ export function hesapSatir(ad, tutar, toplam) {
 // Dönemde eğitmene henüz pay çıkmıyorsa: ne toplandı, giderleri karşılamak için ne kadar daha gerekiyor (kutu gizlenince para kaybolmuş sanılıyordu)
 /** @param {Sinif} si @param {number} idx @param {PayDagilimi} d @param {number} aylikKira */
 function egPayYokHtml(si, idx, d, aylikKira) {
+  /** @param {Date} x */
   const tarih = x =>
     x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0');
-  const fmt = x => x.toLocaleDateString(LC(), { day: 'numeric', month: 'long' }),
-    tl = n => Math.round(n).toLocaleString(LC()) + ' ₺';
+  const fmt = (/** @type {Date} */ x) => x.toLocaleDateString(LC(), { day: 'numeric', month: 'long' }),
+    tl = (/** @type {number} */ n) => Math.round(n).toLocaleString(LC()) + ' ₺';
   const bas = d.donemAralik.bas,
     bitis = d.donemAralik.bitis,
     bugun = bugunTarih(),
@@ -163,11 +164,13 @@ export function egDonemBlokHtml(si, ay) {
   const asist = [eg1, eg2].filter((e, i) => e && !e.basEgitmen && (i === 0 || (si.asistan2Pct || 0) > 0));
   if (!asist.length) return '';
   const [y, m] = ay.split('-').map(Number);
+  /** @param {Date} x */
   const ds = x =>
     x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0');
   const i1 = Math.max(0, egDonemIndex(si, ds(new Date(y, m - 1, 1))) - 1),
     i2 = Math.max(0, egDonemIndex(si, ds(new Date(y, m, 0))));
   const aktifSay = S.siniflar.filter(s => (s.durum || 'aktif') !== 'pasif').length;
+  /** @param {Date} dt */
   const fmt = dt => dt.toLocaleDateString(LC(), { day: 'numeric', month: 'long' });
   let cikti = '';
   for (let idx = i1; idx <= i2; idx++) {
@@ -219,6 +222,7 @@ export function egDonemBlokHtml(si, ay) {
 export function asistanBirikenHtml() {
   const aktifler = S.siniflar.filter(si => (si.durum || 'aktif') !== 'pasif');
   const bugun = bugunTarih();
+  /** @param {Date} dt */
   const fmt = dt => dt.toLocaleDateString(LC(), { day: 'numeric', month: 'long' });
   const satirlar = [];
   let top = 0;
@@ -257,7 +261,7 @@ export function asistanBirikenHtml() {
   });
   if (!(top > 0)) return '';
   // Ödeme günü hep bir sonraki aydadır. Tutar ders verildikçe değil, yeni ödeme girildikçe artar (dönemin 4 dersine düşen gelir baştan sayılır)
-  const ayAd = dt => dt.toLocaleDateString(LC(), { month: 'long' }),
+  const ayAd = (/** @type {Date} */ dt) => dt.toLocaleDateString(LC(), { month: 'long' }),
     simdi = new Date(+bugun.slice(0, 4), +bugun.slice(5, 7) - 1, 1),
     bu = ayAd(simdi),
     ay = ayAd(satirlar[0].tarih);

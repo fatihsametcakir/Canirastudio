@@ -6,7 +6,7 @@ export let YETKI_EPOSTA = '';
 export let /** @type {Set<string> | null} */ YETKI_YAZMA = null;
 export let YETKI_HAZIR = false;
 export const YAZMA_RED_MESAJ = 'Bu işlem için yetkiniz yok (salt okunur hesap). Yetki için hesap sahibine başvurun.';
-/** @param {string} islem */
+/** @param {string} islem @param {string} col */
 function yazmaIzni(col, islem, data) {
   const izinli = YETKI_YAZMA;
   if (!YETKI_HAZIR || YETKI_SAHIP_MI || izinli === null) return true;
@@ -27,7 +27,7 @@ function yazmaIzni(col, islem, data) {
   }
   return false;
 }
-/** @param {string} islem @param {any} [data] */
+/** @param {string} islem @param {any} [data] @param {string} col */
 export function yazmaReddi(col, islem, data) {
   if (yazmaIzni(col, islem, data)) return null;
   return Promise.reject(new Error(YAZMA_RED_MESAJ));

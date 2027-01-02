@@ -50,6 +50,7 @@ function turCiz() {
   if (hy && OD_TIP_KILIT)
     hy.textContent = L3('Hediye (ücretsiz, tutar 0)', 'Gift (free, amount 0)', 'Подарок (бесплатно, сумма 0)');
 }
+/** @param {string} tip */
 function turSec(tip) {
   if (OD_TIP === tip) return;
   __odTurSec = true;
@@ -94,7 +95,7 @@ export function baslat() {
   OD_TIP_KILIT = null;
   sarmala(
     'odOgrenciChange',
-    oOg =>
+    (/** @type {Function} */ oOg) =>
       function () {
         const r = oOg.apply(this, arguments);
         try {
@@ -105,7 +106,7 @@ export function baslat() {
   );
   sarmala(
     'openOdemeModal',
-    oAc =>
+    (/** @type {Function} */ oAc) =>
       function () {
         const r = oAc.apply(this, arguments);
         try {
@@ -117,7 +118,7 @@ export function baslat() {
   );
   sarmala(
     'odHediyeDegisti',
-    oHd =>
+    (/** @type {Function} */ oHd) =>
       function () {
         const r = oHd.apply(this, arguments);
         try {
@@ -138,7 +139,7 @@ export function baslat() {
   );
   sarmala(
     'setOdTip',
-    oSt =>
+    (/** @type {Function} */ oSt) =>
       function () {
         const r = oSt.apply(this, arguments);
         try {

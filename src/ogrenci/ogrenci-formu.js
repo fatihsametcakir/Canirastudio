@@ -58,7 +58,7 @@ function ogrenciBilgiDegisiklikleriGunlukle(ogId, eski, yeni) {
   const cinsiyetMetni = c => (c === 'e' ? 'Erkek' : c === 'k' ? 'Kadın' : '—');
   const alanlar = [
     { key: 'ad', olay: 'ad_degisti', fmt: v => v || '—' },
-    { key: 'soyad', olay: 'soyad_degisti', fmt: v => v || '—' },
+    { key: 'soyad', olay: 'soyad_degisti', fmt: (/** @type {string} */ v) => v || '—' },
     { key: 'tel', olay: 'tel_degisti', fmt: v => v || '—' },
     { key: 'cinsiyet', olay: 'cinsiyet_degisti', fmt: cinsiyetMetni }
   ];

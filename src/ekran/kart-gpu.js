@@ -40,6 +40,7 @@ export function kartOynat(i) {
 export function kartBitir() {
   if (suren) suren();
 }
+/** @param {HTMLElement} el */
 const kaydiricisi = el => {
   const d = el.closest('#drawer');
   if (!d) return document.scrollingElement || document.documentElement;
@@ -49,7 +50,9 @@ const kaydiricisi = el => {
 };
 /** @param {string} v */
 const px = v => parseFloat(v) || 0;
+/** @param {string} c */
 const saydam = c => c === 'transparent' || /(,\s*0|\/\s*0)\)$/.test(c);
+/** @param {CSSStyleDeclaration} cs */
 function cerceveliMi(cs) {
   return (
     !saydam(cs.backgroundColor) ||
@@ -79,6 +82,7 @@ function basla() {
   });
   genel = [];
   kartBitir();
+  /** @param {HTMLElement[]} l */
   const canli = l => [...new Set(l)].filter((e, i, a) => e.isConnected && !a.some(x => x !== e && x.contains(e)));
   const ac = canli(is.ac),
     kapa = canli(is.kapa),
@@ -95,24 +99,31 @@ function basla() {
     son();
   }
 }
+/** @param {HTMLElement[]} ac @param {HTMLElement[]} kapa @param {{ ac: HTMLElement[], kapa: HTMLElement[], uzat: ((HTMLElement | number)[])[], ust?: HTMLElement, y0?: number, sirali?: boolean }} is @param {HTMLElement} ilk @param {Function} son */
 function oynat(ac, kapa, uzat, is, ilk, son) {
   const kok = ilk.closest('.page') || kaydiricisi(ilk),
     sc = kaydiricisi(ilk),
     sayfaMi = kok !== sc,
     vh = innerHeight;
+  /** @param {HTMLElement} e */
   const ic = e => kok.contains(e);
   ac = ac.filter(ic);
   kapa = kapa.filter(ic);
   uzat = uzat.filter(u => ic(u[0]));
   // Etkilenen kapsayıcılar: parçalardan sayfaya kadar
   const kap = new Set();
-  [...ac, ...kapa, ...uzat.map(u => u[0]), ...(is.ust && ic(is.ust) ? [is.ust] : [])].forEach(e => {
+  [
+    ...ac,
+    ...kapa,
+    ...uzat.map((/** @type {(HTMLElement | number)[]} */ u) => u[0]),
+    ...(is.ust && ic(is.ust) ? [is.ust] : [])
+  ].forEach(e => {
     for (let p = e.parentElement; p; p = p.parentElement) {
       if (![...ac, ...kapa].some(x => x.contains(p))) kap.add(p);
       if (p === kok) break;
     }
   });
-  uzat.forEach(u => kap.add(u[0]));
+  uzat.forEach((/** @type {(HTMLElement | number)[]} */ u) => kap.add(u[0]));
   // Ölçüm: aynı sayfa üç halde dizilir (hareket sırasındaki, ilk, son); arada boyanmaz
   const olc = () => {
     const m = new Map(),
@@ -129,6 +140,7 @@ function oynat(ac, kapa, uzat, is, ilk, son) {
   };
   const y = sc.scrollTop,
     y0 = is.y0 === undefined ? y : is.y0;
+  /** @param {HTMLElement[]} l @param {boolean} v */
   const gizle = (l, v) => l.forEach(e => (v ? e.setAttribute('data-gk-yok', '') : e.removeAttribute('data-gk-yok')));
   const L = olc();
   let S = L,
@@ -171,8 +183,10 @@ function oynat(ac, kapa, uzat, is, ilk, son) {
     an.push(a);
     return a;
   };
+  /** @param {HTMLElement} e @param {number} a @param {number} b */
   const kayd = (e, a, b) =>
     (Math.abs(a) > 0.2 || Math.abs(b) > 0.2) && oyna(e, [{ translate: `0 ${a}px` }, { translate: `0 ${b}px` }], zaman);
+  /** @param {HTMLElement} e @param {string} s */
   const ekle = (e, s) => {
     const o = e.getAttribute('style'),
       ara = (o ? o.replace(/;?\s*$/, ';') : '') + 'transition:none!important', // gizlenen çerçeve kendi renk geçişini oynatmasın
@@ -194,6 +208,7 @@ function oynat(ac, kapa, uzat, is, ilk, son) {
   const fark = new Map([[kok, [0, 0]]]),
     parca = new Set([...ac, ...kapa]);
   kap.forEach(p => {
+    /** @param {Map<any, any>} M @param {HTMLElement} e */
     const goreli = (M, e) => M.get(e).t - M.get(p).t;
     let s = 0,
       z = 0;
@@ -211,6 +226,7 @@ function oynat(ac, kapa, uzat, is, ilk, son) {
       }
     }
   });
+  /** @param {HTMLElement} e @param {number} k */
   const toplam = (e, k) => {
     let t = 0;
     for (let p = e; p && p !== kok; p = p.parentElement) t += (fark.get(p) || [0, 0])[k];
@@ -219,6 +235,7 @@ function oynat(ac, kapa, uzat, is, ilk, son) {
   // Ekranda hiç görünmeyecek olanlar canlandırılmaz
   const ust = -kok.getBoundingClientRect().top - Math.abs(kay) - 60,
     alt = ust + vh + 2 * Math.abs(kay) + 120;
+  /** @param {HTMLElement} e */
   const gorunur = e => {
     const l = L.get(e),
       a = l.t + Math.min(0, toplam(e, 0), toplam(e, 1)),
@@ -299,8 +316,10 @@ function oynat(ac, kapa, uzat, is, ilk, son) {
       M = 34;
     let op = 1;
     for (let p = e; p && p !== kok; p = p.parentElement) op *= p === e && p0 ? 1 : px(getComputedStyle(p).opacity);
+    /** @param {number} u */
     const kopya = u =>
       `position:absolute;left:${M}px;top:${u}px;width:${l.w}px;height:${H}px;box-sizing:border-box;background:${cs.background};border-style:${cs.borderStyle};border-width:${cs.borderWidth};border-color:${cs.borderColor};border-radius:${cs.borderRadius};box-shadow:${cs.boxShadow};${cs.getPropertyValue('corner-shape') ? `corner-shape:${cs.getPropertyValue('corner-shape')};` : ''}`;
+    /** @param {number} t @param {number} h @param {number} u @param {number} x0 @param {number} x1 */
     const parcaKoy = (t, h, u, x0, x1) => {
       const d = document.createElement('div'),
         i = document.createElement('div');
@@ -339,6 +358,7 @@ function oynat(ac, kapa, uzat, is, ilk, son) {
     if (is.ust) kaymaBitis = performance.now() + KAY.duration;
   }
   // Açılan parçanın satırları sırayla belirir (eskisiyle aynı süre ve eğri)
+  /** @param {HTMLElement[]} l */
   const girsin = l =>
     l.slice(0, 14).forEach((k, i) =>
       k.animate(
@@ -351,7 +371,7 @@ function oynat(ac, kapa, uzat, is, ilk, son) {
     );
   if (is.sirali) girsin(ac);
   else
-    ac.forEach(e => {
+    ac.forEach((/** @type {HTMLElement} */ e) => {
       let k = [...e.children];
       for (let d = 0; d < 3 && k.length === 1 && k[0].children.length; d++) k = [...k[0].children];
       girsin(k);

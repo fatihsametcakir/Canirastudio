@@ -10,7 +10,7 @@ export function baslat() {
 
   sarmala(
     'renderGiderRapor',
-    _r =>
+    (/** @type {Function} */ _r) =>
       function () {
         /* çizim eşzamanlıdır: beklemeden yerleştirilir, yoksa sıralı giriş kartların ESKİ sırasına göre başlar */
         var sonuc = _r.apply(this, arguments);
@@ -32,6 +32,7 @@ export function baslat() {
       return k.classList && k.classList.contains('egitmen-pay-kart') && k.classList.contains('eg-kart-uyari');
     });
     if (!kartlar.length) return;
+    /** @param {Oge} k */
     function siId(k) {
       var b = k.querySelector('[onclick^="toggleGiderKart("]');
       if (b) {
@@ -44,6 +45,7 @@ export function baslat() {
       })[0];
       return si ? si.id : null;
     }
+    /** @param {string | null} id */
     function enEski(id) {
       var t = Infinity;
       (EG_BEKLEYEN || []).forEach(function (b) {

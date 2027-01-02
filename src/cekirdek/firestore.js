@@ -30,6 +30,7 @@ export function toFS(val) {
   }
   return { stringValue: String(val) };
 }
+/** @param {{ stringValue?: string, arrayValue?: any, mapValue?: any, booleanValue?: boolean, nullValue?: any, integerValue?: string }} val */
 export function fromFS(val) {
   if (!val) return null;
   if ('nullValue' in val) return null;
@@ -112,6 +113,7 @@ export async function fsTopluCommit(writes) {
   throw son || new Error('Toplu yazma başarısız');
 }
 // Başka modüllerden değiştirilebilen değerler
+/** @param {Function} v */
 export function ata_fsTumBelgeler(v) {
   return (fsTumBelgeler = v);
 }

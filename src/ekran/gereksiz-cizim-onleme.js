@@ -6,6 +6,7 @@ export function baslat() {
     var D = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
     if (!D || !D.set || !D.get || !D.configurable) return;
     var son = new WeakMap();
+    /** @param {HTMLElement} el @param {string} v */
     function uygun(el, v) {
       return typeof v === 'string' && v.length > 40 && el.closest && el.closest('.page');
     }

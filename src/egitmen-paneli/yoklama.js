@@ -68,7 +68,7 @@ export function egYoklamaGun(i, duzenle) {
       `<div style="font-size:12px;color:var(--text3);margin-bottom:12px;">${t('eg_yoklama_alindi')}</div>
       ${x.kaydeden ? `<div style="font-size:11.5px;color:var(--text2);margin:-6px 0 12px;">📝 ${egEsc(x.kaydeden)}</div>` : ''}
       ${x.ogrenciler
-        .map(og => {
+        .map((/** @type {Ogrenci} */ og) => {
           const geldi = gelen.has(og.id);
           return `<div style="display:flex;align-items:center;gap:10px;padding:12px 10px;margin-bottom:7px;border-radius:var(--radius-sm);background:${geldi ? '#34d39922' : '#ff6b6b22'};border:1.5px solid ${geldi ? '#34d399' : '#ff6b6b'};">
         ${egAvatar(og)}<span style="flex:1;font-size:14px;font-weight:600;color:${geldi ? '#34d399' : '#ff6b6b'};">${egAd(og)}</span>
@@ -80,7 +80,7 @@ export function egYoklamaGun(i, duzenle) {
   }
   document.getElementById('m-kayit-islem-content').innerHTML =
     `<div style="font-size:12px;color:var(--text3);margin-bottom:12px;">${t('yoklama_al_aciklama')}</div>
-    ${x.ogrenciler.map(og => `<label class="eg-check-row" style="padding:11px 2px;"><input type="checkbox" class="egy-cb" value="${og.id}" ${gelen.has(og.id) ? 'checked' : ''}/>${egAvatar(og)}<span style="flex:1;">${egAd(og)}</span></label>`).join('')}
+    ${x.ogrenciler.map((/** @type {Ogrenci} */ og) => `<label class="eg-check-row" style="padding:11px 2px;"><input type="checkbox" class="egy-cb" value="${og.id}" ${gelen.has(og.id) ? 'checked' : ''}/>${egAvatar(og)}<span style="flex:1;">${egAd(og)}</span></label>`).join('')}
     <button class="btn btn-accent" style="width:100%;margin-top:14px;" id="egy-kaydet" onclick="egYoklamaKaydet(${i})">✓ ${t('yoklama_al_buton')}</button>${geri}`;
 }
 export async function egYoklamaKaydet(i) {

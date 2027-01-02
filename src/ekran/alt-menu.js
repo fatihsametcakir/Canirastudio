@@ -3,6 +3,7 @@
    compositor animation), sayfa hazırlanırken takılmaz (Fatih 31 Aralık). Dağılma aynı formülle önceden bir film şeridine çizilir
    (pre-rendered sprite). Parmakla sürüklemede kareler o an çizilir (dagit). */
 
+/** @param {Oge} nav */
 function navKur(nav) {
   if (!nav || nav.__nvKur) return;
   nav.__nvKur = 1;
@@ -39,6 +40,7 @@ function navKur(nav) {
       return !b.classList.contains('yetki-gizli') && b.offsetParent !== null;
     });
   }
+  /** @param {HTMLElement} b */
   function renk(b) {
     var v = (getComputedStyle(b).getPropertyValue('--item-color') || '').trim() || 'var(--accent)';
     b.appendChild(probe);
@@ -71,12 +73,14 @@ function navKur(nav) {
   /* Simgeler: SVG piksel örneklenir; kapsül geçerken noktalara dağılır, kapsül varınca yeniden birleşir */
   var DPR = Math.min(3, window.devicePixelRatio || 1),
     RS = 19;
+  /** @param {number} sd */
   function rnd(sd) {
     return function () {
       sd = (sd * 16807) % 2147483647;
       return (sd - 1) / 2147483646;
     };
   }
+  /** @param {Oge} b */
   function noktalaHazirla(b) {
     if (b._nv) return;
     b._nv = 1;
@@ -134,6 +138,7 @@ function navKur(nav) {
     };
     im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(m);
   }
+  /** @param {number} x */
   function dagit(x) {
     S.items.forEach(function (b, i) {
       if (!b._nv) noktalaHazirla(b);
@@ -205,18 +210,20 @@ function navKur(nav) {
         rr = Math.max(0.4, k * 0.5 * 0.85 * (1 - 0.35 * a));
       ctx.globalAlpha = Math.max(0.15, 0.85 * (1 - 0.5 * a));
       ctx.beginPath();
-      b._pts.forEach(function (p) {
-        var u = (p.x / RS) * 2 - 1,
-          c = (side * u + 1) / 2,
-          q = (1.5 * a - (1 - c) - p.dl * 0.3) / 0.5;
-        if (q <= 0) return;
-        q = Math.min(1, q);
-        q = 1 - Math.pow(1 - q, 1.6);
-        var px = ox + p.x * k + p.dx * sc * q,
-          py = oy + p.y * k + p.dy * sc * q;
-        ctx.moveTo(px + rr, py);
-        ctx.arc(px, py, rr, 0, 6.2832);
-      });
+      b._pts.forEach(
+        function (/** @type {{ a: number, dl: number, dx: number, dy: number, x: number, y: number }} */ p) {
+          var u = (p.x / RS) * 2 - 1,
+            c = (side * u + 1) / 2,
+            q = (1.5 * a - (1 - c) - p.dl * 0.3) / 0.5;
+          if (q <= 0) return;
+          q = Math.min(1, q);
+          q = 1 - Math.pow(1 - q, 1.6);
+          var px = ox + p.x * k + p.dx * sc * q,
+            py = oy + p.y * k + p.dy * sc * q;
+          ctx.moveTo(px + rr, py);
+          ctx.arc(px, py, rr, 0, 6.2832);
+        }
+      );
       ctx.fill(); /* tek yol, tek boyama */
       ctx.globalAlpha = 1;
     });
@@ -225,6 +232,7 @@ function navKur(nav) {
   var KARE = 18,
     KW = 72,
     KH = 48;
+  /** @param {number} i */
   function renkler(i) {
     var acik = document.documentElement.getAttribute('data-acik') === '1',
       c = S.col[i],
@@ -233,9 +241,10 @@ function navKur(nav) {
     probe.style.color = 'var(--text2)';
     var kapali = getComputedStyle(probe).color;
     nav.removeChild(probe);
-    return ['rgb(' + c.map(v => Math.round(v * f)).join(',') + ')', kapali];
+    return ['rgb(' + c.map((/** @type {number} */ v) => Math.round(v * f)).join(',') + ')', kapali];
   }
   /* Bir simgenin bir yöne dağılmasının bütün kareleri yan yana: 0 = tam simge … orta = noktalar … son = tam simge */
+  /** @param {Oge} b @param {number} i @param {number} side */
   function serit(b, i, side) {
     var rk = renkler(i),
       sz = parseFloat(getComputedStyle(b._sv).width) || 22,
@@ -297,16 +306,18 @@ function navKur(nav) {
       x.fillStyle = renk1;
       x.globalAlpha = Math.max(0.15, 0.85 * (1 - 0.5 * a));
       x.beginPath();
-      b._pts.forEach(function (p) {
-        var c1 = (side * ((p.x / RS) * 2 - 1) + 1) / 2,
-          q = (1.5 * a - (1 - c1) - p.dl * 0.3) / 0.5;
-        if (q <= 0) return;
-        q = 1 - Math.pow(1 - Math.min(1, q), 1.6);
-        var qx = X + ox + p.x * k + p.dx * sc * q,
-          qy = oy + p.y * k + p.dy * sc * q;
-        x.moveTo(qx + rr, qy);
-        x.arc(qx, qy, rr, 0, 6.2832);
-      });
+      b._pts.forEach(
+        function (/** @type {{ a: number, dl: number, dx: number, dy: number, x: number, y: number }} */ p) {
+          var c1 = (side * ((p.x / RS) * 2 - 1) + 1) / 2,
+            q = (1.5 * a - (1 - c1) - p.dl * 0.3) / 0.5;
+          if (q <= 0) return;
+          q = 1 - Math.pow(1 - Math.min(1, q), 1.6);
+          var qx = X + ox + p.x * k + p.dx * sc * q,
+            qy = oy + p.y * k + p.dy * sc * q;
+          x.moveTo(qx + rr, qy);
+          x.arc(qx, qy, rr, 0, 6.2832);
+        }
+      );
       x.fill();
       x.restore();
     }
@@ -330,12 +341,14 @@ function navKur(nav) {
       }
     }, 60);
   }
+  /** @param {number} x */
   function yer(x) {
     var n = S.cen.length,
       i = Math.max(0, Math.min(Math.max(0, n - 2), Math.floor(x))),
       j = Math.min(n - 1, i + 1);
     return S.cen[i] + (S.cen[j] - S.cen[i]) * (n > 1 ? x - i : 0) - S.w / 2;
   }
+  /** @param {number} q */
   function egri(q) {
     return 0.82 * q + 0.18 * (1 - (1 - q) * (1 - q));
   }
@@ -348,15 +361,16 @@ function navKur(nav) {
     if (!g) return;
     S.x = konum();
     S.gpu = null;
-    g.an.forEach(function (a) {
+    g.an.forEach(function (/** @type {Animation} */ a) {
       a.cancel();
     });
-    g.og.forEach(function (b) {
+    g.og.forEach(function (/** @type {Oge} */ b) {
       b._kutu.style.display = 'none';
       b._sv.style.opacity = '';
     });
     kr.style.display = 'none';
   }
+  /** @param {number} x */
   function yakinIsaretle(x) {
     var yak = Math.max(0, Math.min(S.cen.length - 1, Math.round(x)));
     if (yak === S.on) return;
@@ -365,6 +379,7 @@ function navKur(nav) {
       it.classList.toggle('nv-on', k === yak);
     });
   }
+  /** @param {number} from @param {number} t @param {number} D @param {number} id */
   function gpuOynat(from, t, D, id, bitti) {
     var n = S.items.length,
       ic = [],
@@ -388,6 +403,7 @@ function navKur(nav) {
       o = [],
       j;
     for (j = 0; j <= N; j++) o.push({ o: j / N, x: from + (t - from) * egri(j / N) });
+    /** @param {HTMLElement} el @param {{ offset?: number, transform?: string, opacity?: number }[]} kf */
     var oyna = function (el, kf) {
       g.an.push(el.animate(kf, sur));
     };
@@ -461,6 +477,7 @@ function navKur(nav) {
         oyna(sr, kf);
       });
       b._kutu.style.display = 'block';
+      /** @param {number | string} v */
       var boy = function (v) {
         return 'translate(-50%,-50%) scale(' + v + ')';
       };
@@ -489,6 +506,7 @@ function navKur(nav) {
     for (var i = 0; i < S.items.length; i++) if (S.items[i].classList.contains('active')) return i;
     return -1;
   }
+  /** @param {number} x */
   function setX(x) {
     var n = S.cen.length;
     if (!n || S.w <= 0) return;
@@ -563,7 +581,7 @@ function navKur(nav) {
       }
     })(t0);
   }
-  nav.addEventListener('pointerdown', function (e) {
+  nav.addEventListener('pointerdown', function (/** @type {PointerEvent} */ e) {
     if (e.button > 0) return;
     olc();
     if (!S.items.length) return;
@@ -579,7 +597,7 @@ function navKur(nav) {
       animateTo(hi);
     }
   });
-  nav.addEventListener('pointermove', function (e) {
+  nav.addEventListener('pointermove', function (/** @type {PointerEvent} */ e) {
     var d = S.drag;
     if (!d) return;
     var dx = e.clientX - d.x0;
@@ -605,6 +623,7 @@ function navKur(nav) {
     }
     setX(Math.max(0, Math.min(S.cen.length - 1, d.xs + dx / S.tabW)));
   });
+  /** @param {PointerEvent} e @param {boolean} iptal */
   function bitir(e, iptal) {
     var d = S.drag;
     S.drag = null;
@@ -642,7 +661,7 @@ function navKur(nav) {
       nav.classList.remove('nv-drag');
     });
   }
-  nav.addEventListener('pointerup', function (e) {
+  nav.addEventListener('pointerup', function (/** @type {PointerEvent} */ e) {
     bitir(e, false);
   });
   nav.addEventListener('pointercancel', function (e) {
@@ -650,7 +669,7 @@ function navKur(nav) {
   });
   nav.addEventListener(
     'click',
-    function (e) {
+    function (/** @type {PointerEvent} */ e) {
       if (S.just && performance.now() - S.just < 400) {
         e.stopPropagation();
         e.preventDefault();

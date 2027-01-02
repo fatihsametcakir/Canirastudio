@@ -142,7 +142,7 @@ function geriYukleIlerleme(baslik) {
         .catch(() => {});
   } catch (e) {}
   return {
-    guncelle(yapilan, toplam, metin) {
+    guncelle(yapilan, toplam, /** @type {string} */ metin) {
       const b = el.querySelector('#gy-bar'),
         m = el.querySelector('#gy-metin');
       if (b)
@@ -255,6 +255,7 @@ export function geriYukle(input) {
               );
               const toplam = silinecek.length + yazilacak.length;
               let yapilan = 0;
+              /** @param {string} id */
               const ad = (k, id) => `projects/${FS_PROJECT}/databases/(default)/documents/${k}/${id}`;
               for (let i = 0; i < silinecek.length; i += 400) {
                 const grup = silinecek.slice(i, i + 400);

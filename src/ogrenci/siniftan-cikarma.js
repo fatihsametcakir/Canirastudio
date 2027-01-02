@@ -21,15 +21,16 @@ import { sinifCikarEngel, sinifCikarEngelMetni, sinifCikarUyariMetni } from './s
 // (o ana kadar) GERÇEKTEN KAZANILMIŞ hakedişini eğitmenin raporunda saymaya
 // devam eder — "sınıftan çıkarınca eğitmenin hakedişi kaybolmasın" kuralı.
 /** Ödeme işaretleri + sınıf kaydı + geçmiş TEK seferde yazılır; yazılamazsa hiçbir şey değişmez (teknik adı: atomic write)
- * @param {string} siId @param {string} kayitId */
+ * @param {string} siId @param {string} kayitId * @param {OnayEki} [ek]
+ */
 export async function ogrenciSinifCikarCekirdek(siId, kayitId, ek) {
   const si = S.siniflar.find(s => s.id === siId);
   if (!si) return false;
   const taze = await db.collection('siniflar').doc(siId).get(); // başka cihazda eklenen öğrenci silinmesin
   const liste = (taze.exists ? taze.data().kayitlar : si.kayitlar) || [];
-  const k = liste.find(x => x.id === kayitId);
+  const k = liste.find((/** @type {Kayit} */ x) => x.id === kayitId);
   if (!k) return false;
-  const kayitlar = liste.filter(x => x.id !== kayitId);
+  const kayitlar = liste.filter((/** @type {Kayit} */ x) => x.id !== kayitId);
   const isaret =
     k.tip === 'paket' ? S.odemeler.filter(o => o.ogrenciId === k.ogrenciId && o.sinifId === siId && !o.paketTipi) : [];
   const olaylar = [ogrenciOlayKaydi(k.ogrenciId, siId, si.ad, 'cikis', null, null, { ...(ek || {}), cikarma: true })];
@@ -57,7 +58,7 @@ export async function ogrenciSinifCikarCekirdek(siId, kayitId, ek) {
   _poll('odemeler');
   return true;
 }
-/** @param {string} siId @param {string} kayitId */
+/** @param {string} siId @param {string} kayitId @param {Function} sonra */
 function sinifCikarBasla(siId, kayitId, sonra) {
   const si = S.siniflar.find(s => s.id === siId);
   const k = si && (si.kayitlar || []).find(x => x.id === kayitId);
@@ -127,7 +128,10 @@ export function kayitOgrenciPasife() {
 }
 
 export function baslat() {
-  ONAY_ISLEM.sinif_cikar = async (a, ek) => {
+  ONAY_ISLEM.sinif_cikar = async (
+    /** @type {{ kayitId: string, siId: string }} */ a,
+    /** @type {OnayEki | undefined} */ ek
+  ) => {
     const si = S.siniflar.find(s => s.id === a.siId);
     if (!si || !(si.kayitlar || []).some(x => x.id === a.kayitId)) throw new OnayGecersiz();
     // Onay beklerken ödeme girildiyse dersi vardır: artık çıkarılamaz

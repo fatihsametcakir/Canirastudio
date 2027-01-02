@@ -6,6 +6,7 @@ import { donmaOlaylari, ogrenciDonukAraliklariniHesapla, tarihDondurulmusMu } fr
 // Bir öğrencinin bir sınıftaki kaydının, belirli bir tarihte "dondurulmuş" olup olmadığını
 // kayıt geçmişi günlüğünden hesaplar. Günlükte kayıt yoksa (eski/geçmiş veri) dondurulmamış varsayılır.
 // Aynı gün birden çok olay (pasif → aktif → pasif) olabilir: önce tarih, sonra kayıt saati; yalnız tarihe bakılırsa sonuncusu bilinemez
+/** @param {GecmisOlay} a @param {GecmisOlay} b */
 function olaySirala(a, b) {
   return a.tarih.localeCompare(b.tarih) || (a.olusturma || 0) - (b.olusturma || 0);
 }

@@ -7,6 +7,7 @@ let azalt;
 /* ---------- (6) Rakamlar sayarak gelir ---------- */
 let IDS = ['st-ogrenci', 'st-sinif', 'st-odeme', 'st-net', 'st-yaklasan', 'gg-st-gelir', 'gg-st-net'];
 let SURE = 700;
+/** @param {string} t */
 function ayir(t) {
   var m = String(t).match(/^([^\d]*?)([\d](?:[\d.,\s ]*\d)?)(.*)$/);
   if (!m) return null;
@@ -21,18 +22,19 @@ function ayir(t) {
     ayrac: /[.,\s ]/.test(m[2].trim())
   };
 }
+/** @param {{ ayrac: boolean, eksi: string, on: string, sayi: string, son: string, v: number }} p @param {number} v */
 function bicim(p, v) {
   var a = Math.round(Math.abs(v));
   var s = p.ayrac ? a.toLocaleString((LC && LC()) || 'tr-TR') : String(a);
   return (v < 0 && a > 0 ? p.eksi || '-' : '') + p.on + s + p.son;
 }
-/** @param {string} txt */
+/** @param {string} txt @param {Oge} el */
 function yaz(el, txt) {
   el.__yaz = txt;
   el.textContent = txt;
   if (paraSusle) paraSusle(el);
 }
-/** @param {number} from */
+/** @param {number} from @param {Oge} el @param {{ ayrac: boolean, eksi: string, on: string, sayi: string, son: string, v: number }} p */
 function say(el, p, from) {
   cancelAnimationFrame(el.__raf);
   var to = p.v;
@@ -55,6 +57,7 @@ function say(el, p, from) {
   })(t0);
   el.__v = to;
 }
+/** @param {Oge} el */
 function degisti(el) {
   var t = el.textContent;
   if (t === el.__yaz) {
@@ -108,6 +111,7 @@ function sayfaId() {
   return a ? a.id.replace(/^pg-/, '') : null;
 }
 /* ---------- Çubuklar çizilerek açılır (Gelir Trendi) ---------- */
+/** @param {HTMLElement} kok */
 function cubuk(kok) {
   if (azalt || !kok || !kok.animate) return;
   var rs = kok.querySelectorAll('svg rect[rx="2"]');
@@ -164,8 +168,8 @@ export function baslat() {
   });
   sarmala(
     'showPage',
-    sp =>
-      function (p) {
+    (/** @type {Function} */ sp) =>
+      function (/** @type {string} */ p) {
         var cur = sayfaId();
         if (cur && cur !== p) KONUM[cur] = window.scrollY || window.pageYOffset || 0;
         var r = sp.apply(this, arguments);
@@ -178,7 +182,7 @@ export function baslat() {
   );
   sarmala(
     'goBack',
-    gb =>
+    (/** @type {Function} */ gb) =>
       function () {
         var r = gb.apply(this, arguments);
         try {

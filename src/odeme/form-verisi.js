@@ -51,6 +51,7 @@ export function cakismaTelafiUygula(orijinal, data) {
     if (!(a && a.length && b && b.length && a[a.length - 1] === b[0])) return false;
     const h0 = hesaplaKayit(og, si);
     if (!h0) return false;
+    /** @param {number | null} ozel */
     const dene = ozel =>
       listeDene(
         'odemeler',

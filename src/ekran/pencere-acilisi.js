@@ -2,6 +2,7 @@ export function baslat() {
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   if (!Element.prototype.animate) return;
   var EAS = 'cubic-bezier(.22,.8,.2,1)';
+  /** @param {Oge} ov @param {Oge} panel */
   function gir(ov, panel) {
     if (!ov || !panel || ov.__mg) return;
     ov.__mg = true;

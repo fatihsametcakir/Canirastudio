@@ -82,10 +82,11 @@ function veri() {
   });
   return o;
 }
-/** @param {number} h */
+/** @param {number} h @param {{ ad: string, alt: string, b: number, e: number, gun: number }} o */
 function cakisir(o, h) {
   return o.b < (h + 1) * 60 && o.e > h * 60;
 }
+/** @param {number} g @param {number} h */
 export function dlSec(g, h) {
   DL.sec = DL.sec && DL.sec.g === g && DL.sec.h === h ? null : { g: g, h: h };
   ciz();
@@ -239,8 +240,8 @@ function kartEtiket() {
 export function baslat() {
   sarmala(
     'showPage',
-    sp =>
-      function (p) {
+    (/** @type {Function} */ sp) =>
+      function (/** @type {string} */ p) {
         var r = sp.apply(this, arguments);
         if (p === 'gelirgider')
           try {

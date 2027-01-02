@@ -12,6 +12,7 @@ const TURAD = () => ({
   ozel_paket: L3('Özel Ders Paketi', 'Private Lesson Package', 'Пакет частных уроков'),
   ozel_ders: L3('Özel Ders', 'Private Lesson', 'Частный урок')
 });
+/** @param {Function} suz */
 export function iptalListeHtml(suz) {
   const L = (S.ogrenciGecmisi || [])
     .filter(g => g.iptal && suz(g, g.iptal))

@@ -69,10 +69,11 @@ export function startListeners() {
       }); // giriş sonrası kira/gider ayarlarını (yeniden) yükle
     }
   };
+  /** @param {string} col @param {string} key @param {string} doneKey */
   function snap(col, key, doneKey) {
     db.collection(col).onSnapshot(
-      snap => {
-        const yeni = snap.docs.map(d => {
+      (/** @type {{ docs: { data: Function, exists: boolean, id: string }[], empty: boolean }} */ snap) => {
+        const yeni = snap.docs.map((/** @type {{ data: Function, exists: boolean, id: string }} */ d) => {
           const obj = d.data ? d.data() : { ...d };
           return { ...obj, id: d.id };
         });

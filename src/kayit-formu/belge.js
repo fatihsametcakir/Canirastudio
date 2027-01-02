@@ -109,6 +109,7 @@ function kayitBelgeHtml(dil) {
     if (trk[a]) eksik = true;
     return { m: trk[a] || '', tr: !!trk[a] };
   };
+  /** @param {string} metin */
   const blok = (bas, metin, notla) =>
     `<div class="bl"><h3>${esc(bas)}</h3><p>${esc(metin)}</p>${notla ? `<p class="nt">${esc(E.trNot)}</p>` : ''}</div>`;
   const kutu = t => `<p class="ck">${E.onay} ${esc(t)}</p>`;

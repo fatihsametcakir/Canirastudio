@@ -12,7 +12,7 @@ export function bitisKisa(d) {
     return d;
   }
 }
-/** @param {number} gh */
+/** @param {number} gh @param {HakSonucu | null} h */
 export function kalanDersMetni(h, gh) {
   const mk = manuelKisa(h, true);
   return L3('Kalan ders', 'Lessons', 'Уроков') + ': ' + hakGoster(h, gh) + (mk ? ' ' + mk : '');

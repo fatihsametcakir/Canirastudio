@@ -4,7 +4,7 @@
  * Tarayıcı konsolunda ekler() yazınca hangi işlevin kaç ek aldığı görünür. */
 const ZINCIR = new Map();
 
-/** @param {string} ad */
+/** @param {string} ad @param {Function} yap */
 export function sarmala(ad, yap) {
   const asil = window[ad];
   if (typeof asil !== 'function') {

@@ -16,6 +16,7 @@ export function egOzelAyDegis(d) {
   ekraniCiz('egitmen-paneli');
 }
 // Eğitmen Gelir: dönem ödeme durumu (sunucu functions/eg-odeme.js ile aynı alanlar)
+/** @param {PanelDonemi} d */
 function egDonemDurumHtml(d) {
   if (!d || (EG.egitmen && EG.egitmen.basEgitmen) || !(d.pay > 0)) return '';
   const para = n => Math.abs(n || 0).toLocaleString(LC()) + ' ₺';
@@ -39,6 +40,7 @@ function egDonemDurumHtml(d) {
 function egOzelGelirHtml() {
   const og = EG.ozelGelir;
   if (!og) return '';
+  /** @param {number} n */
   const para = n => (n || 0).toLocaleString(LC()) + ' ₺';
   const buAy = egBugun().slice(0, 7);
   const ay = EG_OZEL_AY || buAy;
@@ -64,6 +66,7 @@ function egOzelGelirHtml() {
     </div>
     ${g.satirlar.map(x => `<div class="portal-card" style="padding:10px 14px;"><div style="display:flex;align-items:center;gap:8px;"><div style="flex:1;min-width:0;"><div style="font-weight:600;font-size:13.5px;">${egEsc(x.ogrenci)}</div><div style="font-size:11.5px;color:var(--text3);">${fmtT(x.tarih)} · ${para(x.tutar)}</div></div><div style="font-weight:700;color:var(--green);">${para(x.pay)}</div></div></div>`).join('')}`;
 }
+/** @param {HTMLElement} el */
 export function egRenderGelir(el) {
   const g = EG.gelir;
   const ozelH = egOzelGelirHtml();
@@ -72,15 +75,21 @@ export function egRenderGelir(el) {
       ozelH || '<div class="portal-card" style="text-align:center;color:var(--text3);">' + t('eg_gelir_yok') + '</div>';
     return;
   }
-  const tumIdx = g.siniflar.flatMap(k => k.donemler.map(d => d.i - k.guncelIdx));
+  const tumIdx = g.siniflar.flatMap(k => k.donemler.map((/** @type {PanelDonemi} */ d) => d.i - k.guncelIdx));
   const min = Math.min(...tumIdx),
     max = Math.max(...tumIdx);
   ata_EG_GELIR_OFS(Math.max(min, Math.min(max, EG_GELIR_OFS)));
   const ofs = EG_GELIR_OFS;
   const etiket =
     ofs === 0 ? t('eg_bu_donem') : ofs > 0 ? ofs + ' ' + t('eg_donem_sonra') : -ofs + ' ' + t('eg_donem_once');
-  const satirlar = g.siniflar.map(k => ({ k, d: k.donemler.find(x => x.i === k.guncelIdx + ofs) })).filter(x => x.d);
-  const toplam = satirlar.reduce((s, x) => s + (x.d.pay || 0), 0);
+  const satirlar = g.siniflar
+    .map(k => ({
+      k,
+      d: k.donemler.find((/** @type {PanelDonemi} */ x) => x.i === k.guncelIdx + ofs)
+    }))
+    .filter(x => x.d);
+  const toplam = satirlar.reduce((/** @type {number} */ s, x) => s + (x.d.pay || 0), 0);
+  /** @param {Tarih} ts */
   const fmtTarih = ts => {
     try {
       return new Date(ts + 'T00:00:00').toLocaleDateString(LC(), { day: 'numeric', month: 'long' });
@@ -88,6 +97,7 @@ export function egRenderGelir(el) {
       return ts;
     }
   };
+  /** @param {number} n */
   const para = n => (n || 0).toLocaleString(LC()) + ' ₺';
   el.innerHTML = `
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">

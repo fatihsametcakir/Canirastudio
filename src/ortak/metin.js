@@ -32,6 +32,7 @@ export function waHtmlEsc(s) {
     .replace(/>/g, '&gt;');
 }
 
+/** @param {string | undefined} v */
 export const egEsc = v =>
   String(v == null ? '' : v).replace(
     /[&<>"']/g,

@@ -21,6 +21,7 @@ export function retDetayToggle(id) {
 /** @param {Sinif} si */
 function retHaftaDetayi(si, ayrilanlar) {
   const gunMs = 86400000;
+  /** @param {Tarih} [t] */
   const tarihMs = t => {
     if (!t) return null;
     const d = new Date(String(t).length <= 10 ? t + 'T00:00:00' : t);
@@ -88,6 +89,7 @@ function retHaftaDetayi(si, ayrilanlar) {
     (kovalar[hafta] = kovalar[hafta] || []).push(ad);
     if (hafta > enSon) enSon = hafta;
   });
+  /** @param {string} baslik @param {string[]} liste */
   const satir = (
     baslik,
     liste
@@ -139,6 +141,7 @@ export function renderRetention() {
   // Başka sınıftan TAŞINARAK gelen ve hâlâ aktif/dondurulmuş öğrenciler sınıf bazlı orana katılmaz (eski sınıftan çıkarken zaten sayılmıyor;
   // yeni sınıfta da "yeni tutulmuş öğrenci" gibi oranı değiştirmesin). Taşıma = aynı anda yazılan 'cikis'(başka sınıf) + 'giris'(bu sınıf).
   const _gec = S.ogrenciGecmisi || [];
+  /** @param {string} ogId @param {string} siId */
   const tasinarakGeldi = (ogId, siId) => {
     const gir = _gec.filter(e => e.ogrenciId === ogId && e.olay === 'giris' && e.sinifId === siId && e.olusturma);
     if (!gir.length) return false;

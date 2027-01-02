@@ -18,6 +18,7 @@ export const asKirli = id => {
   for (const x of a) if (!b.has(x)) return true;
   return false;
 };
+/** @param {string} s */
 const asDk = s => {
   const m = /(\d{1,2})[:.](\d{2})/.exec(s || '');
   return m ? +m[1] * 60 + +m[2] : null;
@@ -117,6 +118,7 @@ export function asRender() {
     AS.siniflar.map(s => asKartHtml(s, z[s.id])).join('') +
     `<div class="as-not">${L3('Yalnızca bugünün yoklaması alınır; aynı gün içinde değiştirebilirsin. Geçmiş günler için yönetimle iletişime geç.', 'Only today’s attendance can be taken, and you can change it during the same day. For earlier days, contact the studio management.', 'Можно отмечать только сегодняшнюю посещаемость и менять её в течение дня. За прошлые дни обратитесь в администрацию студии.')}</div>`;
 }
+/** @param {string} [zaman] */
 function asKartHtml(s, zaman) {
   if (s.durum !== 'acik') {
     const tx =
@@ -154,7 +156,7 @@ function asGovdeHtml(s) {
     n = s.ogrenciler.length,
     kirli = asKirli(s.id);
   const satirlar = s.ogrenciler
-    .map(o => {
+    .map((/** @type {Ogrenci} */ o) => {
       const on = sec.has(o.id),
         ad = asEsc((o.ad + ' ' + (o.soyad || '')).trim());
       return `<div class="as-og ${on ? 'on' : ''}" role="checkbox" aria-checked="${on}" tabindex="0" data-og="${asEsc(o.id)}"><span class="og-hap og-hap-${o.cinsiyet === 'e' ? 'e' : o.cinsiyet === 'k' ? 'k' : 'yok'}">${ad}</span><span class="as-tik">✓</span></div>`;

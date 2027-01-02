@@ -93,7 +93,7 @@ function parseTitleDate(title) {
   if (ayIdx < 0 || isNaN(gun) || isNaN(yil)) return null;
   return new Date(yil, ayIdx, gun).getTime();
 }
-/** @param {string} id */
+/** @param {string} id @param {string} playlistId */
 export async function loadPlaylistInto(playlistId, id) {
   const elId = 'vs-videos-' + id;
   const el = document.getElementById(elId);
@@ -118,7 +118,7 @@ export async function loadPlaylistInto(playlistId, id) {
       '</span></div>';
   }
 }
-/** @param {string} id */
+/** @param {string} id @param {string} playlistId */
 function renderCardVideos(id, playlistId) {
   const el = document.getElementById('vs-videos-' + id);
   if (!el) return;
@@ -134,6 +134,7 @@ function renderCardVideos(id, playlistId) {
     : '';
   el.innerHTML = sortRow + renderVideoListHtml(sorted);
 }
+/** @param {string} playlistId */
 async function fetchPlaylistVideos(playlistId) {
   const url = `https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&maxResults=50&playlistId=${encodeURIComponent(playlistId)}&key=${YT_API_KEY}`;
   const r = await fetch(url);
@@ -164,7 +165,7 @@ function updateCardBadge(id) {
   if (badgeEl && cached)
     badgeEl.textContent = cached.items.length ? cached.items.length + ' ' + t('video') : t('henuz_video_yok');
 }
-/** @param {string} id */
+/** @param {string} id @param {string} playlistId */
 export async function ensureVideoCount(id, playlistId) {
   const cached = VIDEO_CACHE[playlistId];
   if (cached && Date.now() - cached.ts < YT_CACHE_MS) {

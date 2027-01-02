@@ -31,7 +31,7 @@ export function baslat() {
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(sig);
   sarmala(
     'applyLang',
-    o =>
+    (/** @type {Function} */ o) =>
       function () {
         var r = o.apply(this, arguments);
         sig();

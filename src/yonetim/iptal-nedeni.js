@@ -10,13 +10,14 @@ export function nedenSor(o) {
     NC = null;
     f(null);
   }
+  /** @param {string} i */
   const g = i => document.getElementById(i);
   g('nd-baslik').textContent = o.baslik;
   g('nd-mesaj').textContent = o.mesaj || '';
   g('nd-etiket').textContent = NEDEN() + ' *';
   g('nd-satirlar').innerHTML = (o.satirlar || [])
     .filter(Boolean)
-    .map(x =>
+    .map((/** @type {string | { a: string, b: string, uyari?: boolean }} */ x) =>
       typeof x === 'string'
         ? '<div class="sk-satir"><span>' + esc(x) + '</span></div>'
         : '<div class="sk-satir' +
@@ -40,6 +41,7 @@ export function nedenSor(o) {
     NC = r;
   });
 }
+/** @param {boolean} ok */
 export function nedenBitir(ok) {
   const v = document.getElementById('nd-neden').value.trim();
   if (ok && !v) {

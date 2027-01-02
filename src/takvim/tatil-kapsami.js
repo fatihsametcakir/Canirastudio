@@ -121,7 +121,7 @@ export function baslat() {
   tatilKapsamSec = kapsamSec;
   sarmala(
     'tatilEkleAc',
-    ac0 =>
+    (/** @type {Function} */ ac0) =>
       function () {
         ac0.apply(this, arguments);
         try {
@@ -131,8 +131,8 @@ export function baslat() {
   );
   sarmala(
     'tatilEkle',
-    ekle0 =>
-      async function kaydet(onayli) {
+    (/** @type {Function} */ ekle0) =>
+      async function kaydet(/** @type {boolean | undefined} */ onayli) {
         if (KAPSAM !== 'sinif') return ekle0.apply(this, arguments);
         var tarih = document.getElementById('tatil-tarih').value;
         var ad = document.getElementById('tatil-ad').value.trim() || L3('Tatil', 'Holiday', 'Выходной');
@@ -211,7 +211,7 @@ export function baslat() {
   );
   sarmala(
     'renderTatilListe',
-    rl0 =>
+    (/** @type {Function} */ rl0) =>
       function () {
         rl0.apply(this, arguments);
         try {
@@ -252,7 +252,7 @@ export function baslat() {
                     (gecti ? ' · ' + t('gecti') : '') +
                     '</div>' +
                     g[ts]
-                      .map(function (si) {
+                      .map(function (/** @type {Sinif} */ si) {
                         return (
                           '<span class="tk-s">' +
                           esc(si.ad) +

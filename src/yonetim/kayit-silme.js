@@ -15,19 +15,21 @@ import { listeFarklari } from '../ortak/liste-farklari.js';
 
 /* ── Öğrenci / Sınıf Sil ── */
 export function veriSilListele() {
-  const n = s => String(s || '').toLocaleLowerCase('tr-TR'),
+  const n = (/** @type {string} */ s) => String(s || '').toLocaleLowerCase('tr-TR'),
     q = n(document.getElementById('veri-sil-ara').value).trim(),
     og = _VERI_SIL.tur === 'ogrenci';
   const L = (
     og
-      ? ham('ogrenciler').map(o => ({
+      ? ham('ogrenciler').map((/** @type {Ogrenci} */ o) => ({
           id: o.id,
           ad: kisiAd(o),
           d: [
             (o.durum || 'aktif') === 'pasif' ? L3('Pasif', 'Inactive', 'Неактивен') : L3('Aktif', 'Active', 'Активен'),
             ham('siniflar')
-              .filter(s => (s.kayitlar || []).some(k => k.ogrenciId === o.id))
-              .map(s => s.ad)
+              .filter((/** @type {Sinif} */ s) =>
+                (s.kayitlar || []).some((/** @type {Kayit} */ k) => k.ogrenciId === o.id)
+              )
+              .map((/** @type {Sinif} */ s) => s.ad)
               .join(', ') || L3('Sınıfsız', 'No Class', 'Без группы')
           ]
         }))
@@ -42,13 +44,21 @@ export function veriSilListele() {
             ]
           }))
   )
-    .filter(x => !q || n(x.ad).includes(q))
-    .map(x => ({ ...x, k: kullanimNedenleri(_VERI_SIL.tur, x.id) }))
-    .sort((a, b) => !!a.k.length - !!b.k.length || a.ad.localeCompare(b.ad, 'tr'));
+    .filter((/** @type {{ ad: string, d: string[], id: string }} */ x) => !q || n(x.ad).includes(q))
+    .map((/** @type {{ ad: string, d: string[], id: string }} */ x) => ({
+      ...x,
+      k: kullanimNedenleri(_VERI_SIL.tur, x.id)
+    }))
+    .sort(
+      (
+        /** @type {{ ad: string, d: string[], id: string, k: string[] }} */ a,
+        /** @type {{ ad: string, d: string[], id: string, k: string[] }} */ b
+      ) => !!a.k.length - !!b.k.length || a.ad.localeCompare(b.ad, 'tr')
+    );
   document.getElementById('veri-sil-liste').innerHTML = L.length
     ? L.slice(0, 80)
         .map(
-          x =>
+          (/** @type {{ ad: string, d: string[], id: string, k: string[] }} */ x) =>
             '<div class="th-satir' +
             (x.k.length ? ' th-kilit' : '') +
             '" onclick="veriSilSec(\'' +
@@ -71,13 +81,15 @@ export function veriSilListele() {
 }
 export function veriSilSec(id) {
   const og = _VERI_SIL.tur === 'ogrenci',
-    x = (og ? ham('ogrenciler') : veriSilSiniflar()).find(z => z.id === id);
+    x = (og ? ham('ogrenciler') : veriSilSiniflar()).find((/** @type {Ogrenci} */ z) => z.id === id);
   if (!x) return;
   _VERI_SIL.id = id;
   const k = kullanimNedenleri(_VERI_SIL.tur, id),
-    g = i => document.getElementById(i),
+    g = (/** @type {string} */ i) => document.getElementById(i),
     kay = og
-      ? ham('siniflar').filter(s => (s.kayitlar || []).some(z => z.ogrenciId === id)).length
+      ? ham('siniflar').filter((/** @type {Sinif} */ s) =>
+          (s.kayitlar || []).some((/** @type {Kayit} */ z) => z.ogrenciId === id)
+        ).length
       : (x.kayitlar || []).length;
   g('veri-sil-ozet').innerHTML =
     '<div class="sk-bas">' +
@@ -141,6 +153,7 @@ const SKB = () => ({
   dans: L3('Dans Türü Sil', 'Delete Dance Type', 'Удалить тип танца'),
   form: L3('Kayıt Formu Sil', 'Delete Registration Form', 'Удалить анкету')
 });
+/** @param {string} tur */
 export async function skSilAc(tur) {
   if (!sahipUyari()) return;
   try {
@@ -165,10 +178,14 @@ export async function skSilAc(tur) {
   openModal('m-th-sec');
   try {
     if (tur === 'egitmen')
-      SK_L = ham('egitmenler').map(e => ({ id: e.id, ad: e.ad, k: kullanimNedenleri('egitmen', e.id) }));
+      SK_L = ham('egitmenler').map((/** @type {Egitmen} */ e) => ({
+        id: e.id,
+        ad: e.ad,
+        k: kullanimNedenleri('egitmen', e.id)
+      }));
     else if (tur === 'dans')
-      SK_L = dansListe().map(d => {
-        const n = ham('siniflar').filter(s => dansTuruId(s) === String(d.id)).length;
+      SK_L = dansListe().map((/** @type {{ ad: string, id: string }} */ d) => {
+        const n = ham('siniflar').filter((/** @type {Sinif} */ s) => dansTuruId(s) === String(d.id)).length;
         return {
           id: String(d.id),
           ad: dansAdCevir(d.ad),
@@ -194,7 +211,8 @@ export async function skSilAc(tur) {
       SK_L = (await fsTumBelgeler('kayit_basvurulari'))
         .sort((a, b) => (b.olusturma || 0) - (a.olusturma || 0))
         .map(b => {
-          const u = b.durum === 'onaylandi' || ham('ogrenciler').some(o => o.kayitBasvuruId === b.id);
+          const u =
+            b.durum === 'onaylandi' || ham('ogrenciler').some((/** @type {Ogrenci} */ o) => o.kayitBasvuruId === b.id);
           return {
             id: b.id,
             ad: kisiAd(b.ogrenci),
@@ -228,6 +246,7 @@ function skCiz() {
       ).join('')
     : '<div class="th-yok">' + L3('Kayıt yok', 'No records', 'Нет записей') + '</div>';
 }
+/** @param {SayiYaziOlabilir} i */
 export function skSec(i) {
   const x = SK_L[i],
     tur = SK_TUR;

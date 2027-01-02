@@ -12,7 +12,7 @@ import { GT_OFS, ata_GT_OFS, renderGelirTrend } from '../rapor/gelir-trendi.js';
 function mt(a, b, c) {
   return LANG === 'en' ? b : LANG === 'ru' ? c : a;
 }
-/** @param {string} modalId @param {string[]} oge */
+/** @param {string} modalId @param {string[]} oge @param {HTMLElement} sonraki @param {Function} ozet */
 function grup(modalId, oge, sonraki, ozet) {
   var m = document.getElementById(modalId);
   if (!m) return null;
@@ -80,7 +80,7 @@ export function gtGit(d) {
 export function baslat() {
   sarmala(
     'drawerSayfaAc',
-    _dsa =>
+    (/** @type {Function} */ _dsa) =>
       function () {
         var r = _dsa.apply(this, arguments);
         try {
@@ -95,7 +95,7 @@ export function baslat() {
   );
   sarmala(
     'openOdemeModal',
-    _oo =>
+    (/** @type {Function} */ _oo) =>
       function () {
         var r = _oo.apply(this, arguments);
         try {
@@ -107,7 +107,7 @@ export function baslat() {
   );
   sarmala(
     'openOgrenciModal',
-    _og =>
+    (/** @type {Function} */ _og) =>
       function () {
         var r = _og.apply(this, arguments);
         try {
@@ -119,7 +119,7 @@ export function baslat() {
   );
   sarmala(
     'odHediyeDegisti',
-    _hd =>
+    (/** @type {Function} */ _hd) =>
       function () {
         var r = _hd.apply(this, arguments);
         try {
@@ -131,7 +131,7 @@ export function baslat() {
   ata_GT_OFS(0);
   sarmala(
     'openAylikGelirTrend',
-    _ag =>
+    (/** @type {Function} */ _ag) =>
       function () {
         ata_GT_OFS(0);
         return _ag.apply(this, arguments);
@@ -139,7 +139,7 @@ export function baslat() {
   );
   sarmala(
     'renderGelirTrend',
-    _gt =>
+    (/** @type {Function} */ _gt) =>
       function () {
         var r = _gt.apply(this, arguments);
         try {
@@ -149,6 +149,7 @@ export function baslat() {
           var n = simdikiZaman(),
             y = n.getFullYear(),
             m = n.getMonth();
+          /** @param {Date} d */
           var f = function (d) {
             return d.toLocaleDateString(LC(), { month: 'long', year: 'numeric' });
           };
@@ -192,7 +193,7 @@ export function baslat() {
   );
   sarmala(
     'renderGelirTrend',
-    _gt2 =>
+    (/** @type {Function} */ _gt2) =>
       function () {
         var r = _gt2.apply(this, arguments);
         try {
@@ -262,7 +263,7 @@ export function baslat() {
   );
   sarmala(
     'renderGiderRapor',
-    _gr =>
+    (/** @type {Function} */ _gr) =>
       async function () {
         var r = await _gr.apply(this, arguments);
         try {

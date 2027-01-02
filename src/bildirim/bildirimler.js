@@ -36,7 +36,7 @@ export function adminNotifBaslat() {
   }, 5000); // yeni ödeme/öğrenci hareketleri geldikçe rozet güncellensin
 
   _adminNotifUnsub = db.collection('ogrenci_notlar').onSnapshot(
-    snap => {
+    (/** @type {{ docs: any, empty: boolean }} */ snap) => {
       ata__NOTIF_N(snap.docs.filter(d => !d.data().okundu).length);
       notifBadgeGuncelle();
     },
@@ -45,7 +45,7 @@ export function adminNotifBaslat() {
   // Yeni (bekleyen) kayıt başvuruları da çanda sayılır
   try {
     db.collection('onay_talepleri').onSnapshot(
-      snap => {
+      (/** @type {{ docs: any, empty: boolean }} */ snap) => {
         const ben = onayKendiEposta();
         ata_ONAY_LISTE(snap.docs.map(d => ({ ...d.data(), id: d.id })));
         ata__NOTIF_O(ONAY_LISTE.filter(x => x.durum === 'bekliyor' && x.talepEden !== ben).length);
@@ -56,7 +56,7 @@ export function adminNotifBaslat() {
   } catch (e) {}
   try {
     db.collection('kayit_basvurulari').onSnapshot(
-      snap => {
+      (/** @type {{ docs: any, empty: boolean }} */ snap) => {
         ata__NOTIF_B(snap.docs.filter(d => (d.data().durum || 'beklemede') === 'beklemede').length);
         notifBadgeGuncelle();
       },
@@ -133,6 +133,7 @@ export async function bildirimlerAc(tab) {
   const ust = okunmamis
     ? `<button class="btn b-dk" style="width:100%;margin-bottom:var(--bosluk);" id="bildirim-okundu-btn" onclick="bildirimlerOkunduYap()">✓ ${t('okundu_yap')} (${okunmamis})</button>`
     : '';
+  /** @param {string} k @param {string} ad @param {number} n */
   const sekme = (k, ad, n) =>
     `<button class="btn btn-sm" style="flex:1;${BILDIRIM_TAB === k ? 'background:var(--accent);color:#fff;' : 'background:var(--surface2);color:var(--text2);'}" onclick="bildirimlerAc('${k}')">${ad}${n > 0 ? '<span class="bld-n">' + n + '</span>' : ''}</button>`;
   const sekmeler = `<div class="bld-sekmeler" style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:12px;"><div style="display:flex;gap:4px;flex:1 1 100%;">${sekme('tumu', L3('Tümü', 'All', 'Все'), bildirimYeniSayi('odeme') + bildirimYeniSayi('ogrenci'))}${sekme('odeme', t('bld_odemeler'), bildirimYeniSayi('odeme'))}${sekme('ogrenci', t('bld_ogrenciler'), bildirimYeniSayi('ogrenci'))}</div><div style="display:flex;gap:4px;flex:1 1 100%;">${sekme('notlar', t('ogrenci_notlari'), _NOTIF_N + _NOTIF_B)}${sekme('onay', t('onay_bildirimleri'), _NOTIF_O + stBekleyen().length)}</div><div style="display:flex;gap:4px;flex:1 1 100%;">${sekme('bekleyenlerim', t('onay_bekleyenler'), ONAY_LISTE.filter(x => x.durum === 'bekliyor' && x.talepEden === onayKendiEposta()).length)}${sekme('onaygecmis', t('onay_gecmisi'), 0)}</div></div>`;

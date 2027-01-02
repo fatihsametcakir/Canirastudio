@@ -5,8 +5,10 @@ import { EG, EG_ARA, EG_FILTRE, EG_OG_ACIK } from './durum.js';
 import { egEsc } from '../ortak/metin.js';
 import { egAd, egAdSirala, egAvatar, egCins, egDurumRozet, egPasifMi, egTelHtml } from './ogrenci-satiri.js';
 
+/** @param {HTMLElement} el */
 export function egRenderOgrenciler(el) {
   const ara = EG_ARA.toLocaleLowerCase('tr');
+  /** @param {string} k @param {string} ad */
   const chip = (k, ad) =>
     `<button class="eg-chip ${EG_FILTRE === k ? 'active' : ''}" onclick="EG_FILTRE='${k}';egRender()">${ad}</button>`;
   let html = `<input class="eg-in" placeholder="🔍 ${t('eg_ara')}" value="${egEsc(EG_ARA)}" oninput="EG_ARA=this.value;egAraYenile()" style="margin-bottom:10px;"/>
@@ -22,7 +24,7 @@ export const egSinifRenk = id =>
       EG.siniflar.findIndex(x => x.id === id)
     ) % RENK_BAR.length
   ];
-/** @param {string} id */
+/** @param {string} id @param {boolean} suAnAcik */
 export function egOgKartToggle(id, suAnAcik) {
   EG_OG_ACIK[id] = !suAnAcik;
   ekraniCiz('egitmen-paneli');
@@ -40,7 +42,7 @@ function egOgrenciListeHtml(ara) {
     .forEach(si => {
       const satirlar = [];
       EG.ogrenciler.forEach(o => {
-        const k = (o.siniflar || []).find(x => x.id === si.id);
+        const k = (o.siniflar || []).find((/** @type {YoklamaKisisi} */ x) => x.id === si.id);
         if (!k) return;
         const pasif = egPasifMi(o, k);
         if (EG_FILTRE === 'aktif' && pasif) return;

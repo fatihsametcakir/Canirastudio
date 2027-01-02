@@ -24,6 +24,7 @@ export function kartAkordeon(sayfaId) {
     try {
       bas.style.setProperty('--kart-renk', getComputedStyle(bas).color);
     } catch (e) {} // ok rengi = kartın başlık rengi
+    /** @param {boolean} ac */
     const ayarla = ac => {
       bas.classList.toggle('acik', ac);
       govde.classList.toggle('acik', ac);

@@ -4,11 +4,13 @@ export function baslat() {
     rm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   } catch (e) {}
   if (rm) return;
+  /** @param {number} q */
   function ease(q) {
     return 0.5 - 0.5 * Math.cos(Math.PI * q);
   }
   /* Dil düğmesi: yazı noktalara dağılıp yeni yazıya birleşir */
   var DPR = Math.min(3, window.devicePixelRatio || 1);
+  /** @param {number} sd */
   function rnd(sd) {
     return function () {
       sd = (sd * 16807) % 2147483647;
@@ -16,6 +18,7 @@ export function baslat() {
     };
   }
   var MC = {};
+  /** @param {HTMLElement} b @param {string} txt @param {number} W @param {number} H */
   function metinNokta(b, txt, W, H) {
     var cs = getComputedStyle(b),
       key = txt + '|' + cs.fontWeight + cs.fontSize + cs.fontFamily + '|' + W + 'x' + H;
@@ -52,6 +55,7 @@ export function baslat() {
     MC[key] = pts;
     return { pts: pts, col: cs.color };
   }
+  /** @param {CanvasRenderingContext2D} ctx @param {{ a: number, dl: number, dx: number, dy: number, x: number, y: number }[]} S @param {number} a @param {string} col @param {number} sc */
   function ciz(ctx, S, a, col, sc) {
     ctx.fillStyle = col;
     S.forEach(function (p) {
@@ -70,6 +74,7 @@ export function baslat() {
     });
   }
   /* Tıklama anında yazı dağılmaya başlar (dil değişimi ağır olsa da gecikme hissi olmaz); yeni yazı gelince birleşir */
+  /** @param {Oge} b @param {string} eski */
   function baslat(b, eski) {
     if (b.__lm) return;
     var r = b.getBoundingClientRect();
@@ -124,6 +129,7 @@ export function baslat() {
       requestAnimationFrame(kare);
     })(performance.now());
   }
+  /** @param {Oge} b */
   function bitir(b) {
     var m = b.__lm;
     if (!m) return;
@@ -131,6 +137,7 @@ export function baslat() {
     if (m.cv.parentNode) m.cv.parentNode.removeChild(m.cv);
     b.classList.remove('lg-morph');
   }
+  /** @param {Oge} b @param {string} y */
   function yeni(b, y) {
     var m = b.__lm;
     if (!m) return;

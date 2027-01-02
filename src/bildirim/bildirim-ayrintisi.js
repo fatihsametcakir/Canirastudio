@@ -15,6 +15,7 @@ import { farkSatiri } from '../ortak/fark-satiri.js';
 import { fmtSaat, waHtmlEsc } from '../ortak/metin.js';
 import { donmaCozAd } from '../ogrenci/dondurma-metni.js';
 
+/** @param {string} gid */
 function bildirimOlay(gid) {
   return (S.ogrenciGecmisi || []).find(x => x.id === gid);
 }
@@ -24,6 +25,7 @@ function bildirimDetayAc(baslik, html) {
   document.getElementById('m-bld-detay-content').innerHTML = html;
   openModal('m-bld-detay');
 }
+/** @param {GecmisOlay} g */
 function bildirimIptalAc(g) {
   const v = (g.iptal && g.iptal.veri) || {},
     og = S.ogrenciler.find(o => o.id === g.ogrenciId),
@@ -60,7 +62,7 @@ function bildirimIptalAc(g) {
 function bildirimDuzenleAc(g) {
   const og = S.ogrenciler.find(o => o.id === g.ogrenciId),
     ad = og ? (og.ad + ' ' + (og.soyad || '')).trim() : '—',
-    kisa = k => (k ? kisiAdi(k) : '—');
+    kisa = (/** @type {string | undefined} */ k) => (k ? kisiAdi(k) : '—');
   const kim = bildirimBenden(g) ? L3('Siz', 'You', 'Вы') : kisa(g.kullanici),
     tt = duzenleTutari(g),
     ned = duzenleNedeni(g);
@@ -94,6 +96,7 @@ function bildirimDuzenleAc(g) {
       '</div>'
   );
 }
+/** @param {string} gid */
 export function bildirimOdemeAc(gid) {
   const g = bildirimOlay(gid);
   if (!g) return;

@@ -92,7 +92,7 @@ export function onayAyarAc() {
   })();
 }
 // cssText'i baştan yazmak dokunma alanı betiğinin eklediği 'position:relative' ve --dkx/--dky'yi siliyordu: görünmez dokunma alanı (.dk::after) tüm pencereye yayılıp sonraki dokunuşları bu düğmeye çeviriyordu (Fatih 20 Aralık 15:13)
-/** @param {boolean} acik */
+/** @param {boolean} acik @param {HTMLElement} btn */
 function onayBtnStilYaz(btn, acik) {
   var p = btn.style.position,
     x = btn.style.getPropertyValue('--dkx'),
@@ -111,6 +111,7 @@ function onayAyarStil(acik) {
       : 'background:#ef444422;color:var(--red);border:1px solid #ef444450;')
   );
 }
+/** @param {boolean} acik */
 export async function onayAyarTumu(acik) {
   if (!onayAyarYetkili()) return;
   const mesaj = acik
@@ -139,6 +140,7 @@ export async function onayAyarTumu(acik) {
     }
   });
 }
+/** @param {Oge} btn */
 export async function onayAyarDegistir(btn) {
   if (!onayAyarYetkili()) return;
   // Yanlışlıkla dokunma koruması (Fatih 20 Aralık 15:00: 'Kapat'a basınca alttaki onay açık/kapalı değişiyor'): pencere yeni açıldıysa, liste az önce kaydırıldıysa

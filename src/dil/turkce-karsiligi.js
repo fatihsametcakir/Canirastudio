@@ -43,7 +43,7 @@ export function trkRev() {
   } catch (e) {}
   try {
     if (!TX.built) txKur();
-    TX[LANG].forEach(function (v, k) {
+    TX[LANG].forEach(function (/** @type {string} */ v, /** @type {string} */ k) {
       if (typeof v === 'string' && v.trim() && !(v.trim() in TRK_REV)) TRK_REV[v.trim()] = k;
     });
   } catch (e) {}

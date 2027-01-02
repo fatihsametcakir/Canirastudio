@@ -13,6 +13,7 @@ const TUTAR_KUTULARI = [
   'pk-saatlik-ucret',
   'ok-tutar'
 ];
+/** @param {string} yazi */
 export function tutarOku(yazi) {
   const s = String(yazi == null ? '' : yazi).replace(/[\s₺]/g, '');
   if (!/^-?\d[\d.,]*$/.test(s)) return '';

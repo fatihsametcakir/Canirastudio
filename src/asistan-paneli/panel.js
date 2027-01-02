@@ -157,6 +157,7 @@ export function asistanCikis() {
   location.reload();
 }
 export function asSifreModal() {
+  /** @param {string} id @param {string} ad @param {string} ac */
   const alan = (id, ad, ac) =>
     `<div class="field"><label>${ad}</label><input class="eg-in" id="${id}" type="password" maxlength="60" autocomplete="${ac}"/></div>`;
   document.getElementById('m-kayit-islem-title').textContent = AS_ILKG ? t('sifre_belirle') : t('sifre_degistir');
@@ -169,7 +170,7 @@ export function asSifreModal() {
   openModal('m-kayit-islem');
 }
 export async function asSifreKaydet() {
-  const v = id => (document.getElementById(id) || {}).value || '',
+  const v = (/** @type {string} */ id) => (document.getElementById(id) || {}).value || '',
     eski = v('ass-eski'),
     yeni = v('ass-yeni'),
     b = document.getElementById('ass-kaydet');
@@ -294,9 +295,11 @@ async function asKaydet(id) {
     asKartGuncelle(id);
   }
 }
+/** @param {Function} v */
 export function ata_asApi(v) {
   return (asApi = v);
 }
+/** @param {Function} v */
 export function ata_asistanCikis(v) {
   return (asistanCikis = v);
 }

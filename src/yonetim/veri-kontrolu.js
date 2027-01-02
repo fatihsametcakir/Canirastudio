@@ -310,7 +310,9 @@ export function veriKontrolAc() {
         l
           .slice(0, b[0] === 'manuelGeri' ? 1000 : 40)
           .map(
-            x =>
+            (
+              /** @type {{ ad: string, islem?: string, islemEtiket?: string, not: string, sinif: string, fark?: number }} */ x
+            ) =>
               '<div style="padding:4px 0;border-top:1px solid var(--border2);font-size:12.5px;"><b style="font-weight:600;color:var(--text);">' +
               waHtmlEsc(x.ad) +
               '</b>' +

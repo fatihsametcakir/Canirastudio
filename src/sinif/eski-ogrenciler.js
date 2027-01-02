@@ -14,6 +14,7 @@ function esc(s) {
     .replace(/</g, '&lt;')
     .replace(/"/g, '&quot;');
 }
+/** @param {Tarih} t */
 function tarihUzun(t) {
   if (!t) return '';
   var p = String(t).split('-');
@@ -184,8 +185,8 @@ export function baslat() {
   __eskiOgAcik = __eskiOgAcik || {};
   sarmala(
     'renderSinifDetay',
-    o =>
-      function (siId) {
+    (/** @type {Function} */ o) =>
+      function (/** @type {string | null} */ siId) {
         var r = o.apply(this, arguments);
         try {
           var el = document.getElementById('sinif-detay-content');

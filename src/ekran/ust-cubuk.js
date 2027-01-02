@@ -30,6 +30,7 @@ export function baslat() {
   var vTop = 1,
     V = {},
     SON = {};
+  /** @param {number} v @param {number} y @param {string} an */
   function adim(v, y, an) {
     var son = SON[an];
     SON[an] = y;
@@ -38,6 +39,7 @@ export function baslat() {
     var d = y - son;
     return Math.max(0, Math.min(1, v - d / (E1 - E0)));
   }
+  /** @param {Oge} el @param {number} v */
   function uygula2(el, v) {
     if (!el) return;
     if (el.__v === v) return;

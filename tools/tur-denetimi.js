@@ -12,6 +12,8 @@ const path = require('path');
 const bul = ad => { try { return require(path.join(__dirname, 'node_modules', ad)); } catch (e) { return require(ad); } };
 const KOK = path.resolve(__dirname, '..'), SRC = path.join(KOK, 'src');
 const SIKI = ['hesap'];
+// Ekranlarda türü yazılmamış giriş sayısı. Yalnız AZALIR: yeni işlevde girişin türü yazılır; azalınca bu sayı da düşürülür (teknik adı: ratchet)
+const TURSUZ_TAVAN = 975;
 // Tarayıcının kendi tür dosyasında ekran öğelerini serbest bırakan değişiklikler (her "öğe bulunamazsa" ihtimali için kod istemesin)
 const EKRAN_SERBEST = [
   [/readonly (target|currentTarget|relatedTarget): EventTarget \| null;/g, 'readonly $1: any;'],
@@ -46,7 +48,8 @@ function kos({ ekDosya = {}, yalniz = '' } = {}) {
     moduleResolution: ts.ModuleResolutionKind.Bundler, lib: ['lib.es2023.d.ts', 'lib.dom.d.ts', 'lib.dom.iterable.d.ts'],
   };
   const hatalar = []; let dosya = 0, siki = 0;
-  const denetle = (ek, serbest, secilen) => {
+  let tursuz = 0;
+  const denetle = (ek, serbest, secilen, say) => {
     const ayar = { ...ortak, ...ek }, ev = ts.createCompilerHost(ayar), asilOku = ev.readFile; // ekDosya: denetimin kendi testinde bozuk kaynak denemek için
     const oku = f => {
       const g = path.relative(SRC, path.resolve(f)).split(path.sep).join('/'); if (g in ekDosya) return ekDosya[g];
@@ -59,9 +62,10 @@ function kos({ ekDosya = {}, yalniz = '' } = {}) {
     for (const sf of p.getSourceFiles()) {
       const ad = path.relative(SRC, sf.fileName).split(path.sep).join('/'); if (ad.startsWith('..')) continue;
       const klasor = ad.split('/')[0]; if (!secilen(klasor)) continue;
-      dosya++; if (!serbest) siki++;
+      if (!say) { dosya++; if (!serbest) siki++; }
       if (yalniz && klasor !== yalniz) continue;
       for (const d of [...p.getSyntacticDiagnostics(sf), ...p.getSemanticDiagnostics(sf)]) {
+        if (say) { if ([7006, 7019, 7031].includes(d.code)) tursuz++; continue; }
         if (d.category !== 1 || (serbest && serbestMi(ts, p, sf, d))) continue;
         const mesaj = ts.flattenDiagnosticMessageText(d.messageText, '\n').split('\n')[0], { line } = sf.getLineAndCharacterOfPosition(d.start || 0);
         const alan = [2339, 2551].includes(d.code) && /^Property '(.+?)' does not exist on type '([A-Z]\w+)'/.exec(mesaj);
@@ -71,8 +75,12 @@ function kos({ ekDosya = {}, yalniz = '' } = {}) {
   };
   denetle({}, false, k => SIKI.includes(k));
   denetle({ noImplicitAny: false, noImplicitThis: false, useUnknownInCatchVariables: false, strictBindCallApply: false }, true, k => !SIKI.includes(k));
+  if (!yalniz && !Object.keys(ekDosya).length) {
+    denetle({}, false, () => true, true);
+    if (tursuz > TURSUZ_TAVAN) hatalar.push(`  ✗ türü yazılmamış giriş ${tursuz} (en çok ${TURSUZ_TAVAN}): yeni işlevin girişlerine @param ile tür yaz`);
+  }
   if (!siki || dosya === siki) hatalar.push('  ✗ denetlenecek dosya bulunamadı');
-  return { hatalar, ozet: `${dosya} dosya, hepsi denetlendi` };
+  return { hatalar, ozet: `${dosya} dosya, hepsi denetlendi; türü yazılmamış giriş ${tursuz}` };
 }
 /* Denetimin kendisi çalışıyor mu: bilerek bozulan kaynakta uyarmalı */
 function kendiniDene() {

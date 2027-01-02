@@ -55,7 +55,7 @@ function dpOgrenciSecenekleri() {
 }
 export let /** @type {any} */ DP_TARIH = null,
   EDIT_DERS_PLAN = null;
-/** @param {string} tarih */
+/** @param {string} tarih @param {string} saat */
 export function otHucreTikla(tarih, saat) {
   DP_TARIH = tarih;
   EDIT_DERS_PLAN = null;

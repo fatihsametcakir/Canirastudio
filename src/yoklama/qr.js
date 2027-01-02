@@ -269,17 +269,18 @@ export async function ogrenciQRYoklama(ogrenciId) {
 export let DERS_SEC = null;
 /** @param {Ogrenci} og @param {string} tarih */
 function dersSecAc(og, dersler, tarih) {
+  /** @param {string} s */
   const dk = s => {
     const m = /^(\d{1,2})[:.](\d{2})/.exec(s);
     return m ? +m[1] * 60 + +m[2] : null;
   };
   const n = simdikiZaman(),
     simdi = n.getHours() * 60 + n.getMinutes();
-  dersler.sort((a, b) => (dk(a.saat) ?? 9999) - (dk(b.saat) ?? 9999));
+  dersler.sort((/** @type {GunDersi} */ a, /** @type {GunDersi} */ b) => (dk(a.saat) ?? 9999) - (dk(b.saat) ?? 9999));
   // Saati en yakın ders hazır seçili (eşitse sonraki); onun yoklaması alınmışsa hiçbiri seçili gelmez
   let /** @type {any} */ yakin = null,
     fark = Infinity;
-  dersler.forEach(d => {
+  dersler.forEach((/** @type {GunDersi} */ d) => {
     const m = dk(d.saat);
     if (m === null) return;
     const f = Math.abs(m - simdi);
@@ -290,6 +291,7 @@ function dersSecAc(og, dersler, tarih) {
   });
   const ilk = yakin && !yakin.alindi ? yakin.si.id : null;
   DERS_SEC = { og, tarih, dersler, sec: new Set(ilk ? [ilk] : []), mesgul: false };
+  /** @param {string} x */
   const esc = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   document.getElementById('ders-sec-baslik').textContent = L3('Hangi Ders?', 'Which Class?', 'Какое занятие?');
   document.getElementById('ders-sec-aciklama').innerHTML =
@@ -303,7 +305,7 @@ function dersSecAc(og, dersler, tarih) {
     );
   document.getElementById('ders-sec-liste').innerHTML = dersler
     .map(
-      (d, i) =>
+      (/** @type {GunDersi} */ d, /** @type {number} */ i) =>
         '<button type="button" class="dsc-satir" data-i="' +
         i +
         '" ' +
@@ -323,6 +325,7 @@ function dersSecAc(og, dersler, tarih) {
   dersSecGoster();
   openModal('m-ders-sec');
 }
+/** @param {number} i */
 export function dersSecDegis(i) {
   if (!DERS_SEC || DERS_SEC.mesgul) return;
   const id = DERS_SEC.dersler[i].si.id;
@@ -347,7 +350,7 @@ export async function dersSecKaydet() {
   D.mesgul = true;
   const ok = await ogrenciQRYaz(
     D.og,
-    D.dersler.filter(d => D.sec.has(d.si.id)).map(d => d.si),
+    D.dersler.filter((/** @type {GunDersi} */ d) => D.sec.has(d.si.id)).map((/** @type {GunDersi} */ d) => d.si),
     D.tarih
   );
   D.mesgul = false;
@@ -357,13 +360,14 @@ export async function dersSecKaydet() {
 async function ogrenciQRYaz(og, siniflar, tarih) {
   // Pencere açıkken başka yoldan alınmış olabilir: yazmadan önce tekrar bak
   const yaz = siniflar.filter(
-    si => !S.yoklamalar.some(y => y.sinifId === si.id && y.ogrenciId === og.id && y.tarih === tarih)
+    (/** @type {Sinif} */ si) =>
+      !S.yoklamalar.some(y => y.sinifId === si.id && y.ogrenciId === og.id && y.tarih === tarih)
   );
   let ok = true;
   setSyncing(true);
   try {
     await Promise.all(
-      yaz.map(async si => {
+      yaz.map(async (/** @type {Sinif} */ si) => {
         const y = { ...yokAlan(si.id), ogrenciId: og.id, tarih, olusturma: Date.now() };
         const r = await db.collection('yoklamalar').add(y);
         kayitEkle('yoklamalar', Object.assign({ id: r && r.id }, y)); // art arda okutmada ikinci kez yazılmasın
@@ -372,7 +376,7 @@ async function ogrenciQRYaz(og, siniflar, tarih) {
     try {
       _poll('yoklamalar');
     } catch (e) {}
-    showToast('✓ ' + og.ad + ' — ' + siniflar.map(s => s.ad).join(', '));
+    showToast('✓ ' + og.ad + ' — ' + siniflar.map((/** @type {Sinif} */ s) => s.ad).join(', '));
   } catch (e) {
     ok = false;
     showToast(

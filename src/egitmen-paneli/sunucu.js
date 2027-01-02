@@ -56,6 +56,7 @@ export async function egVeriTazele() {
   egVeriYerlestir(d);
   return d;
 }
+/** @param {Function} v */
 export function ata_egApi(v) {
   return (egApi = v);
 }

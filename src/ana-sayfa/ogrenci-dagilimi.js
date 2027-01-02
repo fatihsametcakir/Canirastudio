@@ -152,6 +152,7 @@ function ogDagilimHesapla() {
     dondurulmus
   };
 }
+/** @param {HTMLElement} ov */
 function ogbSigdir(ov) {
   const p = ov.querySelector('.ogb'),
     ic = ov.querySelector('.ogb-ic');
@@ -163,6 +164,7 @@ function ogbSigdir(ov) {
     ic.style.zoom = z;
   }
 }
+/** @param {PointerEvent} [ev] */
 export function ogKartBilgiAc(ev) {
   if (ev) {
     ev.stopPropagation();
@@ -180,6 +182,7 @@ export function ogKartBilgiAc(ev) {
   ov.style.cssText =
     'position:fixed;inset:0;z-index:9999;background:rgba(8,8,14,.72);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:max(20px,calc(env(safe-area-inset-top,0px) + 8px)) 20px max(20px,env(safe-area-inset-bottom,0px));';
   ov.onclick = () => ov.remove();
+  /** @param {number} sayi @param {string} etiket @param {string} renk */
   const satir = (sayi, etiket, renk) =>
     '<div style="display:flex;align-items:center;gap:10px;padding:5px 10px;margin-bottom:4px;background:var(--surface2);border:1.5px solid color-mix(in srgb,' +
     renk +
@@ -192,6 +195,7 @@ export function ogKartBilgiAc(ev) {
     '<span style="font-size:13.5px;color:var(--text2);line-height:1.3;">' +
     etiket +
     '</span></div>';
+  /** @param {string} txt @param {string} renk */
   const etiket = (txt, renk) =>
     '<span style="font-size:9px;font-weight:700;letter-spacing:.08em;padding:2px 6px;border-radius:6px;background:' +
     renk +

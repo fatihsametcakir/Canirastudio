@@ -38,6 +38,7 @@ export async function waSablonYukle() {
     } catch (e2) {}
   }
   // Ayarlar sayfasındaki alanları doldur
+  /** @param {string} id */
   const el = id => document.getElementById(id);
   if (el('wa-tpl-doldu')) el('wa-tpl-doldu').value = WA_SABLON.doldu;
   if (el('wa-tpl-yakın')) el('wa-tpl-yakın').value = WA_SABLON.yakin;

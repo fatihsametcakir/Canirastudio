@@ -60,6 +60,7 @@ function dersIptalCiz() {
     'Отменённая неделя пропускается как праздник: цепочка занятий, остаток, дата окончания, возврат и оплата преподавателя пересчитываются автоматически.'
   );
   const kutu = document.getElementById('iptal-icerik');
+  /** @param {Tarih} ts */
   const chip = ts => {
     const gecti = ts < bugun;
     if (iptalli.has(ts)) return '';
@@ -158,7 +159,7 @@ export async function dersIptalKaydet(onayli) {
       const v = fresh.data();
       const iptal = [...new Set([...(v.iptalTarihleri || []), ...tarihler])].sort();
       const iptalGiris = iptalGirisEkle(v, tarihler);
-      const kayitlar = (v.kayitlar || []).map(k => {
+      const kayitlar = (v.kayitlar || []).map((/** @type {Kayit} */ k) => {
         if (!dusulecek.has(id + '|' + k.id)) return k;
         const dus = Math.min(k.manuelHak || 0, tarihler.length);
         if (dus <= 0) return k;
@@ -206,7 +207,7 @@ export function iptalKilitliMi(si, ts) {
   return iptalGectiMi(si, ts) && ((si && si.iptalGiris) || {})[ts] !== bugunTarih();
 }
 // {iptal edilen gün: girildiği gün}. Yalnız bugün girilenler tutulur; öncekiler zaten kilitlidir
-/** @param {Sinif} si */
+/** @param {Sinif} si @param {Tarih[]} tarihler */
 export function iptalGirisEkle(si, tarihler) {
   const b = bugunTarih(),
     var_ = si.iptalTarihleri || [],
@@ -214,7 +215,7 @@ export function iptalGirisEkle(si, tarihler) {
   Object.entries(si.iptalGiris || {}).forEach(([k, v]) => {
     if (v === b && var_.includes(k)) o[k] = v;
   });
-  tarihler.forEach(ts => {
+  tarihler.forEach((/** @type {Tarih} */ ts) => {
     if (!var_.includes(ts)) o[ts] = b;
   });
   return o;
@@ -234,7 +235,9 @@ export function dersIptalKaldir(siId, tarih) {
       setSyncing(true);
       try {
         const fresh = await db.collection('siniflar').doc(siId).get();
-        const iptal = ((fresh.exists && fresh.data().iptalTarihleri) || []).filter(x => x !== tarih);
+        const iptal = ((fresh.exists && fresh.data().iptalTarihleri) || []).filter(
+          (/** @type {Tarih} */ x) => x !== tarih
+        );
         await db.collection('siniflar').doc(siId).update({ iptalTarihleri: iptal });
         sinifOlayEkle(siId, 'ders_iptal', null, null, { ozet: formatDate(tarih) + ' ders iptali kaldırıldı' });
         kayitYenile('siniflar', siId, { iptalTarihleri: iptal });

@@ -6,6 +6,7 @@ import { uyeTuruAd } from './uye-turu.js';
 import { S } from '../cekirdek/durum.js';
 import { dersSiniri } from '../hesap/ders-saati.js';
 
+/** @param {string} d */
 export function donmaTarihUzun(d) {
   return new Date(d + 'T00:00:00').toLocaleDateString(LC(), { day: 'numeric', month: 'long', weekday: 'long' });
 }

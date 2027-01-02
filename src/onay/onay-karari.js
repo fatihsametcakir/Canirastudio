@@ -14,7 +14,7 @@ import { IK } from '../yonetim/islem-kaydi-durumu.js';
 import { ogrenciOlayEkle } from '../ogrenci/olay-kaydi.js';
 import { odemeIptalEt } from '../odeme/odeme-iptal-kaydi.js';
 
-/** @param {string} id */
+/** @param {string} id @param {string} karar */
 export async function onayKarar(id, karar) {
   try {
     const x = (await fsTumBelgeler('onay_talepleri')).find(z => z.id === id);
@@ -129,6 +129,7 @@ export async function onayKarar(id, karar) {
 }
 
 // Başka modüllerden değiştirilebilen değerler
+/** @param {Function} v */
 export function ata_onayKarar(v) {
   return (onayKarar = v);
 }

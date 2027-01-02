@@ -31,7 +31,7 @@ function p2(n) {
 function iso(y, m, d) {
   return y + '-' + p2(m + 1) + '-' + p2(d);
 }
-/** @param {string} v */
+/** @param {string} v @param {HTMLInputElement} inp */
 function degerYaz(inp, v) {
   inp.value = v;
   inp.dispatchEvent(new Event('input', { bubbles: true }));
@@ -253,6 +253,7 @@ function saatAc(inp) {
     } else if (a === 'kapat') kapat();
   });
 }
+/** @param {HTMLInputElement} inp */
 function ac(inp) {
   if (inp.disabled || inp.readOnly) return;
   kapat();
@@ -264,6 +265,7 @@ function ac(inp) {
   else takvimAc(inp);
 }
 /* Boş tarih kutusunda telefonun dilindeki 'gg.aa.yyyy' yerine uygulamanın dilindeki kalıp yazar (teknik adı: localized placeholder) */
+/** @param {HTMLInputElement} i */
 function bosYaz(i) {
   if (i.type !== 'date') return;
   const l = loc(),
@@ -299,6 +301,7 @@ function bosTarihKur() {
   document.addEventListener('change', bosPlan, true);
   bosTara();
 }
+/** @param {MouseEvent | PointerEvent | TouchEvent} e */
 function hedef(e) {
   var t = e.target;
   if (!t || !t.closest) return null;

@@ -31,7 +31,7 @@ export async function gecmisIzin(gecmis, ad) {
   return true;
 }
 /* Ders iptali ve telafi: günü/saati geçtiyse, girildiği gün bittikten sonra sahip dahil kimse kaldıramaz */
-/** @param {boolean} gecmis @param {string} baslik @param {string} mesaj */
+/** @param {boolean} gecmis @param {string} baslik @param {string} mesaj @param {Function} cb */
 export function gecmisOnay(gecmis, baslik, mesaj, cb) {
   if (gecmis) {
     showToast(
@@ -44,6 +44,7 @@ export function gecmisOnay(gecmis, baslik, mesaj, cb) {
 }
 
 /* Geçmiş tarihe eklemeden önce uyarı (ortada) */
+/** @param {Function} cb */
 export function gecmiseEkleOnay(cb) {
   confirm_(
     L3('Geçmişe Kaydedilsin mi?', 'Save to a Past Date?', 'Сохранить прошедшей датой?'),

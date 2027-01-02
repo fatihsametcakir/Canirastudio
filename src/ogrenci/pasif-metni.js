@@ -18,9 +18,11 @@ export function pasifHakListe(ogId) {
   });
   return r;
 }
+/** @param {number} v */
 export function pasifHakSayi(v) {
   return (v > 0 ? '+' : '−') + Math.abs(v);
 }
+/** @param {{ ad: string, sinifId: string, v: number }[]} l */
 export function pasifSifirMetni(l) {
   // onay penceresindeki not
   if (!l.length) return '';
@@ -37,7 +39,7 @@ export function pasifOlayMetin(g) {
   if (!p) return null;
   const l = p.liste || [],
     s = l.length === 1 ? pasifHakSayi(l[0].v) : '';
-  const arti = l.some(x => x.v > 0),
+  const arti = l.some((/** @type {{ ad: string, sinifId: string, v: number }} */ x) => x.v > 0),
     iade =
       p.iade > 0
         ? L3('İade yapıldı: ', 'Refunded: ', 'Возврат: ') + Number(p.iade).toLocaleString(LC()) + ' ₺'
@@ -59,7 +61,12 @@ export function pasifOlayMetin(g) {
       ? L3(s + ' Dersi Varken Pasife Alındı', 'Deactivated With ' + s + ' Lessons', 'Отключён с уроками: ' + s)
       : t('olay_genel_pasif'),
     alt: [
-      l.map(x => x.ad + (s ? '' : ' ' + pasifHakSayi(x.v) + ' ' + t('ders'))).join(' · '),
+      l
+        .map(
+          (/** @type {{ ad: string, sinifId: string, v: number }} */ x) =>
+            x.ad + (s ? '' : ' ' + pasifHakSayi(x.v) + ' ' + t('ders'))
+        )
+        .join(' · '),
       iade,
       l.length ? L3('Dersler sıfırlandı', 'Lessons reset', 'Уроки обнулены') : '',
       g.ozet || ''

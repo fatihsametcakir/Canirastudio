@@ -44,7 +44,7 @@ export async function toggleDondur() {
     await donmaKaydet(
       CUR_SINIF,
       CUR_KAYIT,
-      x => {
+      (/** @type {Kayit} */ x) => {
         const { donmaBas, donmaSon, ...kal } = x;
         return { ...kal, donduruldu: false };
       },

@@ -25,11 +25,15 @@ export function ogrenciOlayKaydi(ogrenciId, sinifId, sinifAdi, olay, eskiDeger, 
   };
 }
 // Öğrenci durumu + geçmiş olayları (+ iade) tek seferde; yazılamazsa ekrandaki veri de değişmez
-/** @param {string} id @param {any} [odemeler] */
+/** @param {string} id @param {any} [odemeler] @param {{ durum: Durum, pasifTarih?: number }} alan */
 export async function durumTekKayit(id, alan, olaylar, odemeler) {
   const ops = [
     { col: 'ogrenciler', id, update: alan },
-    ...(odemeler || []).map(x => ({ col: 'odemeler', id: x.id, update: { iade: x.iade } })),
+    ...(odemeler || []).map((/** @type {{ iade: Iade, id: string }} */ x) => ({
+      col: 'odemeler',
+      id: x.id,
+      update: { iade: x.iade }
+    })),
     ...olaylar.map(o => ({ col: 'ogrenciGecmisi', add: o }))
   ];
   let ids;
@@ -48,10 +52,10 @@ export async function durumTekKayit(id, alan, olaylar, odemeler) {
     );
   }
   const bas = ops.length - olaylar.length;
-  olaylar.forEach((o, i) => {
+  olaylar.forEach((o, /** @type {number} */ i) => {
     if (!S.ogrenciGecmisi.some(g => g.id === ids[bas + i])) kayitEkle('ogrenciGecmisi', { ...o, id: ids[bas + i] });
   });
-  (odemeler || []).forEach(x => {
+  (odemeler || []).forEach((/** @type {{ iade: Iade, id: string }} */ x) => {
     kayitYenile('odemeler', x.id, { iade: x.iade });
   });
   const o = S.ogrenciler.find(z => z.id === id);

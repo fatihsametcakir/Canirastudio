@@ -57,12 +57,14 @@ export function dansAd(id) {
   });
   return x ? x.ad : String(id) === 'bachata' ? 'Bachata' : '—';
 }
+/** @param {string} ad */
 export function dansAdCevir(ad) {
   if (!ad || typeof LANG === 'undefined' || LANG === 'tr') return ad || '';
   var k = String(ad).toLocaleLowerCase('tr-TR').trim(),
     s = DANS_SOZ[k];
   return s ? (LANG === 'ru' ? s[1] : s[0]) : ad;
 }
+/** @param {string} s */
 function dansEsc(s) {
   return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 }
@@ -85,7 +87,7 @@ async function dansYukle() {
 /* Parametreler kartı */
 export let DANS_TASLAK = [];
 export function dansTaslakYukle() {
-  DANS_TASLAK = dansListe().map(function (x) {
+  DANS_TASLAK = dansListe().map(function (/** @type {{ ad: string, id: string }} */ x) {
     return { id: x.id, ad: x.ad };
   });
 }
@@ -196,6 +198,7 @@ export function dansFiltreGoster() {
   });
   return Object.keys(set).length > 1;
 }
+/** @param {HTMLElement} wrap */
 export function DANS_SATIR(wrap) {
   if (!dansFiltreGoster()) return;
   var r = document.createElement('div');
@@ -257,6 +260,7 @@ export function openDansGelir() {
     } catch (x) {}
   }
 }
+/** @param {number} d */
 export function dgAyGit(d) {
   var p = DG_AY.split('-').map(Number);
   var n = new Date(p[0], p[1] - 1 + d, 1);
@@ -285,7 +289,7 @@ function renderDansGelir() {
     return;
   }
   var grup = {};
-  dansListe().forEach(function (d) {
+  dansListe().forEach(function (/** @type {{ ad: string, id: string }} */ d) {
     grup[d.id] = { ad: d.ad, gelir: 0, aktif: 0, sinifler: [] };
   });
   S.siniflar.forEach(function (si) {
@@ -310,6 +314,7 @@ function renderDansGelir() {
       return b.gelir - a.gelir;
     });
   var toplam = h.toplamGelir || 0;
+  /** @param {number | SayiYaziOlabilir} v */
   var pay = function (v) {
     return toplam > 0 ? Math.max(0, Math.round((v / toplam) * 100)) : 0;
   };
@@ -321,6 +326,7 @@ function renderDansGelir() {
     '</span><b>' +
     dgPara(toplam) +
     '</b></div></div>';
+  /** @param {string} ad @param {number} gelir @param {string} [altSatirlar] @param {string} [ek] */
   var blok = function (ad, gelir, altSatirlar, ek) {
     return (
       '<div class="ts-sube"><div class="ts-sube-ad">' +
@@ -347,7 +353,7 @@ function renderDansGelir() {
         .sort(function (a, b) {
           return b.gelir - a.gelir;
         })
-        .map(function (s) {
+        .map(function (/** @type {{ ad: string, gelir: number }} */ s) {
           return (
             '<div class="ts-satir" style="font-size:12px;"><span style="overflow:hidden;text-overflow:ellipsis;">' +
             dansEsc(s.ad) +
@@ -408,6 +414,7 @@ export function baslat() {
   (function () {
     var o = /** @type {any} */ (openSinifModal);
     if (typeof o !== 'function' || o.__dans) return;
+    /** @param {string} [id] */
     var w = function (id) {
       var r = o.apply(this, arguments);
       try {
@@ -417,7 +424,7 @@ export function baslat() {
           t('secin') +
           '</option>' +
           dansListe()
-            .map(function (d) {
+            .map(function (/** @type {{ ad: string, id: string }} */ d) {
               return '<option value="' + dansEsc(d.id) + '">' + dansEsc(dansAdCevir(d.ad)) + '</option>';
             })
             .join('');

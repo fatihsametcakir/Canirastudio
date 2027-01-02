@@ -18,15 +18,18 @@ function ikDeger(v) {
     v.aciklama,
     v.pasif ? L3('Pasif', 'Inactive', 'Неактивен') : ''
   ];
-  if (v.gecmis) p.push(v.gecmis.map(g => ikItibar(g.tarih) + ' ' + ikTl(g.tutar)).join(', '));
+  if (v.gecmis)
+    p.push(v.gecmis.map((/** @type {TarihliTutar} */ g) => ikItibar(g.tarih) + ' ' + ikTl(g.tutar)).join(', '));
   if (v.studyolar)
     p.push(v.studyolar.map(s => s.ad + (s.pasif ? ' (' + L3('Pasif', 'Inactive', 'Неактивен') + ')' : '')).join(', '));
   return p.filter(Boolean).join(' · ') || JSON.stringify(v).slice(0, 160);
 }
+/** @param {string} d */
 const ikItibar = d => L3(ikTar(d) + ' itibarıyla', 'from ' + ikTar(d), 'с ' + ikTar(d));
 /* Uzun metinde (WhatsApp şablonu, form metni) baştaki ve sondaki aynı kelimeler yazılmaz */
 /** @param {string} e @param {string} y */
 function ikKirp(e, y) {
+  /** @param {string} v */
   const kes = v => (v.length > 160 ? v.slice(0, 160) + '…' : v);
   if (e.length < 60 || y.length < 60) return [kes(e), kes(y)];
   const E = e.split(' '),
@@ -37,6 +40,7 @@ function ikKirp(e, y) {
   while (s < E.length - b && s < Y.length - b && E[E.length - 1 - s] === Y[Y.length - 1 - s]) s++;
   b = Math.max(0, b - 2);
   s = Math.max(0, s - 2);
+  /** @param {string[]} L */
   const al = L => (b ? '… ' : '') + kes(L.slice(b, L.length - s).join(' ')) + (s ? ' …' : '');
   return [al(E), al(Y)];
 }
@@ -46,7 +50,7 @@ function ikKirp(e, y) {
 export function ikIc(k, ad, e, y) {
   const r = [],
     kira = /KiraGecmisi$/.test(k),
-    ait = x => [ad, x].filter(Boolean).join(' · '),
+    ait = (/** @type {string} */ x) => [ad, x].filter(Boolean).join(' · '),
     kim = y.ad || (kira ? ikTar(y.tarih) : ''),
     alan = a => ait([kim, a].filter(Boolean).join(' · ')),
     yok = L3('Kaldırıldı', 'Removed', 'Удалено'),
@@ -55,16 +59,18 @@ export function ikIc(k, ad, e, y) {
       bolMu(x)
         ? L3('Sınıflara Bölünür', 'Split Across Classes', 'Делится на группы')
         : L3('Sınıflara Bölünmez', 'Not Split', 'Не делится'),
-    bosMu = v => v === undefined || v === null || v === '',
-    tek = (z, a, f) => {
+    bosMu = (/** @type {number | string | undefined} */ v) => v === undefined || v === null || v === '',
+    tek = (/** @type {string} */ z, /** @type {string} */ a, /** @type {Function} */ f) => {
       if (!ikAyni(e[z], y[z]))
         r.push([a, bosMu(e[z]) ? '' : f(e[z]), bosMu(y[z]) ? (bosMu(e[z]) ? '' : yok) : f(y[z])]);
     };
   tek('ad', ad, String);
   if (e.gecmis || y.gecmis) {
+    /** @param {TarihliTutar[]} l */
     const sirala = l => [...(l || [])].sort((p, q) => (p.tarih < q.tarih ? -1 : 1));
-    let E = sirala(e.gecmis).filter(g => !(y.gecmis || []).some(q => ikAyni(g, q))),
-      Y = sirala(y.gecmis).filter(g => !(e.gecmis || []).some(q => ikAyni(g, q)));
+    let E = sirala(e.gecmis).filter(g => !(y.gecmis || []).some((/** @type {TarihliTutar} */ q) => ikAyni(g, q))),
+      Y = sirala(y.gecmis).filter(g => !(e.gecmis || []).some((/** @type {TarihliTutar} */ q) => ikAyni(g, q)));
+    /** @param {TarihliTutar} p @param {TarihliTutar} q */
     const al = (p, q) => {
       E = E.filter(g => g !== p);
       Y = Y.filter(g => g !== q);
@@ -101,13 +107,16 @@ export function ikIc(k, ad, e, y) {
   tek('aciklama', alan(L3('Açıklama', 'Note', 'Примечание')), String);
   if ((kira || k === 'ekGiderler') && !e.gecmis && bolMu(e) !== bolMu(y)) r.push([alan(''), bol(e), bol(y)]);
   if (!!e.pasif !== !!y.pasif) {
+    /** @param {{ ad: string, id: string, studyolar: { ad: string, id: number }[], pasif?: boolean }} x */
     const d = x => L3(...(x.pasif ? ['Pasif', 'Inactive', 'Неактивно'] : ['Aktif', 'Active', 'Активно']));
     r.push([alan(L3(...IK_ALAN.durum)), d(e), d(y)]);
   }
   if (!ikAyni(e.studyolar, y.studyolar)) {
     const a = alan(L3('Stüdyo', 'Studio', 'Студия')),
       f = ikAlan('ayarlar', 'studyolar', e.studyolar, y.studyolar);
-    ((f && f[3]) || []).forEach(x => r.push(...ikCift('studyolar', a, x[0], x[1])));
+    ((f && f[3]) || []).forEach((/** @type {({ ad: string, id: number } | null)[]} */ x) =>
+      r.push(...ikCift('studyolar', a, x[0], x[1]))
+    );
   }
   return r.length ? r : [[alan(''), '', L3('Değişti', 'Changed', 'Изменено')]];
 }
@@ -154,7 +163,7 @@ export function ikSatirlar(o, atla) {
     if (IK_SESSIZ.includes(k) || IK_YOK.includes(k) || (atla || []).includes(k)) return;
     const al = IK_ALAN[k],
       ad = k === 'liste' ? '' : al ? L3(al[0], al[1], al[2]) : k,
-      f = v =>
+      f = (/** @type {boolean | number | string | null} */ v) =>
         v === null || v === undefined || v === ''
           ? ''
           : al && al[3] && typeof v !== 'object'
@@ -167,12 +176,14 @@ export function ikSatirlar(o, atla) {
             x.length === 2 && (typeof x[0] !== 'object' || x[0] === null) && (typeof x[1] !== 'object' || x[1] === null)
         )
       ) {
-        const bir = i =>
+        const bir = (/** @type {number} */ i) =>
             l
-              .map(x => x[i])
-              .filter(x => x !== null)
+              .map((/** @type {(string | null)[]} */ x) => x[i])
+              .filter((/** @type {string | null} */ x) => x !== null)
               .map(f)
-              .map((x, n) => (k === 'aylar' && n ? x.replace(/^.* (?=\d+$)/, '') : x)) // 'Sınıf dönemi 4, 5, 6'
+              .map((/** @type {string} */ x, /** @type {number} */ n) =>
+                k === 'aylar' && n ? x.replace(/^.* (?=\d+$)/, '') : x
+              ) // 'Sınıf dönemi 4, 5, 6'
               .join(', '),
           es = bir(0),
           yn = bir(1);

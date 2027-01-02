@@ -82,17 +82,17 @@ export function giderRaporuPdf() {
         esc(satir[0] || '') +
         '</td><td class="r">' +
         esc(
-          satir.filter(function (x) {
+          satir.filter(function (/** @type {string} */ x) {
             return /₺/.test(x);
           })[0] || ''
         ) +
         '</td></tr>' +
         satir
           .slice(1)
-          .filter(function (x) {
+          .filter(function (/** @type {string} */ x) {
             return !/^[+\-−]?[\d.,\s]+₺$/.test(x);
           })
-          .map(function (x) {
+          .map(function (/** @type {string} */ x) {
             return '<tr><td colspan="2" class="n">' + esc(x) + '</td></tr>';
           })
           .join('') +
@@ -159,7 +159,7 @@ function dugme() {
 export function baslat() {
   sarmala(
     'renderGiderRapor',
-    r =>
+    (/** @type {Function} */ r) =>
       function () {
         var x = r.apply(this, arguments);
         try {

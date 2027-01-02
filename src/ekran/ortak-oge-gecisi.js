@@ -21,12 +21,14 @@ export function baslat() {
     },
     true
   );
+  /** @param {HTMLElement[]} adlar */
   function bitir(adlar) {
     adlar.forEach(function (e) {
       if (e && e.style) e.style.viewTransitionName = '';
     });
     document.documentElement.classList.remove('vt-akt');
   }
+  /** @param {Function} guncelle @param {HTMLElement} once @param {Function} sonra */
   function gec(guncelle, once, sonra) {
     var adlar = [];
     try {
@@ -61,8 +63,8 @@ export function baslat() {
   {
     sarmala(
       'openSinifDetay',
-      asil =>
-        function (id) {
+      (/** @type {Function} */ asil) =>
+        function (/** @type {string} */ id) {
           var kaynak = KAYNAK;
           KAYNAK = null;
           var ben = this,
@@ -88,7 +90,7 @@ export function baslat() {
   {
     sarmala(
       'goBack',
-      geri =>
+      (/** @type {Function} */ geri) =>
         function () {
           var ben = this,
             arg = arguments,

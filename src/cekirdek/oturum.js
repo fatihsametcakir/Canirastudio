@@ -102,6 +102,7 @@ export function yetkiJwtUid(tk) {
     return '';
   }
 }
+/** @param {string} tk */
 export function yetkiJwtEposta(tk) {
   try {
     const p = JSON.parse(atob(tk.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));

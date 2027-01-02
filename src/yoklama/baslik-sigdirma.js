@@ -25,7 +25,7 @@ export function baslat() {
     }).observe(b, { childList: true, characterData: true, subtree: true });
   sarmala(
     'openModal',
-    o =>
+    (/** @type {Function} */ o) =>
       function () {
         var r = o.apply(this, arguments);
         try {

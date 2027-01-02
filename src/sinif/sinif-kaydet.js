@@ -20,7 +20,7 @@ import { sinifOlayEkle } from './sinif-gecmisi.js';
 import { ONAY_ISLEM, OnayGecersiz } from '../onay/onay-islemleri.js';
 
 // Formdaki tarihe göre yeni liste; hatalıysa {hata}
-/** @param {Sinif} si */
+/** @param {Sinif} si @param {string} gun */
 export function kaymaFormOku(si, gun) {
   const v = document.getElementById('si-kayma').value,
     L = (si.donemGunKayma || []).slice(),
@@ -219,11 +219,12 @@ export async function sinifLegacyKiraTemizle() {
   setSyncing(false);
 }
 // 'Yeni Gündeki İlk Ders' kaydının yanına yazılacak eski/yeni ders günü (yalnızca geçmiş bilgisi; hesap okumaz)
+/** @param {Sinif} eski */
 export function kaymaGunleri(eski, yeni) {
   const L = yeni.donemGunKayma || [];
   if (!L.length) return null;
   const G = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'],
-    gunu = x => (x ? G[new Date(x + 'T00:00:00').getDay()] : '');
+    gunu = (/** @type {Tarih | undefined} */ x) => (x ? G[new Date(x + 'T00:00:00').getDay()] : '');
   const y = gunu(L[L.length - 1]),
     gg = (eski.gunGecmisi || []).slice(-1)[0];
   const e = [
@@ -234,8 +235,9 @@ export function kaymaGunleri(eski, yeni) {
   return e ? { eski: e, yeni: y } : null;
 }
 // Sınıf düzenlemesinde hangi alanların değiştiğini tespit edip sinifGecmisi'ne kaydeder
-/** @param {string} sinifId */
+/** @param {string} sinifId @param {Sinif} eski @param {OnayEki | null} ek */
 export async function sinifDegisiklikleriGunlukle(sinifId, eski, yeni, ek) {
+  /** @param {string} id */
   const egAd = id => (id ? S.egitmenler.find(e => e.id === id)?.ad || '—' : '—');
   const alanlar = [
     { key: 'ad', olay: 'ad_degisti', fmt: v => v },
@@ -244,7 +246,11 @@ export async function sinifDegisiklikleriGunlukle(sinifId, eski, yeni, ek) {
     { key: 'donemGunKayma', olay: 'donem_kayma', fmt: v => (v && v.length ? formatDate(v[v.length - 1]) : '—') },
     { key: 'saat', olay: 'saat_degisti', fmt: v => v },
     { key: 'egitmenId', olay: 'egitmen_degisti', fmt: v => egAd(v) },
-    { key: 'paket', olay: 'paket_ucreti_degisti', fmt: v => (v || 0).toLocaleString(LC()) + ' ₺' },
+    {
+      key: 'paket',
+      olay: 'paket_ucreti_degisti',
+      fmt: (/** @type {number} */ v) => (v || 0).toLocaleString(LC()) + ' ₺'
+    },
     { key: 'tekders', olay: 'tekders_ucreti_degisti', fmt: v => (v || 0).toLocaleString(LC()) + ' ₺' }
   ];
   for (const a of alanlar) {
@@ -257,7 +263,7 @@ export async function sinifDegisiklikleriGunlukle(sinifId, eski, yeni, ek) {
 }
 
 export function baslat() {
-  ONAY_ISLEM.sinif_duzenle = async (a, ek) => {
+  ONAY_ISLEM.sinif_duzenle = async (/** @type {{ data: any, id: string }} */ a, /** @type {OnayEki} */ ek) => {
     const d = await db.collection('siniflar').doc(a.id).get();
     if (!d.exists) throw new OnayGecersiz();
     const eski = d.data();

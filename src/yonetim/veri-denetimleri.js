@@ -66,6 +66,7 @@ function ozelDersDenetimi(r) {
 // Tekrarlı ve ödemesiz sınıf kayıtları
 function sinifKaydiDenetimi(r) {
   // Başka sınıftan taşınmış mı? (geçmişte başka sınıftan 'çıkış' var ve bu sınıfa 'giriş' aynı günde / giriş kaydı yok)
+  /** @param {string} ogId @param {string} siId */
   const _tasinmisMi = (ogId, siId) => {
     const g = (S.ogrenciGecmisi || []).filter(e => e.ogrenciId === ogId);
     const cik = g.filter(e => e.olay === 'cikis' && e.sinifId && e.sinifId !== siId);

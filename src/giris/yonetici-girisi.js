@@ -14,7 +14,7 @@ import { setSyncing } from '../cekirdek/cizim.js';
 import { fsTumBelgeler } from '../cekirdek/firestore.js';
 
 // ── LOGIN SİSTEMİ ──────────────────────────────────────
-/** @param {string} id */
+/** @param {string} id @param {HTMLElement} btn */
 export function sifreGozToggle(id, btn) {
   const i = document.getElementById(id);
   if (!i) return;
@@ -183,7 +183,7 @@ export function cikisYap() {
     location.reload();
   });
 }
-/** @param {string} ogId */
+/** @param {string} ogId @param {string} ad */
 export function adminSifreSifirla(ogId, ad) {
   confirm_(
     'Şifreyi Sıfırla',

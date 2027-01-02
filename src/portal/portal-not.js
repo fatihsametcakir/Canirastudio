@@ -5,7 +5,7 @@ import { PORTAL_TOKEN } from './durum.js';
 import { fsTumBelgeler } from '../cekirdek/firestore.js';
 import { waHtmlEsc } from '../ortak/metin.js';
 
-/** @param {Ogrenci} og */
+/** @param {Ogrenci} og @param {HTMLElement} el */
 export function renderPortalNot(el, og) {
   el.innerHTML = `<div class="portal-card" style="margin-bottom:12px;">
     <div style="font-size:14px;font-weight:600;margin-bottom:4px;">${t('egitime_not_gonder')}</div>

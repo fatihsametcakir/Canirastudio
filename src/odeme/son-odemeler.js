@@ -129,7 +129,9 @@ export function sonOdemelerFiltre(tip) {
           hour: '2-digit',
           minute: '2-digit'
         });
-      const ayFmt = [...new Set((od.aylar || []).map(a => ogDonemNoG(a, od.ogrenciId, od.sinifId)))].join(', ');
+      const ayFmt = [
+        ...new Set((od.aylar || []).map((/** @type {string} */ a) => ogDonemNoG(a, od.ogrenciId, od.sinifId)))
+      ].join(', ');
       const siIdx = si ? S.siniflar.indexOf(si) : -1;
       const kRenk = siIdx >= 0 ? RENK_BAR[siIdx % RENK_BAR.length] : 'var(--purple)'; // sınıf rengi; sınıfsız (özel ders vb.) mor
       const odTikla = od._ozel

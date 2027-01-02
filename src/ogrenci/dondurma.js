@@ -47,7 +47,7 @@ export function dondurmaAc(siId, kayitId) {
           await donmaKaydet(
             siId,
             kayitId,
-            x => {
+            (/** @type {Kayit} */ x) => {
               const { donmaBas, donmaSon, ...kal } = x;
               return { ...kal, donduruldu: false };
             },
@@ -108,7 +108,7 @@ export function dondurmaAc(siId, kayitId) {
   donmaCiz();
   openModal('m-dondur');
 }
-/** @param {Sinif} si @param {Kayit} k @param {string} son @param {any} ogr */
+/** @param {Sinif} si @param {Kayit} k @param {string} son @param {any} ogr @param {Tarih} bas */
 export function donmaPlanla(si, k, bas, son, ogr) {
   // seçimin sonucu; hata varsa yalnız {hata,...}
   const bugun = bugunTarih(),
@@ -239,6 +239,7 @@ export function donmaTurSec(t) {
   if (DNM) DNM.tur = t;
 }
 function donmaOku() {
+  /** @param {string} id */
   const v = id => document.getElementById(id).value;
   return {
     bas: v('dnm-bas'),
@@ -248,7 +249,7 @@ function donmaOku() {
   };
 }
 // Bitiş takviminde yalnızca ders günleri açık: en az sayıdan kalan hakka kadar, her biri yeniden derse girdiği gün
-/** @param {Sinif} si @param {number} kalan */
+/** @param {Sinif} si @param {number} kalan @param {Tarih} bas */
 export function donmaBitisGunleri(si, bas, kalan) {
   const l = [];
   for (let n = donmaEnAz(kalan); n <= kalan; n++) l.push(donmaGun(donmaSonu(si, bas, n), 1));
@@ -273,6 +274,7 @@ export function donmaCiz() {
   donmaBitisListesi(si, k);
   const o = donmaOku(),
     r = donmaPlanla(si, k, o.bas, o.son, o.ogr);
+  /** @param {string} a @param {string} b */
   const sat = (a, b) => '<div class="dnm-sat"><span>' + a + '</span><b>' + b + '</b></div>';
   document.getElementById('dnm-ozet').className = 'dnm-ozet' + (r.hata ? ' hatali' : '');
   document.getElementById('dnm-ozet').innerHTML =

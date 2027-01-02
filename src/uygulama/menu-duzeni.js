@@ -112,6 +112,7 @@ function menuAltYazi() {
     e.textContent = d !== null ? d : mt(k);
   });
 }
+/** @param {HTMLElement} b */
 function satirYap(b) {
   if (b.classList.contains('mn-satir')) return;
   // Simge çizgisel SVG'ye çevrilmiş olabilir (ikon sistemi): ilk öğe <svg class="ik"> ise onu simge say
@@ -140,7 +141,7 @@ function satirYap(b) {
     (key ? '<small class="mn-s" data-mk="' + key + '"></small>' : '') +
     '</span><span class="mn-ok">›</span>';
 }
-/** @param {string} id */
+/** @param {string} id @param {HTMLElement} item */
 function baslikHazirla(item, id) {
   var t = item.querySelector('.acc-title');
   if (!t || t.querySelector('.mn-bt')) return;
@@ -163,6 +164,7 @@ function duzenle() {
   var body = document.querySelector('#drawer .drawer-body');
   if (!body || body.getAttribute('data-mn')) return;
   body.setAttribute('data-mn', '1');
+  /** @param {string} id */
   var $ = function (id) {
     return document.getElementById(id);
   };
@@ -170,6 +172,7 @@ function duzenle() {
   if (!hizli) return;
   var ayrac = hizli.nextElementSibling;
   if (ayrac && ayrac.style && /height:1px/.test(ayrac.getAttribute('style') || '')) ayrac.remove();
+  /** @param {string} k */
   function lbl(k) {
     var d = document.createElement('div');
     d.className = 'mn-grup';
@@ -193,6 +196,7 @@ function duzenle() {
   [].slice.call(document.querySelectorAll('#acc-veri .btn-danger')).forEach(function (b) {
     tb.appendChild(b);
   });
+  /** @param {string} id */
   var par = function (id) {
     var e = $(id);
     return e ? e.parentElement : null;
@@ -382,8 +386,8 @@ function onizle() {
 export function baslat() {
   sarmala(
     'accToggle',
-    _acc =>
-      function (id) {
+    (/** @type {Function} */ _acc) =>
+      function (/** @type {string} */ id) {
         var b = document.getElementById(id),
           ac = b && !b.classList.contains('open') && b.closest('#drawer');
         if (ac) {
@@ -406,7 +410,7 @@ export function baslat() {
   );
   sarmala(
     'drawerAc',
-    _da =>
+    (/** @type {Function} */ _da) =>
       function () {
         _da.apply(this, arguments);
         try {
@@ -418,8 +422,8 @@ export function baslat() {
   );
   sarmala(
     'yonetimSayfaAc',
-    _ys =>
-      function (fn) {
+    (/** @type {Function} */ _ys) =>
+      function (/** @type {Function} */ fn) {
         _ys.apply(this, arguments);
         try {
           var ov = document.getElementById('veri-kontrol');
@@ -437,7 +441,7 @@ export function baslat() {
   );
   sarmala(
     'renderEgitmenPanel',
-    _rep =>
+    (/** @type {Function} */ _rep) =>
       async function () {
         var r = await _rep.apply(this, arguments);
         try {

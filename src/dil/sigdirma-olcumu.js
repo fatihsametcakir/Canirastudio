@@ -1,6 +1,7 @@
 /* Dil sığdırma: yazının kutuya sığıp sığmadığını ölçer, en büyük sığan puntoyu bulur, eski hale döndürür */
 
 let BLOK = /^(DIV|P|UL|OL|LI|TABLE|SECTION|HEADER|FOOTER|NAV|FORM|H1|H2|H3|H4|H5|H6)$/i;
+/** @param {HTMLElement} el */
 export function oz(el) {
   // kendi metni var mı, blok çocuğu yok mu
   var kendi = false;
@@ -26,17 +27,20 @@ export function oz(el) {
   return kendi;
 }
 // Pencere açılırken ya da düğmeye basılıyken kutu geçici olarak küçük çizilir (transform: scale); ölçü her zaman gerçek boydan alınır
+/** @param {HTMLElement} el */
 function olcek(el) {
   var w = el.offsetWidth,
     r = w ? el.getBoundingClientRect().width : 0;
   return r && Math.abs(r - w) > 0.75 ? r / w : 1;
 }
+/** @param {HTMLElement} el */
 export function boy(el) {
   var r = el.getBoundingClientRect();
   return olcek(el) === 1 ? { width: r.width, height: r.height } : { width: el.offsetWidth, height: el.offsetHeight };
 }
 // Aynı satırdaki parçaların (simge + yazı, kalın + ince) üst kenarı birkaç piksel farklıdır: yeni satır, parça önceki satırın ortasından aşağıda başlıyorsa sayılır.
 // Üst kenarı yuvarlayıp karşılaştırma YAPMA: sonuç öğenin ekrandaki yerine göre değişir, tek satırlık yazı bazen iki satır sayılıp hiç küçültülmez
+/** @param {HTMLElement} el */
 export function satirSay(el) {
   var r = document.createRange();
   r.selectNodeContents(el);
@@ -57,7 +61,7 @@ export function satirSay(el) {
   return n;
 }
 // Uygulamanın kendi satır içi stilleri (örn. font-size:11.5px) silinmesin: ilk değer saklanır, sıfırlamada aynen geri yazılır
-/** @param {string} p @param {string} v @param {number} [imp] */
+/** @param {string} p @param {string} v @param {number} [imp] @param {Oge} el */
 export function sp(el, p, v, imp) {
   var o = el.__orj;
   if (!o) {
@@ -69,6 +73,7 @@ export function sp(el, p, v, imp) {
   el.__sA = el.getAttribute('style');
 }
 // Geri yazarken stil metni birebir eski haliyle döner (uygulamadaki [style*="font-size:11px"] gibi CSS kuralları eşleşmeye devam etsin); araya başka değişiklik girdiyse yalnızca bizim özellikler geri alınır
+/** @param {Oge} el */
 export function geri(el) {
   var o = el.__orj;
   if (!o) return;
@@ -83,6 +88,7 @@ export function geri(el) {
   el.__orj = null;
   el.__sO = el.__sA = undefined;
 }
+/** @param {Oge} el */
 export function sifirla(el) {
   var d = el.__ds;
   if (!d) return;
@@ -99,6 +105,7 @@ export function sifirla(el) {
   kayit.delete(el);
 }
 // Yazı, iç boşluğa (padding) taşmadan kutunun içeriğine sığmalı (rozet/hap kenarına değmesin)
+/** @param {HTMLElement} el */
 export function icTasar(el) {
   var cs = getComputedStyle(el),
     ic = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0),
@@ -120,9 +127,11 @@ export function icTasar(el) {
   // İç boşluğu olmayan öğe yazısı kadar geniştir: tam oturması taşma değildir (yoksa hangi puntoda olursa olsun 'sığmadı' sayılıp büyük kalıyordu)
   return b.width / olcek(el) > cw + (ic ? -1 : 1);
 }
+/** @param {HTMLElement} el */
 export function uzunMu(el) {
   return (el.textContent || '').replace(/\s+/g, ' ').trim().length > 40;
 }
+/** @param {HTMLElement} el */
 function disTasar(el) {
   // yazı, onu kırpan/saran üst kutunun (kart, açılır grup, pencere) sağ kenarından taşıyor mu
   var r = document.createRange();
@@ -143,30 +152,34 @@ function disTasar(el) {
   }
   return b.right > innerWidth;
 }
+/** @param {HTMLElement} el */
 export function sorunlu(el) {
   return (uzunMu(el) ? false : satirSay(el) > 1) || el.scrollWidth > el.clientWidth + 1 || icTasar(el) || disTasar(el);
 }
 // Listeyi turlara böler: bir turda iç içe iki öğe birlikte işlenmez (iç öğe, dıştaki bittikten sonraki turda)
+/** @param {((HTMLElement | string)[] | { T: { h: number, l: number, w: number }, el: HTMLElement })[]} l */
 export function turAyir(l, al) {
   var set = new Set(l.map(al)),
     simdi = [],
     sonra = [];
-  l.forEach(function (x) {
-    var ic = false;
-    for (var a = al(x).parentElement; a && a !== document.body; a = a.parentElement)
-      if (set.has(a)) {
-        ic = true;
-        break;
-      }
-    (ic ? sonra : simdi).push(x);
-  });
+  l.forEach(
+    function (/** @type {(HTMLElement | string)[] | { T: { h: number, l: number, w: number }, el: HTMLElement }} */ x) {
+      var ic = false;
+      for (var a = al(x).parentElement; a && a !== document.body; a = a.parentElement)
+        if (set.has(a)) {
+          ic = true;
+          break;
+        }
+      (ic ? sonra : simdi).push(x);
+    }
+  );
   return [simdi, sonra];
 }
 /* HIZ (Fatih 22 Aralık: EN/RU'da kart açmak çok yavaş; teknik adı: layout thrashing -> batched read/write):
      öğeler tek tek değil HEP BİRLİKTE küçültülür: önce hepsine yazılır, sonra hepsi okunur. Döngü içinde yaz-oku-yaz-oku YAPMA:
      her okuma tarayıcıya tüm sayfayı yeniden hesaplatır. */
 // Sığan en büyük puntoyu ikiye bölerek arar (binary search): 17 yerine en çok 6 ölçüm. yaz(x,k) puntoyu uygular, tamam(x) sığdı mı; sonuç x.k (sığmazsa -1)
-/** @param {number} son */
+/** @param {number} son @param {Function} yaz @param {Function} tamam */
 export function enBuyuk(L, son, yaz, tamam) {
   L.forEach(function (x) {
     x.k = x.lo = 0;

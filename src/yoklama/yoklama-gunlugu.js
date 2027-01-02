@@ -9,6 +9,7 @@ import { SUBE, subeAktifMi, subeVarsayilanId } from '../sube/sube-verisi.js';
 // ── Yoklama Günlüğü: kim, ne zaman, hangi sınıf/tarih için yoklama kaydetti (yönetici / eğitmen) ──
 let YLOG = [],
   YLOG_FILTRE = 'hepsi';
+/** @param {string} k */
 export function yoklamaSekme(k) {
   ['yoklama', 'gunluk', 'devamsiz'].forEach(x => {
     const b = document.getElementById('yk-tab-' + x);

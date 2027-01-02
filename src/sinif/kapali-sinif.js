@@ -7,8 +7,8 @@ import { t } from '../dil/ceviri.js';
 export function baslat() {
   sarmala(
     'renderSinifDetay',
-    o =>
-      function (siId) {
+    (/** @type {Function} */ o) =>
+      function (/** @type {string | null} */ siId) {
         var r = o.apply(this, arguments);
         try {
           var si = S.siniflar.find(function (x) {

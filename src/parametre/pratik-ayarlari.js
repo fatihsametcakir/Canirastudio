@@ -147,7 +147,7 @@ export function gaPratikIptalKaydetForm() {
   closeModal('m-pratik-iptal');
   gaPratikIptalKaydet(tarih, document.getElementById('pi-ad').value.trim());
 }
-/** @param {string} tarih */
+/** @param {string} tarih @param {string} ad */
 export async function gaPratikIptalKaydet(tarih, ad) {
   const liste = (GIDER_AYARLARI.pratikIptalTarihleri || []).filter(x => x !== tarih);
   liste.push(tarih);

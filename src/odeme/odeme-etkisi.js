@@ -19,6 +19,7 @@ export function odemeEtki(orijinal, data) {
   } catch (e) {}
   var cift = [[orijinal.ogrenciId, orijinal.sinifId]];
   if (d.ogrenciId !== orijinal.ogrenciId || d.sinifId !== orijinal.sinifId) cift.push([d.ogrenciId, d.sinifId]);
+  /** @param {string[]} c */
   var oku = function (c) {
     var si = S.siniflar.find(function (x) {
         return x.id === c[1];
@@ -88,7 +89,7 @@ export function odemeEtkiYeni(data) {
   var oku = function () {
       return hesaplaKayit(data.ogrenciId, data.sinifId);
     },
-    v = function (h) {
+    v = function (/** @type {HakSonucu} */ h) {
       return h.hak > 0 ? h.hak : -(h.borc || 0);
     },
     a = oku(),
@@ -133,10 +134,10 @@ export function odEtkiSayi(v) {
 }
 export function odEtkiMetin(l) {
   return l
-    .filter(function (x) {
+    .filter(function (/** @type {DersEtkisi} */ x) {
       return x.degisti;
     })
-    .map(function (x) {
+    .map(function (/** @type {DersEtkisi} */ x) {
       return (x.ad ? x.ad + ': ' : '') + odEtkiSayi(x.once.v) + ' → ' + odEtkiSayi(x.sonra.v);
     })
     .join('\n');
@@ -225,7 +226,7 @@ export function baslat() {
   });
   sarmala(
     'openOdemeModal',
-    ac =>
+    (/** @type {Function} */ ac) =>
       function () {
         var r = ac.apply(this, arguments);
         odEtkiGoster();

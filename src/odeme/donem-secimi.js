@@ -32,7 +32,7 @@ const donemKartAd = x => {
 };
 let olcCizim = null;
 /* en uzun tarihin eni, punto başına (em); seçili kutu kalın yazdığından kalın ölçülür */
-/** @param {string[]} liste */
+/** @param {string[]} liste @param {HTMLElement} el */
 function donemTarihEni(el, liste) {
   try {
     olcCizim = olcCizim || document.createElement('canvas').getContext('2d');
@@ -86,6 +86,7 @@ export function buildAyGrid(ogId, siId, editId, koru) {
   // Takvim ayı yerine sınıfın KENDİ dönemleri (Dönem Başlangıç Tarihi'nden itibaren
   // 4'er haftalık bloklar) gösterilir — bkz. sinifDonemAraligi/sinifGuncelDonemIndex.
   const guncelIdx = sinifGuncelDonemIndex(si);
+  /** @param {Date} dt */
   const donemFmt = dt => dt.toLocaleDateString(LC(), { day: 'numeric', month: 'long' });
   // Sınıfın 1. döneminden başlayıp güncel dönemin birkaç ötesine kadar TÜM
   // dönemler listelenir — geçmiş bir dönemi düzenlerken (örn. sınıfın açıldığı
@@ -248,6 +249,7 @@ export function buildAyGrid(ogId, siId, editId, koru) {
   const uyariEl = document.getElementById('od-ay-eski-uyari');
   if (uyariEl) uyariEl.style.display = eskiFormatliUyari ? 'block' : 'none';
 }
+/** @param {Oge} el @param {string} k @param {string} [ekler] */
 export function toggleAy(el, k, ekler) {
   if (OD_BASKA.has(k) && !OD_AYLAR.includes(k)) {
     showToast(

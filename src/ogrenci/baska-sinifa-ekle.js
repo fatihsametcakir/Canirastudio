@@ -56,6 +56,7 @@ function ogeKapat() {
     ata_CB_ACIK(false);
   }
 }
+/** @param {HTMLElement} alan */
 export function ogeAc(alan) {
   cbKapat();
   var liste = ogeDiger();
@@ -230,7 +231,7 @@ export function ogDetaySinifEkleSec() {
 export function baslat() {
   sarmala(
     'cbKapat',
-    k =>
+    (/** @type {Function} */ k) =>
       function () {
         ogeKapat();
         return k.apply(this, arguments);
@@ -238,7 +239,7 @@ export function baslat() {
   );
   sarmala(
     'openOgDetay',
-    f =>
+    (/** @type {Function} */ f) =>
       function () {
         OGE_SEC = [];
         return f.apply(this, arguments);

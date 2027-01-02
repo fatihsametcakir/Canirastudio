@@ -66,6 +66,7 @@ function ozelOgEgitmenAdlari(og) {
     .filter(Boolean)
     .join(', ');
 }
+/** @param {string} v */
 export function ozelOgEgitmenSec(v) {
   OZEL_OG_EG = v;
   renderOzel();
@@ -108,6 +109,7 @@ export function renderOzel() {
   }
   // Kayıt sırası: her öğrencinin ilk özel paketinin oluşturulma tarihine göre (en eski önce)
   // reduce kullanılıyor (Math.min(...array) yerine) — çok sayıda paket kaydı olsa bile çökme riski olmasın
+  /** @param {Ogrenci} og */
   const ilkPaketZamani = og => {
     const paketleri = S.ozelPaketler.filter(p => p.ogrenciId === og.id);
     if (!paketleri.length) return Infinity;

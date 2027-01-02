@@ -27,7 +27,7 @@ function bitir() {
 export function baslat() {
   sarmala(
     'bildirimlerAc',
-    _ba =>
+    (/** @type {Function} */ _ba) =>
       async function () {
         var ozetOn = {};
         try {
@@ -82,7 +82,7 @@ export function baslat() {
   );
   _ok = onayKarar;
   if (_ok) {
-    ata_onayKarar(function (id, karar) {
+    ata_onayKarar(function (/** @type {string} */ id, /** @type {string} */ karar) {
       if (karar !== 'reddet') return _ok.apply(this, arguments);
       bitir();
       var b = document.querySelector('[onclick*="' + id + '"][onclick*="reddet"]');

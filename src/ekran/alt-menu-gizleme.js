@@ -15,6 +15,7 @@ let P = 0,
 /** Menünün tam inme miktarı bir kez ölçülür (eskiden her kaydırma olayında yeniden ölçülüyordu)
  * @type {WeakMap<any, [number, number]>} */
 let boylar = new WeakMap();
+/** @param {HTMLElement} n */
 function tamInis(n) {
   const k = boylar.get(n);
   if (k && k[0] === innerHeight) return k[1];
@@ -143,7 +144,7 @@ export function baslat() {
     if (typeof o !== 'function') return;
     sarmala(
       f,
-      o =>
+      (/** @type {Function} */ o) =>
         function () {
           ayarla(false);
           return o.apply(this, arguments);

@@ -37,8 +37,8 @@ function pasifDondurEngel(ogId, k) {
 export function baslat() {
   sarmala(
     'ogrenciPasifeAlAkis',
-    _p =>
-      function (id) {
+    (/** @type {Function} */ _p) =>
+      function (/** @type {string} */ id) {
         var og = S.ogrenciler.find(function (o) {
           return o.id === id;
         });
@@ -58,7 +58,7 @@ export function baslat() {
   );
   sarmala(
     'toggleDondur',
-    _t =>
+    (/** @type {Function} */ _t) =>
       async function () {
         var si = S.siniflar.find(function (s) {
           return s.id === CUR_SINIF;
@@ -74,8 +74,8 @@ export function baslat() {
   );
   sarmala(
     'ogDetayDondurKayit',
-    _d =>
-      function (siId, kayitId) {
+    (/** @type {Function} */ _d) =>
+      function (/** @type {string} */ siId, /** @type {string} */ kayitId) {
         var si = S.siniflar.find(function (x) {
           return x.id === siId;
         });

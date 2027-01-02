@@ -31,6 +31,7 @@ export function ooCiz() {
   const p = S.ozelPaketler.find(x => x.id === OO_PAKET);
   if (!p) return;
   const og = S.ogrenciler.find(o => o.id === p.ogrenciId);
+  /** @param {number | SayiYaziOlabilir} n */
   const tl = n => (Number(n) || 0).toLocaleString(LC()) + ' ₺';
   const toplam = Number(p.tutar) || 0,
     odenen = ozelPaketOdenen(p),
@@ -87,7 +88,7 @@ export function ooDuzenle(id) {
   document.getElementById('oo-kaydet').textContent = '✓ Kaydet';
   document.getElementById('oo-iptal').style.display = '';
 }
-/** @param {OzelPaket} p */
+/** @param {OzelPaket} p @param {OzelOdeme[]} liste */
 async function ooYazCekirdek(p, liste) {
   const sirali = [...liste].sort((a, b) => (a.tarih || '').localeCompare(b.tarih || ''));
   const temiz = liste.map(o => ({ ...o, id: o.id === 'legacy' ? ooYeniId() : o.id }));
@@ -187,7 +188,7 @@ export async function ooKaydet() {
 }
 
 export function baslat() {
-  ONAY_ISLEM.ozel_odeme = async (a, ek) => {
+  ONAY_ISLEM.ozel_odeme = async (a, /** @type {OnayEki} */ ek) => {
     const pd = await db.collection('ozelPaketler').doc(a.paketId).get();
     if (!pd.exists) throw new OnayGecersiz();
     const p = { ...pd.data(), id: a.paketId };

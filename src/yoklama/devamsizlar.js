@@ -20,6 +20,7 @@ function devamsizOgrencileriHesapla() {
           .filter(o => o && (o.durum || 'aktif') === 'aktif')
       );
       aktifOgList.forEach(og => {
+        /** @param {Tarih} tarih */
         const geldiMi = tarih =>
           S.yoklamalar.some(y => y.sinifId === si.id && y.ogrenciId === og.id && y.tarih === tarih);
         const [t1, t2, t3] = sonTarihler;
@@ -46,6 +47,7 @@ export function devamsizTabSec(tab) {
   document.getElementById('devamsiz-tab-3').classList.toggle('active', tab === '3');
   renderDevamsiz();
 }
+/** @param {string} key */
 export function toggleDevamsizGrup(key) {
   if (DEVAMSIZ_ACIK.has(key)) DEVAMSIZ_ACIK.delete(key);
   else DEVAMSIZ_ACIK.add(key);
@@ -98,6 +100,7 @@ function renderDevamsiz() {
 }
 
 // Başka modüllerden değiştirilebilen değerler
+/** @param {Set<any>} v */
 export function ata_DEVAMSIZ_ACIK(v) {
   return (DEVAMSIZ_ACIK = v);
 }

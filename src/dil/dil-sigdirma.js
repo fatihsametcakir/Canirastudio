@@ -21,9 +21,10 @@ import { LANG } from './ceviri.js';
 import { trkMetin, trkRev } from './turkce-karsiligi.js';
 
 export let __trkHata;
+/** @param {((HTMLElement | string)[])[]} liste */
 function uygula(liste) {
   while (liste.length) {
-    var t = turAyir(liste, function (x) {
+    var t = turAyir(liste, function (/** @type {(HTMLElement | string)[]} */ x) {
       return x[0];
     });
     liste = t[1];
@@ -44,6 +45,7 @@ function uygula(liste) {
       var el = x.el,
         cs = x.cs,
         d = x.d;
+      /** @param {Oge} e @param {CSSStyleDeclaration} c */
       function lhOlc(e, c) {
         var v = c.lineHeight;
         if (/px$/.test(v)) return parseFloat(v);
@@ -74,7 +76,7 @@ function uygula(liste) {
     enBuyuk(
       L,
       11,
-      function (x, k) {
+      function (x, /** @type {SayiYaziOlabilir} */ k) {
         var oran = 1 - k * 0.035;
         x.d.l.forEach(function (q) {
           sp(q.e, 'font-size', Math.round(q.f * oran * 2) / 2 + 'px', 1);
@@ -131,6 +133,7 @@ function __trkSifirla() {
 }
 /* Hız: yalnız YENİ ya da DEĞİŞEN öğe sığdırılır (incremental update). Damga = öğenin yazısı, sınıfı, üst kutusunun genişliği ve yazısı;
      aynıysa önceki sonuç geçerlidir. Gizli öğenin sonucu da saklanır (sekmeye dönünce yeniden hesaplanmaz) */
+/** @param {HTMLElement} el */
 function damga(el) {
   var a = el.parentElement || el;
   return (
@@ -248,7 +251,7 @@ function trKilit() {
       ).push(x);
     });
     if (!sapan.length) break;
-    var ay = turAyir(sapan, function (x) {
+    var ay = turAyir(sapan, function (/** @type {{ T: { h: number, l: number, w: number }, el: HTMLElement }} */ x) {
         return x.el;
       }),
       L = ay[0];
@@ -262,7 +265,7 @@ function trKilit() {
         mw: false,
         k: ['width', 'min-width', 'max-width', 'height', 'box-sizing']
       };
-      el.querySelectorAll('*').forEach(function (c) {
+      el.querySelectorAll('*').forEach(function (/** @type {Element} */ c) {
         if (c.closest('svg')) return;
         var f = parseFloat(getComputedStyle(c).fontSize);
         if (f && !c.children.length) x.d.l.push({ e: c, f: f });
@@ -281,7 +284,7 @@ function trKilit() {
       kayit.add(el);
     });
     // Kutu eni sabit olduğundan sonuç yalnız yazıya, sınıfa, puntoya ve kutuya bağlı: aynısı daha önce bulunduysa ölçmeden yazılır (memoization)
-    var yaz = function (x, k) {
+    var yaz = function (x, /** @type {number} */ k) {
         var oran = 1 - k * 0.03;
         x.d.l.forEach(function (q) {
           sp(q.e, 'font-size', Math.round(q.f * oran * 2) / 2 + 'px', 1);
@@ -299,7 +302,7 @@ function trKilit() {
         x.T.w,
         x.T.l,
         x.d.l
-          .map(function (q) {
+          .map(function (/** @type {{ e: HTMLElement, f: number }} */ q) {
             return q.f;
           })
           .join()
@@ -424,7 +427,7 @@ function hepsi() {
 }
 // Seçili düğmenin yazısı kalındır: punto, hangisi seçilirse seçilsin sığacak kadar olur (basınca yazılar büyüyüp küçülmesin)
 let TUVAL;
-/** @param {number} en */
+/** @param {number} en @param {HTMLElement[]} k */
 function seciliyeGore(k, en) {
   var s = k.filter(function (c) {
     return c.classList.contains('active');

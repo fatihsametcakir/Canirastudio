@@ -6,6 +6,7 @@ import { sinifAcilisBilgisi } from './sinif-acilisi.js';
 import { seviyeHap } from './sinif-seviyesi.js';
 
 export function baslat() {
+  /** @param {number | string} x */
   function esc(x) {
     return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
@@ -13,8 +14,8 @@ export function baslat() {
   }
   sarmala(
     'renderSinifDetay',
-    rs =>
-      function (siId) {
+    (/** @type {Function} */ rs) =>
+      function (/** @type {string | null} */ siId) {
         var r = rs.apply(this, arguments);
         try {
           var si = S.siniflar.find(function (s) {
@@ -22,9 +23,11 @@ export function baslat() {
           });
           var h = document.querySelector('#sinif-detay-content .sinif-detay-header');
           if (!si || !h) return r;
+          /** @param {number} [n] */
           var tl = function (n) {
             return (Number(n) || 0).toLocaleString(LC());
           };
+          /** @param {string} ic @param {string} [c] */
           var hp = function (ic, c) {
             return '<span class="sd-hap' + (c ? ' ' + c : '') + '">' + ic + '</span>';
           };

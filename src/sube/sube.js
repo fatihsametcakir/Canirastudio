@@ -84,15 +84,16 @@ export async function subeYukle() {
 export function baslat() {
   (function () {
     const c0 = db.collection;
-    db.collection = function (col) {
+    db.collection = function (/** @type {string} */ col) {
       const o = c0(col),
         a = o.add,
         d = o.doc;
       o.add = x => a(subeEtiketle(col, x, true));
-      o.doc = id => {
+      o.doc = (/** @type {string} */ id) => {
         const r = d(id),
           st = r.set;
-        r.set = x => st(subeEtiketle(col, x, false));
+        r.set = (/** @type {{ doldu: string, genel: string, hatirla: string, kampanya: string, yakin: string }} */ x) =>
+          st(subeEtiketle(col, x, false));
         return r;
       };
       return o;

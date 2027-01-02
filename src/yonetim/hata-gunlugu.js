@@ -75,6 +75,7 @@ function hataLogCiz() {
     el.innerHTML = '<div class="empty" style="padding:30px 0;"><div class="empty-text">Hata kaydı yok. 🎉</div></div>';
     return;
   }
+  /** @param {string} x */
   const esc = x =>
     String(x == null ? '' : x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   el.innerHTML = l

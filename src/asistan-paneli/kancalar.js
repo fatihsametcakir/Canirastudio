@@ -9,7 +9,7 @@ import { LANG, t } from '../dil/ceviri.js';
 export function baslat() {
   sarmala(
     'applyLang',
-    o =>
+    (/** @type {Function} */ o) =>
       function () {
         const r = o.apply(this, arguments);
         try {
@@ -30,8 +30,8 @@ export function baslat() {
   (function () {
     sarmala(
       'loginModeSet',
-      o =>
-        function (mod) {
+      (/** @type {Function} */ o) =>
+        function (/** @type {string} */ mod) {
           o(mod);
           const f = document.getElementById('login-asistan-fields');
           if (f) f.style.display = mod === 'asistan' ? 'block' : 'none';

@@ -34,7 +34,7 @@ export function openOdemeDetay(ogId, siId) {
   const list = ogSiOd(ogId, siId).sort((a, b) => (b.olusturma || 0) - (a.olusturma || 0));
   odemeDetayBaslik(og ? (og.ad + ' ' + (og.soyad || '')).trim() : '', si ? si.ad : '');
   const el = document.getElementById('m-odeme-detay-content');
-  const tl = n => (Number(n) || 0).toLocaleString(LC()) + ' ₺',
+  const tl = (/** @type {number | undefined} */ n) => (Number(n) || 0).toLocaleString(LC()) + ' ₺',
     yontemAd = { nakit: '💵 Nakit', kart: '💳 Kart', havale: '🏦 Havale/EFT' };
   const AY = [
     'Ocak',

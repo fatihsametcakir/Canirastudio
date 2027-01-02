@@ -3,7 +3,7 @@ import { formatDate } from '../cekirdek/tarih.js';
 import { LC, t } from '../dil/ceviri.js';
 import { ogDonemNoG } from '../hesap/ogrenci-donemleri.js';
 
-/** @param {Ogrenci} og */
+/** @param {Ogrenci} og @param {HTMLElement} el */
 export async function renderPortalOdemeler(el, og) {
   const odemeler = S.odemeler
     .filter(o => o.ogrenciId === og.id)

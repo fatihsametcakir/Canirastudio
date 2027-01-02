@@ -17,10 +17,12 @@ let n = 0,
 /* Buton ve pop-up standardı sınıflayıcı */
 
 const IK = { onay: '?', uyari: '!', bilgi: 'i', hata: '×', sil: '!' };
+/** @param {string} t */
 const TEMIZ = t => (t || '').trim().replace(/^[^\wÇĞİÖŞÜçğıöşü]+/, '');
 const NO = /^(Çıkış|Sil\b|Kalıcı|Reddet|Kaldır|Delete|Remove|Удалить)/i;
 const VZ = /^(İptal|Vazgeç|Kapat|Cancel|Close|Отмена|Закрыть)/i;
 const OK = /^(Kaydet|Onayla|Evet|Tamam|Ekle|Save|Confirm|Yes|Сохранить|Да)/i;
+/** @param {HTMLElement} b */
 function butonSinifla(b) {
   if (b.dataset.fix) return;
   const t = TEMIZ(b.textContent);
@@ -46,7 +48,7 @@ function butonSinifla(b) {
 function sinifla(kok) {
   (kok && kok.querySelectorAll ? kok : document).querySelectorAll('button.btn,a.btn').forEach(butonSinifla);
 }
-/** @param {string} tip */
+/** @param {string} tip @param {HTMLElement} sheet @param {HTMLElement} baslikEl */
 function cerceve(sheet, tip, baslikEl) {
   sheet.classList.remove('t-onay', 't-uyari', 't-bilgi', 't-hata', 't-sil');
   sheet.classList.add('tip', 't-' + tip);
@@ -223,8 +225,14 @@ export function baslat() {
   })();
   sarmala(
     'confirm_',
-    _c =>
-      function (title, desc, cb, a, okMetin) {
+    (/** @type {Function} */ _c) =>
+      function (
+        /** @type {string} */ title,
+        /** @type {string} */ desc,
+        /** @type {Function} */ cb,
+        /** @type {boolean | undefined} */ a,
+        /** @type {string | undefined} */ okMetin
+      ) {
         _c.apply(this, arguments);
         const sh = document.querySelector('#m-confirm .confirm-sheet'),
           ok = document.getElementById('confirm-ok');
@@ -240,7 +248,7 @@ export function baslat() {
   );
   sarmala(
     'uyariPencere',
-    _u =>
+    (/** @type {Function} */ _u) =>
       function (o) {
         const p = _u(o);
         const uygula = () => {

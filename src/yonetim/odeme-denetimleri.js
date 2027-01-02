@@ -30,6 +30,7 @@ export function ilkOdemeGunuDenetimi(r, _zincirMap) {
         if (!ods.length) return;
         const d = new Date(ods[0].tarih + 'T00:00:00');
         if (isNaN(d.getTime()) || d.getDay() === gn) return;
+        /** @param {Date} dt */
         const gunAd = dt => dt.toLocaleDateString('tr-TR', { weekday: 'long' });
         // Haftayı Pazartesi'den başlatıp ödeme gününü sınıf gününe göre "önce/sonra" ayır
         const _odG = (d.getDay() + 6) % 7,
@@ -197,6 +198,7 @@ export function tekrarDonemDenetimi(r) {
       (grup[od.ogrenciId + '|' + od.sinifId] = grup[od.ogrenciId + '|' + od.sinifId] || []).push(od);
   });
   // Geçmiş kaydı olmayan eski taşımalar: öğrenci şu an başka bir sınıfta kayıtlı ve orada, bu sınıftaki son ödemesinden SONRA/AYNI günde ödemesi var
+  /** @param {string} ogId @param {string} siId @param {Odeme[]} ods */
   const _baskaSinifaGecmis = (ogId, siId, ods) => {
     const son =
       ods
@@ -218,8 +220,8 @@ export function tekrarDonemDenetimi(r) {
     const [ogId, siId] = g.split('|');
     const si = S.siniflar.find(x => x.id === siId);
     const harita = {};
-    grup[g].forEach(od =>
-      (od.aylar || []).forEach(a => {
+    grup[g].forEach((/** @type {Odeme} */ od) =>
+      (od.aylar || []).forEach((/** @type {string} */ a) => {
         (harita[a] = harita[a] || []).push(od.tarih || '?');
       })
     );

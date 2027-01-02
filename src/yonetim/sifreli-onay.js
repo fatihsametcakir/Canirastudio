@@ -4,7 +4,7 @@ import { drawerAc, drawerKapat } from '../ortak/yan-menu.js';
 import { girisHataKaydet, girisHataSifirla, girisKilitMesaj, girisKilitSaniye } from '../giris/giris-kilidi.js';
 
 let _SIFRELI_ISLEM = null;
-/** @param {string} baslik @param {string} mesaj */
+/** @param {string} baslik @param {string} mesaj @param {Function} islem */
 export function sifreliOnayAc(baslik, mesaj, islem, opts) {
   opts = opts || {};
   if (typeof drawerKapat === 'function') drawerKapat();
@@ -16,7 +16,7 @@ export function sifreliOnayAc(baslik, mesaj, islem, opts) {
   if (kart) kart.classList.toggle('so-tehlike', !!opts.tehlike);
   const liste = document.getElementById('so-onay-liste');
   liste.innerHTML = '';
-  (opts.satirlar || []).forEach(x => {
+  (opts.satirlar || []).forEach((/** @type {{ t: string, uyari?: boolean }} */ x) => {
     const d = document.createElement('div');
     d.className = 'so-satir' + (x.uyari ? ' uyari' : '');
     d.textContent = x.t;
@@ -42,6 +42,7 @@ export function sifreliOnayVazgec() {
 export async function sifreliOnayUygula() {
   const hata = document.getElementById('so-onay-hata'),
     btn = document.getElementById('so-onay-btn');
+  /** @param {string} m */
   const goster = m => {
     hata.textContent = m;
     hata.style.display = 'block';

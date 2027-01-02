@@ -9,6 +9,7 @@ const _listeners = {};
 export function _poll(col) {
   // Tüm dokümanları say sayfalı çek (Firestore REST max 300/sayfa)
   const taban = `${FS_API}/${col}?pageSize=300&key=${FS_KEY}`;
+  /** @param {string} url */
   function fetchAll(url, acc) {
     return fsFetch(url)
       .then(r => r.json())
@@ -29,6 +30,7 @@ export function _poll(col) {
 }
 const _intervals = {};
 export let _paused = false;
+/** @param {string} col @param {Function} cb */
 function _startPoll(col, cb) {
   _listeners[col] = cb;
   _poll(col);
@@ -50,8 +52,8 @@ export function baslat() {
   });
   // db compat wrapper
   db = {
-    collection: col => ({
-      onSnapshot: (cb, errCb) => {
+    collection: (/** @type {string} */ col) => ({
+      onSnapshot: (/** @type {Function} */ cb, /** @type {Function} */ errCb) => {
         _startPoll(col, docs => {
           cb({ docs: docs.map(d => ({ id: d.id, data: () => ({ ...d }), exists: true })), empty: docs.length === 0 });
         });
@@ -92,7 +94,7 @@ export function baslat() {
           empty: !belgeler.length
         };
       },
-      doc: id => ({
+      doc: (/** @type {string} */ id) => ({
         update: data => {
           {
             const red = yazmaReddi(col, 'update', data);
@@ -113,7 +115,7 @@ export function baslat() {
               return d;
             });
         },
-        set: data =>
+        set: (/** @type {{ doldu: string, genel: string, hatirla: string, kampanya: string, yakin: string }} */ data) =>
           yazmaReddi(col, 'set', data) ||
           fsFetch(`${FS_API}/${col}/${id}?key=${FS_KEY}`, {
             method: 'PATCH',
@@ -145,11 +147,13 @@ export function baslat() {
         const red = yazmaReddi(o.col, o.sil ? 'delete' : o.add ? 'add' : 'update', o.add || o.update);
         if (red) await red;
       }
-      const ids = ops.map(o =>
-        o.add && !o.id ? Array.from(crypto.getRandomValues(new Uint8Array(20)), b => H[b % 62]).join('') : o.id
+      const ids = ops.map(
+        (
+          /** @type {{ col: string, id?: string, update?: { kayitlar?: any, durum?: Durum, pasifTarih?: number, iade?: Iade, okulOgrencisi?: boolean }, add?: any }} */ o
+        ) => (o.add && !o.id ? Array.from(crypto.getRandomValues(new Uint8Array(20)), b => H[b % 62]).join('') : o.id)
       );
       await fsTopluCommit(
-        ops.map((o, i) =>
+        ops.map((o, /** @type {SayiYaziOlabilir} */ i) =>
           o.sil
             ? { delete: kok + o.col + '/' + o.id, currentDocument: { exists: true } }
             : o.add

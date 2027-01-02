@@ -11,6 +11,7 @@ import { SUBE, subeVarsayilanId } from '../sube/sube-verisi.js';
 import { studyoListe, studyoSube } from '../sube/studyo-verisi.js';
 import { listeFarklari } from '../ortak/liste-farklari.js';
 
+/** @param {string} x */
 function esc(x) {
   return String(x == null ? '' : x)
     .replace(/&/g, '&amp;')
@@ -339,6 +340,7 @@ export function thSec(id) {
   }
 }
 /* ---------- STÜDYO SAYFASI: Pasife Al ---------- */
+/** @param {{ ad: string, id: number }} x */
 function stdKayitli(x) {
   var b = SUBE.liste.find(function (y) {
     return y.id === STD_SUBE;
@@ -429,7 +431,7 @@ function ozListeCiz() {
 export function baslat() {
   sarmala(
     'ozStdCiz',
-    _osc =>
+    (/** @type {Function} */ _osc) =>
       function () {
         _osc.apply(this, arguments);
         ozListeCiz();
@@ -437,7 +439,7 @@ export function baslat() {
   );
   sarmala(
     'studyoSayfaCiz',
-    _ssc =>
+    (/** @type {Function} */ _ssc) =>
       function () {
         _ssc.apply(this, arguments);
         stdListeCiz();

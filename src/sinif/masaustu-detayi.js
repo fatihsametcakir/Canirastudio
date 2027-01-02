@@ -40,7 +40,7 @@ export function ata_INLINE_SINIF(v) {
 export function baslat() {
   sarmala(
     'renderSiniflar',
-    _renderSiniflarOrj =>
+    (/** @type {Function} */ _renderSiniflarOrj) =>
       function () {
         inlineKaldir('sinif-detay');
         _renderSiniflarOrj.apply(this, arguments);

@@ -94,6 +94,7 @@ function ydTrTarih(iso) {
 function ydTrSaat(iso) {
   return new Date(iso).toLocaleTimeString('tr-TR', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit' });
 }
+/** @param {boolean} [zorla] */
 export async function yedekDurumYukle(zorla) {
   const ozet = document.getElementById('yd-ozet'),
     grid = document.getElementById('yd-grid');

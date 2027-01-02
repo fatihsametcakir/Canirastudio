@@ -17,12 +17,14 @@ export let SU_TIP = '',
   ST_BASLADI = false,
   /** @type {any} */ ST_AKTIF = null;
 const suAd = () => L3('Şifremi Unuttum', 'Forgot My Password', 'Забыл(а) пароль');
+/** @param {string} t */
 export const stTipAd = t =>
   t === 'asistan'
     ? L3('Asistan', 'Assistant', 'Ассистент')
     : t === 'egitmen'
       ? L3('Eğitmen', 'Instructor', 'Преподаватель')
       : L3('Öğrenci', 'Student', 'Ученик');
+/** @param {string} tip */
 export function sifreUnuttumAc(tip) {
   SU_TIP = tip;
   const as = tip === 'asistan',
@@ -72,8 +74,11 @@ export function sifreTalepBasla(gelince) {
   if (ST_BASLADI || !YETKI_SAHIP_MI) return;
   ST_BASLADI = true;
   db.collection('sifre_talepleri').onSnapshot(
-    s => {
-      ST_LISTE = s.docs.map(x => ({ ...x.data(), id: x.id }));
+    (/** @type {{ docs: { data: Function, exists: boolean, id: string }[], empty: boolean }} */ s) => {
+      ST_LISTE = s.docs.map((/** @type {{ data: Function, exists: boolean, id: string }} */ x) => ({
+        ...x.data(),
+        id: x.id
+      }));
       gelince();
     },
     e => console.warn('sifre-talep', e)
@@ -125,7 +130,7 @@ export function ata_ST_AKTIF(v) {
 export function baslat() {
   sarmala(
     'applyLang',
-    o =>
+    (/** @type {Function} */ o) =>
       function () {
         const r = o.apply(this, arguments);
         ciz();

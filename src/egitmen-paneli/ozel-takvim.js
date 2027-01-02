@@ -29,14 +29,17 @@ function pzt(t) {
   d.setDate(d.getDate() + (g === 0 ? -6 : 1 - g));
   return d;
 }
+/** @param {string | undefined} s */
 function dk(s) {
   var m = /^(\d{1,2}):(\d{2})/.exec(s || '');
   return m ? +m[1] * 60 + +m[2] : null;
 }
+/** @param {string} s */
 function slot(s) {
   var m = dk(s);
   return m == null ? null : Math.round((m - B * 60) / 30);
 }
+/** @param {number} x */
 function sureSlot(x) {
   return Math.max(1, Math.round((x || 1) / 0.5));
 }
@@ -51,7 +54,7 @@ function std() {
 }
 /** @param {string} id */
 function stdAd(id) {
-  var x = std().find(function (y) {
+  var x = std().find(function (/** @type {{ ad: string, grup: string, id: string }} */ y) {
     return String(y.id) === String(id);
   });
   return x ? x.ad : 'Stüdyo ' + id;
@@ -63,9 +66,10 @@ function stdKisa(id) {
     b = /^b/.test(String(id));
   return m ? (b ? 'B' : 'S') + m[1] : ad.replace(/\s+/g, '').slice(0, 3);
 }
+/** @param {number | string} sec */
 function stdSecenek(sec) {
   var g = {};
-  std().forEach(function (x) {
+  std().forEach(function (/** @type {{ ad: string, grup: string, id: string }} */ x) {
     (g[x.grup || ''] = g[x.grup || ''] || []).push(x);
   });
   return (
@@ -82,7 +86,7 @@ function stdSecenek(sec) {
           esc(etiket) +
           '">' +
           g[k]
-            .map(function (x) {
+            .map(function (/** @type {{ ad: string, grup: string, id: string }} */ x) {
               return (
                 '<option value="' +
                 esc(x.id) +
@@ -108,6 +112,7 @@ function ilkAd(id) {
   return o ? esc(o.ad || '') : '—';
 }
 /* ── Takvim ── */
+/** @param {number} n */
 export function egOtHafta(n) {
   HAFTA = new Date(HAFTA.getTime() + n * 7 * 86400000);
   egRender();
@@ -122,6 +127,7 @@ export function egOtTakvimHtml() {
     ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
     ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб']
   );
+  /** @param {Date} d */
   var ay = function (d) {
     return d.toLocaleDateString(LC(), { day: 'numeric', month: 'long' });
   };
@@ -179,10 +185,10 @@ export function egOtTakvimHtml() {
         return { k: 'benim', x: x };
       });
     var dolu = (EG.doluSeanslar || [])
-      .filter(function (x) {
+      .filter(function (/** @type {DoluSaat} */ x) {
         return x.tarih === t && slot(x.saat) != null;
       })
-      .map(function (x) {
+      .map(function (/** @type {DoluSaat} */ x) {
         return { k: 'dolu', x: x };
       });
     benim.concat(dolu).forEach(function (o) {
@@ -239,6 +245,7 @@ function uyariHesapla() {
   if (!tarih || !saat) return;
   var a1 = /** @type {number} */ (dk(saat)),
     a2 = a1 + Math.round(sure * 60);
+  /** @param {OzelSeans} x */
   var kes = function (x) {
     var b1 = dk(x.saat);
     if (b1 == null) return false;
@@ -265,7 +272,7 @@ function uyariHesapla() {
           return x.id !== EG_DUZENLE;
         })
       )
-      .some(function (x) {
+      .some(function (/** @type {OzelSeans} */ x) {
         return String(x.studyo || 1) === String(st) && kes(x);
       });
     if (ayni) {
@@ -288,7 +295,7 @@ function uyariHesapla() {
     );
   }
 }
-/** @param {string} id */
+/** @param {string} id @param {Tarih} [tarih0] @param {string} [saat0] */
 export function egDersForm(id, tarih0, saat0) {
   ata_EG_DUZENLE(id || null);
   var x = id
@@ -317,6 +324,7 @@ export function egDersForm(id, tarih0, saat0) {
   document.getElementById('m-kayit-islem-title').textContent = x ? t('eg_ders_duzenle') : t('eg_ders_planla');
   var sureler = [0.5, 1, 1.5, 2];
   if (x && sureler.indexOf(x.sure) < 0) sureler.push(x.sure);
+  /** @param {string} a @param {string} b @param {string} c */
   var tr = function (a, b, c) {
     return esc(L3(a, b, c));
   };
@@ -433,8 +441,8 @@ export function baslat() {
   SLOT = (S - B) * 2;
   sarmala(
     'egRenderOzel',
-    ro =>
-      function (el) {
+    (/** @type {Function} */ ro) =>
+      function (/** @type {HTMLElement} */ el) {
         ro.apply(this, arguments);
         try {
           var ilkKart = el.querySelector('.portal-card');
@@ -450,14 +458,16 @@ export function baslat() {
   egDersUyari = uyariHesapla;
   sarmala(
     'egVeriYerlestir',
-    yer =>
+    (/** @type {Function} */ yer) =>
       function (d) {
         var r = yer.apply(this, arguments);
         try {
-          EG.studyolar = ((d && d.studyolar) || []).map(function (x) {
-            return guvenliDeger(x);
-          });
-          EG.doluSeanslar = ((d && d.doluSeanslar) || []).map(function (x) {
+          EG.studyolar = ((d && d.studyolar) || []).map(
+            function (/** @type {{ ad: string, grup: string, id: string }} */ x) {
+              return guvenliDeger(x);
+            }
+          );
+          EG.doluSeanslar = ((d && d.doluSeanslar) || []).map(function (/** @type {DoluSaat} */ x) {
             return guvenliDeger(x);
           });
         } catch (e) {}

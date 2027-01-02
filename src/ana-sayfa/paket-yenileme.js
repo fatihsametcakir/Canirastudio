@@ -4,6 +4,7 @@ import { hesaplaKayit } from '../hesap/ders-hakki.js';
 
 // ── RENDER ─────────────────────────────────────────────
 // Paket yenileme: iki durum — paketi bitti (ders hakkı ≤0) ve son ders kaldı (ders hakkı 1). Ana Sayfa ve Ödemeler aynı kuralı kullanır
+/** @param {YenilemeSatiri} x */
 export function yenHak(x) {
   return x.hesap ? x.hesap.hak : x.kayit.hak;
 }

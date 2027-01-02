@@ -185,6 +185,7 @@ export function kayitCeviriGuncelSay(dil) {
   showToast('Kaydettiğinizde ' + dil.toUpperCase() + ' çevirisi güncel sayılacak.');
 }
 export function kayitMetinAlanlariOku() {
+  /** @param {string} id */
   const g = id => {
     const e = document.getElementById(id);
     return e ? e.value.trim() : '';

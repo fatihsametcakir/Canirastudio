@@ -42,6 +42,7 @@ export function odemeSatirSigdir() {
 
 // Ödemeler > Özel Dersler > Paketler: öğrencinin paketlerini pop-up'ta gösterir (ekran değiştirmez)
 // Başlık tek satırda kalsın: sığmıyorsa puntoyu küçült (alt satıra atma)
+/** @param {Oge} el */
 export function baslikSigdir(el) {
   if (!el) return;
   el.style.whiteSpace = 'nowrap';

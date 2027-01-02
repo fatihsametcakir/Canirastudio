@@ -25,6 +25,7 @@ export function baslat() {
       return String(m + 1);
     }
   }
+  /** @param {string} pid */
   function seanslar(pid) {
     return S.ozelSeanslar.filter(function (s) {
       return (
@@ -124,6 +125,7 @@ export function baslat() {
       lej
     );
   }
+  /** @param {string} pid */
   function boya(pid) {
     var el = document.getElementById('m-paket-dersler-content');
     if (!el) return;
@@ -149,8 +151,8 @@ export function baslat() {
   };
   sarmala(
     'openPaketDersler',
-    asil =>
-      function (pid) {
+    (/** @type {Function} */ asil) =>
+      function (/** @type {string} */ pid) {
         var ov = document.getElementById('m-paket-dersler'),
           aciktı = ov && ov.classList.contains('open');
         if (!aciktı) MOD = false;

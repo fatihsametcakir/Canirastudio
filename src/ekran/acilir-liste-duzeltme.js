@@ -34,7 +34,7 @@ export function baslat() {
     if (typeof f !== 'function') return;
     sarmala(
       n,
-      f =>
+      (/** @type {Function} */ f) =>
         function () {
           blurSel();
           return f.apply(this, arguments);

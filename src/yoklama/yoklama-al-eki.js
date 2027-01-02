@@ -9,7 +9,7 @@ let L = function (tr, en, ru) {
 export function baslat() {
   sarmala(
     'yoklamaAlBaslat',
-    _y =>
+    (/** @type {Function} */ _y) =>
       function () {
         var r = _y.apply(this, arguments);
         try {

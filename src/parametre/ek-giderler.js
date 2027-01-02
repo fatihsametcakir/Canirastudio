@@ -58,6 +58,7 @@ export function renderEkGiderListe() {
     })
     .join('');
 }
+/** @param {EkGider[]} liste */
 export async function ekGiderKaydetListe(liste) {
   setSyncing(true);
   try {

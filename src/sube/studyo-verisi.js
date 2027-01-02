@@ -29,22 +29,25 @@ export async function ozelStudyoYukle() {
     console.warn('Özel ders stüdyoları yüklenemedi', e);
   }
 }
+/** @param {SayiYaziOlabilir} id */
 export function studyoAd(id) {
   if (subeStudyoMu(id)) {
     const y = subeStudyoBul(id);
     return y ? y.ad : 'Stüdyo ' + String(id).slice(1);
   }
-  const x = studyoListe().find(y => String(y.id) === String(id));
+  const x = studyoListe().find((/** @type {{ ad: string, id: number }} */ y) => String(y.id) === String(id));
   return x ? x.ad : 'Stüdyo ' + id;
 }
 const STUDYO_RENKLER = ['#34d399', '#facc15', '#22d3ee', '#f87171', '#a3e635', '#2dd4bf', '#e879f9', '#fde68a']; // takvimdeki cinsiyet/asistan/eğitmen renkleriyle (pembe, mavi, turuncu, mor) karışmasın
+/** @param {number | string} id */
 export function studyoRenk(id) {
   let i;
   if (subeStudyoMu(id)) {
     i = studyoListe().length + subeStudyolari().findIndex(y => String(y.id) === String(id).slice(1));
-  } else i = studyoListe().findIndex(y => String(y.id) === String(id));
+  } else i = studyoListe().findIndex((/** @type {{ ad: string, id: number }} */ y) => String(y.id) === String(id));
   return STUDYO_RENKLER[(i < 0 ? 0 : i) % STUDYO_RENKLER.length];
 }
+/** @param {number | string} id */
 export function studyoKisa(id) {
   const ad = studyoAd(id);
   const m = /^Stüdyo\s*(\d+)$/i.exec(ad);
@@ -59,9 +62,11 @@ export function subeStudyolari() {
 export function subeStudyolariAktif() {
   return subeStudyolari().filter(x => !x.pasif);
 }
+/** @param {number | string} id */
 function subeStudyoMu(id) {
   return /^b\d+$/.test(String(id));
 }
+/** @param {number | string} id */
 function subeStudyoBul(id) {
   const n = String(id).slice(1);
   return subeStudyolari().find(y => String(y.id) === n) || null;
@@ -71,6 +76,7 @@ export function studyoTumListe() {
 }
 /** @param {string} [ilkHepsi] */
 export function studyoSecenekleri(ilkHepsi) {
+  /** @param {string} s */
   const esc = s => String(s).replace(/</g, '&lt;').replace(/"/g, '&quot;');
   const b = studyoSube();
   return (
@@ -79,14 +85,14 @@ export function studyoSecenekleri(ilkHepsi) {
     esc(L3('Özel Ders Stüdyoları', 'Private Lesson Studios', 'Студии частных уроков')) +
     '">' +
     studyoListe()
-      .map(x => '<option value="' + x.id + '">' + esc(x.ad) + '</option>')
+      .map((/** @type {{ ad: string, id: number }} */ x) => '<option value="' + x.id + '">' + esc(x.ad) + '</option>')
       .join('') +
     '</optgroup>' +
     '<optgroup label="' +
     esc((b && b.ad ? b.ad + ' ' : '') + L3('Stüdyoları', 'Studios', 'Студии')) +
     '">' +
     subeStudyolariAktif()
-      .map(x => '<option value="b' + x.id + '">' + esc(x.ad) + '</option>')
+      .map((/** @type {{ ad: string, id: number }} */ x) => '<option value="b' + x.id + '">' + esc(x.ad) + '</option>')
       .join('') +
     '</optgroup>'
   );
@@ -100,6 +106,7 @@ export function dpStudyoDeger() {
 export function ata_OZEL_STUDYO(v) {
   return (OZEL_STUDYO = v);
 }
+/** @param {Function} v */
 export function ata_ozelStudyoYukle(v) {
   return (ozelStudyoYukle = v);
 }

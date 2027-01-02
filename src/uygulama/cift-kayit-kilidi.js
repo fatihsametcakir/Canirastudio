@@ -24,7 +24,7 @@ export let fsSorgu, kayitKilidiSar, _islemNoDurum;
 export function baslat() {
   /* Tekrarlı veri girişini önleme (çift basma kilidi + kaydetmeden önce taze kontrol) */
   // Tek alana göre taze sorgu (Firestore runQuery)
-  fsSorgu = async (col, alan, deger) => {
+  fsSorgu = async (/** @type {string} */ col, /** @type {string} */ alan, /** @type {string} */ deger) => {
     const r = await fsFetch(`${FS_API}:runQuery?key=${FS_KEY}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -51,6 +51,7 @@ export function baslat() {
     }
   };
   const KILIT = {};
+  /** @param {string} mesaj */
   function engel(mesaj) {
     showToast(mesaj, 'error');
     return false;
@@ -78,17 +79,18 @@ export function baslat() {
     kayitBasvuruEkle: [
       'ogrenciler',
       'basvuru',
-      id => (id ? 'basvuru-' + String(id).replace(/[^A-Za-z0-9_-]/g, '') : null)
+      (/** @type {string} */ id) => (id ? 'basvuru-' + String(id).replace(/[^A-Za-z0-9_-]/g, '') : null)
     ] // bir başvurudan tek öğrenci
   };
+  /** @param {string} form */
   const formAcildi = form => {
     ISLEM_NO[form] = yeniIslemNo();
   };
   {
     sarmala(
       'openModal',
-      om =>
-        function (id) {
+      (/** @type {Function} */ om) =>
+        function (/** @type {string} */ id) {
           const el = document.getElementById(id),
             acikti = el && el.classList.contains('open');
           const r = om.apply(this, arguments);
@@ -100,7 +102,7 @@ export function baslat() {
   {
     sarmala(
       'egitmenEkleModal',
-      em =>
+      (/** @type {Function} */ em) =>
         function () {
           formAcildi('egitmen');
           return em.apply(this, arguments);
@@ -109,7 +111,7 @@ export function baslat() {
   }
   {
     const c1 = db.collection;
-    db.collection = function (col) {
+    db.collection = function (/** @type {string} */ col) {
       const o = c1(col),
         a = o.add;
       o.add = function (x) {
@@ -144,12 +146,13 @@ export function baslat() {
     };
   }
   _islemNoDurum = () => ({ ISLEM_NO: { ...ISLEM_NO }, AKTIF_ISLEM: { ...AKTIF_ISLEM } }); // test için
+  /** @param {string} ad @param {Function} [kontrol] */
   function sar(ad, kontrol) {
     const f = window[ad];
     if (typeof f !== 'function') return;
     sarmala(
       ad,
-      f =>
+      (/** @type {Function} */ f) =>
         async function () {
           const ev = window.event,
             kullanici = !!(ev && ev.isTrusted && (ev.type === 'click' || ev.type === 'touchend'));
@@ -194,45 +197,49 @@ export function baslat() {
     );
   }
   // ── Ödeme (yeni) ──
-  sar('saveOdemeDevam', async function (siId, ogId, tutar) {
-    if (EDIT_ODEME) return true;
-    const data = odemeFormVeri(siId, ogId, tutar);
-    const taze = (await fsSorgu('odemeler', 'ogrenciId', ogId)).filter(o => o.sinifId === siId);
-    if (OD_TIP === 'aylik') {
-      const var_ = new Set();
-      taze.forEach(o => (o.aylar || []).filter(a => /^d\d+$/.test(a)).forEach(a => var_.add(a)));
-      const cak = (data.aylar || []).filter(a => var_.has(a));
-      if (cak.length) {
+  sar(
+    'saveOdemeDevam',
+    async function (/** @type {string} */ siId, /** @type {string} */ ogId, /** @type {number} */ tutar) {
+      if (EDIT_ODEME) return true;
+      const data = odemeFormVeri(siId, ogId, tutar);
+      const taze = (await fsSorgu('odemeler', 'ogrenciId', ogId)).filter(o => o.sinifId === siId);
+      if (OD_TIP === 'aylik') {
+        const var_ = new Set();
+        taze.forEach(o => (o.aylar || []).filter(a => /^d\d+$/.test(a)).forEach(a => var_.add(a)));
+        const cak = (data.aylar || []).filter(a => var_.has(a));
+        if (cak.length) {
+          try {
+            _poll('odemeler');
+          } catch (e) {}
+          return engel(
+            cak.map(a => ogDonemNo(a, ogId, siId)).join(', ') +
+              ' başka bir ödemede zaten yazılı (az önce başka bir cihazdan girilmiş olabilir). Liste yenilendi, kontrol edin.'
+          );
+        }
+      }
+      const hedTur = x =>
+        x.hediye || Number(x.tutar) === 0
+          ? 'h:' +
+            (x.hastalik ? 'r' : '') +
+            (x.dersSayisiOzel != null ? x.dersSayisiOzel : '') +
+            ':' +
+            (x.aylar || []).join(',')
+          : '';
+      const ayni = taze.find(
+        o => o.tarih === data.tarih && Number(o.tutar) === Number(data.tutar) && hedTur(o) === hedTur(data)
+      );
+      if (ayni) {
         try {
           _poll('odemeler');
         } catch (e) {}
         return engel(
-          cak.map(a => ogDonemNo(a, ogId, siId)).join(', ') +
-            ' başka bir ödemede zaten yazılı (az önce başka bir cihazdan girilmiş olabilir). Liste yenilendi, kontrol edin.'
+          `Bu öğrencinin bu sınıf için ${tarihY(data.tarih)} tarihinde ${tl(data.tutar)} ödemesi zaten var${S.odemeler.some(o => o.id === ayni.id) ? '' : ' (az önce başka bir cihazdan girilmiş)'}. Aynı ödeme ikinci kez girilemez; farklı tutar alındıysa mevcut ödemeyi düzenleyin.`
         );
       }
+      return true;
     }
-    const hedTur = x =>
-      x.hediye || Number(x.tutar) === 0
-        ? 'h:' +
-          (x.hastalik ? 'r' : '') +
-          (x.dersSayisiOzel != null ? x.dersSayisiOzel : '') +
-          ':' +
-          (x.aylar || []).join(',')
-        : '';
-    const ayni = taze.find(
-      o => o.tarih === data.tarih && Number(o.tutar) === Number(data.tutar) && hedTur(o) === hedTur(data)
-    );
-    if (ayni) {
-      try {
-        _poll('odemeler');
-      } catch (e) {}
-      return engel(
-        `Bu öğrencinin bu sınıf için ${tarihY(data.tarih)} tarihinde ${tl(data.tutar)} ödemesi zaten var${S.odemeler.some(o => o.id === ayni.id) ? '' : ' (az önce başka bir cihazdan girilmiş)'}. Aynı ödeme ikinci kez girilemez; farklı tutar alındıysa mevcut ödemeyi düzenleyin.`
-      );
-    }
-    return true;
-  });
+  );
+  /** @param {string | undefined} x */
   const adNorm = x =>
     String(x || '')
       .trim()
@@ -244,6 +251,7 @@ export function baslat() {
       so = document.getElementById('og-soyad').value.trim(),
       tel = telFormuBirlestir();
     if (!ad) return true;
+    /** @param {Ogrenci} o */
     const baska = o => o && o.id !== EDIT_OG;
     if (tel) {
       const nt = telNormalizeEt(tel),
@@ -267,7 +275,9 @@ export function baslat() {
             '. Aynı numarayla ikinci öğrenci olamaz.'
         );
     }
+    /** @param {Ogrenci} o */
     const ayni = o => baska(o) && adNorm(o.ad) === adNorm(ad) && adNorm(o.soyad) === adNorm(so);
+    /** @param {string} x */
     const bas = x =>
       x
         .split(' ')
@@ -317,7 +327,7 @@ export function baslat() {
   // Onay anında da (talepten sonra aynı adda sınıf açılmış olabilir): sınıf düzenleme ve kapalı sınıfı yeniden açma
   if (ONAY_ISLEM.sinif_duzenle) {
     const h = ONAY_ISLEM.sinif_duzenle;
-    ONAY_ISLEM.sinif_duzenle = async (a, ek) => {
+    ONAY_ISLEM.sinif_duzenle = async (/** @type {{ data: any, id: string }} */ a, /** @type {OnayEki} */ ek) => {
       const d = await db.collection('siniflar').doc(a.id).get();
       if (
         d.exists &&
@@ -425,6 +435,7 @@ export function baslat() {
     return true;
   });
   // ── Kira / gider ayarları: başka cihazda değiştiyse üzerine yazma ──
+  /** @param {string} alan */
   function ayarKontrol(alan) {
     return async function () {
       const d = await db.collection('ayarlar').doc(giderDocId()).get();

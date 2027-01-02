@@ -6,6 +6,7 @@ export function simdikiZaman() {
 }
 
 // Başka modüllerden değiştirilebilen değerler
+/** @param {Function} v */
 export function ata_simdikiZaman(v) {
   return (simdikiZaman = v);
 }

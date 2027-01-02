@@ -59,7 +59,11 @@ export async function portalVeriYukle() {
   ])
     listeYaz(
       k,
-      (d[k] || []).map(x => g(x))
+      (d[k] || []).map(
+        (
+          /** @type {{ ad: string, durum?: Durum, id: string, soyad?: string, tel?: string, basEgitmen?: boolean }} */ x
+        ) => g(x)
+      )
     );
   listeYaz(
     '_portalNotlar',
@@ -69,6 +73,7 @@ export async function portalVeriYukle() {
   listeYaz('_portalOzel', d.ozel ? g(d.ozel) : null);
   return { ilkGiris: false };
 }
+/** @param {Function} v */
 export function ata_portalApi(v) {
   return (portalApi = v);
 }

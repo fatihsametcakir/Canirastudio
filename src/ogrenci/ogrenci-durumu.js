@@ -95,13 +95,14 @@ export function ogrenciPasifeAlAkis(id) {
           (ogOzelPasifNotu(id) ? '\n' + ogOzelPasifNotu(id) : ''),
         'ogrenci_pasif'
       ),
-      n => pasifOnayaGonder(id, null, n),
+      (/** @type {string} */ n) => pasifOnayaGonder(id, null, n),
       true
     );
     return;
   }
   _PASIF_CTX = { id, plan };
   document.getElementById('pasif-not').value = '';
+  /** @param {number} n */
   const fmt = n => Math.round(n).toLocaleString('tr-TR');
   document.getElementById('pasif-iade-baslik').textContent =
     '⏸ ' + ((og.ad || '') + ' ' + (og.soyad || '')).trim() + ' pasife alınıyor';
@@ -147,6 +148,7 @@ export function ogrenciPasifeAlAkis(id) {
     `<div style="display:flex;justify-content:space-between;font-size:15px;font-weight:600;padding:6px 2px;"><span>Toplam iade</span><span style="color:var(--amber);">${fmt(plan.toplam)} ₺</span></div>`;
   openModal('m-pasif-iade');
 }
+/** @param {boolean} iadeKaydet */
 export function ogrenciPasifeAlTamam(iadeKaydet) {
   const c = _PASIF_CTX;
   const not = (document.getElementById('pasif-not').value || '').trim();
@@ -155,6 +157,7 @@ export function ogrenciPasifeAlTamam(iadeKaydet) {
   _PASIF_CTX = null;
   pasifOnayaGonder(c.id, iadeKaydet ? c.plan : null, not);
 }
+/** @param {{ digerler: any, siniflar: IadeSinifi[], toplam: number }} plan */
 function pasifPlanSade(plan) {
   return {
     toplam: plan.toplam,
@@ -164,7 +167,7 @@ function pasifPlanSade(plan) {
     }))
   };
 }
-/** @param {string} id */
+/** @param {string} id @param {{ digerler: any, siniflar: IadeSinifi[], toplam: number } | null} plan @param {string} aciklama */
 async function pasifOnayaGonder(id, plan, aciklama) {
   const og = S.ogrenciler.find(o => o.id === id);
   if (!og) return;
@@ -182,7 +185,7 @@ async function pasifOnayaGonder(id, plan, aciklama) {
   );
   return ok;
 }
-/** @param {string} id */
+/** @param {string} id @param {{ digerler?: { hak: number, manuel: number, si: Sinif }[], siniflar: IadeSinifi[], toplam: number } | null} plan @param {string} [aciklama] */
 export async function ogrenciPasifeAlYap(id, plan, ek, aciklama) {
   setSyncing(true);
   try {
@@ -261,12 +264,16 @@ export async function ogrenciPasifeAlYap(id, plan, ek, aciklama) {
 export function ata__PASIF_CTX(v) {
   return (_PASIF_CTX = v);
 }
+/** @param {Function} v */
 export function ata_ogrenciPasifeAlTamam(v) {
   return (ogrenciPasifeAlTamam = v);
 }
 
 export function baslat() {
-  ONAY_ISLEM.ogrenci_pasif = async (a, ek) => {
+  ONAY_ISLEM.ogrenci_pasif = async (
+    /** @type {{ aciklama: string, id: string, plan: { siniflar: any, toplam: number } | null }} */ a,
+    ek
+  ) => {
     const d = await db.collection('ogrenciler').doc(a.id).get();
     if (!d.exists) throw new OnayGecersiz();
     if ((d.data().durum || 'aktif') === 'pasif') throw new OnayGecersiz();

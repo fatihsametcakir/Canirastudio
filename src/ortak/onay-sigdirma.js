@@ -4,7 +4,7 @@ import { odemeSatirSigdir } from './sigdirma.js';
 export function baslat() {
   sarmala(
     'confirm_',
-    c =>
+    (/** @type {Function} */ c) =>
       function () {
         var r = c.apply(this, arguments);
         try {

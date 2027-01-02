@@ -25,6 +25,7 @@ export function toggleYenGrup(id) {
     chev.classList.toggle('open', acik);
   }
 }
+/** @param {string} tip */
 export function setYenGruplama(tip) {
   YEN_GRUPLAMA = tip;
   YEN_ACIK.clear();
@@ -45,6 +46,7 @@ export function paketYenilemeHtml(yaklasanlar) {
     );
     return i < 0 ? 99 : i;
   }
+  /** @param {(YenilemeSatiri)[]} items */
   function yenGunSirala(items) {
     return items
       .slice()
@@ -56,6 +58,7 @@ export function paketYenilemeHtml(yaklasanlar) {
           (a.og.ad + ' ' + (a.og.soyad || '')).localeCompare(b.og.ad + ' ' + (b.og.soyad || ''), 'tr')
       );
   }
+  /** @param {boolean} ilk */
   function yenGunBaslikHtml(si, ilk) {
     const g = yenGunIdx(si) < 99 ? si.gun : L3('Gün belirtilmemiş', 'No day set', 'День не указан');
     return (
@@ -68,6 +71,7 @@ export function paketYenilemeHtml(yaklasanlar) {
   }
 
   // Yenileme accordion helper
+  /** @param {string} grupId @param {string} baslik @param {string} badgeHtml @param {string} renkBar */
   function yenAccordion(grupId, baslik, items, badgeHtml, renkBar) {
     const acik = YEN_ACIK.has(grupId);
     const _gunlu = grupId === 'yen_bitti' || grupId === 'yen_son';
@@ -153,6 +157,7 @@ export function paketYenilemeHtml(yaklasanlar) {
     });
     const _yHap = (n, renk) =>
       `<span style="display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:34px;height:30px;border-radius:99px;font-size:12px;font-weight:700;font-family:Inter,sans-serif;${n ? `color:${renk};background:color-mix(in srgb,${renk} 14%,transparent);border:1px solid color-mix(in srgb,${renk} 50%,transparent);` : 'color:var(--text3);background:color-mix(in srgb,var(--text3) 8%,transparent);border:1px solid color-mix(in srgb,var(--text3) 32%,transparent);'}">${n || '–'}</span>`;
+    /** @param {SayiYaziOlabilir} n @param {string} renk @param {string} et @param {SayiYaziOlabilir} w */
     const _yHap2 = (n, renk, et, w) =>
       `<span class="tek-satir-sigdir" style="display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:${w}px;height:26px;padding:0 6px;border-radius:99px;font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;font-family:Inter,sans-serif;${n ? `color:${renk};background:color-mix(in srgb,${renk} 14%,transparent);border:1px solid color-mix(in srgb,${renk} 50%,transparent);` : 'color:var(--text3);background:color-mix(in srgb,var(--text3) 8%,transparent);border:1px solid color-mix(in srgb,var(--text3) 32%,transparent);'}">${n ? n + ' ' + et : '–'}</span>`;
     const _yEtB = L3('Paket Bitti', 'Finished', 'Закончен'),
@@ -226,7 +231,7 @@ export function paketYenilemeHtml(yaklasanlar) {
         { id: 'yen_bitti', baslik: t('paket_bitti_baslik'), items: /** @type {any[]} */ ([]), renk: 'var(--accent)' },
         { id: 'yen_son', baslik: t('son_ders_baslik'), items: [], renk: 'var(--amber)' }
       ];
-      yaklasanlar.forEach(item => {
+      yaklasanlar.forEach((/** @type {YenilemeSatiri} */ item) => {
         gruplar[yenHak(item) <= 0 ? 0 : 1].items.push(item);
       });
       gruplar.forEach(g => {

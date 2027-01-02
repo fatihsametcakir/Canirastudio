@@ -60,6 +60,7 @@ export async function renderGiderRapor() {
     month: 'long'
   });
   const _gore = L3(_oncAd + ' ayına göre', 'vs ' + _oncAd, 'к прошлому месяцу');
+  /** @param {number} fark @param {string} metin */
   const _dSatir = (fark, metin) => {
     const r = fark > 0 ? 'var(--green)' : fark < 0 ? 'var(--accent)' : 'var(--text3)',
       o = fark > 0 ? '↑' : fark < 0 ? '↓' : '=';
@@ -460,6 +461,7 @@ function giderRaporSigdir() {
     const navBlok = nav ? nav.offsetHeight + 24 : 0;
     const h = el.scrollHeight - navBlok,
       m = musait - navBlok;
+    /** @param {number} z */
     const uyg = z => {
       el.style.zoom = z < 1 ? String(z) : '';
       if (nav) nav.style.zoom = z < 1 ? String(Math.round(100 / z) / 100) : '';

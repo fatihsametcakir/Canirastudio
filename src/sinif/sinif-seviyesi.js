@@ -52,6 +52,7 @@ export function seviyeHap(si) {
   return a ? '<span class="sv-hap">' + seviyeCubuk(si.seviye) + '<span>' + a + '</span></span>' : '';
 }
 export let SINIF_SEVIYE_FILTRE = 'hepsi';
+/** @param {string} g */
 function setSinifSeviyeFiltre(g) {
   SINIF_SEVIYE_FILTRE = g;
   ekraniCiz('siniflar');

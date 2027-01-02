@@ -24,6 +24,7 @@ const yTel = s => {
     .slice(-10);
   return d.length === 10 ? '0' + d.slice(0, 3) + ' *** ** **' : s ? '****' : '';
 };
+/** @param {string} s */
 const kacis = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /** @param {Ogrenci} og */
 function yildizFn(og) {
@@ -33,7 +34,7 @@ function yildizFn(og) {
     d = String(og.tel || '')
       .replace(/\D/g, '')
       .slice(-10),
-    h = s =>
+    h = (/** @type {string} */ s) =>
       [...s]
         .map(c => {
           const a = new Set([c, c.toLocaleLowerCase('tr-TR'), c.toLocaleUpperCase('tr-TR')]);
@@ -60,6 +61,7 @@ function yildizFn(og) {
       'tur',
       'tarih'
     ]);
+  /** @param {boolean} k */
   const yaz = (v, k) =>
     typeof v === 'string'
       ? [...L, ...(k ? K : [])].reduce((a, [r, y]) => a.replace(r, y), v)
@@ -73,7 +75,7 @@ function yildizFn(og) {
 /** @param {string} id */
 export function ogrenciYildizla(id) {
   if (!sahipUyari()) return;
-  const og = ham('ogrenciler').find(o => o.id === id);
+  const og = ham('ogrenciler').find((/** @type {Ogrenci} */ o) => o.id === id);
   if (!og) return;
   if ((og.durum || 'aktif') !== 'pasif') {
     showToast(
@@ -83,8 +85,11 @@ export function ogrenciYildizla(id) {
     return;
   }
   if (
-    ham('ozelPaketler').some(p => p.ogrenciId === id && ozelPaketAktifMi(p)) ||
-    ham('siniflar').some(s => (s.kayitlar || []).some(k => k.ogrenciId === id) && (hakSayi(id, s.id) || 0) > 0)
+    ham('ozelPaketler').some((/** @type {OzelPaket} */ p) => p.ogrenciId === id && ozelPaketAktifMi(p)) ||
+    ham('siniflar').some(
+      (/** @type {Sinif} */ s) =>
+        (s.kayitlar || []).some((/** @type {Kayit} */ k) => k.ogrenciId === id) && (hakSayi(id, s.id) || 0) > 0
+    )
   ) {
     showToast(
       L3('Kalan dersi var, yıldızlanamaz.', 'Lessons remain; cannot mask.', 'Остались уроки, скрыть нельзя.'),
@@ -252,7 +257,7 @@ export async function yildizUygula(og) {
     { col: 'ogrenciGecmisi', add: g }
   ]);
   [S.ogrenciler, ham('ogrenciler')].forEach(L => {
-    const o = L.find(x => x.id === id);
+    const o = L.find((/** @type {Ogrenci} */ x) => x.id === id);
     if (o) alanYaz(o, v);
   });
   degis.forEach(([c, b, u]) =>

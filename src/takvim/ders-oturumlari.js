@@ -83,4 +83,5 @@ export function gunDersSaati(si, tarih) {
   const x = gunTelafi(si, tarih);
   return String((x && !x.ek && x.saat) || si.saat || '');
 }
+/** @param {{ id: string, saat: string, si: Sinif, telafi: boolean }} o */
 export const telafiSatir = o => (o.telafi ? `<div class="yk-telafi">${telafiAd()}</div>` : '');

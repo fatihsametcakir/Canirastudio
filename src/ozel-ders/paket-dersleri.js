@@ -28,6 +28,7 @@ export function openPaketDersler(paketId) {
       t('henuz_ders_yok') +
       '</div>';
   } else {
+    /** @param {boolean} planli */
     const satir = (s, planli) => {
       const eg = S.egitmenler.find(e => e.id === s.egitmenId);
       return `<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;margin-bottom:7px;border-radius:var(--radius-sm);background:${planli ? 'rgba(251,191,36,.10)' : 'rgba(52,211,153,.12)'};border:1px solid ${planli ? '#fbbf2455' : '#34d39955'};border-left:4px solid ${planli ? 'var(--amber)' : 'var(--green)'};">
@@ -43,6 +44,7 @@ export function openPaketDersler(paketId) {
       planli = seanslar
         .filter(x => !x.dusuldu)
         .sort((a, b) => (a.tarih || '').localeCompare(b.tarih || '') || (a.saat || '').localeCompare(b.saat || ''));
+    /** @param {string} m @param {string} n @param {string} renk */
     const baslik = (m, n, renk) =>
       '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:700;color:' +
       renk +
@@ -53,6 +55,7 @@ export function openPaketDersler(paketId) {
       '</span><span style="font-size:13px;white-space:nowrap;">' +
       n +
       '</span></div>';
+    /** @param {OzelSeans[]} l */
     const ozet = l =>
       l.length +
       ' ' +

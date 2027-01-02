@@ -44,18 +44,18 @@ export async function paketOdemeleriniYenidenEtiketle(ogId, siId) {
   }
 }
 // Kayıt + geçmiş olayı tek seferde yazılır (99zg'deki atomik yazım); yazılamazsa ekrandaki veri de değişmez
-/** @param {string} siId @param {string | null} kayitId @param {any} [ogAlan] */
+/** @param {string} siId @param {string | null} kayitId @param {any} [ogAlan] @param {Function} degis */
 export async function donmaKaydet(siId, kayitId, degis, olay, ogAlan) {
   const taze = await db.collection('siniflar').doc(siId).get(),
     ham = taze && taze.exists && taze.data().kayitlar,
     si = /** @type {Sinif} */ (S.siniflar.find(s => s.id === siId));
   const eski = ham || si.kayitlar,
-    k = eski.find(x => x.id === kayitId);
+    k = eski.find((/** @type {Kayit} */ x) => x.id === kayitId);
   if (!k)
     throw new Error(
       L3('Öğrenci bu sınıfta kayıtlı değil.', 'The student is not in this class.', 'Ученика нет в этой группе.')
     );
-  const kayitlar = eski.map(x => (x.id !== kayitId ? x : degis({ ...x })));
+  const kayitlar = eski.map((/** @type {Kayit} */ x) => (x.id !== kayitId ? x : degis({ ...x })));
   /** @type {any[]} */
   const ops = [{ col: 'siniflar', id: siId, update: { kayitlar } }];
   if (ogAlan) ops.push({ col: 'ogrenciler', id: k.ogrenciId, update: ogAlan });
@@ -100,6 +100,7 @@ export async function donmaYaz(siId, kayitId, p) {
 // Süresi başlayan/dolan dondurmalar: ekran hemen doğru görünür, veritabanına da işlenir (çözüldü bildirimi buradan doğar)
 export const _DONMA_ISTE = new Set(),
   _DONMA_HATA = {};
+/** @param {Error} e */
 function agHatasiMi(e) {
   return /failed to fetch|networkerror|load failed|network request failed/i.test(String((e && e.message) || e));
 }
@@ -167,7 +168,7 @@ export async function donmaIsle(x) {
       .collection('siniflar')
       .doc(x.si.id)
       .update({
-        kayitlar: (t.data().kayitlar || []).map(k =>
+        kayitlar: (t.data().kayitlar || []).map((/** @type {Kayit} */ k) =>
           k.id === x.k.id ? { ...k, donduruldu: x.donuk, donmaBas: x.g.tarih, donmaSon: x.g.donma.son } : k
         )
       });
@@ -190,7 +191,7 @@ export async function donmaIsle(x) {
   await donmaKaydet(
     x.si.id,
     x.k.id,
-    k => {
+    (/** @type {Kayit} */ k) => {
       const { donmaBas, donmaSon, ...kal } = k;
       return { ...kal, donduruldu: false };
     },

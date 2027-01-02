@@ -310,6 +310,7 @@ function araCiz() {
   if (!h) h = '<div class="ara-bos">' + t('no_result') + '</div>';
   el.innerHTML = h;
 }
+/** @param {string} v */
 export function araYaz(v) {
   Q = v || '';
   toggleClear('ara-input-clear', Q);
@@ -337,7 +338,7 @@ function sar(ad) {
   if (typeof f !== 'function' || f.__ara) return;
   sarmala(
     ad,
-    f =>
+    (/** @type {Function} */ f) =>
       function () {
         var r = f.apply(this, arguments);
         try {

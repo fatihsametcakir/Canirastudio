@@ -83,6 +83,7 @@ export function renderOdemeler() {
   </div>
   <div style="display:flex;gap:8px;margin:0 0 12px;"><button class="btn btn-ghost btn-son-odeme" style="flex:1;justify-content:space-between;padding:11px 16px;font-size:14px;" onclick="openSonOdemelerModal()"><span>🕐 ${t('son_odemeler')}</span><span style="font-size:20px;line-height:1;">›</span></button></div>`;
   const aramaKucuk = ODEME_ARAMA.trim().toLocaleLowerCase('tr');
+  /** @param {string | undefined} ad @param {string | undefined} soyad */
   const aramaEslesir = (ad, soyad) =>
     !aramaKucuk || (ad + ' ' + (soyad || '')).toLocaleLowerCase('tr').includes(aramaKucuk);
   // Özel dersler grubu
@@ -137,8 +138,9 @@ export function renderOdemeler() {
   S.siniflar
     .map((si, i) => ({ si, i }))
     .sort((a, b) => {
+      /** @param {{ i: number, si: Sinif }} x */
       const gi = x => {
-        const k = SINIF_GUNLER.indexOf(x.si.gun);
+        const k = SINIF_GUNLER.indexOf(/** @type {string} */ (x.si.gun));
         return k < 0 ? 99 : k;
       };
       return (

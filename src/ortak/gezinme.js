@@ -11,6 +11,7 @@ export const MENU_SAYFALAR = {
   'm-wa-sablon': { pg: 'wa-sablon', baslik: () => '💬 ' + t('acc_wa') },
   'm-hata-log': { pg: 'hata-log', baslik: () => '🐞 Hata Günlüğü' }
 };
+/** @param {{ baslik: Function, pg: string }} ms */
 export function menuSayfaAc(ms) {
   if (!Object.values(MENU_SAYFALAR).some(m => m.pg === PAGE)) ata_PREV_PAGE(PAGE);
   ata_PAGE(ms.pg);
@@ -41,7 +42,7 @@ export function showPage(p) {
   document.getElementById('pg-' + p).classList.add('active');
   if (SAYFA_ACILINCA[p]) SAYFA_ACILINCA[p]();
 }
-/** @param {string} p */
+/** @param {string} p @param {HTMLElement | null} [btn] */
 export function goTo(p, btn) {
   if (p === 'gelirgider' && YETKI_GIZLI.has('gelirgider')) return; // yetkisiz
   // Geçiş yönü: alt çubuktaki sekme sırasına göre (sağdaki sekmeye → soldan kayarak, soldakine → tersi)
@@ -204,6 +205,7 @@ export function setTopbar(d, t = '') {
 export function ata__ogSiraArr(v) {
   return (_ogSiraArr = v);
 }
+/** @param {Function} v */
 export function ata_goTo(v) {
   return (goTo = v);
 }
@@ -255,6 +257,7 @@ export function baslat() {
       bt = 0,
       iptal = true,
       son = 0;
+    /** @param {HTMLElement} el */
     const yatayKaydirilabilir = el => {
       for (; el && el !== appEl && el.nodeType === 1; el = el.parentElement) {
         if (el.scrollWidth > el.clientWidth + 2) {

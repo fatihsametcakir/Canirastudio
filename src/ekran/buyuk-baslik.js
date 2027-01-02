@@ -20,6 +20,7 @@ export function baslat() {
     yigin.appendChild(mini);
     return true;
   }
+  /** @param {string} p */
   function metin(p) {
     var e = document.getElementById('navlbl-' + p);
     return e ? (e.textContent || '').trim() : '';
@@ -84,7 +85,7 @@ export function baslat() {
 
   sarmala(
     'showPage',
-    sp =>
+    (/** @type {Function} */ sp) =>
       function () {
         var r = sp.apply(this, arguments);
         hepsi();

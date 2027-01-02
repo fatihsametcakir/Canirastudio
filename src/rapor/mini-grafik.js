@@ -21,6 +21,7 @@ function aylar() {
   }
   return o;
 }
+/** @param {number[]} vals @param {string} renk */
 function svg(vals, renk) {
   var W = 48,
     H = 18,
@@ -30,10 +31,10 @@ function svg(vals, renk) {
   if (mx === mn) {
     mx = mn + 1;
   }
-  var X = function (i) {
+  var X = function (/** @type {number} */ i) {
       return (i * (W / (vals.length - 1))).toFixed(1);
     },
-    Y = function (v) {
+    Y = function (/** @type {number} */ v) {
       return (H - 2 - ((v - mn) / (mx - mn)) * (H - 4)).toFixed(1);
     };
   var pts = vals
@@ -102,7 +103,7 @@ function ciz() {
 export function baslat() {
   sarmala(
     'renderAnasayfa',
-    r =>
+    (/** @type {Function} */ r) =>
       function () {
         var x = r.apply(this, arguments);
         try {

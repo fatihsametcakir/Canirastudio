@@ -37,6 +37,7 @@ export function yoklamaGecmis(sinifId) {
   }
 
   // Haftaları hesapla (Pazartesi başlangıç)
+  /** @param {Tarih} tarihStr */
   function haftaBaslangici(tarihStr) {
     const d = new Date(tarihStr + 'T00:00:00');
     const gun = d.getDay(); // 0=Pazar
@@ -105,7 +106,7 @@ export function yoklamaGecmis(sinifId) {
 
       gunler
         .sort((a, b) => b.localeCompare(a))
-        .forEach(tarih => {
+        .forEach((/** @type {string} */ tarih) => {
           const tarihFmt =
             new Date(yokAnaId(tarih) + 'T00:00:00').toLocaleDateString(LC(), {
               weekday: 'long',

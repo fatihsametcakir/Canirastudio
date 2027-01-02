@@ -20,7 +20,7 @@ import { gunOturumlari } from '../takvim/ders-oturumlari.js';
 import { iptalListeHtml } from '../yonetim/iptal-listesi.js';
 
 // ── ÖĞRENCİ DETAY ─────────────────────────────────────
-/** @param {string} ogId */
+/** @param {string} ogId @param {string | null} [tab] @param {string} [kapsam] */
 export function openOgDetay(ogId, tab, kapsam) {
   ata_CUR_OG_DETAY(ogId);
   ata_OG_DETAY_TAB(tab || 'odemeler');
@@ -30,6 +30,7 @@ export function openOgDetay(ogId, tab, kapsam) {
   renderOgDetay();
   openModal('m-og-detay');
 }
+/** @param {string} t */
 export function ogDetayTab(t) {
   ata_OG_DETAY_TAB(t);
   renderOgDetay();
@@ -63,6 +64,7 @@ export function renderOgDetay() {
 
   // Pasife alınma / dondurulma tarihi (öğrenci geçmişinden; pasifte kayıtlı pasifTarih önce gelir)
   const _tarihUzun = ms => new Date(ms).toLocaleDateString(LC(), { day: 'numeric', month: 'long', year: 'numeric' });
+  /** @param {string} et @param {SayiYaziOlabilir} ms */
   const _satir = (et, ms) => (ms ? `<span class="bil-hap">${et}: ${_tarihUzun(ms)}</span>` : '');
   let _durumSatirlari = '';
   if ((og.durum || 'aktif') === 'pasif') {
@@ -170,7 +172,8 @@ export function renderOgDetay() {
         html += `<button class="btn btn-sm" style="width:100%;margin-top:4px;" onclick="ogOdeDahaFazla()">${L3('Daha Fazla Göster', 'Show More', 'Показать ещё')} (${odemeler.length - OG_ODE_LIM})</button>`;
     }
     html += iptalListeHtml(
-      (g, i) => g.ogrenciId === og.id && i.tur !== 'ozel_ders' && (!OG_KAPSAM || _ozel === (i.tur !== 'odeme'))
+      (/** @type {GecmisOlay} */ g, /** @type {IptalKaydi} */ i) =>
+        g.ogrenciId === og.id && i.tur !== 'ozel_ders' && (!OG_KAPSAM || _ozel === (i.tur !== 'odeme'))
     );
     if (_ozel && _grup.length && !_acikSin.length)
       html += `<button class="btn btn-sm" style="width:100%;margin-top:4px;" onclick="ogDetayHepsi()">${L3('Eski Grup Dersi Ödemeleri', 'Past Group Payments', 'Прошлые оплаты групп')} (${_grup.length})</button>`;

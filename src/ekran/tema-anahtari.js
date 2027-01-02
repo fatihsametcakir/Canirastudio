@@ -36,6 +36,7 @@ function ay() {
 function gunes() {
   var s = [],
     k = {};
+  /** @param {number} x @param {number} y */
   function ekle(x, y) {
     var a = x + ',' + y;
     if (!k[a] && x >= 0 && y >= 0 && x < N && y < N) {
@@ -86,7 +87,7 @@ function ciz(p) {
     ctx.fillStyle = '#e9eaf5';
     ctx.globalAlpha = 1 - pa;
     var e = ease(pa);
-    AY.forEach(function (q, i) {
+    AY.forEach(function (/** @type {number[]} */ q, /** @type {number} */ i) {
       var o = VA[i],
         x = (q[0] + 0.5) * cell,
         y = (q[1] + 0.5) * cell;
@@ -98,7 +99,7 @@ function ciz(p) {
   var pb = Math.max(0, (p - 0.3) / 0.7);
   if (pb > 0) {
     ctx.fillStyle = '#26262e';
-    GUNES.forEach(function (q, i) {
+    GUNES.forEach(function (/** @type {number[]} */ q, /** @type {number} */ i) {
       var o = VB[i],
         tx = (q[0] + 0.5) * cell,
         ty = (q[1] + 0.5) * cell,
@@ -180,6 +181,7 @@ export function temaSistemTikla() {
   gecis();
   temaUygula('sistem');
 }
+/** @param {HTMLElement} sw */
 function baglaSurukle(sw) {
   sw.addEventListener('pointerdown', function (e) {
     if (e.button > 0) return;
@@ -246,10 +248,12 @@ function sisCiz() {
     cell = alan / N,
     o = (W - alan) / 2;
   ctx.clearRect(0, 0, W, W);
+  /** @param {number} a @param {number} b @param {number} x */
   function sm(a, b, x) {
     var q = Math.max(0, Math.min(1, (x - a) / (b - a)));
     return q * q * (3 - 2 * q);
   }
+  /** @param {number[]} p @param {string} renk @param {number} al */
   function nokta(p, renk, al) {
     if (al <= 0.01) return;
     ctx.globalAlpha = al;
@@ -258,11 +262,11 @@ function sisCiz() {
     ctx.arc(o + (p[0] + 0.5) * cell, o + (p[1] + 0.5) * cell, cell * 0.4, 0, 6.2832);
     ctx.fill();
   }
-  AY.forEach(function (p) {
+  AY.forEach(function (/** @type {number[]} */ p) {
     var u = (p[0] + p[1]) / (2 * (N - 1));
     nokta(p, '#e9eaf5', 1 - sm(0.42, 0.58, u));
   });
-  GUNES.forEach(function (p) {
+  GUNES.forEach(function (/** @type {number[]} */ p) {
     var u = (p[0] + p[1]) / (2 * (N - 1));
     nokta(p, '#26262e', sm(0.42, 0.58, u));
   });

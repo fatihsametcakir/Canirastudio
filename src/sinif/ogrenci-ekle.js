@@ -89,7 +89,7 @@ export function soAra(q) {
     )
     .join('');
 }
-/** @param {string} id */
+/** @param {string} id @param {string} ad */
 export function soSec(id, ad) {
   if (SO_SECILEN.find(o => o.id === id)) return;
   SO_SECILEN.push({ id, ad });

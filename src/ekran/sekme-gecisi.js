@@ -13,7 +13,7 @@ export function baslat() {
     EGRI = 'cubic-bezier(.22,1,.36,1)';
   var g = goTo;
   if (typeof g !== 'function' || AZALT) return;
-  ata_goTo(function (p, btn) {
+  ata_goTo(function (/** @type {string} */ p, /** @type {HTMLElement | undefined} */ btn) {
     var ok = false,
       yon = 1,
       eski = null,

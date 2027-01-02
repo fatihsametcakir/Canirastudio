@@ -20,6 +20,7 @@ let _SINIF_AD_HARITA = null,
   _SINIF_AD_HARITA_N = -1;
 /** @param {string | undefined} sinifId @param {string | null | undefined} eskiAd */
 function sinifGuncelAd(sinifId, eskiAd) {
+  /** @param {string | undefined} id */
   const bul = id => (id ? sinifBulTum(id) : null);
   let si = bul(sinifId);
   if (!si && eskiAd) {

@@ -11,6 +11,7 @@ export function baslat() {
   } catch (e) {}
   if (rm) return;
   var SPR = {};
+  /** @param {string} em */
   function sprite(em) {
     if (SPR[em]) return SPR[em];
     var c = document.createElement('canvas');
@@ -23,6 +24,7 @@ export function baslat() {
     return (SPR[em] = c);
   }
   var CV = null;
+  /** @param {string[]} liste */
   function patlat(rect, liste) {
     if (!rect) return;
     var DP = Math.min(2, window.devicePixelRatio || 1),
@@ -89,6 +91,7 @@ export function baslat() {
       requestAnimationFrame(kare);
     })(t0);
   }
+  /** @param {string} id */
   function rectDe(id) {
     var e = document.getElementById(id);
     if (!e) return null;
@@ -110,12 +113,13 @@ export function baslat() {
         } else if (Date.now() - t0 > (ms || 8000)) clearInterval(iv);
       }, 120);
   }
+  /** @param {string} ad @param {Function} hazirla */
   function sar(ad, hazirla) {
     var o = window[ad];
     if (typeof o !== 'function') return;
     sarmala(
       ad,
-      o =>
+      (/** @type {Function} */ o) =>
         function () {
           var h = null;
           try {
@@ -130,6 +134,7 @@ export function baslat() {
         }
     );
   }
+  /** @param {string} id */
   function modalAcik(id) {
     var e = document.getElementById(id);
     return !!(e && e.classList.contains('open'));

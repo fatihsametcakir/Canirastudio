@@ -82,7 +82,7 @@ export function baslat() {
     if (typeof o !== 'function') return;
     sarmala(
       f,
-      o =>
+      (/** @type {Function} */ o) =>
         function () {
           var r = o.apply(this, arguments);
           try {

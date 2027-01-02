@@ -16,12 +16,13 @@ let esc = function (x) {
   y1 = function (n) {
     return Math.round((Number(n) || 0) * 10) / 10;
   };
-let sy = function (n) {
+let sy = function (/** @type {SayiYaziOlabilir} */ n) {
     return Math.abs(y1(n)).toLocaleString(LC());
   },
-  tl = function (n) {
+  tl = function (/** @type {SayiYaziOlabilir | undefined} */ n) {
     return (Number(n) || 0).toLocaleString(LC()) + ' ₺';
   };
+/** @param {number | SayiYaziOlabilir} n */
 let saat = function (n) {
   return sy(n) + ' ' + L3('Saat', Math.abs(y1(n)) === 1 ? 'Hour' : 'Hours', 'ч');
 };
@@ -51,7 +52,7 @@ export function ozelSaatIz(p, tur, n) {
 function paketDus(s, pid) {
   // düşülmüş dersin bu paketten yediği saat; eski kayıtta (dusumler yok) dersin süresi
   if (Array.isArray(s.dusumler))
-    return s.dusumler.reduce(function (a, d) {
+    return s.dusumler.reduce(function (/** @type {number} */ a, /** @type {OzelDusum} */ d) {
       return a + (d.paketId === pid ? Number(d.saat) || 0 : 0);
     }, 0);
   return s.paketId === pid ? Number(s.sure) || 1 : 0;
@@ -60,21 +61,21 @@ function paketDus(s, pid) {
 /** @param {string} ogId @param {string | null} pid */
 export function ozelHareketleri(ogId, pid) {
   var K = V(),
-    P = K.paketler.filter(function (p) {
+    P = K.paketler.filter(function (/** @type {OzelPaket} */ p) {
       return pid ? p.id === pid : p.ogrenciId === ogId;
     }),
     R = [],
-    G = K.iptaller.filter(function (g) {
+    G = K.iptaller.filter(function (/** @type {GecmisOlay} */ g) {
       return g.iptal && g.ogrenciId === ogId;
     }),
     planli = 0;
   var ids = new Set(
-      P.map(function (p) {
+      P.map(function (/** @type {OzelPaket} */ p) {
         return p.id;
       })
     ),
     ders = {}; // ders numarası → satır (bir ders iki paketten düşmüşse tek satır)
-  P.forEach(function (p) {
+  P.forEach(function (/** @type {OzelPaket} */ p) {
     var iz = p.saatGecmis || [],
       od = ozelPaketOdemeleri(p)
         .slice()
@@ -95,7 +96,10 @@ export function ozelHareketleri(ogId, pid) {
       tur: 'paket',
       n: y1(
         (Number(p.toplamSaat) || 0) -
-          iz.reduce(function (a, x) {
+          iz.reduce(function (
+            /** @type {number} */ a,
+            /** @type {{ kullanici?: string | null, n: number, olusturma?: number, tarih: Tarih, tur: string }} */ x
+          ) {
             return a + (x.tur === 'toplam' ? Number(x.n) || 0 : 0);
           }, 0)
       ),
@@ -136,7 +140,7 @@ export function ozelHareketleri(ogId, pid) {
         else R.push((ders[s.id] = { t: s.tarih || '', tur: 'ders', n: -y1(n), s: s }));
       });
     // Onayla iptal edilen ders: düştüğü gün ve geri döndüğü gün ayrı satır (toplamı 0)
-    G.forEach(function (g) {
+    G.forEach(function (/** @type {GecmisOlay} */ g) {
       var v = g.iptal.veri || {};
       if (g.iptal.tur !== 'ozel_ders' || !v.dusuldu) return;
       var n = paketDus(v, p.id);
@@ -167,7 +171,7 @@ export function ozelHareketleri(ogId, pid) {
     R.push({ t: s.tarih || '', tur: 'ders', n: 0, s: s, bosta: true });
   });
   if (!pid)
-    G.forEach(function (g) {
+    G.forEach(function (/** @type {GecmisOlay} */ g) {
       var i = g.iptal,
         v = i.veri || {};
       if (i.tur !== 'ozel_paket') return;
@@ -207,7 +211,7 @@ export function ozelHareketleri(ogId, pid) {
     bakiye: b,
     planli: planli,
     kalan: y1(
-      P.reduce(function (a, p) {
+      P.reduce(function (/** @type {number} */ a, /** @type {OzelPaket} */ p) {
         return a + ozelPaketKalan(p);
       }, 0)
     )
@@ -236,6 +240,7 @@ function ad(x) {
   }
   return L3('Özel Ders', 'Private Lesson', 'Частный урок') + (x.s.saat ? ' · ' + x.s.saat : '');
 }
+/** @param {boolean} [portal] */
 function alt(x, portal) {
   var h = [],
     p = function (m, s) {

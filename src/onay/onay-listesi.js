@@ -12,6 +12,7 @@ export function onayDurumEtiket(d) {
   return t('onay_d_' + d);
 }
 // Eski kayıtlı onay metinlerinde "13. Dönem" / "13. Dönem (sınıf)" yazar: hepsi SINIF dönemidir → açıkça belirt
+/** @param {string} m */
 function onayDonemMetni(m) {
   return String(m == null ? '' : m).replace(/(?<!dönemi )(\d+)\. Dönem(?: \(sınıf\))?/g, 'Sınıf dönemi $1');
 }
@@ -36,7 +37,7 @@ export function onayKartHtml(x, bekliyor) {
   if (genel) {
     detay =
       (x.satirlar || [])
-        .map(z =>
+        .map((/** @type {string} */ z) =>
           /^Açıklama: /.test(z)
             ? `<div style="font-size:12.5px;color:var(--text);margin-top:4px;padding:6px 8px;border-left:3px solid var(--amber);background:var(--surface2);border-radius:var(--radius-sm);white-space:pre-line;">💬 ${waHtmlEsc(z.slice(10))}</div>`
             : `<div style="font-size:12.5px;color:var(--text2);margin-top:2px;">${waHtmlEsc(z)}</div>`
@@ -44,7 +45,7 @@ export function onayKartHtml(x, bekliyor) {
         .join('') +
       (giderFarkSatirlari(x) || x.farklar || [])
         .map(
-          d =>
+          (/** @type {{ ad: string, eski: string, yeni: string }} */ d) =>
             `<div style="font-size:12.5px;color:var(--text2);margin-top:3px;overflow-wrap:anywhere;">${farkSatiri(d.ad, onayDonemMetni(d.eski), onayDonemMetni(d.yeni))}</div>`
         )
         .join('');

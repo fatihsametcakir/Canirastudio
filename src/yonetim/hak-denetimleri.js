@@ -103,8 +103,11 @@ export function manuelHakDenetimi(r) {
         });
       });
   });
-  r.manuelGeri.sort((a, b) =>
-    (a.fark < 0) - (b.fark < 0) ? (b.fark < 0) - (a.fark < 0) : b.fark - a.fark || a.ad.localeCompare(b.ad, 'tr')
+  r.manuelGeri.sort(
+    (
+      /** @type {{ ad: string, fark: number, not: string, sinif: string }} */ a,
+      /** @type {{ ad: string, fark: number, not: string, sinif: string }} */ b
+    ) => ((a.fark < 0) - (b.fark < 0) ? (b.fark < 0) - (a.fark < 0) : b.fark - a.fark || a.ad.localeCompare(b.ad, 'tr'))
   );
   // Grup dersi manuel (+) haklar: her kayıt için manuel hakkın durumu
   S.siniflar.forEach(si => {
@@ -260,7 +263,7 @@ export function eskiKuralDenetimi(r) {
             gB = b.hak > 0 ? b.hak : -(b.borc || 0); // hak yoksa gecikme (−N) olarak kıyasla
           if (gA === gB) return;
           const fark = gB - gA,
-            goster = v => (v >= 0 ? String(v) : '−' + Math.abs(v));
+            goster = (/** @type {number} */ v) => (v >= 0 ? String(v) : '−' + Math.abs(v));
           _zincirMap[k.ogrenciId + '|' + si.id] = { gA, gB };
           r.zincirFark.push({
             ad: ogAd(k.ogrenciId),

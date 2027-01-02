@@ -115,6 +115,7 @@ function kaymaFormKur(si) {
 }
 
 // Başka modüllerden değiştirilebilen değerler
+/** @param {Function} v */
 export function ata_openSinifModal(v) {
   return (openSinifModal = v);
 }

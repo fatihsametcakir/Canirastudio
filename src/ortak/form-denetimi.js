@@ -36,6 +36,7 @@ export function dpEksikTemizle() {
 export function dpEksikGoster(idler, mesaj) {
   eksikGoster('m-ders-planla', idler, mesaj || 'Zorunlu alanları seçiniz');
 }
+/** @param {Event | InputEvent | PointerEvent} e */
 function eksikAlanDegisti(e) {
   const t = e.target;
   if (!t || !t.closest) return;

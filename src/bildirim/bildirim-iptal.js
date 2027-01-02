@@ -24,7 +24,7 @@ export function bildirimIptalHaritasi() {
   G.forEach(g => iptalOdemeleri(g).forEach(o => kalan.push({ ...o, g })));
   if (!kalan.length) return m;
   const ekl = G.filter(g => g.olay === 'odeme_eklendi' || g.olay === 'ozel_odeme_eklendi'),
-    bagla = (e, i) => {
+    bagla = (/** @type {GecmisOlay} */ e, /** @type {number} */ i) => {
       m.set(e.id, kalan[i].g);
       kalan.splice(i, 1);
     };
@@ -33,6 +33,7 @@ export function bildirimIptalHaritasi() {
     const i = kalan.findIndex(k => k.id === e.odemeId);
     if (i >= 0) bagla(e, i);
   });
+  /** @param {SayiYaziOlabilir} n */
   const tutarYaz = n => n.toLocaleString('tr-TR') + ' ₺';
   ekl
     .filter(e => !e.odemeId && e.olay === 'ozel_odeme_eklendi')

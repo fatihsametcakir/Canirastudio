@@ -5,7 +5,7 @@ export function kisiAdi(eposta) {
   const k = String(eposta || '').trim();
   return KISI_AD[k.toLowerCase()] || k.split('@')[0];
 }
-/** @param {string} eposta */
+/** @param {string} eposta @param {string} ad */
 export function kisiAdYaz(eposta, ad) {
   if (!eposta || !ad) return;
   KISI_AD[String(eposta).toLowerCase()] = ad;

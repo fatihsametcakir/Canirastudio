@@ -556,6 +556,89 @@ interface Hareket {
   [ek: string]: any;
 }
 
+/* ── Ekranların kendi aralarında gezdirdiği ara kayıtlar (veritabanına yazılmaz) ── */
+/** Onay akışından işleme giden bilgi: kim istedi, kim onayladı */
+interface OnayEki {
+  talepEden?: string;
+  onaylayan?: string;
+  /** Onay kapalıyken doğrudan yapıldı */
+  onaysiz?: boolean;
+  kullanici?: string;
+}
+/** Ana Sayfa → Bekleyen Ödeme satırı */
+interface BekleyenSatir {
+  og: Ogrenci;
+  /** Sinif; yeni kayıtta (henüz sınıfı yokken) null */
+  si: any;
+  siAd?: string;
+  yeniKayit: boolean;
+  hicOdeme: boolean;
+}
+/** Ana Sayfa → Paket Yenileme satırı */
+interface YenilemeSatiri {
+  og: Ogrenci;
+  sinif: Sinif;
+  kayit: Kayit;
+  hesap: HakSonucu;
+  /** Bitişe kalan gün */
+  dl: number;
+}
+/** Yoklama ekranında bir günün dersi */
+interface GunDersi {
+  si: Sinif;
+  saat: string;
+  alindi: boolean;
+}
+/** Yoklama listesindeki kişi */
+interface YoklamaKisisi {
+  id: string;
+  ad: string;
+  kayitli: boolean;
+  dondu: boolean;
+}
+/** Eğitmen panelinde bir dönemin payı */
+interface PanelDonemi {
+  i: number;
+  bas: Tarih;
+  bitis: Tarih;
+  pay: number;
+  durum?: 'odendi' | 'bekliyor' | string;
+  odenen?: number;
+  fark?: number;
+}
+/** Stüdyonun dolu olduğu aralık */
+interface DoluSaat {
+  tarih: Tarih;
+  saat: string;
+  sure: number;
+  studyo: number | string;
+}
+/** Ödeme düzenlenince ders sayısının nasıl değişeceği */
+interface DersEtkisi {
+  ogId: string;
+  siId: string;
+  ad: string;
+  degisti: boolean;
+  once: { v: number; bitis: Tarih };
+  sonra: { v: number; bitis: Tarih };
+}
+/** İptal edilen kaydın öğrenci geçmişinde saklanan asıl hali */
+interface IptalKaydi {
+  tur: string;
+  neden: string;
+  veri: any;
+  paketId?: string;
+  dersler?: OzelSeans[];
+  paketler?: string[];
+}
+/** Veritabanına giden tek yazma (Firestore commit isteğinin bir satırı) */
+interface FsYazma {
+  update?: { name: string; fields: any };
+  updateMask?: { fieldPaths: string[] };
+  currentDocument?: { exists?: boolean; updateTime?: string };
+  delete?: string;
+}
+
 /* ── Sayfaya ayrıca yüklenen kütüphaneler ve sayfa başındaki küçük betikler ── */
 /** .filter(Boolean) boş olanları eler */
 interface Array<T> {
@@ -564,6 +647,10 @@ interface Array<T> {
 /** Tarayıcı sayıyı yazıya çevirip okur */
 declare function parseFloat(deger: string | number | null | undefined): number;
 declare function parseInt(deger: string | number | null | undefined, taban?: number): number;
+/** '{n}' yerine sayı da konur; tarayıcı yazıya çevirir */
+interface String {
+  replace(aranan: string | RegExp, yeni: number): string;
+}
 declare function isNaN(deger: number | Date): boolean;
 /** Sunucu hatasına eklenen bilgi: yanıtın durum numarası, hata kodu */
 interface Error {
@@ -577,4 +664,9 @@ declare function hataListeOku(): any[];
 declare function hataListeYaz(liste: any[]): void;
 declare module 'ortam-ayari' {
   export const ORTAM: any;
+}
+
+/** Ekran öğesi: üzerine kendi geçici işaretlerimizi (`__sgd`, `_p` gibi alt çizgiyle başlayan alanlar) de yazdığımız HTML öğesi */
+interface Oge extends HTMLElement {
+  [isaret: `_${string}`]: any;
 }

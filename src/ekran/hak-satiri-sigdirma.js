@@ -1,5 +1,6 @@
 /* Hak satırı ("3 ders kaldı (0 paket + 3 manuel = toplam 3)"): kutuya sığmazsa içindeki yazılar birlikte küçülür, tek satır */
 
+/** @param {HTMLElement} e */
 function sig(e) {
   if (!e.offsetParent) return;
   var ch = [].slice.call(e.children);

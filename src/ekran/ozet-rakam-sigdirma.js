@@ -1,5 +1,6 @@
 /* Özet kartı rakamları (Bu Ay Gelir / Net vb.): rakam ve ₺ simgesi her zaman tek satırda kalır; sığmazsa puntosu küçülür */
 
+/** @param {Oge} e */
 function sig(e) {
   if (!e.offsetParent) return;
   if (e.dataset.f0 === undefined) e.dataset.f0 = e.style.fontSize || '';

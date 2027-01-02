@@ -18,12 +18,15 @@ export function txKur() {
   if (TX.built) return;
   TX.built = true;
   if (!TX.rev) TX.rev = new Map();
+  /** @param {string} x */
   const esc = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  /** @param {string} tr @param {string} en @param {string} ru */
   const ekle = (tr, en, ru) => {
     // İkon sistemi baştaki emojiyi SVG'ye çeviriyor; ekranda kalan metin emojisiz: emojisiz eşini de sözlüğe ekle
     try {
       const ON = /^[^\p{L}\p{N}"'(«{\[]+/u;
       if (typeof tr === 'string' && ON.test(tr)) {
+        /** @param {string} x */
         const s2 = x => (typeof x === 'string' ? x.replace(ON, '') : x);
         const t2 = s2(tr);
         if (t2 && t2 !== tr) ekle(t2, s2(en), s2(ru));
@@ -44,7 +47,7 @@ export function txKur() {
           .filter(x => x.length >= 3);
         TX.pat[l].push([
           re,
-          m => {
+          (/** @type {string[]} */ m) => {
             if (
               m
                 .slice(1)
@@ -148,7 +151,8 @@ export function txCevir(s, lang) {
   if (r !== undefined)
     r = r.replace(
       /(\d{1,2}) (Oca|Şub|Mar|Nis|May|Haz|Tem|Ağu|Eyl|Eki|Kas|Ara)(?![\p{L}])/gu,
-      (q, d, a) => d + ' ' + ((TX_KISA_AY[lang] || {})[a] || a)
+      (/** @type {string} */ q, /** @type {string} */ d, /** @type {string} */ a) =>
+        d + ' ' + ((TX_KISA_AY[lang] || {})[a] || a)
     );
   return r === undefined ? s : m[1] + r + m[3];
 }
@@ -213,10 +217,11 @@ const TX_GIDER_SOZ = {
   katkı: ['Contribution', 'Вклад'],
   katkısı: ['Contribution', 'Вклад']
 };
-/** @param {string} core */
+/** @param {string} core @param {string} lang */
 function txGiderAd(core, lang) {
   if (lang !== 'en' && lang !== 'ru') return undefined;
   const i = lang === 'en' ? 0 : 1;
+  /** @param {string} x */
   const lc = x => x.toLocaleLowerCase('tr');
   let mm = /^(.+?)['’](?:n?[ıiuü]n|n?[ıiuü]) (ödemesi|odemesi|maaşı|maası|faturası|taksiti)$/i.exec(core);
   if (mm) {

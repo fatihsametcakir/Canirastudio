@@ -73,6 +73,7 @@ export function ozetKartlariniCiz(yaklasanlar) {
       telafi + (genelTatil ? 0 : sAktif.filter(s => s.gun === gunAd && !(s.iptalTarihleri || []).includes(gun)).length);
     const sd = document.getElementById('st-sinif-detay');
     const bugunOzel = (S.ozelSeanslar || []).filter(x => x.tarih === bugunTarih() && x.saat != null).length;
+    /** @param {string} cls @param {string} metin */
     const _bh = (cls, metin) =>
       '<div style="display:flex;justify-content:flex-end;margin-bottom:4px;"><span class="bil-hap ' +
       cls +
@@ -95,6 +96,7 @@ export function ozetKartlariniCiz(yaklasanlar) {
   const _ah = ayHesapla(bk, ayBilgiHazirla());
   const total = _ah.toplamGelir;
   const netTotal = _ah.net;
+  /** @param {number} v */
   const fmt = v => (v >= 1000 ? Math.round(v / 1000) + 'K' : Math.round(v) || '0');
   document.getElementById('st-odeme').textContent = fmt(total);
   document.getElementById('st-net').textContent = fmt(netTotal);

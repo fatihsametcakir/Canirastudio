@@ -36,14 +36,14 @@ export async function waSablonKaydet() {
     btn.style.border = '';
   }, 1800);
 }
-/** @param {string} ad @param {string} sinif @param {string} gun */
+/** @param {string} ad @param {string} sinif @param {string} gun @param {string} tpl */
 export function waReplaceVars(tpl, ad, sinif, gun) {
   return tpl
     .replace(/\{ad\}/g, ad)
     .replace(/\{sinif\}/g, sinif || '')
     .replace(/\{gun\}/g, gun != null ? gun : '');
 }
-/** @param {string} tel */
+/** @param {string} tel @param {string} msg */
 export function waLink(tel, msg) {
   const c = tel.replace(/\D/g, '');
   const n = c.startsWith('0') ? '90' + c.slice(1) : c.startsWith('90') ? c : '90' + c;
@@ -67,6 +67,7 @@ let WA_POPUP_TEL = '',
   WA_POPUP_AD = '',
   WA_POPUP_SINIF = '',
   WA_POPUP_GUN = '';
+/** @param {HTMLElement} btn */
 export function waPopupAcBtn(btn) {
   const tel = btn.getAttribute('data-tel') || '';
   const ad = btn.getAttribute('data-ad') || '';
@@ -79,6 +80,7 @@ export function waPopupAcBtn(btn) {
   }
   waPopupAc(tel, ad, sinif, gun, startKey);
 }
+/** @param {string} tel @param {string} ad @param {string} sinif @param {string} gun @param {string} startKey */
 function waPopupAc(tel, ad, sinif, gun, startKey) {
   WA_POPUP_TEL = tel || '';
   WA_POPUP_AD = ad || '';
@@ -91,6 +93,7 @@ function waPopupAc(tel, ad, sinif, gun, startKey) {
   if (tabsEl) tabsEl.style.display = startKey === 'kampanya' ? 'none' : '';
   openModal('m-wa-popup');
 }
+/** @param {string} key */
 export function waPopupSablonSec(key) {
   document
     .querySelectorAll('#wa-popup-tabs .tab-btn')

@@ -34,6 +34,7 @@ const SINIF_GUN_KISA = {
   ru: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт']
 };
 export let SINIF_EGITMEN_FILTRE = 'hepsi';
+/** @param {string} g */
 export function setSinifGunFiltre(g) {
   SINIF_GUN_FILTRE = g;
   renderSiniflar();
@@ -144,7 +145,9 @@ export function renderSiniflar() {
     const origIdx = S.siniflar.indexOf(si);
     const pasif = si.durum === 'pasif';
     // Aynı öğrenci iki kez kayıtlıysa (tekrarlı kayıt) listede tek sayılır
-    const kayitlar = (si.kayitlar || []).filter((k, i, a) => a.findIndex(x => x.ogrenciId === k.ogrenciId) === i);
+    const kayitlar = (si.kayitlar || []).filter(
+      (k, /** @type {number} */ i, a) => a.findIndex(x => x.ogrenciId === k.ogrenciId) === i
+    );
     const aktifOgList = kayitlar
       .map(k => S.ogrenciler.find(o => o.id === k.ogrenciId))
       .filter(o => o && (o.durum || 'aktif') === 'aktif')
@@ -228,6 +231,7 @@ function sinifUstDuzenle() {
     liste = liste.filter(x => x.egitmenId === SINIF_EGITMEN_FILTRE || x.egitmen2Id === SINIF_EGITMEN_FILTRE);
   if (SINIF_DANS_FILTRE !== 'hepsi') liste = liste.filter(x => dansTuruId(x) === SINIF_DANS_FILTRE);
   liste = liste.filter(seviyeUygun);
+  /** @param {string} g */
   const say = g => liste.filter(x => x.gun === g).length;
   const sonuc = document.querySelectorAll('#sinif-list .sinif-karti').length;
   const filtreli =
@@ -235,6 +239,7 @@ function sinifUstDuzenle() {
     SINIF_EGITMEN_FILTRE !== 'hepsi' ||
     SINIF_DANS_FILTRE !== 'hepsi' ||
     SINIF_SEVIYE_FILTRE !== 'hepsi';
+  /** @param {string} g @param {string} et @param {SayiYaziOlabilir} n */
   const chip = (g, et, n) =>
     '<button type="button" class="sg-chip' +
     (SINIF_GUN_FILTRE === g ? ' act' : '') +

@@ -58,6 +58,7 @@ function gunSon() {
 function ds(d) {
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 }
+/** @param {number} n */
 export function baGun(n) {
   var s = gunSon();
   OFF = Math.max(0, Math.min(s, OFF + n));
@@ -165,6 +166,7 @@ function ciz() {
         ? L3('Yarının akışı', "Tomorrow's schedule", 'Расписание на завтра')
         : L3(gunAdi + ' akışı', gunAdi + "'s schedule", 'Расписание: ' + gunAdi.toLowerCase());
   var tar = esc(gd.toLocaleDateString(LC(), { day: 'numeric', month: 'long' })) + (OFF === 0 ? '' : '');
+  /** @param {number} n @param {string} y @param {boolean} dis */
   var ok = function (n, y, dis) {
     return (
       '<button type="button" class="ba-ok" aria-label="' +
@@ -243,7 +245,7 @@ function ciz() {
 export function baslat() {
   sarmala(
     'renderAnasayfa',
-    r =>
+    (/** @type {Function} */ r) =>
       function () {
         var x = r.apply(this, arguments);
         try {

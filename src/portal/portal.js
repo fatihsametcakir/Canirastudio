@@ -139,6 +139,7 @@ export function demoAra(q) {
     .join('');
   liste.innerHTML = html;
 }
+/** @param {Function} v */
 export function ata_portalAc(v) {
   return (portalAc = v);
 }

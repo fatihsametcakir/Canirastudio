@@ -165,6 +165,7 @@ export function manuelGeriGelen(ogId, si, k) {
   return { h, y, simdi: net(h), olmasi: net(y), gunler, giris, kayitsiz, duzeltme, belirsiz };
 }
 export function manuelGeriMetin(x) {
+  /** @param {SayiYaziOlabilir} n */
   const yaz = (h, n) => {
     const m = h.manuel > 0 ? h.manuel : 0,
       p = Math.max(0, (h.hak || 0) - m);
@@ -175,7 +176,7 @@ export function manuelGeriMetin(x) {
     return String(n).replace('-', '−') + d;
   };
   const g = {};
-  x.giris.forEach(e => {
+  x.giris.forEach((/** @type {DersDusum} */ e) => {
     const a = (e.tarih || '') + '|' + e.kim;
     g[a] = (g[a] || 0) + e.adet;
   });
@@ -265,7 +266,7 @@ export function donenEksikDersler(ogId, siId) {
       if (x.tarihler[n - 1] > son) son = x.tarihler[n - 1];
     });
   if (!bindi) return null;
-  const net = h => (h ? (h.hak > 0 ? h.hak : -(h.borc || 0)) : 0),
+  const net = (/** @type {HakSonucu | null} */ h) => (h ? (h.hak > 0 ? h.hak : -(h.borc || 0)) : 0),
     simdi = net(hesaplaKayit(ogId, siId));
   const sil = new Set(grup.flatMap(g => g.sil));
   const olmasi = listeDene(

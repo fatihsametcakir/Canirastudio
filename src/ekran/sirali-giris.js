@@ -34,6 +34,7 @@ function gorunur(c) {
 }
 /* Düz kapsayıcı (arka plansız, çerçevesiz, birden çok çocuklu ya da tek çocuklu sarmalayıcı) içine inilir: böylece içerik
      birkaç kez yeniden çizilse de her seferinde aynı ayrıntı düzeyinde (kart kart) bloklanır, tüm sayfa tek blok olmaz. */
+/** @param {HTMLElement} c */
 function kapsayici(c) {
   if (c.children.length < 1) return false;
   var cs = getComputedStyle(c);
@@ -51,7 +52,7 @@ function kapsayici(c) {
   if (gc.length >= 3 && dg >= gc.length * 0.6) return false; /* düğme/seçici satırı (gün butonları vb.) tek blok */
   return gc.length >= 2 || (gc.length === 1 && c.children.length === 1);
 }
-/** @param {number} d */
+/** @param {number} d @param {HTMLElement} el @param {Element[]} out */
 function topla(el, d, out) {
   var ch = [].slice.call(el.children).filter(gorunur);
   for (var i = 0; i < ch.length; i++) {
@@ -120,6 +121,7 @@ function topla(el, d, out) {
     else out.push(c);
   }
 }
+/** @param {HTMLElement} pg */
 function bloklar(pg) {
   var h = innerHeight,
     out = [];
@@ -148,6 +150,7 @@ function uygula(c, gecikme) {
   c.addEventListener('animationend', bit);
   setTimeout(bit, Math.max(300, gecikme + SURE + 300));
 }
+/** @param {Oge} pg */
 function sirali(pg) {
   if (!pg || azalt()) {
     document.documentElement.classList.remove('sg-ilk');
@@ -228,13 +231,13 @@ function sirali(pg) {
     }, PENCERE + 100);
   } catch (e) {}
 }
-/** @param {string} ad */
+/** @param {string} ad @param {Function} sayfaBul */
 function sar(ad, sayfaBul) {
   var o = window[ad];
   if (typeof o !== 'function') return;
   sarmala(
     ad,
-    o =>
+    (/** @type {Function} */ o) =>
       function () {
         if (__sgIlkIptal) __sgIlkIptal();
         var ic = __sgIc > 0;
@@ -338,12 +341,13 @@ export function baslat() {
       } catch (x) {}
       kontrol();
     });
+    /** @param {string} ad @param {string} scrId @param {string} icSel */
     function sekme(ad, scrId, icSel) {
       var o = window[ad];
       if (typeof o !== 'function') return;
       sarmala(
         ad,
-        o =>
+        (/** @type {Function} */ o) =>
           function () {
             var r = o.apply(this, arguments);
             var scr = document.getElementById(scrId);
@@ -359,13 +363,13 @@ export function baslat() {
     sekme('egTab', 'egitmen-screen', '#eg-icerik');
   })();
   __sgSirali = sirali; /* test yamaları (açılır kart/sekme animasyonları) sıralı girişi buradan çağırır */
-  sar('goTo', function (p) {
+  sar('goTo', function (/** @type {string} */ p) {
     return document.getElementById('pg-' + p);
   });
-  sar('openRaporSayfa', function (id) {
+  sar('openRaporSayfa', function (/** @type {string} */ id) {
     return document.getElementById('pg-' + id);
   });
-  sar('menuSayfaAc', function (ms) {
+  sar('menuSayfaAc', function (/** @type {{ baslik: Function, pg: string }} */ ms) {
     return document.getElementById('pg-' + ms.pg);
   });
 }

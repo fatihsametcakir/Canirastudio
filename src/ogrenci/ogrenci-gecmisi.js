@@ -98,6 +98,7 @@ export function openOgrenciGecmisi(ogId) {
     ozel_ders_silindi: { ikon: '🗑', renk: 'var(--accent)', metin: t('olay_ozel_ders_silindi') }
   };
   let _zcAy = '';
+  /** @param {string} ad @param {number} n */
   const _mnSatir = (ad, n) =>
     '<div style="display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--text2);margin-top:4px;"><span style="min-width:0;overflow-wrap:anywhere;">' +
     ad +

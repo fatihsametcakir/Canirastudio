@@ -5,6 +5,7 @@ export function baslat() {
     rm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   } catch (e) {}
   if (rm) return;
+  /** @param {HTMLButtonElement} b */
   function AKT(b) {
     var l = b.classList;
     return l.contains('active') || l.contains('act') || l.contains('secili');
@@ -34,6 +35,7 @@ export function baslat() {
       g.innerHTML = hd.innerHTML;
     }
   }
+  /** @param {HTMLElement} c @param {HTMLElement} nb */
   function yap(c, nb) {
     if (c.matches && c.matches(KLON)) {
       /* Gün butonları (Takvim, Sınıflar, Yoklama): hiçbir buton yerinden çıkmaz; sürüklerken İÇİ BOŞ yeşil çerçeve (halka) parmağı izler */
@@ -76,6 +78,7 @@ export function baslat() {
   }
   /* Kapsül grafik işlemcisinde kayar (compositor animation): boyu bir kez son haline getirilir, aradaki yol yalnız transform
      (kaydırma + yatay ölçek) ile oynar; liste yeniden çizilirken de durmaz. Bulunduğu yer sorulunca animasyonun ilerlemesinden okunur */
+  /** @param {number} tx @param {number} tw @param {number} D @param {Function} [bitti] */
   function yuru(g, st, tx, tw, D, bitti) {
     var fx = st.x,
       fw = st.w,
@@ -127,6 +130,7 @@ export function baslat() {
       if (cb) cb();
     });
   }
+  /** @param {Oge} c @param {Oge} ob @param {HTMLElement} nb */
   function git(c, ob, nb) {
     var from = ob.offsetLeft,
       fw = ob.offsetWidth;
@@ -140,11 +144,13 @@ export function baslat() {
     var g = yap(c, nb);
     kos(c, g, nb, from, fw);
   }
+  /** @param {HTMLElement} c */
   function dugmeler(c) {
     return [].filter.call(c.children, function (ch) {
       return ch.tagName === 'BUTTON' && !ch.classList.contains('sg-kap');
     });
   }
+  /** @param {HTMLDivElement} c */
   function aktifD(c) {
     var b = dugmeler(c);
     for (var i = 0; i < b.length; i++) if (AKT(b[i])) return b[i];
@@ -156,7 +162,7 @@ export function baslat() {
     c.__sgs = 1;
     /** @type {any} */
     var d = null;
-    c.addEventListener('pointerdown', function (e) {
+    c.addEventListener('pointerdown', function (/** @type {PointerEvent} */ e) {
       if (e.button > 0) return;
       var ab = aktifD(c);
       if (!ab) return;
@@ -182,7 +188,7 @@ export function baslat() {
         yuru(g, st, tb.offsetLeft, tb.offsetWidth, 170);
       }
     });
-    c.addEventListener('pointermove', function (e) {
+    c.addEventListener('pointermove', function (/** @type {PointerEvent} */ e) {
       if (!d) return;
       var dx = e.clientX - d.x0;
       if (!d.moved) {
@@ -230,6 +236,7 @@ export function baslat() {
       d.g.style.transform = 'translateX(' + x + 'px)';
       ic(d.g, x, d.w);
     });
+    /** @param {PointerEvent} e */
     function bit(e) {
       var dd = d;
       d = null;
@@ -290,7 +297,7 @@ export function baslat() {
     c.addEventListener('pointercancel', bit);
     c.addEventListener(
       'click',
-      function (e) {
+      function (/** @type {PointerEvent} */ e) {
         if (c.__sgj && performance.now() - c.__sgj < 400) {
           e.stopPropagation();
           e.preventDefault();

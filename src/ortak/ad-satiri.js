@@ -1,7 +1,7 @@
 // Parametre listelerinde düzenlenebilir ad satırı
 
 // Ad satırı: salt okunur çubuk + ✎ (düzenle) + ✕ (sil). ✎'ye basınca çubuk düzenlenebilir olur, odak kaybolunca tekrar kilitlenir.
-/** @param {string} dizi @param {number} i @param {string} silFn @param {string} ph */
+/** @param {string} dizi @param {number} i @param {string} silFn @param {string} ph @param {string} ad */
 export function adSatirHtml(ad, dizi, i, silFn, ph) {
   const e = String(ad).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
   return (
@@ -20,6 +20,7 @@ export function adSatirHtml(ad, dizi, i, silFn, ph) {
     ')" aria-label="Sil">✕</button></div>'
   );
 }
+/** @param {HTMLElement} btn */
 export function adSatirDuzenle(btn) {
   const inp = btn.parentNode.querySelector('input');
   if (!inp) return;

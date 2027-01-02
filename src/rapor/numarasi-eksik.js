@@ -43,6 +43,7 @@ export function openTelEksikRapor() {
   TEL_EKSIK_ACIK = new Set();
   openRaporSayfa('tel-eksik', 'tel_eksik_btn', renderTelEksik);
 }
+/** @param {string} tab */
 export function telEksikTabSec(tab) {
   TEL_EKSIK_TAB = tab;
   renderTelEksik();
@@ -110,7 +111,9 @@ export function renderTelEksik() {
       <div class="odeme-sinif-body${acik ? ' open' : ''}" id="tel-eksik-body-${key}">
         ${g.ogrenciler
           .map(
-            og => `<div onclick="openOgrenciModal('${og.id}')" style="display:flex;align-items:center;gap:10px;padding:10px 11px;margin-bottom:7px;border-radius:var(--radius-sm);background:var(--surface2);border:1px solid var(--border);cursor:pointer;">
+            (
+              /** @type {Ogrenci} */ og
+            ) => `<div onclick="openOgrenciModal('${og.id}')" style="display:flex;align-items:center;gap:10px;padding:10px 11px;margin-bottom:7px;border-radius:var(--radius-sm);background:var(--surface2);border:1px solid var(--border);cursor:pointer;">
           <div style="flex:1;min-width:0;"><div style="font-size:14px;font-weight:600;">${waHtmlEsc(og.ad + ' ' + (og.soyad || ''))}</div><div style="font-size:11px;color:var(--amber);">${og.tel ? waHtmlEsc(og.tel) + ' · ' + t('tel_gecersiz_kisa') : t('tel_yok_kisa')}</div></div>
           <span style="color:var(--cyan);font-size:12px;">✎ ${t('btn_duzenle_kisa')}</span></div>`
           )

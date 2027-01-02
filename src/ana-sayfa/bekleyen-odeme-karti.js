@@ -83,6 +83,7 @@ export function bekleyenOdemeHtml(yaklasanlar) {
     });
   });
 
+  /** @param {BekleyenSatir} item */
   function ogKarti(item) {
     const { og, si, siAd, hicOdeme, yeniKayit } = item;
     if (yeniKayit) {
@@ -92,7 +93,7 @@ export function bekleyenOdemeHtml(yaklasanlar) {
         <div class="yen-btn-satir" style="margin-top:6px;">${waBtnPopup(og.tel, og.ad + ' ' + (og.soyad || ''))}<button class="btn btn-amber btn-sm" onclick="toggleOgrenciDurum('${og.id}')">⏸ ${L3('Pasife Al', 'Deactivate', 'В пассив')}</button></div>
       </div>`;
     }
-    const kayitX = (si.kayitlar || []).find(k => k.ogrenciId === og.id);
+    const kayitX = (si.kayitlar || []).find((/** @type {Kayit} */ k) => k.ogrenciId === og.id);
     const alertCls = hicOdeme ? 'soon' : 'ok';
     const dotCls = hicOdeme ? 'gd-amber' : 'gd-orange';
     const badgeCls = hicOdeme ? 'badge-amber' : 'badge-orange';
@@ -123,6 +124,7 @@ export function bekleyenOdemeHtml(yaklasanlar) {
     </div>`;
   }
 
+  /** @param {string} grupId @param {string} baslik @param {BekleyenSatir[]} items */
   function accordionGrup(grupId, baslik, items, badgeHtml = '', renkBar = '') {
     const acik = BEK_ACIK.has(grupId);
     return `<div class="odeme-sinif-grup" style="margin-bottom:8px;overflow:hidden;${renkBar ? `--grup-renk:${renkBar};` : ''}">
@@ -160,7 +162,7 @@ export function bekleyenOdemeHtml(yaklasanlar) {
         const { si, ogList } = bekGruplar[siAd];
         if (!ogList.length) return;
         const ilkOdemeBek = ogList.filter(
-          og => !S.odemeler.some(o => o.ogrenciId === og.id && o.sinifId === si.id)
+          (/** @type {Ogrenci} */ og) => !S.odemeler.some(o => o.ogrenciId === og.id && o.sinifId === si.id)
         ).length;
         const buAyBek = ogList.length - ilkOdemeBek;
         let badgeHtml = `<div style="display:flex;gap:5px;margin-top:3px;flex-wrap:wrap;">`;
@@ -169,7 +171,7 @@ export function bekleyenOdemeHtml(yaklasanlar) {
         if (buAyBek)
           badgeHtml += `<span class="badge badge-cyan" style="font-size:10px;">${buAyBek} ${t('bu_ay_bekliyor')}</span>`;
         badgeHtml += '</div>';
-        const items = ogList.map(og => {
+        const items = ogList.map((/** @type {Ogrenci} */ og) => {
           const hicOdemeYok = !S.odemeler.some(o => o.ogrenciId === og.id && o.sinifId === si.id);
           return { og, si, siAd, hicOdeme: hicOdemeYok, yeniKayit: false };
         });
@@ -207,7 +209,9 @@ export function bekleyenOdemeHtml(yaklasanlar) {
           gruplama[4].items.push(item);
           return;
         }
-        const kayit = (item.si.kayitlar || []).find(k => k.ogrenciId === item.og.id && k.tip === 'paket');
+        const kayit = (item.si.kayitlar || []).find(
+          (/** @type {Kayit} */ k) => k.ogrenciId === item.og.id && k.tip === 'paket'
+        );
         if (!kayit) {
           gruplama[5].items.push(item);
           return;

@@ -219,6 +219,7 @@ function uygunMu(el) {
   );
 }
 /* select'e doğrudan dokunma kapalı (CSS pointer-events:none) → yerel liste açılamaz; dokunuş üstteki öğeye düşer, altındaki select bulunup uygulama içi liste açılır */
+/** @param {PointerEvent} e */
 function altindakiSelect(e) {
   var x = e.clientX,
     y = e.clientY,
@@ -293,7 +294,7 @@ export function baslat() {
     if (typeof f !== 'function') return;
     sarmala(
       n,
-      f =>
+      (/** @type {Function} */ f) =>
         function () {
           cbKapat();
           return f.apply(this, arguments);

@@ -17,6 +17,7 @@ export function ata__NOTIF_O(v) {
   return (_NOTIF_O = v);
 }
 
+/** @param {number} v */
 export function ata__NOTIF_B(v) {
   return (_NOTIF_B = v);
 }

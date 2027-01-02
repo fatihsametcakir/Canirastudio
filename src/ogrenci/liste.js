@@ -19,6 +19,7 @@ import { RENK_BAR } from '../ortak/renkler.js';
 import { OG_DANS } from './dans-suzgeci.js';
 
 export let _ogGrupAcik;
+/** @param {number} gi */
 export function toggleOgGrupByIdx(gi) {
   const ad = _ogSiraArr[gi];
   if (ad === undefined) return;
@@ -28,6 +29,7 @@ export function toggleOgGrupByIdx(gi) {
   renderOgrenciler();
   ogGrupUsteAl(gi, ad); // açılan grubun başlığı ekranın üstüne gelir (alttaki grup açılınca da)
 }
+/** @param {number} gi @param {string} ad */
 function ogGrupUsteAl(gi, ad) {
   try {
     if (!_ogGrupAcik.has(ad) || !__kartUste) return;
@@ -127,6 +129,7 @@ export function renderOgrenciler() {
       '</div>';
     return;
   }
+  /** @param {string} id */
   function siniflari(id) {
     return S.siniflar.filter(s => ogSinifUygun(s) && (s.kayitlar || []).some(k => k.ogrenciId === id)).map(s => s.ad);
   }
@@ -168,6 +171,7 @@ export function renderOgrenciler() {
   const bitti = o => ((o.durum || 'aktif') === 'aktif' && ogOzelDurum(o) === 'pasif' ? 1 : 0); // paketi bitenler altta
   ozelOgr.sort((a, b) => bitti(a) - bitti(b) || (a.ad + (a.soyad || '')).localeCompare(b.ad + (b.soyad || ''), 'tr'));
   asistanlar.sort((a, b) => (a.ad + (a.soyad || '')).localeCompare(b.ad + (b.soyad || ''), 'tr'));
+  /** @param {string} sn @param {boolean} goster @param {number} num @param {string} [renk] @param {string} [kapsam] */
   function row(og, sn, goster, num, renk, kapsam) {
     const ozelSatir = kapsam === 'ozel';
     const p = og.durum === 'pasif';
@@ -222,10 +226,12 @@ export function renderOgrenciler() {
     </div>`;
   }
   // Kapalı (pasif) sınıfların grupları ayrılır: farklı görünür ve listenin en altına gider
+  /** @param {string} ad */
   const sinifKapaliMi = ad => {
     const ss = S.siniflar.filter(x => x.ad === ad);
     return ss.length > 0 && ss.every(x => x.durum === 'pasif');
   };
+  /** @param {string} ad */
   const gunSaatAnahtar = ad => {
     // aynı adlı sınıflar varsa en erken gün/saat; günü olmayanlar sona
     let best = [99, 0];
@@ -247,6 +253,7 @@ export function renderOgrenciler() {
   const siraKapali = siraTum.filter(ad => sinifKapaliMi(ad));
   let html = '';
   if (!OG_GRUPLU) {
+    /** @param {Ogrenci} og */
     const pasifZ = og => {
       // pasife alınma zamanı: kayıtlı alan, yoksa geçmiş günlüğündeki son 'pasif' olayı
       if (og.pasifTarih) return og.pasifTarih;
@@ -270,6 +277,7 @@ export function renderOgrenciler() {
       const c = (a.ad + (a.soyad || '')).localeCompare(b.ad + (b.soyad || ''), 'tr');
       return OG_AD_TERS ? -c : c;
     });
+    /** @param {number} i @param {string} [kapsam] */
     const rowTum = (og, i, kapsam) => {
       // Satır rengi: öğrencinin ilk (aktif öncelikli) sınıfının rengi; sınıfsızsa mor/gri
       const ss = S.siniflar.filter(x => (x.kayitlar || []).some(k => k.ogrenciId === og.id));
@@ -287,6 +295,7 @@ export function renderOgrenciler() {
         if (grupta(og)) bGrup.push(og);
       } else if (!ozelde(og)) bDiger.push(og);
     });
+    /** @param {string} [kapsam] */
     const bolum = (baslik, renk, arr, kapsam) =>
       arr.length
         ? '<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;margin:10px 0 6px;font-size:13px;font-weight:600;border-radius:var(--radius-sm);background:color-mix(in srgb,' +
@@ -298,7 +307,7 @@ export function renderOgrenciler() {
           '</span><span style="font-size:12px;color:var(--text2);font-weight:400;">' +
           ogrenciAdet(kapsam === 'ozel' ? ozelSay(arr) : arr.length) +
           '</span></div><div class="card" style="padding:8px 6px;">' +
-          arr.map((og, i) => rowTum(og, i, kapsam)).join('') +
+          arr.map((og, /** @type {number} */ i) => rowTum(og, i, kapsam)).join('') +
           '</div>'
         : '';
     html =
@@ -354,7 +363,7 @@ export function renderOgrenciler() {
           ? '<div class="card og-grup-liste" style="--sr:' +
             grupRenk +
             ';padding:0 16px;margin-top:4px;border-radius:var(--radius-sm);">' +
-            gruplar[ad].map((og, i) => row(og, ad, false, i + 1, '', 'grup')).join('') +
+            gruplar[ad].map((og, /** @type {number} */ i) => row(og, ad, false, i + 1, '', 'grup')).join('') +
             '</div>'
           : '') +
         '</div>';
@@ -458,7 +467,7 @@ export function renderOgrenciler() {
           '</div>' +
           (acik
             ? '<div class="card" style="padding:0 16px;margin-top:4px;border-radius:var(--radius-sm);">' +
-              gruplar[ad].map((og, i) => row(og, ad, false, i + 1, '', 'grup')).join('') +
+              gruplar[ad].map((/** @type {Ogrenci} */ og, i) => row(og, ad, false, i + 1, '', 'grup')).join('') +
               '</div>'
             : '') +
           '</div>';

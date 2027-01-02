@@ -18,6 +18,7 @@ export function pasifOgrencileriGrupla() {
         (gruplar[ad] = gruplar[ad] || []).push(og);
       });
     });
+  /** @param {string} ad */
   const turDe = ad => (ad === t('sinifsiz') ? 2 : S.siniflar.some(x => x.ad === ad && x.durum !== 'pasif') ? 0 : 1);
   const sirali = Object.keys(gruplar)
     .map(ad => ({
@@ -37,6 +38,7 @@ export function devamsizPasifSecimDegis(ogId, secili) {
   else DEVAMSIZ_SECIM.delete(ogId);
   renderDevamsizPasif();
 }
+/** @param {number} idx @param {boolean} secili */
 export function devamsizPasifGrupSec(idx, secili) {
   const g = pasifOgrencileriGrupla().gruplar[idx];
   if (!g) return;
@@ -144,6 +146,7 @@ export function renderDevamsizPasif() {
 }
 
 // Başka modüllerden değiştirilebilen değerler
+/** @param {Set<any>} v */
 export function ata_DEVAMSIZ_SECIM(v) {
   return (DEVAMSIZ_SECIM = v);
 }

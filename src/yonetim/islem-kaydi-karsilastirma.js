@@ -31,7 +31,7 @@ const ikSira = v =>
 /* Satır sırası hep aynı (IK_ALAN sırası): veritabanının verdiği sıraya bırakılırsa kayıttan kayda yer değiştirir */
 const ikSirala = a => {
   const l = Object.keys(IK_ALAN),
-    y = k => l.indexOf(k) + 1 || 999;
+    y = (/** @type {string} */ k) => l.indexOf(k) + 1 || 999;
   return a.sort((p, q) => y(p[0]) - y(q[0]) || (p[0] < q[0] ? -1 : 1));
 };
 export function ikSade(o) {
@@ -40,19 +40,52 @@ export function ikSade(o) {
   (o.a || []).forEach(f => {
     if (!f[3]) return a.push(f);
     let l = f[3].filter(x => !(nes(x[0]) && nes(x[1]) && ikSira(x[0]) === ikSira(x[1])));
+    /** @param {Function} ayni */
     const esle = ayni => {
       l.slice().forEach(x => {
         if (!nes(x[0]) || x[1] !== null || x.length > 2 || !l.includes(x)) return;
-        const y = l.find(z => z[0] === null && nes(z[1]) && z.length === 2 && ayni(x[0], z[1]));
+        const y = l.find(
+          (
+            /** @type {({ tarih?: Tarih, tutar?: number, bol?: boolean, saat?: number, saatlikUcret?: number, ad?: string, gecmis?: any, id?: string } | null)[]} */ z
+          ) => z[0] === null && nes(z[1]) && z.length === 2 && ayni(x[0], z[1])
+        );
         if (!y) return;
-        l = l.filter(z => z !== y);
-        l = ikSira(x[0]) === ikSira(y[1]) ? l.filter(z => z !== x) : l.map(z => (z === x ? [x[0], y[1]] : z));
+        l = l.filter(
+          (
+            /** @type {({ tarih: Tarih, tutar?: number, bol?: boolean, saat?: number, saatlikUcret?: number } | null)[]} */ z
+          ) => z !== y
+        );
+        l =
+          ikSira(x[0]) === ikSira(y[1])
+            ? l.filter(
+                (
+                  /** @type {({ bol?: boolean, saat?: number, saatlikUcret?: number, tarih: Tarih, tutar?: number } | null)[]} */ z
+                ) => z !== x
+              )
+            : l.map(
+                (
+                  /** @type {({ tarih: Tarih, tutar?: number, bol?: boolean, saat?: number, saatlikUcret?: number } | null)[]} */ z
+                ) => (z === x ? [x[0], y[1]] : z)
+              );
       });
     };
-    esle((p, q) => ikSira(p) === ikSira(q));
+    esle(
+      (
+        /** @type {{ tarih: Tarih, tutar?: number, bol?: boolean, saat?: number, saatlikUcret?: number }} */ p,
+        /** @type {{ tarih: Tarih, tutar?: number, bol?: boolean, saat?: number, saatlikUcret?: number }} */ q
+      ) => ikSira(p) === ikSira(q)
+    );
     if (/KiraGecmisi$/.test(f[0])) {
-      esle((p, q) => p.tarih === q.tarih);
-      esle((p, q) => ikSira({ ...p, tarih: '' }) === ikSira({ ...q, tarih: '' })); // yalnız tarihi düzeltilmiş
+      esle(
+        (
+          /** @type {{ tarih: Tarih, tutar?: number, bol?: boolean, saat?: number, saatlikUcret?: number }} */ p,
+          /** @type {{ tarih: Tarih, tutar?: number, bol?: boolean, saat?: number, saatlikUcret?: number }} */ q
+        ) => p.tarih === q.tarih
+      );
+      esle(
+        (/** @type {TarihliTutar} */ p, /** @type {TarihliTutar} */ q) =>
+          ikSira({ ...p, tarih: '' }) === ikSira({ ...q, tarih: '' })
+      ); // yalnız tarihi düzeltilmiş
     }
     if (l.length) a.push([f[0], f[1], f[2], l, ...f.slice(4)]);
   });
@@ -60,7 +93,7 @@ export function ikSade(o) {
 }
 /* Alan farkı: [ad, eski, yeni] ya da listelerde/haritalarda yalnız değişen parçalar [ad, null, null, [[eski, yeni, anahtar?]…]] */
 /* Kira geçmişinde verilen tarihten önce geçerli olan satır */
-/** @param {Tarih} tarih */
+/** @param {Tarih} tarih @param {{ bol?: boolean, tarih: Tarih, tutar?: number, saat?: number, saatlikUcret?: number }[]} l */
 export const ikKiraOnceki = (l, tarih) =>
   (l || [])
     .filter(g => g && g.tarih < tarih)
@@ -75,12 +108,12 @@ export function ikAlan(col, k, e, y) {
       eJ = E.map(ikSira),
       yJ = Y.map(ikSira),
       l = [];
-    E.forEach((x, i) => {
+    E.forEach((x, /** @type {number} */ i) => {
       if (yJ.includes(eJ[i])) return;
       const es = no(x) !== undefined ? Y.find(z => no(z) === no(x)) : undefined;
       l.push([x, es === undefined ? null : es]);
     });
-    Y.forEach((x, i) => {
+    Y.forEach((x, /** @type {number} */ i) => {
       if (!eJ.includes(yJ[i]) && !(no(x) !== undefined && E.some(z => no(z) === no(x)))) l.push([null, x]);
     });
     if (!l.length) return null; // yalnız sıra değiştiyse fark yok

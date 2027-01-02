@@ -4,6 +4,7 @@ let ESIK = 70,
   HIZ = 0.5,
   BOLGE = 72;
 let m = null; // {sheet,ov,x0,y0,t0,mod:'bekle'|'surukle'|'iptal',dy}
+/** @param {HTMLElement} t */
 function sheetBul(t) {
   if (!t || !t.closest) return null;
   var s = t.closest('.overlay.open>.sheet');

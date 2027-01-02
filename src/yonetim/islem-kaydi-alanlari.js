@@ -18,21 +18,23 @@ export const ikOg = id => {
 };
 /** @param {string} id */
 export const ikSi = id =>
-  (ikHam('siniflar').find(x => x.id === String(id).split('~')[0]) || {}).ad ||
+  (ikHam('siniflar').find((/** @type {Sinif} */ x) => x.id === String(id).split('~')[0]) || {}).ad ||
   L3('Silinmiş sınıf', 'Deleted class', 'Удалённая группа');
 /** @param {string} id */
-export const ikEg = id => (ikHam('egitmenler').find(x => x.id === id) || {}).ad || '—';
-export const ikTl = v => (Number(v) || 0).toLocaleString(LC()) + ' ₺',
-  ikTar = v =>
+export const ikEg = id => (ikHam('egitmenler').find((/** @type {Egitmen} */ x) => x.id === id) || {}).ad || '—';
+export const ikTl = (/** @type {number | undefined} */ v) => (Number(v) || 0).toLocaleString(LC()) + ' ₺',
+  ikTar = (/** @type {string} */ v) =>
     /^\d{4}-\d\d-\d\d/.test(v) ? formatDate(String(v).slice(0, 10)) + ' ' + String(v).slice(0, 4) : String(v),
-  ikEvet = v => (v ? L3('Evet', 'Yes', 'Да') : L3('Hayır', 'No', 'Нет')),
-  ikSaat = v => String(Math.round((Number(v) || 0) * 10) / 10).replace('.', ',');
+  ikEvet = (/** @type {boolean} */ v) => (v ? L3('Evet', 'Yes', 'Да') : L3('Hayır', 'No', 'Нет')),
+  ikSaat = (/** @type {number} */ v) => String(Math.round((Number(v) || 0) * 10) / 10).replace('.', ',');
+/** @param {string} v */
 export const ikYon = v =>
   ({
     nakit: L3('Nakit', 'Cash', 'Наличные'),
     kart: L3('Kart', 'Card', 'Карта'),
     havale: L3('Havale', 'Bank transfer', 'Перевод')
   })[v] || v;
+/** @param {string} v */
 const ikDonem = v =>
   /^d\d+$/.test(v) ? L3('Sınıf dönemi', 'Class period', 'Период группы') + ' ' + (+v.slice(1) + 1) : v;
 export const IK_ALAN = {
@@ -44,7 +46,7 @@ export const IK_ALAN = {
     'Cinsiyet',
     'Gender',
     'Пол',
-    v => ({ k: L3('Kadın', 'Female', 'Жен.'), e: L3('Erkek', 'Male', 'Муж.') })[v] || v
+    (/** @type {string} */ v) => ({ k: L3('Kadın', 'Female', 'Жен.'), e: L3('Erkek', 'Male', 'Муж.') })[v] || v
   ],
   asistan: ['Asistan', 'Assistant', 'Ассистент', ikEvet],
   sadeceOzelDers: ['Sadece özel ders', 'Private lessons only', 'Только частные уроки', ikEvet],
@@ -75,7 +77,8 @@ export const IK_ALAN = {
     'Ödeme türü',
     'Payment type',
     'Тип платежа',
-    v => (v === 'tekders' ? L3('Tek ders', 'Single lesson', 'Разовый урок') : L3('Paket', 'Package', 'Пакет'))
+    (/** @type {string} */ v) =>
+      v === 'tekders' ? L3('Tek ders', 'Single lesson', 'Разовый урок') : L3('Paket', 'Package', 'Пакет')
   ],
   hediye: ['Hediye', 'Gift', 'Подарок', ikEvet],
   hastalik: ['Hastalık', 'Sick', 'Болезнь', ikEvet],
@@ -84,17 +87,17 @@ export const IK_ALAN = {
   sinifId: ['Sınıf', 'Class', 'Группа', v => ikSi(v)],
   toplamSaat: ['Toplam saat', 'Total hours', 'Всего часов', ikSaat],
   yapilanSaat: ['Yapılan saat', 'Hours used', 'Проведено часов', ikSaat],
-  egitmenIds: ['Eğitmen', 'Instructor', 'Преподаватель', v => ikEg(v)],
-  egitmenId: ['Eğitmen', 'Instructor', 'Преподаватель', v => ikEg(v)],
-  egitmen2Id: ['İkinci eğitmen', '2nd instructor', 'Второй преподаватель', v => ikEg(v)],
-  asistanPct: ['Pay oranı', 'Share rate', 'Доля', v => '%' + v],
-  asistan2Pct: ['İkinci pay oranı', '2nd share rate', 'Вторая доля', v => '%' + v],
-  ozelPayPct: ['Özel ders payı', 'Private lesson share', 'Доля за частные', v => '%' + v],
+  egitmenIds: ['Eğitmen', 'Instructor', 'Преподаватель', (/** @type {string} */ v) => ikEg(v)],
+  egitmenId: ['Eğitmen', 'Instructor', 'Преподаватель', (/** @type {string} */ v) => ikEg(v)],
+  egitmen2Id: ['İkinci eğitmen', '2nd instructor', 'Второй преподаватель', (/** @type {string} */ v) => ikEg(v)],
+  asistanPct: ['Pay oranı', 'Share rate', 'Доля', (/** @type {number} */ v) => '%' + v],
+  asistan2Pct: ['İkinci pay oranı', '2nd share rate', 'Вторая доля', (/** @type {number} */ v) => '%' + v],
+  ozelPayPct: ['Özel ders payı', 'Private lesson share', 'Доля за частные', (/** @type {number} */ v) => '%' + v],
   basEgitmen: ['Baş eğitmen', 'Head instructor', 'Главный преподаватель', ikEvet],
   gun: ['Gün', 'Day', 'День'],
   saat: ['Saat', 'Time', 'Время'],
   sure: ['Süre (saat)', 'Duration (hours)', 'Длительность (ч)', ikSaat],
-  studyo: ['Stüdyo', 'Studio', 'Студия', v => studyoAd(v)],
+  studyo: ['Stüdyo', 'Studio', 'Студия', (/** @type {number} */ v) => studyoAd(v)],
   paket: ['Paket ücreti', 'Package price', 'Цена пакета', ikTl],
   tekders: ['Tek ders ücreti', 'Single lesson price', 'Цена урока', ikTl],
   seviye: ['Seviye', 'Level', 'Уровень'],
@@ -122,17 +125,27 @@ export const IK_ALAN = {
   pratikKiraGecmisi: ['Cumartesi pratik kirası', 'Saturday practice rent', 'Аренда субботней практики'],
   ozelKiraGecmisi: ['Özel ders kirası', 'Private lesson rent', 'Аренда частных уроков'],
   kira: ['Özel ders kirası (eski alan)', 'Private lesson rent (old field)', 'Аренда частных (старое поле)', ikTl],
-  basEgitmenPayPct: ['Baş eğitmen payı', 'Head instructor share', 'Доля главного преподавателя', v => '%' + v],
+  basEgitmenPayPct: [
+    'Baş eğitmen payı',
+    'Head instructor share',
+    'Доля главного преподавателя',
+    (/** @type {number} */ v) => '%' + v
+  ],
   pratikIptalTarihleri: ['Pratik yapılmayan gün', 'No-practice day', 'День без практики', ikTar],
   pratikIptalAciklamalari: ['Pratik açıklaması', 'Practice note', 'Примечание к практике'],
   kullanici: ['Kullanıcı adı', 'Username', 'Имя пользователя'],
   email: ['E-posta', 'Email', 'Эл. почта'],
-  kapali: ['Erişim', 'Access', 'Доступ', v => (v ? L3('Kapalı', 'Closed', 'Закрыт') : L3('Açık', 'Open', 'Открыт'))],
+  kapali: [
+    'Erişim',
+    'Access',
+    'Доступ',
+    (/** @type {boolean} */ v) => (v ? L3('Kapalı', 'Closed', 'Закрыт') : L3('Açık', 'Open', 'Открыт'))
+  ],
   islemKayit: [
     'İşlem Kayıtları',
     'Activity Log',
     'Журнал действий',
-    v => (v ? L3('Görebilir', 'Can view', 'Видит') : L3('Göremez', 'Cannot view', 'Не видит'))
+    (/** @type {boolean} */ v) => (v ? L3('Görebilir', 'Can view', 'Видит') : L3('Göremez', 'Cannot view', 'Не видит'))
   ],
   aktif: ['Hesap', 'Account', 'Аккаунт', v => (v ? L3('Açık', 'Open', 'Открыт') : L3('Kapalı', 'Closed', 'Закрыт'))],
   playlistId: ['Oynatma listesi', 'Playlist', 'Плейлист']
@@ -212,6 +225,7 @@ export const ikYetkiAd = k => {
   }[k];
   return m ? L3(...m) : k;
 };
+/** @param {string} k */
 export const ikOnayAd = k => {
   const m = {
     odeme_duzenle: ['Ödeme düzenleme (grup)', 'Payment edit (group)', 'Изменение платежа (группа)'],

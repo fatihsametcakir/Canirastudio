@@ -6,6 +6,7 @@ export function baslat() {
   var DISI = '.bottom-nav,.og-seg,#yk-ust-tab,.grp-seg,.sg-r2,.hafta-gunler,.takvim-mod-row,.tsw,.nv-kaps';
   var aktif = null,
     guv = null;
+  /** @param {Element} t */
   function hedef(t) {
     var e = t && t.closest ? t.closest(SEL) : null;
     if (!e || e.disabled || e.getAttribute('aria-disabled') === 'true') return null;
@@ -14,6 +15,7 @@ export function baslat() {
     if (d === 'inline' || d === 'contents' || d === 'none') return null;
     return e;
   }
+  /** @param {HTMLElement} e */
   function bas(e) {
     if (aktif) birak(true);
     var r = e.getBoundingClientRect();
@@ -41,6 +43,7 @@ export function baslat() {
       birak(true);
     }, 6000);
   }
+  /** @param {boolean} hemen */
   function birak(hemen) {
     if (!aktif) return;
     var x = aktif;

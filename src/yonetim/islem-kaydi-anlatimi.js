@@ -8,7 +8,11 @@ import { ikFark } from './islem-kaydi-karsilastirma.js';
 export function ikAnlat(l) {
   const r = [],
     yok = {},
-    ekle = (is, o, x) => r.push({ is, ad: '', hap: [], sat: [], ...x, o });
+    ekle = (
+      /** @type {string} */ is,
+      o,
+      /** @type {{ ad?: string, hap?: string[], renk?: string, sat?: (string[])[] }} */ x
+    ) => r.push({ is, ad: '', hap: [], sat: [], ...x, o });
   l.forEach(o => {
     const e = o.t === 'e',
       s = o.t === 's',
@@ -36,8 +40,12 @@ export function ikAnlat(l) {
         // Dondururken seçilen üye türü 'Donduruldu' kartında yazar, ayrı satır olmaz
         if (
           o.t === 'd' &&
-          o.a.every(x => x[0] === 'okulOgrencisi') &&
-          l.some(q => q.c === 'siniflar' && (q.d || []).some(y => y[0] === o.id && y[1].olay === 'dondur'))
+          o.a.every((/** @type {(boolean | string | null)[]} */ x) => x[0] === 'okulOgrencisi') &&
+          l.some(
+            (
+              /** @type {{ a: any, b: { ad: string, saat: string }, c: string, d: any, id: string, si: string, t: string, z: number }} */ q
+            ) => q.c === 'siniflar' && (q.d || []).some(y => y[0] === o.id && y[1].olay === 'dondur')
+          )
         )
           return;
         const pd = sd && sd[2] === 'pasif' && !e && !s ? ikAyr(o, o.id, ['pasif']) : null,
@@ -301,7 +309,7 @@ export function ikAnlat(l) {
       case 'yoneticiler': {
         const g = ikVar(o, 'gizli'),
           y = ikVar(o, 'yazma'),
-          li = (f, i) =>
+          li = (f, /** @type {number} */ i) =>
             ((f && f[3]) || [])
               .map(x => x[i])
               .filter(Boolean)
@@ -401,7 +409,7 @@ export function ikAnlat(l) {
         if (eo && eo[3])
           eo[3].forEach(([x, y, k]) => {
             const [si, i, eg] = String(k).split('|'),
-              tu = ((et && et[3]) || []).find(z => z[2] === k);
+              tu = ((et && et[3]) || []).find((/** @type {(number | string | null)[]} */ z) => z[2] === k);
             ekle(
               y
                 ? L3('Eğitmen Ödemesi Yapıldı', 'Instructor Paid', 'Выплата преподавателю')
@@ -448,7 +456,7 @@ export function ikAnlat(l) {
                   sahipProfil: L3('Ad Değişti', 'Name Changed', 'Имя изменено')
                 }[o.id] || L3('Ayar Değişti', 'Setting Changed', 'Настройка изменена'),
             o,
-            { sat: sat.map(x => (x[0] === 'liste' ? ['', x[1], x[2]] : x)) }
+            { sat: sat.map((/** @type {string[]} */ x) => (x[0] === 'liste' ? ['', x[1], x[2]] : x)) }
           );
         return;
       }

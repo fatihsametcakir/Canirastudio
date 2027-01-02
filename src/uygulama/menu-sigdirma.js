@@ -2,6 +2,7 @@ export let __drawerSigdir;
 
 /* Hamburger hızlı düğmeleri (Kayıt Formu, Jack & Jill vb.): çevrilmiş ad kutuya sığmazsa puntosu küçülür, tek satır */
 
+/** @param {Oge} e */
 function sig(e) {
   if (!e || !e.offsetParent) return;
   var _k =

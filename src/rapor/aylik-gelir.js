@@ -17,6 +17,7 @@ import { egEsc } from '../ortak/metin.js';
 
 // Ayın sınıfları güne (Pazartesi → Pazar), sonra saate, sonra ada göre; günü bilinmeyen en sonda
 function gelirSinifSirala(gruplar) {
+  /** @param {string} ad */
   const sira = ad => {
     const si = S.siniflar.find(x => x.ad === ad) || /** @type {Partial<Sinif>} */ ({});
     const g = SINIF_GUNLER.indexOf(/** @type {string} */ (si.gun));
@@ -33,6 +34,7 @@ export function toggleGelirSinif(id) {
   else GELIR_ACIK.add(id);
   renderGelir();
 }
+/** @param {Ay} key */
 export function toggleGelirAy(key) {
   if (GELIR_ACIK.has(key)) GELIR_ACIK.delete(key);
   else GELIR_ACIK.add(key);
@@ -135,9 +137,9 @@ export function renderGelir() {
             const si = /** @type {Sinif} */ (S.siniflar.find(s => s.ad === siAd));
             const siAcik = GELIR_ACIK.has(key + '_' + siAd);
             // O ay o sınıfa ait ödemeler
-            const _sd = si ? v.hesap.siniflar.find(x => x.si.id === si.id) : null;
+            const _sd = si ? v.hesap.siniflar.find((/** @type {PayDagilimi} */ x) => x.si.id === si.id) : null;
             const siOd = _sd
-              ? _sd.kalemler.map(kl => {
+              ? _sd.kalemler.map((/** @type {GelirKalemi} */ kl) => {
                   const po = S.odemeler.find(x => x.id === kl.odemeId) || /** @type {Partial<Odeme>} */ ({});
                   return {
                     id: kl.odemeId,
@@ -160,7 +162,10 @@ export function renderGelir() {
               '<div style="min-width:0;flex:1 1 auto;"><div style="display:flex;align-items:baseline;gap:6px;min-width:0;"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' +
               siAd +
               '</span><span style="font-size:11px;color:var(--text3);flex:none;white-space:nowrap;">' +
-              siOd.filter(x => x.yontem !== '↩ İade').length +
+              siOd.filter(
+                (/** @type {{ id: string, ogrenciId: string, sinifId: string, tutar: number, yontem: string }} */ x) =>
+                  x.yontem !== '↩ İade'
+              ).length +
               ' ' +
               t('odeme') +
               '</span></div><div style="display:grid;grid-template-columns:116px 116px;column-gap:6px;margin-top:4px;"><span class="tek-satir-sigdir" style="display:flex;justify-content:space-between;align-items:baseline;gap:6px;padding:1px 9px;border-radius:999px;line-height:1.3;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;border:1px solid color-mix(in srgb,' +
@@ -189,7 +194,7 @@ export function renderGelir() {
               (siAcik
                 ? '<div style="margin-top:6px;border-left:2px solid var(--border2);padding-left:10px;">' +
                   siOd
-                    .map(od => {
+                    .map((/** @type {Odeme} */ od) => {
                       const og = S.ogrenciler.find(o => o.id === od.ogrenciId);
                       const odEl = document.createElement('div');
                       odEl.className = 'gelir-od-satir';
@@ -235,15 +240,21 @@ export function renderGelir() {
                 const basEgitmenler = S.egitmenler.filter(e => e.basEgitmen);
                 const gruplarOzel = {};
                 const digerOzel = [];
-                v.ozel.forEach(o => {
-                  const atananBas = (o.egitmenIds || []).map(id => basEgitmenler.find(e => e.id === id)).find(Boolean);
-                  if (atananBas) {
-                    if (!gruplarOzel[atananBas.id]) gruplarOzel[atananBas.id] = { ad: atananBas.ad, items: [] };
-                    gruplarOzel[atananBas.id].items.push(o);
-                  } else {
-                    digerOzel.push(o);
+                v.ozel.forEach(
+                  (
+                    /** @type {{ ad: string, egitmenIds: string[], ogrenciId: string, paketId: string, tutar: number }} */ o
+                  ) => {
+                    const atananBas = (o.egitmenIds || [])
+                      .map((/** @type {string} */ id) => basEgitmenler.find(e => e.id === id))
+                      .find(Boolean);
+                    if (atananBas) {
+                      if (!gruplarOzel[atananBas.id]) gruplarOzel[atananBas.id] = { ad: atananBas.ad, items: [] };
+                      gruplarOzel[atananBas.id].items.push(o);
+                    } else {
+                      digerOzel.push(o);
+                    }
                   }
-                });
+                );
                 const satirlar = [
                   ...Object.entries(gruplarOzel).map(([egId, g]) => ({
                     id: egId,
@@ -256,15 +267,27 @@ export function renderGelir() {
                 return (
                   satirlar
                     .map(grp => {
-                      const grpToplam = grp.items.reduce((s, o) => s + (o.tutar || 0), 0);
+                      const grpToplam = grp.items.reduce(
+                        (
+                          /** @type {number} */ s,
+                          /** @type {{ ad: string, egitmenIds: string[], ogrenciId: string, paketId: string, tutar: number }} */ o
+                        ) => s + (o.tutar || 0),
+                        0
+                      );
                       const grpAcik = GELIR_ACIK.has(key + '_ozel_' + grp.id);
                       const _oh = v.hesap;
                       const _kiraPay = satirlar.length === 1 ? _oh.ozelStudyoKira : 0; // kira bölünmez: tek özel ders grubu varsa düşülür, birden fazlaysa ayrı satırda gösterilir
-                      const _komPay = grp.items.reduce((s, o) => {
-                        const pk = ozelGelirKalemleri().find(x => x.id === o.paketId);
-                        const k = pk ? ozelKalemKomisyon(pk) : null;
-                        return s + (k ? k.pay : 0);
-                      }, 0);
+                      const _komPay = grp.items.reduce(
+                        (
+                          /** @type {number} */ s,
+                          /** @type {{ ad: string, egitmenIds: string[], ogrenciId: string, paketId: string, tutar: number }} */ o
+                        ) => {
+                          const pk = ozelGelirKalemleri().find(x => x.id === o.paketId);
+                          const k = pk ? ozelKalemKomisyon(pk) : null;
+                          return s + (k ? k.pay : 0);
+                        },
+                        0
+                      );
                       const _ozNet = grpToplam - _kiraPay - _komPay;
                       const grpId = key + '_ozel_' + grp.id;
                       return (
@@ -305,35 +328,39 @@ export function renderGelir() {
                         (grpAcik
                           ? '<div style="margin-top:6px;border-left:2px solid var(--border2);padding-left:10px;">' +
                             grp.items
-                              .map(o => {
-                                const odEl = document.createElement('div');
-                                odEl.className = 'gelir-od-satir';
-                                odEl.style.cssText =
-                                  'display:flex;justify-content:space-between;align-items:center;padding:5px 0;cursor:pointer;';
-                                odEl.dataset.ogId = o.ogrenciId || '';
-                                odEl.dataset.paketId = o.paketId || '';
-                                odEl.onclick = function (e) {
-                                  e.stopPropagation();
-                                  closeModal('m-aylik-gelir');
-                                  const x = S.ozelPaketler.find(z => z.id === this.dataset.paketId);
-                                  if (x && !ozelPaketAktifMi(x)) openOzelOdemeModal(x.id);
-                                  else if (this.dataset.ogId)
-                                    openOzelPaketModal(this.dataset.ogId, this.dataset.paketId);
-                                };
-                                odEl.innerHTML =
-                                  '<div><div style="font-size:13px;font-weight:500;">' +
-                                  o.ad +
-                                  '</div></div>' +
-                                  '<div style="display:flex;align-items:center;gap:6px;">' +
-                                  '<span style="color:' +
-                                  ((o.tutar || 0) < 0 ? srRenk(o.tutar) : 'var(--text)') +
-                                  ';font-size:13px;font-weight:600;">' +
-                                  (o.tutar || 0).toLocaleString(LC()) +
-                                  ' ₺</span>' +
-                                  '<span class="chev-btn chev-kucuk chev-duzenle">✎</span>' +
-                                  '</div>';
-                                return odEl.outerHTML;
-                              })
+                              .map(
+                                (
+                                  /** @type {{ ad: string, egitmenIds: any, ogrenciId: string, paketId: string, tutar: number }} */ o
+                                ) => {
+                                  const odEl = document.createElement('div');
+                                  odEl.className = 'gelir-od-satir';
+                                  odEl.style.cssText =
+                                    'display:flex;justify-content:space-between;align-items:center;padding:5px 0;cursor:pointer;';
+                                  odEl.dataset.ogId = o.ogrenciId || '';
+                                  odEl.dataset.paketId = o.paketId || '';
+                                  odEl.onclick = function (e) {
+                                    e.stopPropagation();
+                                    closeModal('m-aylik-gelir');
+                                    const x = S.ozelPaketler.find(z => z.id === this.dataset.paketId);
+                                    if (x && !ozelPaketAktifMi(x)) openOzelOdemeModal(x.id);
+                                    else if (this.dataset.ogId)
+                                      openOzelPaketModal(this.dataset.ogId, this.dataset.paketId);
+                                  };
+                                  odEl.innerHTML =
+                                    '<div><div style="font-size:13px;font-weight:500;">' +
+                                    o.ad +
+                                    '</div></div>' +
+                                    '<div style="display:flex;align-items:center;gap:6px;">' +
+                                    '<span style="color:' +
+                                    ((o.tutar || 0) < 0 ? srRenk(o.tutar) : 'var(--text)') +
+                                    ';font-size:13px;font-weight:600;">' +
+                                    (o.tutar || 0).toLocaleString(LC()) +
+                                    ' ₺</span>' +
+                                    '<span class="chev-btn chev-kucuk chev-duzenle">✎</span>' +
+                                    '</div>';
+                                  return odEl.outerHTML;
+                                }
+                              )
                               .join('') +
                             '</div>'
                           : '') +

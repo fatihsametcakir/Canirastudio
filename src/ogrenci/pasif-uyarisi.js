@@ -21,7 +21,7 @@ export async function pasifUyariDondur() {
 
 export function baslat() {
   _pasifTamamOrij = ogrenciPasifeAlTamam;
-  ata_ogrenciPasifeAlTamam(function (iadeKaydet) {
+  ata_ogrenciPasifeAlTamam(function (/** @type {boolean} */ iadeKaydet) {
     if (iadeKaydet) {
       return _pasifTamamOrij(true);
     }

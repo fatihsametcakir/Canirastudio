@@ -115,7 +115,7 @@ function ddPlan(siId, ogId, n, paketOnce) {
     uygun: kal === 0 && !!sonra && (sonra.hak || 0) === once.hak - n && !(/** @type {number} */ (sonra.borc) > 0)
   };
 }
-/** @param {string} siId @param {string} ogId */
+/** @param {string} siId @param {string} ogId @param {number} n @param {string} neden */
 export async function dersDusYaz(siId, ogId, n, neden) {
   var p = /** @type {any} */ (dersDusPlan(siId, ogId, n));
   if (!p || !p.uygun)
@@ -158,7 +158,10 @@ export async function dersDusYaz(siId, ogId, n, neden) {
     }
     throw e;
   }
-  p.ods.forEach(q => kayitYenile('odemeler', q.id, q.ek));
+  p.ods.forEach(
+    (/** @type {{ al: number, ek: { dersDusum: any, dersSayisiOzel: number }, id: string, yeni: number }} */ q) =>
+      kayitYenile('odemeler', q.id, q.ek)
+  );
   if (p.man) alanYaz(p.si, { kayitlar: p.kayitlar });
   var ok = await ogrenciOlayEkle(
     ogId,

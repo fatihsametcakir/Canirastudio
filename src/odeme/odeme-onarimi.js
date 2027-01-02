@@ -28,7 +28,7 @@ export function odemeOnarimAdaylari() {
 }
 // Seçili ödemeler işaretlenirse sınıfın GÜNCEL dönem geliri ne olur? Geçici
 // olarak işaretleyip hesaplar, sonra eski haline getirir.
-/** @param {string} sinifId */
+/** @param {string} sinifId @param {Set<any>} seciliIdSet */
 function odemeOnarimEtki(sinifId, seciliIdSet) {
   const si = S.siniflar.find(x => x.id === sinifId);
   if (!si) return null;
@@ -50,6 +50,7 @@ export function odemeOnarimOnizleme() {
     if (!el) return;
     const e = odemeOnarimEtki(siId, secili);
     if (!e) return;
+    /** @param {number} n */
     const fmt = n => n.toLocaleString('tr-TR');
     el.textContent = e.donem + '. dönem geliri: ' + fmt(e.once) + ' ₺ → ' + fmt(e.sonra) + ' ₺';
     el.style.color = e.sonra !== e.once ? 'var(--green)' : 'var(--text3)';
@@ -79,13 +80,14 @@ function odemeOnarimListele() {
   adaylar.forEach(o => {
     (grup[o.sinifId] = grup[o.sinifId] || []).push(o);
   });
+  /** @param {number} n */
   const fmt = n => (n || 0).toLocaleString('tr-TR');
   kutu.innerHTML = Object.keys(grup)
     .map(siId => {
       const si = S.siniflar.find(x => x.id === siId);
       const satirlar = grup[siId]
         .sort((a, b) => (a.tarih || '').localeCompare(b.tarih || ''))
-        .map(o => {
+        .map((/** @type {Odeme} */ o) => {
           const og = S.ogrenciler.find(x => x.id === o.ogrenciId);
           const ad = og ? ((og.ad || '') + ' ' + (og.soyad || '')).trim() : '(silinmiş öğrenci)';
           const tip = o.odTip === 'aylik' ? 'aylık' : o.odTip || 'eski kayıt';

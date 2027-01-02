@@ -4,7 +4,7 @@ import { LC, t } from '../dil/ceviri.js';
 import { otTarihStr } from '../cekirdek/tarih.js';
 import { yokAnaId } from '../takvim/ders-oturumlari.js';
 
-/** @param {Ogrenci} og */
+/** @param {Ogrenci} og @param {HTMLElement} el */
 export function renderPortalYoklama(el, og) {
   const siniflar = S.siniflar.filter(s => (s.kayitlar || []).some(k => k.ogrenciId === og.id));
 

@@ -20,10 +20,12 @@ export function subeSayfaAc() {
   SUBE_TASLAK = SUBE.liste.length ? SUBE.liste.map(b => ({ ...b })) : [{ id: 'ana', ad: 'Kadıköy' }];
   openRaporSayfa('subeler', 'sube_yonetimi', subeModalCiz);
 }
+/** @param {{ ad: string, id: string }} b */
 function subeKayitliMi(b) {
   return SUBE.liste.some(x => x.id === b.id);
 }
 function subeModalCiz() {
+  /** @param {string} s */
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
   document.getElementById('sube-liste').innerHTML = SUBE_TASLAK.map((b, i) => {
     const kayitli = subeKayitliMi(b);
@@ -74,6 +76,7 @@ export function subeEkleSatir() {
   subeModalCiz();
   adSatirSonuDuzenle('sube-liste');
 }
+/** @param {number} i */
 export function subeSil(i) {
   if (SUBE_TASLAK.length <= 1) {
     showToast('En az bir şube olmalı.', 'error');

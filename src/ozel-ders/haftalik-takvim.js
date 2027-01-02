@@ -24,6 +24,7 @@ function otGetMonday(d) {
   return x;
 }
 let OT_WEEK_START;
+/** @param {number} dir */
 export function otHaftaDegistir(dir) {
   OT_WEEK_START = new Date(OT_WEEK_START.getTime() + dir * 7 * 86400000);
   renderOzelTakvim();
@@ -66,6 +67,7 @@ export function ozelSekme(k, haftaSifirla) {
 }
 // Takvim yatay kaydırılabilir: açılınca bugünün sütunu görünür olsun (Pazartesi başta, Pazar sonda kalır)
 let OT_BUGUN_BEKLE = false;
+/** @param {Oge} kap */
 function otKaydirIpucu(kap) {
   let ip = document.getElementById('ot-kaydir-ipucu');
   if (!ip) {
@@ -197,6 +199,7 @@ export function renderOzelTakvim() {
   const gunler = Array.from({ length: 7 }, (_, i) => new Date(OT_WEEK_START.getTime() + i * 86400000));
   const ilkGun = gunler[0],
     sonGun = gunler[6];
+  /** @param {Date} d */
   const gunAy = d => d.toLocaleDateString(LC(), { day: 'numeric', month: 'long' }); // uzun ay adı, dile uygun çekim (ноября)
   labelEl.textContent = `${gunAy(ilkGun)} – ${gunAy(sonGun)}`;
 

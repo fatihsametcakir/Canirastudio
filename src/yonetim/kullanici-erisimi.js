@@ -9,7 +9,7 @@ import { _kullaniciListesi } from './kullanici-adi.js';
 /* ═══ YÖNETİCİ: Kaldır yerine Erişimi Kapat ═══ */
 /** @param {string} id */
 export function kullaniciErisim(id) {
-  const k = (_kullaniciListesi || []).find(x => x.id === id);
+  const k = (_kullaniciListesi || []).find((/** @type {{ ad: string, email: string, id: string }} */ x) => x.id === id);
   if (!k) return;
   const kapat = !k.kapali;
   confirm_(

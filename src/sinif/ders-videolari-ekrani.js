@@ -41,6 +41,7 @@ function vsBagliSinif(vs) {
   });
   return kismi.length === 1 ? kismi[0] : null;
 }
+/** @param {{ ad: string, id: string, playlistId: string, durum?: Durum }} vs */
 function vsKapaliMi(vs) {
   var s = vsBagliSinif(vs);
   return !!(s && s.durum === 'pasif');
@@ -62,6 +63,7 @@ export function vsKapaliToggle() {
   VS_KAPALI_ACIK = !VS_KAPALI_ACIK;
   renderVideolar();
 }
+/** @param {{ ad: string, id: string, playlistId: string, durum?: Durum }} vs @param {number} i */
 function vsKartHtml(vs, i) {
   var acik = VS_ACIK.has(vs.id),
     renk = RENK_BAR[i % RENK_BAR.length],
@@ -162,6 +164,7 @@ export function renderVideolar() {
       })
     : tumKapali;
   var liste = aktif.concat(kapali);
+  /** @param {{ ad: string, id: string, playlistId: string, durum?: Durum }[]} l @param {string} sec @param {string} fn @param {string} ad @param {string} key */
   function sel(l, sec, fn, ad, key) {
     return (
       '<div class="vs-filtre-kap"><select aria-label="' +
@@ -230,8 +233,8 @@ function sifirla() {
 export function baslat() {
   sarmala(
     'showPage',
-    sp =>
-      function (p) {
+    (/** @type {Function} */ sp) =>
+      function (/** @type {string} */ p) {
         sifirla(); /* sayfaya girerken de, sayfadan çıkarken de filtreler sıfırlanır */
         var r = sp.apply(this, arguments);
         if (p === 'videolar') {
@@ -244,7 +247,7 @@ export function baslat() {
   );
   sarmala(
     'drawerAc',
-    da =>
+    (/** @type {Function} */ da) =>
       function () {
         VS_LISTE = '';
         return da.apply(this, arguments);
@@ -252,8 +255,8 @@ export function baslat() {
   );
   sarmala(
     'openVideoSinifModal',
-    orj =>
-      function (id) {
+    (/** @type {Function} */ orj) =>
+      function (/** @type {string | undefined} */ id) {
         orj(id);
         var sel = document.getElementById('vs-sinif');
         if (!sel) return;

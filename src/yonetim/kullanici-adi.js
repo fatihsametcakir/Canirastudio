@@ -22,6 +22,7 @@ export function topbarKullaniciAdi() {
   e.style.display = ad ? 'block' : 'none';
 }
 
+/** @param {{ ad: string, email: string, id: string, kapali?: boolean }[]} v */
 export function ata__kullaniciListesi(v) {
   return (_kullaniciListesi = v);
 }

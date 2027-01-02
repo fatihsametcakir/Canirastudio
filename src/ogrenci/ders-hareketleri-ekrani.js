@@ -17,9 +17,11 @@ export let DHK = { og: '', si: '', lim: 15 };
 let esc = function (x) {
   return waHtmlEsc(String(x == null ? '' : x));
 };
+/** @param {number} n */
 let isaret = function (n) {
   return n > 0 ? '+' + n : n < 0 ? '−' + -n : '0';
 };
+/** @param {number} n */
 let tl = function (n) {
   return (Number(n) || 0).toLocaleString(LC()) + ' ₺';
 };
@@ -299,7 +301,7 @@ let ki = null; // Kayıt İşlemleri penceresinde açık olan kart
 function kiCiz() {
   document.getElementById('ki-hareket').innerHTML = dersHareketHtml(ki[0], false, ki[1]);
 }
-/** @param {string} ogId @param {string} siId */
+/** @param {string} ogId @param {string} siId @param {HTMLElement} b */
 export function kiHareketAc(b, ogId, siId) {
   if (!b.closest('.ki-kart').classList.contains('acik')) {
     ki = [ogId, siId];
@@ -314,6 +316,7 @@ function ciz() {
   else if (document.getElementById('portal-screen').style.display === 'flex' && PORTAL_OG_ID) renderPortalIcerik();
   else ekraniCiz('ogrenci-detayi');
 }
+/** @param {string} v */
 export function dersHareketSinif(v) {
   DHK.si = v;
   DHK.lim = 15;
@@ -323,6 +326,7 @@ export function dersHareketDaha() {
   DHK.lim += 20;
   ciz();
 }
+/** @param {string} x */
 export function portalOdeSec(x) {
   PORTAL_ODE_TAB = x;
   DHK.lim = 15;
@@ -332,7 +336,7 @@ export function portalOdeSec(x) {
 export function baslat() {
   sarmala(
     'openOgDetay',
-    _o =>
+    (/** @type {Function} */ _o) =>
       function () {
         DHK.og = '';
         return _o.apply(this, arguments);
@@ -342,8 +346,8 @@ export function baslat() {
   PORTAL_ODE_TAB = 'odemeler';
   sarmala(
     'renderPortalOdemeler',
-    _r =>
-      async function (el, og) {
+    (/** @type {Function} */ _r) =>
+      async function (/** @type {HTMLElement} */ el, og) {
         var var_ = !PORTAL_TOKEN || !!S._portalHareket || !!S._portalOzel; // sunucu göndermiyorsa sekme çıkmaz
         var ust = var_
           ? '<div class="detay-tab-row" style="margin-bottom:8px;">' +

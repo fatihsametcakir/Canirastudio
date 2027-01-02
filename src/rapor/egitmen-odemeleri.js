@@ -98,6 +98,7 @@ export function egBekleyenPopupAc(ev) {
             yok: 'Ödenmemiş eğitmen ücreti yok'
           };
   document.getElementById('eg-pp-baslik').textContent = L.b;
+  /** @param {Date} d */
   const fm = d => new Date(d).toLocaleDateString(LC(), { day: 'numeric', month: 'long' });
   const bg = new Date(bugunTarih() + 'T00:00:00');
   const gruplar = {};
@@ -113,10 +114,11 @@ export function egBekleyenPopupAc(ev) {
     const g = gruplar[id];
     g.satirlar.sort((a, b) => a.x.idx - b.x.idx);
     let gt = 0;
-    g.satirlar.forEach(r =>
-      r.k.forEach(q => {
-        gt += Number(q.tutar) || 0;
-      })
+    g.satirlar.forEach(
+      (/** @type {{ k: { ad: string, egId: string, odendi: boolean, tutar: number }[], x: EgitmenBekleyen }} */ r) =>
+        r.k.forEach((/** @type {{ ad: string, egId: string, odendi: boolean, tutar: number }} */ q) => {
+          gt += Number(q.tutar) || 0;
+        })
     );
     toplam += gt;
     h +=
@@ -125,45 +127,47 @@ export function egBekleyenPopupAc(ev) {
       '</span><span class="eg-pp-top">' +
       Math.round(gt).toLocaleString(LC()) +
       ' ₺</span></div>';
-    g.satirlar.forEach(r => {
-      const od = new Date(r.x.bitis);
-      od.setHours(0, 0, 0, 0);
-      od.setDate(od.getDate() + 1);
-      const gec = Math.round((bg - od) / 86400000);
-      h +=
-        '<div class="eg-pp-donem"><div class="eg-pp-dbas"><span>' +
-        L.d +
-        ' ' +
-        (r.x.idx + 1) +
-        ' · ' +
-        fm(r.x.bas) +
-        ' – ' +
-        fm(r.x.bitis) +
-        '</span><span class="eg-pp-gec">' +
-        (gec > 0 ? gec + ' ' + L.gun : L.bugun) +
-        '</span></div>';
-      r.k.forEach(q => {
+    g.satirlar.forEach(
+      (/** @type {{ k: { ad: string, egId: string, odendi: boolean, tutar: number }[], x: EgitmenBekleyen }} */ r) => {
+        const od = new Date(r.x.bitis);
+        od.setHours(0, 0, 0, 0);
+        od.setDate(od.getDate() + 1);
+        const gec = Math.round((bg - od) / 86400000);
         h +=
-          '<div class="eg-pp-kisi"><span>' +
-          waHtmlEsc(q.ad) +
-          '</span><b>' +
-          Math.round(Number(q.tutar) || 0).toLocaleString(LC()) +
-          ' ₺</b>' +
-          (egKapaliBorcMu(S.siniflar.find(z => z.id === r.x.siId) || /** @type {Sinif} */ ({}))
-            ? '<button class="btn btn-green btn-sm" style="flex:none;margin-left:8px;" onclick="egOdemeIsaretle(\'' +
-              r.x.siId +
-              "'," +
-              r.x.idx +
-              ",'" +
-              q.egId +
-              '\',true).then(()=>egBekleyenPopupAc())">✓ ' +
-              L3('Ödendi', 'Paid', 'Оплачено') +
-              '</button>'
-            : '') +
-          '</div>';
-      });
-      h += '</div>';
-    });
+          '<div class="eg-pp-donem"><div class="eg-pp-dbas"><span>' +
+          L.d +
+          ' ' +
+          (r.x.idx + 1) +
+          ' · ' +
+          fm(r.x.bas) +
+          ' – ' +
+          fm(r.x.bitis) +
+          '</span><span class="eg-pp-gec">' +
+          (gec > 0 ? gec + ' ' + L.gun : L.bugun) +
+          '</span></div>';
+        r.k.forEach((/** @type {{ ad: string, egId: string, odendi: boolean, tutar: number }} */ q) => {
+          h +=
+            '<div class="eg-pp-kisi"><span>' +
+            waHtmlEsc(q.ad) +
+            '</span><b>' +
+            Math.round(Number(q.tutar) || 0).toLocaleString(LC()) +
+            ' ₺</b>' +
+            (egKapaliBorcMu(S.siniflar.find(z => z.id === r.x.siId) || /** @type {Sinif} */ ({}))
+              ? '<button class="btn btn-green btn-sm" style="flex:none;margin-left:8px;" onclick="egOdemeIsaretle(\'' +
+                r.x.siId +
+                "'," +
+                r.x.idx +
+                ",'" +
+                q.egId +
+                '\',true).then(()=>egBekleyenPopupAc())">✓ ' +
+                L3('Ödendi', 'Paid', 'Оплачено') +
+                '</button>'
+              : '') +
+            '</div>';
+        });
+        h += '</div>';
+      }
+    );
     h += '</div>';
   });
   document.getElementById('eg-pp-icerik').innerHTML = ids.length

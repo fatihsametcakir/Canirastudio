@@ -4,8 +4,8 @@ import { L3 } from '../dil/ceviri.js';
 export function baslat() {
   sarmala(
     'telafiAc',
-    o =>
-      function (id) {
+    (/** @type {Function} */ o) =>
+      function (/** @type {string} */ id) {
         o(id);
         var a = document.getElementById('tel-aciklama');
         if (a)

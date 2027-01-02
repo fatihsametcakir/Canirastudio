@@ -19,6 +19,7 @@ export function veriSilAc(tur) {
     () => veriSilAcGercek(tur)
   );
 }
+/** @param {string} tur */
 export function veriSilAcGercek(tur) {
   if (typeof drawerKapat === 'function') drawerKapat();
   ata__VERI_SIL({

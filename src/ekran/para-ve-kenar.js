@@ -3,6 +3,7 @@ export let __kfGen;
 /* premium görünüm: (3) ₺ küçük, (4) kenarda solma */
 
 let RX = /^([^₺]*?[\d])(\s*)₺(\s*)$/;
+/** @param {HTMLElement} el */
 export function paraSusle(el) {
   if (!el || el.children.length) return;
   var m = RX.exec(el.textContent);

@@ -32,7 +32,7 @@ function ogeler() {
     return (si.durum || 'aktif') !== 'pasif';
   });
   var genel = {};
-  (EG.tatiller || []).forEach(function (t) {
+  (EG.tatiller || []).forEach(function (/** @type {Tatil} */ t) {
     if (!t.tarih || t.tarih < bas || t.tarih > son) return;
     var dow = new Date(t.tarih + 'T00:00:00').getDay();
     var etk = aktif.filter(function (si) {
@@ -73,7 +73,7 @@ function ogeler() {
   });
   return out;
 }
-/** @param {string} bug */
+/** @param {string} bug @param {string} t */
 function tarihYaz(t, bug) {
   var s = new Date(t + 'T00:00:00').toLocaleDateString(LC(), { day: 'numeric', month: 'long', weekday: 'long' });
   return t === bug ? s + ' · ' + L3('Bugün', 'Today', 'Сегодня') : s;
@@ -152,11 +152,11 @@ function egTatilTelafiHtml() {
 export function baslat() {
   sarmala(
     'egVeriYerlestir',
-    yer =>
+    (/** @type {Function} */ yer) =>
       function (d) {
         var r = yer.apply(this, arguments);
         try {
-          EG.tatiller = ((d && d.tatiller) || []).map(function (x) {
+          EG.tatiller = ((d && d.tatiller) || []).map(function (/** @type {Tatil} */ x) {
             return guvenliDeger(x);
           });
         } catch (e) {}
@@ -165,8 +165,8 @@ export function baslat() {
   );
   sarmala(
     'egRenderSiniflar',
-    rs =>
-      function (el) {
+    (/** @type {Function} */ rs) =>
+      function (/** @type {HTMLElement} */ el) {
         rs.apply(this, arguments);
         try {
           var h = egTatilTelafiHtml();

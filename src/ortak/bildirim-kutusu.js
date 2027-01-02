@@ -1,7 +1,7 @@
 import { L3 } from '../dil/ceviri.js';
 
 // Silmeden sonra birkaç saniye "Geri al" bildirimi gösterir
-/** @param {string} mesaj */
+/** @param {string} mesaj @param {Function} geriAl */
 export function geriAlBildirimi(mesaj, geriAl) {
   const c = document.getElementById('toast-container');
   if (!c) return;
@@ -65,6 +65,7 @@ export function toastGoster(msg, sure = 2800) {
 }
 
 // Başka modüllerden değiştirilebilen değerler
+/** @param {Function} v */
 export function ata_toastGoster(v) {
   return (toastGoster = v);
 }

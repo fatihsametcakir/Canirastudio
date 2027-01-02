@@ -7,11 +7,13 @@ export function baslat() {
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   if (!Element.prototype.animate || typeof toggleOzelOgAcik !== 'function') return;
 
+  /** @param {string} id */
   function kartBul(id) {
     var h = document.querySelector('#ozel-list .ozel-og-header[onclick*="' + id + '"]');
     return h ? h.closest('.ozel-og-kart') : null;
   }
   /* Açılış: kart eski boyundan yeni boyuna uzar, içerik sırayla belirir (Ödemeler kartlarıyla aynı süre ve eğri) */
+  /** @param {Oge} k @param {number} h0 */
   function acilis(k, h0) {
     if (!k) return;
     var h1 = k.getBoundingClientRect().height;
@@ -32,8 +34,8 @@ export function baslat() {
   }
   sarmala(
     'toggleOzelOgAcik',
-    asil =>
-      function (id) {
+    (/** @type {Function} */ asil) =>
+      function (/** @type {string} */ id) {
         var kapaniyor = false,
           liste = document.getElementById('ozel-list'),
           k0 = null,
@@ -69,8 +71,8 @@ export function baslat() {
 
   sarmala(
     'togglePaketAcik',
-    pAsil =>
-      function (id) {
+    (/** @type {Function} */ pAsil) =>
+      function (/** @type {string} */ id) {
         var bul = function () {
           return document.querySelector('#ozel-list .ozel-paket[onclick*="togglePaketAcik(\'' + id + '\')"]');
         };

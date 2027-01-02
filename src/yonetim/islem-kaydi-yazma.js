@@ -19,7 +19,7 @@ const ikNo = () => {
 };
 /* Kaydın nerede tutulduğu tek yerde (test sayfası bunu telefona yönlendirir) */
 export let ikDepo = {
-  yaz: (id, k) => ({
+  yaz: (/** @type {string} */ id, k) => ({
     update: {
       name: IK_KOK() + IK_KOL + '/' + id,
       fields: Object.fromEntries(Object.entries(k).map(([a, v]) => [a, toFS(v)]))
@@ -60,6 +60,7 @@ export let ikDepo = {
 };
 
 /* ── 1) Yazma isteğini tanı ve farkını çıkar ── */
+/** @param {string} url */
 function ikIstek(url, opts) {
   const m = String((opts && opts.method) || 'GET').toUpperCase();
   if (m === 'GET' || typeof url !== 'string') return null;
@@ -81,6 +82,7 @@ function ikIstek(url, opts) {
   const mask = q.getAll('updateMask.fieldPaths');
   return { w: [{ update: { name, fields: f }, ...(mask.length ? { updateMask: { fieldPaths: mask } } : {}) }], name };
 }
+/** @param {FsYazma} w */
 const ikYer = w => {
   const p = (w.delete || (w.update && w.update.name) || '').split('/documents/')[1] || '';
   return p.split('/');
@@ -88,7 +90,7 @@ const ikYer = w => {
 const ikNesne = f => Object.fromEntries(Object.entries(f || {}).map(([k, v]) => [k, fromFS(v)]));
 function ikKonusu(o) {
   const k = o.a.map(x => x[0]),
-    yalniz = l => k.length > 0 && k.every(x => l.includes(x));
+    yalniz = (/** @type {string[]} */ l) => k.length > 0 && k.every((/** @type {string} */ x) => l.includes(x));
   switch (o.c) {
     case 'ogrenciler':
     case 'ogrenciGecmisi':
@@ -125,6 +127,7 @@ function ikKonusu(o) {
   }
   return 'ayar';
 }
+/** @param {Function} asil @param {string[]} adlar */
 async function ikOnceki(asil, adlar) {
   const m = {};
   for (let i = 0; i < adlar.length; i += 100) {
@@ -147,12 +150,13 @@ const ikOtoMu = f => {
   if (IK.oto > 0 || Date.now() - IK.dokunus > 20000) return true;
   const x = f.length === 1 && f[0].t === 'd' ? f[0] : null;
   if (!x) return false;
+  /** @param {string[]} l */
   const yalniz = l => x.a.every(y => l.includes(y[0]));
   // Ders saati gelince önce ders 'düşüldü' işaretlenir, hemen ardından paketin saati ilerler
   if (
     x.c === 'ozelSeanslar' &&
     yalniz(['dusuldu', 'dusumler', 'fazla', 'paketId']) &&
-    x.a.some(y => y[0] === 'dusuldu' && y[2] === true)
+    x.a.some((/** @type {(boolean | string)[]} */ y) => y[0] === 'dusuldu' && y[2] === true)
   ) {
     IK.dusZ = Date.now();
     return true;
@@ -183,6 +187,7 @@ function ikKayitlar(farklar) {
     ];
   });
 }
+/** @param {Function} asil @param {(FsYazma)[]} writes */
 async function ikGonder(asil, writes, kayitlar) {
   writes = writes.concat(kayitlar.map(([id, k]) => ikDepo.yaz(id, k)).filter(Boolean));
   const r = !writes.length
@@ -196,11 +201,15 @@ async function ikGonder(asil, writes, kayitlar) {
   return r;
 }
 /* Pasife alma, dondurma ve çözmenin ayrıntısı (iade, süre) aynı istekteki öğrenci geçmişi satırındadır: kayda kısa hali eklenir */
+/** @param {GecmisOlay} g */
 export const ikOlayOz = g =>
   g.olay === 'pasif' && g.pasifHak
     ? {
         olay: 'pasif',
-        hak: (g.pasifHak.liste || []).map(x => [x.sinifId, x.v]),
+        hak: (g.pasifHak.liste || []).map((/** @type {{ ad: string, sinifId: string, v: number }} */ x) => [
+          x.sinifId,
+          x.v
+        ]),
         iade: g.pasifHak.iade || 0,
         hakedis: g.pasifHak.hakedis || 0
       }
@@ -212,17 +221,19 @@ export const ikOlayOz = g =>
           ? ikAktifOz(g)
           : null;
 /* Aktife alma: hangi dersle döndü. `once` = pasife alındığı andaki dersler (geçmişte yazıyorsa), `hak` = döndüğü andaki dersler */
+/** @param {GecmisOlay} g */
 function ikAktifOz(g) {
-  const gec = ikHam('ogrenciGecmisi').filter(x => x.ogrenciId === g.ogrenciId),
+  const gec = ikHam('ogrenciGecmisi').filter((/** @type {GecmisOlay} */ x) => x.ogrenciId === g.ogrenciId),
     z = g.olusturma || 0,
     p = gec
-      .filter(x => x.olay === 'pasif' && x !== g && (x.olusturma || 0) <= z)
+      .filter((/** @type {GecmisOlay} */ x) => x.olay === 'pasif' && x !== g && (x.olusturma || 0) <= z)
       .sort((a, b) => (b.olusturma || 0) - (a.olusturma || 0))[0],
     ph = p && p.pasifHak,
     o = { olay: 'aktif', iade: (ph && ph.iade) || 0, gun: p && p.tarih ? [p.tarih, g.tarih] : null };
-  if (ph) o.once = (ph.liste || []).map(x => [x.sinifId, x.v]);
+  if (ph)
+    o.once = (ph.liste || []).map((/** @type {{ ad: string, sinifId: string, v: number }} */ x) => [x.sinifId, x.v]);
   const og = S.ogrenciler.find(x => x.id === g.ogrenciId);
-  if (og && og.durum === 'pasif' && !gec.some(x => x.id && x.id === g.id)) {
+  if (og && og.durum === 'pasif' && !gec.some((/** @type {GecmisOlay} */ x) => x.id && x.id === g.id)) {
     // Kayıt anı: öğrenci aktife alınmış gibi hesaplanır, veri aynı satırda geri konur (ekran çizilmez)
     try {
       o.hak = listeDene('ogrenciGecmisi', [...S.ogrenciGecmisi, g], () =>
@@ -233,8 +244,11 @@ function ikAktifOz(g) {
     }
   } else {
     // Eski kayıt: aktife almanın hemen ardından yazılan 'N dersle aktif edildi' satırlarından; satır yoksa ders 0'dı
-    const h = gec.filter(x => x.olay === 'aktif_hak' && (x.olusturma || 0) >= z && (x.olusturma || 0) - z < 60000);
-    if (h.length || ph) o.hak = h.map(x => [x.sinifId, x.aktifHak]);
+    const h = gec.filter(
+      (/** @type {GecmisOlay} */ x) =>
+        x.olay === 'aktif_hak' && (x.olusturma || 0) >= z && (x.olusturma || 0) - z < 60000
+    );
+    if (h.length || ph) o.hak = h.map((/** @type {GecmisOlay} */ x) => [x.sinifId, x.aktifHak]);
   }
   return o;
 }
@@ -251,11 +265,12 @@ function ikAyrinti(f, olaylar) {
     .filter(x => x[1]);
   if (l.length) f.d = l;
 }
+/** @param {Function} asil @param {string} url @param {{ body?: string, headers?: any, method: string }} [opts] */
 export async function ikYaz(asil, url, opts) {
   const ist = IK.dur ? null : ikIstek(url, opts);
   if (!ist) return asil(url, opts);
   if (!onayKendiEposta()) await authToken(); // kişi, giriş anahtarından okunur
-  const w = ist.w.filter(x => {
+  const w = ist.w.filter((/** @type {FsYazma} */ x) => {
     const [c] = ikYer(x);
     return c && !IK_ATLA.includes(c) && !(['ogrenciGecmisi', 'sinifGecmisi'].includes(c) && !x.delete);
   });
@@ -270,7 +285,7 @@ export async function ikYaz(asil, url, opts) {
     .map(x => {
       const [c, id] = ikYer(x),
         e = once ? once[x.delete || x.update.name] : null,
-        f = ikFark(c, id, e, x.delete ? null : ikNesne(x.update.fields), !!x.updateMask);
+        f = ikFark(c, id, e, x.delete ? null : ikNesne(/** @type {any} */ (x.update).fields), !!x.updateMask);
       if (f && !once) f.t = x.delete ? 's' : 'd';
       return (
         f || (!once && x.delete ? { c, id, t: 's', a: [], ...(c === 'ogrenci_hesaplar' ? { og: id } : {}) } : null)
@@ -282,8 +297,15 @@ export async function ikYaz(asil, url, opts) {
     if (f.c === 'ogrenci_hesaplar') f.og = f.id;
   });
   if (!farklar.length) return asil(url, opts);
-  const olaylar = ist.w.filter(x => !x.delete && ikYer(x)[0] === 'ogrenciGecmisi').map(x => ikNesne(x.update.fields));
-  if (olaylar.length) farklar.forEach(f => ikAyrinti(f, olaylar));
+  const olaylar = ist.w
+    .filter((/** @type {FsYazma} */ x) => !x.delete && ikYer(x)[0] === 'ogrenciGecmisi')
+    .map((/** @type {{ update: { fields: any } }} */ x) => ikNesne(x.update.fields));
+  if (olaylar.length)
+    farklar.forEach(
+      (
+        /** @type {{ a: any, c: string, id: string, si?: string, t: string, og?: string, b?: { ad?: string, tarih?: Tarih, tutar?: number, saat?: string } }} */ f
+      ) => ikAyrinti(f, olaylar)
+    );
   const r = await ikGonder(asil, ist.w, ikKayitlar(farklar));
   if (ist.toplu || !r.ok) return r;
   return new Response(JSON.stringify(ist.w[0].delete ? {} : { name: ist.name, fields: ist.w[0].update.fields }), {

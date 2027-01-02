@@ -12,8 +12,12 @@ let tu = function () {
 export function baslat() {
   sarmala(
     'openOdemeModal',
-    _open =>
-      function (preOg, preSi, editId) {
+    (/** @type {Function} */ _open) =>
+      function (
+        /** @type {string | null | undefined} */ preOg,
+        /** @type {string | null | undefined} */ preSi,
+        /** @type {string | undefined} */ editId
+      ) {
         var r = _open.apply(this, arguments);
         if (!editId && !preOg && !preSi) {
           var e = tu();
@@ -24,7 +28,7 @@ export function baslat() {
   );
   sarmala(
     'odSinifChange',
-    _sc =>
+    (/** @type {Function} */ _sc) =>
       function () {
         var e = tu(),
           cur = e ? e.value : '';
@@ -36,7 +40,7 @@ export function baslat() {
   );
   sarmala(
     'odHediyeDegisti',
-    _hd =>
+    (/** @type {Function} */ _hd) =>
       function () {
         var e = tu(),
           oncekiDisabled = e && e.disabled,

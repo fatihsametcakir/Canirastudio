@@ -13,10 +13,12 @@ export function baslat() {
   /* ===== (2) Kaydet düğmesi ===== */
   var SON = new WeakSet();
   var AKT = null; /* {btn, html, w, bitti, modal} */
+  /** @param {HTMLElement} btn */
   function modalDe(btn) {
     var o = btn.closest && btn.closest('.overlay');
     return o ? o.id : null;
   }
+  /** @param {HTMLElement} btn */
   function basla(btn) {
     if (AKT && AKT.btn === btn) return;
     if (AKT) geri(AKT);
@@ -35,6 +37,7 @@ export function baslat() {
     btn.setAttribute('aria-busy', 'true');
     btn.innerHTML = '<span class="km-spin"></span>';
   }
+  /** @param {{ bitti: boolean, btn: HTMLElement, html: string, modal: string, mw: string, w: string }} m */
   function geri(m) {
     if (!m || !m.btn) return;
     var b = m.btn;
@@ -69,8 +72,8 @@ export function baslat() {
 
   sarmala(
     'closeModal',
-    cm =>
-      function (id) {
+    (/** @type {Function} */ cm) =>
+      function (/** @type {string} */ id) {
         var m = AKT;
         if (m && !m.bitti && m.modal && m.modal === id) {
           var el = document.getElementById(id);
@@ -131,7 +134,7 @@ export function baslat() {
 
   sarmala(
     'startListeners',
-    sl =>
+    (/** @type {Function} */ sl) =>
       function () {
         if (typeof PORTAL_OG_ID !== 'undefined' && PORTAL_OG_ID) return sl.apply(this, arguments);
         iskeletAc();

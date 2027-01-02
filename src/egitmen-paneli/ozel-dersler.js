@@ -8,6 +8,7 @@ import { egEsc } from '../ortak/metin.js';
 import { egApi, egVeriTazele } from './sunucu.js';
 
 // ── Özel ders: yalnızca planlama ──
+/** @param {OzelPaket} p */
 export const egKalan = p => (Number(p.toplamSaat) || 0) - (Number(p.yapilanSaat) || 0);
 /** @param {string} id */
 export function egOgAdi(id) {
@@ -18,6 +19,7 @@ export function egBugun() {
   const d = new Date(Date.now() + new Date().getTimezoneOffset() * -60000);
   return d.toISOString().slice(0, 10);
 }
+/** @param {string | Tarih | undefined} t */
 function egTarihYaz(t) {
   try {
     return new Date(t + 'T00:00:00').toLocaleDateString(LC(), { weekday: 'short', day: 'numeric', month: 'long' });
@@ -29,6 +31,7 @@ function egTarihYaz(t) {
 export function egSaatYaz(s) {
   return s % 1 === 0 ? String(s) : Math.floor(s) + (LANG === 'tr' || LANG === 'ru' ? ',5' : '.5');
 }
+/** @param {HTMLElement} el */
 export function egRenderOzel(el) {
   const aktifPaketler = EG.paketler.filter(p => egKalan(p) > 0.0001);
   const bugun = egBugun();
@@ -39,6 +42,7 @@ export function egRenderOzel(el) {
     .filter(x => x.tarih < bugun)
     .sort((a, b) => (b.tarih + b.saat).localeCompare(a.tarih + a.saat))
     .slice(0, 15);
+  /** @param {boolean} duzenlenebilir */
   const satir = (
     x,
     duzenlenebilir

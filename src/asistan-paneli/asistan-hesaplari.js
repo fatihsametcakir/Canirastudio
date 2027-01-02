@@ -38,6 +38,7 @@ export async function asistanSayfaAc() {
   }
   asistanSayfaCiz();
 }
+/** @param {number} ms */
 export function asZamanYaz(ms) {
   try {
     return new Date(ms).toLocaleString(LC(), { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
@@ -72,7 +73,7 @@ export function asistanSayfaCiz() {
           .join('')
       : `<div style="text-align:center;color:var(--text3);padding:26px 0;">${L3('Henüz asistan eklenmedi.', 'No assistants yet.', 'Ассистентов пока нет.')}</div>`);
 }
-/** @param {string} tuz */
+/** @param {string} tuz @param {string} sifre */
 export async function asSifreOzetle(sifre, tuz) {
   const enc = new TextEncoder();
   const k = await crypto.subtle.importKey('raw', enc.encode(sifre), 'PBKDF2', false, ['deriveBits']);
@@ -86,7 +87,7 @@ export async function asSifreOzetle(sifre, tuz) {
 export function asSifreOner() {
   const a = 'abcdefghjkmnpqrstuvwxyz',
     r = '23456789',
-    x = n => {
+    x = (/** @type {number} */ n) => {
       const b = new Uint32Array(1);
       crypto.getRandomValues(b);
       return b[0] % n;
@@ -129,8 +130,10 @@ export function asHesapForm(id, sadeceSifre) {
     `<div style="display:flex;gap:8px;margin-top:6px;"><button class="btn btn-ghost" style="flex:1;" onclick="closeModal('m-asistan')">${t('btn_iptal')}</button><button class="btn btn-accent" style="flex:1;" id="asf-kaydet" onclick="asHesapKaydet(${sadeceSifre ? 'true' : 'false'})">${t('btn_kaydet')}</button></div>`;
   openModal('m-asistan');
 }
+/** @param {boolean} sadeceSifre */
 export async function asHesapKaydet(sadeceSifre) {
   const h = ASH_DUZ ? ASH.find(x => x.id === ASH_DUZ) : null;
+  /** @param {string} m */
   const hata = m => {
     showToast(m, 'error');
   };

@@ -91,6 +91,7 @@ let IC = {
 };
 let anahtar;
 let RX;
+/** @param {string} k */
 function svg(k) {
   return '<svg class="ik" viewBox="0 0 24 24" aria-hidden="true">' + IC[k] + '</svg>';
 }
@@ -123,11 +124,13 @@ function donustur(h) {
   }
   return parca.join('');
 }
+/** @param {Element} el */
 function kapsam(el) {
   return el && el.closest && !el.closest('#splash') && !el.closest('.bottom-nav');
 }
 let D;
 /* textContent ile yazılan ve sayfada baştan duran metinler */
+/** @param {Element} kok */
 function metinTara(kok) {
   if (!kok) return;
   var w = document.createTreeWalker(kok, NodeFilter.SHOW_TEXT, {

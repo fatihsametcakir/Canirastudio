@@ -9,7 +9,7 @@ import { S } from '../cekirdek/durum.js';
 export function hakGoster(h, gh) {
   return gh <= 0 && h && h.borc > 0 ? '−' + h.borc : gh;
 }
-/** @param {boolean} [uzun] */
+/** @param {boolean} [uzun] @param {HakSonucu | null} h */
 export function manuelHakEtiketi(h, uzun) {
   const m = h && h.manuel;
   if (!m) return '';

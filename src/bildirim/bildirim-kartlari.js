@@ -93,6 +93,7 @@ export function bildirimHareketHtml(tab) {
           _tutar = _ip ? iptalTutari(g) : _dz ? duzenleTutari(g) : _ti >= 0 ? _ch.splice(_ti, 1)[0] : '';
         const _tip =
           g.olay === 'ozel_odeme_eklendi' ? L3('Özel Ders', 'Private', 'Частный') : L3('Grup Dersi', 'Group', 'Группа');
+        /** @param {string} m @param {SayiYaziOlabilir} [c] */
         const _hp = (m, c) => '<span class="bld-hp' + (c ? ' bld-hp-r' : '') + '">' + m + '</span>';
         let _h = _ip || _dz ? _hp(b[1], 1) + _hp(iptalTurAdi(g)) : _od ? _hp(_tip, 1) : _hp(b[1], 1);
         if (_edildi) _h += '<span class="bld-hp bld-hp-i">' + L3('İptal Edildi', 'Cancelled', 'Отменён') + '</span>';

@@ -77,6 +77,7 @@ export async function portalApiAnonim(islem, ekstra) {
   if (!r.ok) throw new Error(srvMsg(d.hata) || t('srv_islem_basarisiz') + ' (' + r.status + ')');
   return d;
 }
+/** @param {Function} v */
 export function ata_portalApiAnonim(v) {
   return (portalApiAnonim = v);
 }

@@ -244,6 +244,7 @@ export function yetkiPanelAc(id) {
   if (!k) return;
   const gizli = new Set(Array.isArray(k.gizli) ? k.gizli : YETKI_VARSAYILAN_GIZLI);
   const yazma = Array.isArray(k.yazma) ? new Set(k.yazma) : new Set(YAZMA_KATEGORILER.map(y => y.k)); // alan yoksa kısıtsız
+  /** @param {string} attr @param {string} k2 @param {string} ad @param {boolean} isaretli */
   const kutuHtml = (attr, k2, ad, isaretli) =>
     `<label style="display:flex;align-items:flex-start;gap:8px;padding:5px 2px;font-size:13px;cursor:pointer;"><input type="checkbox" ${attr}="${k2}" ${isaretli ? 'checked' : ''} style="width:16px;height:16px;flex-shrink:0;margin-top:1px;accent-color:var(--purple);"/> <span>${ad}</span></label>`;
   kutu.dataset.acik = '1';

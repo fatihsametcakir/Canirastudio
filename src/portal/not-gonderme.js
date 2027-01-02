@@ -6,7 +6,7 @@ import { bugunTarih } from '../cekirdek/tarih.js';
 import { toastGoster } from '../ortak/bildirim-kutusu.js';
 import { renderPortalIcerik } from './portal.js';
 
-/** @param {string} ogId */
+/** @param {string} ogId @param {string} ad */
 export async function portalNotGonder(ogId, ad) {
   const metin = document.getElementById('portal-not-metin')?.value.trim();
   if (!metin) {

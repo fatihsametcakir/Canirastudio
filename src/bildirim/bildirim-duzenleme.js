@@ -28,6 +28,7 @@ const DZ_SOZ = [
   ['Tek ders', 'Single lesson', 'Разовый урок'],
   ['Aylık paket', 'Monthly package', 'Месячный пакет']
 ];
+/** @param {string} m */
 function dzCevir(m) {
   m = String(m == null ? '—' : m);
   const s = DZ_SOZ.find(x => x.includes(m));
@@ -62,6 +63,7 @@ export const duzenleTutari = g => {
   const d = duzenleDetay(g).find(d => /₺/.test(d.eski) && /₺/.test(d.yeni));
   return d ? d.yeni : '';
 };
+/** @param {{ ad: string, eski: string, yeni: string }} d */
 export const duzenleSatir = d => farkSatiri(d.ad, d.eski, d.yeni);
 /** @param {GecmisOlay} g */
 export const duzenleNedeni = g => (g.dusum && g.dusum.neden) || '';

@@ -32,7 +32,7 @@ export function baslat() {
 
   sarmala(
     'showPage',
-    sp =>
+    (/** @type {Function} */ sp) =>
       function () {
         var r = sp.apply(this, arguments);
         gecis();

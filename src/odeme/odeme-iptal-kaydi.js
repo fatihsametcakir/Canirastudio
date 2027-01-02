@@ -20,7 +20,7 @@ export function hakSayi(o, s) {
     return null;
   }
 }
-/** @param {Odeme} od @param {string} sinifAd */
+/** @param {Odeme} od @param {string} sinifAd @param {OnayEki} ek */
 export async function odemeIptalEt(od, sinifAd, ek) {
   const veri = saf(od),
     neden = veri.iptalNeden || '';

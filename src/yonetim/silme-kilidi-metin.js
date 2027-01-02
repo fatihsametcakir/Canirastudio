@@ -6,8 +6,9 @@ import { waHtmlEsc } from '../ortak/metin.js';
 import { YETKI_SAHIP_MI } from '../cekirdek/yetki.js';
 import { onayKendiEposta } from '../cekirdek/oturum.js';
 
-export const esc = x => waHtmlEsc(x),
-  tl = n => Math.round(Number(n) || 0).toLocaleString(LC()) + ' ₺';
+export const esc = (/** @type {string} */ x) => waHtmlEsc(x),
+  tl = (/** @type {SayiYaziOlabilir | undefined} */ n) => Math.round(Number(n) || 0).toLocaleString(LC()) + ' ₺';
+/** @param {string} k */
 export const ham = k => {
   const r = (typeof S_RAW !== 'undefined' && S_RAW && S_RAW[k]) || null;
   return r && r.length >= (S[k] || []).length ? r : S[k] || [];
@@ -30,7 +31,7 @@ export const sahipUyari = () => {
 export const IPT = () => L3('İptal Et', 'Cancel It', 'Отменить'),
   VAZ = () => L3('Vazgeç', 'Back', 'Назад'),
   NEDEN = () => L3('Neden', 'Reason', 'Причина');
-/** @param {number} n */
+/** @param {number} n @param {string} a */
 export const adet = (n, a) => n + ' ' + a;
 /* ── Yapılan silme/iptalin izi: Onay Geçmişi ── */
 /** @param {string} baslik @param {any} [satirlar] */

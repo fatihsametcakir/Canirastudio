@@ -23,17 +23,17 @@ import { dersOzet, ozelDersKilitliMi } from '../ozel-ders/ders-durumu.js';
 import { _VERI_SIL } from './silme-secimi.js';
 
 export let TESTTE; // test veritabanının izin kuralları depodan güncellenmez; yıldızlamanın yarım kalmaması için
-/** @param {string} f @param {string} kutu */
+/** @param {string} f @param {string} kutu @param {Function} suz */
 const ekle = (f, kutu, suz) => {
   sarmala(
     f,
-    o =>
+    (/** @type {Function} */ o) =>
       function () {
         const r = o.apply(this, arguments),
           e = document.getElementById(kutu),
           a = arguments;
         if (e) {
-          const h = iptalListeHtml((g, i) => suz(g, i, a));
+          const h = iptalListeHtml((/** @type {GecmisOlay} */ g, /** @type {IptalKaydi} */ i) => suz(g, i, a));
           if (h) e.insertAdjacentHTML('beforeend', h);
         }
         return r;
@@ -47,7 +47,10 @@ export function yedekGeriSec() {
 
 export function baslat() {
   TESTTE = FS_PROJECT === 'caniratest';
-  ONAY_ISLEM.ozel_odeme_sil = async (a, ek) => {
+  ONAY_ISLEM.ozel_odeme_sil = async (
+    /** @type {{ neden: string, odemeId: string, paketId: string, sil?: boolean }} */ a,
+    /** @type {OnayEki} */ ek
+  ) => {
     const pd = await db.collection('ozelPaketler').doc(a.paketId).get();
     if (!pd.exists) throw new OnayGecersiz();
     const p = { ...pd.data(), id: a.paketId },
@@ -76,7 +79,7 @@ export function baslat() {
     kayitEkle('ogrenciGecmisi', { ...g, id: ids[1] });
     _poll('ozelPaketler');
   };
-  ONAY_ISLEM.ozel_paket_sil = async (a, ek) => {
+  ONAY_ISLEM.ozel_paket_sil = async (/** @type {{ id: string, neden: string }} */ a, /** @type {OnayEki} */ ek) => {
     const pd = await db.collection('ozelPaketler').doc(a.id).get();
     if (!pd.exists) throw new OnayGecersiz();
     const p = { ...pd.data(), id: a.id };
@@ -105,7 +108,7 @@ export function baslat() {
     _poll('ozelPaketler');
     _poll('ozelSeanslar');
   };
-  ONAY_ISLEM.ozel_ders_iptal = async (a, ek) => {
+  ONAY_ISLEM.ozel_ders_iptal = async (/** @type {{ id: string, neden: string }} */ a, /** @type {OnayEki} */ ek) => {
     const d = await db.collection('ozelSeanslar').doc(a.id).get();
     if (!d.exists) throw new OnayGecersiz();
     const s = { ...d.data(), id: a.id },
@@ -147,8 +150,8 @@ export function baslat() {
   ['otSeansSil', 'dersKaydiSil'].forEach(f => {
     sarmala(
       f,
-      o =>
-        function (id) {
+      (/** @type {Function} */ o) =>
+        function (/** @type {string} */ id) {
           const s = S.ozelSeanslar.find(x => x.id === id);
           return ozelDersKilitliMi(s) ? ozelDersIptalAc(id) : o.apply(this, arguments);
         }
@@ -157,24 +160,30 @@ export function baslat() {
   ekle(
     'openOdemeDetay',
     'm-odeme-detay-content',
-    (g, i, a) => i.tur === 'odeme' && g.ogrenciId === a[0] && g.sinifId === a[1]
+    (/** @type {GecmisOlay} */ g, /** @type {IptalKaydi} */ i, a) =>
+      i.tur === 'odeme' && g.ogrenciId === a[0] && g.sinifId === a[1]
   );
-  ekle('ooCiz', 'oo-liste', (g, i) => i.tur === 'ozel_odeme' && i.paketId === OO_PAKET);
+  ekle(
+    'ooCiz',
+    'oo-liste',
+    (/** @type {GecmisOlay} */ g, /** @type {IptalKaydi} */ i) => i.tur === 'ozel_odeme' && i.paketId === OO_PAKET
+  );
   ekle(
     'openPaketDersler',
     'm-paket-dersler-content',
-    (g, i, a) => i.tur === 'ozel_ders' && (i.paketId === a[0] || (i.paketler || []).includes(a[0]))
+    (/** @type {GecmisOlay} */ g, /** @type {IptalKaydi} */ i, a) =>
+      i.tur === 'ozel_ders' && (i.paketId === a[0] || (i.paketler || []).includes(a[0]))
   );
   sarmala(
     'veriSilAc',
-    _ac =>
+    (/** @type {Function} */ _ac) =>
       function () {
         if (sahipUyari()) _ac.apply(this, arguments);
       }
   );
   sarmala(
     'veriSilOnayla',
-    _on =>
+    (/** @type {Function} */ _on) =>
       function () {
         const k = _VERI_SIL.id ? kullanimNedenleri(_VERI_SIL.tur, _VERI_SIL.id) : [];
         if (!sahipUyari()) return;
@@ -187,12 +196,12 @@ export function baslat() {
   );
   sarmala(
     'dansCiz',
-    _dc =>
+    (/** @type {Function} */ _dc) =>
       function () {
         // kayıtlı türde ✕ yok: silme Tehlikeli İşlemler'de
         _dc.apply(this, arguments);
         const el = document.getElementById('dans-liste'),
-          kay = new Set(dansListe().map(d => String(d.id)));
+          kay = new Set(dansListe().map((/** @type {{ ad: string, id: string }} */ d) => String(d.id)));
         if (el)
           [...el.children].forEach((r, i) => {
             const b = r.querySelectorAll('button');
@@ -202,8 +211,8 @@ export function baslat() {
   );
   sarmala(
     'geriYukle',
-    _gy =>
-      function (i) {
+    (/** @type {Function} */ _gy) =>
+      function (/** @type {{ files: any, value: string }} */ i) {
         if (!sahipUyari()) {
           i.value = '';
           return;
@@ -214,8 +223,8 @@ export function baslat() {
   ['openOgrenciModal', 'toggleOgrenciDurum'].forEach(f => {
     sarmala(
       f,
-      o =>
-        function (id) {
+      (/** @type {Function} */ o) =>
+        function (/** @type {string | undefined} */ id) {
           const x = id && S.ogrenciler.find(z => z.id === id);
           if (x && x.yildizli) {
             showToast(

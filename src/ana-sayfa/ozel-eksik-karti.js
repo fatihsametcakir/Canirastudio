@@ -47,6 +47,7 @@ export function ozelEksikHtml() {
       const _ogSay = new Set(ozelEksik.map(x => x.og.id)).size;
       const _ruN = (n, a, b, c) =>
         n % 10 === 1 && n % 100 !== 11 ? a : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? b : c;
+      /** @param {number} v */
       const _para = v => Math.round(v).toLocaleString(LC()) + ' ₺';
       const _ogMap = {};
       ozelEksik.forEach(x => {

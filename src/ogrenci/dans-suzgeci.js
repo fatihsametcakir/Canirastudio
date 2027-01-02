@@ -5,6 +5,7 @@ import { dansAdCevir, dansListe, dansTuruId } from '../sinif/dans-turleri.js';
 
 /* Öğrenciler: dans türü süzgeci (99xzg) */
 
+/** @param {string} s */
 function esc(s) {
   return String(s == null ? '' : s)
     .replace(/&/g, '&amp;')
@@ -41,10 +42,10 @@ export function ogDansKutu() {
     esc(L3('Tüm dans türleri', 'All dance types', 'Все типы танца')) +
     '</option>' +
     dansListe()
-      .filter(function (d) {
+      .filter(function (/** @type {{ ad: string, id: string }} */ d) {
         return kul[d.id];
       })
-      .map(function (d) {
+      .map(function (/** @type {{ ad: string, id: string }} */ d) {
         return '<option value="' + esc(d.id) + '">' + esc(dansAdCevir(d.ad)) + '</option>';
       })
       .join('');

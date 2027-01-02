@@ -12,7 +12,7 @@ export function ikAyr(o, ogId, olay) {
   const x = (o.d || []).find(y => y[0] === ogId && olay.includes(y[1].olay));
   if (x) return x[1];
   const g = ikHam('ogrenciGecmisi').find(
-    y =>
+    (/** @type {GecmisOlay} */ y) =>
       y.ogrenciId === ogId &&
       olay.includes(y.olay) &&
       (o.c === 'ogrenciler' || y.sinifId === o.id) &&
@@ -20,10 +20,12 @@ export function ikAyr(o, ogId, olay) {
   );
   return g ? ikOlayOz(g) : null;
 }
+/** @param {number} n */
 const ikDersYaz = n =>
   LANG === 'en' ? n + ' Lesson' + (Math.abs(n) === 1 ? '' : 's') : LANG === 'ru' ? n + ' ур.' : n + ' Ders';
 const ikHakYaz = l => l.map(([si, v]) => (v > 0 ? '+' : '−') + Math.abs(v) + ' · ' + ikSi(si));
 /* Aktife alma başlığı ve satırları: mevcut dersiyle mi, dersi sıfırlanarak mı, 0 dersle mi */
+/** @param {{ gun: Tarih[], hak: ((number | string)[])[], iade: number, olay: string, once: ((number | string)[])[] } | null} d */
 export function ikAktifBas(d) {
   if (!d || !d.hak) return L3('Aktife Alındı', 'Made Active', 'Активирован');
   if (d.hak.length)
@@ -32,6 +34,7 @@ export function ikAktifBas(d) {
     return L3('Dersi Sıfırlanarak Aktife Alındı', 'Made Active, Lessons Reset', 'Активирован, уроки обнулены');
   return L3('0 Dersle Aktife Alındı', 'Made Active With 0 Lessons', 'Активирован с 0 уроков');
 }
+/** @param {{ gun: Tarih[], hak: ((number | string)[])[], iade: number, olay: string, once: ((number | string)[])[] } | null} d */
 export function ikAktifSat(d) {
   if (!d || !d.hak) return [];
   const once = d.once || [],
@@ -40,13 +43,13 @@ export function ikAktifSat(d) {
     bir = d.gun && d.gun[0] === d.gun[1];
   return [
     ...(d.once && !ayni
-      ? (once.length ? ikHakYaz(once) : ['0']).map(x => [
+      ? (once.length ? ikHakYaz(once) : ['0']).map((/** @type {string} */ x) => [
           L3('Pasife alınırken', 'When made inactive', 'При отключении'),
           '',
           x
         ])
       : []),
-    ...(d.hak.length ? ikHakYaz(d.hak) : ['0']).map(x => [ders, '', x]),
+    ...(d.hak.length ? ikHakYaz(d.hak) : ['0']).map((/** @type {string} */ x) => [ders, '', x]),
     ...(d.gun
       ? [
           [
@@ -82,6 +85,7 @@ export function ikPasifSat(d) {
   ];
 }
 /* Süre: açılacağı güne kadar geçen tam hafta (tatil haftaları dahil) ve donan ders sayısı */
+/** @param {{ iptal?: boolean, olay: string, oto?: boolean, acik?: boolean, bas?: Tarih, ders?: number, ogr?: boolean, son?: Tarih } | null} d */
 export function ikDonmaSat(bas, son, d) {
   if (!bas || !son) return [];
   const ac = ikGunEkle(son, 1),

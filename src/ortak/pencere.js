@@ -60,6 +60,7 @@ function _uyariSiradaki() {
   ip.style.display = o.iptal || o.girdi ? 'block' : 'none';
   ip.textContent = 'İptal';
   ta.textContent = o.tamam || (o.iptal || o.girdi ? 'Onayla' : 'Tamam');
+  /** @param {boolean | null} v */
   const bitir = v => {
     ov.classList.remove('open');
     ta.onclick = ip.onclick = null;
@@ -80,7 +81,7 @@ export const onayAsync = (mesaj, baslik) =>
 /** @param {string} mesaj @param {string} yerTutucu @param {string} baslik */
 export const girdiAsync = (mesaj, yerTutucu, baslik) =>
   uyariPencere({ baslik: baslik || 'Bilgi gir', mesaj, girdi: true, yerTutucu });
-/** @param {string} title @param {string} desc @param {boolean} [aciklamaAlani] @param {string} [okMetin] @param {any} [tarihEtiketi] */
+/** @param {string} title @param {string} desc @param {boolean} [aciklamaAlani] @param {string} [okMetin] @param {any} [tarihEtiketi] @param {Function} cb */
 export function confirm_(title, desc, cb, aciklamaAlani, okMetin, tarihEtiketi) {
   CONFIRM_CB = cb;
   {

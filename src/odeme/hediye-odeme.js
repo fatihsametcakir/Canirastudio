@@ -27,7 +27,7 @@ export function hastaPaketi(ogId, siId, tarih) {
   const q = g.length ? g[g.length - 1] : null;
   return q ? [q[0], q[q.length - 1]] : null;
 }
-/** @param {string} ogId @param {string} siId @param {string} tarih */
+/** @param {string} ogId @param {string} siId @param {string} tarih @param {string | null} [haric] */
 function hastaDurum(ogId, siId, tarih, haric) {
   // {paket, eski: aynı pakette daha önce verilen}
   const paket = hastaPaketi(ogId, siId, tarih);
@@ -43,7 +43,7 @@ function hastaDurum(ogId, siId, tarih, haric) {
     );
   return { paket, eski: eski || null };
 }
-/** @param {string} ogId @param {string} siId @param {string} tarih */
+/** @param {string} ogId @param {string} siId @param {string} tarih @param {string | null} [haric] */
 export function hastaEngel(ogId, siId, tarih, haric) {
   const d = hastaDurum(ogId, siId, tarih, haric);
   if (!d.paket)

@@ -88,7 +88,7 @@ function uyari(ogId, siId) {
 }
 /* Korumalar (tüm yollar buradan geçer) */
 /* Görünüm: kapalı düğmeler soluk (ekran yeniden çizilince işaretlenir; yalnızca sınıf ekler, çizimi tetiklemez) */
-/** @param {boolean} kapali */
+/** @param {boolean} kapali @param {HTMLElement} b */
 function isle(b, kapali) {
   if (kapali !== b.classList.contains('dondur-kapali')) {
     b.classList.toggle('dondur-kapali', kapali);
@@ -160,7 +160,7 @@ function isaretleIc() {
 export function baslat() {
   sarmala(
     'toggleDondur',
-    _t =>
+    (/** @type {Function} */ _t) =>
       async function () {
         var si = S.siniflar.find(function (s) {
           return s.id === CUR_SINIF;
@@ -179,8 +179,8 @@ export function baslat() {
   );
   sarmala(
     'ogDetayDondurKayit',
-    _k =>
-      function (siId, kayitId) {
+    (/** @type {Function} */ _k) =>
+      function (/** @type {string} */ siId, /** @type {string} */ kayitId) {
         var si = S.siniflar.find(function (x) {
           return x.id === siId;
         });
@@ -198,8 +198,8 @@ export function baslat() {
   );
   sarmala(
     'anaKayitDondur',
-    _a =>
-      function (siId, kayitId) {
+    (/** @type {Function} */ _a) =>
+      function (/** @type {string} */ siId, /** @type {string} */ kayitId) {
         var si = S.siniflar.find(function (x) {
           return x.id === siId;
         });
@@ -217,8 +217,8 @@ export function baslat() {
   );
   sarmala(
     'ogDetayDondur',
-    _o =>
-      function (ogId) {
+    (/** @type {Function} */ _o) =>
+      function (/** @type {string} */ ogId) {
         if (ogDondurDurum(ogId) === 'kapali') {
           uyari(ogId);
           return;

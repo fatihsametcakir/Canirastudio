@@ -4,6 +4,7 @@ import { kayitTurKilitUyari } from './kayit-turu-kilidi.js';
 export let kiKartAc;
 
 export function baslat() {
+  /** @param {Oge} sw */
   function setP(sw, p) {
     sw.style.setProperty('--p', p);
     sw._p = p;
@@ -13,6 +14,7 @@ export function baslat() {
     var v = tek ? sw.dataset.b : sw.dataset.a;
     if (kt && kt.textContent !== v) kt.textContent = v;
   }
+  /** @param {number} to @param {Function} [cb] */
   function anim(sw, to, cb) {
     var from = sw._p,
       id = (sw._id = (sw._id || 0) + 1);
@@ -36,6 +38,7 @@ export function baslat() {
       else if (cb) cb();
     })(t0);
   }
+  /** @param {Oge} sw @param {number} orig */
   function onay(sw, orig) {
     sw._bekle = true;
     ata___ktOk(0);
@@ -58,6 +61,7 @@ export function baslat() {
       anim(sw, orig);
     }
   }
+  /** @param {number} tgt */
   function bitir(sw, tgt) {
     if (sw.classList.contains('kt-kilit')) {
       kayitTurKilitUyari();
@@ -106,6 +110,7 @@ export function baslat() {
     }
     setP(sw, Math.max(0, Math.min(1, d.p0 + dx / d.W)));
   });
+  /** @param {PointerEvent} e @param {boolean} iptal */
   function son(e, iptal) {
     var sw = e.target.closest && e.target.closest('.kt-sw');
     if (!sw || !sw._d) return;
@@ -140,7 +145,7 @@ export function baslat() {
       bitir(sw, tgt);
     }
   });
-  kiKartAc = function (b) {
+  kiKartAc = function (/** @type {HTMLElement} */ b) {
     var k = b.closest('.ki-kart');
     if (!k) return;
     var a = k.classList.toggle('acik');

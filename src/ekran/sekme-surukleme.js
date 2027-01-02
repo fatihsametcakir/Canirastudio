@@ -33,10 +33,12 @@ export function baslat() {
         );
       });
     }
+    /** @param {HTMLElement} b */
     function sayfaAdi(b) {
       var m = /goTo\('([^']+)'/.exec(b.getAttribute('onclick') || '');
       return m ? m[1] : null;
     }
+    /** @param {HTMLElement} el */
     function yatayKay(el) {
       for (; el && el !== app && el.nodeType === 1; el = el.parentElement) {
         if (el.scrollWidth > el.clientWidth + 2) {
@@ -46,6 +48,7 @@ export function baslat() {
       }
       return false;
     }
+    /** @param {number} yon */
     function komsuKur(yon) {
       if (kom) {
         kom.classList.remove('sw-komsu');
@@ -77,6 +80,7 @@ export function baslat() {
     /* Sayfanın stiline yazılmaz: hareket durdurulmuş animasyondur, parmak yalnız ilerlemesini değiştirir (scrubbed animation). Eskiden her
        parmak hareketinde sayfadaki bütün öğelerin stili yeniden hesaplanıyordu. Bırakınca kalan yolu grafik işlemcisi kendi oynar */
     var anm = [];
+    /** @param {number} k @param {number} x */
     function hal(k, x) {
       var e = AZ ? 0 : Math.min(1, Math.abs(x) / W);
       return k
@@ -87,6 +91,7 @@ export function baslat() {
         : { transform: 'translateX(' + x + 'px) scale(' + (1 - 0.07 * e) + ')', opacity: 1 - 0.45 * e };
     }
     /* Bulanıklık ayrı animasyondur: tarayıcı onu grafik işlemcisine tek başına vermez, aynı animasyonda dursa kayma da ana işlemcide kalırdı */
+    /** @param {number} k @param {number} x */
     function bulanik(k, x) {
       var e = Math.min(1, Math.abs(x) / W);
       return { filter: 'blur(' + (k ? 5 * (1 - e) : 4 * e) + 'px)' };
@@ -221,6 +226,7 @@ export function baslat() {
       if (Date.now() - b[0] > 90) return 0;
       return (b[1] - a[1]) / dt;
     }
+    /** @param {number} hedef @param {number} sure @param {Function} bitti */
     function anim(hedef, sure, bitti) {
       var eski = anm;
       anm = [];

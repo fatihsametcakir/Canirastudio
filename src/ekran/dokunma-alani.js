@@ -2,10 +2,12 @@ let SEC = 'button,a[href],[onclick],.btn,.tab-btn,.seg-btn,[role=button]',
   HEDEF = 44;
 let isl = new WeakSet(),
   RAPOR = [];
+/** @param {HTMLElement} e */
 function ekran(e) {
   var o = e.closest('.overlay[id],.page[id],.topbar,.bottom-nav');
   return o ? o.id || o.className : '?';
 }
+/** @param {HTMLElement} e */
 function ad(e) {
   return (
     (e.id ? '#' + e.id : '') +

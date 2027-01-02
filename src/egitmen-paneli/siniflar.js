@@ -4,6 +4,7 @@ import { EG, EG_ACIK } from './durum.js';
 import { egAd, egAdSirala, egAvatar, egCins, egDurumRozet, egPasifMi, egTelHtml } from './ogrenci-satiri.js';
 import { egEsc } from '../ortak/metin.js';
 
+/** @param {HTMLElement} el */
 export function egRenderSiniflar(el) {
   if (!EG.siniflar.length) {
     el.innerHTML =
@@ -14,12 +15,15 @@ export function egRenderSiniflar(el) {
     .sort((a, b) => (a.durum === 'pasif') - (b.durum === 'pasif') || a.ad.localeCompare(b.ad, 'tr'))
     .map(si => {
       const ogler = EG.ogrenciler
-        .map(o => ({ o, k: (o.siniflar || []).find(x => x.id === si.id) }))
+        .map(o => ({
+          o,
+          k: (o.siniflar || []).find((/** @type {YoklamaKisisi} */ x) => x.id === si.id)
+        }))
         .filter(x => x.k && x.k.kayitli && !egPasifMi(x.o, x.k))
         .sort((a, b) => egAdSirala(a.o, b.o)); // sınıf listesinde pasif öğrenciler gösterilmez
       const aktifSayi = ogler.filter(x => !egPasifMi(x.o, x.k) && !x.o.asistan).length;
       const acik = !!EG_ACIK[si.id];
-      const ortak = (si.egitmenAdlari || []).filter(a => a !== EG.egitmen.ad);
+      const ortak = (si.egitmenAdlari || []).filter((/** @type {string} */ a) => a !== EG.egitmen.ad);
       return `<div class="odeme-sinif-grup" style="--grup-renk:${egSinifRenk(si.id)};${si.durum === 'pasif' ? 'opacity:.7;' : ''}">
       <div class="odeme-sinif-baslik" onclick="EG_ACIK['${si.id}']=!EG_ACIK['${si.id}'];egRender()">
         <div style="flex:1;min-width:0;"><div class="odeme-sinif-adi">${egEsc(si.ad)}</div>

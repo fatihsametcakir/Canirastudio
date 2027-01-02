@@ -8,7 +8,7 @@ import { yokAlan, yokAnaId, yokBaslik, yokOturum } from '../takvim/ders-oturumla
 import { yoklamaOgrenciListesi } from './yoklama-listesi.js';
 import { setSyncing } from '../cekirdek/cizim.js';
 
-/** @param {string} sinifId @param {string} tarih */
+/** @param {string} sinifId @param {string} tarih @param {boolean} [zorlaEdit] */
 export function yoklamaAlBaslat(sinifId, tarih, zorlaEdit) {
   const mevcutVarMi = S.yoklamalar.some(y => y.sinifId === sinifId && y.tarih === tarih);
   if (mevcutVarMi && !zorlaEdit) {

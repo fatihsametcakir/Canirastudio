@@ -8,6 +8,7 @@ function alan(id) {
   return e ? e.closest('.sheet>.field') : null;
 }
 /* Etiketler tek satır: sığmayan etiketin yazısı küçülür (hesapla, bir kez yaz) */
+/** @param {HTMLElement} m */
 function sigdir(m) {
   var L = [].map.call(m.querySelectorAll('.sheet>.field>label'), function (l) {
     if (!l.offsetParent) return null;
@@ -79,7 +80,7 @@ export function baslat() {
     if (typeof o !== 'function') return;
     sarmala(
       n,
-      o =>
+      (/** @type {Function} */ o) =>
         function () {
           var r = o.apply(this, arguments);
           try {

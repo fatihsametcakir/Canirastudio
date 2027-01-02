@@ -21,6 +21,7 @@ import { ogDonukMu } from './ogrenci-bilgi.js';
 
 export let OG_EGITMEN = 'hepsi',
   OG_SINIF = 'hepsi';
+/** @param {string} v */
 export function setOgEgitmen(v) {
   OG_EGITMEN = v;
   ekraniCiz('ogrenciler');
@@ -48,6 +49,7 @@ export function setOgGruplu(gruplu) {
   if (sr) sr.style.display = gruplu ? 'none' : 'flex';
   ekraniCiz('ogrenciler');
 }
+/** @param {string} tip */
 export function setOgSiralama(tip) {
   if (tip === 'ad') ata_OG_AD_TERS(OG_SIRALAMA === 'ad' ? !OG_AD_TERS : false); // A-Z butonuna tekrar basınca Z-A
   ata_OG_SIRALAMA(tip);
@@ -80,10 +82,12 @@ function setOgrenciFilter(f) {
   ata_OG_CINSIYET('hepsi');
   ekraniCiz('ogrenciler');
 }
+/** @param {string} d */
 export function setOgDurum(d) {
   ata_OG_FILTER(d);
   ekraniCiz('ogrenciler');
 }
+/** @param {string} c */
 export function setOgCinsiyet(c) {
   ata_OG_CINSIYET(c);
   ekraniCiz('ogrenciler');
@@ -177,6 +181,7 @@ export function ogFiltreKutulari() {
     '</option>' +
     (() => {
       const acikAd = new Set(S.siniflar.filter(x => (x.durum || 'aktif') !== 'pasif').map(x => x.ad));
+      /** @param {string} a */
       const opt = a => `<option value="${a.replace(/"/g, '&quot;')}">${a}</option>`;
       const ac = adlar.filter(a => acikAd.has(a)),
         kp = adlar.filter(a => !acikAd.has(a));

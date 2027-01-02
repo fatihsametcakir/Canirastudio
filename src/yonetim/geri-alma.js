@@ -18,7 +18,9 @@ export function yedekAl(liste) {
     .map(([c, id]) => {
       if (!id || gor.has(c + id)) return null;
       gor.add(c + id);
-      const d = (h[c] || []).find(x => x.id === id);
+      const d = (h[c] || []).find(
+        (/** @type {{ ad: string, id: string, tarih?: Tarih, baslangic?: Tarih, bitis?: Tarih }} */ x) => x.id === id
+      );
       return d ? [c, JSON.parse(JSON.stringify(d))] : null;
     })
     .filter(Boolean);

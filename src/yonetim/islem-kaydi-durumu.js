@@ -25,9 +25,10 @@ export let IK = {
 /* Tarih aralığı: varsayılan son 7 gün, en fazla 1 yıl (bugün dahil) */
 export const IK_GUN = 7,
   IK_EN_COK = 365,
-  ikGunEkle = (g, n) => new Date(Date.parse(g + 'T00:00:00Z') + n * 86400000).toISOString().slice(0, 10),
+  ikGunEkle = (/** @type {Tarih} */ g, /** @type {number} */ n) =>
+    new Date(Date.parse(g + 'T00:00:00Z') + n * 86400000).toISOString().slice(0, 10),
   ikBugun = () => new Date(Date.now() + 10800000).toISOString().slice(0, 10), // kayıt saati gerçektir: 'Test tarihi' buraya karışmaz
-  ikSonGunler = n => ({ bas: ikGunEkle(ikBugun(), 1 - n), bit: ikBugun() }),
+  ikSonGunler = (/** @type {number} */ n) => ({ bas: ikGunEkle(ikBugun(), 1 - n), bit: ikBugun() }),
   ikHazir = () => [
     [1, L3('Bugün', 'Today', 'Сегодня')],
     [7, L3('7 Gün', '7 Days', '7 дней')],

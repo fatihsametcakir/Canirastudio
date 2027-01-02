@@ -11,19 +11,19 @@ export function baslat() {
 
   sarmala(
     'openSinifDetaylari',
-    _o =>
+    (/** @type {Function} */ _o) =>
       function () {
         SD_EG = 'hepsi';
         return _o.apply(this, arguments);
       }
   );
-  sdEgitmenSec = function (v) {
+  sdEgitmenSec = function (/** @type {string} */ v) {
     SD_EG = v;
     renderGiderRapor();
   };
   sarmala(
     'renderGiderRapor',
-    _r =>
+    (/** @type {Function} */ _r) =>
       function () {
         /* çizim eşzamanlıdır: beklemeden yerleştirilir, yoksa sıralı giriş kartların ESKİ sırasına göre başlar */
         var sonuc = _r.apply(this, arguments);
@@ -33,6 +33,7 @@ export function baslat() {
         return sonuc;
       }
   );
+  /** @param {HTMLElement} k */
   function siId(k) {
     var b = k.querySelector('[onclick^="toggleGiderKart("]');
     if (b) {

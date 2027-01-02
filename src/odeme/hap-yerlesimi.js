@@ -54,7 +54,7 @@ function sar(ad, gec) {
   if (typeof o !== 'function') return;
   sarmala(
     ad,
-    o =>
+    (/** @type {Function} */ o) =>
       function () {
         var r = o.apply(this, arguments);
         try {

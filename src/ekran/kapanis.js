@@ -19,6 +19,7 @@ export function baslat() {
     },
     true
   );
+  /** @param {HTMLElement} g */
   function temizle(g) {
     g.removeAttribute('id');
     [].forEach.call(g.querySelectorAll('[id]'), function (e) {
@@ -44,6 +45,7 @@ export function baslat() {
   );
 
   /* (1) kart daralması */
+  /** @param {Oge} t @param {string | null} eskiStil @param {string | null} attr */
   function daral(t, eskiStil, attr) {
     if (t.__kg && performance.now() - t.__kg < 350) return;
     var g = t.cloneNode(true);
@@ -128,6 +130,7 @@ export function baslat() {
   }
 
   /* (3) pencere / sheet kapanışı */
+  /** @param {Oge} ov */
   function pencereKapan(ov) {
     if (ov.__pk && performance.now() - ov.__pk < 350) return;
     var g = ov.cloneNode(true);

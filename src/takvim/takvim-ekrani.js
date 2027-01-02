@@ -65,6 +65,7 @@ export function renderTakvim() {
   renderTakvimGunDetay();
   renderTatilListe();
 }
+/** @param {string} m */
 export function takMod(m) {
   TAK_MOD = m;
   renderTakvim();
@@ -74,6 +75,7 @@ export function takHaftaDegis(d) {
   if (d === 0) TAK_HAFTA_OFFSET = 0;
   renderTakvim();
 }
+/** @param {number} d */
 export function takAyDegis(d) {
   TAK_AY_OFFSET += d;
   if (d === 0) TAK_AY_OFFSET = 0;
@@ -139,7 +141,7 @@ function renderTakvimAy() {
   <div class="ay-grid-wrap">
     <div class="ay-grid-baslik">`;
 
-  GUN_KISA_PAZ_BASI_F().forEach((g, i) => {
+  GUN_KISA_PAZ_BASI_F().forEach((/** @type {string} */ g, /** @type {number} */ i) => {
     html += `<div class="ay-grid-gun-baslik${i >= 5 ? ' hafta-sonu' : ''}">${g}</div>`;
   });
   html += '</div><div class="ay-grid-body">';

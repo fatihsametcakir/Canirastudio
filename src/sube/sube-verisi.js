@@ -43,7 +43,7 @@ export function subeYenidenUygula() {
     if (S_RAW[k]) listeYaz(k, subeSuz(k, S_RAW[k]));
   });
 }
-/** @param {boolean} yeni */
+/** @param {boolean} yeni @param {string} col */
 export function subeEtiketle(col, data, yeni) {
   if (!subeAktifMi() || !data || typeof data !== 'object') return data;
   if (SUBE_KOLEKSIYON.includes(col) && data.subeId === undefined) return { ...data, subeId: SUBE.aktif };

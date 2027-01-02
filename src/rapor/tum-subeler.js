@@ -170,8 +170,8 @@ async function renderTumSubeler() {
 export function baslat() {
   sarmala(
     'showPage',
-    sp =>
-      function (p) {
+    (/** @type {Function} */ sp) =>
+      function (/** @type {string} */ p) {
         const r = sp.apply(this, arguments);
         if (p === 'gelirgider')
           try {

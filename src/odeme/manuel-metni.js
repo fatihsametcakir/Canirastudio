@@ -18,18 +18,18 @@ export function manuelGecmisTopla(ogId, olaylar) {
     const k = (si.kayitlar || []).find(x => x.ogrenciId === ogId);
     if (k) kl.push([si, k]);
   });
-  const log = olaylar.filter(g => {
+  const log = olaylar.filter((/** @type {GecmisOlay} */ g) => {
       const m = manuelOlay(g);
       return m && (m.tur === 'ekle' || m.tur === 'cikar');
     }),
     kul = new Set(),
     ek = [];
   kl.forEach(([si, k]) =>
-    (k.manuelGecmis || []).forEach(e => {
+    (k.manuelGecmis || []).forEach((/** @type {ManuelKayit} */ e) => {
       if (!e.adet || e.tur === 'kullanildi') return;
       const z = e.zaman || 0,
         b = log.find(
-          g =>
+          (/** @type {GecmisOlay} */ g) =>
             !kul.has(g) &&
             manuelOlay(g).adet === e.adet &&
             (z ? Math.abs((g.olusturma || 0) - z) < 120000 : g.tarih === e.tarih)
@@ -45,9 +45,13 @@ export function manuelGecmisTopla(ogId, olaylar) {
         _sad = e.sinifAdi || si.ad;
       if (!e.sinifId) {
         const _za = z || new Date(t + 'T12:00:00').getTime();
-        if (olaylar.some(g => g.olay === 'giris' && g.sinifId === si.id && (g.olusturma || 0) > _za)) {
+        if (
+          olaylar.some(
+            (/** @type {GecmisOlay} */ g) => g.olay === 'giris' && g.sinifId === si.id && (g.olusturma || 0) > _za
+          )
+        ) {
           const c = olaylar
-            .filter(g => g.olay === 'cikis' && g.sinifId && (g.olusturma || 0) > _za)
+            .filter((/** @type {GecmisOlay} */ g) => g.olay === 'cikis' && g.sinifId && (g.olusturma || 0) > _za)
             .sort((a, b) => a.olusturma - b.olusturma)[0];
           if (c) {
             _sid = c.sinifId;
@@ -70,10 +74,21 @@ export function manuelGecmisTopla(ogId, olaylar) {
   const hepsi = [...log, ...ek],
     top = kl.reduce((n, x) => n + Math.max(0, x[1].manuelHak || 0), 0);
   const kulT = kl.reduce(
-    (n, x) => n + (x[1].manuelGecmis || []).reduce((a, e) => a + (e.tur === 'kullanildi' ? -(e.adet || 0) : 0), 0),
+    (n, x) =>
+      n +
+      (x[1].manuelGecmis || []).reduce(
+        (/** @type {number} */ a, /** @type {ManuelKayit} */ e) => a + (e.tur === 'kullanildi' ? -(e.adet || 0) : 0),
+        0
+      ),
     0
   );
-  const cikan = kulT + olaylar.reduce((n, g) => n + (g.manuel && g.manuel.tur === 'sil' ? g.manuel.adet : 0), 0);
+  const cikan =
+    kulT +
+    olaylar.reduce(
+      (/** @type {number} */ n, /** @type {GecmisOlay} */ g) =>
+        n + (g.manuel && g.manuel.tur === 'sil' ? g.manuel.adet : 0),
+      0
+    );
   const kayitsiz = Math.max(0, top - Math.max(0, hepsi.reduce((n, g) => n + manuelOlay(g).adet, 0) - cikan));
   const sinif = {};
   hepsi.forEach(g => {

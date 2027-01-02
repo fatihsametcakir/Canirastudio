@@ -190,8 +190,8 @@ export function baslat() {
   else izle();
   sarmala(
     'renderPortalBilgiler',
-    _o =>
-      function (el, og) {
+    (/** @type {Function} */ _o) =>
+      function (/** @type {HTMLElement} */ el, og) {
         var tmp = document.createElement('div');
         _o(tmp, og);
         var kayitli = S.siniflar.some(function (s) {

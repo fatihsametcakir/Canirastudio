@@ -19,6 +19,7 @@ function egitmenKategoriKey(idler) {
 // şekilde seçildi, ayrıca grafikteki Net Gelir çizgisinin rengi olan cyan (#22d3ee) bilerek dışarıda
 // bırakıldı ki hiçbir eğitmenin rengi net çizgisiyle karışmasın.
 const EGITMEN_RENK_PALET = ['#f87171', '#fbbf24', '#4ade80', '#818cf8', '#fb7185', '#a3e635', '#60a5fa', '#e879f9'];
+/** @param {string} key */
 function kategoriBilgisi(key) {
   if (key === 'atanmamis') return { ad: 'Atanmamış', renk: '#6b7280' };
   if (key.includes('+')) {
@@ -70,6 +71,7 @@ export function renderGelirTrend() {
 
     // Eğitmen + ders türüne göre kırılım
     const kategoriler = {};
+    /** @param {string} k @param {string} tip @param {SayiYaziOlabilir} tutar */
     const kategoriyeEkle = (k, tip, tutar) => {
       if (!kategoriler[k]) kategoriler[k] = { grup: 0, ozel: 0 };
       kategoriler[k][tip] += tutar;
@@ -182,7 +184,9 @@ export function renderGelirTrend() {
   const slot = cW / aylar.length;
   const barW = Math.max(6, slot * 0.6);
 
+  /** @param {number} i */
   const xCenter = i => PAD.left + slot * i + slot / 2;
+  /** @param {number} v */
   const yPos = v => PAD.top + cH - ((v - minVal) / (maxVal - minVal)) * cH;
 
   const netPts = aylar.map((a, i) => `${xCenter(i).toFixed(1)},${yPos(a.net).toFixed(1)}`).join(' ');

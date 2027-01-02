@@ -124,7 +124,7 @@ export function egSatirlarHtml() {
 export function egitmenAlacak(egId) {
   const r = [],
     bg = bugunTarih(),
-    ds = x =>
+    ds = (/** @type {Date} */ x) =>
       x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'),
     say = S.siniflar.filter(s => (s.durum || 'aktif') !== 'pasif').length;
   S.siniflar
@@ -214,19 +214,21 @@ export async function egitmenPasifAc(id) {
     return;
   }
   const eng = [],
-    ek = (a, b) => eng.push([a, b]);
+    ek = (/** @type {string} */ a, /** @type {string} */ b) => eng.push([a, b]);
   ham('siniflar')
-    .filter(s => (s.durum || 'aktif') !== 'pasif' && (s.egitmenId === id || s.egitmen2Id === id))
-    .forEach(s => ek(s.ad, L3('Açık Sınıf', 'Open Class', 'Открытая группа')));
+    .filter((/** @type {Sinif} */ s) => (s.durum || 'aktif') !== 'pasif' && (s.egitmenId === id || s.egitmen2Id === id))
+    .forEach((/** @type {Sinif} */ s) => ek(s.ad, L3('Açık Sınıf', 'Open Class', 'Открытая группа')));
   ham('ozelPaketler')
-    .filter(p => (p.egitmenIds || []).includes(id) && ozelPaketAktifMi(p))
-    .forEach(p => ek(ooAdi(p), L3('Özel Ders Paketi', 'Private Package', 'Пакет')));
+    .filter((/** @type {OzelPaket} */ p) => (p.egitmenIds || []).includes(id) && ozelPaketAktifMi(p))
+    .forEach((/** @type {OzelPaket} */ p) => ek(ooAdi(p), L3('Özel Ders Paketi', 'Private Package', 'Пакет')));
   ham('ozelSeanslar')
     .filter(
-      s =>
+      (/** @type {OzelSeans} */ s) =>
         s.egitmenId === id &&
         !ozelDersKilitliMi(s) &&
-        !ham('ozelPaketler').some(p => p.id === s.paketId && (p.egitmenIds || []).includes(id) && ozelPaketAktifMi(p))
+        !ham('ozelPaketler').some(
+          (/** @type {OzelPaket} */ p) => p.id === s.paketId && (p.egitmenIds || []).includes(id) && ozelPaketAktifMi(p)
+        )
     )
     .forEach(s => ek(kisiAd(seansKisi(s.ogrenciId)), L3('Planlı Ders', 'Planned Lesson', 'Занятие')));
   if (e.basEgitmen && !S.egitmenler.some(x => x.id !== id && x.basEgitmen && x.durum !== 'pasif'))
@@ -240,11 +242,12 @@ export async function egitmenPasifAc(id) {
       }),
     top = al.reduce((a, x) => a + x.tutar, 0);
   EP = { id, al, oz };
+  /** @param {Date} d */
   const fm = d => d.toLocaleDateString(LC(), { day: 'numeric', month: 'long' });
   const z = simdikiZaman(),
     onc = new Date(z.getFullYear(), z.getMonth() - 1, 1),
-    pay = d => (ozelKomisyonAy(ayKey(d.getFullYear(), d.getMonth() + 1))[id] || { pay: 0 }).pay,
-    ayAd = d => d.toLocaleDateString(LC(), { month: 'long' });
+    pay = (/** @type {Date} */ d) => (ozelKomisyonAy(ayKey(d.getFullYear(), d.getMonth() + 1))[id] || { pay: 0 }).pay,
+    ayAd = (/** @type {Date} */ d) => d.toLocaleDateString(LC(), { month: 'long' });
   document.getElementById('ep-baslik').textContent = e.ad;
   document.getElementById('ep-icerik').innerHTML = eng.length
     ? '<div class="sk-metin">' +
@@ -339,11 +342,15 @@ export async function egitmenPasifUygula() {
     if (al.length) {
       const od = { ...(GIDER_AYARLARI.egOdemeler || {}) },
         tu = { ...(GIDER_AYARLARI.egOdemeTutarlari || {}) };
-      al.forEach(x => {
-        const k = egOdemeAnahtar(x.siId, x.idx, id);
-        od[k] = Date.now();
-        tu[k] = x.tutar;
-      });
+      al.forEach(
+        (
+          /** @type {{ ad: string, bas: Date, bitis: Date, idx: number, siId: string, surer: boolean, tutar: number }} */ x
+        ) => {
+          const k = egOdemeAnahtar(x.siId, x.idx, id);
+          od[k] = Date.now();
+          tu[k] = x.tutar;
+        }
+      );
       await db.collection('ayarlar').doc(giderDocId()).update({ egOdemeler: od, egOdemeTutarlari: tu });
       giderAlanYaz({ egOdemeler: od, egOdemeTutarlari: tu });
     }
@@ -358,7 +365,9 @@ export async function egitmenPasifUygula() {
       L3('Eğitmen pasife alındı', 'Instructor made inactive', 'Преподаватель деактивирован') + ': ' + e.ad,
       al
         .map(
-          x =>
+          (
+            /** @type {{ ad: string, bas: Date, bitis: Date, idx: number, siId: string, surer: boolean, tutar: number }} */ x
+          ) =>
             x.ad +
             ' · ' +
             (x.idx + 1) +

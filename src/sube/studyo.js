@@ -107,6 +107,7 @@ export function studyoEkleSatir() {
   studyoSayfaCiz();
   adSatirSonuDuzenle('std-liste');
 }
+/** @param {number} i */
 export function studyoSil(i) {
   const x = STD_TASLAK[i];
   if (!x) return;

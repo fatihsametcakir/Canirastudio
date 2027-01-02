@@ -10,10 +10,11 @@ import { fmtSaat } from '../ortak/metin.js';
 
 // Öğrenci detayının kapsamı: 'ozel' (özel ders kartından), 'grup' (sınıf kartından), '' (arama vb.: hepsi)
 export let OG_KAPSAM = '';
+/** @param {string} v */
 export function ata_OG_KAPSAM(v) {
   OG_KAPSAM = v;
 }
-/** @param {Ogrenci} og */
+/** @param {Ogrenci} og @param {string} [istenen] */
 export function ogKapsamBul(og, istenen) {
   if (istenen != null) return istenen;
   if (ogAcikKayitlar(og.id).length || S.odemeler.some(o => o.ogrenciId === og.id)) return '';

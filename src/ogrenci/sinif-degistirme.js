@@ -165,7 +165,7 @@ export function tasimaBilgiAc(odId) {
       tuAdimlar()
   );
 }
-/** @param {string} ogId */
+/** @param {string} ogId @param {string} eskiSiId @param {string} yeniSiId @param {string} eskiKayitId */
 export async function ogrenciSinifTasiOrtak(ogId, eskiSiId, yeniSiId, eskiKayitId, ek) {
   const eski = S.siniflar.find(s => s.id === eskiSiId);
   const yeni = sinifBulTum(yeniSiId);
@@ -433,6 +433,7 @@ export function ogDetaySinifTasi(siId) {
 export function ata_SO_MUSAIT(v) {
   return (SO_MUSAIT = v);
 }
+/** @param {{ ad: string, id: string }[]} v */
 export function ata_SO_SECILEN(v) {
   return (SO_SECILEN = v);
 }

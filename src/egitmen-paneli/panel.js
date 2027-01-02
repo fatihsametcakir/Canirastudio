@@ -11,8 +11,8 @@ import { egEsc } from '../ortak/metin.js';
 function egBuDonemPay() {
   const g = EG.gelir;
   if (!g || !(g.siniflar || []).length) return null;
-  return g.siniflar.reduce((s, k) => {
-    const d = k.donemler.find(x => x.i === k.guncelIdx);
+  return g.siniflar.reduce((/** @type {number} */ s, k) => {
+    const d = k.donemler.find((/** @type {PanelDonemi} */ x) => x.i === k.guncelIdx);
     return s + (d ? d.pay || 0 : 0);
   }, 0);
 }

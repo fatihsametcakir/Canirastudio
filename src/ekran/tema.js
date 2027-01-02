@@ -57,6 +57,7 @@ function _rgb2hex(c) {
 }
 /** @param {number[]} c */
 function _lum(c) {
+  /** @param {number} v */
   const f = v => {
     v /= 255;
     return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
@@ -91,6 +92,7 @@ function _rgb2hsl(c) {
 }
 /** @param {number} h @param {number} s @param {number} l */
 function _hsl2rgb(h, s, l) {
+  /** @param {number} p @param {number} q @param {number} t */
   const f = (p, q, t) => {
     if (t < 0) t += 1;
     if (t > 1) t -= 1;

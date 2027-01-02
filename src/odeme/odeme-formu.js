@@ -215,6 +215,7 @@ export function ata_OG_FILTER(v) {
 export function ata_OG_GRUPLU(v) {
   return (OG_GRUPLU = v);
 }
+/** @param {string} v */
 export function ata_OG_SIRALAMA(v) {
   return (OG_SIRALAMA = v);
 }

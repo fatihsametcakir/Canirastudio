@@ -59,6 +59,7 @@ export async function renderKayitAdmin() {
 export function kayitAdminCiz() {
   const el = document.getElementById('kayit-admin-content');
   if (!el) return;
+  /** @param {string} baslik */
   const kart = (baslik, icerik) =>
     `<div style="margin-bottom:14px;padding:14px;background:var(--surface2);border-radius:var(--radius);border:1px solid #d9ac52a6;"><div style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;">${baslik}</div>${icerik}</div>`;
   const bek = KAYIT_DATA.basvurular.filter(x => x.durum === 'beklemede').length;

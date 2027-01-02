@@ -11,7 +11,7 @@ export function ogOdeDahaFazla() {
 export function baslat() {
   sarmala(
     'openOgDetay',
-    _o =>
+    (/** @type {Function} */ _o) =>
       function () {
         OG_ODE_LIM = 3;
         return _o.apply(this, arguments);
@@ -19,7 +19,7 @@ export function baslat() {
   );
   sarmala(
     'ogDetayTab',
-    _t =>
+    (/** @type {Function} */ _t) =>
       function () {
         OG_ODE_LIM = 3;
         return _t.apply(this, arguments);

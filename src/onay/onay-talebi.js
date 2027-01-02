@@ -19,6 +19,7 @@ import { SUBE } from '../sube/sube-verisi.js';
 // NOT: Bu uygulama düzeyinde bir kontroldür; veritabanı kuralları yalnızca "kendi talebini onaylayamaz" kuralını da uygular.
 export let ONAY_LISTE = [],
   ONAY_TUM = false;
+/** @param {number} v */
 export const onayTL = v => (Number(v) || 0).toLocaleString(LC()) + ' ₺';
 export const ONAY_ALANLAR = [
   {
@@ -43,7 +44,7 @@ export const ONAY_ALANLAR = [
   {
     k: 'aylar',
     a: 'onay_a_aylar',
-    f: v =>
+    f: (/** @type {string[]} */ v) =>
       Array.isArray(v) && v.length
         ? v
             .map(m => {
@@ -82,7 +83,7 @@ export function onayOdemeOzet(od) {
     od.yontem || null,
     od.aylar && od.aylar.length
       ? od.aylar
-          .map(m => {
+          .map((/** @type {string} */ m) => {
             const x = /^d(\d+)$/.exec(m);
             if (!x) return ayLabel(m);
             const z = ogDonemZinciri(od.ogrenciId, od.sinifId).harita[m];
@@ -96,7 +97,7 @@ export function onayOdemeOzet(od) {
     .join(' · ');
 }
 // Genel onay talebi: kritik bir işlem doğrudan yapılmaz; ONAY_ISLEM[islem] başka bir yönetici onaylayınca çalıştırılır.
-/** @param {string} islem @param {string} hedefAd @param {string} hedefId */
+/** @param {string} islem @param {string} hedefAd @param {string} hedefId @param {string[]} satirlar @param {{ ad: string, eski: string, yeni: string }[]} farklar */
 export async function onayIste(islem, hedefId, hedefAd, satirlar, farklar, args) {
   try {
     if (!(await onayGerekliMi(islem))) {

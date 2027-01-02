@@ -2,6 +2,7 @@ import { odemeSatirSigdir } from '../ortak/sigdirma.js';
 
 export let YEN_OZET_ACIK;
 
+/** @param {PointerEvent} ev */
 export function toggleYenBolum(ev) {
   YEN_OZET_ACIK = !YEN_OZET_ACIK;
   var a = YEN_OZET_ACIK;

@@ -82,6 +82,7 @@ function telafiCiz() {
     .slice(0, 10);
   const blok = telafiBlokTarihleri(si);
   const liste = (si.telafiler || []).slice().sort((a, b) => (b.tarih + b.saat).localeCompare(a.tarih + a.saat));
+  /** @param {string} k @param {string} ad */
   const seg = (k, ad) =>
     '<button type="button" class="btn btn-sm ' +
     (c.tur === k ? 'btn-accent' : 'btn-ghost') +
@@ -282,8 +283,16 @@ export function telafiSil(siId, id) {
       try {
         const fresh = await db.collection('siniflar').doc(siId).get();
         const eski = (fresh.exists && fresh.data().telafiler) || [];
-        const hedef = eski.find(x => x.id === id);
-        const liste = eski.filter(x => x.id !== id);
+        const hedef = eski.find(
+          (
+            /** @type {{ id: string, saat: string, tarih: Tarih, tur: string, ekleyen?: string, giris?: Tarih, iptalTarih?: string, olusturma?: number }} */ x
+          ) => x.id === id
+        );
+        const liste = eski.filter(
+          (
+            /** @type {{ id: string, saat: string, tarih: Tarih, tur: string, ekleyen?: string, giris?: Tarih, iptalTarih?: string, olusturma?: number }} */ x
+          ) => x.id !== id
+        );
         await db.collection('siniflar').doc(siId).update({ telafiler: liste });
         if (hedef)
           sinifOlayEkle(siId, 'telafi', null, null, {

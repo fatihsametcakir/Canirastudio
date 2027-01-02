@@ -135,6 +135,7 @@ function ikCiz() {
     ).join('') +
     '</div>';
 }
+/** @param {string} k */
 export function ikKonuAc(k) {
   Object.assign(IK, { konu: k, kayit: [], son: null, bitti: false, ara: '', kisi: '', yuk: false, hata: '' });
   setTopbar(true, L3(.../** @type {any} */ (IK_KONU.find(x => x[0] === k))[3]));
@@ -142,6 +143,7 @@ export function ikKonuAc(k) {
   window.scrollTo(0, 0);
   ikYukle();
 }
+/** @param {HTMLElement} el */
 function ikKonuCiz(el) {
   el.innerHTML =
     '<div class="search-wrap"><input id="ik-ara" type="text" autocomplete="off" placeholder="' +
@@ -173,12 +175,15 @@ function ikTarihYaz() {
       })
       .join('');
 }
+/** @param {{ bas: Tarih, bit: Tarih }} a */
 function ikAralikKur(a) {
   Object.assign(IK, a, { kayit: [], son: null, bitti: false });
   ikTarihYaz();
   ikYukle();
 }
+/** @param {number} n */
 export const ikSon = n => ikAralikKur(ikSonGunler(n));
+/** @param {string} hangi @param {Tarih} v */
 export function ikAralik(hangi, v) {
   if (!v) return ikTarihYaz(); // tarih boş bırakılamaz
   const a = { bas: IK.bas, bit: IK.bit };
@@ -200,6 +205,7 @@ export function ikKisi(v) {
 function ikTamamla() {
   if ((IK.ara.trim() || IK.kisi) && IK.konu && !IK.yuk && !IK.hata && !IK.bitti && IK.kayit.length < 3000) ikYukle();
 }
+/** @param {string} v */
 export function ikAra(v) {
   IK.ara = v;
   const c = document.getElementById('ik-ara-clear');
@@ -241,6 +247,7 @@ const ikNorm = x =>
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '');
 /* Yönetici e-postayla, panelden girenler 'egitmen:<id>' / 'asistan:<id>' / 'ogrenci:<id>' ile yazılır (sunucu: functions/islem-kaydi.js) */
+/** @param {string} k */
 const ikKisiAd = k => {
   if (!k) return '—';
   const [, tip, id] = /^(egitmen|asistan|ogrenci):(.+)$/.exec(k) || [];
@@ -274,7 +281,11 @@ function ikKartlar() {
   );
   const q = ikNorm(IK.ara).trim();
   return q
-    ? r.filter(x => ikNorm([x.is, x.ad, ...(x.hap || []), ...x.sat.map(s => s.join(' '))].join(' ')).includes(q))
+    ? r.filter(x =>
+        ikNorm(
+          [x.is, x.ad, ...(x.hap || []), ...x.sat.map((/** @type {string[]} */ s) => s.join(' '))].join(' ')
+        ).includes(q)
+      )
     : r;
 }
 export function ikListe() {
@@ -329,7 +340,7 @@ export function ikListe() {
           (x.ad ? '<div class="ik-ad">' + waHtmlEsc(x.ad) + '</div>' : '') +
           (x.hap && x.hap.length
             ? '<div class="ik-haplar bld-haplar">' +
-              x.hap.map(h => '<span>' + waHtmlEsc(h) + '</span>').join('') +
+              x.hap.map((/** @type {string} */ h) => '<span>' + waHtmlEsc(h) + '</span>').join('') +
               '</div>'
             : '') +
           x.sat.map(([a, e, y]) => '<div class="ik-sat">' + farkSatiri(a, e, y) + '</div>').join('') +
@@ -372,11 +383,16 @@ export function baslat() {
   ['pointerdown', 'keydown'].forEach(o =>
     document.addEventListener(o, () => (IK.dokunus = Date.now()), { capture: true, passive: true })
   );
-  sarmala('fsFetch', asil => (url, opts) => ikYaz(asil, url, opts));
+  sarmala(
+    'fsFetch',
+    (/** @type {Function} */ asil) =>
+      (/** @type {string} */ url, /** @type {{ body?: string, headers?: any, method: string } | undefined} */ opts) =>
+        ikYaz(asil, url, opts)
+  );
   ['donmaIsle', 'ozelPaketAktifOnar', 'ozelPaketTutarlilikOnar'].forEach(ad =>
     sarmala(
       ad,
-      asil =>
+      (/** @type {Function} */ asil) =>
         function () {
           IK.oto++;
           let r;
@@ -391,7 +407,7 @@ export function baslat() {
   );
   sarmala(
     'onayKarar',
-    asil =>
+    (/** @type {Function} */ asil) =>
       async function () {
         try {
           return await asil.apply(this, arguments);
@@ -402,7 +418,7 @@ export function baslat() {
   );
   sarmala(
     'goBack',
-    asil =>
+    (/** @type {Function} */ asil) =>
       function () {
         if (PAGE === 'islem' && IK.konu) {
           IK.konu = '';
@@ -416,7 +432,7 @@ export function baslat() {
   );
   sarmala(
     'applyLang',
-    asil =>
+    (/** @type {Function} */ asil) =>
       function () {
         const r = asil.apply(this, arguments);
         if (PAGE === 'islem') {
@@ -431,7 +447,7 @@ export function baslat() {
   );
   sarmala(
     'yetkiUygula',
-    asil =>
+    (/** @type {Function} */ asil) =>
       function () {
         const r = asil.apply(this, arguments);
         ikMenu();

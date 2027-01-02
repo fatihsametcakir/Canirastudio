@@ -12,7 +12,7 @@ import { fsTumBelgeler } from '../cekirdek/firestore.js';
 import { S } from '../cekirdek/durum.js';
 import { ogrenciOlayEkle } from '../ogrenci/olay-kaydi.js';
 
-/** @param {string} durum */
+/** @param {string} durum @param {{ ad: string, durum: Durum, hedefId: string, id: string, kimlik: string, tip: string, zaman: number }} x */
 async function sifreTalepKarar(x, durum) {
   const karar = { kisi: onayKendiEposta(), zaman: Date.now() };
   await db.collection('sifre_talepleri').doc(x.id).update({ durum, karar });

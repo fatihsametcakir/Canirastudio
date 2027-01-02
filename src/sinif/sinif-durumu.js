@@ -36,7 +36,7 @@ export async function sinifDurumToggle(id) {
   confirm_(
     yeniDurum === 'pasif' ? 'Sınıfı Kapat' : 'Sınıfı Yeniden Aç',
     onayMesaji(mesaj, 'sinif_kapat'),
-    (_n, kapanis) =>
+    (/** @type {string} */ _n, /** @type {Tarih} */ kapanis) =>
       onayIste(
         yeniDurum === 'pasif' ? 'sinif_kapat' : 'sinif_ac',
         id,
