@@ -16,7 +16,6 @@ import { SINIF_GUNLER, saatSiraDegeri } from '../sinif/siniflar-ekrani.js';
 import { GIDER_AY, ata_GIDER_AY } from './gider-ayi.js';
 import { egEsc } from '../ortak/metin.js';
 import { egBekleyenGrupla } from './odeme-bekleyen-siniflar.js';
-import { pdfDugmesi } from './gider-raporu-pdf.js';
 
 export let GIDER_RAPOR_ACIK = new Set();
 let GIDER_DONEM_IDX = {};
@@ -445,7 +444,6 @@ export async function renderGiderRapor() {
       );
   }
   egBekleyenGrupla();
-  pdfDugmesi();
 }
 // Gider Raporu ekrana sığacak şekilde ölçeklenir (scroll olmasın). Satır sayısı değişirse (özel ders, asistan vb.) otomatik küçülür.
 /** @param {number} v */

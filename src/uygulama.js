@@ -105,6 +105,7 @@ import { baslat as kTakvimTatilKapsami } from './takvim/tatil-kapsami.js';
 import { baslat as kEkranStudyoAdiYenile } from './ekran/studyo-adi-yenile.js';
 import { baslat as kHesapCizimOnbellegi } from './hesap/cizim-onbellegi.js';
 import { baslat as kRaporTumSubeler } from './rapor/tum-subeler.js';
+import { pdfDugmesi as kRaporGiderRaporuPdf } from './rapor/gider-raporu-pdf.js';
 import { baslat as kRaporHaftalikDoluluk } from './rapor/haftalik-doluluk.js';
 import { baslat as kYonetimTehlikeliIslemler } from './yonetim/tehlikeli-islemler.js';
 import { baslat as kOgrenciKayitIslemleriDuzeni } from './ogrenci/kayit-islemleri-duzeni.js';
@@ -255,6 +256,7 @@ const ADIMLAR = [
   ['ekran/alt-menu-gizleme', kEkranAltMenuGizleme],
   ['ekran/sekme-surukleme', kEkranSekmeSurukleme],
   ['ana-sayfa/bugunun-akisi', kAnaSayfaBugununAkisi],
+  ['rapor/gider-raporu-pdf', kRaporGiderRaporuPdf],
   ['ekran/ikonlar', kEkranIkonlar],
   ['odeme/odeme-turu-kilidi', kOdemeOdemeTuruKilidi],
   ['odeme/son-odeme-notu', kOdemeSonOdemeNotu],
