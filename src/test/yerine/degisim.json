@@ -6,7 +6,7 @@
   ],
   [
    "if (r.status === 404) return { exists: false, data: () => ({}), id };",
-   "if (r.status === 404) return { exists: false, data: () => ({}), id, surum: '' };"
+   "if (r.status === 404) return { exists: false, data: () => ({}), id, surum: /** @type {any} */ ('') };"
   ],
   [
    "    // Hepsi birden ya da hiçbiri. ops=",
@@ -30,11 +30,11 @@
  "ozel-ders/saat-dus-ekle.js": [
   [
    "import { ozelDusumUygula } from './dusum-kaydi.js';",
-   "import { cakismadanYaz, dusumYazimi, ozelPaketleriOku, paketleriIsle } from './dusum-kaydi.js';\nimport { ooYeniId } from './paket-odemesi.js';"
+   "import { cakismadanYaz, dusumHazirla, ozelPaketleriOku, paketleriIsle } from './dusum-kaydi.js';\nimport { ooYeniId } from './paket-odemesi.js';"
   ],
   [
    "    const plan = ozelDusumPlani(p.ogrenciId, miktar, p.id);\n    setSyncing(true);\n    await ozelDusumUygula(plan, tarih);\n    try {\n      await db.collection('ozelSeanslar').add({\n        ogrenciId: p.ogrenciId,\n        paketId: p.id,\n        egitmenId: egitmenId || null,\n        tarih,\n        saat: null,\n        sure: miktar,\n        olusturma: Date.now(),\n        kaynak: 'paket',\n        dusuldu: true,\n        dusumler: plan.dusumler,\n        ...(plan.fazla > 0 ? { fazla: plan.fazla } : {})\n      });\n    } catch (e) {}\n",
-   "    // Ders kaydı ile paket saati birlikte yazılır; ders numarası sabit: cevap kaybolup yeniden denenirse ikinci kez düşmez\n    const dersNo = 'os' + ooYeniId() + Date.now().toString(36);\n    let plan = { dusumler: [], fazla: 0 };\n    setSyncing(true);\n    try {\n      const is = await cakismadanYaz(async () => {\n        if ((await db.collection('ozelSeanslar').doc(dersNo).get()).exists) return null;\n        const surum = await ozelPaketleriOku(p.ogrenciId);\n        plan = ozelDusumPlani(p.ogrenciId, miktar, p.id);\n        return {\n          ops: [\n            {\n              col: 'ozelSeanslar',\n              id: dersNo,\n              add: {\n                ogrenciId: p.ogrenciId,\n                paketId: p.id,\n                egitmenId: egitmenId || null,\n                tarih,\n                saat: null,\n                sure: miktar,\n                olusturma: Date.now(),\n                kaynak: 'paket',\n                dusuldu: true,\n                dusumler: plan.dusumler,\n                ...(plan.fazla > 0 ? { fazla: plan.fazla } : {})\n              }\n            },\n            ...dusumYazimi(plan, surum, tarih)\n          ]\n        };\n      });\n      if (is) paketleriIsle(is.ops);\n    } catch (e) {\n      setSyncing(false);\n      if (btn) btn.disabled = false;\n      alert('Hata: ' + e.message);\n      return;\n    }\n"
+   "    // Ders kaydı ile paket saati birlikte yazılır; ders numarası sabit: cevap kaybolup yeniden denenirse ikinci kez düşmez\n    const dersNo = 'os' + ooYeniId() + Date.now().toString(36);\n    let plan = /** @type {DusumPlani} */ ({ dusumler: [], fazla: 0 });\n    setSyncing(true);\n    try {\n      const is = await cakismadanYaz(async () => {\n        if ((await db.collection('ozelSeanslar').doc(dersNo).get()).exists) return null;\n        const h = dusumHazirla(await ozelPaketleriOku(p.ogrenciId), p.ogrenciId, miktar, p.id, tarih);\n        plan = h.plan;\n        return {\n          ops: [\n            {\n              col: 'ozelSeanslar',\n              id: dersNo,\n              add: {\n                ogrenciId: p.ogrenciId,\n                paketId: p.id,\n                egitmenId: egitmenId || null,\n                tarih,\n                saat: null,\n                sure: miktar,\n                olusturma: Date.now(),\n                kaynak: 'paket',\n                dusuldu: true,\n                dusumler: plan.dusumler,\n                ...(plan.fazla > 0 ? { fazla: plan.fazla } : {})\n              }\n            },\n            ...h.ops\n          ]\n        };\n      });\n      if (is) paketleriIsle(is.ops);\n    } catch (e) {\n      setSyncing(false);\n      if (btn) btn.disabled = false;\n      alert('Hata: ' + e.message);\n      return;\n    }\n"
   ]
  ],
  "yonetim/silme-kilidi.js": [

@@ -1,7 +1,10 @@
 // Özel ders saatinin paketten düşülmesi (veritabanına yazar)
 import { db } from '../../../cekirdek/veritabani.js';
 import { S } from '../../../cekirdek/durum.js';
-import { alanYaz, kayitCikar } from '../../../cekirdek/havuz.js';
+import { alanYaz, listeDene } from '../../../cekirdek/havuz.js';
+import { ozelDusumPlani } from '../../../hesap/ozel-ders.js';
+
+/** @typedef {{ liste: OzelPaket[], surum: Record<string, string> }} TazePaketler */
 
 // Yazmadan önce paketi sunucudan taze okur: ekrandaki kopya eskiyse (başka cihaz/ekran saat düştüyse)
 // üzerine yazıp düşümü kaybetmeyi önler.
@@ -36,41 +39,37 @@ export async function cakismadanYaz(hazirla) {
     }
   }
 }
-/** Öğrencinin paketlerini veritabanından taze okur; okunamazsa hata verir (eski bilgiyle yazılmaz)
- * @param {string | undefined} ogId @returns {Promise<Record<string, string>>} paket → okunan sürüm */
+/** Öğrencinin paketlerini veritabanından taze okur; okunamazsa hata verir (eski bilgiyle yazılmaz).
+ * Hesap ekrandaki ortak kopyadan değil bu listeden yapılır: aynı anda süren başka bir işin geç gelen cevabı ortak kopyayı eskitebilir.
+ * @param {string | undefined} ogId @returns {Promise<TazePaketler>} */
 export async function ozelPaketleriOku(ogId) {
-  /** @type {Record<string, string>} */
-  const surum = {};
+  /** @type {TazePaketler} */
+  const taze = { liste: [], surum: {} };
   for (const p of S.ozelPaketler.filter(x => x.ogrenciId === ogId)) {
     const d = await db.collection('ozelPaketler').doc(p.id).get();
-    if (!d.exists) {
-      kayitCikar('ozelPaketler', x => x.id === p.id);
-      continue;
-    }
+    if (!d.exists) continue;
     const v = d.data();
-    alanYaz(p, { yapilanSaat: v.yapilanSaat, toplamSaat: v.toplamSaat, aktif: v.aktif });
-    surum[p.id] = d.surum;
+    taze.liste.push({ ...p, yapilanSaat: v.yapilanSaat, toplamSaat: v.toplamSaat, aktif: v.aktif });
+    taze.surum[p.id] = d.surum;
   }
-  return surum;
+  return taze;
 }
-/** Planın paketlere yazılacak hali
- * @param {DusumPlani} plan @param {Record<string, string>} surum @param {Tarih} [sonDersTarihi] */
-export function dusumYazimi(plan, surum, sonDersTarihi) {
-  return plan.dusumler.map(d => {
-    const p = /** @type {OzelPaket} */ (S.ozelPaketler.find(x => x.id === d.paketId)),
+/** Hangi paketten kaç saat düşecek ve paketlere ne yazılacak
+ * @param {TazePaketler} taze @param {string} ogId @param {number} saat @param {string} paketId @param {Tarih} [sonDersTarihi] */
+export function dusumHazirla(taze, ogId, saat, paketId, sonDersTarihi) {
+  const plan = listeDene('ozelPaketler', taze.liste, () => ozelDusumPlani(ogId, saat, paketId));
+  const ops = plan.dusumler.map(d => {
+    const p = /** @type {OzelPaket} */ (taze.liste.find(x => x.id === d.paketId)),
       toplamS = Number(p.toplamSaat) || 0,
       yeni = Math.round(Math.max(0, Math.min(toplamS, (Number(p.yapilanSaat) || 0) + d.saat)) * 10) / 10;
     return {
       col: 'ozelPaketler',
       id: p.id,
-      surum: surum[p.id],
-      update: {
-        yapilanSaat: yeni,
-        aktif: yeni < toplamS,
-        ...(sonDersTarihi ? { sonDersTarihi } : {})
-      }
+      surum: taze.surum[p.id],
+      update: { yapilanSaat: yeni, aktif: yeni < toplamS, ...(sonDersTarihi ? { sonDersTarihi } : {}) }
     };
   });
+  return { plan, ops };
 }
 /** Yazılan paket saatlerini ekrandaki kopyaya işler @param {any[]} ops */
 export function paketleriIsle(ops) {

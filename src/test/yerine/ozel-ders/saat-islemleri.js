@@ -1,16 +1,16 @@
 import { ekraniCiz } from '../../../cekirdek/cizim.js';
 import { PAGE, S } from '../../../cekirdek/durum.js';
-import { alanYaz, kayitCikar, kayitEkle } from '../../../cekirdek/havuz.js';
+import { alanYaz, kayitCikar, kayitEkle, listeDene } from '../../../cekirdek/havuz.js';
 import { simdikiZaman } from '../../../cekirdek/saat.js';
 import { _poll, db } from '../../../cekirdek/veritabani.js';
-import { ozelDusumPlani, ozelIadePlani, ozelPaketAktifMi } from '../../../hesap/ozel-ders.js';
+import { ozelIadePlani, ozelPaketAktifMi } from '../../../hesap/ozel-ders.js';
 import { ogAsistanMi } from '../../../ogrenci/ogrenci-bilgi.js';
 import { showToast } from '../../../ortak/bildirim-kutusu.js';
 import { dpAktifPaket } from '../../../ozel-ders/ders-planlama.js';
 import { seansKisi } from '../../../ozel-ders/seans-kisi.js';
 import {
   cakismadanYaz,
-  dusumYazimi,
+  dusumHazirla,
   ozelPaketTazele,
   ozelPaketleriOku,
   paketleriIsle
@@ -121,11 +121,14 @@ export function otOtoDusKontrol() {
           const v = taze.data();
           alanYaz(s, { ...v, dusuldu: !!v.dusuldu });
           if (v.dusuldu || !dersZamaniGeldi(s, simdi)) return null; // başka telefon düşmüş ya da dersi ileri almış
-          const surum = await ozelPaketleriOku(s.ogrenciId);
+          const ogId = /** @type {string} */ (v.ogrenciId),
+            okunan = await ozelPaketleriOku(ogId);
           // kayıtlı paket bulunamazsa (silinmiş/değişmiş) öğrencinin aktif paketine düşer; o da yoksa ders bekler
-          const p = S.ozelPaketler.find(x => x.id === (s.paketId || paketId)) || dpAktifPaket(s.ogrenciId);
+          const p =
+            okunan.liste.find(x => x.id === (v.paketId || paketId)) ||
+            listeDene('ozelPaketler', okunan.liste, () => dpAktifPaket(ogId));
           if (!p) return null;
-          const plan = ozelDusumPlani(/** @type {string} */ (s.ogrenciId), Number(s.sure) || 1, p.id);
+          const { plan, ops } = dusumHazirla(okunan, ogId, Number(v.sure) || 1, p.id);
           const guncel = {
             dusuldu: true,
             paketId: p.id,
@@ -134,7 +137,7 @@ export function otOtoDusKontrol() {
           };
           return {
             guncel,
-            ops: [{ col: 'ozelSeanslar', id: s.id, surum: taze.surum, update: guncel }, ...dusumYazimi(plan, surum)]
+            ops: [{ col: 'ozelSeanslar', id: s.id, surum: taze.surum, update: guncel }, ...ops]
           };
         });
         if (is) {
@@ -205,9 +208,9 @@ export async function ozelPaketTutarlilikOnar() {
       alanYaz(p, { yapilanSaat: v.yapilanSaat, toplamSaat: v.toplamSaat, aktif: v.aktif });
       const dusulen = await ozelTazeDusulen(p.id); // paketten SONRA okunur: arada iptal edilen ders sayılmaz
       if (!dusulen) continue;
-      const toplamS = Number(p.toplamSaat) || 0,
-        eskiYapilan = Number(p.yapilanSaat) || 0,
-        hedef = Math.round(Math.min(toplamS, dusulen + (Number(p.bazSaat) || 0)) * 10) / 10;
+      const toplamS = Number(v.toplamSaat) || 0,
+        eskiYapilan = Number(v.yapilanSaat) || 0,
+        hedef = Math.round(Math.min(toplamS, dusulen + (Number(v.bazSaat) || 0)) * 10) / 10;
       if (hedef - eskiYapilan <= 0.01) continue;
       const alan = { yapilanSaat: hedef, aktif: hedef < toplamS },
         /** @type {any[]} */ ops = [{ col: 'ozelPaketler', id: p.id, surum: pd.surum, update: alan }],

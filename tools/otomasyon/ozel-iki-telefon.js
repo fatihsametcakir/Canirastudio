@@ -21,8 +21,10 @@ function sunucu(rnd) {
     if (m === 'POST') { const i = yol + '/y' + ++z; yaz(i, g.fields); return [200, { name: 'projects/x/databases/(default)/documents/' + i }]; }
     const mask = q.getAll('updateMask.fieldPaths'); yaz(yol, g.fields, mask.length ? mask : null); return [200, { name: ad, ...V.get(yol) }];
   };
-  const bekle = () => new Promise(r => setTimeout(r, rnd() * 14));
-  return { V, C, iste: async (url, m, govde) => { await bekle(); const r = isle(url, m, govde ? JSON.parse(govde) : null); await bekle(); if (r[0] === 200 && m !== 'GET' && !url.includes(':batchGet') && C.kayip > 0) { C.kayip--; return [0]; } return r; } };
+  const bekle = () => new Promise(r => setTimeout(r, rnd() < .2 ? 20 + rnd() * 70 : rnd() * 8)); // mobil ağ gibi: çoğu hızlı, arada biri çok geç
+  return { V, C, iste: async (url, m, govde) => {
+    if (!C.sira) await bekle(); const r = isle(url, m, govde ? JSON.parse(govde) : null); if (!C.sira) await bekle(); else { const a = m + ' ' + KOK(url.split('?')[0]), k = (C.sira.say[a] = (C.sira.say[a] || 0) + 1); await new Promise(z => setTimeout(z, C.sira.tut[a + '#' + k] || 1)); }
+    if (r[0] === 200 && m !== 'GET' && !url.includes(':batchGet') && C.kayip > 0) { C.kayip--; return [0]; } return r; } };
 }
 async function kos({ dosya = 'test.html', tur = 40 } = {}) {
   const b = await tarayici(), H = []; let n = 0, tohum = 7;
@@ -68,6 +70,11 @@ async function kos({ dosya = 'test.html', tur = 40 } = {}) {
     bek('silinen ve ileri alınan ders', [durum(), liste('ozelSeanslar').map(x => [x.id, x.dusuldu])], [[['p1', 0, 0, true]], [['d2', false]]]);
     // 4) iki pakete bölünen ders; aynı anda iki ders
     for (let i = 0; i < 6; i++) { kur({ p1: { toplamSaat: 2, yapilanSaat: 1 }, p2: { toplamSaat: 5 } }, { d0: { tarih: '2026-12-20', dusuldu: true, dusumler: [{ paketId: 'p1', saat: 1 }] }, d1: { tarih: '2027-01-02', sure: 2 }, d2: { tarih: '2027-01-02', saat: '11:30' } }); await Promise.all(T.map(p => yenile(p))); await Promise.all(T.map(IS.oto)); bek(`bölünen ders ${i}`, durum(), [['p1', 2, 2, true], ['p2', 2, 2, true]]); }
+    // 4b) tek telefonda üç ders birlikte düşer: geç gelen eski okuma, diğer dersin hesabına karışmaz (ekrandaki ortak kopya değil okunan değer esas)
+    for (let i = 0; i < 40; i++) { kur({ p1: { toplamSaat: 9 }, p2: { toplamSaat: 9 } }, { d1: { tarih: '2027-01-02', saat: '05:00' }, d2: { tarih: '2027-01-02', saat: '06:00', sure: 1.5 }, d3: { tarih: '2027-01-02', saat: '08:00', sure: .5 } }); await yenile(T[0]); await IS.oto(T[0]); bek(`üç ders birlikte ${i}`, durum(), [['p1', 3, 3, true], ['p2', 0, 0, true]]); }
+    // 4c) aynısının kesin sırası: 2. dersin p1 cevabı (eski) tutulur; yeniden deneyen ders p1'i yeni okumuş, p2'yi beklerken eski cevap gelir
+    kur({ p1: { toplamSaat: 9 }, p2: { toplamSaat: 9 } }, { d1: { tarih: '2027-01-02', saat: '05:00' }, d2: { tarih: '2027-01-02', saat: '06:00', sure: 1.5 }, d3: { tarih: '2027-01-02', saat: '08:00', sure: .5 } }); await yenile(T[0]);
+    db.C.sira = { say: {}, tut: { 'GET ozelPaketler/p1#2': 150, 'GET ozelPaketler/p2#3': 250, 'GET ozelPaketler/p2#4': 400 } }; await IS.oto(T[0]); db.C.sira = null; bek('geç gelen eski cevap', durum(), [['p1', 3, 3, true], ['p2', 0, 0, true]]);
     // 5) iptal: iki yönetici aynı anda onaylasa da saat bir kez döner, ikincisi 'geçersiz' alır
     for (let i = 0; i < 8; i++) { kur({ p1: { toplamSaat: 5, yapilanSaat: 2 } }, { d1: { tarih: '2026-12-20', dusuldu: true, dusumler: [{ paketId: 'p1', saat: 1 }] }, d2: { tarih: '2026-12-21', dusuldu: true, dusumler: [{ paketId: 'p1', saat: 1 }] } }); await Promise.all(T.map(p => yenile(p))); const s = await Promise.all(T.map(p => IS.iptal(p, 'd1'))); bek(`çift iptal ${i}`, [durum(), s.sort(), liste('ogrenciGecmisi').length], [[['p1', 1, 1, true]], ['geçersiz', 'oldu'], 1]); }
     // 6) cevap yazıldıktan sonra kaybolur: yeniden deneme ikinci kez düşürmez, iptal hata vermez
