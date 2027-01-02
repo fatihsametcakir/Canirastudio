@@ -165,11 +165,13 @@ export function ogrMesajSayfaAc() {
   openRaporSayfa('ogr-mesajlar', 'ogrenci_notlari', null);
   yukle();
 }
+/** @param {string} f */
 export function ogrMesajFiltre(f) {
   OM.filtre = f;
   OM.sec = new Set();
   ciz();
 }
+/** @param {string} v */
 export function ogrMesajAra(v) {
   OM.ara = v;
   ciz();
@@ -191,6 +193,7 @@ export function ogrMesajTumunuSec() {
   });
   ciz();
 }
+/** @param {unknown} alan */
 async function toplu(ids, alan) {
   for (var i = 0; i < ids.length; i += 400) {
     var b = db.batch();
@@ -202,6 +205,7 @@ async function toplu(ids, alan) {
     await b.commit();
   }
 }
+/** @param {unknown} tip */
 export async function ogrMesajIslem(tip) {
   var ids = /** @type {any[]} */ ([]).concat(Array.from(OM.sec));
   if (!ids.length) return;

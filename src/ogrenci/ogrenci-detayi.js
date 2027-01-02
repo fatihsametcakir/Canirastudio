@@ -67,6 +67,7 @@ export function renderOgDetay() {
     ata_OG_DETAY_TAB('odemeler');
 
   // Pasife alınma / dondurulma tarihi (öğrenci geçmişinden; pasifte kayıtlı pasifTarih önce gelir)
+  /** @param {string | number} ms */
   const _tarihUzun = ms => new Date(ms).toLocaleDateString(LC(), { day: 'numeric', month: 'long', year: 'numeric' });
   /** @param {string} et @param {SayiYaziOlabilir} ms */
   const _satir = (et, ms) => (ms ? `<span class="bil-hap">${et}: ${_tarihUzun(ms)}</span>` : '');

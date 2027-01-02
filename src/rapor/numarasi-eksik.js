@@ -31,7 +31,9 @@ function telEksikGrupla(durum) {
     .sort((a, b) => a.localeCompare(b, 'tr'))
     .map(ad => ({
       ad,
-      ogrenciler: gruplar[ad].sort((a, b) => (a.ad + (a.soyad || '')).localeCompare(b.ad + (b.soyad || ''), 'tr'))
+      ogrenciler: gruplar[ad].sort((/** @type {Ogrenci} */ a, /** @type {Ogrenci} */ b) =>
+        (a.ad + (a.soyad || '')).localeCompare(b.ad + (b.soyad || ''), 'tr')
+      )
     }));
 }
 /** @param {string} durum */
@@ -48,6 +50,7 @@ export function telEksikTabSec(tab) {
   TEL_EKSIK_TAB = tab;
   renderTelEksik();
 }
+/** @param {unknown} key */
 export function toggleTelEksikGrup(key) {
   if (TEL_EKSIK_ACIK.has(key)) TEL_EKSIK_ACIK.delete(key);
   else TEL_EKSIK_ACIK.add(key);
@@ -66,6 +69,7 @@ export function renderTelEksik() {
   tp.textContent = t('filter_pasif') + ' (' + telEksikSayi('pasif') + ')';
   ta.classList.toggle('active', TEL_EKSIK_TAB === 'aktif');
   tp.classList.toggle('active', TEL_EKSIK_TAB === 'pasif');
+  /** @param {unknown} ad */
   const _tur = ad =>
     ad === t('sinifsiz') || ad === t('sadece_ozel_ders')
       ? 2

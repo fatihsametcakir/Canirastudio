@@ -4,7 +4,7 @@ import { IK_ALAN } from './islem-kaydi-alanlari.js';
 export const IK_MASKE = ['tel', 'not', 'eposta', 'acil', 'veli', 'dogum', 'mesaj', 'linkNot', 'ogrenci', 'imza', 'yas'],
   IK_YOK = ['hash', 'tuz', 'iter', 'kanit', 'metinKopya', 'metinKopyaTR', 'surum', 'guncelleme'],
   IK_ADLI = ['ogrenciler', 'ozelOgrenciler', 'kayit_basvurulari', 'kayit_linkleri', 'ogrenci_notlar'];
-/** @param {string} k @param {string} col */
+/** @param {string} k @param {string} col @param {unknown} v */
 function ikMaske(col, k, v) {
   if (v === null || v === undefined || v === '') return null;
   if (k === 'tel') return '•••' + String(v).slice(-4);
@@ -13,11 +13,14 @@ function ikMaske(col, k, v) {
   if (typeof v === 'string') return v.slice(0, 4000);
   return v;
 }
+/** @param {unknown} a @param {unknown} b */
 export const ikAyni = (a, b) =>
   ikSira(a === undefined || a === '' ? null : a) === ikSira(b === undefined || b === '' ? null : b);
+/** @param {unknown} v */
 export const ikMap = v => v && typeof v === 'object' && !Array.isArray(v);
 /* Kayıtta gerçekte değişmeyen parçaları ayıklar (29 Aralık öncesi kayıtlar: veritabanı alanları farklı sırayla verince 'değişti' sanılıyordu).
    Aynı günlü kaldırılan + eklenen tarih satırı (kira) tek 'eski → yeni' satırı olur */
+/** @param {unknown} v */
 const ikSira = v =>
   JSON.stringify(v, (k, x) =>
     ikMap(x)
@@ -29,17 +32,19 @@ const ikSira = v =>
       : x
   );
 /* Satır sırası hep aynı (IK_ALAN sırası): veritabanının verdiği sıraya bırakılırsa kayıttan kayda yer değiştirir */
+/** @param {any[]} a */
 const ikSirala = a => {
   const l = Object.keys(IK_ALAN),
     y = (/** @type {string} */ k) => l.indexOf(k) + 1 || 999;
-  return a.sort((p, q) => y(p[0]) - y(q[0]) || (p[0] < q[0] ? -1 : 1));
+  return a.sort((/** @type {any[]} */ p, /** @type {any[]} */ q) => y(p[0]) - y(q[0]) || (p[0] < q[0] ? -1 : 1));
 };
 export function ikSade(o) {
+  /** @param {unknown} x */
   const nes = x => x && typeof x === 'object';
   const a = [];
   (o.a || []).forEach(f => {
     if (!f[3]) return a.push(f);
-    let l = f[3].filter(x => !(nes(x[0]) && nes(x[1]) && ikSira(x[0]) === ikSira(x[1])));
+    let l = f[3].filter((/** @type {number} */ x) => !(nes(x[0]) && nes(x[1]) && ikSira(x[0]) === ikSira(x[1])));
     /** @param {Function} ayni */
     const esle = ayni => {
       l.slice().forEach(x => {
@@ -108,13 +113,14 @@ export function ikAlan(col, k, e, y) {
       eJ = E.map(ikSira),
       yJ = Y.map(ikSira),
       l = [];
-    E.forEach((x, /** @type {number} */ i) => {
+    E.forEach((/** @type {any[]} */ x, /** @type {number} */ i) => {
       if (yJ.includes(eJ[i])) return;
-      const es = no(x) !== undefined ? Y.find(z => no(z) === no(x)) : undefined;
+      const es = no(x) !== undefined ? Y.find((/** @type {any[]} */ z) => no(z) === no(x)) : undefined;
       l.push([x, es === undefined ? null : es]);
     });
-    Y.forEach((x, /** @type {number} */ i) => {
-      if (!eJ.includes(yJ[i]) && !(no(x) !== undefined && E.some(z => no(z) === no(x)))) l.push([null, x]);
+    Y.forEach((/** @type {any[]} */ x, /** @type {number} */ i) => {
+      if (!eJ.includes(yJ[i]) && !(no(x) !== undefined && E.some((/** @type {any[]} */ z) => no(z) === no(x))))
+        l.push([null, x]);
     });
     if (!l.length) return null; // yalnız sıra değiştiyse fark yok
     // Yeni tarihli kira: o tarihten önce geçerli olan tutar da kayda girer (eski → yeni yazılabilsin)
@@ -129,7 +135,7 @@ export function ikAlan(col, k, e, y) {
   }
   return [k, ikMaske(col, k, e), ikMaske(col, k, y)];
 }
-/** @param {string} col @param {string} id @param {boolean} [mask] */
+/** @param {string} col @param {string} id @param {boolean} [mask] @param {unknown} e */
 export function ikFark(col, id, e, y, mask) {
   if (!e && !y) return null;
   const yeni = y && mask && e ? { ...e, ...y } : y,

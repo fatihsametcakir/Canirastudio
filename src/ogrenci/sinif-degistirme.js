@@ -37,7 +37,7 @@ export function tasiKayit() {
     false
   );
 }
-/** @param {string} ogId @param {string} yeniSiId */
+/** @param {string} ogId @param {string} yeniSiId @param {unknown} eskiKayitId */
 async function ogrenciTasiOnayaGonder(ogId, eskiSiId, yeniSiId, eskiKayitId) {
   const og = S.ogrenciler.find(o => o.id === ogId),
     e = sinifBulTum(eskiSiId),
@@ -135,6 +135,7 @@ export function tasimaUyariAc(ogAd, eskiAd, yeniAd, eskiHak, yeniHak) {
   );
 }
 // Yeni sınıftaki taşınmış ödemenin ℹ düğmesi: uyarıyı tekrar gösterir (veriye dokunmaz)
+/** @param {unknown} odId */
 export function tasimaBilgiAc(odId) {
   const od = S.odemeler.find(o => o.id === odId);
   if (!od) return;
@@ -165,7 +166,7 @@ export function tasimaBilgiAc(odId) {
       tuAdimlar()
   );
 }
-/** @param {string} ogId @param {string} eskiSiId @param {string} yeniSiId @param {string} eskiKayitId */
+/** @param {string} ogId @param {string} eskiSiId @param {string} yeniSiId @param {string} eskiKayitId @param {unknown} ek */
 export async function ogrenciSinifTasiOrtak(ogId, eskiSiId, yeniSiId, eskiKayitId, ek) {
   const eski = S.siniflar.find(s => s.id === eskiSiId);
   const yeni = sinifBulTum(yeniSiId);
@@ -227,7 +228,7 @@ export async function ogrenciSinifTasiOrtak(ogId, eskiSiId, yeniSiId, eskiKayitI
     };
   }
   const hedefYeni = hedefKayitlar.some(k => k.ogrenciId === eskiKayit.ogrenciId)
-    ? hedefKayitlar.map(k =>
+    ? hedefKayitlar.map((/** @type {Kayit} */ k) =>
         k.ogrenciId === eskiKayit.ogrenciId
           ? {
               ...k,
@@ -344,6 +345,7 @@ function tasimaOnayAc(ctx, mevcutlar, ekSecenegi) {
       : '');
   openModal('m-og-ekle-sec');
 }
+/** @param {unknown} eskiSiId */
 export function tasimaOnayKabul(eskiSiId) {
   closeModal('m-og-ekle-sec');
   const c = _TASI_CTX;
@@ -373,7 +375,7 @@ export function ogDetaySinifEkle(siId) {
   }
   tasimaOnayAc({ kaynak: 'detay', ogId: og.id, hedefId: siId }, mevcutlar, true);
 }
-/** @param {string} siId */
+/** @param {string} siId @param {unknown} tasinacakSiId */
 export async function ogDetaySinifEkleYap(siId, tasinacakSiId) {
   const og = S.ogrenciler.find(o => o.id === CUR_OG_DETAY);
   if (!og) return;

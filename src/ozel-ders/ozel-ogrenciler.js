@@ -13,6 +13,7 @@ export function ozelDersPaketiVarMi(ogrenciId) {
 }
 /** @param {Ogrenci[]} adayListesi */
 function ogrenciEslesirMi(ozel, adayListesi) {
+  /** @param {string | undefined} t */
   const normTel = t => (t || '').replace(/\D/g, '');
   const ozelTel = normTel(ozel.tel);
   const ozelAdSoyad = ((ozel.ad || '') + ' ' + (ozel.soyad || '')).trim().toLocaleLowerCase('tr-TR');

@@ -44,7 +44,7 @@ function eksikAlanDegisti(e) {
   if (!m || !m.querySelector('.eksik-alan')) return;
   if (e.type === 'click') {
     if (t.closest('.seg-btn')) {
-      m.querySelectorAll('#seg-k,#seg-e').forEach(x => x.classList.remove('eksik-alan'));
+      m.querySelectorAll('#seg-k,#seg-e').forEach((/** @type {HTMLElement} */ x) => x.classList.remove('eksik-alan'));
     }
     if (t.closest('.ay-btn')) {
       const g = m.querySelector('#od-ay-grid');
@@ -52,9 +52,15 @@ function eksikAlanDegisti(e) {
     }
   } else if (t.classList && (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA')) {
     if (t.id === 'dp-ogrenci' || t.id === 'dp-ogrenci-eg') {
-      if (t.value) m.querySelectorAll('#dp-ogrenci,#dp-ogrenci-eg').forEach(x => x.classList.remove('eksik-alan'));
+      if (t.value)
+        m.querySelectorAll('#dp-ogrenci,#dp-ogrenci-eg').forEach((/** @type {HTMLElement} */ x) =>
+          x.classList.remove('eksik-alan')
+        );
     } else if (t.id === 'og-tel-ulke' || t.id === 'og-tel-numara') {
-      if (t.value) m.querySelectorAll('#og-tel-ulke,#og-tel-numara').forEach(x => x.classList.remove('eksik-alan'));
+      if (t.value)
+        m.querySelectorAll('#og-tel-ulke,#og-tel-numara').forEach((/** @type {HTMLElement} */ x) =>
+          x.classList.remove('eksik-alan')
+        );
     } else if (t.value !== '') t.classList.remove('eksik-alan');
   }
   if (!m.querySelector('.eksik-alan')) {

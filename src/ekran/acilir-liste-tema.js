@@ -9,6 +9,7 @@ function kapat() {
   }
   aktif = null;
 }
+/** @param {HTMLInputElement} sel */
 function ac(sel) {
   if (sel.disabled) return;
   if (aktif === sel) {
@@ -20,6 +21,7 @@ function ac(sel) {
   dd = document.createElement('div');
   dd.className = 'tema-dd';
   dd.setAttribute('role', 'listbox');
+  /** @param {HTMLInputElement} o */
   function oge(o) {
     var b = document.createElement('div');
     b.className = 'tema-dd-item' + (o.value === sel.value ? ' sec' : '');
@@ -65,6 +67,7 @@ function ac(sel) {
   var se = dd.querySelector('.sec');
   if (se && se.scrollIntoView) se.scrollIntoView({ block: 'nearest' });
 }
+/** @param {Event} e */
 function hedef(e) {
   var t = e.target;
   return t && t.closest ? t.closest('select:not([multiple]):not([data-native])') : null;

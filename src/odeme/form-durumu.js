@@ -24,6 +24,7 @@ export function ata_OD_ONCEKI(v) {
   return (OD_ONCEKI = v);
 }
 
+/** @param {typeof OD_ESKI_AYLAR} v */
 export function ata_OD_ESKI_AYLAR(v) {
   return (OD_ESKI_AYLAR = v);
 }

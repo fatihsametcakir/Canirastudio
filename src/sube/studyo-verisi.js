@@ -103,6 +103,7 @@ export function dpStudyoDeger() {
 }
 
 // Başka modüllerden değiştirilebilen değerler
+/** @param {typeof OZEL_STUDYO} v */
 export function ata_OZEL_STUDYO(v) {
   return (OZEL_STUDYO = v);
 }

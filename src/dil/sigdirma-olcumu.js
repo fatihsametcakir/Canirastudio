@@ -179,14 +179,14 @@ export function turAyir(l, al) {
      öğeler tek tek değil HEP BİRLİKTE küçültülür: önce hepsine yazılır, sonra hepsi okunur. Döngü içinde yaz-oku-yaz-oku YAPMA:
      her okuma tarayıcıya tüm sayfayı yeniden hesaplatır. */
 // Sığan en büyük puntoyu ikiye bölerek arar (binary search): 17 yerine en çok 6 ölçüm. yaz(x,k) puntoyu uygular, tamam(x) sığdı mı; sonuç x.k (sığmazsa -1)
-/** @param {number} son @param {Function} yaz @param {Function} tamam */
+/** @param {number} son @param {Function} yaz @param {Function} tamam @param {any[]} L */
 export function enBuyuk(L, son, yaz, tamam) {
   L.forEach(function (x) {
     x.k = x.lo = 0;
     x.hi = son;
     x.den = 0;
   });
-  var ac = L.filter(function (x) {
+  var ac = L.filter(function (/** @type {any[]} */ x) {
     return !tamam(x);
   });
   ac.forEach(function (x) {

@@ -57,7 +57,7 @@ export function srvMsg(m) {
 // Güvenli portal: tüm işlemler sunucu fonksiyonundan geçer (veritabanına doğrudan erişim yok)
 export const PORTAL_API = ORTAM.sunucu;
 
-/** @param {string} islem */
+/** @param {string} islem @param {unknown} ekstra */
 export async function portalApiAnonim(islem, ekstra) {
   // oturumsuz çağrı (giriş)
   let r;

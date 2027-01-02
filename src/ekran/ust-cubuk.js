@@ -6,6 +6,7 @@ export function baslat() {
     E1 = 140,
     raf = 0,
     bekle = [];
+  /** @param {number} y */
   function oran(y) {
     return Math.max(0, Math.min(1, 1 - (y - E0) / (E1 - E0)));
   }

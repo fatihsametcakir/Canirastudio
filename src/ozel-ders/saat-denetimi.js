@@ -72,6 +72,7 @@ export function renderOzelSaatDenetim() {
       eksik +
       '. Экран только показывает, ничего не меняет.'
   );
+  /** @param {unknown} [renk] */
   const satir = (e, d, renk) =>
     '<div style="display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:13px;"><span style="color:var(--text3);">' +
     e +

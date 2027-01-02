@@ -136,6 +136,7 @@ function eskiSifreBelgesiniSil() {
 }
 export async function sifremiUnuttum() {
   const errEl = document.getElementById('login-error');
+  /** @param {unknown} msg @param {unknown} iyi */
   const goster = (msg, iyi) => {
     errEl.textContent = msg;
     errEl.style.color = iyi ? 'var(--green)' : '';

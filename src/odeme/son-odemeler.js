@@ -20,6 +20,7 @@ export function openSonOdemelerModal() {
   sonOdemelerFiltre('hafta');
   openModal('m-son-odemeler');
 }
+/** @param {string} val */
 export function soAramaDegisti(val) {
   SO_ARAMA = val;
   sonOdemelerFiltre(SO_TIP);

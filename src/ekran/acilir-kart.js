@@ -168,7 +168,7 @@ export function baslat() {
   ); /* __vtGecis: kart→detay dönüşümü zaten giriş animasyonu; ikinci giriş, görünen listeyi gizleyip yeniden getiriyordu */
   sar2(
     'ozelSekme',
-    function (k) {
+    function (/** @type {unknown} */ k) {
       return document.getElementById(k === 'takvim' ? 'ozel-takvim-blok' : 'ozel-list');
     },
     function () {

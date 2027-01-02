@@ -55,6 +55,7 @@ function ogrenciBilgiDegisiklikleriGunlukle(ogId, eski, yeni) {
     ogrenciOlayEkle(ogId, null, null, 'uye_turu_degisti', null, null, {
       uyeTuru: { eski: eski.okulOgrencisi ?? null, yeni: yeni.okulOgrencisi }
     });
+  /** @param {unknown} c */
   const cinsiyetMetni = c => (c === 'e' ? 'Erkek' : c === 'k' ? 'Kadın' : '—');
   const alanlar = [
     { key: 'ad', olay: 'ad_degisti', fmt: v => v || '—' },

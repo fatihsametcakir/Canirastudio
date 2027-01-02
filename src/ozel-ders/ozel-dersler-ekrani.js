@@ -119,9 +119,11 @@ export function renderOzel() {
     ((a.ad || '') + ' ' + (a.soyad || '')).localeCompare((b.ad || '') + ' ' + (b.soyad || ''), 'tr')
   );
   // Aktif (saati kalan) paketi olanlar üstte; olmayanlar ayrı bir başlıkla en altta
+  /** @param {Ogrenci} og */
   const aktifPaketliMi = og => S.ozelPaketler.some(p => p.ogrenciId === og.id && ozelPaketAktifMi(p));
   const araQ = OZEL_ARA.trim().toLocaleLowerCase('tr'),
     araRakam = araQ.replace(/\D/g, '');
+  /** @param {Ogrenci} og */
   const aramaUyar = og =>
     !araQ ||
     ((og.ad || '') + ' ' + (og.soyad || '')).toLocaleLowerCase('tr').includes(araQ) ||
@@ -129,6 +131,7 @@ export function renderOzel() {
       String(og.tel || '')
         .replace(/\D/g, '')
         .includes(araRakam));
+  /** @param {Ogrenci} og */
   const ogEksikMi = og => S.ozelPaketler.some(p => p.ogrenciId === og.id && ozelPaketEksikTutar(p) > 0);
   const siraTaban = siraliHepsi
     .filter(aramaUyar)
@@ -173,6 +176,7 @@ export function renderOzel() {
             // görünmesini engellemesin diye her kart kendi try/catch'i içinde üretiliyor
             try {
               // Sıra: başlamış ama bitmemiş paket üstte, hiç başlamamış paket sonra, bitmiş paketler en altta; her grupta yeni olan üstte
+              /** @param {OzelPaket} p */
               const _pSira = p => (ozelPaketKalan(p) <= 0.0001 ? 2 : (Number(p.yapilanSaat) || 0) > 0 ? 0 : 1);
               const paketler = S.ozelPaketler
                 .filter(p => p.ogrenciId === og.id)

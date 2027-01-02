@@ -196,6 +196,7 @@ export function ikAralik(hangi, v) {
   }
   ikAralikKur(a);
 }
+/** @param {string} v */
 export function ikKisi(v) {
   IK.kisi = v;
   ikListe();

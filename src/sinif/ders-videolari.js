@@ -81,6 +81,7 @@ export function setVideoSort(id, playlistId, order) {
   renderCardVideos(id, playlistId);
 }
 // Başlığın başındaki "4 Ağustos 2026" gibi Türkçe tarihi ayrıştırır
+/** @param {string} title */
 function parseTitleDate(title) {
   if (!title) return null;
   const m = title.match(

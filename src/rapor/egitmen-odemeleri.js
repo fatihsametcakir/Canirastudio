@@ -26,6 +26,7 @@ import { waHtmlEsc } from '../ortak/metin.js';
 import { GIDER_AY } from './gider-ayi.js';
 
 export function egFarkMetin(f) {
+  /** @param {number} n */
   const tl = n => Math.abs(n).toLocaleString(LC()) + ' ₺';
   return (
     t('eg_fark_baslik') +
@@ -41,6 +42,7 @@ export function egFarkMetin(f) {
     t(f.fark < 0 ? 'eg_fark_fazla' : 'eg_fark_eksik').replace('{n}', tl(f.fark))
   );
 }
+/** @param {string} k */
 export async function egTutarOnayla(k) {
   const f = egTutarFarklari().find(x => x.k === k);
   if (!f) return;
@@ -62,6 +64,7 @@ export async function egTutarOnayla(k) {
   }
 }
 // Sınıf Detayları kartındaki uyarıya basınca: ödenmemiş eğitmen ücretleri, sınıf gruplu
+/** @param {Event} [ev] */
 export function egBekleyenPopupAc(ev) {
   if (ev) {
     ev.stopPropagation();
@@ -232,7 +235,7 @@ export function egBildirimGuncelle() {
     g.textContent = enEski > 0 ? t('eg_en_eski').replace('{n}', enEski) : t('eg_odeme_bugun');
   });
 }
-/** @param {string} siId @param {string} egId */
+/** @param {string} siId @param {string} egId @param {number} idx @param {unknown} yapildi */
 export async function egOdemeIsaretle(siId, idx, egId, yapildi) {
   const eski = GIDER_AYARLARI.egOdemeler || {};
   const yeni = Object.assign({}, eski);

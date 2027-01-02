@@ -36,6 +36,7 @@ export function ozelPaketleriAc(ogId) {
   const og = S.ogrenciler.find(o => o.id === ogId);
   odemeDetayBaslik(og ? (og.ad + ' ' + (og.soyad || '')).trim() : '', t('ozel_dersler'));
   const el = document.getElementById('m-odeme-detay-content');
+  /** @param {OzelPaket} p */
   const sira = p => (ozelPaketKalan(p) <= 0.0001 ? 2 : (Number(p.yapilanSaat) || 0) > 0 ? 0 : 1);
   const liste = S.ozelPaketler
     .filter(p => p.ogrenciId === ogId)

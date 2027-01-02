@@ -41,6 +41,7 @@ import { ikListe } from './islem-kayitlari.js';
 // Kayıt yoksa hassas bölümler (YETKI_VARSAYILAN_GIZLI) gizli gelir.
 // NOT: Bu, arayüz düzeyinde gizlemedir; veritabanı kuralları tüm yöneticilere açıktır.
 const YETKI_SAHIP = 'fatihsametcakir@gmail.com';
+/** @param {HTMLElement} [kok] */
 export function yetkiPasifTara(kok) {
   const kapali = !YETKI_HAZIR || YETKI_SAHIP_MI || YETKI_YAZMA === null;
   const liste = kok

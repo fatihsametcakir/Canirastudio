@@ -99,7 +99,7 @@ export function baslat() {
       return o;
     };
   })();
-  ONAY_ISLEM.sube_ayar = async (a, ek) => {
+  ONAY_ISLEM.sube_ayar = async (a, /** @type {unknown} */ ek) => {
     await db.collection('ayarlar').doc('subeler').set({ liste: a.liste });
     SUBE.liste = a.liste;
     if (!a.liste.some(b => b.id === SUBE.aktif)) SUBE.aktif = a.liste[0].id;
@@ -110,7 +110,7 @@ export function baslat() {
     subeYenidenUygula();
     giderSubeYenile();
   };
-  ONAY_ISLEM.studyo_ayar = async (a, ek) => {
+  ONAY_ISLEM.studyo_ayar = async (a, /** @type {unknown} */ ek) => {
     const d = await db.collection('ayarlar').doc('subeler').get();
     const liste = d.exists && Array.isArray(d.data().liste) ? d.data().liste : [{ id: 'ana', ad: 'Kadıköy' }];
     const b = liste.find(x => x.id === a.subeId) || liste[0];
@@ -120,7 +120,7 @@ export function baslat() {
     SUBE.liste = liste;
     subeSecimCiz();
   };
-  ONAY_ISLEM.ozel_studyo_ayar = async (a, ek) => {
+  ONAY_ISLEM.ozel_studyo_ayar = async (a, /** @type {unknown} */ ek) => {
     await db.collection('ayarlar').doc('ozelStudyolar').set({ liste: a.liste });
     ata_OZEL_STUDYO(a.liste);
   };

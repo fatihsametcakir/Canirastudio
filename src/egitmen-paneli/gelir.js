@@ -7,6 +7,7 @@ import { egEsc } from '../ortak/metin.js';
 // ── Gelir: yalnızca kendi payı, dönem dönem (geçmiş ve gelecek) ──
 // Eğitmenin özel ders payı: ay bazlı, paket tutarı + kendi yüzdesi + payı (yalnız kendi paketleri)
 let EG_OZEL_AY = null;
+/** @param {number} d */
 export function egOzelAyDegis(d) {
   const og = EG.ozelGelir;
   if (!og) return;
@@ -19,6 +20,7 @@ export function egOzelAyDegis(d) {
 /** @param {PanelDonemi} d */
 function egDonemDurumHtml(d) {
   if (!d || (EG.egitmen && EG.egitmen.basEgitmen) || !(d.pay > 0)) return '';
+  /** @param {number | undefined} n */
   const para = n => Math.abs(n || 0).toLocaleString(LC()) + ' ₺';
   let gun = '';
   try {
@@ -47,6 +49,7 @@ function egOzelGelirHtml() {
   const enEski = og.aylar.length ? og.aylar[og.aylar.length - 1].ay : buAy;
   const g = og.aylar.find(x => x.ay === ay) || { tutar: 0, pay: 0, satirlar: [] };
   const ayAd = new Date(ay + '-01T00:00:00').toLocaleDateString(LC(), { month: 'long', year: 'numeric' });
+  /** @param {unknown} ts */
   const fmtT = ts => {
     try {
       return new Date(ts + 'T00:00:00').toLocaleDateString(LC(), { day: 'numeric', month: 'long' });

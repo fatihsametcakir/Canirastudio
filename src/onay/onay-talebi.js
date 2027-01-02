@@ -25,7 +25,7 @@ export const ONAY_ALANLAR = [
   {
     k: 'ogrenciId',
     a: 'onay_a_ogrenci',
-    f: v => {
+    f: (/** @type {unknown} */ v) => {
       const o = S.ogrenciler.find(x => x.id === v);
       return o ? o.ad + ' ' + (o.soyad || '') : '?';
     }
@@ -33,14 +33,14 @@ export const ONAY_ALANLAR = [
   {
     k: 'sinifId',
     a: 'onay_a_sinif',
-    f: v => {
+    f: (/** @type {unknown} */ v) => {
       const x = S.siniflar.find(y => y.id === v);
       return x ? x.ad : '?';
     }
   },
   { k: 'tutar', a: 'onay_a_tutar', f: onayTL },
   { k: 'tarih', a: 'onay_a_tarih', f: v => (v ? formatDate(v) : '—') },
-  { k: 'yontem', a: 'onay_a_yontem', f: v => v || '—' },
+  { k: 'yontem', a: 'onay_a_yontem', f: (/** @type {unknown} */ v) => v || '—' },
   {
     k: 'aylar',
     a: 'onay_a_aylar',
@@ -53,18 +53,38 @@ export const ONAY_ALANLAR = [
             })
             .join(', ')
         : '—',
-    eq: (x, y) => JSON.stringify(x || []) === JSON.stringify(y || [])
+    eq: (/** @type {unknown} */ x, /** @type {unknown} */ y) => JSON.stringify(x || []) === JSON.stringify(y || [])
   },
-  { k: 'not', a: 'onay_a_not', f: v => v || '—', eq: (x, y) => String(x || '') === String(y || '') },
+  {
+    k: 'not',
+    a: 'onay_a_not',
+    f: v => v || '—',
+    eq: (/** @type {unknown} */ x, /** @type {unknown} */ y) => String(x || '') === String(y || '')
+  },
   {
     k: 'odTip',
     a: 'onay_a_odtip',
-    f: v => (v === 'tekders' ? 'Tek ders' : v === 'aylik' ? 'Aylık paket' : '—'),
-    eq: (x, y) => String(x || 'aylik') === String(y || 'aylik')
+    f: (/** @type {unknown} */ v) => (v === 'tekders' ? 'Tek ders' : v === 'aylik' ? 'Aylık paket' : '—'),
+    eq: (/** @type {unknown} */ x, /** @type {unknown} */ y) => String(x || 'aylik') === String(y || 'aylik')
   },
-  { k: 'dersSayisiOzel', a: 'onay_a_adet', f: v => (v ? String(v) : '—'), eq: (x, y) => (x || 0) === (y || 0) },
-  { k: 'hediye', a: 'onay_a_hediye', f: v => (v ? 'Evet' : 'Hayır'), eq: (x, y) => !!x === !!y },
-  { k: 'hastalik', a: 'onay_a_hasta', f: v => (v ? 'Evet' : 'Hayır'), eq: (x, y) => !!x === !!y }
+  {
+    k: 'dersSayisiOzel',
+    a: 'onay_a_adet',
+    f: (/** @type {unknown} */ v) => (v ? String(v) : '—'),
+    eq: (/** @type {unknown} */ x, /** @type {unknown} */ y) => (x || 0) === (y || 0)
+  },
+  {
+    k: 'hediye',
+    a: 'onay_a_hediye',
+    f: (/** @type {unknown} */ v) => (v ? 'Evet' : 'Hayır'),
+    eq: (/** @type {unknown} */ x, /** @type {unknown} */ y) => !!x === !!y
+  },
+  {
+    k: 'hastalik',
+    a: 'onay_a_hasta',
+    f: (/** @type {unknown} */ v) => (v ? 'Evet' : 'Hayır'),
+    eq: (/** @type {unknown} */ x, /** @type {unknown} */ y) => !!x === !!y
+  }
 ];
 /** @param {Odeme} eski */
 export function onayFarklar(eski, yeni) {
@@ -97,7 +117,7 @@ export function onayOdemeOzet(od) {
     .join(' · ');
 }
 // Genel onay talebi: kritik bir işlem doğrudan yapılmaz; ONAY_ISLEM[islem] başka bir yönetici onaylayınca çalıştırılır.
-/** @param {string} islem @param {string} hedefAd @param {string} hedefId @param {string[]} satirlar @param {{ ad: string, eski: string, yeni: string }[]} farklar */
+/** @param {string} islem @param {string} hedefAd @param {string} hedefId @param {string[]} satirlar @param {{ ad: string, eski: string, yeni: string }[]} farklar @param {unknown} args */
 export async function onayIste(islem, hedefId, hedefAd, satirlar, farklar, args) {
   try {
     if (!(await onayGerekliMi(islem))) {
@@ -186,6 +206,7 @@ export function onayGonderildiPopup() {
 export const onayMesaji = (m, tur) => (tur && onayKapaliMi(tur) ? m : m + '\n\n' + t('onay_gonderilecek'));
 
 // Başka modüllerden değiştirilebilen değerler
+/** @param {typeof ONAY_LISTE} v */
 export function ata_ONAY_LISTE(v) {
   return (ONAY_LISTE = v);
 }

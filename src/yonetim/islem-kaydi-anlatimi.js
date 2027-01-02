@@ -59,7 +59,7 @@ export function ikAnlat(l) {
                 ? sd[2] === 'pasif'
                   ? pd && pd.iade > 0
                     ? L3('İadeli Pasife Alındı', 'Made Inactive With Refund', 'Стал неактивным, с возвратом')
-                    : pd && (pd.hak || []).some(x => x[1] > 0)
+                    : pd && (pd.hak || []).some((/** @type {number} */ x) => x[1] > 0)
                       ? L3('İadesiz Pasife Alındı', 'Made Inactive, No Refund', 'Стал неактивным, без возврата')
                       : L3('Pasife Alındı', 'Made Inactive', 'Стал неактивным')
                   : ikAktifBas(ak)
@@ -234,7 +234,9 @@ export function ikAnlat(l) {
               ad: og,
               hap: ph,
               sat: sat.concat(
-                e && od && od[3] ? od[3].map(x => [L3('Alınan ödeme', 'Paid', 'Оплачено'), '', tk(x[1])]) : []
+                e && od && od[3]
+                  ? od[3].map((/** @type {string} */ x) => [L3('Alınan ödeme', 'Paid', 'Оплачено'), '', tk(x[1])])
+                  : []
               ),
               renk: s ? 'var(--accent)' : e ? 'var(--green)' : ''
             }
@@ -311,7 +313,7 @@ export function ikAnlat(l) {
           y = ikVar(o, 'yazma'),
           li = (f, /** @type {number} */ i) =>
             ((f && f[3]) || [])
-              .map(x => x[i])
+              .map((/** @type {number} */ x) => x[i])
               .filter(Boolean)
               .map(ikYetkiAd)
               .join(', '),

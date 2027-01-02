@@ -17,6 +17,7 @@ export async function fsFetch(url, opts) {
   return r;
 }
 // Firestore değer dönüştürücüleri
+/** @param {unknown} val */
 export function toFS(val) {
   if (val === null || val === undefined) return { nullValue: null };
   if (typeof val === 'boolean') return { booleanValue: val };
@@ -89,6 +90,7 @@ export async function fsTumBelgeler(col) {
   return acc;
 }
 // ── Yedekten geri yükleme yardımcıları: toplu commit + ilerleme göstergesi ──
+/** @param {any[]} writes */
 export async function fsTopluCommit(writes) {
   const url = `https://firestore.googleapis.com/v1/projects/${FS_PROJECT}/databases/(default)/documents:commit?key=${FS_KEY}`;
   let son = null;

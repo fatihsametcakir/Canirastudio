@@ -542,6 +542,7 @@ function navKur(nav) {
       }
     }
   }
+  /** @param {number} q */
   function ease(q) {
     return 0.5 - 0.5 * Math.cos(Math.PI * q);
   }

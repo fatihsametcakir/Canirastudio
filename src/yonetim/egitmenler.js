@@ -320,7 +320,7 @@ export async function egitmenKaydet() {
 export function baslat() {
   cizimKur('egitmenler', () => renderEgitmenlerSayfa());
   cizimKur('parametreler', () => renderEgitmenPanel());
-  ONAY_ISLEM.egitmen_duzenle = async (a, ek) => {
+  ONAY_ISLEM.egitmen_duzenle = async (a, /** @type {unknown} */ ek) => {
     const d = await db.collection('egitmenler').doc(a.id).get();
     if (!d.exists) throw new OnayGecersiz();
     await db.collection('egitmenler').doc(a.id).update(a.veri);

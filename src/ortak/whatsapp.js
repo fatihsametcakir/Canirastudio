@@ -54,6 +54,7 @@ function waNumaraUyari(tel) {
   const mesaj = tel ? t('wa_format_gecersiz') + ' (' + tel + ')' : t('wa_numara_yok');
   alert(mesaj);
 }
+/** @param {HTMLElement} btn */
 export function waTikla(btn) {
   const tel = btn.getAttribute('data-tel') || '';
   const msg = btn.getAttribute('data-msg') || '';

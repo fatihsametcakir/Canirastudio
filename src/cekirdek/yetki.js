@@ -6,7 +6,7 @@ export let YETKI_EPOSTA = '';
 export let /** @type {Set<string> | null} */ YETKI_YAZMA = null;
 export let YETKI_HAZIR = false;
 export const YAZMA_RED_MESAJ = 'Bu işlem için yetkiniz yok (salt okunur hesap). Yetki için hesap sahibine başvurun.';
-/** @param {string} islem @param {string} col */
+/** @param {string} islem @param {string} col @param {unknown} data */
 function yazmaIzni(col, islem, data) {
   const izinli = YETKI_YAZMA;
   if (!YETKI_HAZIR || YETKI_SAHIP_MI || izinli === null) return true;
@@ -76,10 +76,12 @@ export function ata_YETKI_SAHIP_MI(v) {
   return (YETKI_SAHIP_MI = v);
 }
 
+/** @param {typeof YETKI_GIZLI} v */
 export function ata_YETKI_GIZLI(v) {
   return (YETKI_GIZLI = v);
 }
 
+/** @param {typeof YETKI_YAZMA} v */
 export function ata_YETKI_YAZMA(v) {
   return (YETKI_YAZMA = v);
 }

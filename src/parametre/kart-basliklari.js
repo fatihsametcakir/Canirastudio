@@ -9,6 +9,7 @@ export function parametreBasliklari() {
   var bugun = bugunTarih(),
     L = LC(),
     sa = L3('sa', 'h', 'ч');
+  /** @param {string | number} n */
   var para = function (n) {
     return (n || 0).toLocaleString(L) + ' ₺';
   };

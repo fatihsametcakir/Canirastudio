@@ -33,6 +33,7 @@ export function sinifInlineToggle(id) {
   const sl = document.querySelector('.inline-slot');
   if (sl && sl.scrollIntoView) setTimeout(() => sl.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 60);
 }
+/** @param {typeof INLINE_SINIF} v */
 export function ata_INLINE_SINIF(v) {
   return (INLINE_SINIF = v);
 }

@@ -33,6 +33,7 @@ export function ogBugunGeldiMi(sinifId, ogrenciId) {
 // (yoklamaBtnHTML kaldırıldı — sınıf detayındaki eski hızlı yoklama butonu artık kullanılmıyor, yerini Yoklama sekmesi aldı)
 /** @type {any} */
 export let YOK_SEC_TARIH = null;
+/** @param {number} yon */
 export function yokTarihDegistir(yon) {
   // Bir sonraki/önceki DERS GÜNÜNE atla (boş günleri atla), doğru yerel tarih hesabıyla
   let d = new Date((YOK_SEC_TARIH || bugunTarih()) + 'T00:00:00');

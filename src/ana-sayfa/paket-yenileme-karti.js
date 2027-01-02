@@ -32,12 +32,14 @@ export function setYenGruplama(tip) {
   ekraniCiz('ana-sayfa');
 }
 // Paket Yenileme kartı: paketi biten ve son dersi kalan öğrenciler
+/** @param {any[]} yaklasanlar */
 export function paketYenilemeHtml(yaklasanlar) {
   // ── Paket Yenileme Zamanı ──────────────────────────────
   let html = '';
 
   // Gün sırası (Süreye Göre): Pazartesi→Pazar
   const YEN_GUNLER = ['pazartesi', 'salı', 'çarşamba', 'perşembe', 'cuma', 'cumartesi', 'pazar'];
+  /** @param {Sinif} si */
   function yenGunIdx(si) {
     const i = YEN_GUNLER.indexOf(
       String((si && si.gun) || '')
@@ -71,7 +73,7 @@ export function paketYenilemeHtml(yaklasanlar) {
   }
 
   // Yenileme accordion helper
-  /** @param {string} grupId @param {string} baslik @param {string} badgeHtml @param {string} renkBar */
+  /** @param {string} grupId @param {string} baslik @param {string} badgeHtml @param {string} renkBar @param {any[]} items */
   function yenAccordion(grupId, baslik, items, badgeHtml, renkBar) {
     const acik = YEN_ACIK.has(grupId);
     const _gunlu = grupId === 'yen_bitti' || grupId === 'yen_son';
@@ -155,6 +157,7 @@ export function paketYenilemeHtml(yaklasanlar) {
       if (yenHak(it) <= 0) m.b++;
       else m.s++;
     });
+    /** @param {unknown} n @param {unknown} renk */
     const _yHap = (n, renk) =>
       `<span style="display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:34px;height:30px;border-radius:99px;font-size:12px;font-weight:700;font-family:Inter,sans-serif;${n ? `color:${renk};background:color-mix(in srgb,${renk} 14%,transparent);border:1px solid color-mix(in srgb,${renk} 50%,transparent);` : 'color:var(--text3);background:color-mix(in srgb,var(--text3) 8%,transparent);border:1px solid color-mix(in srgb,var(--text3) 32%,transparent);'}">${n || '–'}</span>`;
     /** @param {SayiYaziOlabilir} n @param {string} renk @param {string} et @param {SayiYaziOlabilir} w */
@@ -177,6 +180,7 @@ export function paketYenilemeHtml(yaklasanlar) {
         <span style="display:flex;gap:6px;flex-shrink:0;">${_yHap2(m.b, 'var(--accent)', _yEtB, 84)}${_yHap2(m.s, 'var(--amber)', _yEtS, 74)}</span></div>`;
       })
       .join('');
+    /** @param {unknown} n @param {unknown} etiket @param {unknown} renk */
     const _yBlok = (
       n,
       etiket,

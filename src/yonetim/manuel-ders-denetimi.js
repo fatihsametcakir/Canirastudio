@@ -48,6 +48,7 @@ export function manuelGeriGelen(ogId, si, k) {
   }
   const kalanM = Math.max(0, kes ? pasifArtiManuel(k, kes) : k.manuelHak || 0);
   // Giriş kayıtları: öğrenci geçmişi ya da kayıttaki manuelGecmis (hangisi daha doluysa)
+  /** @param {number | string | undefined} z */
   const gun = z => (z ? bugunTarihDe(new Date(z)) : '');
   const a1 = (S.ogrenciGecmisi || [])
     .filter(

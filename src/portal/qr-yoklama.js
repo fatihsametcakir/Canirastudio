@@ -191,7 +191,7 @@ export function baslat() {
   sarmala(
     'renderPortalBilgiler',
     (/** @type {Function} */ _o) =>
-      function (/** @type {HTMLElement} */ el, og) {
+      function (/** @type {HTMLElement} */ el, /** @type {Ogrenci} */ og) {
         var tmp = document.createElement('div');
         _o(tmp, og);
         var kayitli = S.siniflar.some(function (s) {

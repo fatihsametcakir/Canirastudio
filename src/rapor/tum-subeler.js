@@ -7,7 +7,14 @@ import { L3, LC } from '../dil/ceviri.js';
 import { ayHesapla } from '../hesap/ay-hesabi.js';
 import { ata__ODX, ata__ODX_ARR, ata__SDB_MAP } from '../hesap/sinif-donemleri.js';
 import { topbarBaslikSigdir, sayfaAcilinca } from '../ortak/gezinme.js';
-import { SUBE, subeAktifMi, subeVarsayilanId, subeYenidenUygula, subeAktifYaz, SUBE_KOLEKSIYON } from '../sube/sube-verisi.js';
+import {
+  SUBE,
+  subeAktifMi,
+  subeVarsayilanId,
+  subeYenidenUygula,
+  subeAktifYaz,
+  SUBE_KOLEKSIYON
+} from '../sube/sube-verisi.js';
 import { YETKI_SAHIP_MI } from '../cekirdek/yetki.js';
 import { openRaporSayfa } from '../ortak/tam-sayfa.js';
 import { GIDER_AYARLARI, ata_GIDER_AYARLARI } from '../parametre/gider-verisi.js';
@@ -49,12 +56,14 @@ export function openTumSubeler() {
     } catch (x) {}
   }
 }
+/** @param {number} d */
 export function tsAyGit(d) {
   const [y, m] = TS_AY.split('-').map(Number);
   const n = new Date(y, m - 1 + d, 1);
   TS_AY = ayKey(n.getFullYear(), n.getMonth() + 1);
   renderTumSubeler();
 }
+/** @param {unknown} subeId */
 function tsGiderAyari(subeId) {
   const ilk = subeVarsayilanId();
   const id = !subeId || subeId === ilk ? 'giderAyarlari' : 'giderAyarlari_' + subeId;
@@ -77,7 +86,7 @@ function tsGiderAyari(subeId) {
     );
 }
 // Bir şubenin ayını hesaplar: S'yi geçici olarak o şubeye süzer, o şubenin gider ayarlarını kullanır, sonra eski durumu geri yükler
-/** @param {string} ay */
+/** @param {string} ay @param {unknown} subeId */
 function tsSubeAyi(subeId, ga, ay) {
   if (!subeAktifMi()) return ayHesapla(ay);
   const KOL = [...SUBE_KOLEKSIYON, 'ogrenciler'],
@@ -143,6 +152,7 @@ async function renderTumSubeler() {
     T.gider += s.gider;
     T.net += s.net;
   });
+  /** @param {number} n */
   const sn = n => (n < 0 ? 'ts-negatif' : 'ts-pozitif');
   const toplam = `<div class="ts-toplam"><div class="ts-baslik">${L3('Toplam', 'Total', 'Итого')}${satirlar.length > 1 ? ' · ' + satirlar.length + ' ' + L3('şube', 'branches', 'филиала') : ''}</div>
     <div class="ts-satir"><span>${L3('Gelir', 'Income', 'Доход')}</span><b>${tsPara(T.gelir)}</b></div>

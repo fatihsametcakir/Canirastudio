@@ -35,6 +35,7 @@ function paraTara() {
       if (parseFloat(getComputedStyle(e).fontSize) >= 14) paraSusle(e);
     });
 }
+/** @param {HTMLElement} e */
 function kenarGuncelle(e) {
   var l = e.scrollLeft > 2,
     r = e.scrollLeft + e.clientWidth < e.scrollWidth - 2;

@@ -97,6 +97,7 @@ export function pratikHesapNot(si, bas, bit, toplam, pay) {
   const w = S.siniflar.map(c => ({ id: c.id, g: sinifAcikGun(c, bas, bit) })).filter(x => x.g > 0),
     sg = w.reduce((a, x) => a + x.g, 0),
     ben = (w.find(x => x.id === si.id) || {}).g || 0;
+  /** @param {unknown} n */
   const bolum = n => '÷ ' + n + ' ' + L3('sınıf', n === 1 ? 'class' : 'classes', 'гр.');
   if (w.length && w.every(x => x.g === w[0].g) && tut(toplam / w.length)) return yaz(bolum(w.length));
   if (ben && tut((toplam * ben) / sg)) return yaz('× ' + ben + ' ÷ ' + f(sg) + ' ' + L3('gün', 'days', 'дн.'));

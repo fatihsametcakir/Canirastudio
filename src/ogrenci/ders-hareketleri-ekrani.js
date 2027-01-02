@@ -25,6 +25,7 @@ let isaret = function (n) {
 let tl = function (n) {
   return (Number(n) || 0).toLocaleString(LC()) + ' ₺';
 };
+/** @param {unknown} t */
 let gun = function (t) {
   return new Date(t + 'T00:00:00').toLocaleDateString(LC(), { day: 'numeric', month: 'long' });
 };
@@ -344,7 +345,7 @@ export function baslat() {
   sarmala(
     'renderPortalOdemeler',
     (/** @type {Function} */ _r) =>
-      async function (/** @type {HTMLElement} */ el, og) {
+      async function (/** @type {HTMLElement} */ el, /** @type {Ogrenci} */ og) {
         var var_ = !PORTAL_TOKEN || !!S._portalHareket || !!S._portalOzel; // sunucu göndermiyorsa sekme çıkmaz
         var ust = var_
           ? '<div class="detay-tab-row" style="margin-bottom:8px;">' +

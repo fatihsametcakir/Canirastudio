@@ -25,6 +25,7 @@ export function yedekAl(liste) {
     })
     .filter(Boolean);
 }
+/** @param {Function} [sonra] */
 export async function yedegiGeriYukle(yedek, sonra) {
   for (const [c, d] of yedek) {
     const { id, ...veri } = d;
@@ -36,7 +37,7 @@ export async function yedegiGeriYukle(yedek, sonra) {
       else arr.push(d);
     }
   }
-  [...new Set(yedek.map(y => y[0]))].forEach(c => _poll(c));
+  [...new Set(yedek.map((/** @type {any[]} */ y) => y[0]))].forEach(c => _poll(c));
   try {
     renderAll();
   } catch (e) {}

@@ -171,6 +171,7 @@ function telafiCiz() {
       : '');
   telafiOnizle();
 }
+/** @param {unknown} k */
 export function telafiTur(k) {
   if (!_TEL) return;
   _TEL.tur = k;
@@ -225,7 +226,7 @@ export async function telafiKaydet(onayli) {
     const fresh = await db.collection('siniflar').doc(c.siId).get();
     if (!fresh.exists) throw new Error('Sınıf bulunamadı');
     const mevcut = fresh.data().telafiler || [];
-    if (mevcut.some(x => x.tarih === tarih && x.saat === saat)) {
+    if (mevcut.some((/** @type {OzelSeans} */ x) => x.tarih === tarih && x.saat === saat)) {
       showToast(
         L3(
           'Bu tarih ve saatte telafi zaten var',

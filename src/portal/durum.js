@@ -14,6 +14,7 @@ export function ata_PORTAL_OG_ID(v) {
 export let PORTAL_TOKEN = null;
 
 // Başka modüllerden değiştirilebilen değerler
+/** @param {typeof PORTAL_TOKEN} v */
 export function ata_PORTAL_TOKEN(v) {
   return (PORTAL_TOKEN = v);
 }

@@ -45,6 +45,7 @@ export function ozelEksikHtml() {
       const _alinan = Math.max(0, _paketToplam - toplamEksik);
       const _pct = _paketToplam > 0 ? Math.max(0, Math.min(100, Math.round((_alinan / _paketToplam) * 100))) : 0;
       const _ogSay = new Set(ozelEksik.map(x => x.og.id)).size;
+      /** @param {number} n @param {number} a @param {number} b @param {number} c */
       const _ruN = (n, a, b, c) =>
         n % 10 === 1 && n % 100 !== 11 ? a : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? b : c;
       /** @param {number} v */

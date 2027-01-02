@@ -23,7 +23,7 @@ export function _poll(col) {
       });
   }
   fetchAll(taban, [])
-    .then(docs => {
+    .then((/** @type {unknown} */ docs) => {
       if (_listeners[col]) _listeners[col](docs);
     })
     .catch(() => {});
@@ -40,6 +40,7 @@ function _startPoll(col, cb) {
 }
 
 // Başka modüllerden değiştirilebilen değerler
+/** @param {typeof _poll} v */
 export function ata__poll(v) {
   return (_poll = v);
 }
@@ -62,7 +63,7 @@ export function baslat() {
           delete _listeners[col];
         };
       },
-      add: data =>
+      add: (/** @type {Record<string, any>} */ data) =>
         yazmaReddi(col, 'add', data) ||
         fsFetch(`${FS_API}/${col}?key=${FS_KEY}`, {
           method: 'POST',
@@ -95,7 +96,7 @@ export function baslat() {
         };
       },
       doc: (/** @type {string} */ id) => ({
-        update: data => {
+        update: (/** @type {Record<string, any>} */ data) => {
           {
             const red = yazmaReddi(col, 'update', data);
             if (red) return red;
@@ -141,7 +142,7 @@ export function baslat() {
     }),
     // surum (okunan belgenin updateTime'ı) verilirse belge o sürümde değilse hiçbir şey yazılmaz.
     // Hepsi birden ya da hiçbiri. ops=[{col,id,update}|{col,add}]; yeni belgenin numarası burada üretilir, tekrar denemede ikinci kayıt açılmaz
-    atomik: async ops => {
+    atomik: async (/** @type {any[]} */ ops) => {
       const kok = 'projects/' + FS_PROJECT + '/databases/(default)/documents/',
         H = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
       for (const o of ops) {
@@ -177,9 +178,12 @@ export function baslat() {
     batch: () => {
       const ops = [];
       return {
-        update: (ref, data) => ops.push({ type: 'update', col: ref._col, id: ref._id, data }),
-        delete: ref => ops.push({ type: 'delete', col: ref._col, id: ref._id }),
-        set: (ref, data) => ops.push({ type: 'set', col: ref._col, id: ref._id, data }),
+        update: (/** @type {{ _col: string, _id: string }} */ ref, /** @type {Record<string, any>} */ data) =>
+          ops.push({ type: 'update', col: ref._col, id: ref._id, data }),
+        delete: (/** @type {{ _col: string, _id: string }} */ ref) =>
+          ops.push({ type: 'delete', col: ref._col, id: ref._id }),
+        set: (/** @type {{ _col: string, _id: string }} */ ref, /** @type {Record<string, any>} */ data) =>
+          ops.push({ type: 'set', col: ref._col, id: ref._id, data }),
         commit: async () => {
           for (const op of ops) {
             if (op.type === 'delete') await db.collection(op.col).doc(op.id).delete();

@@ -19,6 +19,7 @@ function azalt() {
     return false;
   }
 }
+/** @param {HTMLElement} c */
 function gorunur(c) {
   if (!c || c.nodeType !== 1 || c.offsetHeight < 2) return false;
   var cs = getComputedStyle(c);
@@ -133,7 +134,7 @@ function bloklar(pg) {
     })
     .slice(0, MAXN);
 }
-/** @param {number} gecikme */
+/** @param {number} gecikme @param {Oge} c */
 function uygula(c, gecikme) {
   c.__sg = 1;
   if (gecikme <= 0 && c.__sgYeni)

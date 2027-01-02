@@ -172,7 +172,7 @@ export function baslat() {
   ekle(
     'openOdemeDetay',
     'm-odeme-detay-content',
-    (/** @type {GecmisOlay} */ g, /** @type {IptalKaydi} */ i, a) =>
+    (/** @type {GecmisOlay} */ g, /** @type {IptalKaydi} */ i, /** @type {string | number} */ a) =>
       i.tur === 'odeme' && g.ogrenciId === a[0] && g.sinifId === a[1]
   );
   ekle(
@@ -183,7 +183,7 @@ export function baslat() {
   ekle(
     'openPaketDersler',
     'm-paket-dersler-content',
-    (/** @type {GecmisOlay} */ g, /** @type {IptalKaydi} */ i, a) =>
+    (/** @type {GecmisOlay} */ g, /** @type {IptalKaydi} */ i, /** @type {string | number} */ a) =>
       i.tur === 'ozel_ders' && (i.paketId === a[0] || (i.paketler || []).includes(a[0]))
   );
   sarmala(

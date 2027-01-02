@@ -64,6 +64,7 @@ const asTarihYaz = ts => {
     return ts || '';
   }
 };
+/** @param {string | number} ms */
 const asSaatYaz = ms => {
   try {
     return new Date(ms).toLocaleTimeString(LC(), { hour: '2-digit', minute: '2-digit' });

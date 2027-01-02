@@ -58,6 +58,7 @@ export function gaPratikKiraEkle() {
   }
   openModal('m-pratik-kira');
 }
+/** @param {string | number} i */
 export function gaPratikKiraDuzenle(i) {
   const mevcut = (GIDER_AYARLARI.pratikKiraGecmisi || [])[i];
   if (!mevcut) return;
@@ -94,6 +95,7 @@ export async function gaPratikKiraKaydet() {
   closeModal('m-pratik-kira');
   await gaPratikKiraKaydetListe(liste);
 }
+/** @param {number} i */
 export async function gaPratikKiraSil(i) {
   {
     const _k = (GIDER_AYARLARI.pratikKiraGecmisi || [])[i];

@@ -10,10 +10,10 @@ import { onayKendiEposta } from '../cekirdek/oturum.js';
 import { otSeansGecmisMi } from './ders-durumu.js';
 import { studyoAd } from '../sube/studyo-verisi.js';
 
-let esc = function (x) {
+let esc = function (/** @type {unknown} */ x) {
     return waHtmlEsc(String(x == null ? '' : x));
   },
-  y1 = function (n) {
+  y1 = function (/** @type {unknown} */ n) {
     return Math.round((Number(n) || 0) * 10) / 10;
   };
 let sy = function (/** @type {SayiYaziOlabilir} */ n) {
@@ -48,7 +48,7 @@ export function ozelSaatIz(p, tur, n) {
   if (n) L.push({ tur: tur, n: n, tarih: bugunTarih(), olusturma: Date.now(), kullanici: onayKendiEposta() || null });
   return L;
 }
-/** @param {string} pid */
+/** @param {string} pid @param {OzelSeans} s */
 function paketDus(s, pid) {
   // düşülmüş dersin bu paketten yediği saat; eski kayıtta (dusumler yok) dersin süresi
   if (Array.isArray(s.dusumler))
@@ -125,10 +125,10 @@ export function ozelHareketleri(ogId, pid) {
     });
     var bos = Number(p.toplamSaat) || 0; // eski sürümde paket sonunda ders kırpılırdı: eski kayıtlar paketi aşmaz
     K.seanslar
-      .filter(function (s) {
+      .filter(function (/** @type {OzelSeans} */ s) {
         return s.dusuldu && paketDus(s, p.id) > 0;
       })
-      .sort(function (a, b) {
+      .sort(function (/** @type {OzelSeans} */ a, /** @type {OzelSeans} */ b) {
         return ((a.tarih || '') + (a.saat || '')).localeCompare((b.tarih || '') + (b.saat || ''));
       })
       .forEach(function (s) {
@@ -360,7 +360,7 @@ export function ozelHareketVar(ogId) {
     K.paketler.some(function (p) {
       return p.ogrenciId === ogId;
     }) ||
-    K.iptaller.some(function (g) {
+    K.iptaller.some(function (/** @type {GecmisOlay} */ g) {
       return g.ogrenciId === ogId && g.iptal && g.iptal.tur === 'ozel_paket';
     })
   );

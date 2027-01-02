@@ -67,7 +67,7 @@ export async function portalVeriYukle() {
     );
   listeYaz(
     '_portalNotlar',
-    (d.notlarim || []).map(x => g(x))
+    (d.notlarim || []).map((/** @type {unknown} */ x) => g(x))
   );
   listeYaz('_portalHareket', d.hareketler ? g(d.hareketler) : null);
   listeYaz('_portalOzel', d.ozel ? g(d.ozel) : null);

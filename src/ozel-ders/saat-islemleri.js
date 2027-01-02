@@ -17,6 +17,7 @@ import { ogrenciOlayKaydi } from '../ogrenci/olay-kaydi.js';
 import { fmtSaat } from '../ortak/metin.js';
 
 let _ozelKilitSon = 0; // iade+silme sürerken otomatik onarım araya girip saati geri eklemesin
+/** @param {OzelSeans} seans */
 export async function ozelIadeUygula(seans) {
   _ozelKilitSon = Date.now() + 25000;
   const plan = ozelIadePlani(seans);

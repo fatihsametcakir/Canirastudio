@@ -287,7 +287,7 @@ export function thSec(id) {
       async function () {
         var yeni = OL.filter(function (y) {
           return String(y.id) !== String(ox.id);
-        }).map(function (y) {
+        }).map(function (/** @type {unknown} */ y) {
           return Object.assign({}, y);
         });
         var ok = await onayIste(
@@ -325,7 +325,7 @@ export function thSec(id) {
         var sb = studyoSube(),
           yeni = L.filter(function (y) {
             return String(y.id) !== String(x.id);
-          }).map(function (y) {
+          }).map(function (/** @type {unknown} */ y) {
             return Object.assign({}, y);
           });
         var ok = await onayIste('studyo_ayar', sb.id, sb.ad, [], listeFarklari(L, yeni, 'Stüdyo'), {

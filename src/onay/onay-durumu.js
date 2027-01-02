@@ -55,6 +55,7 @@ export function ata__ONAYSIZ(v) {
   return (_ONAYSIZ = v);
 }
 
+/** @param {typeof ONAY_KAPALI_ONBELLEK} v */
 export function ata_ONAY_KAPALI_ONBELLEK(v) {
   return (ONAY_KAPALI_ONBELLEK = v);
 }

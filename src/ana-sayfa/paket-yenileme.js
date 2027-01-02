@@ -8,6 +8,7 @@ import { hesaplaKayit } from '../hesap/ders-hakki.js';
 export function yenHak(x) {
   return x.hesap ? x.hesap.hak : x.kayit.hak;
 }
+/** @param {any[]} items */
 export function yenSay(items) {
   const r = { bitti: 0, son: 0 };
   (items || []).forEach(x => {

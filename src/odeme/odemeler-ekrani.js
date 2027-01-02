@@ -41,6 +41,7 @@ export function toggleOdemeSinif(id) {
   body.classList.toggle('open', a);
   chev.classList.toggle('open', a);
 }
+/** @param {string} val */
 export function odemeAramaDegisti(val) {
   ODEME_ARAMA = val;
   renderOdemeler();
@@ -90,10 +91,12 @@ export function renderOdemeler() {
   const ozelListe = ozelDersOgrencileri().filter(og => aramaEslesir(og.ad, og.soyad));
   // Sıra, Özel Dersler sayfasıyla aynı: ödemesi eksik → devam eden → paketi biten; her grupta ada göre (yalnızca gösterim)
   {
+    /** @param {Ogrenci} og */
     const _sira = og => {
       const pk = S.ozelPaketler.filter(p => p.ogrenciId === og.id);
       return pk.some(p => ozelPaketEksikTutar(p) > 0) ? 0 : pk.some(ozelPaketAktifMi) ? 1 : 2;
     };
+    /** @param {Ogrenci} og */
     const _ad = og => (og.ad || '') + ' ' + (og.soyad || '');
     const _s = ozelListe.map(og => ({ og, k: _sira(og) }));
     _s.sort((x, y) => x.k - y.k || _ad(x.og).localeCompare(_ad(y.og), 'tr'));

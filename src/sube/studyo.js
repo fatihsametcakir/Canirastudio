@@ -27,6 +27,7 @@ export function ozStdEkle() {
   ozStdCiz();
   adSatirSonuDuzenle('oz-std-liste');
 }
+/** @param {number} i */
 export function ozStdSil(i) {
   const x = OZ_STD_TASLAK[i];
   if (!x) return;

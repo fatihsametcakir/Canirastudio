@@ -55,7 +55,7 @@ function uygula(liste) {
         return h > 0 ? h : 0;
       }
       d.l.push({ e: el, f: parseFloat(cs.fontSize), h: lhOlc(el, cs) });
-      el.querySelectorAll('*').forEach(function (c) {
+      el.querySelectorAll('*').forEach(function (/** @type {Oge} */ c) {
         if (c.closest('svg')) return;
         var cc = getComputedStyle(c),
           f = parseFloat(cc.fontSize);
@@ -408,7 +408,7 @@ function hepsi() {
     });
     k.forEach(function (c) {
       // sayı gibi iç öğeler düğmenin puntosuna oranlı kalsın (ayrı ayrı küçülmesin)
-      c.querySelectorAll('*').forEach(function (ch) {
+      c.querySelectorAll('*').forEach(function (/** @type {Oge} */ ch) {
         if (ch.__orj && ch.style.fontSize) geri(ch);
       });
     });

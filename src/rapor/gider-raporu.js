@@ -274,7 +274,9 @@ export async function renderGiderRapor() {
       const renk = RENK_BAR[/** @type {number} */ (d.idx) % RENK_BAR.length];
       const karRenk = srRenk(d.basEgitmenKar);
       const isAsistan = d.egitmen && !d.egitmen.basEgitmen;
+      /** @param {Date} dt */
       const donemFmt = dt => dt.toLocaleDateString(LC(), { day: 'numeric', month: 'long' });
+      /** @param {Date} bas @param {Date} bitis */
       const donemAyEtiketi = (bas, bitis) => {
         const ay1 = bas.toLocaleDateString(LC(), { month: 'long', year: 'numeric' });
         const ay2 = bitis.toLocaleDateString(LC(), { month: 'long', year: 'numeric' });
@@ -360,8 +362,8 @@ export async function renderGiderRapor() {
                 if (!(d.sinifGelir > 0)) neden = 'Bu dönem bu sınıftan ödeme alınmadığı için gelir 0 ₺; kâr da 0 ₺.';
                 else {
                   const kal = [],
-                    para = n => ' (' + n.toLocaleString(LC()) + ' ₺)',
-                    pay = ad => L3(ad + ' payı', ad + ' share', 'доля: ' + ad);
+                    para = (/** @type {number} */ n) => ' (' + n.toLocaleString(LC()) + ' ₺)',
+                    pay = (/** @type {unknown} */ ad) => L3(ad + ' payı', ad + ' share', 'доля: ' + ad);
                   if (d.kira > 0) kal.push(L3('kira', 'rent', 'аренда') + para(d.kira));
                   if (d.pratikPay > 0)
                     kal.push(

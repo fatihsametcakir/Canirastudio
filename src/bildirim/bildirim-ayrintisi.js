@@ -211,6 +211,7 @@ function bildirimOzelOdemeAc(g) {
       '</span></div></div>'
   );
 }
+/** @param {string} gid */
 export function bildirimOgrenciAc(gid) {
   const g = bildirimOlay(gid);
   if (!g) return;

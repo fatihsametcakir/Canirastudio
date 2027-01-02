@@ -26,6 +26,7 @@ export function toggleBekGrup(id) {
     chev.classList.toggle('open', acik);
   }
 }
+/** @param {string} tip */
 export function setBekGruplama(tip) {
   BEK_GRUPLAMA = tip;
   BEK_ACIK.clear();
@@ -67,7 +68,7 @@ export function bekleyenOdemeHtml(yaklasanlar) {
   });
   const yaklasanOgSiSet = new Set(yaklasanlar.map(y => y.og.id + '_' + y.sinif.id));
   Object.values(bekGruplar).forEach(g => {
-    g.ogList = g.ogList.filter(og => !yaklasanOgSiSet.has(og.id + '_' + g.si.id));
+    g.ogList = g.ogList.filter((/** @type {Ogrenci} */ og) => !yaklasanOgSiSet.has(og.id + '_' + g.si.id));
   });
   const bekGrupSirali = Object.keys(bekGruplar).sort((a, b) => a.localeCompare(b, 'tr'));
   const herhangiVar = bekYeniKayit.length > 0 || bekGrupSirali.some(k => bekGruplar[k].ogList.length > 0);
@@ -77,7 +78,7 @@ export function bekleyenOdemeHtml(yaklasanlar) {
   bekYeniKayit.forEach(og => tumBekleyenler.push({ og, si: null, hicOdeme: true, yeniKayit: true }));
   bekGrupSirali.forEach(siAd => {
     const { si, ogList } = bekGruplar[siAd];
-    ogList.forEach(og => {
+    ogList.forEach((/** @type {Ogrenci} */ og) => {
       const hicOdemeYok = !S.odemeler.some(o => o.ogrenciId === og.id && o.sinifId === si.id);
       tumBekleyenler.push({ og, si, siAd, hicOdeme: hicOdemeYok, yeniKayit: false });
     });

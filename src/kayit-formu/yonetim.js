@@ -13,15 +13,17 @@ import { _kEsc } from '../ortak/metin.js';
 import { SUBE, subeAktifMi, subeVarsayilanId } from '../sube/sube-verisi.js';
 import { ogrenciOlayEkle } from '../ogrenci/olay-kaydi.js';
 
+/** @param {string | number} ms */
 function kayitZamanStr(ms) {
   if (!ms) return '';
   const d = new Date(ms);
+  /** @param {unknown} n */
   const p = n => String(n).padStart(2, '0');
   return (
     p(d.getDate()) + '.' + p(d.getMonth() + 1) + '.' + d.getFullYear() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes())
   );
 }
-/** @param {string} kod */
+/** @param {string} kod @param {unknown} dil */
 function kayitLinkUrl(kod, dil) {
   return (
     location.origin + location.pathname.replace(/[^/]*$/, '') + 'kayit.html?k=' + kod + (dil ? '&lang=' + dil : '')
@@ -59,7 +61,7 @@ export async function renderKayitAdmin() {
 export function kayitAdminCiz() {
   const el = document.getElementById('kayit-admin-content');
   if (!el) return;
-  /** @param {string} baslik */
+  /** @param {string} baslik @param {unknown} [icerik] */
   const kart = (baslik, icerik) =>
     `<div style="margin-bottom:14px;padding:14px;background:var(--surface2);border-radius:var(--radius);border:1px solid #d9ac52a6;"><div style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;">${baslik}</div>${icerik}</div>`;
   const bek = KAYIT_DATA.basvurular.filter(x => x.durum === 'beklemede').length;

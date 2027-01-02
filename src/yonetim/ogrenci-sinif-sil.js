@@ -13,6 +13,7 @@ import { girisHataKaydet, girisHataSifirla, girisKilitMesaj, girisKilitSaniye } 
 import { sahipUyari } from './silme-kilidi-metin.js';
 import { kullanimNedenleri, kilitMetni } from './kullanim-nedenleri.js';
 
+/** @param {string} tur */
 export function veriSilAc(tur) {
   if (!sahipUyari()) return;
   confirm_(
@@ -80,17 +81,19 @@ function veriSilFiltreCiz() {
     l.map(x => '<option value="' + x.id + '">' + String(x.ad || '').replace(/</g, '&lt;') + '</option>').join('');
   sinif.value = _VERI_SIL.sinif;
 }
+/** @param {unknown} v */
 export function veriSilSubeSec(v) {
   _VERI_SIL.sube = v;
   _VERI_SIL.sinif = 'hepsi';
   veriSilFiltreCiz();
   veriSilListele();
 }
+/** @param {unknown} v */
 export function veriSilSinifSec(v) {
   _VERI_SIL.sinif = v;
   veriSilListele();
 }
-/** @param {string} id */
+/** @param {string} id @param {unknown} tur */
 function veriSilOdemeleri(tur, id) {
   const od = typeof S_RAW !== 'undefined' && S_RAW.odemeler ? S_RAW.odemeler : S.odemeler;
   return od.filter(o => (tur === 'ogrenci' ? o.ogrenciId === id : o.sinifId === id));

@@ -80,7 +80,7 @@ export function sifreTalepBasla(gelince) {
       }));
       gelince();
     },
-    e => console.warn('sifre-talep', e)
+    (/** @type {unknown} */ e) => console.warn('sifre-talep', e)
   );
 }
 function sifreTalepKart(x) {
@@ -122,6 +122,7 @@ const ciz = () =>
     if (b.textContent !== a) b.textContent = a;
   });
 
+/** @param {typeof ST_AKTIF} v */
 export function ata_ST_AKTIF(v) {
   return (ST_AKTIF = v);
 }

@@ -35,6 +35,7 @@ import { ozelDersKilitliMi } from '../ozel-ders/ders-durumu.js';
 import { fsTumBelgeler } from '../cekirdek/firestore.js';
 
 /* ═══ EĞİTMENİ PASİFE ALMA ═══ */
+/** @param {Egitmen} e */
 function egSatirHtml(e) {
   const ac = EGL_ACIK.has(e.id),
     p = e.durum === 'pasif',

@@ -13,6 +13,7 @@ function sheetBul(t) {
   if (getComputedStyle(ov).alignItems !== 'flex-start') return null; // ortadaki/alttaki pencereler kapsam dışı
   return s;
 }
+/** @param {HTMLElement} s */
 function temizle(s) {
   s.style.transition = '';
   s.style.transform = '';

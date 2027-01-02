@@ -72,6 +72,7 @@ function ogrenciDurum() {
   if (!g) return;
   g.classList.add('acik');
 }
+/** @param {unknown} d */
 export function gtGit(d) {
   ata_GT_OFS(Math.max(0, (GT_OFS || 0) + d));
   renderGelirTrend();
@@ -218,6 +219,7 @@ export function baslat() {
               th.style.left = x + 'px';
             };
             k.addEventListener('scroll', g, { passive: true });
+            /** @param {number} cx */
             var git = function (cx) {
               var rc = sb.getBoundingClientRect(),
                 tw = rc.width,

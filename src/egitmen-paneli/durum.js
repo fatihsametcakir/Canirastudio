@@ -34,10 +34,12 @@ export function ata_EG_TAB(v) {
   return (EG_TAB = v);
 }
 
+/** @param {typeof EG_TOKEN} v */
 export function ata_EG_TOKEN(v) {
   return (EG_TOKEN = v);
 }
 
+/** @param {typeof EG} v */
 export function ata_EG(v) {
   return (EG = v);
 }

@@ -109,7 +109,7 @@ function oynat(ac, kapa, uzat, is, ilk, son) {
   const ic = e => kok.contains(e);
   ac = ac.filter(ic);
   kapa = kapa.filter(ic);
-  uzat = uzat.filter(u => ic(u[0]));
+  uzat = uzat.filter((/** @type {any[]} */ u) => ic(u[0]));
   // Etkilenen kapsayıcılar: parçalardan sayfaya kadar
   const kap = new Set();
   [

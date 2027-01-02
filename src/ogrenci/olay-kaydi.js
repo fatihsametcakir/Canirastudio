@@ -9,7 +9,7 @@ import { alanYaz, kayitEkle, kayitYenile } from '../cekirdek/havuz.js';
 // Kayıt geçmişi günlüğü — dondurma/çözme/çıkış olaylarını tarihiyle birlikte kaydeder.
 // Mevcut "kayitlar" yapısına dokunmaz, ayrı ve ek bir alan olarak tutulur.
 // Öğrenci geçmişi günlüğü — dondurma/çözme/çıkış/giriş/pasif/aktif gibi tüm olayları tek merkezi koleksiyonda tutar
-/** @param {string | null} ogrenciId @param {string | null} sinifId @param {string | null} sinifAdi @param {string} olay @param {string | null | undefined} eskiDeger @param {string | null | undefined} yeniDeger */
+/** @param {string | null} ogrenciId @param {string | null} sinifId @param {string | null} sinifAdi @param {string} olay @param {string | null | undefined} eskiDeger @param {string | null | undefined} yeniDeger @param {unknown} ek */
 export function ogrenciOlayKaydi(ogrenciId, sinifId, sinifAdi, olay, eskiDeger, yeniDeger, ek) {
   return {
     ogrenciId,
@@ -25,7 +25,7 @@ export function ogrenciOlayKaydi(ogrenciId, sinifId, sinifAdi, olay, eskiDeger, 
   };
 }
 // Öğrenci durumu + geçmiş olayları (+ iade) tek seferde; yazılamazsa ekrandaki veri de değişmez
-/** @param {string} id @param {any} [odemeler] @param {{ durum: Durum, pasifTarih?: number }} alan */
+/** @param {string} id @param {any} [odemeler] @param {{ durum: Durum, pasifTarih?: number }} alan @param {any[]} olaylar */
 export async function durumTekKayit(id, alan, olaylar, odemeler) {
   const ops = [
     { col: 'ogrenciler', id, update: alan },
@@ -34,7 +34,7 @@ export async function durumTekKayit(id, alan, olaylar, odemeler) {
       id: x.id,
       update: { iade: x.iade }
     })),
-    ...olaylar.map(o => ({ col: 'ogrenciGecmisi', add: o }))
+    ...olaylar.map((/** @type {any[]} */ o) => ({ col: 'ogrenciGecmisi', add: o }))
   ];
   let ids;
   try {
@@ -52,7 +52,7 @@ export async function durumTekKayit(id, alan, olaylar, odemeler) {
     );
   }
   const bas = ops.length - olaylar.length;
-  olaylar.forEach((o, /** @type {number} */ i) => {
+  olaylar.forEach((/** @type {any[]} */ o, /** @type {number} */ i) => {
     if (!S.ogrenciGecmisi.some(g => g.id === ids[bas + i])) kayitEkle('ogrenciGecmisi', { ...o, id: ids[bas + i] });
   });
   (odemeler || []).forEach((/** @type {{ iade: Iade, id: string }} */ x) => {

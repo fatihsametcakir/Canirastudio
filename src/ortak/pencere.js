@@ -31,6 +31,7 @@ export function openModal(id) {
 // ── Uygulama içi uyarı/onay/giriş pencereleri (tarayıcının alert/confirm/prompt'unun yerine) ──
 let _UYARI_KUYRUK = [],
   _UYARI_ACIK = false;
+/** @param {unknown} o */
 export function uyariPencere(o) {
   return new Promise(res => {
     _UYARI_KUYRUK.push({ o, res });

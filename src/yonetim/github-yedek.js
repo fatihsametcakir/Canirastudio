@@ -88,9 +88,11 @@ export async function githubYedekTetikle() {
 // ── Otomatik yedek durumu (son 28 gün): GitHub Actions 'backup.yml' çalışmalarından ──
 const YEDEK_REPO = 'fatihsametcakir/Canirastudio';
 export let _YD = { zaman: 0, gunler: {} };
+/** @param {string | number} iso */
 function ydTrTarih(iso) {
   return new Date(iso).toLocaleDateString('sv-SE', { timeZone: 'Europe/Istanbul' });
 }
+/** @param {string | number} iso */
 function ydTrSaat(iso) {
   return new Date(iso).toLocaleTimeString('tr-TR', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit' });
 }
@@ -147,6 +149,7 @@ function yedekDurumCiz() {
       d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')
     );
   }
+  /** @param {unknown} t */
   const durumDe = t => {
     const l = G[t];
     if (!l) return t === bugun ? 'bekle' : 'yok';
@@ -173,6 +176,7 @@ function yedekDurumCiz() {
   grid.innerHTML = h;
   const ar = document.getElementById('yd-aralik');
   if (ar) {
+    /** @param {unknown} x */
     const f = x => new Date(x + 'T12:00:00').toLocaleDateString(LC(), { day: 'numeric', month: 'long' });
     ar.textContent =
       L3('Son ' + GUN + ' gün: ', 'Last ' + GUN + ' days: ', 'Последние ' + GUN + ' дн.: ') +
@@ -238,6 +242,7 @@ function yedekDurumCiz() {
   ozet.className = 'yd-ozet ' + sinif;
   ozet.textContent = metin;
 }
+/** @param {unknown} t */
 export function yedekDurumGun(t) {
   document.querySelectorAll('#yd-grid .yd-gun').forEach(b => b.classList.toggle('sec', b.dataset.t === t));
   const l = _YD.gunler[t],

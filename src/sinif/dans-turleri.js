@@ -187,6 +187,7 @@ export async function dansKaydet() {
 }
 /* Sınıflar süzgeci */
 export let SINIF_DANS_FILTRE = 'hepsi';
+/** @param {string} g */
 function setSinifDansFiltre(g) {
   SINIF_DANS_FILTRE = g;
   ekraniCiz('siniflar');
@@ -397,7 +398,7 @@ export function baslat() {
     w.__dans = 1;
     ata_ozelStudyoYukle(w);
   })();
-  ONAY_ISLEM.dans_ayar = async function (a, ek) {
+  ONAY_ISLEM.dans_ayar = async function (a, /** @type {unknown} */ ek) {
     await db.collection('ayarlar').doc('danslar').set({ liste: a.liste });
     DANS_LISTE = a.liste;
     try {

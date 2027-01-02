@@ -31,10 +31,12 @@ export function otHaftaDegistir(dir) {
 }
 let OT_EGITMEN = 'hepsi',
   OT_STUDYO = 'hepsi';
+/** @param {string} v */
 export function otStudyoSec(v) {
   OT_STUDYO = v;
   renderOzelTakvim();
 }
+/** @param {string} v */
 export function otEgitmenSec(v) {
   OT_EGITMEN = v;
   renderOzelTakvim();
@@ -174,7 +176,7 @@ function saatFromSlot(slotIdx) {
 }
 export let /** @type {any} */ OT_LP_TIMER = null,
   OT_LP_TETIKLENDI = false;
-/** @param {string} tarih */
+/** @param {string} tarih @param {string} saat */
 export function otLpBaslat(tarih, saat) {
   OT_LP_TETIKLENDI = false;
   clearTimeout(OT_LP_TIMER);

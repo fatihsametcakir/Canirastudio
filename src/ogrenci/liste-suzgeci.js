@@ -26,6 +26,7 @@ export function setOgEgitmen(v) {
   OG_EGITMEN = v;
   ekraniCiz('ogrenciler');
 }
+/** @param {string} v */
 export function setOgSinif(v) {
   OG_SINIF = v;
   setOgGruplu(true);

@@ -41,6 +41,7 @@ export function setSinifGunFiltre(g) {
   SINIF_GUN_FILTRE = g;
   renderSiniflar();
 }
+/** @param {string} g */
 export function setSinifEgitmenFiltre(g) {
   SINIF_EGITMEN_FILTRE = g;
   renderSiniflar();

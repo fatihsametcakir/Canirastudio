@@ -115,12 +115,13 @@ const KAYIT_ETIKET = {
   kur_metin: 'Kurallar',
   veli_metin: 'Veli/vasi beyanı'
 };
+/** @param {string} a */
 function kayitEtiket(a) {
   if (KAYIT_ETIKET[a]) return KAYIT_ETIKET[a];
   const mm = a.match(/^r_(.+)_(baslik|metin|kutu)$/);
   return mm ? 'Rıza (' + mm[1] + ') ' + { baslik: 'başlığı', metin: 'metni', kutu: 'onay kutusu yazısı' }[mm[2]] : a;
 }
-/** @param {string} dil */
+/** @param {string} dil @param {unknown} trDeger */
 function kayitCeviriDeger(dil, a, trDeger) {
   const st = ((KAYIT_DATA.metinTaslak || KAYIT_DATA.metin || {}).ceviri || {})[dil] || {};
   if (st[a]) return st[a];
@@ -159,18 +160,18 @@ function kayitCevirePaneHtml(dil, m) {
   <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;"><button class="btn btn-sm" onclick="kayitCeviriKopyala()">📋 Çeviri için kopyala</button><button class="btn btn-sm" onclick="kayitCeviriIceAktarAc('${dil}')">📥 İçe aktar</button><button class="btn btn-sm" onclick="kayitCeviriGuncelSay('${dil}')">✔ Çeviriyi güncel say</button></div>
   <div id="kf-ice-${dil}" style="display:none;margin-bottom:8px;"><textarea id="kf-ice-ta-${dil}" class="input" rows="5" placeholder='{"en":{"ayd_baslik":"…"},"ru":{…}}'></textarea><button class="btn btn-accent btn-sm" style="margin-top:6px;" onclick="kayitCeviriIceAktar()">Uygula</button></div>`;
   bolumler.forEach(([ad, keys]) => {
-    const dur = keys.map(a => {
+    const dur = keys.map((/** @type {string | number} */ a) => {
       const c = kayitCeviriDeger(dil, a, tr[a]);
       KAYIT_CEVIRI_YUKLU[dil][a] = c;
       return !tr[a] || (c.m && c.k === tr[a]) ? 'ok' : c.m ? 'eski' : 'yok';
     });
-    const durum = dur.every(x => x === 'ok')
+    const durum = dur.every((/** @type {unknown} */ x) => x === 'ok')
       ? '<span style="color:#34d399;">✔ güncel</span>'
       : dur.includes('eski')
         ? '<span style="color:#fbbf24;">⚠ Türkçe değişti — formda Türkçe gösterilir</span>'
         : '<span style="color:var(--text3);">— çeviri yok, formda Türkçe gösterilir</span>';
     h += `<div style="margin-top:10px;padding:10px;border:1px solid #d9ac5240;border-radius:8px;"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;"><b>${_kEsc(ad)}</b><span>${durum}</span></div>`;
-    keys.forEach(a => {
+    keys.forEach((/** @type {string} */ a) => {
       const c = KAYIT_CEVIRI_YUKLU[dil][a];
       const satir = a.endsWith('_metin');
       h += `<label style="display:block;font-size:11px;color:var(--text3);margin:8px 0 2px;">${_kEsc(kayitEtiket(a))} — Türkçesi</label><div style="font-size:12px;color:var(--text2);white-space:pre-line;max-height:90px;overflow:auto;background:var(--surface);border-radius:6px;padding:6px 8px;">${_kEsc(tr[a] || '—')}</div>
@@ -180,6 +181,7 @@ function kayitCevirePaneHtml(dil, m) {
   });
   return h;
 }
+/** @param {string} dil */
 export function kayitCeviriGuncelSay(dil) {
   KAYIT_ONAY[dil] = true;
   showToast('Kaydettiğinizde ' + dil.toUpperCase() + ' çevirisi güncel sayılacak.');
@@ -220,6 +222,7 @@ export function kayitCeviriKopyala() {
     );
   else girdiAsync('Kopyalayın:', metin, 'Metin');
 }
+/** @param {unknown} dil */
 export function kayitCeviriIceAktarAc(dil) {
   const e = document.getElementById('kf-ice-' + dil);
   if (e) e.style.display = e.style.display === 'none' ? 'block' : 'none';

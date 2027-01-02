@@ -40,7 +40,7 @@ export function adminNotifBaslat() {
       ata__NOTIF_N(snap.docs.filter(d => !d.data().okundu).length);
       notifBadgeGuncelle();
     },
-    err => console.warn('notif', err)
+    (/** @type {unknown} */ err) => console.warn('notif', err)
   );
   // Yeni (bekleyen) kayıt başvuruları da çanda sayılır
   try {
@@ -51,7 +51,7 @@ export function adminNotifBaslat() {
         ata__NOTIF_O(ONAY_LISTE.filter(x => x.durum === 'bekliyor' && x.talepEden !== ben).length);
         notifBadgeGuncelle();
       },
-      err => console.warn('notif-onay', err)
+      (/** @type {unknown} */ err) => console.warn('notif-onay', err)
     );
   } catch (e) {}
   try {
@@ -60,7 +60,7 @@ export function adminNotifBaslat() {
         ata__NOTIF_B(snap.docs.filter(d => (d.data().durum || 'beklemede') === 'beklemede').length);
         notifBadgeGuncelle();
       },
-      err => console.warn('notif-kayit', err)
+      (/** @type {unknown} */ err) => console.warn('notif-kayit', err)
     );
   } catch (e) {}
 }

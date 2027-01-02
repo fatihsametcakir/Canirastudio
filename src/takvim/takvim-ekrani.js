@@ -70,6 +70,7 @@ export function takMod(m) {
   TAK_MOD = m;
   renderTakvim();
 }
+/** @param {number} d */
 export function takHaftaDegis(d) {
   TAK_HAFTA_OFFSET += d;
   if (d === 0) TAK_HAFTA_OFFSET = 0;

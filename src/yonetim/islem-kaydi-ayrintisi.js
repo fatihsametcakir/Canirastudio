@@ -23,6 +23,7 @@ export function ikAyr(o, ogId, olay) {
 /** @param {number} n */
 const ikDersYaz = n =>
   LANG === 'en' ? n + ' Lesson' + (Math.abs(n) === 1 ? '' : 's') : LANG === 'ru' ? n + ' ур.' : n + ' Ders';
+/** @param {any[]} l */
 const ikHakYaz = l => l.map(([si, v]) => (v > 0 ? '+' : '−') + Math.abs(v) + ' · ' + ikSi(si));
 /* Aktife alma başlığı ve satırları: mevcut dersiyle mi, dersi sıfırlanarak mı, 0 dersle mi */
 /** @param {{ gun: Tarih[], hak: ((number | string)[])[], iade: number, olay: string, once: ((number | string)[])[] } | null} d */
@@ -75,7 +76,7 @@ export function ikPasifSat(d) {
       '',
       d.iade > 0
         ? ikTl(d.iade)
-        : l.some(x => x[1] > 0)
+        : l.some((/** @type {number} */ x) => x[1] > 0)
           ? L3('Yapılmadı', 'None', 'Не сделан')
           : L3('Yok (kalan dersi yoktu)', 'None (no lessons left)', 'Нет (уроков не осталось)')
     ],
@@ -85,7 +86,7 @@ export function ikPasifSat(d) {
   ];
 }
 /* Süre: açılacağı güne kadar geçen tam hafta (tatil haftaları dahil) ve donan ders sayısı */
-/** @param {{ iptal?: boolean, olay: string, oto?: boolean, acik?: boolean, bas?: Tarih, ders?: number, ogr?: boolean, son?: Tarih } | null} d */
+/** @param {{ iptal?: boolean, olay: string, oto?: boolean, acik?: boolean, bas?: Tarih, ders?: number, ogr?: boolean, son?: Tarih } | null} d @param {string} bas @param {string} son */
 export function ikDonmaSat(bas, son, d) {
   if (!bas || !son) return [];
   const ac = ikGunEkle(son, 1),

@@ -39,6 +39,7 @@ function dpOgrenciKilit() {
 export function dpKisiId() {
   return document.getElementById('dp-ogrenci').value || document.getElementById('dp-ogrenci-eg').value;
 }
+/** @param {unknown} kaynak */
 export function dpKisiSecildi(kaynak) {
   // iki combodan biri seçilince diğeri boşalır
   if (kaynak === 'o' && document.getElementById('dp-ogrenci').value)
@@ -194,6 +195,7 @@ export async function saveDersPlan() {
   dpEksikTemizle();
   // Aynı gün, aynı stüdyoda saat aralığı çakışan başka ders varsa (hangi eğitmen olursa olsun) kayıt engellenir
   {
+    /** @param {string | undefined} x */
     const dk = x => {
       const m = /^(\d{1,2}):(\d{2})/.exec(x || '');
       return m ? +m[1] * 60 + +m[2] : null;
@@ -214,6 +216,7 @@ export async function saveDersPlan() {
         })()
     );
     if (cakisan.length) {
+      /** @param {number} m */
       const fmtDk = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
       const satirlar = cakisan.map(x => {
         const eg = S.egitmenler.find(e => e.id === x.egitmenId);

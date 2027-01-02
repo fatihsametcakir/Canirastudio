@@ -35,12 +35,12 @@ export function ozelPaketFarklar(eski, yeni) {
     (/** @type {string[]} */ a, /** @type {string[]} */ b) =>
       JSON.stringify([...(a || [])].sort()) === JSON.stringify([...(b || [])].sort())
   );
-  ekle('tarih', t('onay_a_tarih'), v => (v ? formatDate(v) : '—'), yazi);
+  ekle('tarih', t('onay_a_tarih'), (/** @type {string} */ v) => (v ? formatDate(v) : '—'), yazi);
   ekle(
     'yontem',
     t('onay_a_yontem'),
-    v => v || '—',
-    (a, b) => String(a || 'nakit') === String(b || 'nakit')
+    (/** @type {unknown} */ v) => v || '—',
+    (/** @type {unknown} */ a, /** @type {unknown} */ b) => String(a || 'nakit') === String(b || 'nakit')
   );
   ekle('not', t('onay_a_not'), (/** @type {string} */ v) => v || '—', yazi);
   return r;

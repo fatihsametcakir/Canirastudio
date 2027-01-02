@@ -54,13 +54,13 @@ export const IK_ALAN = {
     'Üye türü',
     'Member type',
     'Тип участника',
-    v => (v ? L3('Öğrenci', 'Student', 'Учащийся') : L3('Standart Üye', 'Standard', 'Обычный'))
+    (/** @type {unknown} */ v) => (v ? L3('Öğrenci', 'Student', 'Учащийся') : L3('Standart Üye', 'Standard', 'Обычный'))
   ],
   durum: [
     'Durum',
     'Status',
     'Статус',
-    v =>
+    (/** @type {unknown} */ v) =>
       ({
         aktif: L3('Aktif', 'Active', 'Активен'),
         pasif: L3('Pasif', 'Inactive', 'Неактивен'),
@@ -83,8 +83,8 @@ export const IK_ALAN = {
   hediye: ['Hediye', 'Gift', 'Подарок', ikEvet],
   hastalik: ['Hastalık', 'Sick', 'Болезнь', ikEvet],
   dersSayisiOzel: ['Ders adedi', 'Lessons', 'Кол-во уроков'],
-  ogrenciId: ['Öğrenci', 'Student', 'Ученик', v => ikOg(v)],
-  sinifId: ['Sınıf', 'Class', 'Группа', v => ikSi(v)],
+  ogrenciId: ['Öğrenci', 'Student', 'Ученик', (/** @type {string} */ v) => ikOg(v)],
+  sinifId: ['Sınıf', 'Class', 'Группа', (/** @type {string} */ v) => ikSi(v)],
   toplamSaat: ['Toplam saat', 'Total hours', 'Всего часов', ikSaat],
   yapilanSaat: ['Yapılan saat', 'Hours used', 'Проведено часов', ikSaat],
   egitmenIds: ['Eğitmen', 'Instructor', 'Преподаватель', (/** @type {string} */ v) => ikEg(v)],
@@ -112,7 +112,7 @@ export const IK_ALAN = {
     'Kayıt türü',
     'Enrolment type',
     'Тип записи',
-    v =>
+    (/** @type {unknown} */ v) =>
       v === 'paket'
         ? L3('Paket', 'Package', 'Пакет')
         : v === 'grup'
@@ -147,7 +147,12 @@ export const IK_ALAN = {
     'Журнал действий',
     (/** @type {boolean} */ v) => (v ? L3('Görebilir', 'Can view', 'Видит') : L3('Göremez', 'Cannot view', 'Не видит'))
   ],
-  aktif: ['Hesap', 'Account', 'Аккаунт', v => (v ? L3('Açık', 'Open', 'Открыт') : L3('Kapalı', 'Closed', 'Закрыт'))],
+  aktif: [
+    'Hesap',
+    'Account',
+    'Аккаунт',
+    (/** @type {unknown} */ v) => (v ? L3('Açık', 'Open', 'Открыт') : L3('Kapalı', 'Closed', 'Закрыт'))
+  ],
   playlistId: ['Oynatma listesi', 'Playlist', 'Плейлист']
 };
 export const IK_SESSIZ = [

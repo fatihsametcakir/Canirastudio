@@ -57,6 +57,7 @@ function setSinifSeviyeFiltre(g) {
   SINIF_SEVIYE_FILTRE = g;
   ekraniCiz('siniflar');
 }
+/** @param {Sinif} s */
 export function seviyeUygun(s) {
   return (
     SINIF_SEVIYE_FILTRE === 'hepsi' ||

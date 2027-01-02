@@ -78,6 +78,7 @@ export function gaGrupKiraEkle() {
   document.getElementById('gk-tutar').value = '';
   openModal('m-grup-kira');
 }
+/** @param {string | number} i */
 export function gaGrupKiraDuzenle(i) {
   const mevcut = (GIDER_AYARLARI.grupKiraGecmisi || [])[i];
   if (!mevcut) return;
@@ -105,6 +106,7 @@ export async function gaGrupKiraKaydet() {
   closeModal('m-grup-kira');
   await gaGrupKiraKaydetListe(liste);
 }
+/** @param {number} i */
 export async function gaGrupKiraSil(i) {
   {
     const _k = (GIDER_AYARLARI.grupKiraGecmisi || [])[i];
@@ -178,6 +180,7 @@ export function gaOzelKiraEkle() {
   }
   openModal('m-ozel-kira');
 }
+/** @param {string | number} i */
 export function gaOzelKiraDuzenle(i) {
   const mevcut = (GIDER_AYARLARI.ozelKiraGecmisi || [])[i];
   if (!mevcut) return;
@@ -205,6 +208,7 @@ export async function gaOzelKiraKaydet() {
   closeModal('m-ozel-kira');
   await gaOzelKiraKaydetListe(liste);
 }
+/** @param {number} i */
 export async function gaOzelKiraSil(i) {
   {
     const _k = (GIDER_AYARLARI.ozelKiraGecmisi || [])[i];

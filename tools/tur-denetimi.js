@@ -13,7 +13,7 @@ const bul = ad => { try { return require(path.join(__dirname, 'node_modules', ad
 const KOK = path.resolve(__dirname, '..'), SRC = path.join(KOK, 'src');
 const SIKI = ['hesap'];
 // Ekranlarda türü yazılmamış giriş sayısı. Yalnız AZALIR: yeni işlevde girişin türü yazılır; azalınca bu sayı da düşürülür (teknik adı: ratchet)
-const TURSUZ_TAVAN = 975;
+const TURSUZ_TAVAN = 588;
 // Tarayıcının kendi tür dosyasında ekran öğelerini serbest bırakan değişiklikler (her "öğe bulunamazsa" ihtimali için kod istemesin)
 const EKRAN_SERBEST = [
   [/readonly (target|currentTarget|relatedTarget): EventTarget \| null;/g, 'readonly $1: any;'],

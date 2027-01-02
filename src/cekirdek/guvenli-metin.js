@@ -14,7 +14,7 @@ function guvenliMetin(s) {
     )
     .replace(/&(?=#|[A-Za-z]+;)/g, '\uFF06');
 }
-/** @param {string} [k] */
+/** @param {any} v @param {string} [k] @returns {any} */
 export function guvenliDeger(v, k) {
   if (typeof v === 'string') return _GUVENLI_ATLA_ALAN.includes(/** @type {string} */ (k)) ? v : guvenliMetin(v);
   if (Array.isArray(v)) return v.map(x => guvenliDeger(x, k));

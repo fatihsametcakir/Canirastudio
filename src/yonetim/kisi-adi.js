@@ -14,6 +14,7 @@ export function kisiAdYaz(eposta, ad) {
   } catch (e) {}
 }
 
+/** @param {typeof KISI_AD} v */
 export function ata_KISI_AD(v) {
   return (KISI_AD = v);
 }

@@ -147,6 +147,7 @@ export async function ooKaydet() {
     return;
   if (OO_EDIT) {
     // Özel ders ödemesi düzenleme: başka bir yöneticinin onayına gider
+    /** @param {unknown} n */
     const tl = n => (Number(n) || 0).toLocaleString(LC()) + ' ₺';
     const farklar = [];
     if ((Number(eskiOdeme.tutar) || 0) !== tutar)
@@ -195,6 +196,7 @@ export function baslat() {
     const mevcut = ozelPaketOdemeleri(p).map(o => ({ ...o }));
     const eski = mevcut.find(o => o.id === a.odemeId);
     if (!eski) throw new OnayGecersiz();
+    /** @param {unknown} n */
     const tl = n => (Number(n) || 0).toLocaleString('tr-TR') + ' ₺';
     let liste, olay, extra;
     if (a.sil) {

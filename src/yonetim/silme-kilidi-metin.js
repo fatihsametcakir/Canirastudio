@@ -13,6 +13,7 @@ export const ham = k => {
   const r = (typeof S_RAW !== 'undefined' && S_RAW && S_RAW[k]) || null;
   return r && r.length >= (S[k] || []).length ? r : S[k] || [];
 };
+/** @param {unknown} o */
 export const saf = o => {
   const r = JSON.parse(JSON.stringify(o));
   delete r._ct;

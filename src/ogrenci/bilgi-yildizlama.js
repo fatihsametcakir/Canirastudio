@@ -61,7 +61,7 @@ function yildizFn(og) {
       'tur',
       'tarih'
     ]);
-  /** @param {boolean} k */
+  /** @param {boolean} k @param {unknown} v */
   const yaz = (v, k) =>
     typeof v === 'string'
       ? [...L, ...(k ? K : [])].reduce((a, [r, y]) => a.replace(r, y), v)

@@ -208,6 +208,7 @@ function baglaSurukle(sw) {
     }
     setP(Math.max(0, Math.min(1, d.p0 + dx / TRAVEL)));
   });
+  /** @param {PointerEvent} e @param {unknown} iptal */
   function bitir(e, iptal) {
     var d = S.drag;
     if (!d) return;

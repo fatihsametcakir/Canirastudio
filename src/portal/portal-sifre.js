@@ -25,6 +25,7 @@ export function portalSifreDegistirModal(ilkGiris = false) {
   openModal('m-kayit-islem');
   setTimeout(() => document.getElementById('ps-yeni')?.focus(), 300);
 }
+/** @param {unknown} ilkGiris */
 export async function portalSifreKaydet(ilkGiris) {
   const yeni = document.getElementById('ps-yeni')?.value.trim();
   const tekrar = document.getElementById('ps-tekrar')?.value.trim();

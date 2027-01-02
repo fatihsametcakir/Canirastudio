@@ -203,6 +203,7 @@ export async function asSifreKaydet() {
   b.disabled = false;
 }
 // Geçici şifreyle giriş: şifre belirlenmeden ders listesi açılmaz
+/** @param {string} ad */
 function asIlkGiris(ad) {
   const yeni = !AS_ILKG;
   ata_AS_ILKG(true);
@@ -233,7 +234,7 @@ export async function asYukle() {
     }
     AS.tarih = d.tarih;
     AS.ad = d.ad;
-    AS.siniflar = (d.siniflar || []).map(x => guvenliDeger(x));
+    AS.siniflar = (d.siniflar || []).map((/** @type {unknown} */ x) => guvenliDeger(x));
     ata_AS_HATA('');
     AS.siniflar.forEach(s => {
       if (s.durum !== 'acik') return;

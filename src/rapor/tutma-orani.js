@@ -18,7 +18,7 @@ export function retDetayToggle(id) {
   else _retAcik.add(id);
   renderRetention();
 }
-/** @param {Sinif} si */
+/** @param {Sinif} si @param {any[]} ayrilanlar */
 function retHaftaDetayi(si, ayrilanlar) {
   const gunMs = 86400000;
   /** @param {Tarih} [t] */

@@ -84,7 +84,7 @@ function renderDevamsiz() {
       <div class="odeme-sinif-body${acik ? ' open' : ''}" id="devamsiz-body-${key}">
         ${grp.ogrenciler
           .map(
-            og => `
+            (/** @type {Ogrenci} */ og) => `
           <div style="display:flex;align-items:center;gap:10px;padding:11px;margin-bottom:7px;border-radius:var(--radius-sm);background:#ff6b6b1e;border:1.5px solid #ff6b6b;">
             <div style="flex:1;min-width:0;">
               <div style="font-size:14px;font-weight:600;color:var(--accent);">${og.ad} ${og.soyad || ''}</div>

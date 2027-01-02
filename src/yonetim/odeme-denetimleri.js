@@ -231,7 +231,13 @@ export function tekrarDonemDenetimi(r) {
         ad: ogAd(ogId),
         sinif: si ? si.ad : '(silinmiş sınıf)',
         not: cift
-          .map(a => ogDonemNo(a, ogId, siId) + ' (' + harita[a].map(t => formatDate(t)).join(' + ') + ')')
+          .map(
+            a =>
+              ogDonemNo(a, ogId, siId) +
+              ' (' +
+              harita[a].map((/** @type {string} */ t) => formatDate(t)).join(' + ') +
+              ')'
+          )
           .join(', ')
       });
     if (

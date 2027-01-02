@@ -56,6 +56,7 @@ function osFormatDisplay() {
   if (!inp) return;
   inp.value = (OS_VAL < 0 ? '－' : '') + fmtSaat(Math.abs(OS_VAL));
 }
+/** @param {number} dir */
 export function osStep(dir) {
   // dir: -1 ("－" tuşu, değeri azaltır) | +1 ("＋" tuşu, değeri artırır)
   let v = Math.round((OS_VAL + dir * 0.5) * 10) / 10;

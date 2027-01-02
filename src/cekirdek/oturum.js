@@ -4,7 +4,7 @@ import { FS_KEY } from './ortam.js';
 // Giriş yapılınca Firestore isteklerine "Authorization: Bearer <token>" eklenir. Kurallar kilitlenince
 // kimliği olmayan hiçbir istek veriye ulaşamaz. (Kurallar henüz açıkken de uygulama sorunsuz çalışır.)
 export const AUTH = { idToken: null, refresh: /** @type {any} */ (null), exp: 0, email: /** @type {any} */ (null) };
-/** @param {boolean} kalici */
+/** @param {boolean} kalici @param {string} refresh */
 export function authSakla(refresh, kalici) {
   AUTH.refresh = refresh;
   try {
@@ -22,6 +22,7 @@ export function authTemizle() {
     sessionStorage.removeItem('fb_refresh');
   } catch (e) {}
 }
+/** @param {string} email @param {string} sifre */
 export async function authGiris(email, sifre) {
   const r = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=' + FS_KEY, {
     method: 'POST',

@@ -121,7 +121,7 @@ export function tekrarKayitBirlestir(siId, ogId) {
         };
         if (!b2.manuelGecmis.length) delete b2.manuelGecmis;
         if (!b2.manuelHak) delete b2.manuelHak;
-        b2.donduruldu = g.every(k => k.donduruldu);
+        b2.donduruldu = g.every((/** @type {Kayit} */ k) => k.donduruldu);
         if (!b2.donduruldu) delete b2.donduruldu;
         yeni = guncel.filter(k => k.ogrenciId !== ogId || k.id === g[0].id).map(k => (k.id === g[0].id ? b2 : k));
         await db.collection('siniflar').doc(siId).update({ kayitlar: yeni });

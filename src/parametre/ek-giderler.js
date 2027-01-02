@@ -116,7 +116,7 @@ export function ekGiderTutarEkle(id) {
   }
   ekGiderForm('tutar', 'Tutar Değişikliği Ekle', { ad: false, tutar: true });
 }
-/** @param {string} id */
+/** @param {string} id @param {string | number} i */
 export function ekGiderTutarDuzenle(id, i) {
   const g = ekGiderlerListe().find(x => x.id === id);
   const k = g && (g.gecmis || [])[i];
@@ -178,7 +178,7 @@ export async function ekGiderKaydet() {
   closeModal('m-ek-gider');
   await ekGiderKaydetListe(kopya);
 }
-/** @param {string} id */
+/** @param {string} id @param {string | number} i */
 export async function ekGiderTutarSil(id, i) {
   const eski = JSON.parse(JSON.stringify(ekGiderlerListe())),
     yeni = JSON.parse(JSON.stringify(eski));

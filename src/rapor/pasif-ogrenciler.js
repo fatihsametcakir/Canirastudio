@@ -25,14 +25,16 @@ export function pasifOgrencileriGrupla() {
       ad,
       tur: turDe(ad),
       kapali: turDe(ad) === 1,
-      ogrenciler: gruplar[ad].sort((a, b) => (a.ad + (a.soyad || '')).localeCompare(b.ad + (b.soyad || ''), 'tr'))
+      ogrenciler: gruplar[ad].sort((/** @type {Ogrenci} */ a, /** @type {Ogrenci} */ b) =>
+        (a.ad + (a.soyad || '')).localeCompare(b.ad + (b.soyad || ''), 'tr')
+      )
     }))
     .sort((a, b) => a.tur - b.tur || a.ad.localeCompare(b.ad, 'tr'));
   const tekil = new Map();
   sirali.forEach(g => g.ogrenciler.forEach(o => tekil.set(o.id, o)));
   return { gruplar: sirali, tekil: [...tekil.values()] };
 }
-/** @param {string} ogId */
+/** @param {string} ogId @param {unknown} secili */
 export function devamsizPasifSecimDegis(ogId, secili) {
   if (secili) DEVAMSIZ_SECIM.add(ogId);
   else DEVAMSIZ_SECIM.delete(ogId);
@@ -48,6 +50,7 @@ export function devamsizPasifGrupSec(idx, secili) {
   });
   renderDevamsizPasif();
 }
+/** @param {unknown} secili */
 export function devamsizPasifTumunuSec(secili) {
   const { tekil } = pasifOgrencileriGrupla();
   tekil.forEach(o => {
@@ -124,7 +127,7 @@ export function renderDevamsizPasif() {
       </div>
       <div class="odeme-sinif-body${acik ? ' open' : ''}" id="devamsiz-body-${key}">
         ${g.ogrenciler
-          .map(og => {
+          .map((/** @type {Ogrenci} */ og) => {
             const sec = DEVAMSIZ_SECIM.has(og.id);
             const sinifMetni = pasifOgrenciSinifAdlari(og).join(', ');
             return `<div style="display:flex;align-items:center;gap:10px;padding:10px 11px;margin-bottom:7px;border-radius:var(--radius-sm);background:${sec ? 'var(--greenbg)' : 'var(--surface2)'};border:1px solid ${sec ? '#34d39950' : 'var(--border)'};">

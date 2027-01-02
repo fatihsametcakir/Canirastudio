@@ -93,12 +93,13 @@ function excelIndirGercek() {
     // Excel başlıkları ve sayfa adları seçili dilde yazılsın
     var _xj = XLSX.utils.json_to_sheet,
       _xb = XLSX.utils.book_append_sheet;
+    /** @param {unknown} v */
     const xc = v => {
       if (typeof v !== 'string' || LANG === 'tr') return v;
       const m = TX_EXCEL[LANG] && TX_EXCEL[LANG][v];
       return m !== undefined ? m : txCevir(v);
     };
-    XLSX.utils.json_to_sheet = function (rows, o) {
+    XLSX.utils.json_to_sheet = function (/** @type {any[]} */ rows, /** @type {unknown} */ o) {
       return _xj.call(
         this,
         rows.map(r => {
@@ -111,7 +112,11 @@ function excelIndirGercek() {
         o
       );
     };
-    XLSX.utils.book_append_sheet = function (wb, ws, name) {
+    XLSX.utils.book_append_sheet = function (
+      /** @type {unknown} */ wb,
+      /** @type {unknown} */ ws,
+      /** @type {unknown} */ name
+    ) {
       return _xb.call(this, wb, ws, String(xc(name)).slice(0, 31));
     };
     const wb = XLSX.utils.book_new();

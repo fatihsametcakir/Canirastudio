@@ -5,6 +5,7 @@ import { applyLang } from '../dil/dil-degisimi.js';
 export let CB_ACIK, cbKapat;
 
 let ov = null;
+/** @param {HTMLElement} sel */
 function etiket(sel) {
   var t = sel.getAttribute('aria-label');
   if (t) return t;
@@ -15,6 +16,7 @@ function etiket(sel) {
   if (p && p.tagName === 'LABEL') return p.textContent.trim();
   return '';
 }
+/** @param {HTMLElement} btn */
 function dilCombo(btn) {
   var D = ['tr', 'en', 'ru'],
     AD = ['Türkçe', 'English', 'Русский'];
@@ -26,7 +28,7 @@ function dilCombo(btn) {
     getBoundingClientRect: function () {
       return btn.getBoundingClientRect();
     },
-    dispatchEvent: function (e) {
+    dispatchEvent: function (/** @type {Event} */ e) {
       if (e.type === 'change') {
         var y = D[sahte.selectedIndex];
         if (y && y !== LANG) {
@@ -94,6 +96,7 @@ function acCombo(sel) {
     dd.appendChild(_bos);
     var _in = _w.querySelector('input'),
       _x = _w.querySelector('.search-clear');
+    /** @param {unknown} s */
     var _n = function (s) {
       return String(s || '')
         .toLocaleLowerCase('tr')
@@ -213,6 +216,7 @@ function ac(sel) {
   var s = liste.querySelector('.cb-op.sec');
   if (s && s.scrollIntoView) s.scrollIntoView({ block: 'center' });
 }
+/** @param {HTMLInputElement} el */
 function uygunMu(el) {
   return (
     el && el.tagName === 'SELECT' && !el.disabled && !el.multiple && !(el.size > 1) && !el.hasAttribute('data-native')

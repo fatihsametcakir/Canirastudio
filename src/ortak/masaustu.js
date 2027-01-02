@@ -3,7 +3,7 @@ import { giderAyarlariTazele } from '../parametre/gider-verisi.js';
 // ── Bilgisayarda (geniş ekran) kartlar yeni sayfa yerine kartın hemen altında açılır ──
 export const MASAUSTU = () => window.matchMedia && window.matchMedia('(min-width:900px)').matches;
 const INLINE_ORG = {};
-/** @param {string} pgId @param {boolean} grid */
+/** @param {string} pgId @param {boolean} grid @param {HTMLElement} anchor */
 export function inlineYerlestir(pgId, anchor, grid) {
   const pg = document.getElementById('pg-' + pgId);
   if (!pg || !anchor) return null;
@@ -75,6 +75,7 @@ export function ggInline(id, renderFn) {
 }
 
 // Başka modüllerden değiştirilebilen değerler
+/** @param {typeof GG_INLINE} v */
 export function ata_GG_INLINE(v) {
   return (GG_INLINE = v);
 }

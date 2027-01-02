@@ -390,6 +390,7 @@ function txOznitelik(e, a) {
     e.setAttribute(a, r);
   } else if (o) e[k] = null;
 }
+/** @param {HTMLElement} kok */
 function txGez(kok) {
   if (!kok) return;
   if (kok.nodeType === 3) {
@@ -468,7 +469,7 @@ export function baslat() {
   // Yerel pencereler (alert/confirm/prompt) de çevrilsin
   ['alert', 'confirm', 'prompt'].forEach(fn => {
     const o = window[fn].bind(window);
-    window[fn] = function (m, ...r) {
+    window[fn] = function (/** @type {unknown} */ m, ...r) {
       return o(txCevir(String(m == null ? '' : m)), ...r);
     };
   });

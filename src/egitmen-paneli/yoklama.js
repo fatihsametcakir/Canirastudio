@@ -28,6 +28,7 @@ export async function egYoklamaAc(sinifId) {
       '<div style="padding:20px 0;text-align:center;color:var(--red,#ff6b6b);">' + egEsc(e.message) + '</div>';
   }
 }
+/** @param {unknown} ts */
 const egYokTarihFmt = ts => {
   try {
     return new Date(ts + 'T00:00:00').toLocaleDateString(LC(), { weekday: 'long', day: 'numeric', month: 'long' });
@@ -83,6 +84,7 @@ export function egYoklamaGun(i, duzenle) {
     ${x.ogrenciler.map((/** @type {Ogrenci} */ og) => `<label class="eg-check-row" style="padding:11px 2px;"><input type="checkbox" class="egy-cb" value="${og.id}" ${gelen.has(og.id) ? 'checked' : ''}/>${egAvatar(og)}<span style="flex:1;">${egAd(og)}</span></label>`).join('')}
     <button class="btn btn-accent" style="width:100%;margin-top:14px;" id="egy-kaydet" onclick="egYoklamaKaydet(${i})">✓ ${t('yoklama_al_buton')}</button>${geri}`;
 }
+/** @param {string | number} i */
 export async function egYoklamaKaydet(i) {
   const x = EG_YOK.tarihler[i];
   if (!x) return;

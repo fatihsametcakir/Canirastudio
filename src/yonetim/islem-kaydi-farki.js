@@ -52,10 +52,10 @@ export function ikIc(k, ad, e, y) {
     kira = /KiraGecmisi$/.test(k),
     ait = (/** @type {string} */ x) => [ad, x].filter(Boolean).join(' · '),
     kim = y.ad || (kira ? ikTar(y.tarih) : ''),
-    alan = a => ait([kim, a].filter(Boolean).join(' · ')),
+    alan = (/** @type {unknown} */ a) => ait([kim, a].filter(Boolean).join(' · ')),
     yok = L3('Kaldırıldı', 'Removed', 'Удалено'),
     bolMu = x => (x.bol === undefined || x.bol === null ? k === 'pratikKiraGecmisi' : !!x.bol),
-    bol = x =>
+    bol = (/** @type {unknown} */ x) =>
       bolMu(x)
         ? L3('Sınıflara Bölünür', 'Split Across Classes', 'Делится на группы')
         : L3('Sınıflara Bölünmez', 'Not Split', 'Не делится'),
@@ -114,14 +114,14 @@ export function ikIc(k, ad, e, y) {
   if (!ikAyni(e.studyolar, y.studyolar)) {
     const a = alan(L3('Stüdyo', 'Studio', 'Студия')),
       f = ikAlan('ayarlar', 'studyolar', e.studyolar, y.studyolar);
-    ((f && f[3]) || []).forEach((/** @type {({ ad: string, id: number } | null)[]} */ x) =>
+    /** @type {any[]} */ ((f && f[3]) || []).forEach((/** @type {({ ad: string, id: number } | null)[]} */ x) =>
       r.push(...ikCift('studyolar', a, x[0], x[1]))
     );
   }
   return r.length ? r : [[alan(''), '', L3('Değişti', 'Changed', 'Изменено')]];
 }
 /* Listedeki bir satır: eklendi, kaldırıldı ya da içinden bir parçası değişti */
-/** @param {string} k @param {string} ad @param {any} [once] */
+/** @param {string} k @param {string} ad @param {any} [once] @param {unknown} e */
 function ikCift(k, ad, e, y, once) {
   if (ikMap(e) && ikMap(y)) return ikIc(k, ad, e, y);
   const kira = /KiraGecmisi$/.test(k),
@@ -172,7 +172,7 @@ export function ikSatirlar(o, atla) {
     if (l) {
       if (
         l.every(
-          x =>
+          (/** @type {string} */ x) =>
             x.length === 2 && (typeof x[0] !== 'object' || x[0] === null) && (typeof x[1] !== 'object' || x[1] === null)
         )
       ) {
@@ -189,7 +189,7 @@ export function ikSatirlar(o, atla) {
           yn = bir(1);
         r.push(o.t === 's' ? [ad, '', es] : [ad, es, yn || L3('Kaldırıldı', 'Removed', 'Удалено')]);
       } else
-        l.forEach(x => {
+        l.forEach((/** @type {string} */ x) => {
           const a = ad + (x[2] ? ' · ' + (/^\d{4}-/.test(x[2]) ? ikTar(x[2]) : x[2]) : '');
           if (typeof x[0] === 'string' && typeof x[1] === 'string' && !(al && al[3]))
             r.push([a, ...ikKirp(x[0], x[1])]);

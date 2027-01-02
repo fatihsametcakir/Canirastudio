@@ -22,7 +22,7 @@ export function subeVarsayilanId() {
 function subeKayitUygun(r) {
   return (r.subeId || subeVarsayilanId()) === SUBE.aktif;
 }
-/** @param {string} key */
+/** @param {string} key @param {unknown} arr */
 export function subeSuz(key, arr) {
   if (!subeAktifMi() || !Array.isArray(arr)) return arr;
   if (SUBE_KOLEKSIYON.includes(key)) return arr.filter(subeKayitUygun);

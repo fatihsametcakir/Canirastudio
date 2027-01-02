@@ -56,7 +56,7 @@ function ogeler() {
     out.push({ tarih: t.tarih, tip: 'tatil', ad: t.ad || '', sinif: sinif, saat: '' });
   });
   aktif.forEach(function (si) {
-    (si.iptalTarihleri || []).forEach(function (d) {
+    (si.iptalTarihleri || []).forEach(function (/** @type {string} */ d) {
       if (d < bas || d > son) return;
       if ((genel[d] || []).indexOf(si.id) >= 0) return; // genel tatille aynı gün: tekrar yazma
       out.push({ tarih: d, tip: 'iptal', ad: '', sinif: si.ad, saat: '' }); // sınıf adında saat zaten yazılı

@@ -183,6 +183,7 @@ function takvimAc(inp) {
   });
   ciz();
 }
+/** @param {HTMLInputElement} inp */
 function saatAc(inp) {
   var sheet = olustur();
   var adim = parseInt(inp.step, 10);

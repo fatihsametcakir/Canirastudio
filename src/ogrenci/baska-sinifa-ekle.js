@@ -122,6 +122,7 @@ export function ogeAc(alan) {
     dd.appendChild(bos);
     var inp = w.querySelector('input'),
       x = w.querySelector('.search-clear');
+    /** @param {unknown} q */
     var nz = function (q) {
       return String(q || '')
         .toLocaleLowerCase('tr')

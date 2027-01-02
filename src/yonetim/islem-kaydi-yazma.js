@@ -28,10 +28,10 @@ export let ikDepo = {
     currentDocument: { exists: false }
   }),
   yazildi: /** @type {(id: string, k: any) => void} */ (() => {}),
-  getir: async (konu, son, bas, bit) => {
+  getir: async (konu, /** @type {unknown} */ son, /** @type {unknown} */ bas, /** @type {unknown} */ bit) => {
     const al = { fieldPath: 's.' + konu },
-      z = ms => ({ timestampValue: new Date(ms).toISOString() }),
-      f = (op, v) => ({ fieldFilter: { field: al, op, value: v } }),
+      z = (/** @type {string | number} */ ms) => ({ timestampValue: new Date(ms).toISOString() }),
+      f = (/** @type {unknown} */ op, /** @type {unknown} */ v) => ({ fieldFilter: { field: al, op, value: v } }),
       s = { from: [{ collectionId: IK_KOL }], orderBy: [{ field: al, direction: 'DESCENDING' }], limit: 100 };
     // Türkiye saatiyle ilk günün başından son günün sonuna
     const z1 = Date.parse(bas + 'T00:00:00+03:00'),
@@ -87,6 +87,7 @@ const ikYer = w => {
   const p = (w.delete || (w.update && w.update.name) || '').split('/documents/')[1] || '';
   return p.split('/');
 };
+/** @param {unknown} f */
 const ikNesne = f => Object.fromEntries(Object.entries(f || {}).map(([k, v]) => [k, fromFS(v)]));
 function ikKonusu(o) {
   const k = o.a.map(x => x[0]),
@@ -162,7 +163,7 @@ const ikOtoMu = f => {
   const x = f.length === 1 && f[0].t === 'd' ? f[0] : null;
   if (!x) return false;
   /** @param {string[]} l */
-  const yalniz = l => x.a.every(y => l.includes(y[0]));
+  const yalniz = l => x.a.every((/** @type {number} */ y) => l.includes(y[0]));
   // Ders saati gelince önce ders 'düşüldü' işaretlenir, hemen ardından paketin saati ilerler
   if (
     x.c === 'ozelSeanslar' &&
@@ -174,15 +175,16 @@ const ikOtoMu = f => {
   }
   return x.c === 'ozelPaketler' && yalniz(['yapilanSaat', 'aktif']) && Date.now() - (IK.dusZ || 0) < 6000;
 };
+/** @param {any[]} farklar */
 function ikKayitlar(farklar) {
   const g = {},
     z = Date.now();
-  farklar.forEach(f => (g[ikKonusu(f)] = g[ikKonusu(f)] || []).push(f));
+  farklar.forEach((/** @type {any[]} */ f) => (g[ikKonusu(f)] = g[ikKonusu(f)] || []).push(f));
   if (z - IK.isZ > 4000) IK.is = ikNo().slice(0, 8);
   IK.isZ = z;
   return Object.entries(g).map(([konu, l]) => {
     let deg = JSON.stringify(l);
-    if (deg.length > 300000) deg = JSON.stringify(l.map(f => ({ ...f, a: [], cok: 1 })));
+    if (deg.length > 300000) deg = JSON.stringify(l.map((/** @type {Date} */ f) => ({ ...f, a: [], cok: 1 })));
     return [
       ikNo(),
       {
@@ -198,7 +200,7 @@ function ikKayitlar(farklar) {
     ];
   });
 }
-/** @param {Function} asil @param {(FsYazma)[]} writes */
+/** @param {Function} asil @param {(FsYazma)[]} writes @param {any[]} kayitlar */
 async function ikGonder(asil, writes, kayitlar) {
   writes = writes.concat(kayitlar.map(([id, k]) => ikDepo.yaz(id, k)).filter(Boolean));
   const r = !writes.length
@@ -272,8 +274,8 @@ function ikAyrinti(f, olaylar) {
         ? ['pasif', 'aktif'].includes(g.olay) && g.ogrenciId === f.id
         : ['dondur', 'coz'].includes(g.olay) && g.sinifId === f.id
     )
-    .map(g => [g.ogrenciId, ikOlayOz(g)])
-    .filter(x => x[1]);
+    .map((/** @type {GecmisOlay} */ g) => [g.ogrenciId, ikOlayOz(g)])
+    .filter((/** @type {string | number} */ x) => x[1]);
   if (l.length) f.d = l;
 }
 /** @param {Function} asil @param {string} url @param {{ body?: string, headers?: any, method: string }} [opts] */

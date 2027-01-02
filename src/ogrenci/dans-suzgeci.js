@@ -25,6 +25,7 @@ function turler() {
 function ogDansGoster() {
   return Object.keys(turler()).length > 1;
 }
+/** @param {string} v */
 export function setOgDans(v) {
   ata_OG_DANS(v);
   ekraniCiz('ogrenciler');

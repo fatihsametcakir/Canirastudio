@@ -262,6 +262,7 @@ export async function ogrenciPasifeAlYap(id, plan, ek, aciklama) {
 }
 
 // Başka modüllerden değiştirilebilen değerler
+/** @param {typeof _PASIF_CTX} v */
 export function ata__PASIF_CTX(v) {
   return (_PASIF_CTX = v);
 }
@@ -273,7 +274,7 @@ export function ata_ogrenciPasifeAlTamam(v) {
 export function baslat() {
   ONAY_ISLEM.ogrenci_pasif = async (
     /** @type {{ aciklama: string, id: string, plan: { siniflar: any, toplam: number } | null }} */ a,
-    ek
+    /** @type {unknown} */ ek
   ) => {
     const d = await db.collection('ogrenciler').doc(a.id).get();
     if (!d.exists) throw new OnayGecersiz();

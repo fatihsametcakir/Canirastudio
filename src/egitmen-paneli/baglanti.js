@@ -107,6 +107,7 @@ export function egSifreModal(ilk) {
     <div style="display:flex;gap:8px;margin-top:14px;">${ilk ? '' : '<button class="btn btn-ghost" style="flex:1;" onclick="closeModal(\'m-kayit-islem\')">' + t('btn_iptal') + '</button>'}<button class="btn btn-purple" style="flex:1;" onclick="egSifreKaydet(${ilk})">${t('btn_kaydet')}</button></div>`;
   openModal('m-kayit-islem');
 }
+/** @param {unknown} ilk */
 export async function egSifreKaydet(ilk) {
   const yeni = document.getElementById('egs-yeni').value.trim(),
     tekrar = document.getElementById('egs-tekrar').value.trim();

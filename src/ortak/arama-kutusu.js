@@ -3,6 +3,7 @@ export function toggleClear(btnId, val) {
   const b = document.getElementById(btnId);
   if (b) b.classList.toggle('visible', val.length > 0);
 }
+/** @param {string} inputId @param {Function} cb */
 export function clearSearch(inputId, cb) {
   const el = document.getElementById(inputId);
   if (el) {

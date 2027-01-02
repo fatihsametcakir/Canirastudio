@@ -8,6 +8,7 @@ import { onayKendiEposta } from '../cekirdek/oturum.js';
 import { waHtmlEsc } from '../ortak/metin.js';
 import { fsTumBelgeler } from '../cekirdek/firestore.js';
 
+/** @param {unknown} d */
 export function onayDurumEtiket(d) {
   return t('onay_d_' + d);
 }

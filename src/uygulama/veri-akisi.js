@@ -91,7 +91,7 @@ export function startListeners() {
         if (ilkGelis) renderAll();
         else renderAllSonra();
       },
-      err => {
+      (/** @type {unknown} */ err) => {
         console.warn(col, err);
         done[doneKey] = true;
         check();

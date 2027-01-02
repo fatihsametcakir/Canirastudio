@@ -143,7 +143,7 @@ function geriYukleIlerleme(baslik) {
         .catch(() => {});
   } catch (e) {}
   return {
-    guncelle(yapilan, toplam, /** @type {string} */ metin) {
+    guncelle(/** @type {number} */ yapilan, /** @type {number} */ toplam, /** @type {string} */ metin) {
       const b = el.querySelector('#gy-bar'),
         m = el.querySelector('#gy-metin');
       if (b)
@@ -197,7 +197,9 @@ export function geriYukle(input) {
         input.value = '';
         return;
       }
-      const bozuk = mevcutKoleksiyonlar.filter(k => veri[k].some(x => !x || typeof x !== 'object' || Array.isArray(x)));
+      const bozuk = mevcutKoleksiyonlar.filter(k =>
+        veri[k].some((/** @type {unknown} */ x) => !x || typeof x !== 'object' || Array.isArray(x))
+      );
       if (bozuk.length) {
         alert(
           'Yedek dosyası bozuk görünüyor (' + bozuk.join(', ') + ' içinde geçersiz kayıt var). Geri yükleme durduruldu.'
@@ -260,7 +262,7 @@ export function geriYukle(input) {
               );
               const toplam = silinecek.length + yazilacak.length;
               let yapilan = 0;
-              /** @param {string} id */
+              /** @param {string} id @param {unknown} k */
               const ad = (k, id) => `projects/${FS_PROJECT}/databases/(default)/documents/${k}/${id}`;
               for (let i = 0; i < silinecek.length; i += 400) {
                 const grup = silinecek.slice(i, i + 400);

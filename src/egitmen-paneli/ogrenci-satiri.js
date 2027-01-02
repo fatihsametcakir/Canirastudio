@@ -2,6 +2,7 @@
 import { egEsc } from '../ortak/metin.js';
 import { t } from '../dil/ceviri.js';
 
+/** @param {Ogrenci} o */
 export function egCins(o) {
   return o.cinsiyet === 'k' ? 'eg-k' : o.cinsiyet === 'e' ? 'eg-e' : '';
 }
@@ -16,9 +17,10 @@ export function egTelHtml(o) {
 }
 /** @param {Ogrenci} o */
 export const egAd = o => egEsc((o.ad || '') + ' ' + (o.soyad || '')).trim();
+/** @param {Ogrenci} a @param {Ogrenci} b */
 export const egAdSirala = (a, b) =>
   ((a.ad || '') + (a.soyad || '')).localeCompare((b.ad || '') + (b.soyad || ''), 'tr');
-/** @param {YoklamaKisisi} kayit */
+/** @param {YoklamaKisisi} kayit @param {Ogrenci} o */
 export function egDurumRozet(o, kayit) {
   if (o.asistan) return '<span class="badge badge-purple">' + t('eg_asistan') + '</span>';
   if (kayit && kayit.dondu) return '<span class="badge badge-cyan">' + t('donduruldu_kucuk') + '</span>';

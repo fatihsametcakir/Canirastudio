@@ -48,11 +48,13 @@ function vsKapaliMi(vs) {
 }
 let VS_FILTRE_KAPALI = '';
 export let VS_LISTE = '';
+/** @param {string} v */
 export function vsFiltreSec(v) {
   VS_FILTRE = v;
   VS_LISTE = '';
   renderVideolar();
 }
+/** @param {string} v */
 export function vsFiltreKapaliSec(v) {
   VS_FILTRE_KAPALI = v;
   VS_LISTE = '';

@@ -105,7 +105,7 @@ export function yoklamaGecmis(sinifId) {
       <div style="font-size:13px;font-weight:600;color:var(--text2);margin-bottom:10px;">📅 ${haftaLabel}</div>`;
 
       gunler
-        .sort((a, b) => b.localeCompare(a))
+        .sort((/** @type {string} */ a, /** @type {string} */ b) => b.localeCompare(a))
         .forEach((/** @type {string} */ tarih) => {
           const tarihFmt =
             new Date(yokAnaId(tarih) + 'T00:00:00').toLocaleDateString(LC(), {

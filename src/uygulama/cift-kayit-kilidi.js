@@ -42,7 +42,9 @@ export function baslat() {
       .map(x => ({ ...docToObj(x.document), id: x.document.name.split('/').pop() }));
   };
   kayitKilidiSar = (ad, k) => sar(ad, k);
+  /** @param {unknown} n */
   const tl = n => (Number(n) || 0).toLocaleString(LC()) + ' ₺';
+  /** @param {unknown} s */
   const tarihY = s => {
     try {
       return new Date(s + 'T00:00:00').toLocaleDateString(LC(), { day: 'numeric', month: 'long', year: 'numeric' });
@@ -343,7 +345,7 @@ export function baslat() {
   }
   if (ONAY_ISLEM.sinif_ac) {
     const h = ONAY_ISLEM.sinif_ac;
-    ONAY_ISLEM.sinif_ac = async (a, ek) => {
+    ONAY_ISLEM.sinif_ac = async (a, /** @type {unknown} */ ek) => {
       const d = await db.collection('siniflar').doc(a.id).get();
       if (d.exists && (await sinifAdCakisan(d.data().ad, a.id, d.data().subeId)))
         throw new Error(sinifMesaj(d.data().ad) + ' Önce diğerini kapatın ya da bu sınıfın adını değiştirin.');
@@ -379,6 +381,7 @@ export function baslat() {
       sure = parseFloat(document.getElementById('dp-sure').value),
       studyo = dpStudyoDeger();
     if (!saat || !studyo || !DP_TARIH || !dpKisiId()) return true;
+    /** @param {string} x */
     const dk = x => {
       const m = /^(\d{1,2}):(\d{2})/.exec(x || '');
       return m ? +m[1] * 60 + +m[2] : null;

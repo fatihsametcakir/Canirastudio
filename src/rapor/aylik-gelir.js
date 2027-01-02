@@ -16,6 +16,7 @@ import { ekGelirAdGoster, ekGelirlerListe } from '../hesap/ek-kalemler.js';
 import { egEsc } from '../ortak/metin.js';
 
 // Ayın sınıfları güne (Pazartesi → Pazar), sonra saate, sonra ada göre; günü bilinmeyen en sonda
+/** @param {any[]} gruplar */
 function gelirSinifSirala(gruplar) {
   /** @param {string} ad */
   const sira = ad => {

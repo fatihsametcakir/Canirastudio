@@ -17,6 +17,7 @@ export function baslat() {
         ? ['M', 'T', 'W', 'T', 'F', 'S', 'S']
         : ['P', 'S', 'Ç', 'P', 'C', 'C', 'P'];
   }
+  /** @param {number} y @param {number} m */
   function ayAdi(y, m) {
     try {
       var a = new Date(y, m, 1).toLocaleDateString(LC(), { month: 'long' });
@@ -37,6 +38,7 @@ export function baslat() {
       );
     });
   }
+  /** @param {string} pid */
   function takvimHtml(pid) {
     var yap = {},
       pln = {},

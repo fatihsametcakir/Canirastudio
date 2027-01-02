@@ -82,7 +82,7 @@ export async function giderAyarlariniKaydet(
 }
 
 export function baslat() {
-  ONAY_ISLEM.gider_ayar = async (a, ek) => {
+  ONAY_ISLEM.gider_ayar = async (a, /** @type {unknown} */ ek) => {
     const ref = db.collection('ayarlar').doc(a.docId);
     const d = await ref.get();
     const yeni = { ...(d.exists ? d.data() : {}) };

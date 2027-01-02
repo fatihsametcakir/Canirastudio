@@ -16,6 +16,7 @@ export function baslat() {
     ANINDA =
       KLON +
       ',.takvim-mod-row,.yen-bolum .grp-seg'; /* ANINDA: dokunuşta efektsiz; sürüklemede bırakınca oturur, sonra seçilir */
+  /** @param {Oge} g @param {number} x @param {number} w */
   function ic(g, x, w) {
     if (!g || !g.__kl) return;
     var c = g.__c,
@@ -257,7 +258,7 @@ export function baslat() {
       var ctr = dd.st.x + dd.w / 2,
         hd = dd.bt[0],
         en = 1e9;
-      dd.bt.forEach(function (b) {
+      dd.bt.forEach(function (/** @type {HTMLElement} */ b) {
         var m = Math.abs(b.offsetLeft + b.offsetWidth / 2 - ctr);
         if (m < en) {
           en = m;
@@ -309,7 +310,7 @@ export function baslat() {
     ['touchstart', 'touchend', 'touchmove'].forEach(function (o) {
       c.addEventListener(
         o,
-        function (e) {
+        function (/** @type {Event} */ e) {
           e.stopPropagation();
         },
         { passive: true }

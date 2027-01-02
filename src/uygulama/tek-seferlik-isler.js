@@ -127,6 +127,7 @@ export function baslat() {
         aktif = false,
         mesgul = false,
         yatay = false;
+      /** @param {HTMLElement} el */
       const engel = el => {
         if (document.querySelector('.overlay.open,.drawer-overlay.open,#veri-kontrol,#og-kart-bilgi,.onay-pop-ov'))
           return true;
@@ -139,6 +140,7 @@ export function baslat() {
         }
         return false;
       };
+      /** @param {number} d */
       const koy = d => {
         g.style.opacity = Math.min(1, d / ESIK);
         g.style.transform = 'translate(-50%,' + (Math.min(d, ESIK * 1.3) - 70) + 'px) rotate(' + d * 3 + 'deg)';

@@ -1,7 +1,7 @@
 import { LANG } from '../dil/ceviri.js';
 
 let KEY = 'yazi_boyutu',
-  L = function (tr, en, ru) {
+  L = function (/** @type {unknown} */ tr, /** @type {unknown} */ en, /** @type {unknown} */ ru) {
     return typeof LANG !== 'undefined' && LANG === 'en' ? en : LANG === 'ru' ? ru : tr;
   };
 function vh0() {

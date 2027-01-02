@@ -46,6 +46,7 @@ export async function yoklamaLogAc() {
       '</div>';
   }
 }
+/** @param {string} k */
 export function yoklamaLogFiltre(k) {
   YLOG_FILTRE = k;
   ['hepsi', 'egitmen', 'yonetici', 'asistan', 'ogrenci'].forEach(x =>
@@ -68,6 +69,7 @@ function yoklamaLogCiz() {
       '<div class="empty" style="padding:30px 0;"><div class="empty-text">Henüz günlük kaydı yok. Bu özellikten sonra kaydedilen yoklamalar burada görünür.</div></div>';
     return;
   }
+  /** @param {unknown} x */
   const esc = x =>
     String(x == null ? '' : x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   el.innerHTML = liste

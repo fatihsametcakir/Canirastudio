@@ -98,6 +98,7 @@ export function baslat() {
     var r = e.getBoundingClientRect();
     return r.width ? { left: r.left, top: r.top, width: r.width, height: r.height } : null;
   }
+  /** @param {number} [ms] */
   function bekle(kosul, bitince, ms) {
     var t0 = Date.now(),
       iv = setInterval(function () {

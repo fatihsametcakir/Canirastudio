@@ -12,7 +12,7 @@ export function ata_simdikiZaman(v) {
 }
 
 // Bir hesabı, sanki o andaymışız gibi çalıştırır (rapor ve denetimler için)
-/** @param {string} an */
+/** @param {string} an @param {Function} is */
 export function belirliAnda(an, is) {
   const asil = simdikiZaman;
   simdikiZaman = () => new Date(an);
