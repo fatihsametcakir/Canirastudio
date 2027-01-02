@@ -1,0 +1,56 @@
+{
+ "cekirdek/veritabani.js": [
+  [
+   "if (r.ok) return r.json().then(d => ({ exists: true, data: () => docToObj(d), id }));",
+   "if (r.ok) return r.json().then(d => ({ exists: true, data: () => docToObj(d), id, surum: d.updateTime }));"
+  ],
+  [
+   "if (r.status === 404) return { exists: false, data: () => ({}), id };",
+   "if (r.status === 404) return { exists: false, data: () => ({}), id, surum: '' };"
+  ],
+  [
+   "    // Hepsi birden ya da hiçbiri. ops=",
+   "    // surum (okunan belgenin updateTime'ı) verilirse belge o sürümde değilse hiçbir şey yazılmaz.\n    // Hepsi birden ya da hiçbiri. ops="
+  ],
+  [
+   "? { delete: kok + o.col + '/' + o.id, currentDocument: { exists: true } }",
+   "? { delete: kok + o.col + '/' + o.id, currentDocument: o.surum ? { updateTime: o.surum } : { exists: true } }"
+  ],
+  [
+   "                  updateMask: { fieldPaths: Object.keys(o.update) },\n                  currentDocument: { exists: true }",
+   "                  updateMask: { fieldPaths: Object.keys(o.update) },\n                  currentDocument: o.surum ? { updateTime: o.surum } : { exists: true }"
+  ]
+ ],
+ "cekirdek/firestore.js": [
+  [
+   "      son = new Error((j.error && j.error.message) || 'HTTP ' + r.status);",
+   "      son = Object.assign(new Error((j.error && j.error.message) || 'HTTP ' + r.status), { kod: j.error && j.error.status });"
+  ]
+ ],
+ "ozel-ders/saat-dus-ekle.js": [
+  [
+   "import { ozelDusumUygula } from './dusum-kaydi.js';",
+   "import { cakismadanYaz, dusumYazimi, ozelPaketleriOku, paketleriIsle } from './dusum-kaydi.js';\nimport { ooYeniId } from './paket-odemesi.js';"
+  ],
+  [
+   "    const plan = ozelDusumPlani(p.ogrenciId, miktar, p.id);\n    setSyncing(true);\n    await ozelDusumUygula(plan, tarih);\n    try {\n      await db.collection('ozelSeanslar').add({\n        ogrenciId: p.ogrenciId,\n        paketId: p.id,\n        egitmenId: egitmenId || null,\n        tarih,\n        saat: null,\n        sure: miktar,\n        olusturma: Date.now(),\n        kaynak: 'paket',\n        dusuldu: true,\n        dusumler: plan.dusumler,\n        ...(plan.fazla > 0 ? { fazla: plan.fazla } : {})\n      });\n    } catch (e) {}\n",
+   "    // Ders kaydı ile paket saati birlikte yazılır; ders numarası sabit: cevap kaybolup yeniden denenirse ikinci kez düşmez\n    const dersNo = 'os' + ooYeniId() + Date.now().toString(36);\n    let plan = { dusumler: [], fazla: 0 };\n    setSyncing(true);\n    try {\n      const is = await cakismadanYaz(async () => {\n        if ((await db.collection('ozelSeanslar').doc(dersNo).get()).exists) return null;\n        const surum = await ozelPaketleriOku(p.ogrenciId);\n        plan = ozelDusumPlani(p.ogrenciId, miktar, p.id);\n        return {\n          ops: [\n            {\n              col: 'ozelSeanslar',\n              id: dersNo,\n              add: {\n                ogrenciId: p.ogrenciId,\n                paketId: p.id,\n                egitmenId: egitmenId || null,\n                tarih,\n                saat: null,\n                sure: miktar,\n                olusturma: Date.now(),\n                kaynak: 'paket',\n                dusuldu: true,\n                dusumler: plan.dusumler,\n                ...(plan.fazla > 0 ? { fazla: plan.fazla } : {})\n              }\n            },\n            ...dusumYazimi(plan, surum, tarih)\n          ]\n        };\n      });\n      if (is) paketleriIsle(is.ops);\n    } catch (e) {\n      setSyncing(false);\n      if (btn) btn.disabled = false;\n      alert('Hata: ' + e.message);\n      return;\n    }\n"
+  ]
+ ],
+ "yonetim/silme-kilidi.js": [
+  [
+   "import { ata__ozelKilitSon } from '../ozel-ders/saat-islemleri.js';",
+   "import { ata__ozelKilitSon } from '../ozel-ders/saat-islemleri.js';\nimport { cakismadanYaz, paketleriIsle } from '../ozel-ders/dusum-kaydi.js';"
+  ],
+  [
+   "  ONAY_ISLEM.ozel_ders_iptal = async (a, ek) => {\n    const d = await db.collection('ozelSeanslar').doc(a.id).get();\n    if (!d.exists) throw new OnayGecersiz();\n    const s = { ...d.data(), id: a.id },\n      ops = [],\n      plan = s.dusuldu ? ozelIadePlani(s) : [],\n      yeni = [];\n    ata__ozelKilitSon(Date.now() + 25000);\n    for (const x of plan) {\n      const pd = await db.collection('ozelPaketler').doc(x.paketId).get();\n      if (!pd.exists) continue;\n      const v = pd.data(),\n        y = Math.round(Math.max(0, (Number(v.yapilanSaat) || 0) - x.saat) * 10) / 10,\n        al = { yapilanSaat: y, aktif: y < (Number(v.toplamSaat) || 0) };\n      ops.push({ col: 'ozelPaketler', id: x.paketId, update: al });\n      yeni.push([x.paketId, al]);\n    }\n    const g = ogrenciOlayKaydi(s.ogrenciId, null, null, 'ozel_ders_iptal', null, null, {\n      ...ek,\n      ozet: dersOzet(s) + (a.neden ? ' · ' + NEDEN() + ': ' + a.neden : ''),\n      iptal: {\n        tur: 'ozel_ders',\n        paketId: s.paketId || null,\n        paketler: plan.map(x => x.paketId),\n        neden: a.neden || '',\n        veri: saf(s)\n      }\n    });\n    ops.push({ col: 'ozelSeanslar', id: s.id, sil: true }, { col: 'ogrenciGecmisi', add: g });\n    const ids = await db.atomik(ops);\n    yeni.forEach(([id, al]) => {\n      const p = S.ozelPaketler.find(x => x.id === id);\n      if (p) alanYaz(p, al);\n    });\n    kayitCikar('ozelSeanslar', x => x.id === s.id);\n    kayitEkle('ogrenciGecmisi', { ...g, id: ids[ids.length - 1] });\n    _poll('ozelPaketler');\n    _poll('ozelSeanslar');\n  };\n",
+   "  ONAY_ISLEM.ozel_ders_iptal = async (a, ek) => {\n    const olayNo = 'oi' + ooYeniId() + Date.now().toString(36);\n    let ilk = true;\n    const is = await cakismadanYaz(async () => {\n      const d = await db.collection('ozelSeanslar').doc(a.id).get();\n      if (!d.exists) {\n        // Cevabı kaybolan denememiz yazılmışsa iş bitmiştir; değilse dersi başkası iptal etmiş\n        if (!ilk && (await db.collection('ogrenciGecmisi').doc(olayNo).get()).exists) return null;\n        throw new OnayGecersiz();\n      }\n      ilk = false;\n      const s = { ...d.data(), id: a.id },\n        ops = [],\n        plan = s.dusuldu ? ozelIadePlani(s) : [];\n      ata__ozelKilitSon(Date.now() + 25000);\n      for (const x of plan) {\n        const pd = await db.collection('ozelPaketler').doc(x.paketId).get();\n        if (!pd.exists) continue;\n        const v = pd.data(),\n          y = Math.round(Math.max(0, (Number(v.yapilanSaat) || 0) - x.saat) * 10) / 10;\n        ops.push({\n          col: 'ozelPaketler',\n          id: x.paketId,\n          surum: pd.surum,\n          update: { yapilanSaat: y, aktif: y < (Number(v.toplamSaat) || 0) }\n        });\n      }\n      const g = ogrenciOlayKaydi(s.ogrenciId, null, null, 'ozel_ders_iptal', null, null, {\n        ...ek,\n        ozet: dersOzet(s) + (a.neden ? ' · ' + NEDEN() + ': ' + a.neden : ''),\n        iptal: {\n          tur: 'ozel_ders',\n          paketId: s.paketId || null,\n          paketler: plan.map(x => x.paketId),\n          neden: a.neden || '',\n          veri: saf(s)\n        }\n      });\n      ops.push(\n        { col: 'ozelSeanslar', id: s.id, surum: d.surum, sil: true },\n        { col: 'ogrenciGecmisi', id: olayNo, add: g }\n      );\n      return { ops, g };\n    });\n    if (is) {\n      paketleriIsle(is.ops);\n      kayitEkle('ogrenciGecmisi', { ...is.g, id: olayNo });\n    }\n    kayitCikar('ozelSeanslar', x => x.id === a.id);\n    _poll('ozelPaketler');\n    _poll('ozelSeanslar');\n  };\n"
+  ]
+ ],
+ "yonetim/islem-kaydi-yazma.js": [
+  [
+   "  const x = f.length === 1 && f[0].t === 'd' ? f[0] : null;",
+   "  // Ders işareti ve paket saati artık aynı istekte gider: yalnız ikisi varsa otomatik düşmedir\n  const yalnizca = (x, l) => x.t === 'd' && x.a.every(y => l.includes(y[0]));\n  if (\n    f.some(x => x.c === 'ozelSeanslar' && x.a.some(y => y[0] === 'dusuldu' && y[2] === true)) &&\n    f.every(x =>\n      x.c === 'ozelSeanslar'\n        ? yalnizca(x, ['dusuldu', 'dusumler', 'fazla', 'paketId'])\n        : x.c === 'ozelPaketler' && yalnizca(x, ['yapilanSaat', 'aktif'])\n    )\n  )\n    return true;\n  const x = f.length === 1 && f[0].t === 'd' ? f[0] : null;"
+  ]
+ ]
+}

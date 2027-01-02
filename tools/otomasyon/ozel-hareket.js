@@ -61,7 +61,7 @@ async function kos({ dosya = 'test.html', resim } = {}) {
         const g = await p.evaluate(async () => {
           closeModal('m-ozel-hareket'); const D = c => S[c]; let no = 0; window.alert = () => {}; confirm_ = (a, b, c) => c();
           db.collection = c => ({ add: async v => { const id = 'n' + (++no); D(c).push({ ...v, id }); return { id }; }, doc: id => ({ get: async () => { const x = D(c).find(y => y.id === id); return { exists: !!x, id, data: () => JSON.parse(JSON.stringify(x)) }; }, update: async v => Object.assign(D(c).find(y => y.id === id), JSON.parse(JSON.stringify(v))) }) });
-          db.atomik = async ops => ops.map(o => { if (o.sil) { S[o.col] = S[o.col].filter(x => x.id !== o.id); return o.id; } if (o.update) { Object.assign(S[o.col].find(x => x.id === o.id), o.update); return o.id; } return 'n' + (++no); });
+          db.atomik = async ops => ops.map(o => { if (o.sil) { S[o.col] = S[o.col].filter(x => x.id !== o.id); return o.id; } if (o.update) { Object.assign(S[o.col].find(x => x.id === o.id), o.update); return o.id; } const id = o.id || 'n' + (++no); if (o.col === 'ozelSeanslar') D(o.col).push({ ...JSON.parse(JSON.stringify(o.add)), id }); return id; });
           const s = () => { const z = ozelHareketleri('b'); return z.satirlar.map(r => [r.t.slice(5), r.tur, r.n, r.b]).slice(3).concat([[z.bakiye, z.kalan]]); }, O = [];
           openOzelSaatModal('p3'); OS_VAL = 1.5; await osUygula(); O.push(s());
           openOzelPaketModal('b', 'p3'); document.getElementById('op-yapilan').value = '5'; opKaydetKontrol(); await saveOzelPaket(); await new Promise(r => setTimeout(r, 600)); O.push(s());

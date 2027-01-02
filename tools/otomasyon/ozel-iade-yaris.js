@@ -11,7 +11,7 @@ async function kos({ dosya = 'test.html' } = {}) {
       const vt = { ozelPaketler: { p: { ogrenciId: 'a', toplamSaat: 3, aktif: true, ...pk } }, ozelSeanslar: {} };
       const ders = i => ({ id: i, ogrenciId: 'a', paketId: 'p', tarih: '2026-12-0' + i, saat: '10:00', sure: 1, dusuldu: true, dusumler: [{ paketId: 'p', saat: 1 }] });
       vtD.forEach(i => { vt.ozelSeanslar[i] = ders(i); });
-      db = { collection: c => ({ add: async v => { yaz.push([c, v.olay]); return { id: 'n' }; }, doc: i => ({ get: async () => { if (ag && c === 'ozelSeanslar') throw new Error('Failed to fetch'); const x = (vt[c] || {})[i]; return { exists: !!x, data: () => ({ ...x }) }; }, update: async v => { yaz.push([c, v.yapilanSaat]); Object.assign(vt[c][i], v); } }) }) };
+      db = { collection: c => ({ add: async v => { yaz.push([c, v.olay]); return { id: 'n' }; }, doc: i => ({ get: async () => { if (ag && c === 'ozelSeanslar') throw new Error('Failed to fetch'); const x = (vt[c] || {})[i]; return { exists: !!x, data: () => ({ ...x }) }; }, update: async v => { yaz.push([c, v.yapilanSaat]); Object.assign(vt[c][i], v); } }) }), atomik: async ops => ops.map(o => { yaz.push([o.col, (o.update || o.add).yapilanSaat]); if (o.update) Object.assign(vt[o.col][o.id], o.update); return o.id || 'n'; }) };
       S.ogrenciler = [{ id: 'a', ad: 'Ayşe', soyad: 'Işık', durum: 'aktif' }]; S.ogrenciGecmisi = [];
       S.ozelPaketler = [{ id: 'p', ogrenciId: 'a', toplamSaat: 3, aktif: true, ...pk, ...ekP }]; S.ozelSeanslar = ekD.map(ders);
       await ozelPaketTutarlilikOnar(); return [vt.ozelPaketler.p.yapilanSaat, ozelPaketKalan(S.ozelPaketler[0]), S.ozelSeanslar.length, yaz.filter(x => x[0] === 'ozelPaketler').length];
