@@ -6,9 +6,10 @@
   <div class="field"><label>Öğrenci</label><select id="dp-ogrenci" onchange="dpKisiSecildi('o')"><option value="">— Seçin —</option></select></div>
   <div class="field"><label>Eğitmen ★ (eğitmen ders alıyorsa)</label><select id="dp-ogrenci-eg" onchange="dpKisiSecildi('e')"><option value="">— Seçin —</option></select></div>
   <div class="field"><label>Başlangıç Saati</label><input id="dp-saat" type="time" step="1800"/></div>
-  <div class="field"><label>Süre</label><select id="dp-sure" class="tema-sel" style="width:100%;"><option value="0.5">0.5 saat</option><option value="1" selected>1 saat</option><option value="1.5">1.5 saat</option><option value="2">2 saat</option></select></div>
+  <div class="field"><label>Süre</label><select id="dp-sure" onchange="dpSaatCiz()" class="tema-sel" style="width:100%;"><option value="0.5">0.5 saat</option><option value="1" selected>1 saat</option><option value="1.5">1.5 saat</option><option value="2">2 saat</option></select></div>
   <div class="field"><label>Stüdyo</label><select id="dp-studyo" class="tema-sel" style="width:100%;"><option value="1">Stüdyo 1</option><option value="2">Stüdyo 2</option><option value="3">Stüdyo 3</option></select></div>
   <div id="dp-paket-uyari" style="display:none;font-size:12px;color:var(--accent);background:var(--accentbg);border:1px solid #ff6b6b30;border-radius:var(--radius-sm);padding:8px 10px;margin-bottom:8px;" data-i18n="aktif_paket_olmadan_ders_engel">Bu öğrencinin aktif paketi yok — ders planlanamaz. Önce paket ekleyin.</div>
+  <div id="dp-saat-uyari" style="display:none;font-size:12px;line-height:1.45;color:var(--su-c);background:color-mix(in srgb,var(--su-c) 12%,transparent);border:1px solid color-mix(in srgb,var(--su-c) 38%,transparent);border-radius:var(--radius-sm);padding:8px 10px;margin-bottom:8px;"></div>
   <div id="dp-mevcut" style="display:none;margin-bottom:8px;"></div>
   <div id="dp-hata" class="eksik-mesaj" style="display:none;"></div>
   <div class="form-actions"><button class="btn btn-ghost" onclick="closeModal('m-ders-planla')" data-i18n="btn_iptal">İptal</button><button class="btn btn-accent" id="btn-save-dp" onclick="saveDersPlan()" data-i18n="btn_kaydet">Kaydet</button></div>

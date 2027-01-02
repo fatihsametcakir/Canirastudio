@@ -45,6 +45,20 @@ export function srvMsg(m) {
   if (m === 'Kullanıcı adınızı yazın.') return L3(m, 'Enter your username.', 'Введите имя пользователя.');
   const k = SRV_MESAJLAR[m];
   if (k) return t(k);
+  const s =
+    /^Pakette ([\d.]+) saat kaldı, bu (ders|dersle birlikte planlı dersler) ([\d.]+) saat\. Önce yönetimin yeni paket girmesi gerekir\.$/.exec(
+      m
+    );
+  if (s)
+    return L3(
+      m,
+      s[2] === 'ders'
+        ? `${s[1]} h left in the package, this lesson is ${s[3]} h. The studio must add a new package first.`
+        : `${s[1]} h left in the package, planned lessons including this one: ${s[3]} h. The studio must add a new package first.`,
+      s[2] === 'ders'
+        ? `В пакете осталось ${s[1]} ч, этот урок: ${s[3]} ч. Сначала студия должна добавить новый пакет.`
+        : `В пакете осталось ${s[1]} ч, запланировано вместе с этим уроком: ${s[3]} ч. Сначала студия должна добавить новый пакет.`
+    );
   const x = /^Çok fazla hatalı deneme\. (\d+) (dakika|saniye)/.exec(m);
   if (x)
     return t('srv_kilit')

@@ -77,6 +77,15 @@ const loglar = async () => (await adm.collection('islem_kayitlari').get()).docs.
   c = await cagir({ islem: 'e_sifre', token: et, yeni: 'yenisifre' }); esit('eğitmen şifre', c.kod, 200);
   c = await cagir({ islem: 'e_planla', token: et, ogrenciId: 'o1', tarih: yarin, saat: '15:00', sure: 1, studyo: 1 }); esit('eğitmen planlar', c.kod, 200); const sid = c.v.id;
   c = await cagir({ islem: 'e_plan_duzenle', token: et, id: sid, tarih: yarin, saat: '16:00', sure: 1, studyo: 1 }); esit('eğitmen düzenler', c.kod, 200);
+  // Kalan paket saati yetmiyorsa eğitmen de planlayamaz, uzatamaz; erteleyebilir; yeni paketle açılır
+  await koy('ogrenciler', 'o9', { ad: 'Ece', soyad: 'Ak', durum: 'aktif', tel: '5551119999' }); await koy('ozelPaketler', 'k1', { ogrenciId: 'o9', egitmenIds: ['e1'], toplamSaat: 10, yapilanSaat: 9, tarih: br }); await koy('ozelSeanslar', 'd1', { ogrenciId: 'o9', egitmenId: 'e1', tarih: br, saat: '01:00', sure: 2, dusuldu: true });
+  const pl = (saat, sure) => cagir({ islem: 'e_planla', token: et, ogrenciId: 'o9', tarih: yarin, saat, sure, studyo: 2 }), du = (id, saat, sure) => cagir({ islem: 'e_plan_duzenle', token: et, id, tarih: yarin, saat, sure, studyo: 2 }), SON = ' Önce yönetimin yeni paket girmesi gerekir.';
+  c = await pl('18:00', 2); esit('eğitmen: 1 saati kalana 2 saat', [c.kod, c.v.hata], [409, 'Pakette 1 saat kaldı, bu ders 2 saat.' + SON]);
+  c = await pl('18:00', 1); esit('eğitmen: tam yeten', c.kod, 200); const s9 = c.v.id;
+  c = await pl('20:00', 0.5); esit('eğitmen: diğer planlı ders sayılır', [c.kod, c.v.hata], [409, 'Pakette 1 saat kaldı, bu dersle birlikte planlı dersler 1.5 saat.' + SON]);
+  esit('eğitmen: uzatamaz, erteler', [(await du(s9, '18:00', 2)).kod, (await du(s9, '19:00', 1)).kod], [409, 200]);
+  await koy('ozelPaketler', 'k2', { ogrenciId: 'o9', egitmenIds: ['e1'], toplamSaat: 10, yapilanSaat: 0, tarih: br }); esit('eğitmen: yeni paketle açılır', (await du(s9, '19:00', 2)).kod, 200);
+  for (const [k, i] of [['ozelSeanslar', s9], ['ozelSeanslar', 'd1'], ['ozelPaketler', 'k1'], ['ozelPaketler', 'k2'], ['ogrenciler', 'o9']]) await adm.collection(k).doc(i).delete(); for (const l of (await adm.collection('islem_kayitlari').get()).docs) if (l.data().deg.includes(s9)) await l.ref.delete();
   c = await cagir({ islem: 'e_plan_sil', token: et, id: sid }); esit('eğitmen siler', [c.kod, (await adm.collection('ozelSeanslar').doc(sid).get()).exists], [200, false]);
   // Hepsi sahibin ekranında
   const ekran = k => dene(p, async k => { islemKayitAc(); ikKonuAc(k); await new Promise(r => setTimeout(r, 900)); return [...document.querySelectorAll('#ik-liste .ik-kart')].map(c => c.querySelector('.ik-ust b').textContent + ' | ' + c.querySelector('.ik-alt').textContent); }, k);

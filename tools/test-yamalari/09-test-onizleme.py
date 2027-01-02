@@ -37,17 +37,18 @@ function testEgApiKur(){
       (S.ozelSeanslar||[]).forEach(function(x){if(x.id===haric||x.tarih!==tarih||x.saat==null)return;var c0=dk(x.saat),c1=c0+Math.round((x.sure||1)*60);
         if(!(b0<c1&&c0<b1))return;if(String(x.studyo||1)===String(studyo))sonuc='studyo';else if(x.egitmenId===egId&&!sonuc)sonuc='kendi';});return sonuc;};
     var hata=function(c){return new Error(c==='studyo'?'Bu saatte seçtiğiniz stüdyo dolu. Başka bir stüdyo ya da saat seçin.':'Bu saatte başka bir dersiniz var.');};
+    var yetmez=function(og,sure,haric){var d=ozelSaatDurumu(og,sure,haric);if(d&&d.eksik>0)throw new Error(srvMsg('Pakette '+d.kalan+' saat kaldı, bu '+(d.diger?'dersle birlikte planlı dersler':'ders')+' '+d.toplam+' saat. Önce yönetimin yeni paket girmesi gerekir.'));};
     if(islem==='e_veri')return v;
     if(islem==='e_planla'){
       var paket=(S.ozelPaketler||[]).filter(function(p){return p.ogrenciId===ek.ogrenciId&&(p.egitmenIds||[]).indexOf(egId)>=0&&ozelPaketAktifMi(p);})[0];
       if(!paket)throw new Error('Bu öğrencinin aktif özel ders paketi yok.');
-      var c=cak(ek.tarih,ek.saat,ek.sure,null,ek.studyo);if(c)throw hata(c);
+      var c=cak(ek.tarih,ek.saat,ek.sure,null,ek.studyo);if(c)throw hata(c);yetmez(ek.ogrenciId,ek.sure,null);
       var yeni={ogrenciId:ek.ogrenciId,egitmenId:egId,paketId:paket.id,tarih:ek.tarih,saat:ek.saat,sure:ek.sure,studyo:/^b/.test(String(ek.studyo))?String(ek.studyo):Number(ek.studyo),dusuldu:false,olusturma:Date.now(),kaynak:'egitmen'};
       var r=await db.collection('ozelSeanslar').add(yeni);S.ozelSeanslar.push(Object.assign({id:r.id},yeni));try{_poll('ozelSeanslar');}catch(e){}return {ok:true};
     }
     if(islem==='e_plan_duzenle'){
       var sx=S.ozelSeanslar.find(function(x){return x.id===ek.id;});if(!sx)throw new Error('Ders bulunamadı.');
-      var c2=cak(ek.tarih,ek.saat,ek.sure,ek.id,ek.studyo);if(c2)throw hata(c2);
+      var c2=cak(ek.tarih,ek.saat,ek.sure,ek.id,ek.studyo);if(c2)throw hata(c2);if(ek.sure>(sx.sure||1))yetmez(sx.ogrenciId,ek.sure,ek.id);
       var alan={tarih:ek.tarih,saat:ek.saat,sure:ek.sure,studyo:/^b/.test(String(ek.studyo))?String(ek.studyo):Number(ek.studyo)};
       await db.collection('ozelSeanslar').doc(ek.id).update(alan);Object.assign(sx,alan);try{_poll('ozelSeanslar');}catch(e){}return {ok:true};
     }

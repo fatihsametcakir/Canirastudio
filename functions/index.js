@@ -515,6 +515,15 @@ async function cakisma(E, tarih, saat, sure, haricId, studyo) {
   return kendi ? 'kendi' : (studyoDolu ? 'studyo' : null);
 }
 const cakismaMesaj = (c) => (c === 'studyo' ? 'Bu saatte seçtiğiniz stüdyo dolu. Başka bir stüdyo ya da saat seçin.' : 'Bu saatte başka bir dersiniz var.');
+// Öğrencinin kalan paket saati bu derse ve henüz düşülmemiş diğer planlı derslerine yetmiyorsa nedeni döner (yönetimdeki ozelSaatDurumu ile aynı kural)
+async function saatYetmez(ogrenciId, sure, haricId) {
+  const [pk, se] = await Promise.all(['ozelPaketler', 'ozelSeanslar'].map((k) => db.collection(k).where('ogrenciId', '==', ogrenciId).get()));
+  const y = (n) => Math.round(n * 10) / 10;
+  const kalan = y(pk.docs.map((d) => d.data()).filter(paketAktif).reduce((n, p) => n + kalanSaat(p), 0));
+  const diger = y(se.docs.filter((d) => d.id !== haricId && !d.data().dusuldu).reduce((n, d) => n + (Number(d.data().sure) || 1), 0));
+  if (y(sure + diger) <= kalan) return null;
+  return `Pakette ${kalan} saat kaldı, bu ${diger ? 'dersle birlikte planlı dersler' : 'ders'} ${y(sure + diger)} saat. Önce yönetimin yeni paket girmesi gerekir.`;
+}
 const egitmenKim = async (id) => ({ tip: 'egitmen', id, ad: ((await db.collection('egitmenler').doc(id).get()).data() || {}).ad });
 async function egitmenPlanla(req, res, ot) {
   if (ot.ilkGiris) return hata(res, 403, 'Önce şifrenizi değiştirin.');
@@ -527,6 +536,7 @@ async function egitmenPlanla(req, res, ot) {
   const paket = paketler[0];
   if (!paket) return hata(res, 400, 'Bu öğrencinin sizinle aktif bir özel ders paketi yok.');
   { const c = await cakisma(E, f.tarih, f.saat, f.sure, null, f.studyo); if (c) return hata(res, 409, cakismaMesaj(c)); }
+  { const y = await saatYetmez(ogrenciId, f.sure, null); if (y) return hata(res, 409, y); }
   const ref = db.collection('ozelSeanslar').doc(), yeni = {
     ogrenciId, egitmenId: E, paketId: paket.id, tarih: f.tarih, saat: f.saat, sure: f.sure, studyo: f.studyo,
     dusuldu: false, olusturma: Date.now(), kaynak: 'takvim', planlayan: 'egitmen',
@@ -550,6 +560,8 @@ async function egitmenPlanDuzenle(req, res, ot) {
   const s = await benimPlanSeansi(req, res, ot); if (!s) return;
   const f = planAlanlari(req.body); if (f.hata) return hata(res, 400, f.hata);
   { const c = await cakisma(ot.egitmenId, f.tarih, f.saat, f.sure, s.ref.id, f.studyo); if (c) return hata(res, 409, cakismaMesaj(c)); }
+  // Erteleme serbest; yalnız süre uzuyorsa bakılır
+  if (f.sure > (Number(s.d.sure) || 1)) { const y = await saatYetmez(s.d.ogrenciId, f.sure, s.ref.id); if (y) return hata(res, 409, y); }
   const yeni = { tarih: f.tarih, saat: f.saat, sure: f.sure, studyo: f.studyo }, fark = IK.seansFarki(s.ref.id, s.d, { ...s.d, ...yeni });
   const batch = db.batch(); batch.update(s.ref, yeni);
   if (fark[0].a.length) IK.ekle(db, batch, 'ozel', await egitmenKim(ot.egitmenId), fark, s.d.subeId);

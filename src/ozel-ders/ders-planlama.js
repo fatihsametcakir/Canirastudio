@@ -1,9 +1,10 @@
 import { S } from '../cekirdek/durum.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
 import { L3, LC, t } from '../dil/ceviri.js';
-import { ozelPaketAktifMi } from '../hesap/ozel-ders.js';
+import { ozelPaketAktifMi, ozelPaketKalan } from '../hesap/ozel-ders.js';
 import { ogAsistanMi } from '../ogrenci/ogrenci-bilgi.js';
 import { dpEksikGoster, dpEksikTemizle } from '../ortak/form-denetimi.js';
+import { fmtSaat } from '../ortak/metin.js';
 import { closeModal, openModal } from '../ortak/pencere.js';
 import { seansKisi } from './seans-kisi.js';
 import { egSecilir } from '../yonetim/egitmen-bilgi.js';
@@ -68,6 +69,7 @@ export function otHucreTikla(tarih, saat) {
   document.getElementById('dp-paket-uyari').style.display = 'none';
   document.getElementById('dp-saat').value = saat;
   document.getElementById('dp-sure').value = '1';
+  dpSaatCiz();
   document.getElementById('dp-studyo').innerHTML = '<option value="">' + t('secin') + '</option>' + studyoSecenekleri();
   document.getElementById('dp-studyo').value = ''; // boş gelir, dersi giren seçer
   const dObj = new Date(tarih + 'T00:00:00');
@@ -157,6 +159,74 @@ function dpOgrenciChange() {
   uyari.style.display = og && !paket && !asistanMi ? 'block' : 'none';
   const saveBtn = document.getElementById('btn-save-dp');
   if (saveBtn) saveBtn.disabled = !!(og && !paketVarMi);
+  dpSaatCiz();
+}
+// Öğrencinin bütün aktif paketlerinde kalan saat, bu ders ve henüz düşülmemiş diğer planlı dersleriyle karşılaştırılır
+/** @param {string} ogId @param {number} sure @param {string | null} haricId @returns {{ kalan: number, diger: number, toplam: number, eksik: number } | null} */
+export function ozelSaatDurumu(ogId, sure, haricId) {
+  const paketler = S.ozelPaketler.filter(p => p.ogrenciId === ogId && ozelPaketAktifMi(p));
+  if (!paketler.length) return null; // paketi yoksa ders zaten planlanamaz, kendi uyarısı var
+  const yuvarla = (/** @type {number} */ n) => Math.round(n * 10) / 10,
+    kalan = yuvarla(paketler.reduce((n, p) => n + ozelPaketKalan(p), 0)),
+    diger = yuvarla(
+      S.ozelSeanslar
+        .filter(x => x.ogrenciId === ogId && !x.dusuldu && x.id !== haricId)
+        .reduce((n, x) => n + (Number(x.sure) || 1), 0)
+    ),
+    toplam = yuvarla(sure + diger);
+  return { kalan, diger, toplam, eksik: yuvarla(toplam - kalan) };
+}
+// Kalan paket saati bu dersle birlikte planlı derslere yetmiyorsa ders kaydedilmez (teknik adı: validation rule / guard clause).
+// Zaten planlı dersin günü, saati ya da eğitmeni değişirken (süre uzamıyorsa) yalnız uyarır: ders ertelenebilsin.
+// Saat ders başlarken düşer; o anda paket yetmezse artan saat sonradan girilen pakete geçmez.
+/** @returns {{ metin: string, engel: boolean }} */
+function dpSaatUyarisi() {
+  const yok = { metin: '', engel: false };
+  const ogId = dpKisiId();
+  if (!ogId || ogAsistanMi(seansKisi(ogId))) return yok;
+  const bu = Number(document.getElementById('dp-sure').value) || 1,
+    d = ozelSaatDurumu(ogId, bu, EDIT_DERS_PLAN);
+  if (!d || d.eksik <= 0) return yok;
+  const eski = EDIT_DERS_PLAN ? S.ozelSeanslar.find(x => x.id === EDIT_DERS_PLAN) : null,
+    engel = !(eski && eski.ogrenciId === ogId && bu <= (Number(eski.sure) || 1));
+  const k = fmtSaat(d.kalan),
+    b = fmtSaat(d.toplam),
+    e = fmtSaat(d.eksik);
+  const metin =
+    (d.diger
+      ? L3(
+          `Pakette ${k} saat kaldı, bu dersle birlikte planlı dersler ${b} saat.`,
+          `${k} h left in the package, planned lessons including this one: ${b} h.`,
+          `В пакете осталось ${k} ч, запланировано вместе с этим уроком: ${b} ч.`
+        )
+      : L3(
+          `Pakette ${k} saat kaldı, bu ders ${b} saat.`,
+          `${k} h left in the package, this lesson is ${b} h.`,
+          `В пакете осталось ${k} ч, этот урок: ${b} ч.`
+        )) +
+    ' ' +
+    (engel
+      ? L3('Önce yeni paket girin.', 'Add a new package first.', 'Сначала добавьте новый пакет.')
+      : L3(
+          `Ders saatinden önce yeni paket girin, yoksa ${e} saat paketten düşmez.`,
+          `Add a new package before the lesson starts, otherwise ${e} h will not be deducted.`,
+          `Добавьте новый пакет до начала урока, иначе ${e} ч не спишутся.`
+        ));
+  return { metin, engel };
+}
+/** @returns {boolean} ders kaydedilemez mi */
+export function dpSaatCiz() {
+  const el = document.getElementById('dp-saat-uyari'),
+    kaydet = document.getElementById('btn-save-dp');
+  const { metin: m, engel } = dpSaatUyarisi(),
+    g = m ? 'block' : 'none',
+    renk = engel ? 'var(--accent)' : 'var(--amber)',
+    soluk = engel ? '0.45' : '';
+  if (el.textContent !== m) el.textContent = m;
+  if (el.style.getPropertyValue('--su-c') !== renk) el.style.setProperty('--su-c', renk);
+  if (el.style.display !== g) el.style.display = g;
+  if (kaydet.style.opacity !== soluk) kaydet.style.opacity = soluk;
+  return engel;
 }
 export async function saveDersPlan() {
   const ogId = dpKisiId();
@@ -172,6 +242,10 @@ export async function saveDersPlan() {
   const paket = asistanMi ? null : dpAktifPaket(ogId);
   if (ogId && !paket && !asistanMi) {
     dpEksikGoster(['dp-ogrenci'], t('aktif_paket_olmadan_ders_engel'));
+    return;
+  }
+  if (dpSaatCiz()) {
+    document.getElementById('dp-saat-uyari').scrollIntoView({ block: 'nearest' }); // nedeni kutuda yazıyor
     return;
   }
   const paketEgitmenler = (

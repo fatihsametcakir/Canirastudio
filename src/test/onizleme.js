@@ -1,3 +1,5 @@
+import { ozelSaatDurumu } from '../ozel-ders/ders-planlama.js';
+import { srvMsg } from '../ortak/sunucu.js';
 import { S } from '../cekirdek/durum.js';
 import { alanYaz, kayitCikar, kayitEkle } from '../cekirdek/havuz.js';
 import { bugunTarih } from '../cekirdek/tarih.js';
@@ -208,6 +210,21 @@ export function testEgApiKur() {
           : 'Bu saatte başka bir dersiniz var.'
       );
     };
+    var yetmez = function (/** @type {string} */ og, /** @type {number} */ sure, /** @type {string | null} */ haric) {
+      var d = ozelSaatDurumu(og, sure, haric);
+      if (d && d.eksik > 0)
+        throw new Error(
+          srvMsg(
+            'Pakette ' +
+              d.kalan +
+              ' saat kaldı, bu ' +
+              (d.diger ? 'dersle birlikte planlı dersler' : 'ders') +
+              ' ' +
+              d.toplam +
+              ' saat. Önce yönetimin yeni paket girmesi gerekir.'
+          )
+        );
+    };
     if (islem === 'e_veri') return v;
     if (islem === 'e_planla') {
       var paket = (S.ozelPaketler || []).filter(function (p) {
@@ -216,6 +233,7 @@ export function testEgApiKur() {
       if (!paket) throw new Error('Bu öğrencinin aktif özel ders paketi yok.');
       var c = cak(ek.tarih, ek.saat, ek.sure, null, ek.studyo);
       if (c) throw hata(c);
+      yetmez(ek.ogrenciId, ek.sure, null);
       var yeni = {
         ogrenciId: ek.ogrenciId,
         egitmenId: egId,
@@ -242,6 +260,7 @@ export function testEgApiKur() {
       if (!sx) throw new Error('Ders bulunamadı.');
       var c2 = cak(ek.tarih, ek.saat, ek.sure, ek.id, ek.studyo);
       if (c2) throw hata(c2);
+      if (ek.sure > (sx.sure || 1)) yetmez(sx.ogrenciId || '', ek.sure, ek.id);
       var alan = {
         tarih: ek.tarih,
         saat: ek.saat,
