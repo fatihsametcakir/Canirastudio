@@ -54,7 +54,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add backups/*.json.enc backups/ozet.json
+          # -A: 30 günü dolup silinen eski yedek de kaydedilir (yoksa pull 'unstaged changes' diye durur; 2 Ocak 2027)
+          git add -A -- ':(glob)backups/*.json.enc' backups/ozet.json
           git diff --staged --quiet || git commit -m "Otomatik şifreli yedek: $(date +'%Y-%m-%d')"
           git pull --rebase
           git push
