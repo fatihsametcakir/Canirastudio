@@ -164,7 +164,7 @@ const komut = (c, a, o = {}) => { const r = spawnSync(c, a, { cwd: KOK, encoding
   for (const d of ['test.html', 'index.html']) await adim(`süreli dondurma: 4/8 ders hakkı, kendiliğinden çözülme, taşıma [${d}]`, () => require('./dondurma-sure').kos({ dosya: d }));
   for (const d of ['test.html', 'index.html']) await adim(`ders saatinde düşer: akşam dondurma/iade/taşıma, Türkiye saati [${d}]`, () => require('./ders-saati').kos({ dosya: d }));
   for (const d of ['test.html', 'index.html']) await adim(`yeni ödemede dönemler sırayla seçilir, '—' kutusu yok [${d}]`, () => require('./donem-sira').kos({ dosya: d }));
-  for (const d of ['test.html']) await adim(`özel ders saati iki telefonda da bir kez düşer [${d}]`, () => require('./ozel-iki-telefon').kos({ dosya: d })); // canlıya alınınca 'index.html' de eklenir
+  for (const d of ['test.html', 'index.html']) await adim(`özel ders saati iki telefonda da bir kez düşer [${d}]`, () => require('./ozel-iki-telefon').kos({ dosya: d }));
   for (const d of ['test.html', 'index.html']) await adim(`iptal edilen özel dersin saati geri alınmaz (iki telefon) [${d}]`, () => require('./ozel-iade-yaris').kos({ dosya: d }));
   for (const d of ['test.html', 'index.html']) await adim(`hediyede açıklama zorunlu + özel ders Türkiye saatine göre düşer [${d}]`, () => require('./hediye-not-saat').kos({ dosya: d }));
   for (const d of ['test.html', 'index.html']) await adim(`Sınıf Detayları: ödenmemiş eğitmen tutarı tek satır [${d}]`, () => require('./egitmen-uyari').kos({ dosya: d }));

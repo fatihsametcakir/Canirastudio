@@ -15,7 +15,7 @@ function cek() {
   return o;
 }
 const cekF = '(' + cek + ')()';
-async function gez(b, dosya, hizli, al) {
+async function gez(b, dosya, hizli, al, bekle = 420) { // bekle: fark çıkınca sonraki turlarda 1400 (dokunma alanı betiği 1,2 sn'ye kadar gecikebilir)
   const p = await sayfaAc(b, dosya, { hizliDenetim: true }); await p.clock.setFixedTime(new Date('2026-12-28T09:00:00Z')).catch(() => {});
   await p.evaluate(() => { _poll = () => {}; }); await p.evaluate(veriKur);
   const sayfalar = await p.evaluate(() => [...document.querySelectorAll('.page')].map(x => x.id.replace('pg-', ''))), modaller = await p.evaluate(() => [...document.querySelectorAll('.overlay[id]')].map(x => x.id).sort());
@@ -24,7 +24,7 @@ async function gez(b, dosya, hizli, al) {
   for (const [dil, tema] of hizli === 'ru' ? [['ru', 'white']] : hizli ? [['tr', 'varsayilan']] : [['tr', 'varsayilan'], ['ru', 'white']]) {
     await cag(`LANG='${dil}';applyLang();temaUygula('${tema}');renderAll()`);
     // Dokunma alanı betiği son değişiklikten 350 ms sonra çalışır: ilk ölçüm ondan sonra alınır, sonra ekran durulana kadar beklenir (art arda iki ölçüm aynı). Portal/panel yeni açılırken o betik 1,2 sn'ye kadar gecikebilir (ilk: 1400)
-    const E = async (ad, ilk = 420) => { let son = '', v; for (let i = 0; i < 14; i++) { await p.waitForTimeout(i ? 180 : ilk); v = await p.evaluate(cekF); const y = JSON.stringify(v); if (y === son) break; son = y; } await al(`${dil}|${ad}`, v); };
+    const E = async (ad, ilk = bekle) => { let son = '', v; for (let i = 0; i < 14; i++) { await p.waitForTimeout(i ? 180 : ilk); v = await p.evaluate(cekF); const y = JSON.stringify(v); if (y === son) break; son = y; } await al(`${dil}|${ad}`, v); };
     for (const s of sayfalar) { await temizle(); await cag(`showPage('${s}')`); await E('sayfa ' + s); }
     await temizle(); await cag(`openSinifDetay('s1')`); await E('sınıf detayı'); await cag(`goTo('odemeler');ODEME_ACIK.add('s1');renderOdemeler()`); await E('ödemeler açık');
     await cag(`goTo('ozel')`); await E('özel'); await cag(`ozelSekme('takvim')`); await E('özel takvim'); await cag(`openGiderRaporu()`); await E('gider raporu'); await cag(`openSinifDetaylari()`); await E('sınıf detayları'); await cag(`openAylikGelir()`); await E('aylık gelir'); await cag(`openAylikGelirTrend()`); await E('gelir trendi');
@@ -50,7 +50,7 @@ async function kos({ eski = 'kaynak-test.html', yeni = 'test.html', hizli = fals
       for (const s of new Set([...Object.keys(a.e), ...Object.keys(y.e)])) { oge++; const p = a.e[s] || new Map([['YOK', null]]), q = y.e[s] || new Map([['YOK', null]]); if ([...q.keys()].some(x => p.has(x))) continue;
         const x = [...p.values()].pop(), v = [...q.values()].pop(); if (!x || !v) { f.push(s + (x ? ' YOK' : ' FAZLA')); continue; } const d = []; for (let i = 0; i < Math.max(x.length, v.length); i++) if (x[i] !== v[i]) d.push(x[i] + ' → ' + v[i]); f.push(s + ' { ' + d.slice(0, 4).join(' ; ') + ' }'); }
       if (f.length) H.push([k, f]); } return H; };
-  try { do { tur++; await gez(b, eski, hizli, ekle(A)); await gez(b, yeni, hizli, ekle(Y)); kalan = farklar(); if (tur === 1) oynak = kalan.length; } while (kalan.length && tur < 4); } finally { await b.close(); }
+  try { do { tur++; await gez(b, eski, hizli, ekle(A), tur > 1 ? 1400 : 420); await gez(b, yeni, hizli, ekle(Y), tur > 1 ? 1400 : 420); kalan = farklar(); if (tur === 1) oynak = kalan.length; } while (kalan.length && tur < 4); } finally { await b.close(); }
   return { hatalar: kalan.map(([k, f]) => `  ✗ ${k}: ${f.length} öğe farklı\n      ` + f.slice(0, 4).join('\n      ').slice(0, 900)), ozet: `${A.size} ekran, ${oge} öğe karşılaştırıldı (${tur} tur${tur > 1 ? `; ilk turda ${oynak} ekranda zamana bağlı oynama` : ''})` };
 }
 module.exports = { kos };
