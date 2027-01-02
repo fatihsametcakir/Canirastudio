@@ -1,19 +1,19 @@
 import { ekraniCiz } from '../cekirdek/cizim.js';
 import { PAGE, S } from '../cekirdek/durum.js';
-import { alanYaz, kayitCikar } from '../cekirdek/havuz.js';
+import { alanYaz, kayitCikar, kayitEkle, listeDene } from '../cekirdek/havuz.js';
 import { simdikiZaman } from '../cekirdek/saat.js';
 import { _poll, db } from '../cekirdek/veritabani.js';
-import { ozelDusumPlani, ozelIadePlani, ozelPaketAktifMi } from '../hesap/ozel-ders.js';
+import { ozelIadePlani, ozelPaketAktifMi } from '../hesap/ozel-ders.js';
 import { ogAsistanMi } from '../ogrenci/ogrenci-bilgi.js';
 import { showToast } from '../ortak/bildirim-kutusu.js';
 import { dpAktifPaket } from './ders-planlama.js';
 import { seansKisi } from './seans-kisi.js';
-import { ozelDusumUygula, ozelPaketTazele } from './dusum-kaydi.js';
+import { cakismadanYaz, dusumHazirla, ozelPaketTazele, ozelPaketleriOku, paketleriIsle } from './dusum-kaydi.js';
 import { PORTAL_OG_ID } from '../portal/durum.js';
 import { yazabilir } from '../cekirdek/yetki.js';
 import { SAAT_ESIT } from '../uygulama/saat-esitleme.js';
 import { ozelSaatDuzelt } from './ders-durumu.js';
-import { ogrenciOlayEkle } from '../ogrenci/olay-kaydi.js';
+import { ogrenciOlayKaydi } from '../ogrenci/olay-kaydi.js';
 import { fmtSaat } from '../ortak/metin.js';
 
 let _ozelKilitSon = 0; // iade+silme sürerken otomatik onarım araya girip saati geri eklemesin
@@ -64,6 +64,12 @@ export async function ozelPaketAktifOnar() {
     alert('Özel ders paketlerinde "aktif" durumu saatlerle uyuşmuyordu, düzeltildi:\n\n' + satirlar.join('\n'));
   }
 }
+/** @param {OzelSeans} s @param {number} simdi */
+function dersZamaniGeldi(s, simdi) {
+  if (!s.tarih || !s.saat) return false;
+  const z = new Date(s.tarih + 'T' + ozelSaatDuzelt(s.saat) + ':00').getTime();
+  return !isNaN(z) && z <= simdi;
+}
 // Ders saati geçen takvim seanslarını otomatik olarak paketten düşer
 export let OT_ISLENEN = new Set();
 export function otOtoDusKontrol() {
@@ -75,8 +81,7 @@ export function otOtoDusKontrol() {
   S.ozelSeanslar.forEach(s => {
     if (s.dusuldu || !s.tarih || !s.saat) return;
     if (OT_ISLENEN.has(s.id)) return;
-    const dt = new Date(s.tarih + 'T' + ozelSaatDuzelt(s.saat) + ':00');
-    if (isNaN(dt.getTime()) || dt.getTime() > simdi) return;
+    if (!dersZamaniGeldi(s, simdi)) return;
     // paketId kayıtlı değilse (o an aktif paket yoktu ya da değişti), o öğrencinin şu anki aktif paketini bul
     let paketId = s.paketId;
     if (!paketId && ogAsistanMi(seansKisi(s.ogrenciId))) {
@@ -101,41 +106,37 @@ export function otOtoDusKontrol() {
     OT_ISLENEN.add(s.id);
     (async () => {
       try {
-        // Başka cihaz/sekme bu dersi zaten düşmüş mü? (çift düşmeyi önler)
-        const taze = await db.collection('ozelSeanslar').doc(s.id).get();
-        if (taze.exists && taze.data().dusuldu) {
-          alanYaz(s, taze.data());
-          return;
-        }
-        let p = S.ozelPaketler.find(x => x.id === paketId);
-        if (!p) {
-          // kayıtlı paket bulunamadı (silinmiş/değişmiş): öğrencinin aktif paketine düş, yoksa işaretleme ve bekle
-          const ap = dpAktifPaket(s.ogrenciId);
-          if (!ap) {
-            OT_ISLENEN.delete(s.id);
-            return;
+        const is = await cakismadanYaz(async () => {
+          const taze = await db.collection('ozelSeanslar').doc(s.id).get();
+          if (!taze.exists) {
+            kayitCikar('ozelSeanslar', x => x.id === s.id); // başka telefonda silinmiş: paketten düşmez
+            return null;
           }
-          p = ap;
-          paketId = ap.id;
-        }
-        if (p) {
-          for (const x of S.ozelPaketler.filter(x => x.ogrenciId === s.ogrenciId)) await ozelPaketTazele(x);
-          const plan = ozelDusumPlani(/** @type {string} */ (s.ogrenciId), Number(s.sure) || 1, paketId);
+          const v = taze.data();
+          alanYaz(s, { ...v, dusuldu: !!v.dusuldu });
+          if (v.dusuldu || !dersZamaniGeldi(s, simdi)) return null; // başka telefon düşmüş ya da dersi ileri almış
+          const ogId = /** @type {string} */ (v.ogrenciId),
+            okunan = await ozelPaketleriOku(ogId);
+          // kayıtlı paket bulunamazsa (silinmiş/değişmiş) öğrencinin aktif paketine düşer; o da yoksa ders bekler
+          const p =
+            okunan.liste.find(x => x.id === (v.paketId || paketId)) ||
+            listeDene('ozelPaketler', okunan.liste, () => dpAktifPaket(ogId));
+          if (!p) return null;
+          const { plan, ops } = dusumHazirla(okunan, ogId, Number(v.sure) || 1, p.id);
           const guncel = {
             dusuldu: true,
-            paketId,
+            paketId: p.id,
             dusumler: plan.dusumler,
             ...(plan.fazla > 0 ? { fazla: plan.fazla } : {})
           };
-          // Önce dersi "düşüldü" olarak işaretle, sonra pakete yansıt; paket güncellenemezse işareti geri al
-          await db.collection('ozelSeanslar').doc(s.id).update(guncel);
-          try {
-            await ozelDusumUygula(plan, /** @type {any} */ (null));
-          } catch (e) {
-            await db.collection('ozelSeanslar').doc(s.id).update({ dusuldu: false });
-            throw e;
-          }
-          alanYaz(s, guncel); // ekran poll'unu beklemeden güncellensin
+          return {
+            guncel,
+            ops: [{ col: 'ozelSeanslar', id: s.id, surum: taze.surum, update: guncel }, ...ops]
+          };
+        });
+        if (is) {
+          alanYaz(s, is.guncel); // ekran poll'unu beklemeden güncellensin
+          paketleriIsle(is.ops);
         }
         _poll('ozelPaketler');
         _poll('ozelSeanslar');
@@ -195,29 +196,35 @@ export async function ozelPaketTutarlilikOnar() {
   _ozelOnarimSuruyor = true;
   try {
     for (const p of adaylar) {
-      await ozelPaketTazele(p);
+      const pd = await db.collection('ozelPaketler').doc(p.id).get();
+      if (!pd.exists) continue;
+      const v = pd.data();
+      alanYaz(p, { yapilanSaat: v.yapilanSaat, toplamSaat: v.toplamSaat, aktif: v.aktif });
       const dusulen = await ozelTazeDusulen(p.id); // paketten SONRA okunur: arada iptal edilen ders sayılmaz
       if (!dusulen) continue;
-      const hedef = Math.round(Math.min(Number(p.toplamSaat) || 0, dusulen + (Number(p.bazSaat) || 0)) * 10) / 10;
-      if (hedef - (Number(p.yapilanSaat) || 0) <= 0.01) continue;
-      const toplamS = Number(p.toplamSaat) || 0,
-        eskiYapilan = Number(p.yapilanSaat) || 0;
-      await db
-        .collection('ozelPaketler')
-        .doc(p.id)
-        .update({ yapilanSaat: hedef, aktif: hedef < toplamS });
-      alanYaz(p, { yapilanSaat: hedef, aktif: hedef < toplamS });
+      const toplamS = Number(v.toplamSaat) || 0,
+        eskiYapilan = Number(v.yapilanSaat) || 0,
+        hedef = Math.round(Math.min(toplamS, dusulen + (Number(v.bazSaat) || 0)) * 10) / 10;
+      if (hedef - eskiYapilan <= 0.01) continue;
+      const alan = { yapilanSaat: hedef, aktif: hedef < toplamS },
+        /** @type {any[]} */ ops = [{ col: 'ozelPaketler', id: p.id, surum: pd.surum, update: alan }],
+        olay =
+          p.ogrenciId &&
+          ogrenciOlayKaydi(
+            p.ogrenciId,
+            null,
+            null,
+            'ozel_paket_esitlendi',
+            fmtSaat(eskiYapilan) + '/' + fmtSaat(toplamS),
+            fmtSaat(hedef) + '/' + fmtSaat(toplamS),
+            { ozet: fmtSaat(eskiYapilan) + ' → ' + fmtSaat(hedef) + ' / ' + fmtSaat(toplamS) + ' (otomatik)' }
+          );
+      if (olay) ops.push({ col: 'ogrenciGecmisi', add: olay }); // öğrenci geçmişi saatle birlikte yazılır
+      // Paket okunduğundan beri değiştiyse veritabanı reddeder; sonraki yenilemede baştan bakılır
+      const ids = await db.atomik(ops);
+      alanYaz(p, alan);
+      if (olay) kayitEkle('ogrenciGecmisi', { ...olay, id: ids[1] });
       const og = S.ogrenciler.find(o => o.id === p.ogrenciId);
-      if (p.ogrenciId)
-        await ogrenciOlayEkle(
-          p.ogrenciId,
-          null,
-          null,
-          'ozel_paket_esitlendi',
-          fmtSaat(eskiYapilan) + '/' + fmtSaat(toplamS),
-          fmtSaat(hedef) + '/' + fmtSaat(toplamS),
-          { ozet: fmtSaat(eskiYapilan) + ' → ' + fmtSaat(hedef) + ' / ' + fmtSaat(toplamS) + ' (otomatik)' }
-        ); // öğrenci geçmişine de yazılır
       showToast(
         (og ? og.ad : 'Paket') + ': paket saati derslerle eşitlendi (' + fmtSaat(hedef) + '/' + fmtSaat(toplamS) + ')',
         'success'

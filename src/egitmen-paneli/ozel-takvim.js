@@ -295,7 +295,7 @@ function uyariHesapla() {
     );
   }
 }
-/** @param {string} id @param {Tarih} [tarih0] @param {string} [saat0] */
+/** @param {string | null} [id] @param {Tarih} [tarih0] @param {string} [saat0] */
 export function egDersForm(id, tarih0, saat0) {
   ata_EG_DUZENLE(id || null);
   var x = id

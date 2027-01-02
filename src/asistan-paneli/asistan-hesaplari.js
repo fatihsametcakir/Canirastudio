@@ -101,7 +101,7 @@ export function asSifreOner() {
     i.value = s;
   }
 }
-/** @param {string} id */
+/** @param {string} [id] @param {boolean} [sadeceSifre] */
 export function asHesapForm(id, sadeceSifre) {
   const h = id ? ASH.find(x => x.id === id) : null;
   ASH_DUZ = id || null;

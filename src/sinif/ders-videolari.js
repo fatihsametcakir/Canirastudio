@@ -14,7 +14,7 @@ export const VIDEO_CACHE = {};
 // ── DERS VİDEOLARI ──────────────────────────────────────
 let EDIT_VIDEO_SINIF = null;
 export let VS_ACIK = new Set();
-/** @param {string} id */
+/** @param {string} [id] */
 export function openVideoSinifModal(id) {
   EDIT_VIDEO_SINIF = id || null;
   if (id) {

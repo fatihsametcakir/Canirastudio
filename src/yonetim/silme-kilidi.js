@@ -16,6 +16,7 @@ import { showToast } from '../ortak/bildirim-kutusu.js';
 import { ozelDersIptalAc } from '../ozel-ders/ozel-ders-iptali.js';
 import { OO_PAKET, ooYeniId } from '../ozel-ders/paket-odemesi.js';
 import { ata__ozelKilitSon } from '../ozel-ders/saat-islemleri.js';
+import { cakismadanYaz, paketleriIsle } from '../ozel-ders/dusum-kaydi.js';
 import { DANS_TASLAK, dansListe } from '../sinif/dans-turleri.js';
 import { ogrenciOlayKaydi } from '../ogrenci/olay-kaydi.js';
 import { fmtSaat } from '../ortak/metin.js';
@@ -109,41 +110,54 @@ export function baslat() {
     _poll('ozelSeanslar');
   };
   ONAY_ISLEM.ozel_ders_iptal = async (/** @type {{ id: string, neden: string }} */ a, /** @type {OnayEki} */ ek) => {
-    const d = await db.collection('ozelSeanslar').doc(a.id).get();
-    if (!d.exists) throw new OnayGecersiz();
-    const s = { ...d.data(), id: a.id },
-      ops = [],
-      plan = s.dusuldu ? ozelIadePlani(s) : [],
-      yeni = [];
-    ata__ozelKilitSon(Date.now() + 25000);
-    for (const x of plan) {
-      const pd = await db.collection('ozelPaketler').doc(x.paketId).get();
-      if (!pd.exists) continue;
-      const v = pd.data(),
-        y = Math.round(Math.max(0, (Number(v.yapilanSaat) || 0) - x.saat) * 10) / 10,
-        al = { yapilanSaat: y, aktif: y < (Number(v.toplamSaat) || 0) };
-      ops.push({ col: 'ozelPaketler', id: x.paketId, update: al });
-      yeni.push([x.paketId, al]);
-    }
-    const g = ogrenciOlayKaydi(s.ogrenciId, null, null, 'ozel_ders_iptal', null, null, {
-      ...ek,
-      ozet: dersOzet(s) + (a.neden ? ' · ' + NEDEN() + ': ' + a.neden : ''),
-      iptal: {
-        tur: 'ozel_ders',
-        paketId: s.paketId || null,
-        paketler: plan.map(x => x.paketId),
-        neden: a.neden || '',
-        veri: saf(s)
+    const olayNo = 'oi' + ooYeniId() + Date.now().toString(36);
+    let ilk = true;
+    const is = await cakismadanYaz(async () => {
+      const d = await db.collection('ozelSeanslar').doc(a.id).get();
+      if (!d.exists) {
+        // Cevabı kaybolan denememiz yazılmışsa iş bitmiştir; değilse dersi başkası iptal etmiş
+        if (!ilk && (await db.collection('ogrenciGecmisi').doc(olayNo).get()).exists) return null;
+        throw new OnayGecersiz();
       }
+      ilk = false;
+      const s = { ...d.data(), id: a.id },
+        ops = [],
+        plan = s.dusuldu ? ozelIadePlani(s) : [];
+      ata__ozelKilitSon(Date.now() + 25000);
+      for (const x of plan) {
+        const pd = await db.collection('ozelPaketler').doc(x.paketId).get();
+        if (!pd.exists) continue;
+        const v = pd.data(),
+          y = Math.round(Math.max(0, (Number(v.yapilanSaat) || 0) - x.saat) * 10) / 10;
+        ops.push({
+          col: 'ozelPaketler',
+          id: x.paketId,
+          surum: pd.surum,
+          update: { yapilanSaat: y, aktif: y < (Number(v.toplamSaat) || 0) }
+        });
+      }
+      const g = ogrenciOlayKaydi(s.ogrenciId, null, null, 'ozel_ders_iptal', null, null, {
+        ...ek,
+        ozet: dersOzet(s) + (a.neden ? ' · ' + NEDEN() + ': ' + a.neden : ''),
+        iptal: {
+          tur: 'ozel_ders',
+          paketId: s.paketId || null,
+          paketler: plan.map(x => x.paketId),
+          neden: a.neden || '',
+          veri: saf(s)
+        }
+      });
+      ops.push(
+        { col: 'ozelSeanslar', id: s.id, surum: d.surum, sil: true },
+        { col: 'ogrenciGecmisi', id: olayNo, add: g }
+      );
+      return { ops, g };
     });
-    ops.push({ col: 'ozelSeanslar', id: s.id, sil: true }, { col: 'ogrenciGecmisi', add: g });
-    const ids = await db.atomik(ops);
-    yeni.forEach(([id, al]) => {
-      const p = S.ozelPaketler.find(x => x.id === id);
-      if (p) alanYaz(p, al);
-    });
-    kayitCikar('ozelSeanslar', x => x.id === s.id);
-    kayitEkle('ogrenciGecmisi', { ...g, id: ids[ids.length - 1] });
+    if (is) {
+      paketleriIsle(is.ops);
+      kayitEkle('ogrenciGecmisi', { ...is.g, id: olayNo });
+    }
+    kayitCikar('ozelSeanslar', x => x.id === a.id);
     _poll('ozelPaketler');
     _poll('ozelSeanslar');
   };

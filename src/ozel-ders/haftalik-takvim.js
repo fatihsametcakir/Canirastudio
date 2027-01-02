@@ -39,7 +39,7 @@ export function otEgitmenSec(v) {
   OT_EGITMEN = v;
   renderOzelTakvim();
 }
-/** @param {string} k @param {boolean} haftaSifirla */
+/** @param {string} k @param {boolean} [haftaSifirla] */
 export function ozelSekme(k, haftaSifirla) {
   ata_OZEL_SEKME(k);
   const tk = k === 'takvim';

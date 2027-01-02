@@ -209,7 +209,7 @@ export function telafiOnizle() {
       ' активных учеников с пакетом теряют 1 занятие, окончание пакета сдвигается на 1 занятие раньше. Заработок тренера не меняется.'
   );
 }
-/** @param {boolean} onayli */
+/** @param {boolean} [onayli] */
 export async function telafiKaydet(onayli) {
   const c = _TEL;
   if (!c) return;

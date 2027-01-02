@@ -127,7 +127,7 @@ export function dersIptalOnizle() {
   btn.style.opacity = '1';
   ozet.textContent = `${sinifIds.length} sınıf, ${tarihler.length} hafta: ${etkilenen} paketli aktif öğrencinin ders zinciri ${tarihler.length} hafta kayacak, iptal haftasının hakediş geliri sonraki ders gününe geçecek.`;
 }
-/** @param {boolean} onayli */
+/** @param {boolean} [onayli] */
 export async function dersIptalKaydet(onayli) {
   const c = _IPTAL_CTX;
   if (!c) return;

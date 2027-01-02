@@ -41,13 +41,14 @@ function serbestMi(ts, p, sf, d) {
   return p.getTypeChecker().typeToString(p.getTypeChecker().getTypeAtLocation(n)).split(' | ').every(x => ['Date', 'boolean', 'true', 'false', 'SayiYaziOlabilir', 'string', 'number'].includes(x)) && p.getTypeChecker().typeToString(p.getTypeChecker().getTypeAtLocation(n)) !== 'string';
 }
 
-function kos({ ekDosya = {}, yalniz = '' } = {}) {
+// ekKok: diskte olmayan ek giriş dosyaları (tools/dugme-denetimi.js); verilirse yalnız onlar denetlenir, {dosya: [[satır, mesaj]]} döner
+function kos({ ekDosya = {}, yalniz = '', ekKok = null } = {}) {
   const ts = bul('typescript');
   const ortak = {
     allowJs: true, checkJs: true, noEmit: true, strict: true, skipLibCheck: true, types: [], target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext,
     moduleResolution: ts.ModuleResolutionKind.Bundler, lib: ['lib.es2023.d.ts', 'lib.dom.d.ts', 'lib.dom.iterable.d.ts'],
   };
-  const hatalar = []; let dosya = 0, siki = 0;
+  const hatalar = [], ekHata = {}; let dosya = 0, siki = 0;
   let tursuz = 0;
   const denetle = (ek, serbest, secilen, say) => {
     const ayar = { ...ortak, ...ek }, ev = ts.createCompilerHost(ayar), asilOku = ev.readFile; // ekDosya: denetimin kendi testinde bozuk kaynak denemek için
@@ -56,11 +57,12 @@ function kos({ ekDosya = {}, yalniz = '' } = {}) {
       let m = asilOku(f); if (serbest && /lib\.(dom|es5)\.d\.ts$/.test(f)) EKRAN_SERBEST.forEach(([a, b]) => { m = m.replace(a, b); });
       return m;
     };
-    ev.readFile = oku;
+    ev.readFile = oku; const varMi = ev.fileExists; ev.fileExists = f => path.relative(SRC, path.resolve(f)).split(path.sep).join('/') in ekDosya || varMi(f);
     ev.getSourceFile = (f, dil) => { const m = oku(f); return m === undefined ? undefined : ts.createSourceFile(f, m, dil, true); };
-    const p = ts.createProgram(['tipler.d.ts', 'giris-test.js', 'giris.js'].map(f => path.join(SRC, f)), ayar, ev);
+    const p = ts.createProgram(['tipler.d.ts', 'giris-test.js', 'giris.js', ...(ekKok || [])].map(f => path.join(SRC, f)), ayar, ev);
     for (const sf of p.getSourceFiles()) {
       const ad = path.relative(SRC, sf.fileName).split(path.sep).join('/'); if (ad.startsWith('..')) continue;
+      if (ekKok && !ekKok.includes(ad)) continue;
       const klasor = ad.split('/')[0]; if (!secilen(klasor)) continue;
       if (!say) { dosya++; if (!serbest) siki++; }
       if (yalniz && klasor !== yalniz) continue;
@@ -68,13 +70,15 @@ function kos({ ekDosya = {}, yalniz = '' } = {}) {
         if (say) { if ([7006, 7019, 7031].includes(d.code)) tursuz++; continue; }
         if (d.category !== 1 || (serbest && serbestMi(ts, p, sf, d))) continue;
         const mesaj = ts.flattenDiagnosticMessageText(d.messageText, '\n').split('\n')[0], { line } = sf.getLineAndCharacterOfPosition(d.start || 0);
+        if (ekKok) { (ekHata[ad] = ekHata[ad] || []).push([line, mesaj]); continue; }
         const alan = [2339, 2551].includes(d.code) && /^Property '(.+?)' does not exist on type '([A-Z]\w+)'/.exec(mesaj);
         hatalar.push(`  ✗ src/${ad}:${line + 1} ${alan ? `${alan[2]} kaydında "${alan[1]}" alanı yok (yazım hatası mı? yeni alansa src/tipler.d.ts'e ekle)` : mesaj} [TS${d.code}]`);
       }
     }
   };
-  denetle({}, false, k => SIKI.includes(k));
+  if (!ekKok) denetle({}, false, k => SIKI.includes(k));
   denetle({ noImplicitAny: false, noImplicitThis: false, useUnknownInCatchVariables: false, strictBindCallApply: false }, true, k => !SIKI.includes(k));
+  if (ekKok) return ekHata;
   if (!yalniz && !Object.keys(ekDosya).length) {
     denetle({}, false, () => true, true);
     if (tursuz > TURSUZ_TAVAN) hatalar.push(`  ✗ türü yazılmamış giriş ${tursuz} (en çok ${TURSUZ_TAVAN}): yeni işlevin girişlerine @param ile tür yaz`);

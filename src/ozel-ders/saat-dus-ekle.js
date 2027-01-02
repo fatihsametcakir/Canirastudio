@@ -10,7 +10,8 @@ import { ozelPaketDuzenIzi, ozelPaketFarklar } from './paket-duzenleme-izi.js';
 import { ozelSaatIz } from './saat-hareketleri.js';
 import { fmtSaat } from '../ortak/metin.js';
 import { setSyncing } from '../cekirdek/cizim.js';
-import { ozelDusumUygula } from './dusum-kaydi.js';
+import { cakismadanYaz, dusumHazirla, ozelPaketleriOku, paketleriIsle } from './dusum-kaydi.js';
+import { ooYeniId } from './paket-odemesi.js';
 
 let CUR_PAKET_EGITMENLER = [];
 /** @param {string | null} paketId */
@@ -129,24 +130,45 @@ export async function osUygula() {
       egitmenId = CUR_PAKET_EGITMENLER[0].id;
     }
     // Ders seçili paketin kalan saatinden uzunsa kalan kısım öğrencinin diğer paketinden düşülür
-    const plan = ozelDusumPlani(p.ogrenciId, miktar, p.id);
+    // Ders kaydı ile paket saati birlikte yazılır; ders numarası sabit: cevap kaybolup yeniden denenirse ikinci kez düşmez
+    const dersNo = 'os' + ooYeniId() + Date.now().toString(36);
+    let plan = /** @type {DusumPlani} */ ({ dusumler: [], fazla: 0 });
     setSyncing(true);
-    await ozelDusumUygula(plan, tarih);
     try {
-      await db.collection('ozelSeanslar').add({
-        ogrenciId: p.ogrenciId,
-        paketId: p.id,
-        egitmenId: egitmenId || null,
-        tarih,
-        saat: null,
-        sure: miktar,
-        olusturma: Date.now(),
-        kaynak: 'paket',
-        dusuldu: true,
-        dusumler: plan.dusumler,
-        ...(plan.fazla > 0 ? { fazla: plan.fazla } : {})
+      const is = await cakismadanYaz(async () => {
+        if ((await db.collection('ozelSeanslar').doc(dersNo).get()).exists) return null;
+        const h = dusumHazirla(await ozelPaketleriOku(p.ogrenciId), p.ogrenciId, miktar, p.id, tarih);
+        plan = h.plan;
+        return {
+          ops: [
+            {
+              col: 'ozelSeanslar',
+              id: dersNo,
+              add: {
+                ogrenciId: p.ogrenciId,
+                paketId: p.id,
+                egitmenId: egitmenId || null,
+                tarih,
+                saat: null,
+                sure: miktar,
+                olusturma: Date.now(),
+                kaynak: 'paket',
+                dusuldu: true,
+                dusumler: plan.dusumler,
+                ...(plan.fazla > 0 ? { fazla: plan.fazla } : {})
+              }
+            },
+            ...h.ops
+          ]
+        };
       });
-    } catch (e) {}
+      if (is) paketleriIsle(is.ops);
+    } catch (e) {
+      setSyncing(false);
+      if (btn) btn.disabled = false;
+      alert('Hata: ' + e.message);
+      return;
+    }
     _poll('ozelPaketler');
     _poll('ozelSeanslar');
     setSyncing(false);

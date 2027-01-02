@@ -131,14 +131,15 @@ export function baslat() {
           yazmaReddi(col, 'delete') || fsFetch(`${FS_API}/${col}/${id}?key=${FS_KEY}`, { method: 'DELETE' }),
         get: () =>
           fsFetch(`${FS_API}/${col}/${id}?key=${FS_KEY}`).then(r => {
-            if (r.ok) return r.json().then(d => ({ exists: true, data: () => docToObj(d), id }));
-            if (r.status === 404) return { exists: false, data: () => ({}), id };
+            if (r.ok) return r.json().then(d => ({ exists: true, data: () => docToObj(d), id, surum: d.updateTime }));
+            if (r.status === 404) return { exists: false, data: () => ({}), id, surum: /** @type {any} */ ('') };
             throw new Error('Firestore okuma hatası (' + r.status + ')'); // yetki/ağ hatası "belge yok" sayılmaz
           }),
         _col: col,
         _id: id
       })
     }),
+    // surum (okunan belgenin updateTime'ı) verilirse belge o sürümde değilse hiçbir şey yazılmaz.
     // Hepsi birden ya da hiçbiri. ops=[{col,id,update}|{col,add}]; yeni belgenin numarası burada üretilir, tekrar denemede ikinci kayıt açılmaz
     atomik: async ops => {
       const kok = 'projects/' + FS_PROJECT + '/databases/(default)/documents/',
@@ -155,7 +156,10 @@ export function baslat() {
       await fsTopluCommit(
         ops.map((o, /** @type {SayiYaziOlabilir} */ i) =>
           o.sil
-            ? { delete: kok + o.col + '/' + o.id, currentDocument: { exists: true } }
+            ? {
+                delete: kok + o.col + '/' + o.id,
+                currentDocument: o.surum ? { updateTime: o.surum } : { exists: true }
+              }
             : o.add
               ? {
                   update: { name: kok + o.col + '/' + ids[i], fields: objToFields(o.add) },
@@ -164,7 +168,7 @@ export function baslat() {
               : {
                   update: { name: kok + o.col + '/' + o.id, fields: objToFields(o.update) },
                   updateMask: { fieldPaths: Object.keys(o.update) },
-                  currentDocument: { exists: true }
+                  currentDocument: o.surum ? { updateTime: o.surum } : { exists: true }
                 }
         )
       );

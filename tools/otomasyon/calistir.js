@@ -79,6 +79,9 @@ const komut = (c, a, o = {}) => { const r = spawnSync(c, a, { cwd: KOK, encoding
   adim('ortak veri denetimi: yalnız kendi kapısından değişir', () => require('../havuz-denetimi').kos());
   // Uygulamayı açmaz, kaynağı okur (teknik adı: static type checking)
   adim('tür denetimi: kaynağın bütün klasörlerinde uyarı yok', () => require('../tur-denetimi').kos());
+  // onclick="…" yazılarının içi: işlev var mı, doğru giriş veriliyor mu (teknik adı: static analysis of inline handlers)
+  adim('düğme denetimi: her düğmenin çağırdığı işlev var ve girişleri doğru', () => require('../dugme-denetimi').kos());
+  adim('düğme denetimi bozuk düğmeyi yakalıyor mu', () => require('../dugme-denetimi').kendiniDene());
   adim('tür denetimi bozuk kaynağı yakalıyor mu', () => require('../tur-denetimi').kendiniDene());
   for (const t of ['eg-odeme-test.js', 'sube-gelir-test.js', 'asistan-test.js', 'ogrenci-yoklama-test.js']) {
     await adim('sunucu/hesap birim testi: ' + t, () => { const r = komut('node', ['tools/' + t]); return { hatalar: r.kod === 0 ? [] : ['  ✗ ' + r.cikti.split('\n').slice(-5).join('\n    ')] }; });

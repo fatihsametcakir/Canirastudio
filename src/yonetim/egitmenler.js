@@ -152,7 +152,7 @@ export async function egitmenAyarKaydet() {
   }
   setSyncing(false);
 }
-/** @param {string} id */
+/** @param {string} [id] */
 export function egitmenEkleModal(id) {
   ata_EDIT_EGITMEN(id || null);
   const e = id ? S.egitmenler.find(x => x.id === id) : null;

@@ -19,7 +19,7 @@ export function demoGiris() {
   dm.style.zIndex = '99999';
   document.body.style.overflow = 'hidden';
 }
-/** @param {string} ogId */
+/** @param {string | null} ogId */
 export function demoOgrenciSec(ogId) {
   closeModal('m-demo-sec');
   let og;

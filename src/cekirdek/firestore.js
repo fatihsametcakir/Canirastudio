@@ -102,7 +102,9 @@ export async function fsTopluCommit(writes) {
       });
       if (r.ok) return;
       const j = await r.json().catch(() => ({}));
-      son = new Error((j.error && j.error.message) || 'HTTP ' + r.status);
+      son = Object.assign(new Error((j.error && j.error.message) || 'HTTP ' + r.status), {
+        kod: j.error && j.error.status
+      });
       kalici = r.status >= 400 && r.status < 500 && r.status !== 429; // yetki/format hatası: tekrar denemenin anlamı yok
     } catch (e) {
       son = e;

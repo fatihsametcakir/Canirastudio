@@ -148,6 +148,17 @@ async function ikOnceki(asil, adlar) {
 /* Otomatik işler (dondurmanın çözülmesi, özel ders saatinin düşmesi…) kişinin üstüne yazılmasın */
 const ikOtoMu = f => {
   if (IK.oto > 0 || Date.now() - IK.dokunus > 20000) return true;
+  // Ders işareti ve paket saati artık aynı istekte gider: yalnız ikisi varsa otomatik düşmedir
+  const yalnizca = (x, l) => x.t === 'd' && x.a.every(y => l.includes(y[0]));
+  if (
+    f.some(x => x.c === 'ozelSeanslar' && x.a.some(y => y[0] === 'dusuldu' && y[2] === true)) &&
+    f.every(x =>
+      x.c === 'ozelSeanslar'
+        ? yalnizca(x, ['dusuldu', 'dusumler', 'fazla', 'paketId'])
+        : x.c === 'ozelPaketler' && yalnizca(x, ['yapilanSaat', 'aktif'])
+    )
+  )
+    return true;
   const x = f.length === 1 && f[0].t === 'd' ? f[0] : null;
   if (!x) return false;
   /** @param {string[]} l */
