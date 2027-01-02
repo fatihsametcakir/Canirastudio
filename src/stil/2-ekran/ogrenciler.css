@@ -105,8 +105,8 @@
     :is(input:not([type='checkbox']):not([type='radio']), select) {
     height: 40px;
     min-height: 0;
-    padding-top: 4px !important;
-    padding-bottom: 4px !important;
+    padding-top: 4px;
+    padding-bottom: 4px;
     font-size: 15px;
   }
   :root:root:root :is(#m-sinif, #m-ogrenci) > .sheet .field select {
@@ -117,15 +117,15 @@
   :root:root:root :is(#m-sinif, #m-ogrenci) > .sheet .seg-btn {
     min-height: 40px;
     height: 40px;
-    padding-top: 0 !important;
-    padding-bottom: 0 !important;
+    padding-top: 0;
+    padding-bottom: 0;
   }
   :root:root:root :is(#m-sinif, #m-ogrenci) > .sheet .field textarea {
     min-height: 0;
     height: 48px !important;
   }
   :root:root:root :is(#m-sinif, #m-ogrenci) > .sheet .form-actions {
-    margin-top: 8px !important;
+    margin-top: 8px;
   }
   :root:root:root :is(#m-sinif, #m-ogrenci) > .sheet .form-actions .btn {
     min-height: 44px;

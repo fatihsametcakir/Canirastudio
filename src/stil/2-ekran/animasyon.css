@@ -1,9 +1,9 @@
 .page.sw-komsu {
-  display: block !important;
-  position: fixed !important;
+  display: block;
+  position: fixed;
   z-index: 4;
   pointer-events: none;
   overflow: hidden;
-  animation: none !important;
-  margin: 0 !important;
+  animation: none;
+  margin: 0;
 }

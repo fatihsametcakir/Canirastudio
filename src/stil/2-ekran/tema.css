@@ -11,7 +11,7 @@ select.tema-sel {
   border-radius: var(--radius-sm);
   color: var(--text);
   font-weight: 600;
-  padding: 10px 24px 10px 9px !important;
+  padding: 10px 24px 10px 9px;
   font-size: clamp(11px, 3.3vw, 13px) !important;
   letter-spacing: -0.01em;
   text-overflow: ellipsis;

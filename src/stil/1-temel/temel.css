@@ -426,7 +426,7 @@ body {
 }
 @media (min-width: 900px) {
   #gg-ozet-row {
-    max-width: none !important;
+    max-width: none;
   }
 }
 .inline-slot > .page.inline-page {
@@ -485,22 +485,22 @@ body {
   --bosluk: 4px;
 }
 #gg-ozet-row #gg-st-net[data-isaret='-'] {
-  color: #ff6b6b !important;
+  color: #ff6b6b;
 }
 #gg-ozet-row #gg-st-net[data-isaret='+'] {
-  color: #34d399 !important;
+  color: #34d399;
 }
 #gg-ozet-row #gg-st-net[data-isaret='0'] {
-  color: #60a5fa !important;
+  color: #60a5fa;
 }
 :root[data-acik='1'] #gg-ozet-row #gg-st-net[data-isaret='-'] {
-  color: #c1121f !important;
+  color: #c1121f;
 }
 :root[data-acik='1'] #gg-ozet-row #gg-st-net[data-isaret='+'] {
-  color: #0b7a4b !important;
+  color: #0b7a4b;
 }
 :root[data-acik='1'] #gg-ozet-row #gg-st-net[data-isaret='0'] {
-  color: #1d4ed8 !important;
+  color: #1d4ed8;
 }
 /* İşaret renkleri (Gider Raporu, Sınıf Detayları, Aylık Gelir): artı yeşil, eksi kırmızı, sıfır nötr */
 :root {
@@ -666,13 +666,13 @@ body {
   margin-top: 4px;
 }
 #st-sinif-detay > div {
-  margin-bottom: 3px !important;
+  margin-bottom: 3px;
 }
 :root[data-acik='1'] .ik {
   color: #9a6f1c;
 }
 .fs-acik-gizli {
-  display: none !important;
+  display: none;
 }
 .dsc-satir:disabled {
   opacity: 0.6;

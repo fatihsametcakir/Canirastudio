@@ -81,15 +81,6 @@
     transform: translateY(0);
   }
 }
-@keyframes gdpulse {
-  0%,
-  100% {
-    box-shadow: 0 0 5px var(--accent);
-  }
-  50% {
-    box-shadow: 0 0 11px 1px var(--accent);
-  }
-}
 @keyframes haftanokta {
   0%,
   100% {
@@ -97,28 +88,6 @@
   }
   50% {
     opacity: 0.4;
-  }
-}
-@keyframes ogPil {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 #ff6b6b55;
-  }
-  50% {
-    box-shadow: 0 0 0 6px #ff6b6b00;
-  }
-}
-@keyframes navpulse {
-  0%,
-  100% {
-    box-shadow:
-      0 0 0 1.8px #d9ac52,
-      0 5px 14px -2px var(--item-color, var(--accent));
-  }
-  50% {
-    box-shadow:
-      0 0 0 1.8px #f4dc92,
-      0 5px 19px 1px var(--item-color, var(--accent));
   }
 }
 @keyframes temaDdIn {
@@ -160,147 +129,11 @@
   }
 }
 /* Açık tema: 'Dağılımı gör' düğmesi net yanıp sönsün */
-@keyframes ogPilAcik {
-  0%,
-  100% {
-    background: #fff;
-    border-color: #d8434f;
-    box-shadow: 0 0 0 0 rgba(225, 29, 46, 0.35);
-  }
-  50% {
-    background: #ffe3e5;
-    border-color: #c1121f;
-    box-shadow: 0 0 0 6px rgba(225, 29, 46, 0);
-  }
-}
 /* Uyarı kartı: parlama dışarı değil içeri doğru (aynı adla yeniden tanımlanır, sonuncu geçerli) */
-@keyframes egHalka {
-  0%,
-  100% {
-    box-shadow: inset 0 0 0 0 transparent;
-  }
-  50% {
-    box-shadow: inset 0 0 16px 3px color-mix(in srgb, var(--amber, #fbbf24) 75%, transparent);
-  }
-}
-@keyframes egSinifKart {
-  0%,
-  100% {
-    box-shadow: inset 0 0 0 0 transparent;
-    background-color: transparent;
-  }
-  50% {
-    box-shadow: inset 0 0 16px 3px color-mix(in srgb, var(--accent, #ff6b6b) 80%, transparent);
-    background-color: color-mix(in srgb, var(--accent, #ff6b6b) 20%, transparent);
-  }
-}
-@keyframes egKart {
-  0%,
-  100% {
-    box-shadow: inset 0 0 0 0 transparent;
-    border-color: var(--gg-c);
-    background-color: transparent;
-  }
-  50% {
-    box-shadow: inset 0 0 18px 4px color-mix(in srgb, var(--accent, #ff6b6b) 85%, transparent);
-    border-color: var(--accent, #ff6b6b);
-    background-color: color-mix(in srgb, var(--accent, #ff6b6b) 22%, transparent);
-  }
-}
-@keyframes egGeri {
-  0%,
-  100% {
-    background: var(--surface2);
-    border-color: var(--border2);
-    color: var(--text);
-    box-shadow: inset 0 0 0 0 transparent;
-    transform: scale(1);
-  }
-  50% {
-    background: #e11d2e;
-    border-color: #ff4d5e;
-    color: #fff;
-    box-shadow: inset 0 0 12px 3px rgba(255, 255, 255, 0.35);
-    transform: scale(1);
-  }
-}
 /* Okunmamış bildirim varsa çan yanıp söner */
-@keyframes notifYanip {
-  0%,
-  100% {
-    opacity: 1;
-    box-shadow:
-      0 0 0 0 #fbbf2400,
-      0 0 10px 2px #fbbf2480;
-  }
-  50% {
-    opacity: 0.35;
-    box-shadow:
-      0 0 0 0 #fbbf2400,
-      0 0 0 0 #fbbf2400;
-  }
-}
 /* Zorunlu alan eksikse: kırmızı çerçeve + parlama (koyu ve açık tema) */
-@keyframes eksikParla {
-  0%,
-  100% {
-    box-shadow:
-      0 0 0 1px #ff4d4d,
-      0 0 6px 1px #ff4d4d80;
-  }
-  50% {
-    box-shadow:
-      0 0 0 2px #ff4d4d,
-      0 0 16px 4px #ff4d4dc0;
-  }
-}
 /* Ana sayfa: kırmızı "acil" rozetleri yanıp söner */
-@keyframes acilYanip {
-  0%,
-  100% {
-    opacity: 1;
-    box-shadow: 0 0 8px 1px #ff4d4d90;
-  }
-  50% {
-    opacity: 0.4;
-    box-shadow: 0 0 0 0 #ff4d4d00;
-  }
-}
 /* Dağılımı gör: altın renkli, yanıp sönen buton (koyu + açık tema) */
-@keyframes ogPilAltin {
-  0%,
-  100% {
-    background: linear-gradient(135deg, #d9ac5233, #d9ac5214);
-    border-color: #d9ac52;
-    color: #e8c46e;
-    box-shadow: 0 0 0 0 #d9ac5288;
-  }
-  50% {
-    background: linear-gradient(135deg, #f4dc9255, #d9ac5233);
-    border-color: #f4dc92;
-    color: #fbe9b0;
-    box-shadow:
-      0 0 12px 2px #f4dc9266,
-      0 0 0 5px #d9ac5200;
-  }
-}
-@keyframes ogPilAltinAcik {
-  0%,
-  100% {
-    background: #fff8e1;
-    border-color: #a8740a;
-    color: #7a5200;
-    box-shadow: 0 0 0 0 rgba(184, 134, 11, 0.5);
-  }
-  50% {
-    background: #ffe9a8;
-    border-color: #8a5d00;
-    color: #5f3f00;
-    box-shadow:
-      0 0 10px 2px rgba(184, 134, 11, 0.45),
-      0 0 0 5px rgba(184, 134, 11, 0);
-  }
-}
 @keyframes ptrDon {
   to {
     transform: rotate(360deg);
@@ -312,12 +145,12 @@
   transform-origin: 50% 30vh;
 }
 .page.sw-surukleniyor {
-  animation: none !important;
+  animation: none;
 }
 html.sw-anim-yok .page.active,
 html.sw-anim-yok .page.active.gec-ileri,
 html.sw-anim-yok .page.active.gec-geri {
-  animation: none !important;
+  animation: none;
 }
 html.sw-aktif,
 html.sw-aktif body {
@@ -325,7 +158,7 @@ html.sw-aktif body {
 }
 .page.active.gec-ileri,
 .page.active.gec-geri {
-  animation: none !important;
+  animation: none;
 }
 @keyframes sgSil {
   from {
@@ -404,6 +237,6 @@ html.sw-aktif body {
   ::view-transition-group(*),
   ::view-transition-old(*),
   ::view-transition-new(*) {
-    animation: none !important;
+    animation: none;
   }
 }

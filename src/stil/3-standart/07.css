@@ -456,7 +456,7 @@
 #st-sinif-detay .bil-hap {
   min-height: 0;
   height: 18px !important;
-  padding: 0 7px !important;
+  padding: 0 7px;
   font-size: 10.5px;
   line-height: 18px;
 }

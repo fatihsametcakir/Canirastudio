@@ -120,7 +120,7 @@
 }
 /* Ödemeler: kart içi butonlarda belirgin çerçeve */
 .odeme-card .btn.btn-sm {
-  border: 1.5px solid color-mix(in srgb, currentColor 80%, transparent) !important;
+  border: 1.5px solid color-mix(in srgb, currentColor 80%, transparent);
 }
 /* Yeni Öğrenci / Yeni Sınıf / Ödeme Ekle: kutular arası boşluk en aza indi (scroll azalsın) */
 #m-ogrenci .field,
@@ -136,14 +136,14 @@
   padding: 4px 10px !important;
   margin-bottom: var(--bosluk) !important;
   gap: 10px !important;
-  min-height: 0 !important;
+  min-height: 0;
   border-radius: 10px !important;
 }
 #pasif-rapor-content .odeme-sinif-body > div[style*='margin-bottom:7px'] button,
 #pasif-rapor-content .odeme-sinif-body > div[style*='margin-bottom:7px'] .wa-btn {
-  min-height: 0 !important;
-  padding: 3px 10px !important;
-  font-size: 12px !important;
+  min-height: 0;
+  padding: 3px 10px;
+  font-size: 12px;
 }
 #od-hasta-satir .od-hasta-yok {
   color: var(--amber);

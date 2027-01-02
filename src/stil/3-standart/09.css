@@ -61,11 +61,11 @@
 select[id^='ogt-sel-'] {
   -webkit-appearance: none;
   appearance: none;
-  padding-right: 34px !important;
-  background-repeat: no-repeat !important;
+  padding-right: 34px;
+  background-repeat: no-repeat;
   background-position: right 14px center !important;
-  background-size: 11px 7px !important;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23d9ac52' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+  background-size: 11px 7px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23d9ac52' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 .egtt-liste {
   padding: 2px 12px 12px;
@@ -242,13 +242,13 @@ select[id^='ogt-sel-'] {
   min-height: 35px;
 }
 html[lang='ru'] #lbl-sinif {
-  font-size: 8.5px !important;
-  letter-spacing: 0 !important;
+  font-size: 8.5px;
+  letter-spacing: 0;
   white-space: nowrap;
 }
 html[lang='en'] #lbl-sinif {
-  font-size: 9px !important;
-  letter-spacing: 0 !important;
+  font-size: 9px;
+  letter-spacing: 0;
   white-space: nowrap;
 }
 .as-ust {

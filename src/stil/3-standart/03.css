@@ -203,13 +203,13 @@ input.sube-girdi {
   font-weight: 900;
 }
 .btn-green {
-  border: 1.5px solid color-mix(in srgb, var(--green) 75%, transparent) !important;
+  border: 1.5px solid color-mix(in srgb, var(--green) 75%, transparent);
 }
 .btn-cyan {
   border: 1.5px solid color-mix(in srgb, var(--cyan) 75%, transparent) !important;
 }
 .btn-purple {
-  border: 1.5px solid color-mix(in srgb, var(--purple) 75%, transparent) !important;
+  border: 1.5px solid color-mix(in srgb, var(--purple) 75%, transparent);
 }
 /* Liste satırlarındaki açılır ok: belirgin çerçeveli yuvarlak düğme */
 .chev-btn {
@@ -389,13 +389,13 @@ input.sube-girdi {
   flex: 1 1 auto;
   min-width: 0;
   white-space: nowrap;
-  font-size: clamp(9px, 2.6vw, 11px) !important;
-  padding: 6px 4px !important;
+  font-size: clamp(9px, 2.6vw, 11px);
+  padding: 6px 4px;
   justify-content: center;
   text-align: center;
 }
 .yen-btn-satir > * {
-  border-radius: var(--radius-sm) !important;
+  border-radius: var(--radius-sm);
 }
 /* Paket yenileme: gün sayısı rozeti turuncu */
 .badge-orange {

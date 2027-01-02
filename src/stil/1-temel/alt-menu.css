@@ -88,7 +88,7 @@
 }
 /* Tüm sayfalar: son kartın altında gereksiz boşluk kalmasın (alt menü + küçük pay kadar). Sağ alttaki + butonu görünen sayfalarda (sınıf detayı vb.) eski boşluk korunur. */
 :root:root .bottom-nav::before {
-  display: none !important;
+  display: none;
 }
 :root:root .bottom-nav .nav-item .nav-icon-wrap svg {
   width: 22px;
@@ -149,7 +149,7 @@
   bottom: calc(max(12px, calc(env(safe-area-inset-bottom) - 6px)) + 66px + 16px);
 }
 :root:root .app:not(:has(#mainFab:not([style*='none']))) {
-  padding-bottom: calc(max(12px, calc(env(safe-area-inset-bottom) - 6px)) + 68px + 14px) !important;
+  padding-bottom: calc(max(12px, calc(env(safe-area-inset-bottom) - 6px)) + 68px + 14px);
 }
 .bottom-nav.nv-var {
   touch-action: none;
@@ -161,25 +161,25 @@
 }
 :root:root:root .bottom-nav.nv-var .nav-item.active .nav-icon-wrap {
   background: transparent !important;
-  box-shadow: none !important;
+  box-shadow: none;
 }
 :root:root:root .bottom-nav.nv-drag .nav-item:not(.nv-on) .nav-icon-wrap {
-  color: var(--text2) !important;
+  color: var(--text2);
 }
 :root:root:root .bottom-nav.nv-drag .nav-item:not(.nv-on) .nav-label {
-  color: var(--text3) !important;
-  font-weight: 600 !important;
+  color: var(--text3);
+  font-weight: 600;
 }
 :root:root:root .bottom-nav.nv-drag .nav-item.nv-on .nav-icon-wrap {
-  color: var(--item-color, var(--accent)) !important;
+  color: var(--item-color, var(--accent));
 }
 :root:root:root .bottom-nav.nv-drag .nav-item.nv-on .nav-label {
-  color: var(--item-color, var(--accent)) !important;
-  font-weight: 800 !important;
+  color: var(--item-color, var(--accent));
+  font-weight: 800;
 }
 :root[data-acik='1']:root:root .bottom-nav.nv-drag .nav-item.nv-on .nav-icon-wrap,
 :root[data-acik='1']:root:root .bottom-nav.nv-drag .nav-item.nv-on .nav-label {
-  color: color-mix(in srgb, var(--item-color, var(--accent)) 78%, #000) !important;
+  color: color-mix(in srgb, var(--item-color, var(--accent)) 78%, #000);
 }
 .bottom-nav.nv-var .nav-item .nav-icon-wrap svg {
   transition: transform 0.2s ease;

@@ -13,7 +13,7 @@
 }
 :root[data-acik='1'] .notif-btn,
 :root[data-acik='1'] #langBtn {
-  color: #7a5410 !important;
+  color: #7a5410;
 }
 #loading .logo span {
   color: #d9ac52;
@@ -43,7 +43,7 @@
   border-radius: 16px !important;
   border: 1px solid var(--cam-kenar) !important;
   background: var(--cam-dugme) !important;
-  box-shadow: inset 0 1px 0 var(--cam-ic) !important;
+  box-shadow: inset 0 1px 0 var(--cam-ic);
   color: var(--text) !important;
   letter-spacing: 0.06em;
 }

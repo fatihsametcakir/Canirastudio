@@ -138,7 +138,7 @@ body:has(.overlay.open, .drawer-overlay.open) {
   overflow: hidden;
 }
 .drawer .drawer-hizli .drawer-btn {
-  padding: 4px 8px !important;
+  padding: 4px 8px;
   font-size: 12px;
   line-height: 1.15;
   box-sizing: border-box;
@@ -222,7 +222,7 @@ html.ios-notch .drawer-header {
   border-radius: var(--kart-r) !important;
   margin: 0 !important;
   font-weight: 600;
-  min-height: 46px !important;
+  min-height: 46px;
   height: 46px;
 }
 :root:root .drawer .drawer-hizli .dh-ik {
@@ -232,12 +232,12 @@ html.ios-notch .drawer-header {
 :root:root .page .acc-item {
   --ic: var(--sade-g);
   --k: var(--sade-g);
-  margin: var(--bosluk) 12px !important;
-  border-radius: var(--kart-r) !important;
+  margin: var(--bosluk) 12px;
+  border-radius: var(--kart-r);
   background: color-mix(in srgb, var(--k) 9%, var(--surface)) !important;
-  border: 1px solid color-mix(in srgb, var(--k) 26%, var(--border2)) !important;
-  border-left: 4px solid var(--k) !important;
-  box-shadow: none !important;
+  border: 1px solid color-mix(in srgb, var(--k) 26%, var(--border2));
+  border-left: 4px solid var(--k);
+  box-shadow: none;
 }
 :root:root .acc-item:has(#acc-veri),
 :root:root .acc-item:has(#acc-tehlike) {
@@ -269,8 +269,8 @@ html.ios-notch .drawer-header {
 :root:root:root .acc-sayfa .acc-body > .btn.btn-danger,
 :root:root:root .acc-sayfa .acc-body > .btn.b-no {
   background: color-mix(in srgb, var(--b-no) 14%, transparent) !important;
-  border: 1px solid var(--b-no-k) !important;
-  color: var(--b-no-k) !important;
+  border: 1px solid var(--b-no-k);
+  color: var(--b-no-k);
   justify-content: flex-start;
   text-align: left;
   min-height: 48px;
@@ -283,7 +283,7 @@ html.ios-notch .drawer-header {
 }
 :root:root .drawer .cikis-btn.cikis-kirmizi {
   background: var(--b-no);
-  border: 1px solid var(--b-no-k) !important;
+  border: 1px solid var(--b-no-k);
   color: #fff;
   min-height: 46px;
 }

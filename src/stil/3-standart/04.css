@@ -3,15 +3,15 @@
   margin-bottom: 0 !important;
 }
 .overlay > .sheet {
-  border-radius: 24px !important;
-  border: 1.5px solid #d9ac52a6 !important;
+  border-radius: 24px;
+  border: 1.5px solid #d9ac52a6;
   box-shadow:
     inset 0 0 0 1px #d9ac5224,
     0 14px 40px #000000a0;
   max-height: calc(
     calc(var(--vh, 1vh) * 100) - max(22px, calc(env(safe-area-inset-top, 0px) + 14px)) -
       max(14px, env(safe-area-inset-bottom, 0px))
-  ) !important;
+  );
   max-height: calc(
     calc(var(--vh, 1vh) * 100) - max(22px, calc(env(safe-area-inset-top, 0px) + 14px)) -
       max(14px, env(safe-area-inset-bottom, 0px))
@@ -34,8 +34,8 @@
 .pk-btn {
   width: 100%;
   height: 38px;
-  padding: 0 6px !important;
-  font-size: 13px !important;
+  padding: 0 6px;
+  font-size: 13px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -107,21 +107,21 @@
 }
 /* WhatsApp butonları: çerçeve her yerde ve her temada belirgin */
 .wa-btn:not(.wa-btn-devre-disi) {
-  border: 2px solid #25d366 !important;
+  border: 2px solid #25d366;
   box-shadow:
     inset 0 0 0 1px #25d36630,
     0 0 8px -2px #25d36666;
 }
 .wa-btn.wa-btn-devre-disi {
-  border: 2px solid var(--text3) !important;
+  border: 2px solid var(--text3);
 }
 .og-bilgi-pil {
-  border: 1.5px solid #d9ac52 !important;
-  color: #e8c46e !important;
+  border: 1.5px solid #d9ac52;
+  color: #e8c46e;
 }
 :root[data-acik='1'] .og-bilgi-pil {
-  border: 2px solid #a8740a !important;
-  color: #7a5200 !important;
+  border: 2px solid #a8740a;
+  color: #7a5200;
 }
 .gelir-tarih-satir {
   border-bottom: 1px solid #d9ac52a6;
@@ -147,7 +147,7 @@
   border: 1px solid color-mix(in srgb, var(--k) 26%, var(--border2)) !important;
   border-left: 4px solid var(--k) !important;
   border-radius: var(--kart-r) !important;
-  box-shadow: none !important;
+  box-shadow: none;
 }
 .page :is(.student-item.og-satir, .og-grup-liste):last-child {
   border-bottom: 1px solid color-mix(in srgb, var(--k) 26%, var(--border2)) !important;
@@ -155,7 +155,7 @@
 :root .gg-card-ikon,
 :root[data-acik='1'] .gg-card-ikon {
   background: color-mix(in srgb, var(--k) 12%, transparent) !important;
-  box-shadow: none !important;
+  box-shadow: none;
 }
 /* Sınıflar & Özel takvim üst alan (Aralık 2026) */
 .sg-kutu {
@@ -211,7 +211,7 @@
 }
 .ot-bugun-btn {
   flex: 0 0 auto;
-  padding: 0 14px !important;
+  padding: 0 14px;
 }
 #ot-legend.ot-leg-alt {
   display: flex !important;
@@ -241,7 +241,7 @@
 :root:root .btn.b-no {
   background: var(--b-no) !important;
   border: 1px solid var(--b-no-k) !important;
-  color: #fff !important;
+  color: #fff;
 }
 :root:root .btn.b-dk {
   background: var(--b-dk);
@@ -251,7 +251,7 @@
 :root:root .btn.b-in {
   background: var(--b-in) !important;
   border: 1px solid var(--b-in-k) !important;
-  color: #fff !important;
+  color: #fff;
 }
 :root:root .btn.b-vz {
   background: color-mix(in srgb, var(--b-no) 14%, transparent);
@@ -265,7 +265,7 @@
 }
 :root:root .sheet-close {
   color: var(--b-no-k);
-  border-color: color-mix(in srgb, var(--b-no-k) 55%, transparent) !important;
+  border-color: color-mix(in srgb, var(--b-no-k) 55%, transparent);
   background: color-mix(in srgb, var(--b-no) 12%, transparent);
 }
 .confirm-sheet.tip {
@@ -273,7 +273,7 @@
   border: 1px solid var(--border2);
   border-left: 4px solid var(--tc);
   box-shadow: 0 18px 40px -12px #000a !important;
-  padding: 22px 20px 20px 22px !important;
+  padding: 22px 20px 20px 22px;
   background: var(--surface) !important;
 }
 :root:root .toast {
@@ -281,7 +281,7 @@
   color: var(--text);
   border: 1px solid var(--border2);
   border-left: 4px solid var(--b-ok-k);
-  box-shadow: 0 8px 20px -8px #000a !important;
+  box-shadow: 0 8px 20px -8px #000a;
   border-radius: 12px;
 }
 /* Ödeme geçmişi yeni görünüm (Aralık 2026) */
@@ -320,7 +320,7 @@
 #m-odeme-detay .gk-duz {
   width: 36px;
   height: 36px;
-  padding: 0 !important;
+  padding: 0;
   border-radius: 50% !important;
   font-size: 15px;
 }

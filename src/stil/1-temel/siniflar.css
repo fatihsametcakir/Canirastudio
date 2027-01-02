@@ -105,7 +105,7 @@
 }
 .cs-item > div:last-child {
   flex-shrink: 0;
-  gap: 4px !important;
+  gap: 4px;
 }
 .cs-item .badge {
   font-size: 10px !important;
@@ -113,7 +113,7 @@
   white-space: nowrap;
 }
 #sinif-gun-chips {
-  overflow: hidden !important;
+  overflow: hidden;
   gap: 8px !important;
 }
 #sinif-gun-chips .tab-btn {
@@ -138,7 +138,7 @@
   }
 }
 .page :is(.stats-row, .gg-grid, .video-grid) {
-  gap: 4px !important;
+  gap: 4px;
 }
 .video-kart.expanded .vk-chevron {
   transform: translateY(-50%) rotate(180deg);
@@ -216,7 +216,7 @@
   --k: color-mix(in srgb, var(--card-color, #999) 56%, var(--sade-g));
 }
 .sinif-karti-renk-bar {
-  display: none !important;
+  display: none;
 }
 .sg-sayac b {
   color: var(--text);
@@ -240,9 +240,9 @@
 /* ===== TEST: Sınıf Detayları eğitmen seçici ===== */
 /* ===== Ders Videoları: dikdörtgen satır kartları ===== */
 :root:root:root #videolar-list.video-grid {
-  display: flex !important;
+  display: flex;
   flex-direction: column;
-  gap: var(--bosluk) !important;
+  gap: var(--bosluk);
 }
 :root:root:root .video-kart .vk-satir {
   display: flex;
@@ -301,7 +301,7 @@
   font-size: 16px;
 }
 :root:root:root .video-kart .vk-chevron {
-  position: static !important;
+  position: static;
   top: auto;
   right: auto;
   margin: 0;
@@ -318,11 +318,11 @@
   right: 48px;
 }
 :root:root:root .video-kart > div[id^='vs-videos-'] {
-  margin: 0 !important;
+  margin: 0;
   padding: 0 10px 10px 10px;
 }
 :root:root:root .video-kart > div[id^='vs-videos-'] > div {
-  gap: var(--bosluk) !important;
+  gap: var(--bosluk);
 }
 :root:root:root .video-kart > div[id^='vs-videos-'] a {
   background: var(--surface2) !important;
@@ -426,8 +426,8 @@ html.sg-ilk .page.active > * {
 }
 /* takvimin kutusunun fonu/çerçevesi de satırlardan sonra gelir */
 .page.active .yatay-kaydirma-alani.sg-fon {
-  animation: sgFon 0.16s ease both !important;
-  animation-delay: calc(var(--sgd, 0ms) + 0.34s) !important;
+  animation: sgFon 0.16s ease both;
+  animation-delay: calc(var(--sgd, 0ms) + 0.34s);
 }
 @media (prefers-reduced-motion: reduce) {
   .page.active .sg-gir.sg-gir.sg-gir.sg-gir {
@@ -535,11 +535,11 @@ html.vt-akt .sg-gir * {
   color: var(--text2);
 }
 #m-ders-iptal #iptal-baslik {
-  margin-top: 8px !important;
+  margin-top: 8px;
 }
 #m-ders-iptal #iptal-sinif-ad {
   margin: 6px 0 10px !important;
-  padding: 0 0 10px !important;
+  padding: 0 0 10px;
   border-bottom: 1px solid var(--border);
 }
 #m-ders-iptal #iptal-aciklama {

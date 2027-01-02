@@ -23,8 +23,8 @@ async function gez(b, dosya, hizli, al) {
   const cag = f => p.evaluate(k => { try { (0, eval)(k); } catch (e) { return String(e.message); } }, f);
   for (const [dil, tema] of hizli === 'ru' ? [['ru', 'white']] : hizli ? [['tr', 'varsayilan']] : [['tr', 'varsayilan'], ['ru', 'white']]) {
     await cag(`LANG='${dil}';applyLang();temaUygula('${tema}');renderAll()`);
-    // Dokunma alanı betiği son değişiklikten 350 ms sonra çalışır: ilk ölçüm ondan sonra alınır, sonra ekran durulana kadar beklenir (art arda iki ölçüm aynı)
-    const E = async ad => { let son = '', v; for (let i = 0; i < 14; i++) { await p.waitForTimeout(i ? 180 : 420); v = await p.evaluate(cekF); const y = JSON.stringify(v); if (y === son) break; son = y; } await al(`${dil}|${ad}`, v); };
+    // Dokunma alanı betiği son değişiklikten 350 ms sonra çalışır: ilk ölçüm ondan sonra alınır, sonra ekran durulana kadar beklenir (art arda iki ölçüm aynı). Portal/panel yeni açılırken o betik 1,2 sn'ye kadar gecikebilir (ilk: 1400)
+    const E = async (ad, ilk = 420) => { let son = '', v; for (let i = 0; i < 14; i++) { await p.waitForTimeout(i ? 180 : ilk); v = await p.evaluate(cekF); const y = JSON.stringify(v); if (y === son) break; son = y; } await al(`${dil}|${ad}`, v); };
     for (const s of sayfalar) { await temizle(); await cag(`showPage('${s}')`); await E('sayfa ' + s); }
     await temizle(); await cag(`openSinifDetay('s1')`); await E('sınıf detayı'); await cag(`goTo('odemeler');ODEME_ACIK.add('s1');renderOdemeler()`); await E('ödemeler açık');
     await cag(`goTo('ozel')`); await E('özel'); await cag(`ozelSekme('takvim')`); await E('özel takvim'); await cag(`openGiderRaporu()`); await E('gider raporu'); await cag(`openSinifDetaylari()`); await E('sınıf detayları'); await cag(`openAylikGelir()`); await E('aylık gelir'); await cag(`openAylikGelirTrend()`); await E('gelir trendi');
@@ -34,9 +34,9 @@ async function gez(b, dosya, hizli, al) {
     for (const m of modaller) { await temizle(); await cag(`openModal('${m}')`); await E('boş pencere ' + m); }
     await temizle();
     if (await p.evaluate(() => typeof testEgOnizle === 'function')) {
-      await cag(`demoOgrenciSec('o1')`); for (const s of ['bilgiler', 'takvim', 'odemeler', 'yoklama', 'not']) { await cag(`portalTab('${s}')`); await E('portal ' + s); } await cag(`document.getElementById('portal-screen').style.display='none'`);
-      await cag(`testEgOnizle()`); for (const s of ['ogrenciler', 'siniflar', 'ozel', 'gelir']) { await cag(`egTab('${s}')`); await E('eğitmen ' + s); } await cag(`document.getElementById('egitmen-screen').style.display='none'`);
-      await cag(`document.getElementById('login-screen').style.display='flex'`); for (const s of ['admin', 'ogrenci', 'egitmen', 'asistan']) { await cag(`loginModeSet('${s}')`); await E('giriş ' + s); } await cag(`document.getElementById('login-screen').style.display='none'`);
+      await cag(`demoOgrenciSec('o1')`); for (const s of ['bilgiler', 'takvim', 'odemeler', 'yoklama', 'not']) { await cag(`portalTab('${s}')`); await E('portal ' + s, 1400); } await cag(`document.getElementById('portal-screen').style.display='none'`);
+      await cag(`testEgOnizle()`); for (const s of ['ogrenciler', 'siniflar', 'ozel', 'gelir']) { await cag(`egTab('${s}')`); await E('eğitmen ' + s, 1400); } await cag(`document.getElementById('egitmen-screen').style.display='none'`);
+      await cag(`document.getElementById('login-screen').style.display='flex'`); for (const s of ['admin', 'ogrenci', 'egitmen', 'asistan']) { await cag(`loginModeSet('${s}')`); await E('giriş ' + s, 1400); } await cag(`document.getElementById('login-screen').style.display='none'`);
     }
   }
   await p.context().close();

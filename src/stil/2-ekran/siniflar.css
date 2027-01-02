@@ -159,9 +159,9 @@
 }
 :root:root:root:root .sg-bekle.sg-bekle {
   background: none !important;
-  background-color: transparent !important;
-  border-color: transparent !important;
-  box-shadow: none !important;
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: none;
 }
 .sinif-detay-header .sd-hap {
   box-sizing: border-box;

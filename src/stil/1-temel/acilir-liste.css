@@ -54,7 +54,7 @@
   }
 }
 select:not([data-native]) {
-  pointer-events: none !important;
+  pointer-events: none;
 }
 #cb-ov {
   position: fixed;

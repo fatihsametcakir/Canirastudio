@@ -74,9 +74,9 @@
     color-mix(in srgb, var(--gg-c) 22%, var(--surface)),
     color-mix(in srgb, var(--gg-c) 6%, var(--surface)) 82%
   ) !important;
-  border-top-color: color-mix(in srgb, var(--gg-c) 55%, var(--border2)) !important;
-  border-right-color: color-mix(in srgb, var(--gg-c) 55%, var(--border2)) !important;
-  border-bottom-color: color-mix(in srgb, var(--gg-c) 55%, var(--border2)) !important;
+  border-top-color: color-mix(in srgb, var(--gg-c) 55%, var(--border2));
+  border-right-color: color-mix(in srgb, var(--gg-c) 55%, var(--border2));
+  border-bottom-color: color-mix(in srgb, var(--gg-c) 55%, var(--border2));
 }
 .eg-bek-baslik {
   display: flex;

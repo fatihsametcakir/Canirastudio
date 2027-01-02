@@ -215,13 +215,13 @@
 #pg-gelir-trend #gelir-trend-content2 > div:first-child > div,
 #pg-gelir-trend .gelir-chart-wrap,
 #pg-gelir-trend div[style*='border:1px solid var(--border2)'] {
-  border: 1.5px solid #d9ac52a6 !important;
+  border: 1.5px solid #d9ac52a6;
   box-shadow: inset 0 0 0 1px #d9ac5224;
 }
 :root[data-acik='1'] #pg-gelir-trend #gelir-trend-content2 > div:first-child > div,
 :root[data-acik='1'] #pg-gelir-trend .gelir-chart-wrap,
 :root[data-acik='1'] #pg-gelir-trend div[style*='border:1px solid var(--border2)'] {
-  border-color: #9a6f1ca0 !important;
+  border-color: #9a6f1ca0;
   box-shadow: inset 0 0 0 1px #9a6f1c20;
 }
 /* Gelir-Gider kartları arası boşluk azaltıldı (geri almak için bu bloğu sil) */
@@ -280,9 +280,9 @@
   border-top-color: #9a6f1ca0 !important;
 }
 :root[data-acik='1'] #pg-sinif-detaylari .egitmen-pay-kart {
-  border-top-color: #9a6f1ca0 !important;
-  border-right-color: #9a6f1ca0 !important;
-  border-bottom-color: #9a6f1ca0 !important;
+  border-top-color: #9a6f1ca0;
+  border-right-color: #9a6f1ca0;
+  border-bottom-color: #9a6f1ca0;
 }
 .gelir-detay-item .gelir-od-satir {
   padding: 4px 0 !important;
@@ -316,9 +316,9 @@
     color-mix(in srgb, var(--gr) 16%, var(--surface)),
     color-mix(in srgb, var(--gr) 4%, var(--surface)) 80%
   ) !important;
-  border-top: 1px solid color-mix(in srgb, var(--gr) 50%, var(--border2)) !important;
-  border-right: 1px solid color-mix(in srgb, var(--gr) 50%, var(--border2)) !important;
-  border-bottom: 1px solid color-mix(in srgb, var(--gr) 50%, var(--border2)) !important;
+  border-top: 1px solid color-mix(in srgb, var(--gr) 50%, var(--border2));
+  border-right: 1px solid color-mix(in srgb, var(--gr) 50%, var(--border2));
+  border-bottom: 1px solid color-mix(in srgb, var(--gr) 50%, var(--border2));
 }
 /* Tutma Oranı: sınıf kartlarının zemini/çerçevesi soldaki sınıf rengine göre (koyu + açık tema) */
 :root:not([data-acik='1']) .reten-kart[style*='--kart-renk']:not(.reten-kapali) {
@@ -350,9 +350,9 @@
 }
 :root:root:root .page :is(.egitmen-pay-kart[style*='--grup-renk'], .reten-kart[style*='--kart-renk']) {
   background: color-mix(in srgb, var(--k) 9%, var(--surface)) !important;
-  border: 1px solid color-mix(in srgb, var(--k) 26%, var(--border2)) !important;
+  border: 1px solid color-mix(in srgb, var(--k) 26%, var(--border2));
   border-left: 4px solid var(--k) !important;
-  border-radius: var(--kart-r) !important;
+  border-radius: var(--kart-r);
   filter: none;
 }
 :root:root:root .page .reten-kart.reten-kapali[style*='--kart-renk'] {
@@ -396,13 +396,13 @@
 /* Gelir Trendi: yalnız sayaç kutuları, grafik ve iade kutusu kart; satırlar çıplak; çubuk ile yazı arasında boşluk */
 :root:root #pg-gelir-trend > div:first-child > div:not(.gelir-chart-wrap):not(.gider-ay-nav):not(.gt-sb) {
   background: none !important;
-  border: none !important;
-  box-shadow: none !important;
-  border-radius: 0 !important;
-  padding: 2px 4px !important;
+  border: none;
+  box-shadow: none;
+  border-radius: 0;
+  padding: 2px 4px;
 }
 :root:root[data-acik='1'] #pg-gelir-trend .gelir-chart-wrap {
-  border: 1px solid #3d3a4f40 !important;
+  border: 1px solid #3d3a4f40;
 }
 #pg-gelir-trend .gelir-chart-wrap {
   scrollbar-width: none;
@@ -485,12 +485,12 @@
   height: var(--ok-boy) !important;
   border: 1.5px solid var(--oc);
   background: color-mix(in srgb, var(--oc) 14%, transparent);
-  color: var(--oc) !important;
+  color: var(--oc);
 }
 /* ===== TEST: eksik eğitmen ödemesi ay yolu ===== */
 :root:root .gider-ay-nav .btn.eg-yol {
   position: relative;
-  overflow: visible !important;
+  overflow: visible;
 }
 :root:root .gider-ay-nav .btn.eg-yol::after {
   content: '!';
@@ -520,19 +520,19 @@
 /* Tarih gezgini standardı (Özel Dersler haftası ile aynı): altın tonlu iki ok + ortada altın çerçeveli tarih kutusu, dış çerçeve yok */
 :root:root:root :is(#pg-gider-rapor, #pg-sinif-detaylari, #pg-gelir-trend) .gider-ay-nav {
   background: none !important;
-  border: 0 !important;
-  box-shadow: none !important;
-  border-radius: 0 !important;
-  padding: 0 !important;
+  border: 0;
+  box-shadow: none;
+  border-radius: 0;
+  padding: 0;
   margin: 4px 0 8px !important;
-  gap: 6px !important;
+  gap: 6px;
   align-items: center;
 }
 :root:root:root :is(#pg-gider-rapor, #pg-sinif-detaylari, #pg-gelir-trend) .gider-ay-nav .btn {
   width: clamp(44px, 13vw, 64px);
   height: 44px !important;
-  padding: 0 !important;
-  font-size: 24px !important;
+  padding: 0;
+  font-size: 24px;
   line-height: 1;
   flex-shrink: 0;
   border-radius: var(--radius-sm) !important;
@@ -557,7 +557,7 @@
   padding: 0 4px;
   text-align: center;
   font-weight: 700;
-  font-size: clamp(10.5px, 3.9vw, 17px) !important;
+  font-size: clamp(10.5px, 3.9vw, 17px);
   white-space: nowrap;
   overflow: hidden;
   color: var(--text);
@@ -574,11 +574,11 @@
 :root[data-acik='1']:root:root :is(#pg-gider-rapor, #pg-sinif-detaylari, #pg-gelir-trend) .gider-ay-ad {
   background: linear-gradient(180deg, #dccfab, #d1bf91) !important;
   border-color: #9a6f1ca0 !important;
-  box-shadow: inset 0 0 0 1px #9a6f1c20 !important;
+  box-shadow: inset 0 0 0 1px #9a6f1c20;
 }
 /* eksik eğitmen ödemesi yönündeki ok: kırmızı çerçeve korunur */
 :root:root:root :is(#pg-gider-rapor, #pg-sinif-detaylari, #pg-gelir-trend) .gider-ay-nav .btn.eg-yol {
-  border-color: #c0392b !important;
+  border-color: #c0392b;
 }
 :root[data-acik='1']:root:root :is(#pg-gider-rapor, #pg-sinif-detaylari, #pg-gelir-trend) .gider-ay-nav .btn.eg-yol {
   border-color: #a8281c !important;
@@ -602,7 +602,7 @@
 }
 /* Gider Raporu: sıkı + belirgin satır aralıkları */
 :root:root:root #pg-gider-rapor #gider-rapor-content .gider-satir {
-  padding: 5px 0 !important;
+  padding: 5px 0;
   border-bottom: 1px solid color-mix(in srgb, var(--text) 26%, transparent);
 }
 :root:root:root #pg-gider-rapor #gider-rapor-content .gider-satir:last-child {
@@ -614,7 +614,7 @@
   margin-top: 2px !important;
 }
 :root:root:root #pg-gider-rapor #gider-rapor-content .gider-satir > span:last-child {
-  border-left-color: color-mix(in srgb, var(--text) 26%, transparent) !important;
+  border-left-color: color-mix(in srgb, var(--text) 26%, transparent);
   padding-top: 2px;
   padding-bottom: 2px;
 }
@@ -628,7 +628,7 @@
   background: color-mix(in srgb, var(--accent) 16%, transparent);
 }
 :root:root:root #pg-gelirgider .gg-card {
-  display: grid !important;
+  display: grid;
   align-items: center;
   column-gap: 14px;
   max-height: none;
@@ -649,24 +649,24 @@
 }
 :root:root:root #pg-gelirgider .gg-card.eg-uyari .eg-uyari-alan {
   grid-area: a;
-  margin-top: 0 !important;
+  margin-top: 0;
   min-width: 0;
 }
 :root:root:root:root #pg-gelirgider .gg-card {
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-areas: 't o' 'a a';
-  padding: 12px 16px !important;
+  padding: 12px 16px;
   row-gap: 6px;
 }
 :root:root:root:root #pg-gelirgider .gg-card .gg-card-ikon {
-  display: none !important;
+  display: none;
 }
 :root:root:root:root #pg-gelirgider .gg-card:not(.eg-uyari) {
   grid-template-areas: 't o';
 }
 /* ızgara sayfayı doldurmak için kartları uzatıyordu: içeriğe göre yükseklik */
 :root:root:root:root #pg-gelirgider .gg-grid {
-  flex: none !important;
+  flex: none;
   grid-auto-rows: auto;
   align-content: start;
 }
@@ -675,10 +675,10 @@
   min-height: 52px;
 }
 :root:root:root:root .gg-card.eg-uyari .eg-uyari-alan {
-  padding: 4px 8px 4px 6px !important;
+  padding: 4px 8px 4px 6px;
   min-height: 0;
   border-radius: 10px;
-  gap: 6px !important;
+  gap: 6px;
   width: fit-content;
   max-width: 100%;
   justify-self: start;

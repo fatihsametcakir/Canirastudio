@@ -236,7 +236,7 @@ html[lang='ru'] #bildirimler-sayfa-content .bld-hp {
   font-size: 11px;
 }
 #bildirimler-sayfa-content .bld-ozet {
-  display: none !important;
+  display: none;
 }
 #bildirimler-sayfa-content .bld-eski {
   width: 100%;

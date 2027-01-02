@@ -1,5 +1,5 @@
 body:has(.overlay.open, .drawer-overlay.open) :is(#portal-screen, #egitmen-screen, .portal-body) {
-  overflow: hidden !important;
+  overflow: hidden;
 }
 #egitmen-screen {
   position: fixed;
@@ -102,8 +102,8 @@ body:has(.overlay.open, .drawer-overlay.open) :is(#portal-screen, #egitmen-scree
   text-align: center;
 }
 .gg-card.eg-uyari .eg-rozet {
-  display: inline-block !important;
-  position: static !important;
+  display: inline-block;
+  position: static;
   vertical-align: middle;
 }
 :root[data-acik='1'] .eg-odenmemis {
@@ -129,8 +129,8 @@ body:has(.overlay.open, .drawer-overlay.open) :is(#portal-screen, #egitmen-scree
   /* iPhone'un kendi seçim oku açık temada beyaz kalıyordu: uygulamanın altın oku */
   .field select:not(.tema-sel),
   select.eg-in {
-    -webkit-appearance: none !important;
-    appearance: none !important;
+    -webkit-appearance: none;
+    appearance: none;
     padding-right: 32px !important;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23d9ac52' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
     background-repeat: no-repeat !important;
@@ -214,7 +214,7 @@ body:has(.overlay.open, .drawer-overlay.open) :is(#portal-screen, #egitmen-scree
     .badge-red,
     .badge-amber
   ) {
-  animation: none !important;
+  animation: none;
 }
 :root:root .bottom-nav .eg-rozet-nav,
 :root:root .bottom-nav .nav-item.active.eg-uyari .eg-rozet-nav {
@@ -300,7 +300,7 @@ body:has(.overlay.open, .drawer-overlay.open) :is(#portal-screen, #egitmen-scree
   font-size: 11px;
 }
 :root:root:root:root .gg-card.eg-uyari .eg-uyari-alan .eg-rozet {
-  min-width: 18px !important;
+  min-width: 18px;
   height: 18px !important;
   line-height: 18px;
   font-size: 11px;
@@ -334,7 +334,7 @@ body:has(.overlay.open, .drawer-overlay.open) :is(#portal-screen, #egitmen-scree
   ) {
   box-shadow:
     inset 0 1px 0 var(--el-parla),
-    var(--el-g2) !important;
+    var(--el-g2);
 }
 :root:root:root
   :is(#app, #drawer, #veri-kontrol, #portal-screen, #egitmen-screen, .overlay)
@@ -350,7 +350,7 @@ body:has(.overlay.open, .drawer-overlay.open) :is(#portal-screen, #egitmen-scree
     inset 0 1px 0 var(--el-parla),
     var(--el-ic),
     var(--el-g1),
-    0 8px 22px -8px var(--ic) !important;
+    0 8px 22px -8px var(--ic);
 }
 .egtt {
   --grup-renk: var(--amber);

@@ -202,12 +202,12 @@
   margin: 0 0 4px !important;
 }
 :root:root #yen-ozet > div:first-child {
-  margin-bottom: 4px !important;
+  margin-bottom: 4px;
 }
 /* Bekleyen Ödeme */
 :root:root .yen-bekleyen:not(#ozel-eksik-bolum) {
-  padding: 8px 12px 4px !important;
-  margin: 10px 0 8px !important;
+  padding: 8px 12px 4px;
+  margin: 10px 0 8px;
 }
 .og-hap {
   --hc: var(--text3);
@@ -271,7 +271,7 @@
   margin-bottom: 10px;
 }
 .sinif-detay-header {
-  padding: 12px 14px !important;
+  padding: 12px 14px;
 }
 .bb-baslik {
   font-weight: 700;
@@ -320,7 +320,7 @@
   box-shadow:
     inset 0 1px 0 var(--el-parla),
     var(--el-ic),
-    var(--el-g1) !important;
+    var(--el-g1);
 }
 :root:root:root .overlay.open > .sheet:not(.confirm-sheet),
 :root:root:root .overlay.open > .confirm-sheet {
@@ -341,7 +341,7 @@
   margin-top: var(--bosluk, 4px);
 }
 .ara-kart {
-  padding: 12px 14px !important;
+  padding: 12px 14px;
 }
 .ara-sinif {
   cursor: pointer;

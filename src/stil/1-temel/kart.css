@@ -29,20 +29,20 @@
   display: block;
 }
 .grp-seg-btn {
-  border: 1px solid transparent !important;
+  border: 1px solid transparent;
 }
 :root[data-acik='1'] .grp-seg-btn.active {
-  border-color: #9a6f1ca0 !important;
+  border-color: #9a6f1ca0;
   color: #7a5410;
   background: linear-gradient(135deg, #9a6f1c22, #9a6f1c0a) !important;
 }
 .grp-seg-btn.active {
-  border: 1px solid #34d39980 !important;
+  border: 1px solid #34d39980;
   color: var(--green);
   background: linear-gradient(135deg, #34d39926, #34d3990a) !important;
 }
 :root[data-acik='1'] .grp-seg-btn.active {
-  border-color: #15803dc0 !important;
+  border-color: #15803dc0;
   color: #15803d;
   background: linear-gradient(135deg, #34d3992a, #34d3990c) !important;
 }

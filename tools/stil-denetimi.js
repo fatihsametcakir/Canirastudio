@@ -1,7 +1,7 @@
 // Stil zorlaması (teknik adı: CSS !important override) sayısı ARTAMAZ. Yeni kural eskisini zorlayarak değil, doğru yere yazılarak kazanır:
 // önce aynı öğeyi yazan kural bulunur ve düzeltilir. Azaldıysa TAVAN aşağı çekilir.
 const fs = require('fs'), path = require('path');
-const TAVAN = 977, ST = path.join(__dirname, '..', 'src', 'stil');
+const TAVAN = 613, ST = path.join(__dirname, '..', 'src', 'stil');
 const dosyalar = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(x => (x.isDirectory() ? dosyalar(path.join(d, x.name)) : x.name.endsWith('.css') ? [path.join(d, x.name)] : []));
 function kos() {
   const say = dosyalar(ST).map(f => [path.relative(ST, f), (fs.readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').match(/!important/g) || []).length]).filter(x => x[1]).sort((a, b) => b[1] - a[1]), n = say.reduce((t, x) => t + x[1], 0), hatalar = [];

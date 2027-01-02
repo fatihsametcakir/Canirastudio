@@ -233,7 +233,7 @@
 .page
   :is(.student-item.og-satir, .og-grup-liste, .sinif-karti, .odeme-sinif-grup, .ozel-og-kart, .gg-card, .pay-alert)
   .glow-dot {
-  box-shadow: none !important;
+  box-shadow: none;
 }
 .ozel-og-kart div[style*='linear-gradient(90deg,var(--green)'],
 .ozel-og-kart .saat-bar-fill {
@@ -247,7 +247,7 @@
   color: var(--text);
   margin-bottom: 14px !important;
   padding-bottom: 12px;
-  border-bottom: 1px solid var(--border2) !important;
+  border-bottom: 1px solid var(--border2);
 }
 :root:root
   :is(#m-odeme, #m-ogrenci, #m-sinif, #m-ozel-ekle, #m-ozel-paket, #m-ozel-odeme, #m-ders-planla)
@@ -261,7 +261,7 @@
   .field
   > label {
   font-size: 12.5px;
-  color: var(--text2) !important;
+  color: var(--text2);
   letter-spacing: 0.05em;
   margin-bottom: 6px;
 }
@@ -284,7 +284,7 @@
   border: 1px solid var(--border2) !important;
   border-radius: var(--radius-sm);
   background: color-mix(in srgb, var(--sade-g) 7%, var(--surface2));
-  box-shadow: none !important;
+  box-shadow: none;
   font-size: 16px;
 }
 :root:root
@@ -310,7 +310,7 @@
   .field
   textarea:focus {
   border-color: var(--b-dk-k) !important;
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--b-dk) 28%, transparent) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--b-dk) 28%, transparent);
 }
 :root:root
   :is(#m-odeme, #m-ogrenci, #m-sinif, #m-ozel-ekle, #m-ozel-paket, #m-ozel-odeme, #m-ders-planla)
@@ -335,7 +335,7 @@
   > .sheet
   .seg-btn:not(.active) {
   border: 1px solid var(--border2) !important;
-  box-shadow: none !important;
+  box-shadow: none;
 }
 :root:root
   :is(#m-odeme, #m-ogrenci, #m-sinif, #m-ozel-ekle, #m-ozel-paket, #m-ozel-odeme, #m-ders-planla)
@@ -377,7 +377,7 @@
   .btn-danger {
   background: var(--b-nt) !important;
   border: 1px solid var(--b-nt-k) !important;
-  color: var(--text) !important;
+  color: var(--text);
 }
 :root:root
   :is(#m-odeme, #m-ogrenci, #m-sinif, #m-ozel-ekle, #m-ozel-paket, #m-ozel-odeme, #m-ders-planla)
@@ -393,11 +393,11 @@
   :is(#m-odeme, #m-ogrenci, #m-sinif, #m-ozel-ekle, #m-ozel-paket, #m-ozel-odeme, #m-ders-planla)
   > .sheet
   .form-actions {
-  position: static !important;
-  margin: 18px 0 0 !important;
-  padding: 0 !important;
+  position: static;
+  margin: 18px 0 0;
+  padding: 0;
   background: none !important;
-  border: 0 !important;
+  border: 0;
 }
 #pg-pasif-ogr > *,
 #pg-tel-eksik > *,
@@ -405,8 +405,8 @@
   margin-bottom: var(--bosluk);
 }
 :root:root #ozel-eksik-bolum {
-  padding: 8px 12px 4px !important;
-  margin: 10px 0 8px !important;
+  padding: 8px 12px 4px;
+  margin: 10px 0 8px;
 }
 :root:root #ozel-eksik-ozet {
   padding: 0 2px 2px !important;
@@ -429,7 +429,7 @@
 }
 .page.active.gec-ileri :is(.sinif-karti, .odeme-sinif-grup, .gg-card, .ozel-og-kart, .stat-card, .pay-alert),
 .page.active.gec-geri :is(.sinif-karti, .odeme-sinif-grup, .gg-card, .ozel-og-kart, .stat-card, .pay-alert) {
-  animation: none !important;
+  animation: none;
 }
 .page.active .ot-grid.sg-gir.sg-gir.sg-gir.sg-gir {
   animation: sgSil 0.5s steps(var(--sgn, 14), start) both !important;
@@ -437,8 +437,8 @@
 }
 /* takvimin arka planı (hücre çizgileri) satırlar geldikten SONRA belirir */
 .page.active .ot-grid.sg-gir .ot-hucre {
-  animation: sgHucre 0.16s ease both !important;
-  animation-delay: calc(var(--sgd, 0ms) + 0.34s) !important;
+  animation: sgHucre 0.16s ease both;
+  animation-delay: calc(var(--sgd, 0ms) + 0.34s);
 }
 /* Özel Dersler takvimi + Aylık Gelir Trendi grafiği: gri zemin yok, yalnızca ince çerçeve kalır */
 :root:root:root #ozel-takvim-blok .yatay-kaydirma-alani {

@@ -15,10 +15,10 @@
   border-left-color: var(--b-no-k);
 }
 :root:root .toast {
-  position: static !important;
+  position: static;
   left: auto;
   bottom: auto;
-  animation: none !important;
+  animation: none;
   display: flex !important;
   align-items: center;
   justify-content: center;
@@ -26,8 +26,8 @@
   width: max-content;
   max-width: min(440px, 100%);
   box-sizing: border-box;
-  padding: 11px 18px !important;
-  white-space: normal !important;
+  padding: 11px 18px;
+  white-space: normal;
   text-align: center;
   line-height: 1.35;
   font-size: 14px;

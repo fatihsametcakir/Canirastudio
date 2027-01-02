@@ -49,7 +49,7 @@
   border-color: color-mix(in srgb, var(--amber) 50%, transparent);
 }
 .bil-satir.bil-sar > .bil-hap {
-  flex: 0 0 auto !important;
+  flex: 0 0 auto;
   max-width: 100%;
 }
 /* (3) ₺ işareti */

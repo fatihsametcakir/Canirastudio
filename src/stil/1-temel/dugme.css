@@ -57,7 +57,7 @@ button[style*='background: var(--surface2)'] {
 /* Çerçevesiz ikon/yazı düğmelerine belirgin çerçeve */
 button[style*='background:none'][style*='border:none'] {
   border: 1.5px solid var(--border2, rgba(255, 255, 255, 0.28)) !important;
-  border-radius: 9px !important;
+  border-radius: 9px;
   min-width: 28px;
   min-height: 28px;
   box-sizing: border-box;
@@ -103,10 +103,10 @@ button[onclick^='iosInstallBanneriKapat'] {
 /* ===== kaydediliyor (çift basma kilidi) ===== */
 button.kaydediliyor {
   opacity: 0.55 !important;
-  pointer-events: none !important;
+  pointer-events: none;
 }
 button.km-ok {
   background: color-mix(in srgb, var(--green) 72%, var(--bg)) !important;
-  color: var(--bg) !important;
+  color: var(--bg);
   opacity: 1 !important;
 }

@@ -870,15 +870,15 @@ body *:not(#splash):not(#splash *):not(.topbar-title):not(.topbar-title *):not(.
 }
 /* AÇILIŞ: Can & Irina bloğu ekranın ortasında; taçlar en üstte (JS ortala() ile). Geri almak için bu bloğu sil + ortala() eski haline */
 #splash {
-  justify-content: center !important;
+  justify-content: center;
   padding-top: 120px !important;
-  padding-bottom: 190px !important;
+  padding-bottom: 190px;
 }
 #splash .sp-line {
-  margin-top: 40px !important;
+  margin-top: 40px;
 }
 #splash .sp-imza {
-  bottom: max(14px, env(safe-area-inset-bottom)) !important;
+  bottom: max(14px, env(safe-area-inset-bottom));
 }
 @keyframes spUzak {
   0% {
@@ -908,7 +908,7 @@ body *:not(#splash):not(#splash *):not(.topbar-title):not(.topbar-title *):not(.
 }
 #splash .sp-imza small {
   opacity: 0;
-  animation: spUzakK 1.1s 0.9s cubic-bezier(0.1, 0.7, 0.2, 1) both !important;
+  animation: spUzakK 1.1s 0.9s cubic-bezier(0.1, 0.7, 0.2, 1) both;
   transform-origin: 50% 50%;
 }
 #splash .sp-imza b.sp-ark {
@@ -931,30 +931,30 @@ body *:not(#splash):not(#splash *):not(.topbar-title):not(.topbar-title *):not(.
 }
 #splash .sp-mark {
   width: min(60vw, 250px, 26vh) !important;
-  margin-top: 18px !important;
+  margin-top: 18px;
 }
 @media (max-height: 760px) {
   #splash .sp-mark {
     width: min(44vw, 160px) !important;
-    margin-top: 22px !important;
+    margin-top: 22px;
   }
 }
 @media (max-height: 680px) and (max-width: 700px) {
   #splash .sp-mark {
     width: min(40vw, 145px) !important;
-    margin-top: 22px !important;
+    margin-top: 22px;
     margin-bottom: 4px !important;
   }
   #splash .sp-logo,
   #splash .sp-logo > span,
   #splash .sp-gold {
-    font-size: min(10.5vw, 38px) !important;
+    font-size: min(10.5vw, 38px);
   }
   #splash .sp-logo em {
-    margin-top: 10px !important;
+    margin-top: 10px;
   }
   #splash .sp-line {
-    margin-top: 22px !important;
+    margin-top: 22px;
   }
 }
 /* Taçları aydınlatan tepe spotları */
@@ -1073,12 +1073,12 @@ body *:not(#splash):not(#splash *):not(.topbar-title):not(.topbar-title *):not(.
 @media (orientation: landscape) and (max-height: 520px) {
   #splash {
     padding-top: 8px !important;
-    padding-bottom: 8px !important;
-    justify-content: center !important;
+    padding-bottom: 8px;
+    justify-content: center;
   }
   #splash .sp-taclar,
   #splash .sp-spot {
-    display: none !important;
+    display: none;
   }
   #splash .sp-mark {
     width: 64px !important;
@@ -1087,29 +1087,29 @@ body *:not(#splash):not(#splash *):not(.topbar-title):not(.topbar-title *):not(.
   #splash .sp-logo,
   #splash .sp-logo > span,
   #splash .sp-gold {
-    font-size: 28px !important;
-    line-height: 1.05 !important;
+    font-size: 28px;
+    line-height: 1.05;
   }
   #splash .sp-logo em {
-    margin-top: 6px !important;
-    font-size: 11px !important;
+    margin-top: 6px;
+    font-size: 11px;
   }
   #splash .sp-line {
-    margin-top: 8px !important;
+    margin-top: 8px;
     width: 140px !important;
   }
   #splash .sp-imza {
-    position: static !important;
-    margin-top: 6px !important;
+    position: static;
+    margin-top: 6px;
   }
   #splash .sp-imza small {
-    margin-bottom: 0 !important;
-    font-size: 10px !important;
+    margin-bottom: 0;
+    font-size: 10px;
   }
   #splash .sp-ark svg {
     width: 200px !important;
     height: auto !important;
-    margin-top: -18px !important;
+    margin-top: -18px;
   }
 }
 /* Bilgisayar/geniş ekran, alçak pencere: açılış ekranı yüksekliğe göre ölçeklenir (çizgi imzaya binmesin) */
@@ -1121,15 +1121,15 @@ body *:not(#splash):not(#splash *):not(.topbar-title):not(.topbar-title *):not(.
   #splash .sp-logo,
   #splash .sp-logo > span,
   #splash .sp-gold {
-    font-size: min(7vh, 60px) !important;
-    line-height: 1.05 !important;
+    font-size: min(7vh, 60px);
+    line-height: 1.05;
   }
   #splash .sp-logo em {
-    margin-top: 8px !important;
-    font-size: min(1.9vh, 13px) !important;
+    margin-top: 8px;
+    font-size: min(1.9vh, 13px);
   }
   #splash .sp-line {
-    margin-top: min(3.4vh, 30px) !important;
+    margin-top: min(3.4vh, 30px);
   }
 }
 /* Açılış: logo harfleri sağdan ve soldan kayarak yerine gelir */
@@ -1220,11 +1220,11 @@ body *:not(#splash):not(#splash *):not(.topbar-title):not(.topbar-title *):not(.
 }
 #splash .sp-mark {
   transform-origin: 50% 50%;
-  animation: spMarkUzak 2.1s cubic-bezier(0.1, 0.7, 0.2, 1) 0.15s both !important;
+  animation: spMarkUzak 2.1s cubic-bezier(0.1, 0.7, 0.2, 1) 0.15s both;
 }
 @media (prefers-reduced-motion: reduce) {
   #splash .sp-mark {
-    animation: none !important;
+    animation: none;
   }
 }
 /* Açılış: ortadaki çizgi ekranı boydan boya kaplar */
@@ -1247,7 +1247,7 @@ body *:not(#splash):not(#splash *):not(.topbar-title):not(.topbar-title *):not(.
 #splash.out {
   transition:
     transform 0.8s cubic-bezier(0.65, 0, 0.95, 0.5),
-    opacity 0.8s cubic-bezier(0.55, 0, 1, 0.7) !important;
+    opacity 0.8s cubic-bezier(0.55, 0, 1, 0.7);
 }
 /* Açılış taçları: 3D hazır olana kadar hiçbir şey (2D yedek) gösterme; hazır olunca yumuşak belir */
 #splash .sp-taclar {
@@ -1255,7 +1255,7 @@ body *:not(#splash):not(#splash *):not(.topbar-title):not(.topbar-title *):not(.
   opacity: 0;
 }
 #splash .sp-taclar .sp-tac {
-  display: none !important;
+  display: none;
 }
 #splash .sp-taclar.uc-boyut,
 #splash .sp-taclar.uc-2d {
@@ -1271,7 +1271,7 @@ body *:not(#splash):not(#splash *):not(.topbar-title):not(.topbar-title *):not(.
 }
 /* yalnız saydamdan netleşme: kayma/bulanıklık yok */
 #splash .sp-taclar.uc-2d .sp-tac {
-  display: block !important;
+  display: block;
 }
 /* Açılış çıkışı: büyütme sırasında yazıdaki filtre/gradyan katmanları kaldırılır (telefonda büyük ölçekte "Can & Irina" erken kayboluyordu) */
 #splash.out .sp-gold,
@@ -1285,7 +1285,7 @@ body *:not(#splash):not(#splash *):not(.topbar-title):not(.topbar-title *):not(.
 #splash.out .sp-gold,
 #splash.out .sp-logo span {
   background-image: none !important;
-  -webkit-background-clip: border-box !important;
+  -webkit-background-clip: border-box;
   background-clip: border-box !important;
 }
 #splash.out {
@@ -1311,11 +1311,11 @@ body *:not(#splash):not(#splash *):not(.topbar-title):not(.topbar-title *):not(.
 :root[data-acik='1'] #splash .sp-gold,
 :root[data-acik='1'] #splash .sp-logo span {
   filter: none !important;
-  text-shadow: none !important;
+  text-shadow: none;
 }
 #splash .sp-logo em,
 :root[data-acik='1'] #splash .sp-logo em {
-  text-shadow: none !important;
+  text-shadow: none;
   filter: none !important;
 }
 /* iPhone açılış çerçevesi: üstte Dynamic Island'ın, altta ana ekran çizgisinin hemen dışında; köşeler ekran köşesiyle uyumlu */
@@ -1355,7 +1355,7 @@ html.ios-notch #splash .sp-cer .k4 {
 #splash .sp-line {
   clip-path: none !important;
   box-shadow: none !important;
-  animation: spLine2 1.1s 0s ease forwards !important;
+  animation: spLine2 1.1s 0s ease forwards;
   filter: drop-shadow(0 0 2px #d9ac5266);
 }
 /* ışıma çizginin kendi (uçlarda sönen) şeklini izler: köşeli kalıp yok */
@@ -1424,27 +1424,27 @@ html.ios-notch #splash .sp-cer .k4 {
   transform: none !important;
   filter: none !important;
   opacity: 0 !important;
-  transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1);
   will-change: opacity;
 }
 #splash.out .sp-logo,
 #splash.out .sp-mark {
-  animation: spCikis 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards !important;
+  animation: spCikis 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
   will-change: transform, opacity;
 }
 #splash.out .sp-imza,
 #splash.out .sp-line,
 #splash.out .sp-cer {
-  animation: none !important;
+  animation: none;
   opacity: 0;
-  transition: opacity 0.45s ease !important;
+  transition: opacity 0.45s ease;
 }
 #splash.out .sp-taclar,
 #splash.out .sp-spot,
 #splash.out .sp-glow {
   opacity: 0 !important;
-  transition: opacity 0.35s ease !important;
-  animation: none !important;
+  transition: opacity 0.35s ease;
+  animation: none;
 }
 @keyframes spCikis {
   from {
@@ -1493,24 +1493,24 @@ html.ios-notch #splash .sp-cer .k4 {
   margin-bottom: 20px;
 }
 #splash .sp-gold {
-  font-size: min(9.6vw, 38px) !important;
-  font-weight: 500 !important;
+  font-size: min(9.6vw, 38px);
+  font-weight: 500;
   letter-spacing: 0.16em !important;
   margin-right: -0.16em;
 }
 #splash .sp-logo em {
-  display: flex !important;
+  display: flex;
   width: max-content;
   max-width: 100%;
-  margin-left: auto !important;
-  margin-right: auto !important;
+  margin-left: auto;
+  margin-right: auto;
   align-items: center;
   justify-content: center;
   gap: 14px;
-  color: #cdb67a !important;
+  color: #cdb67a;
   opacity: 1 !important;
-  margin-top: 18px !important;
-  font-size: 12.5px !important;
+  margin-top: 18px;
+  font-size: 12.5px;
   letter-spacing: 0.42em !important;
 }
 #splash .sp-logo em::before,
@@ -1525,7 +1525,7 @@ html.ios-notch #splash .sp-cer .k4 {
 }
 /* Harf harf açılışta (.sp-h) 'gap' her harfin arasına 14px boşluk koyuyordu, sonra düz metne dönünce birleşiyordu: boşluk yalnızca çizgilerle yazı arasında (margin) */
 #splash .sp-logo em {
-  gap: 0 !important;
+  gap: 0;
 }
 #splash .sp-logo em::before {
   margin-right: 14px;
@@ -1534,10 +1534,10 @@ html.ios-notch #splash .sp-cer .k4 {
   margin-left: 14px;
 }
 :root[data-acik='1'] #splash .sp-logo em {
-  color: #6e4c0c !important;
+  color: #6e4c0c;
 }
 #splash .sp-line {
-  margin-top: 26px !important;
+  margin-top: 26px;
 }
 #splash .sp-imza small {
   opacity: 1 !important;

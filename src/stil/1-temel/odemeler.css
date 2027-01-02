@@ -238,7 +238,7 @@
   margin-bottom: var(--bosluk) !important;
 }
 #son-odemeler-liste > * {
-  margin-bottom: var(--bosluk) !important;
+  margin-bottom: var(--bosluk);
 }
 #m-son-odemeler .sheet > div[style*='display:flex'] {
   padding-bottom: var(--bosluk) !important;
@@ -248,17 +248,17 @@
 }
 /* Ödemeler: WhatsApp düğmesinde sadece simge */
 .odeme-card .wa-btn {
-  font-size: 0 !important;
-  gap: 0 !important;
+  font-size: 0;
+  gap: 0;
   flex: 0 0 auto;
-  padding: 6px 11px !important;
+  padding: 6px 11px;
 }
 .odeme-card .wa-btn svg {
   width: 17px;
   height: 17px;
 }
 .odeme-card .wa-btn {
-  border: 1.5px solid #25d366 !important;
+  border: 1.5px solid #25d366;
 }
 /* Açık tema: Aylık Gelir satırlarının sol renk çizgisi altına dönmesin, sınıf/ay rengini korusun */
 :root[data-acik='1'] .gelir-row.odeme-sinif-grup {
@@ -271,8 +271,8 @@
 }
 /* Yeni Öğrenci / Yeni Sınıf / Ödeme Ekle: giriş kutuları 8px küçüldü */
 :is(#m-ogrenci, #m-sinif, #m-odeme) .field :is(input:not([type='checkbox']):not([type='radio']), select, textarea) {
-  padding-top: 7px !important;
-  padding-bottom: 7px !important;
+  padding-top: 7px;
+  padding-bottom: 7px;
 }
 :is(#m-ogrenci, #m-sinif, #m-odeme) .field textarea {
   height: 62px !important;
@@ -282,16 +282,16 @@
 }
 /* Ödeme Ekle: dönem kartları 8px alçaltıldı */
 #m-odeme .ay-btn {
-  padding-top: 5px !important;
-  padding-bottom: 5px !important;
+  padding-top: 5px;
+  padding-bottom: 5px;
 }
 /* Yeni Öğrenci / Yeni Sınıf / Ödeme Ekle: segment düğmeleri ve onay kutusu kartları 2px alçaltıldı */
 :is(#m-ogrenci, #m-sinif, #m-odeme) .seg-btn {
-  padding-top: 9px !important;
-  padding-bottom: 9px !important;
+  padding-top: 9px;
+  padding-bottom: 9px;
 }
 #m-odeme-detay .sheet-title {
-  padding-bottom: 10px !important;
+  padding-bottom: 10px;
   margin-bottom: 12px !important;
   border-bottom: 1.5px solid #d9ac52a6;
 }
@@ -340,7 +340,7 @@
 #m-og-detay .sheet-title,
 #m-bld-detay .sheet-title,
 #m-eg-bekleyen .sheet-title {
-  padding-bottom: 10px !important;
+  padding-bottom: 10px;
   margin-bottom: 10px !important;
   border-bottom: 1.5px solid #d9ac52a6;
 }
@@ -467,7 +467,7 @@
   --k: var(--sade-g);
 }
 :root:root:root .page .odeme-sinif-body .odeme-card[class*='oc-'] {
-  padding: 10px 12px !important;
+  padding: 10px 12px;
   margin-bottom: var(--bosluk) !important;
   border-radius: var(--kart-r);
   background: color-mix(in srgb, var(--k) 9%, var(--surface)) !important;
@@ -496,7 +496,7 @@
   flex-wrap: nowrap !important;
 }
 .odeme-card .oc-aksiyon .btn:not(.wa-btn) {
-  padding: 7px 10px !important;
+  padding: 7px 10px;
   font-size: 12.5px;
 }
 :root:root:root .odeme-card.oc-odendi .oc-aksiyon .btn.b-ok,

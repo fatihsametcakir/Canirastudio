@@ -51,11 +51,11 @@
 /* ana sayfa: Bu ay gelir ve Paket yenileme kartları gizli; kalan iki kart eşit genişlikte (geri almak için bu bloğu sil) */
 #anasayfa-stats-row .stat-card.s3,
 #anasayfa-stats-row .stat-card.s4 {
-  display: none !important;
+  display: none;
 }
 #anasayfa-stats-row,
 #pg-anasayfa #anasayfa-stats-row {
-  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 #anasayfa-stats-row .stat-card {
   min-width: 0;
@@ -112,25 +112,25 @@
 :root[data-acik='1'] #pg-gelirgider .stat-card.s2,
 :root[data-acik='1'] #pg-gelirgider .stat-card.s3,
 :root[data-acik='1'] #pg-gelirgider .stat-card.s4 {
-  background-image: none !important;
+  background-image: none;
 }
 :root[data-acik='1'] #pg-gelirgider .stat-card.s1 {
   background-color: #ff6b6b3d !important;
 }
 :root[data-acik='1'] #pg-gelirgider .stat-card.s2 {
-  background-color: #a78bfa40 !important;
+  background-color: #a78bfa40;
 }
 :root[data-acik='1'] #pg-gelirgider .stat-card.s3 {
-  background-color: #22d3ee40 !important;
+  background-color: #22d3ee40;
 }
 :root[data-acik='1'] #pg-gelirgider .stat-card.s4 {
   background-color: #22d3ee3d !important;
 }
 .yen-btn-satir > .wa-btn {
-  font-size: 0 !important;
-  gap: 0 !important;
+  font-size: 0;
+  gap: 0;
   flex: 0 0 auto;
-  padding: 6px 11px !important;
+  padding: 6px 11px;
   order: 99;
 }
 /* WhatsApp simgesi en sağda */
@@ -195,7 +195,7 @@
   box-shadow:
     inset 0 1px 0 var(--el-parla),
     inset 0 -2px 0 rgba(var(--b3-rgb), var(--b3-a)),
-    var(--el-g1) !important;
+    var(--el-g1);
 }
 /* Koyu tema: siyah zeminde gölge görünmez; üst ışık çizgisi, iç ışık geçişi, alt kenar ışığı ve dış halka ile kabartma */
 :root:not([data-acik='1']):root:root:root:root :is(#app) .yen-bolum {
@@ -211,7 +211,7 @@
     inset 0 18px 22px -16px rgba(255, 255, 255, 0.12),
     0 0 0 1px rgba(255, 255, 255, 0.06),
     0 2px 3px rgba(0, 0, 0, 0.9),
-    0 14px 24px -8px rgba(0, 0, 0, 1) !important;
+    0 14px 24px -8px rgba(0, 0, 0, 1);
 }
 #ara-input {
   border: 1.5px solid #d9ac52a6 !important;
@@ -241,14 +241,14 @@
   margin: 0 !important;
 }
 :root:root:not([data-acik='1']) :is(#app) .yen-bolum {
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0) 42%) !important;
-  border-color: rgba(255, 255, 255, 0.2) !important;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0) 42%);
+  border-color: rgba(255, 255, 255, 0.2);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.34),
     inset 0 -3px 0 rgba(0, 0, 0, 0.65),
     0 0 0 1px rgba(0, 0, 0, 0.9),
     0 1px 0 1px rgba(255, 255, 255, 0.09),
-    0 10px 22px -8px rgba(255, 255, 255, 0.1) !important;
+    0 10px 22px -8px rgba(255, 255, 255, 0.1);
 }
 .pay-alert .bil-satir {
   margin-top: 4px;
@@ -269,8 +269,8 @@
 }
 /* Paket Yenileme (kapalı özet) */
 :root:root #yen-bolum {
-  padding: 8px 12px 4px !important;
-  margin: 10px 0 8px !important;
+  padding: 8px 12px 4px;
+  margin: 10px 0 8px;
 }
 :root:root #yen-ozet {
   padding: 0 2px 2px !important;
@@ -295,11 +295,11 @@
 }
 /* Üst özet kartları */
 :root:root:root #anasayfa-stats-row .stat-card {
-  padding: 10px 14px !important;
+  padding: 10px 14px;
   min-height: 68px;
 }
 :root:root:root #anasayfa-stats-row .stat-card .stat-label {
-  margin-bottom: 0 !important;
+  margin-bottom: 0;
 }
 :root:root:root .page .stats-row#anasayfa-stats-row {
   margin-bottom: 6px !important;

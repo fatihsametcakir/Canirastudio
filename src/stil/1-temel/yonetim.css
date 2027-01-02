@@ -25,7 +25,7 @@
 :root[data-acik='1'] #pg-egitmenler .kart-acc-hazir,
 :root[data-acik='1'] #pg-egitmen-panel .kart-acc-hazir,
 :root[data-acik='1'] #pg-egitmenler .egitmen-pay-kart {
-  border-color: #9a6f1ca0 !important;
+  border-color: #9a6f1ca0;
   box-shadow: inset 0 0 0 1px #9a6f1c20;
 }
 :root[data-acik='1'] #pg-egitmen-panel .kart-acc-govde > div[style*='border:1px solid var(--border2)'] {
@@ -72,12 +72,12 @@ input.sube-girdi::placeholder {
 /* Stüdyo (şube) seçici: hamburger menüdeki düğmeler gibi hap şeklinde */
 select#sube-sel,
 select#std-sube-sel {
-  border-radius: 99px !important;
-  padding: 11px 30px 11px 16px !important;
+  border-radius: 99px;
+  padding: 11px 30px 11px 16px;
   background-position: right 14px center !important;
 }
 :root[data-acik='1'] .wa-btn:not(.wa-btn-devre-disi) {
-  border-color: #15803d !important;
+  border-color: #15803d;
   background: #25d36630;
   box-shadow: inset 0 0 0 1px #15803d22;
 }
@@ -119,7 +119,7 @@ select#std-sube-sel {
 }
 :root:root :is(#pg-egitmenler, #pg-egitmen-panel, #pg-kayit-taslak) .kart-acc-baslik::after {
   --oc: color-mix(in srgb, var(--text) 50%, transparent);
-  display: inline-flex !important;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   flex: none;
@@ -129,12 +129,12 @@ select#std-sube-sel {
   border-radius: 50%;
   border: 1.5px solid var(--oc);
   background: color-mix(in srgb, var(--oc) 14%, transparent);
-  color: var(--text2) !important;
+  color: var(--text2);
   box-shadow: none;
   font-size: 20px;
   font-weight: 700;
   line-height: 1;
-  padding: 0 0 2px !important;
+  padding: 0 0 2px;
 }
 /* (4) kenarda solma */
 .kf.kf-r:not(.kf-l) {

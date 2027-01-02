@@ -1,7 +1,7 @@
 #splash .sp-logo > span {
-  font-size: min(14.5vw, 58px) !important;
+  font-size: min(14.5vw, 58px);
   font-style: italic;
-  font-weight: 600 !important;
-  margin-top: 2px !important;
+  font-weight: 600;
+  margin-top: 2px;
   letter-spacing: 0.02em !important;
 }

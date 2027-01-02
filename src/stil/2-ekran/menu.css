@@ -22,7 +22,7 @@
   color: var(--text) !important;
   border: 1px solid var(--border2) !important;
   border-radius: var(--radius-sm) !important;
-  box-shadow: none !important;
+  box-shadow: none;
   justify-content: flex-start;
   text-align: left;
   font-weight: 500;

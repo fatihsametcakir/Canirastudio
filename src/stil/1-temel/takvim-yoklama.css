@@ -108,7 +108,7 @@
 #m-ders-sec .sheet-title {
   white-space: nowrap;
   padding-right: 44px;
-  padding-bottom: 10px !important;
+  padding-bottom: 10px;
   margin-bottom: 10px !important;
   border-bottom: 1.5px solid #d9ac52a6;
 }
